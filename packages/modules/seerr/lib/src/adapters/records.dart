@@ -165,9 +165,13 @@ ServiceUser serviceUser(Object? value) {
   final name = user['displayName'];
   return ServiceUser(
     id: requireInt(user, 'id'),
-    name: name is String ? name : '',
+    name: name is String && !_looksLikeEmail(name) ? name : '',
   );
 }
+
+final _email = RegExp(r'@.*\.');
+
+bool _looksLikeEmail(String text) => _email.hasMatch(text);
 
 DiscoveryRef _mediaRef(JsonObject media) => DiscoveryRef(
   mediaType:

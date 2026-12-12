@@ -18,6 +18,7 @@ final class SeerrAccount {
     required this.kind,
     required this.isAdministrator,
     required this.permissions,
+    required this.seesAllIssues,
     required this.movie4kOffered,
     required this.series4kOffered,
     required this.quota,
@@ -30,6 +31,8 @@ final class SeerrAccount {
   final bool isAdministrator;
 
   final Set<ServicePermission> permissions;
+
+  final bool seesAllIssues;
 
   final bool movie4kOffered;
 

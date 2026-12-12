@@ -92,16 +92,19 @@ class AccountScreen extends ConsumerWidget {
         : _Row(label: label, state: _State.notSetUp(strings));
     Widget approval(
       String label,
+      ServicePermission request,
       ServicePermission right, {
       bool offered = true,
-    }) => offered
-        ? _Row(
+    }) => !offered
+        ? _Row(label: label, state: _State.notSetUp(strings))
+        : !granted.contains(request)
+        ? _Row(label: label, state: _State.notApplicable(strings))
+        : _Row(
             label: label,
             state: granted.contains(right)
                 ? _State.good(strings.accountApprovedAtOnce)
                 : _State.waits(strings.accountWaits),
-          )
-        : _Row(label: label, state: _State.notSetUp(strings));
+          );
     final quota = account.quota;
     return [
       FactList([
@@ -145,25 +148,33 @@ class AccountScreen extends ConsumerWidget {
       _Heading(strings.accountSectionApproval),
       approval(
         strings.accountApproveMovies,
+        ServicePermission.requestMovies,
         ServicePermission.autoApproveMovies,
       ),
       approval(
         strings.accountApproveSeries,
+        ServicePermission.requestSeries,
         ServicePermission.autoApproveSeries,
       ),
       approval(
         strings.accountApprove4kMovies,
+        ServicePermission.request4kMovies,
         ServicePermission.autoApprove4kMovies,
         offered: account.movie4kOffered,
       ),
       approval(
         strings.accountApprove4kSeries,
+        ServicePermission.request4kSeries,
         ServicePermission.autoApprove4kSeries,
         offered: account.series4kOffered,
       ),
       _Heading(strings.accountSectionIssues),
       may(strings.accountReportIssues, ServicePermission.reportIssues),
       may(strings.accountViewIssues, ServicePermission.viewIssues),
+      _Row(
+        label: strings.accountViewAllIssues,
+        state: _State.of(strings, account.seesAllIssues),
+      ),
       may(strings.accountManageIssues, ServicePermission.manageIssues),
       _Heading(strings.quotaTitle),
       FactList([
@@ -216,6 +227,12 @@ class _State {
 
   factory _State.waits(String text) =>
       _State(text, Icons.schedule, good: false);
+
+  factory _State.notApplicable(SeerrLocalizations strings) => _State(
+    strings.accountNotApplicable,
+    Icons.remove_circle_outline,
+    good: false,
+  );
 
   factory _State.notSetUp(SeerrLocalizations strings) =>
       _State(strings.accountNotSetUp, Icons.remove_circle_outline, good: false);

@@ -95,6 +95,7 @@ base class SeerrRequestAdapter implements RequestProvider {
             name: user.name,
             kind: kind,
             isAdministrator: bits & 2 != 0,
+            seesAllIssues: bits & (2 | 1048576 | 2097152) != 0,
             permissions: permissionsOf(
               bits,
               movie4k: movie4k,

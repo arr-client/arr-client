@@ -110,6 +110,50 @@ void main() {
       });
     }
 
+    for (final name in ['someone@example.test', 'a@b.c', 'x@y.z.org']) {
+      test('displayName $name is an email and is not kept', () async {
+        final http = _server(Product.seerr)
+          ..set(
+            'GET api/v1/auth/me',
+            json({...recorded('auth_me_member'), 'displayName': name}),
+          );
+
+        expect(valueOf(await _adapter(http).account()).name, '');
+      });
+    }
+
+    test('a name with an at sign and no dot after it is kept', () async {
+      final http = _server(Product.seerr)
+        ..set(
+          'GET api/v1/auth/me',
+          json({...recorded('auth_me_member'), 'displayName': 'at@home'}),
+        );
+
+      expect(valueOf(await _adapter(http).account()).name, 'at@home');
+    });
+
+    test('issues of others are seen with the view or manage right', () async {
+      for (final (bits, all) in [
+        (Bits.createIssues, false),
+        (Bits.viewIssues, true),
+        (Bits.manageIssues, true),
+        (Bits.admin, true),
+        (0, false),
+      ]) {
+        final http = _server(Product.seerr)
+          ..set(
+            'GET api/v1/auth/me',
+            json({...recorded('auth_me_member'), 'permissions': bits}),
+          );
+
+        expect(
+          valueOf(await _adapter(http).account()).seesAllIssues,
+          all,
+          reason: '$bits',
+        );
+      }
+    });
+
     test('a missing userType is not recognised', () async {
       final http = _server(Product.seerr)
         ..set(

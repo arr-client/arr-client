@@ -22,8 +22,10 @@ best-effort basis; add them as Seerr (see
   (local, Jellyfin, Emby or Plex), how the app signed in (email and password, media server account,
   Jellyfin Quick Connect or API key), what the account may do in words with an icon each (request
   movies and series, in 4K where Seerr has a 4K server, approve, decline and delete requests, see
-  everyone's requests, whether your requests are approved at once or wait for a manager, report, see
-  and resolve issues) and your quota. It shows no email address, key, cookie or media server id. An
+  everyone's requests, whether your requests are approved at once or wait for a manager, report issues,
+  see your own or everyone's issues, resolve issues) and your quota. A kind of request you may not make
+  says the approval does not apply. It shows no email address, key, cookie or media server id; a
+  name that is an email address is left out. An
   API key signs in as the first administrator of Seerr, so for a key the screen says: "This key signs in
   as the first administrator of Seerr. It may approve, decline and delete requests." That is a notice,
   not a refusal. If the account cannot be read, the screen says so and offers Retry. It lists no users

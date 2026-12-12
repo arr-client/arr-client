@@ -55,8 +55,14 @@ void main() {
     expect(find.text(_keyNotice), findsNothing);
     expect(find.text('Administrator: has every right in Seerr'), findsNothing);
     expect(find.text('May'), findsNWidgets(4));
-    expect(find.text('May not'), findsNWidgets(5));
-    expect(find.text('Waits for a manager to approve'), findsNWidgets(4));
+    expect(find.text('May not'), findsNWidgets(6));
+    expect(find.text('Waits for a manager to approve'), findsNWidgets(2));
+    expect(
+      find.text('Does not apply: this account may not request this'),
+      findsNWidgets(2),
+    );
+    expect(find.text('See your own issues'), findsOneWidget);
+    expect(find.text("See everyone's issues"), findsOneWidget);
     expect(find.text('2 of 2 used in the last 7 days'), findsOneWidget);
     expect(find.text('2 of 3 used in the last 7 days'), findsOneWidget);
     expect(server.writes, isEmpty);
@@ -66,8 +72,91 @@ void main() {
     await _open(tester, _server());
 
     expect(find.byIcon(Icons.check_circle_outline), findsNWidgets(4));
-    expect(find.byIcon(Icons.block), findsNWidgets(5));
-    expect(find.byIcon(Icons.schedule), findsNWidgets(4));
+    expect(find.byIcon(Icons.block), findsNWidgets(6));
+    expect(find.byIcon(Icons.schedule), findsNWidgets(2));
+    expect(find.byIcon(Icons.remove_circle_outline), findsNWidgets(2));
+  });
+
+  group('on an edited copy of a recorded answer', () {
+    FakeSeerr withBits(int bits) => _server()
+      ..set(
+        'GET api/v1/auth/me',
+        json({...recorded('auth_me_member'), 'permissions': bits}),
+      );
+
+    const notApplicable = 'Does not apply: this account may not request this';
+
+    Finder stateOf(String label, String state) => find.descendant(
+      of: find.ancestor(
+        of: find.text(label),
+        matching: find.byType(MergeSemantics),
+      ),
+      matching: find.text(state),
+    );
+
+    testWidgets('an account with no rights approves nothing', (tester) async {
+      await _open(tester, withBits(0));
+
+      expect(find.text('May'), findsNothing);
+      expect(find.text('Approved at once'), findsNothing);
+      expect(find.text('Waits for a manager to approve'), findsNothing);
+      expect(find.text(notApplicable), findsNWidgets(4));
+    });
+
+    testWidgets('a manager without the request right may not request', (
+      tester,
+    ) async {
+      await _open(tester, withBits(Bits.manageRequests));
+
+      expect(find.text('Approved at once'), findsNothing);
+      expect(find.text(notApplicable), findsNWidgets(4));
+      expect(stateOf('Request movies', 'May not'), findsOneWidget);
+      expect(
+        stateOf('Approve, decline and delete requests', 'May'),
+        findsOneWidget,
+      );
+      expect(stateOf("See everyone's requests", 'May'), findsOneWidget);
+    });
+
+    testWidgets('a member with the request right only waits', (tester) async {
+      await _open(tester, withBits(Bits.request));
+
+      expect(stateOf('Request movies', 'May'), findsOneWidget);
+      expect(find.text('Waits for a manager to approve'), findsNWidgets(2));
+      expect(find.text(notApplicable), findsNWidgets(2));
+    });
+
+    testWidgets('an account that may only report issues sees its own', (
+      tester,
+    ) async {
+      await _open(tester, withBits(Bits.createIssues));
+
+      expect(stateOf('See your own issues', 'May'), findsOneWidget);
+      expect(stateOf("See everyone's issues", 'May not'), findsOneWidget);
+    });
+
+    testWidgets('an account that may view issues sees everyone\'s', (
+      tester,
+    ) async {
+      await _open(tester, withBits(Bits.viewIssues));
+
+      expect(stateOf("See everyone's issues", 'May'), findsOneWidget);
+    });
+
+    testWidgets('an email as display name is shown as no name', (tester) async {
+      final server = _server()
+        ..set(
+          'GET api/v1/auth/me',
+          json({
+            ...recorded('auth_me_member'),
+            'displayName': 'someone@example.test',
+          }),
+        );
+      await _open(tester, server);
+
+      expect(find.textContaining('example.test'), findsNothing);
+      expect(find.text('No name is stored for this account'), findsOneWidget);
+    });
   });
 
   testWidgets('says an administrator is approved at once', (tester) async {
