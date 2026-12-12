@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../routes.dart';
+import 'account_screen.dart';
 import 'discover_screen.dart';
 import 'manage/issue_screen.dart';
 import 'manage/issues_screen.dart';
@@ -76,6 +77,13 @@ List<ModuleScreen> seerrScreens(
       path: quotaPattern,
       builder: (context, instance, parameters) =>
           QuotaScreen(source: sourceOf(instance)),
+    ),
+    ModuleScreen(
+      path: accountPattern,
+      builder: (context, instance, parameters) => AccountScreen(
+        source: sourceOf(instance),
+        signIn: instance.instance.authKind,
+      ),
     ),
     ModuleScreen(
       path: requestsPattern,

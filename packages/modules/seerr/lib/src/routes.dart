@@ -10,6 +10,8 @@ const requestPattern = 'seerr/titles/:mediaType/:tmdbId/request';
 
 const quotaPattern = 'seerr/quota';
 
+const accountPattern = 'seerr/account';
+
 const requestsPattern = 'seerr/requests';
 
 const issuesPattern = 'seerr/issues';

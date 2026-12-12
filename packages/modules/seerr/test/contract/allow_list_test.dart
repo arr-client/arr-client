@@ -262,6 +262,35 @@ void main() {
     }
   });
 
+  test('refuses the user list, one user and every settings route', () {
+    final unlisted = [
+      _get('user'),
+      _get('user/2'),
+      _get('user/2/settings/main'),
+      _get('user/2/settings/permissions'),
+      _get('user/2/settings/password'),
+      _get('settings/main'),
+      _get('settings/jellyfin'),
+      _get('settings/radarr'),
+      _post('user', {'email': 'a@b.test'}),
+      _request(HttpMethod.put, 'api/v1/user/2/settings/permissions'),
+      _request(HttpMethod.put, 'api/v1/user/2'),
+      _request(HttpMethod.delete, 'api/v1/user/2'),
+      _post('user/2/settings/main', {'username': 'a'}),
+      _post('settings/main', {'cacheImages': true}),
+    ];
+    for (final request in unlisted) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path}',
+      );
+    }
+    expect(allowList.permits(_get('auth/me')), isTrue);
+    expect(allowList.permits(_get('user/2/quota')), isTrue);
+    expect(allowList.permits(_get('settings/public')), isTrue);
+  });
+
   test('refuses a request list asked for outside the closed values', () {
     final refused = [
       {
