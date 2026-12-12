@@ -16,4 +16,5 @@ title: "Seerr Approve and Retry ask first and say what the server answered (#606
 
 - The quality profile and server name of a request are not shown: no recorded answer carries `profileName`, and fixtures are never hand-written. Nothing is said where the server does not say it.
 - The recheck before sending is the list read, not `GET request/{id}`, which is not on the allow-list. The server's own 409 is the last guard.
+- The recheck re-reads only the pages already loaded, so a request that moved to a later page after new requests arrived may read as gone. That fails safe: nothing is sent, the message may be wrong, and the user refreshes the list.
 - Nothing was run against a real Seerr in this change; the fixtures are the existing 3.5.2 recordings.
