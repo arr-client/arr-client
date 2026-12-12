@@ -56,6 +56,8 @@ class InstanceSubscriptions extends ConsumerWidget {
                 strings.notifyPendingRequest,
               NotificationEventType.ownRequestUpdate =>
                 strings.notifyOwnRequest,
+              NotificationEventType.failedRequest =>
+                strings.notifyFailedRequest,
             }),
             subtitle: type == NotificationEventType.healthIssue
                 ? Text(strings.notifyHealthAbout)

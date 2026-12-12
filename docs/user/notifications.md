@@ -20,6 +20,9 @@ on. A new service appears in the list once the app has reached it.
 | Health problem: a new one, or a warning that becomes an error | Sonarr, Radarr, Lidarr, Readarr, Prowlarr |
 | New request waiting for approval | Seerr, Overseerr, Jellyseerr |
 | My request approved, declined or available (also partly available, or completed) | Seerr, Overseerr, Jellyseerr |
+| Request that could not be sent to Radarr or Sonarr | Seerr, Overseerr, Jellyseerr |
+
+The failed request notification names the title and says Seerr could not send it to Radarr (a movie) or Sonarr (a series); it does not say why, because the server does not say. An account that manages requests is told of every failed request, any other account only of its own. You are told once for each try: a request that you retry and that fails again tells you again, and one that stays failed does not. Tapping it opens the Requests screen. A request that had already failed when you turned the switch on is not reported.
 
 Bazarr and qBittorrent give no notifications.
 

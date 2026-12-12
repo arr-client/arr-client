@@ -29,6 +29,7 @@ abstract interface class RequestProvider implements Capability {
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+    bool failedOnly = false,
   });
 
   ServiceResult<RequestStatus> approve(int requestId);

@@ -126,6 +126,7 @@ void main() {
       expect(world.engine.offered(world.active(requests)), {
         NotificationEventType.pendingRequest,
         NotificationEventType.ownRequestUpdate,
+        NotificationEventType.failedRequest,
       });
     });
 
