@@ -122,7 +122,7 @@ void main() {
       expect(server.lastAsked['filter'], ['failed']);
       expect(_selected(tester, 'Failed'), isTrue);
       expect(_selected(tester, 'Waiting for approval'), isFalse);
-      expect(find.text('Request failed'), findsOneWidget);
+      expect(inList('Failed'), findsOneWidget);
     });
 
     testWidgets('ask for all of them with no filter', (tester) async {

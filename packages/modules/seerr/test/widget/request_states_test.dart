@@ -192,7 +192,7 @@ void main() {
         await _open(tester, [_request(10, status: status, media: media)]);
 
         final tone = _tone(tester, state);
-        expect(find.text(word), findsOneWidget);
+        expect(inList(word), findsOneWidget);
         expect(
           find.descendant(of: _tinted(tone), matching: find.text(word)),
           findsOneWidget,
