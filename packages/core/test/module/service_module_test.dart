@@ -161,6 +161,7 @@ void main() {
         'apiKey',
         'userPassword',
         'mediaServerAccount',
+        'quickConnect',
         'none',
       ]);
       expect(names(InstanceLinkType.values), ['subtitlesFor']);

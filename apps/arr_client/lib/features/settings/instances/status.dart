@@ -90,6 +90,21 @@ class _InstanceStatusState extends ConsumerState<InstanceStatus> {
   Widget _latched(BuildContext context, InstanceConnection? connection) {
     final strings = AppLocalizations.of(context);
     final apiKey = _instance.authKind == AuthKind.apiKey;
+    if (_instance.authKind == AuthKind.quickConnect) {
+      return _Line(
+        icon: Icons.lock_outline,
+        isProblem: true,
+        title: strings.statusQuickConnectEndedTitle,
+        message: strings.statusQuickConnectEnded,
+        actions: [
+          TextButton(
+            onPressed: () =>
+                unawaited(context.push(editInstanceLocation(_instance.id))),
+            child: Text(strings.formQuickConnectGetNewCode),
+          ),
+        ],
+      );
+    }
     final hint = switch (connection) {
       ConnectionOffline(failure: AuthFailed(:final hint)) => hint,
       _ => null,

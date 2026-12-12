@@ -21,6 +21,12 @@ AllowedRequest _write(
 AllowedRequest _auth(String path, {BodyRule body = const BodyRule.none()}) =>
     AllowedRequest.authentication(HttpMethod.post, 'api/v1/$path', body: body);
 
+final _hexSecret = RegExp(r'^[A-Fa-f0-9]{8,128}$');
+
+const _quickConnectSecret = ParamRule.matching(_isHexSecret);
+
+bool _isHexSecret(String value) => _hexSecret.hasMatch(value);
+
 final allowList = AllowList([
   AllowedRequest.read('imageproxy/**'),
   _read('auth/me'),
@@ -83,6 +89,17 @@ final allowList = AllowList([
     body: const BodyRule.jsonObject({
       'username': _text,
       'password': _text,
+    }, closed: true),
+  ),
+  _read(
+    'auth/jellyfin/quickconnect/check',
+    query: {'secret': _quickConnectSecret},
+  ),
+  _auth('auth/jellyfin/quickconnect/initiate'),
+  _auth(
+    'auth/jellyfin/quickconnect/authenticate',
+    body: const BodyRule.jsonObject({
+      'secret': _quickConnectSecret,
     }, closed: true),
   ),
   _auth('auth/logout'),

@@ -1240,4 +1240,131 @@ void main() {
       expect(await latched(), isTrue);
     });
   });
+
+  group('a Quick Connect session', () {
+    const issued = 'SID=zq-quick-1';
+
+    setUp(() async {
+      service.sessions.add(issued);
+      await edit(
+        authKind: AuthKind.quickConnect,
+        credential: const Credential(sessionCookie: issued),
+      );
+    });
+
+    test('is kept as the form gave it', () async {
+      expect(await storedCookie(), issued);
+      final credential = await profiles.credential(instance.id);
+      expect(credential?.username, isNull);
+      expect(credential?.password, isNull);
+    });
+
+    test('is replaced by a newer one given by the form', () async {
+      await edit(
+        authKind: AuthKind.quickConnect,
+        credential: const Credential(sessionCookie: 'SID=zq-quick-2'),
+      );
+
+      expect(await storedCookie(), 'SID=zq-quick-2');
+    });
+
+    test('is kept when the form gives none', () async {
+      await edit(
+        authKind: AuthKind.quickConnect,
+        credential: const Credential(),
+      );
+
+      expect(await storedCookie(), issued);
+    });
+
+    test('is dropped when the way to sign in changes', () async {
+      await edit(authKind: AuthKind.userPassword, credential: _entered);
+
+      expect(await storedCookie(), isNull);
+    });
+
+    test('is sent, and nothing is signed in', () async {
+      expectOk(await session().send(_read()));
+
+      expect(service.server.requests.single.headers['cookie'], issued);
+      expect(service.logins, isEmpty);
+      expect(handler.given, isEmpty);
+      expect(await latched(), isFalse);
+    });
+
+    test(
+      'that has ended is not replaced, and the sign-in is latched',
+      () async {
+        service.fixed['torrents'] = 401;
+
+        final result = await session().send(_read());
+
+        final failure = switch (result) {
+          Err(:final error) => error.failure,
+          Ok() => fail('answered'),
+        };
+        expect(failure, isA<AuthFailed>());
+        expect((failure as AuthFailed).authKind, AuthKind.quickConnect);
+        expect(service.logins, isEmpty);
+        expect(handler.given, isEmpty);
+        expect(await latched(), isTrue);
+      },
+    );
+
+    test('is kept when a call is forbidden, whatever the call', () async {
+      service.sessions.clear();
+      final client = session();
+
+      for (final call in [_read(), _write()]) {
+        final result = await client.send(call);
+        final failure = switch (result) {
+          Err(:final error) => error.failure,
+          Ok() => fail('answered'),
+        };
+        expect(failure, isNot(isA<AuthFailed>()));
+      }
+
+      expect(await latched(), isFalse);
+      expect(await storedCookie(), issued);
+      expect(service.logins, isEmpty);
+      expect(
+        service.server.requests.every(
+          (received) => received.headers['cookie'] == issued,
+        ),
+        isTrue,
+      );
+    });
+
+    test('is ended by a 401 on a write, and not sent again', () async {
+      service.fixed['torrents'] = 401;
+      final client = session();
+
+      await client.send(_write());
+      final after = await storedCookie();
+      await client.send(_read());
+
+      expect(after, isNull);
+      expect(await latched(), isTrue);
+      expect(service.logins, isEmpty);
+    });
+
+    test('that was never given sends nothing and is latched', () async {
+      await edit(
+        authKind: AuthKind.userPassword,
+        credential: const Credential(),
+      );
+      await edit(
+        authKind: AuthKind.quickConnect,
+        credential: const Credential(),
+      );
+      service.server.requests.clear();
+
+      final result = await session().send(_read());
+
+      expect(result, isA<Err<ServiceResponse, HttpError>>());
+      expect(service.server.requests, isEmpty);
+      expect(handler.given, isEmpty);
+      expect(await latched(), isTrue);
+    });
+  });
 }
