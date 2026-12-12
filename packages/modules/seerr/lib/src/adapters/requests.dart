@@ -11,7 +11,7 @@ import 'server.dart';
 
 const _pageSize = 20;
 
-final class SeerrRequestAdapter implements RequestProvider {
+base class SeerrRequestAdapter implements RequestProvider {
   SeerrRequestAdapter(
     InstanceContext context, {
     StreamController<RequestSend>? sends,
