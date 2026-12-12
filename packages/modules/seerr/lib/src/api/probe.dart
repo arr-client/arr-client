@@ -33,6 +33,19 @@ String seerrMinimum(String version, String fallback) {
   };
 }
 
+Future<Result<ServiceResponse, HttpError>> _readStatus(SeerrApi api) async {
+  final quiet = await api.read(
+    'status',
+    query: const {
+      'checkUpdateAvailable': ['false'],
+    },
+  );
+  if (quiet case Err(error: HttpError(failure: Validation()))) {
+    return api.read('status');
+  }
+  return quiet;
+}
+
 String? releaseNumbers(String version) => _release.firstMatch(version)?[1];
 
 ServiceResult<ProbeResult> probeSeerr(
@@ -44,7 +57,7 @@ ServiceResult<ProbeResult> probeSeerr(
   final api = SeerrApi(context);
 
   final String version;
-  switch (await api.read('status')) {
+  switch (await _readStatus(api)) {
     case Err(error: HttpError(failure: NotFound())):
       return const Err(WrongService());
     case Err(:final error):

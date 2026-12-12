@@ -1,6 +1,6 @@
 # Seerr parity: what Seerr, Overseerr and Jellyseerr do, what the app does, what is left
 
-Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows later updated by the pull requests that did the work (the Quick Connect row and the summary were recounted after merging main on 2026-12-12). Nothing was run for the reading itself, on a device or against a server, and no Seerr, Overseerr or Jellyseerr was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fixtures of Seerr 3.5.2 (67 files), Jellyseerr 2.7.3 (18 files) and Overseerr 1.35.0 (17 files), the last two reads only apart from one recorded 404 of Quick Connect in `packages/modules/seerr/test/fixtures`, not against a phone and not against a real server during this audit. `docs/verification-matrix.md:44-46` and `docs/user/supported-versions.md:30,39-40` still list all three as Unverified.
+Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows later updated by the pull requests that did the work (the Quick Connect row and the summary were recounted after merging main on 2026-12-12). Nothing was run for the reading itself, on a device or against a server, and no Seerr, Overseerr or Jellyseerr was built or started: every row was checked by locating the code, and the test that covers it where there is one. Where a row says Done, the files named were found; the tests run against fixtures of Seerr 3.5.2 (68 files), Jellyseerr 2.7.3 (19 files) and Overseerr 1.35.0 (18 files), the last two reads only apart from one recorded 404 of Quick Connect in `packages/modules/seerr/test/fixtures`, not against a phone and not against a real server during this audit. `docs/verification-matrix.md:44-46` and `docs/user/supported-versions.md:30,39-40` still list all three as Unverified.
 
 ## 1. How this was made
 
@@ -15,8 +15,8 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 
 | Status | Rows |
 |---|---|
-| Done | 45 |
-| Partial | 6 |
+| Done | 46 |
+| Partial | 5 |
 | Missing | 5 |
 | Out of scope | 14 |
 | Total | 70 |
@@ -24,7 +24,7 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 Left, in order of priority:
 
 - Left (P1): #607 the real-server round on Seerr 3.5.2 and Jellyseerr 2.7.3 (Overseerr cannot be set up without a Plex account), with recorded writes for 2.7.3.
-- Left (P3): #613 choose server, profile and root folder among the server's own (held for the owner); #614 a Sonarr series or Radarr movie says whether it was requested; #615 issue filters, counts, season or episode; #616 Discover extras; #617 account page; #619 quiet status probe and version table.
+- Left (P3): #613 choose server, profile and root folder among the server's own (held for the owner); #614 a Sonarr series or Radarr movie says whether it was requested; #615 issue filters, counts, season or episode; #616 Discover extras; #617 account page quiet status probe and version table.
 - Already there: the service page and Home tile with request counts and the servers Seerr cannot reach, Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, the state of each season, who requested what, and the episodes of a season, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete, each asking first, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request, for an own request being approved, declined or available, and for a failed request, sign-in with a local account, a media server account, Jellyfin Quick Connect or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
 
 ## 3. What Seerr is, for the app
@@ -54,8 +54,8 @@ Left, in order of priority:
 | Session cookie, CSRF double submit, session end | Both CSRF cookies read from `auth/me` and sent; "invalid csrf token" read as writes refused; 401 or no-permission 403 ends the session and signs in again once. | Done | `seerr/lib/src/api/csrf.dart`; `seerr_api.dart:30-62`; `seerr/test/contract/csrf_test.dart`; `session_test.dart`; `S server/index.ts` 195-227 | none | Stored credential record keeps the password for the sign-in again (core). |
 | Failure classes of a sign-in | Wrong password, disabled login, a login page served as success, a firewall page, no answer: each worded. | Done | `session_handler.dart:52-70`; `probe_test.dart:181-280`; `login_test.dart:97-127` | none | |
 | Product and minimum by version | Major 0 or 1 is Overseerr (minimum 1.34), 2 Jellyseerr (2.0), newer Seerr (3.0); development builds accepted; newer than tested noticed; too old refused with the minimum named. | Done | `seerr/lib/src/api/probe.dart:11-95`; `probe_test.dart:60-180`; `docs/user/supported-versions.md:30,39-40` | none | Tested 3.5.2, 2.7.3, 1.35.0. |
-| Status read without the server's update check | The probe reads bare `status`, which makes the server ask GitHub when its `versionCheck` is on. | Partial | `probe.dart:42-52`; `S server/routes/index.ts` 50-102 | #619 | `?checkUpdateAvailable=false` skips it. Observation from source; to confirm in the round. |
-| Version table and recorded writes for Jellyseerr and Overseerr | Fixtures of 1.35.0 (17 files) and 2.7.3 (18 files, one of them the recorded 404 of Quick Connect) are reads only; 3.5.2 has 67 including every write and the Quick Connect answers. | Partial | `seerr/test/fixtures`; `seerr/test/contract/request_test.dart:192-210` | #607 | Provenance of the 1.35.0 and 2.7.3 files is not recorded in the repository. |
+| Status read without the server's update check | The probe reads `status?checkUpdateAvailable=false`; a server that answers 400 to it (Jellyseerr 2.7.3, Overseerr 1.35.0) is read again with bare `status`. | Done | `seerr/lib/src/api/probe.dart`; `probe_test.dart`; `allow_list_test.dart`; `docs/decisions/2026-12-12-seerr-quiet-status-probe.md` | none | Measured on throwaway servers without a network: bare `status` took 5.2 to 5.3 s on all three (the server waits on GitHub); with the parameter Seerr 3.5.2 answered in 85 ms and Jellyseerr and Overseerr answered 400 `Unknown query parameter` in about 85 ms. |
+| Version table and recorded writes for Jellyseerr and Overseerr | Fixtures of 1.35.0 (18 files) and 2.7.3 (19 files, one of them the recorded 404 of Quick Connect) are reads only; 3.5.2 has 68 including every write and the Quick Connect answers. | Partial | `seerr/test/fixtures`; `seerr/test/contract/request_test.dart:192-210` | #607 | Provenance of the 1.35.0 and 2.7.3 files is not recorded in the repository. |
 | Real-server round, release notes, wiki, device checklist | None; Discover-with-Seerr boxes only. | Partial | `docs/verification-matrix.md:44-46`; `docs/release-checks.md:1179-1189,1605` | #607 | Matrix says Unverified. A Seerr 3.5.2 and a Jellyseerr 2.7.3 can be run with a Jellyfin from `tool/devstack`; Overseerr needs Plex. |
 
 ### Discover and search
@@ -161,7 +161,7 @@ Left, in order of priority:
 
 - P1: #607.
 - P2: none.
-- P3: #613 (held for the owner), #614, #615, #616, #617, #619.
+- P3: #613 (held for the owner), #614, #615, #616, #617.
 
 ## 6. Owner decisions
 
@@ -179,4 +179,4 @@ Left, in order of priority:
 
 Seerr is Unverified: no real Seerr, Overseerr or Jellyseerr was run for the module, and `docs/verification-matrix.md` says so. What exists is contract tests against recorded sanitised fixtures (3.5.2 complete; 2.7.3 and 1.35.0 reads), a local fake server for the CSRF and session tests, and widget tests.
 
-A real round is feasible for Seerr 3.5.2 and Jellyseerr 2.7.3 with `tool/devstack`: the stack already has `seerr` (3.5.2), `jellyfin` (10.11.11), Sonarr and Radarr, and `jellyseerr` 2.7.3 and `overseerr` 1.35.0 in the profile `best-effort`. Seerr and Jellyseerr can be set up with a Jellyfin account, with Radarr and Sonarr linked and a second Radarr as the 4K server; that proves sign-in with a media server account, a local account and the API key, a pending request by a member, an approved request by an administrator (the movie appears in Radarr), approve, decline, retry (point one Radarr at a dead address), delete, issues, quota and the polling notifications. It cannot prove a real download (no indexer), `downloadStatus` progress, or Plex sign-in, and Overseerr 1.35.0 cannot finish its setup wizard without a Plex account, so Overseerr stays best effort. Claims of this document that rest on upstream source only, to be confirmed by the round (#607): the filters and `mediaType` and `sortDirection` on Overseerr and Jellyseerr; `status?checkUpdateAvailable=false` on the older versions; the absence of a `failed` member in `request/count`; and `pageInfo.results` in the list answer.
+A real round is feasible for Seerr 3.5.2 and Jellyseerr 2.7.3 with `tool/devstack`: the stack already has `seerr` (3.5.2), `jellyfin` (10.11.11), Sonarr and Radarr, and `jellyseerr` 2.7.3 and `overseerr` 1.35.0 in the profile `best-effort`. Seerr and Jellyseerr can be set up with a Jellyfin account, with Radarr and Sonarr linked and a second Radarr as the 4K server; that proves sign-in with a media server account, a local account and the API key, a pending request by a member, an approved request by an administrator (the movie appears in Radarr), approve, decline, retry (point one Radarr at a dead address), delete, issues, quota and the polling notifications. It cannot prove a real download (no indexer), `downloadStatus` progress, or Plex sign-in, and Overseerr 1.35.0 cannot finish its setup wizard without a Plex account, so Overseerr stays best effort. Claims of this document that rest on upstream source only, to be confirmed by the round (#607): the filters and `mediaType` and `sortDirection` on Overseerr and Jellyseerr; the absence of a `failed` member in `request/count`; and `pageInfo.results` in the list answer.

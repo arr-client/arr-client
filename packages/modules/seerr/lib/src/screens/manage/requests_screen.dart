@@ -64,7 +64,9 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   void _widen(RequestView view, RequestQuery query) {
     if (widget.focus == null || _widened || view.user == null) return;
     _widened = true;
-    if (query.filter == RequestFilter.all && query.kind == RequestKind.all) {
+    if (query.filter == RequestFilter.all &&
+        query.kind == RequestKind.all &&
+        query.owner == RequestOwner.everyone) {
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -75,6 +77,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
             view.choices.copyWith(
               filter: RequestFilter.all,
               kind: RequestKind.all,
+              owner: RequestOwner.everyone,
             ),
           );
       _announce = true;

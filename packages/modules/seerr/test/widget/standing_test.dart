@@ -451,7 +451,7 @@ void main() {
 
       expect(
         find.text(
-          'Showing all requests, so that the request from the title page is listed.',
+          'Showing the requests of everyone, of every kind and state, so that the request from the title page is listed.',
         ),
         findsOneWidget,
       );
@@ -467,7 +467,10 @@ void main() {
 
       await openSeerr(tester, server, at: 'seerr/requests?request=9');
 
-      expect(find.textContaining('Showing all requests'), findsNothing);
+      expect(
+        find.textContaining('Showing the requests of everyone'),
+        findsNothing,
+      );
       expect(find.text('Opened from the title page'), findsOneWidget);
     });
 
@@ -481,12 +484,81 @@ void main() {
       unawaited(router.push('/instances/i1/seerr/requests?request=9'));
       await settle(tester);
 
-      expect(find.textContaining('Showing all requests'), findsOneWidget);
+      expect(
+        find.textContaining('Showing the requests of everyone'),
+        findsOneWidget,
+      );
       expect(find.text('Opened from the title page'), findsOneWidget);
       final last = server.reads('request').last.query;
       expect(last.containsKey('filter'), isFalse);
       expect(last.containsKey('mediaType'), isFalse);
     });
+  });
+
+  group('the notice of a widened Requests view', () {
+    const notice =
+        'Showing the requests of everyone, of every kind and state, so that the request from the title page is listed.';
+
+    testWidgets('widens Mine to everyone for an account that sees all', (
+      tester,
+    ) async {
+      final server = _manager();
+      final router = await openSeerr(tester, server, at: 'seerr/requests');
+      await tester.ensureVisible(find.text('Mine'));
+      await tapOn(tester, find.text('Mine'));
+      expect(
+        server.reads('request').last.query.containsKey('requestedBy'),
+        isTrue,
+      );
+
+      unawaited(router.push('/instances/i1/seerr/requests?request=9'));
+      await settle(tester);
+
+      expect(find.text(notice), findsOneWidget);
+      expect(find.text('Opened from the title page'), findsOneWidget);
+      expect(
+        server.reads('request').last.query.containsKey('requestedBy'),
+        isFalse,
+      );
+    });
+
+    testWidgets('stays until it is closed, and the choices stay All', (
+      tester,
+    ) async {
+      final server = _manager();
+      await openSeerr(tester, server, at: 'seerr/requests?request=9');
+
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(seconds: 10));
+      }
+      expect(find.text(notice), findsOneWidget);
+
+      await tapOn(
+        tester,
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.byIcon(Icons.close),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(notice), findsNothing);
+      expect(server.reads('request').last.query.containsKey('filter'), isFalse);
+    });
+
+    for (final scale in [2.0, 3.0]) {
+      testWidgets('fits at 320 dp and $scale text', (tester) async {
+        await openSeerr(
+          tester,
+          _manager(),
+          at: 'seerr/requests?request=9',
+          size: const Size(320, 800),
+          textScale: scale,
+        );
+
+        expect(tester.takeException(), isNull);
+        expectTextFits(find.text(notice));
+      });
+    }
   });
 
   group('the requester of a request', () {

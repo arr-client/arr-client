@@ -416,7 +416,7 @@
   "@requestFocused": {"description": "Marks the request on the Requests screen that was opened from a title page."},
   "requestFocusedUnread": "That request could not be found yet: the next page of requests could not be read.",
   "@requestFocusedUnread": {"description": "The request opened from a title page was not on the pages read, and the next page could not be read."},
-  "requestFocusedWidened": "Showing all requests, so that the request from the title page is listed.",
+  "requestFocusedWidened": "Showing the requests of everyone, of every kind and state, so that the request from the title page is listed.",
   "@requestFocusedWidened": {"description": "The filter or type choice was cleared because the request opened from a title page may not be in it."},
   "requestFocusedGone": "That request is no longer in the list.",
   "@requestFocusedGone": {"description": "The request opened from a title page is not in the list."},
