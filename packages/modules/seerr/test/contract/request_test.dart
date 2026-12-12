@@ -73,6 +73,26 @@ void main() {
       _expectMatches(made, recorded('request_created_movie'));
     });
 
+    test('reads an approved request of an administrator', () async {
+      final made = valueOf(
+        await requests(server('request_created_admin'))
+            .request(title(tmdbId: 603, mediaId: 1), is4k: false),
+      );
+
+      expect(made.status, RequestStatus.approved);
+      _expectMatches(made, recorded('request_created_admin'));
+    });
+
+    test('reads a pending request of a member', () async {
+      final made = valueOf(
+        await requests(server('request_created_user'))
+            .request(title(tmdbId: 10331, mediaId: 9), is4k: false),
+      );
+
+      expect(made.status, RequestStatus.pending);
+      _expectMatches(made, recorded('request_created_user'));
+    });
+
     test('asks for chosen seasons in 4K', () async {
       final http = server('request_created_tv');
 
@@ -242,6 +262,43 @@ void main() {
       expect(http.reads('auth/me'), isEmpty);
     });
 
+    test(
+      'asks for those that failed and reads when they last changed',
+      () async {
+        final http = FakeSeerr()
+          ..set('GET api/v1/request', ok(fixture('requests_failed')));
+
+        final page = valueOf(await requests(http).list(failedOnly: true));
+
+        final query = http.reads('request').single.query;
+        expect(query['filter'], ['failed']);
+        expect(query, isNot(contains('requestedBy')));
+        expect(http.reads('auth/me'), isEmpty);
+        expect(page.items.single.status, RequestStatus.failed);
+        expect(
+          page.items.single.updatedAt,
+          DateTime.utc(2026, 12, 12, 7, 24, 23),
+        );
+      },
+    );
+
+    test('reads a request without the time it changed, from the recorded one '
+        'with updatedAt removed', () async {
+      final first = results('requests_failed').first..remove('updatedAt');
+      final http = FakeSeerr()
+        ..set(
+          'GET api/v1/request',
+          json({
+            ...recorded('requests_failed'),
+            'results': [first],
+          }),
+        );
+
+      final page = valueOf(await requests(http).list(failedOnly: true));
+
+      expect(page.items.single.updatedAt, isNull);
+    });
+
     for (final product in Product.values) {
       test('asks ${product.label} for the signed-in user\'s own', () async {
         final http = FakeSeerr(product: product)
@@ -344,6 +401,31 @@ void main() {
           expect(failureOf<void>(await run(requests(http))), isA<Forbidden>());
           expect(http.writes, hasLength(1));
         });
+      });
+    }
+
+    for (final (name, status, run) in [
+      (
+        'approve',
+        RequestStatus.approved,
+        (RequestProvider provider) => provider.approve(9),
+      ),
+      (
+        'decline',
+        RequestStatus.declined,
+        (RequestProvider provider) => provider.decline(9),
+      ),
+      (
+        'retry',
+        RequestStatus.failed,
+        (RequestProvider provider) => provider.retry(9),
+      ),
+    ]) {
+      test('reads the status the server answered to $name', () async {
+        final http = FakeSeerr()
+          ..set('POST api/v1/request/9/$name', ok(fixture(name)));
+
+        expect(valueOf(await run(requests(http))), status);
       });
     }
 

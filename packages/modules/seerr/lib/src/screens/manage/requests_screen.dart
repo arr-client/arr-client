@@ -9,6 +9,7 @@ import 'package:ui/ui.dart';
 import '../../l10n/generated/seerr_localizations.dart';
 import '../../routes.dart';
 import '../labels.dart';
+import '../request_look.dart';
 import '../request_sends.dart';
 import '../seerr_source.dart';
 import '../title_parts.dart';
@@ -31,36 +32,84 @@ class RequestsScreen extends ConsumerStatefulWidget {
 enum _Change { approve, decline, retry, delete }
 
 class _RequestsScreenState extends ConsumerState<RequestsScreen> {
+  final _asking = <int>{};
+
   Future<void> _change(
     MediaRequest request,
     String name,
     _Change change,
   ) async {
+    if (!_asking.add(request.id)) return;
+    try {
+      await _ask(request, name, change);
+    } finally {
+      _asking.remove(request.id);
+    }
+  }
+
+  Future<void> _ask(MediaRequest request, String name, _Change change) async {
     final strings = SeerrLocalizations.of(context);
     final source = widget.source;
-    if (change == _Change.decline || change == _Change.delete) {
-      final delete = change == _Change.delete;
-      final requester = serverText(request.requestedBy.name);
-      final confirmed = await showConfirmDialog(
-        context,
-        title: delete ? strings.deleteTitle : strings.declineTitle,
-        target: [
-          name,
-          if (request.is4k) strings.variant4k,
-          ?_seasonsOf(strings, request),
-          if (requester != null) strings.requestedBy(requester),
-        ].join(' · '),
-        consequence: delete
-            ? strings.deleteConsequence
-            : strings.declineConsequence,
-        confirmLabel: delete ? strings.deleteRequest : strings.declineRequest,
-      );
-      if (!confirmed || !mounted) return;
+    final series = request.titleRef.mediaType == DiscoveryMediaType.series;
+    final requester = serverText(request.requestedBy.name);
+    final target = [
+      name,
+      if (request.is4k) strings.variant4k,
+      ?_seasonsOf(strings, request),
+      if (requester != null) strings.requestedBy(requester),
+    ].join(' · ');
+    final String title;
+    final String consequence;
+    final String confirmLabel;
+    switch (change) {
+      case _Change.approve:
+        title = strings.approveTitle;
+        consequence = series
+            ? strings.approveSendsSonarr(name)
+            : strings.approveSendsRadarr(name);
+        confirmLabel = strings.approveAndSend;
+      case _Change.retry:
+        title = strings.retryTitle;
+        consequence = series
+            ? strings.retrySendsSonarr(name)
+            : strings.retrySendsRadarr(name);
+        confirmLabel = strings.retryAndSend;
+      case _Change.decline:
+        title = strings.declineTitle;
+        consequence = strings.declineConsequence;
+        confirmLabel = strings.declineRequest;
+      case _Change.delete:
+        title = strings.deleteTitle;
+        consequence = strings.deleteConsequence;
+        confirmLabel = strings.deleteRequest;
+    }
+    final confirmed = await showConfirmDialog(
+      context,
+      title: title,
+      target: target,
+      consequence: consequence,
+      confirmLabel: confirmLabel,
+      destructive: change == _Change.decline || change == _Change.delete,
+    );
+    if (!confirmed || !mounted) return;
+
+    if (change != _Change.delete) {
+      final expected = change == _Change.retry
+          ? RequestStatus.failed
+          : RequestStatus.pending;
+      final refusal = await _recheck(request.id, name, expected, change);
+      if (!mounted) return;
+      if (refusal != null) {
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(refusal)));
+        return;
+      }
     }
 
     final requests = source.requests;
     final id = request.id;
-    final sending = ref.read(manageSendsProvider.notifier).send<void>(
+    final sending = ref.read(manageSendsProvider.notifier).send<Object?>(
       source,
       ChangeKind.request,
       id,
@@ -73,18 +122,123 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       title: request.titleRef,
     );
     if (sending == null) return;
-    await reportChange<void>(
+    final result = await sending;
+    if (!mounted) return;
+    final readBack = switch (result) {
+      Err(error: Conflict() || OutcomeUnknown()) => await _readBack(id),
+      _ => null,
+    };
+    if (!mounted) return;
+    await reportChange<Object?>(
       context,
-      sending: sending,
-      accepted: switch (change) {
-        _Change.approve => strings.approved(name),
-        _Change.decline => strings.declined(name),
-        _Change.retry => strings.retried(name),
-        _Change.delete => strings.deleted(name),
+      sending: Future.value(result),
+      accepted: switch (result) {
+        Ok(value: final RequestStatus status) => _answered(
+          strings,
+          change,
+          status,
+          name,
+          series,
+        ),
+        _ => strings.deleted(name),
       },
-      unknown: strings.changeUnknown(name),
+      unknown: [strings.changeUnknown(name), ?readBack].join(' '),
       refused: (reason) => strings.changeRefused(name, reason),
+      explain: (failure) => switch (failure) {
+        Conflict() => [
+          change == _Change.retry
+              ? strings.requestNotFailed(name)
+              : strings.requestNotWaiting(name),
+          ?readBack,
+        ].join(' '),
+        NotFound() => strings.requestGone(name),
+        Forbidden() => strings.requestNotAllowed(name),
+        _ => null,
+      },
     );
+  }
+
+  RequestStatus? _promised(_Change change) => switch (change) {
+    _Change.approve || _Change.retry => RequestStatus.approved,
+    _Change.decline => RequestStatus.declined,
+    _Change.delete => null,
+  };
+
+  String _answered(
+    SeerrLocalizations strings,
+    _Change change,
+    RequestStatus status,
+    String name,
+    bool series,
+  ) {
+    if (status == _promised(change)) {
+      return switch (change) {
+        _Change.approve =>
+          series
+              ? strings.approvedSentSonarr(name)
+              : strings.approvedSentRadarr(name),
+        _Change.retry =>
+          series
+              ? strings.retriedSentSonarr(name)
+              : strings.retriedSentRadarr(name),
+        _Change.decline || _Change.delete => strings.declined(name),
+      };
+    }
+    return switch (requestStatusLabel(strings, status)) {
+      final label? => strings.answerStatus(name, label),
+      null => strings.answerStatusUnknown(name),
+    };
+  }
+
+  Future<String?> _recheck(
+    int id,
+    String name,
+    RequestStatus expected,
+    _Change change,
+  ) async {
+    final strings = SeerrLocalizations.of(context);
+    final found = await _reread(id);
+    return switch (found) {
+      _Unread() => strings.askNotChecked(name),
+      _Missing() => strings.requestGone(name),
+      _Found(:final status) when status == expected => null,
+      _Found(:final status) => [
+        change == _Change.retry
+            ? strings.requestNotFailed(name)
+            : strings.requestNotWaiting(name),
+        ?_statusSentence(strings, status),
+      ].join(' '),
+    };
+  }
+
+  Future<String> _readBack(int id) async {
+    final strings = SeerrLocalizations.of(context);
+    return switch (await _reread(id)) {
+      _Unread() => strings.readBackFailed,
+      _Missing() => strings.readBackGone,
+      _Found(:final status) =>
+        _statusSentence(strings, status) ?? strings.readBackFailed,
+    };
+  }
+
+  String? _statusSentence(SeerrLocalizations strings, RequestStatus status) =>
+      switch (requestStatusLabel(strings, status)) {
+        final label? => strings.readBackStatus(label),
+        null => null,
+      };
+
+  Future<_Read> _reread(int id) async {
+    final provider = requestListProvider(widget.source);
+    await ref.read(provider.notifier).reload();
+    if (!mounted) return const _Unread();
+    final state = ref.read(provider);
+    if (state is! ViewData<Listing<MediaRequest>> || state.staleness != null) {
+      return const _Unread();
+    }
+    for (final item in state.value.items) {
+      if (item.id == id) return _Found(item.status);
+    }
+    return const _Missing();
   }
 
   @override
@@ -117,6 +271,24 @@ String? _seasonsOf(SeerrLocalizations strings, MediaRequest request) {
     [for (final number in seasons) number == 0 ? strings.specials : '$number']
         .join(', '),
   );
+}
+
+sealed class _Read {
+  const _Read();
+}
+
+final class _Unread extends _Read {
+  const _Unread();
+}
+
+final class _Missing extends _Read {
+  const _Missing();
+}
+
+final class _Found extends _Read {
+  const _Found(this.status);
+
+  final RequestStatus status;
 }
 
 class _RequestRow extends ConsumerWidget {
@@ -177,9 +349,48 @@ class _RequestRow extends ConsumerWidget {
     ];
 
     final requester = serverText(request.requestedBy.name);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
+    final look = requestLook(strings, request.status, request.availability);
+    final tone = look?.tone(context);
+    final fetching = isFetching(request.status, request.availability);
+    final first = request.fetches.isEmpty ? null : request.fetches.first;
+    final progress = first == null
+        ? null
+        : [
+            if (first.fraction case final fraction?)
+              strings.fetchPercent((fraction * 100).floor()),
+            if (first.timeLeft case final left?)
+              strings.fetchTimeLeft(formatDuration(context, left)),
+            if (first.status case final status?) strings.fetchStatus(status),
+          ].join(' · ');
+    final created = request.createdAt;
+
+    Widget card(Widget child) {
+      if (tone == null || look == null) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: child,
+        );
+      }
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: StateAccent(
+          state: look.state,
+          child: ColoredBox(
+            color: tone.container,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: tone.onContainer),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return card(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MergeSemantics(
@@ -207,6 +418,7 @@ class _RequestRow extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (look != null) RequestStateChip(look),
                         Text(name, style: theme.textTheme.titleMedium),
                         Text(
                           [
@@ -219,13 +431,36 @@ class _RequestRow extends ConsumerWidget {
                           Text(seasons),
                         if (requester != null)
                           Text(strings.requestedBy(requester)),
-                        if (requestStatusLabel(strings, request.status)
-                            case final status?)
-                          IconLine(Icons.assignment_outlined, status),
-                        IconLine(
-                          availabilityIcon(request.availability),
-                          availabilityLabel(strings, request.availability),
-                        ),
+                        if (created != null)
+                          Text(
+                            strings.requestedOn(formatDay(context, created)),
+                          ),
+                        if (fetching &&
+                            progress == null &&
+                            request.availability != Availability.partial)
+                          IconLine(
+                            Icons.hourglass_empty,
+                            strings.approvedNotAvailable,
+                          ),
+                        if (fetching && progress != null && progress.isNotEmpty)
+                          IconLine(Icons.downloading, progress),
+                        if (fetching && first?.fraction != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: LinearProgressIndicator(
+                              value: first!.fraction,
+                              color: tone?.accent,
+                              backgroundColor: tone?.accent.withValues(
+                                alpha: 0.25,
+                              ),
+                              semanticsLabel: progress,
+                            ),
+                          ),
+                        if (look == null)
+                          IconLine(
+                            availabilityIcon(request.availability),
+                            availabilityLabel(strings, request.availability),
+                          ),
                       ],
                     ),
                   ),

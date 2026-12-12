@@ -5,6 +5,16 @@ import 'service_permission.dart';
 import 'service_user.dart';
 import 'session_user.dart';
 
+final class RequestFetch {
+  const RequestFetch({this.fraction, this.timeLeft, this.status});
+
+  final double? fraction;
+
+  final Duration? timeLeft;
+
+  final String? status;
+}
+
 final class MediaRequest {
   const MediaRequest({
     required this.id,
@@ -14,6 +24,9 @@ final class MediaRequest {
     required this.availability,
     required this.is4k,
     this.seasons = const [],
+    this.createdAt,
+    this.updatedAt,
+    this.fetches = const [],
   });
 
   final int id;
@@ -29,6 +42,12 @@ final class MediaRequest {
   final List<int> seasons;
 
   final bool is4k;
+
+  final DateTime? createdAt;
+
+  final DateTime? updatedAt;
+
+  final List<RequestFetch> fetches;
 
   bool canBeDeletedBy(SessionUser user) =>
       user.permissions.contains(ServicePermission.manageRequests) ||

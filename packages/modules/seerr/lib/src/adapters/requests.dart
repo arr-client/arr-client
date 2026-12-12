@@ -152,6 +152,7 @@ base class SeerrRequestAdapter implements RequestProvider {
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+    bool failedOnly = false,
   }) async {
     int? requestedBy;
     if (ownOnly) {
@@ -175,7 +176,10 @@ base class SeerrRequestAdapter implements RequestProvider {
       ),
       query: {
         ..._paging(page),
-        if (pendingOnly) 'filter': ['pending'],
+        if (failedOnly)
+          'filter': ['failed']
+        else if (pendingOnly)
+          'filter': ['pending'],
         if (requestedBy != null) 'requestedBy': ['$requestedBy'],
       },
     );
@@ -190,16 +194,16 @@ base class SeerrRequestAdapter implements RequestProvider {
       page < requireInt(asObject(object['pageInfo']), 'pages');
 
   @override
-  ServiceResult<void> approve(int requestId) =>
-      _change(HttpMethod.post, 'request/$requestId/approve');
+  ServiceResult<RequestStatus> approve(int requestId) =>
+      _decide('request/$requestId/approve');
 
   @override
-  ServiceResult<void> decline(int requestId) =>
-      _change(HttpMethod.post, 'request/$requestId/decline');
+  ServiceResult<RequestStatus> decline(int requestId) =>
+      _decide('request/$requestId/decline');
 
   @override
-  ServiceResult<void> retry(int requestId) =>
-      _change(HttpMethod.post, 'request/$requestId/retry');
+  ServiceResult<RequestStatus> retry(int requestId) =>
+      _decide('request/$requestId/retry');
 
   @override
   ServiceResult<void> delete(int requestId) =>
@@ -213,6 +217,15 @@ base class SeerrRequestAdapter implements RequestProvider {
     Err(:final error) => Err(error.failure),
     Ok() => const Ok(null),
   };
+
+  ServiceResult<RequestStatus> _decide(String path) async {
+    switch (await _api.write(HttpMethod.post, path)) {
+      case Err(:final error):
+        return Err(error.failure);
+      case Ok(:final value):
+        return decode(value, (object) => requestStatusOf(object['status']));
+    }
+  }
 
   @override
   ServiceResult<ResultPage<Issue>> issues({int page = 1}) async {

@@ -29,6 +29,7 @@ const _descriptor = ModuleDescriptor(
   authKinds: [
     AuthKind.userPassword,
     AuthKind.mediaServerAccount,
+    AuthKind.quickConnect,
     AuthKind.apiKey,
   ],
   apiKeyHeader: ApiKeyHeader(

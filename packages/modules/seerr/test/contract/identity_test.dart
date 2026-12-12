@@ -9,6 +9,10 @@ const _series = ServicePermission.requestSeries;
 const _movies4k = ServicePermission.request4kMovies;
 const _series4k = ServicePermission.request4kSeries;
 const _manage = ServicePermission.manageRequests;
+const _approveMovies = ServicePermission.autoApproveMovies;
+const _approveSeries = ServicePermission.autoApproveSeries;
+const _approve4kMovies = ServicePermission.autoApprove4kMovies;
+const _approve4kSeries = ServicePermission.autoApprove4kSeries;
 const _report = ServicePermission.reportIssues;
 const _view = ServicePermission.viewIssues;
 const _resolve = ServicePermission.manageIssues;
@@ -44,15 +48,30 @@ void main() {
       '4K': (Bits.request4k, {_movies4k, _series4k}),
       '4K movies': (Bits.request4kMovie, {_movies4k}),
       '4K series': (Bits.request4kTv, {_series4k}),
-      'manage requests': (Bits.manageRequests, {_manage}),
+      'manage requests': (
+        Bits.manageRequests,
+        {
+          _manage,
+          _approveMovies,
+          _approveSeries,
+          _approve4kMovies,
+          _approve4kSeries,
+        },
+      ),
+      'auto-approve': (Bits.autoApprove, {_approveMovies, _approveSeries}),
+      'auto-approve movies': (Bits.autoApproveMovie, {_approveMovies}),
+      'auto-approve series': (Bits.autoApproveTv, {_approveSeries}),
+      'auto-approve 4K': (
+        Bits.autoApprove4k,
+        {_approve4kMovies, _approve4kSeries},
+      ),
+      'auto-approve 4K movies': (Bits.autoApprove4kMovie, {_approve4kMovies}),
+      'auto-approve 4K series': (Bits.autoApprove4kTv, {_approve4kSeries}),
       'create issues': (Bits.createIssues, {_report, _view}),
       'view issues': (Bits.viewIssues, {_view}),
       'manage issues': (Bits.manageIssues, {_report, _view, _resolve}),
       'bits the app has no use for': (
-        Bits.manageUsers |
-            Bits.autoApprove |
-            Bits.requestAdvanced |
-            Bits.requestView,
+        Bits.manageUsers | Bits.requestAdvanced | Bits.requestView,
         {},
       ),
       'several': (
@@ -67,6 +86,18 @@ void main() {
     }
 
     for (final product in Product.values) {
+      test(
+        'of an account that approves its own requests on ${product.label}',
+        () async {
+          final http = _server(
+            Bits.autoApproveMovie | Bits.autoApprove4kTv,
+            product: product,
+          );
+
+          expect(await _granted(http), {_approveMovies, _approve4kSeries});
+        },
+      );
+
       test('of an administrator of ${product.label}', () async {
         final http = _server(Bits.admin, product: product);
 

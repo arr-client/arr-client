@@ -58,6 +58,7 @@ class _Server implements RequestOverview {
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+    bool failedOnly = false,
   }) async => Ok(ResultPage(items: const [], page: page, hasMore: false));
 
   @override

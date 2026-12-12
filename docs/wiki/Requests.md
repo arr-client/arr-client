@@ -12,6 +12,11 @@ best-effort basis; add them as Seerr (see
 - Open a title and press **Request** (or **Request in 4K**). For a series you choose seasons; some
   servers take only all remaining seasons together. The app checks what your account may do, and says
   when it may not request, or when the title is already available or requested.
+- Before you send, the request screen says what your account's request will do: be approved at once
+  and passed on to Radarr or Sonarr if one is set up in Seerr, or wait for a manager to approve it.
+  After you send, the message
+  says what the server answered: waiting, approved, or approved and being fetched. It never says
+  approved unless the server did.
 - A request quota screen shows how much of your account's limit is used, where the server has one.
 
 If the connection breaks while a request is sent, the app says it does not know whether it arrived
@@ -20,9 +25,18 @@ and does not send it again by itself. Check the status first.
 ## Manage requests and issues
 
 When your account may, **Discover** also has **Requests** and **Issues** tabs. Requests can be
-approved, declined (asks first), retried or deleted (asks first; files and downloads stay). Issues can
+approved (asks first; it is sent to Radarr or Sonarr at once), declined (asks first), retried (asks first) or deleted (asks first; files and downloads stay). The app says what the server answered. Issues can
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
+
+Each request in the list is a coloured card with a word and an icon, so colour is never the only sign:
+**Waiting for approval** (orange), **Approved, being fetched** (purple), **Available** and **Completed**
+(green), **Partly available** (amber), **Declined** and **Failed** (red), and grey for **Removed**,
+**Blocklisted** or a status the app does not know. A card says when the request was made. For an approved request whose title is not there yet it says
+**Approved. Not available yet.** until the server reports a download, then the percent, the time left and the
+status of the first download, with a bar. Discover and the title page use the same states for the standard and
+the 4K version; a title that is there says so even if its newest request was declined or failed, and adds a line
+about that request.
 
 ## The Seerr page and tile
 

@@ -161,6 +161,7 @@ void main() {
         'apiKey',
         'userPassword',
         'mediaServerAccount',
+        'quickConnect',
         'none',
       ]);
       expect(names(InstanceLinkType.values), ['subtitlesFor']);
@@ -183,6 +184,10 @@ void main() {
         'request4kMovies',
         'request4kSeries',
         'manageRequests',
+        'autoApproveMovies',
+        'autoApproveSeries',
+        'autoApprove4kMovies',
+        'autoApprove4kSeries',
         'reportIssues',
         'viewIssues',
         'manageIssues',

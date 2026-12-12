@@ -83,7 +83,8 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
         if (result case Err(:final error)) failure = error;
         return result;
       },
-      acceptedMessage: strings.requestSent(title.title),
+      acceptedMessage: strings.requestSentUnclear(title.title),
+      describeAccepted: (request) => _accepted(strings, title, request),
       describeFailure: (message) => switch (failure) {
         OutcomeUnknown() => strings.requestOutcomeUnknown(title.title),
         Conflict() => strings.requestExists(title.title),
@@ -98,6 +99,26 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
     if (result is Ok && mounted && (route?.isCurrent ?? false)) {
       await Navigator.maybePop(context);
     }
+  }
+
+  static String _accepted(
+    SeerrLocalizations strings,
+    DiscoveryTitle title,
+    MediaRequest request,
+  ) {
+    final name = title.title;
+    final movie = title.mediaType == DiscoveryMediaType.movie;
+    return switch (request.status) {
+      RequestStatus.pending => strings.requestSentWaiting(name),
+      RequestStatus.approved
+          when request.availability == Availability.processing =>
+        strings.requestSentProcessing(name),
+      RequestStatus.approved =>
+        movie
+            ? strings.requestSentApprovedMovie(name)
+            : strings.requestSentApprovedSeries(name),
+      _ => strings.requestSentUnclear(name),
+    };
   }
 
   @override
@@ -203,6 +224,17 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
               Text(quotaLabel(strings, usage)),
             ],
             if (seasons != null) ..._seasons(context, seasons, open),
+            const SizedBox(height: 16),
+            Text(switch (title.requestPlan(
+              user.permissions,
+              is4k: widget.is4k,
+            )) {
+              RequestPlan.approvedAtOnce =>
+                isSeries
+                    ? strings.requestPlanApprovedSeries
+                    : strings.requestPlanApprovedMovie,
+              RequestPlan.waiting => strings.requestPlanWaiting,
+            }),
             if (mark == SendMark.unknown) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(strings.sendUnknown)),
