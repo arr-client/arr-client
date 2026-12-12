@@ -10,6 +10,7 @@ Future<Result<T, ServiceFailure>> reportChange<T>(
   required String accepted,
   required String unknown,
   required String Function(String reason) refused,
+  String? Function(ServiceFailure failure)? explain,
 }) {
   ServiceFailure? failure;
   Result<T, ServiceFailure> note(Result<T, ServiceFailure> result) {
@@ -21,8 +22,11 @@ Future<Result<T, ServiceFailure>> reportChange<T>(
     context,
     action: () => sending.then(note),
     acceptedMessage: accepted,
-    describeFailure: (message) =>
-        failure is OutcomeUnknown ? unknown : refused(message),
+    describeFailure: (message) => switch (failure) {
+      OutcomeUnknown() => unknown,
+      final failed? => explain?.call(failed) ?? refused(message),
+      null => refused(message),
+    },
     onRefresh: () {},
   );
 }
