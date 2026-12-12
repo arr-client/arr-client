@@ -24,4 +24,6 @@ enum ServicePermission {
   viewIssues,
 
   manageIssues,
+
+  chooseDestination,
 }

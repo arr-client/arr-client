@@ -17,6 +17,13 @@ best-effort basis; add them as Seerr (see
   After you send, the message
   says what the server answered: waiting, approved, or approved and being fetched. It never says
   approved unless the server did.
+- An account that may choose where a request goes (the "request advanced" right in Seerr, or a
+  manager) also sees **Where it goes** on the request screen: the Radarr or Sonarr server, if Seerr has
+  more than one of the right kind (the 4K servers for a 4K request), and the quality profile, each by
+  the name Seerr gives it. Nothing is chosen at first: the server marked default and "The server's
+  default" profile apply, and the request is sent without a choice. The folder is always the server's
+  own, and no address, key or folder is shown. If the servers cannot be read the screen says so and the
+  request goes to Seerr's defaults. Other accounts see no such choice; Seerr would ignore it.
 - A request quota screen shows how much of your account's limit is used, where the server has one.
 
 If the connection breaks while a request is sent, the app says it does not know whether it arrived

@@ -142,6 +142,13 @@ void main() {
         'is4k': true,
         'seasons': [1, 2],
       }),
+      _post('request', {..._movie, 'serverId': 0, 'profileId': 4}),
+      _post('request', {..._movie, 'serverId': 12}),
+      _post('request', {..._movie, 'profileId': 4}),
+      _get('service/radarr'),
+      _get('service/sonarr'),
+      _get('service/radarr/0'),
+      _get('service/sonarr/12'),
       _request(HttpMethod.delete, 'api/v1/request/9'),
       _post('request/9/approve'),
       _post('request/9/decline'),
@@ -201,9 +208,29 @@ void main() {
       _post('request/9/pending'),
       _request(HttpMethod.delete, 'api/v1/issue/4'),
       _post('request', {..._movie, 'userId': 1}),
-      _post('request', {..._movie, 'serverId': 0}),
-      _post('request', {..._movie, 'profileId': 4}),
       _post('request', {..._movie, 'rootFolder': '/x'}),
+      _post('request', {
+        ..._movie,
+        'tags': [1],
+      }),
+      _post('request', {..._movie, 'languageProfileId': 1}),
+      _post('request', {..._movie, 'ServerId': 0}),
+      _get('service/sonarr/lookup/1396'),
+      _get('service/radarr/lookup/603'),
+      _get('service/radarr/0/rootfolders'),
+      _get('service/radarr/abc'),
+      _get('service/radarr/-1'),
+      _get('service/lidarr'),
+      _get('service'),
+      _get(
+        'service/radarr',
+        query: {
+          'apiKey': ['x'],
+        },
+      ),
+      _post('service/radarr'),
+      _post('service/radarr/0'),
+      _request(HttpMethod.delete, 'api/v1/service/radarr/0'),
       _post('request', {..._movie, 'ignoreQuota': true}),
       _post('issue', {
         'issueType': 1,
@@ -261,6 +288,31 @@ void main() {
       );
     }
   });
+
+  test(
+    'refuses a destination that is not a plain server or profile number',
+    () {
+      for (final field in ['serverId', 'profileId']) {
+        for (final value in <Object?>[
+          -1,
+          1.5,
+          '',
+          'x',
+          '1; 2',
+          '12345678901',
+          true,
+          [1],
+          {'id': 1},
+        ]) {
+          expect(
+            allowList.permits(_post('request', {..._movie, field: value})),
+            isFalse,
+            reason: '$field $value',
+          );
+        }
+      }
+    },
+  );
 
   test('refuses a request list asked for outside the closed values', () {
     final refused = [

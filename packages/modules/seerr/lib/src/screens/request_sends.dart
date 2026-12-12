@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../adapters/destinations.dart';
 import 'manage/manage_changes.dart';
 import 'quota_controller.dart';
 import 'seasons_controller.dart';
@@ -25,6 +26,7 @@ final class RequestSends extends Notifier<Map<SendKey, SendMark>> {
     DiscoveryTitle title, {
     required bool is4k,
     List<int> seasons = const [],
+    Destination? destination,
   }) {
     final wanted = DiscoveryRef(
       mediaType: title.mediaType,
@@ -34,7 +36,7 @@ final class RequestSends extends Notifier<Map<SendKey, SendMark>> {
     final before = state[key];
     if (before == SendMark.sending) return null;
     _mark(key, SendMark.sending);
-    return _send(source, title, key, seasons, before);
+    return _send(source, title, key, seasons, destination, before);
   }
 
   Future<Result<MediaRequest, ServiceFailure>> _send(
@@ -42,10 +44,16 @@ final class RequestSends extends Notifier<Map<SendKey, SendMark>> {
     DiscoveryTitle title,
     SendKey key,
     List<int> seasons,
+    Destination? destination,
     SendMark? before,
   ) async {
     final result = await source.guard(
-      () => source.requests.request(title, is4k: key.is4k, seasons: seasons),
+      () => source.requests.request(
+        title,
+        is4k: key.is4k,
+        seasons: seasons,
+        destination: destination,
+      ),
       otherwise: const OutcomeUnknown(),
     );
     if (!ref.mounted) return result;
