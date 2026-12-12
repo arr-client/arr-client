@@ -326,7 +326,7 @@ void main() {
       expect(http.reads('auth/me'), isEmpty);
     });
 
-    for (final version in ['2.2.0', '2.7.3']) {
+    for (final version in ['2.6.0', '2.7.3']) {
       test('sends type and direction to Jellyseerr $version', () async {
         final http = serving(Product.jellyseerr, 'requests');
         final provider = adapter(http, version: version);
@@ -345,6 +345,30 @@ void main() {
         expect(asked(http)['mediaType'], ['movie']);
         expect(asked(http)['sortDirection'], ['asc']);
       });
+    }
+
+    for (final version in ['2.2.0', '2.5.2']) {
+      test(
+        'sends the direction but not the type to Jellyseerr $version',
+        () async {
+          final http = serving(Product.jellyseerr, 'requests');
+          final provider = adapter(http, version: version);
+
+          valueOf(
+            await provider.filtered(
+              const RequestQuery(
+                kind: RequestKind.movie,
+                order: RequestOrder.oldest,
+              ),
+            ),
+          );
+
+          expect(provider.narrowsByType, isFalse);
+          expect(provider.ordersBothWays, isTrue);
+          expect(asked(http), isNot(contains('mediaType')));
+          expect(asked(http)['sortDirection'], ['asc']);
+        },
+      );
     }
 
     for (final (product, version) in [

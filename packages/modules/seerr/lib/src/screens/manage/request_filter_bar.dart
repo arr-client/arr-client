@@ -119,8 +119,11 @@ class RequestFilterBar extends ConsumerWidget {
                 icon: requestFilterIcon(filter),
                 state: requestFilterTone(filter),
                 selected: query.filter == filter,
-                onSelected: () =>
-                    controller.choose(view.choices.copyWith(filter: filter)),
+                onSelected: () {
+                  if (query.filter != filter) {
+                    controller.choose(view.choices.copyWith(filter: filter));
+                  }
+                },
               ),
           ],
         ),

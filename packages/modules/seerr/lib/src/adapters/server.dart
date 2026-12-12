@@ -29,11 +29,15 @@ final class SeerrServer {
 
   bool get narrowsRequestsByType => switch (_product) {
     'Overseerr' => false,
-    'Jellyseerr' => _since('2.2.0'),
+    'Jellyseerr' => _since('2.6.0'),
     _ => true,
   };
 
-  bool get ordersRequestsBothWays => narrowsRequestsByType;
+  bool get ordersRequestsBothWays => switch (_product) {
+    'Overseerr' => false,
+    'Jellyseerr' => _since('2.2.0'),
+    _ => true,
+  };
 
   String proxiedPoster(String size, String path) =>
       'imageproxy/${_recent ? 'tmdb/' : ''}t/p/$size$path';

@@ -255,6 +255,11 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       controller: ref.read(requestListProvider(source).notifier),
       header: RequestFilterBar(source: source),
       forbiddenMessage: strings.requestsForbidden,
+      rejectedMessage: strings.requestsRejected,
+      rejectedLabel: strings.requestsShowAll,
+      onRejected: () => ref
+          .read(requestViewProvider(source.instanceId).notifier)
+          .choose(const RequestChoices(filter: RequestFilter.all)),
       emptyMessage: requestsEmptyMessage(
         strings,
         query,

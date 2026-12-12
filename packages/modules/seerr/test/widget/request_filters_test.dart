@@ -9,12 +9,19 @@ import '../contract/support.dart';
 import 'support.dart';
 
 class _Server extends FakeSeerr {
-  _Server({this.me});
+  _Server({this.me, this.refusesType = false});
 
   final Answer? me;
 
+  final bool refusesType;
+
   @override
   Answer decide(ServiceRequest request) {
+    if (refusesType &&
+        request.path == 'api/v1/request' &&
+        request.query.containsKey('mediaType')) {
+      return answered(400, '');
+    }
     if (request.method == HttpMethod.get &&
         request.path == 'api/v1/request' &&
         on['GET api/v1/request'] == null) {
@@ -157,6 +164,38 @@ void main() {
       expect(find.text('There are no series requests.'), findsOneWidget);
       await _choose(tester, 'Failed');
       expect(find.text('There are no failed series requests.'), findsOneWidget);
+    });
+
+    testWidgets('read nothing again where the chosen state is the shown one', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _open(tester, server);
+      final before = server.reads('request').length;
+
+      await _choose(tester, 'Waiting for approval');
+
+      expect(server.reads('request'), hasLength(before));
+    });
+
+    testWidgets('offer all requests where the server rejects the type', (
+      tester,
+    ) async {
+      final server = _Server(refusesType: true);
+      await _open(tester, server);
+
+      await _choose(tester, 'Movies');
+
+      expect(
+        find.text(
+          'This server did not accept the filter or the order that was chosen.',
+        ),
+        findsOneWidget,
+      );
+      await tapOn(tester, find.text('Show all requests'));
+      expect(server.lastAsked, isNot(contains('mediaType')));
+      expect(server.lastAsked, isNot(contains('filter')));
+      expect(find.textContaining('Requested by'), findsWidgets);
     });
 
     testWidgets('narrow to movies and back with the same chip', (tester) async {

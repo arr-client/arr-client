@@ -75,6 +75,9 @@ class ListingScaffold<T> extends StatelessWidget {
     required this.row,
     this.refusedMessage,
     this.forbiddenMessage,
+    this.rejectedMessage,
+    this.rejectedLabel,
+    this.onRejected,
     this.header,
     super.key,
   });
@@ -90,6 +93,12 @@ class ListingScaffold<T> extends StatelessWidget {
   final String? refusedMessage;
 
   final String? forbiddenMessage;
+
+  final String? rejectedMessage;
+
+  final String? rejectedLabel;
+
+  final VoidCallback? onRejected;
 
   final Widget? header;
 
@@ -143,6 +152,16 @@ class ListingScaffold<T> extends StatelessWidget {
             action: FilledButton(
               onPressed: refresh,
               child: Text(UiLocalizations.of(context).retry),
+            ),
+          ),
+        ViewError(failure: Validation()) when rejectedMessage != null =>
+          StateMessage(
+            icon: Icons.filter_alt_off_outlined,
+            message: rejectedMessage!,
+            announce: true,
+            action: FilledButton(
+              onPressed: onRejected,
+              child: Text(rejectedLabel ?? ''),
             ),
           ),
         _ => StateScaffold<Listing<T>>(

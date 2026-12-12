@@ -41,8 +41,10 @@ choices are kept while the app runs, per Seerr service.
 An account that may see every request also gets **Everyone's** and **Mine**. Any other account sees its
 own requests only, and the screen says so. When nothing matches, the list says which filter found
 nothing ("There are no failed requests."). Declined requests have no chip, because Seerr cannot filter
-on them: they are in **All**, with their status. Overseerr and Jellyseerr older than 2.2 cannot narrow by
-type or list oldest first, so those controls are not offered there.
+on them: they are in **All**, with their status. Overseerr cannot narrow by type or list oldest first, Jellyseerr
+older than 2.6 cannot narrow by type, and Jellyseerr older than 2.2 cannot list oldest first, so those
+controls are not offered there. If a server rejects a choice, the screen says so and offers **Show all
+requests**.
 
 ## The Seerr page and tile
 
