@@ -351,33 +351,17 @@ class _RequestRow extends ConsumerWidget {
     final requester = serverText(request.requestedBy.name);
     final look = requestLook(strings, request.status, request.availability);
     final tone = look?.tone(context);
-    final series = request.titleRef.mediaType == DiscoveryMediaType.series;
     final fetching = isFetching(request.status, request.availability);
     final first = request.fetches.isEmpty ? null : request.fetches.first;
     final progress = first == null
         ? null
         : [
             if (first.fraction case final fraction?)
-              strings.fetchPercent((fraction * 100).round()),
+              strings.fetchPercent((fraction * 100).floor()),
             if (first.timeLeft case final left?)
               strings.fetchTimeLeft(formatDuration(context, left)),
             if (first.status case final status?) strings.fetchStatus(status),
           ].join(' · ');
-    final decided = request.decidedBy;
-    final decidedName = serverText(decided?.name);
-    final decidedWhen = request.updatedAt;
-    final decision =
-        decidedName != null &&
-            decidedWhen != null &&
-            (request.status == RequestStatus.declined ||
-                request.status == RequestStatus.approved)
-        ? (request.status == RequestStatus.declined
-              ? strings.declinedBy
-              : strings.approvedBy)(
-            decidedName,
-            formatDay(context, decidedWhen),
-          )
-        : null;
     final created = request.createdAt;
 
     Widget card(Widget child) {
@@ -451,13 +435,12 @@ class _RequestRow extends ConsumerWidget {
                           Text(
                             strings.requestedOn(formatDay(context, created)),
                           ),
-                        if (decision != null) Text(decision),
-                        if (fetching && progress == null)
+                        if (fetching &&
+                            progress == null &&
+                            request.availability != Availability.partial)
                           IconLine(
                             Icons.hourglass_empty,
-                            series
-                                ? strings.waitingForSonarr
-                                : strings.waitingForRadarr,
+                            strings.approvedNotAvailable,
                           ),
                         if (fetching && progress != null && progress.isNotEmpty)
                           IconLine(Icons.downloading, progress),

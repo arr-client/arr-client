@@ -334,6 +334,7 @@ class _TitleRowState extends ConsumerState<_TitleRow> {
                               strings,
                               title.requestStatus,
                               title.availability,
+                              forTitle: true,
                             )
                             case final look?)
                           Padding(
@@ -349,12 +350,27 @@ class _TitleRowState extends ConsumerState<_TitleRow> {
                               strings,
                               title.requestStatus4k,
                               title.availability4k,
+                              forTitle: true,
                             )
                             case final look?)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: RequestStateChip(look, is4k: true),
                           ),
+                        if (newestRequestNote(
+                              strings,
+                              title.requestStatus,
+                              title.availability,
+                            )
+                            case final note?)
+                          Text(note),
+                        if (newestRequestNote(
+                              strings,
+                              title.requestStatus4k,
+                              title.availability4k,
+                            )
+                            case final note?)
+                          Text(strings.in4k(note)),
                         if (reading || sending)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),

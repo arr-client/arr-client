@@ -26,7 +26,6 @@ final class MediaRequest {
     this.seasons = const [],
     this.createdAt,
     this.updatedAt,
-    this.decidedBy,
     this.fetches = const [],
   });
 
@@ -47,8 +46,6 @@ final class MediaRequest {
   final DateTime? createdAt;
 
   final DateTime? updatedAt;
-
-  final ServiceUser? decidedBy;
 
   final List<RequestFetch> fetches;
 

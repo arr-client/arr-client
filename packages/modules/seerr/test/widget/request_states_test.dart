@@ -30,9 +30,7 @@ Map<String, Object?> _request(
   int tmdbId = 19,
   List<Object?> fetching = const [],
   List<Object?> fetching4k = const [],
-  Map<String, Object?>? decidedBy,
   String? createdAt,
-  String? updatedAt,
 }) {
   final wire = results('requests').first;
   return {
@@ -41,8 +39,6 @@ Map<String, Object?> _request(
     'status': status,
     'is4k': is4k,
     'createdAt': ?createdAt,
-    'updatedAt': ?updatedAt,
-    'modifiedBy': decidedBy,
     'media': {
       ...wire['media']! as Map<String, Object?>,
       'tmdbId': tmdbId,
@@ -102,7 +98,7 @@ Future<void> _open(
 );
 
 StateTone _tone(WidgetTester tester, ItemState state) =>
-    ItemStateColors.ofContext(tester.element(find.text('Metropolis')))
+    ItemStateColors.ofContext(tester.element(find.text('Metropolis').first))
         .of(state);
 
 Finder _tinted(StateTone tone) => find.byWidgetPredicate(
@@ -218,21 +214,24 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('says it waits for Radarr when nothing is being fetched', (
+    testWidgets('says it is approved and not there when nothing is listed', (
       tester,
     ) async {
       await _open(tester, [_request(10, status: 2)]);
 
-      expect(find.text('Waiting for Radarr'), findsOneWidget);
+      expect(find.text('Approved. Not available yet.'), findsOneWidget);
+      expect(find.textContaining('Radarr'), findsNothing);
+      expect(find.textContaining('Sonarr'), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
-    testWidgets('says it waits for Sonarr for a series', (tester) async {
-      final request = _request(10, status: 2);
-      (request['media']! as Map<String, Object?>)['mediaType'] = 'tv';
-      await _open(tester, [request]);
+    testWidgets('does not say it is not there beside Partly available', (
+      tester,
+    ) async {
+      await _open(tester, [_request(10, status: 2, media: 4)]);
 
-      expect(find.text('Waiting for Sonarr'), findsOneWidget);
+      expect(find.text('Partly available'), findsOneWidget);
+      expect(find.text('Approved. Not available yet.'), findsNothing);
     });
 
     testWidgets('shows percent, time left and status of the first entry', (
@@ -253,7 +252,7 @@ void main() {
         find.text('45% · 12 min left · Status: downloading'),
         findsOneWidget,
       );
-      expect(find.text('Waiting for Radarr'), findsNothing);
+      expect(find.text('Approved. Not available yet.'), findsNothing);
       final bar = tester.widget<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator),
       );
@@ -297,48 +296,95 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
-    testWidgets('shows no progress for a request that is not fetching', (
+    for (final (name, status, media) in [
+      ('waiting', 1, 2),
+      ('declined', 3, 2),
+      ('failed', 4, 2),
+      ('completed', 5, 5),
+      ('completed and not there', 5, 2),
+      ('approved and there', 2, 5),
+      ('approved and removed', 2, 7),
+    ]) {
+      for (final listed in [false, true]) {
+        testWidgets(
+          'shows no progress or waiting line for a request that is $name, '
+          '${listed ? 'with' : 'without'} entries',
+          (tester) async {
+            await _open(tester, [
+              _request(
+                10,
+                status: status,
+                media: media,
+                fetching: listed ? [_entry()] : [],
+              ),
+            ]);
+
+            expect(find.text('Approved. Not available yet.'), findsNothing);
+            expect(find.textContaining('left'), findsNothing);
+            expect(find.textContaining('%'), findsNothing);
+            expect(find.byType(LinearProgressIndicator), findsNothing);
+          },
+        );
+      }
+    }
+
+    testWidgets('never rounds a download that is not done up to 100%', (
       tester,
     ) async {
       await _open(tester, [
-        _request(10, status: 3, fetching: [_entry()]),
-        _request(11, status: 2, media: 5, fetching: [_entry()]),
+        _request(10, status: 2, fetching: [_entry(sizeLeft: 5)]),
       ]);
 
-      expect(find.textContaining('left'), findsNothing);
-      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.textContaining('99% · '), findsOneWidget);
+      expect(find.textContaining('100%'), findsNothing);
     });
 
-    testWidgets('says when it was requested and who decided', (tester) async {
-      final admin = {'id': 1, 'displayName': 'Admin One'};
+    testWidgets('takes the percent of the first entry, not of the others', (
+      tester,
+    ) async {
       await _open(tester, [
         _request(
           10,
-          status: 3,
-          decidedBy: admin,
-          createdAt: '2026-11-26T12:00:00.000Z',
-          updatedAt: '2026-11-28T12:00:00.000Z',
-        ),
-        _request(
-          11,
           status: 2,
-          decidedBy: admin,
-          createdAt: '2026-11-26T12:00:00.000Z',
-          updatedAt: '2026-11-29T12:00:00.000Z',
-        ),
-        _request(
-          12,
-          status: 1,
-          decidedBy: admin,
-          createdAt: '2026-11-26T12:00:00.000Z',
+          fetching: [
+            _entry(size: 400, sizeLeft: 100),
+            _entry(size: 4000, sizeLeft: 4000),
+          ],
         ),
       ]);
 
-      expect(find.textContaining('Requested Thursday'), findsNWidgets(3));
-      expect(find.textContaining('Declined by Admin One, '), findsOneWidget);
-      expect(find.textContaining('Approved by Admin One, '), findsOneWidget);
-      expect(find.textContaining('Saturday, November 28'), findsOneWidget);
-      expect(find.textContaining('Sunday, November 29'), findsOneWidget);
+      expect(find.textContaining('75% · '), findsOneWidget);
+    });
+
+    testWidgets('words a camel case status of the download client', (
+      tester,
+    ) async {
+      await _open(tester, [
+        _request(
+          10,
+          status: 2,
+          fetching: [_entry(status: 'downloadClientUnavailable')],
+        ),
+      ]);
+
+      expect(
+        find.textContaining('Status: download client unavailable'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('says when it was requested and names nobody who decided', (
+      tester,
+    ) async {
+      await _open(tester, [
+        _request(10, status: 3, createdAt: '2026-11-26T12:00:00.000Z'),
+        _request(11, status: 2, createdAt: '2026-11-26T12:00:00.000Z'),
+      ]);
+
+      expect(find.textContaining('Requested Thursday'), findsNWidgets(2));
+      expect(find.textContaining(' by '), findsNWidgets(2));
+      expect(find.textContaining('Declined by'), findsNothing);
+      expect(find.textContaining('Approved by'), findsNothing);
     });
 
     for (final (name, brightness, trueBlack) in [
@@ -357,9 +403,7 @@ void main() {
                   status: entry.$2,
                   media: entry.$3,
                   fetching: entry.$2 == 2 && entry.$3 == 3 ? [_entry()] : [],
-                  decidedBy: {'id': 1, 'displayName': 'Admin One'},
                   createdAt: '2026-11-26T12:00:00.000Z',
-                  updatedAt: '2026-11-28T12:00:00.000Z',
                 ),
             ],
             size: const Size(320, 30000),
@@ -379,32 +423,41 @@ void main() {
   });
 
   group('a title in a list (edited copy of a recorded title)', () {
-    testWidgets('has one state for each variant', (tester) async {
-      final server = FakeSeerr()
+    Map<String, Object?> info({
+      required int status,
+      int status4k = 1,
+      List<Object?> requests = const [],
+    }) => {
+      'id': 4,
+      'status': status,
+      'status4k': status4k,
+      'requests': requests,
+    };
+
+    FakeSeerr server(Map<String, Object?> mediaInfo) {
+      final title = {
+        'id': 19,
+        'mediaType': 'movie',
+        'title': 'Metropolis',
+        'releaseDate': '1927-02-06',
+        'mediaInfo': mediaInfo,
+      };
+      return FakeSeerr()
         ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin')))
         ..set('GET api/v1/user/1/quota', ok(fixture('quota_used')))
+        ..set('GET api/v1/movie/19', json(title))
         ..set(
           'GET api/v1/discover/trending',
           json({
             'page': 1,
             'totalPages': 1,
-            'results': [
-              {
-                'id': 19,
-                'mediaType': 'movie',
-                'title': 'Metropolis',
-                'releaseDate': '1927-02-06',
-                'mediaInfo': {
-                  'id': 4,
-                  'status': 5,
-                  'status4k': 3,
-                  'requests': <Object?>[],
-                },
-              },
-            ],
+            'results': [title],
           }),
         );
-      await openSeerr(tester, server);
+    }
+
+    testWidgets('has one state for each variant', (tester) async {
+      await openSeerr(tester, server(info(status: 5, status4k: 3)));
 
       final available = _tone(tester, ItemState.downloaded);
       final fetching = _tone(tester, ItemState.downloading);
@@ -419,6 +472,81 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    for (final (name, requestStatus, note) in [
+      ('declined', 3, 'Its newest request was declined'),
+      ('failed', 4, 'Its newest request failed'),
+    ]) {
+      testWidgets('in a list is Available although the newest request $name', (
+        tester,
+      ) async {
+        await openSeerr(
+          tester,
+          server(
+            info(
+              status: 5,
+              requests: [
+                {'id': 1, 'status': requestStatus, 'is4k': false},
+              ],
+            ),
+          ),
+        );
+
+        final available = _tone(tester, ItemState.downloaded);
+        expect(
+          find.descendant(
+            of: _chip(available),
+            matching: find.text('Available'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(note), findsOneWidget);
+      });
+
+      testWidgets('page is Available although the newest request $name', (
+        tester,
+      ) async {
+        await openSeerr(
+          tester,
+          server(
+            info(
+              status: 5,
+              requests: [
+                {'id': 1, 'status': requestStatus, 'is4k': false},
+              ],
+            ),
+          ),
+          at: 'seerr/titles/movie/19',
+        );
+
+        final available = _tone(tester, ItemState.downloaded);
+        expect(
+          find.descendant(
+            of: _chip(available),
+            matching: find.text('Available'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(note), findsOneWidget);
+      });
+    }
+
+    testWidgets('in a list is Declined when it is not there', (tester) async {
+      await openSeerr(
+        tester,
+        server(
+          info(
+            status: 1,
+            requests: [
+              {'id': 1, 'status': 3, 'is4k': false},
+            ],
+          ),
+        ),
+      );
+
+      expect(find.text('Declined'), findsOneWidget);
+      expect(find.textContaining('Its newest request'), findsNothing);
     });
   });
 }

@@ -181,7 +181,7 @@ DateTime? _optionalTime(Object? value) =>
 
 final _timeLeft = RegExp(r'^(?:(\d{1,3})\.)?(\d{1,3}):(\d{2}):(\d{2})$');
 
-final _fetchStatus = RegExp(r'^[A-Za-z][A-Za-z ]{0,23}$');
+final _fetchStatus = RegExp(r'^[A-Za-z][A-Za-z ]{0,39}$');
 
 Duration? _timeLeftOf(Object? value) {
   if (value is! String) return null;
@@ -210,7 +210,10 @@ List<RequestFetch> _fetchesOf(Object? value) {
           timeLeft: _timeLeftOf(entry['timeLeft']),
           status: switch (entry['status']) {
             final String text when _fetchStatus.hasMatch(text.trim()) =>
-              text.trim().toLowerCase(),
+              text
+                  .trim()
+                  .replaceAllMapped(RegExp('(?<=[a-z])(?=[A-Z])'), (_) => ' ')
+                  .toLowerCase(),
             _ => null,
           },
         ),
@@ -222,11 +225,6 @@ MediaRequest mediaRequest(JsonObject object, SeerrServer server) {
   final is4k = object['is4k'] == true;
   return MediaRequest(
     createdAt: _optionalTime(object['createdAt']),
-    updatedAt: _optionalTime(object['updatedAt']),
-    decidedBy: switch (object['modifiedBy']) {
-      final JsonObject user when user['id'] is int => serviceUser(user),
-      _ => null,
-    },
     fetches: _fetchesOf(media[is4k ? 'downloadStatus4k' : 'downloadStatus']),
     id: requireInt(object, 'id'),
     titleRef: _mediaRef(media),
@@ -234,6 +232,10 @@ MediaRequest mediaRequest(JsonObject object, SeerrServer server) {
     status: requestStatusOf(object['status']),
     availability: server.availability(media[is4k ? 'status4k' : 'status']),
     is4k: is4k,
+    updatedAt: switch (object['updatedAt']) {
+      final String time => DateTime.tryParse(time),
+      _ => null,
+    },
     seasons: switch (object['seasons']) {
       null => const [],
       final seasons => [

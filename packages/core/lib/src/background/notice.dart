@@ -63,6 +63,12 @@ final class OwnRequestNotice extends Notice {
   final RequestChange change;
 }
 
+final class FailedRequestNotice extends Notice {
+  const FailedRequestNotice({required super.instanceId, required this.request});
+
+  final MediaRequest request;
+}
+
 enum RequestChange { approved, declined, available, completed, partlyAvailable }
 
 final class SummaryNotice extends Notice {

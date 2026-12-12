@@ -21,8 +21,9 @@ class RequestLook {
 RequestLook? requestLook(
   SeerrLocalizations strings,
   RequestStatus? status,
-  Availability availability,
-) {
+  Availability availability, {
+  bool forTitle = false,
+}) {
   RequestLook declined() =>
       RequestLook(ItemState.missing, Icons.block, strings.stateDeclined);
   RequestLook failed() =>
@@ -52,8 +53,13 @@ RequestLook? requestLook(
     strings.statePartly,
   );
 
-  if (status == RequestStatus.declined) return declined();
-  if (status == RequestStatus.failed) return failed();
+  final there =
+      availability == Availability.available ||
+      availability == Availability.partial;
+  if (!(forTitle && there)) {
+    if (status == RequestStatus.declined) return declined();
+    if (status == RequestStatus.failed) return failed();
+  }
   if (availability == Availability.deleted) return removed();
   if (availability == Availability.blocklisted) return blocklisted();
   switch (status) {
@@ -70,7 +76,9 @@ RequestLook? requestLook(
           ? partly()
           : available(strings.stateCompleted);
     case RequestStatus.declined || RequestStatus.failed:
-      return null;
+      return availability == Availability.available
+          ? available(strings.stateAvailable)
+          : partly();
     case RequestStatus.unknown || null:
       final known = switch (availability) {
         Availability.available => available(strings.stateAvailable),
@@ -86,6 +94,22 @@ RequestLook? requestLook(
         strings.stateUnknown,
       );
   }
+}
+
+String? newestRequestNote(
+  SeerrLocalizations strings,
+  RequestStatus? status,
+  Availability availability,
+) {
+  if (availability != Availability.available &&
+      availability != Availability.partial) {
+    return null;
+  }
+  return switch (status) {
+    RequestStatus.declined => strings.newestRequestDeclined,
+    RequestStatus.failed => strings.newestRequestFailed,
+    _ => null,
+  };
 }
 
 bool isFetching(RequestStatus status, Availability availability) =>

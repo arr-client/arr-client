@@ -197,7 +197,8 @@ class _Title extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ),
-      if (requestLook(strings, status, availability) case final look?)
+      if (requestLook(strings, status, availability, forTitle: true)
+          case final look?)
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Align(
@@ -210,6 +211,8 @@ class _Title extends ConsumerWidget {
           availabilityIcon(availability),
           availabilityLabel(strings, availability),
         ),
+      if (newestRequestNote(strings, status, availability) case final note?)
+        Padding(padding: const EdgeInsets.only(top: 4), child: Text(note)),
       if (offer == _Offer.noSeasons) ...[
         const SizedBox(height: 8),
         Text(strings.noSeasonsOpen),
