@@ -1,4 +1,4 @@
-import 'redaction.dart';
+import 'package:core/core.dart';
 
 const _longest = 300;
 

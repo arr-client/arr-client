@@ -3151,8 +3151,8 @@ stored in an in-memory profile database and replayed) over `InstanceHttpClient`,
 `test/allow_list.dart`, which refuses any request that is not listed). Through it ran `probe`, the real `TorrentFeed` (`sync/maindata` with a kept
 `rid`), `QbittorrentProgressAdapter` (`progress()` and `summary()`), the health and disk space reads, `TorrentDetailReader` (properties, files and
 trackers), the API key kind, and `matchProgress`, the join of a library service's queue row with a torrent. Code under test: main at **2752ff25**. The
-system pages (status, build and log, [#588](https://github.com/arr-client/arr-client/issues/588)) were not on main yet: they were run from the head of
-the open pull request #603 (9d1a95d2), in a scratch copy of its tree. Setting the servers up (preferences, adding, rechecking and stopping torrents,
+system pages (status, build and log, [#588](https://github.com/arr-client/arr-client/issues/588)) were not on main yet when they were run; they were run from the head of
+pull request #603 (9d1a95d2), in a scratch copy of its tree, and #603 has since been merged into main. Setting the servers up (preferences, adding, rechecking and stopping torrents,
 moving, making files unreadable, restarting, the API key) and reading the raw answers for comparison were plain `curl` and `podman exec`, not the app.
 Each server was published on `127.0.0.1` only, because the app needs to reach it; DHT, peer exchange, local peer discovery, UPnP and a random port
 were turned off, and anonymous mode on, so that nothing left the machine.

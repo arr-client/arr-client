@@ -265,7 +265,7 @@ void main() {
       final setup = _Setup.fixed(_answer(_state('5.3.1')));
 
       expect(setup.health.providesDiskSpace, isTrue);
-      expect(setup.health, isNot(isA<SystemReports>()));
+      expect(setup.health, isA<WithoutHealthAlerts>());
     });
 
     test('fails the way the read fails', () async {

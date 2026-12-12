@@ -4,6 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../allow_list.dart';
 
+Map<String, List<String>> _log({String lastKnownId = '12'}) => {
+  'normal': ['true'],
+  'info': ['true'],
+  'warning': ['true'],
+  'critical': ['true'],
+  'last_known_id': [lastKnownId],
+};
+
 const _credentials = {'username': 'u', 'password': 'p'};
 
 ServiceRequest _request(
@@ -18,6 +26,9 @@ void main() {
     final listed = [
       _request(HttpMethod.get, 'app/version'),
       _request(HttpMethod.get, 'app/webapiVersion'),
+      _request(HttpMethod.get, 'app/buildInfo'),
+      _request(HttpMethod.get, 'log/main', query: _log()),
+      _request(HttpMethod.get, 'log/main', query: _log(lastKnownId: '-1')),
       _request(
         HttpMethod.get,
         'sync/maindata',
@@ -83,6 +94,37 @@ void main() {
         ),
       ],
       _request(HttpMethod.get, 'torrents/info'),
+      _request(HttpMethod.get, 'log/clear'),
+      _request(HttpMethod.post, 'log/clear'),
+      _request(HttpMethod.get, 'log/peers', query: _log()),
+      _request(HttpMethod.post, 'log/main', query: _log()),
+      _request(HttpMethod.get, 'log/main'),
+      _request(
+        HttpMethod.get,
+        'log/main',
+        query: {
+          ..._log(),
+          'x': ['1'],
+        },
+      ),
+      for (final kind in ['normal', 'info', 'warning', 'critical'])
+        _request(
+          HttpMethod.get,
+          'log/main',
+          query: {
+            ..._log(),
+            kind: ['false'],
+          },
+        ),
+      _request(HttpMethod.post, 'app/buildInfo'),
+      _request(
+        HttpMethod.get,
+        'app/buildInfo',
+        query: {
+          'x': ['1'],
+        },
+      ),
+
       for (final path in ['properties', 'files', 'trackers']) ...[
         _request(HttpMethod.get, 'torrents/$path'),
         _request(

@@ -14,6 +14,17 @@ const _hash = ParamRule.matching(_isHash);
 final allowList = AllowList([
   AllowedRequest.read('api/v2/app/version'),
   AllowedRequest.read('api/v2/app/webapiVersion'),
+  AllowedRequest.read('api/v2/app/buildInfo'),
+  AllowedRequest.read(
+    'api/v2/log/main',
+    query: {
+      'normal': ParamRule.only({'true'}),
+      'info': ParamRule.only({'true'}),
+      'warning': ParamRule.only({'true'}),
+      'critical': ParamRule.only({'true'}),
+      'last_known_id': _required,
+    },
+  ),
   AllowedRequest.read('api/v2/sync/maindata', query: {'rid': _required}),
   AllowedRequest.read('api/v2/torrents/properties', query: {'hash': _hash}),
   AllowedRequest.read('api/v2/torrents/files', query: {'hash': _hash}),

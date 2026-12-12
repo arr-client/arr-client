@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'src/adapters/health.dart';
 import 'src/adapters/probe.dart';
 import 'src/adapters/progress.dart';
+import 'src/adapters/system.dart';
+
 import 'src/adapters/torrent_detail_reader.dart';
 import 'src/adapters/torrent_feed.dart';
 import 'src/api/qbittorrent_api.dart';
@@ -52,6 +54,8 @@ const _descriptor = ModuleDescriptor(
 final class QbittorrentModule implements ServiceModule {
   final _feeds = Expando<TorrentFeed>();
 
+  final _systems = Expando<QbittorrentSystem>();
+
   final _readers = Expando<TorrentDetailReader>();
 
   @override
@@ -84,7 +88,10 @@ final class QbittorrentModule implements ServiceModule {
         context,
         _feed(context),
       ),
-      const (HealthProvider) => QbittorrentHealth(_feed(context)),
+      const (HealthProvider) => _systems[context.http] ??= QbittorrentSystem(
+        QbittorrentApi(context),
+        QbittorrentHealth(_feed(context)),
+      ),
       _ => null,
     };
     return found as T?;

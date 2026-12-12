@@ -1,4 +1,4 @@
-import 'redaction.dart';
+import 'package:core/core.dart';
 
 final _escapedBreak = RegExp(r'\\[nr]');
 
