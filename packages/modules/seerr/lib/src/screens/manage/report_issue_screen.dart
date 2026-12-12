@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../../l10n/generated/seerr_localizations.dart';
 import '../request_sends.dart';
+import '../seasons_controller.dart';
 import '../seerr_source.dart';
 import '../title_controller.dart';
 import '../title_parts.dart';
@@ -33,6 +34,8 @@ class ReportIssueScreen extends ConsumerStatefulWidget {
 class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
   final _message = TextEditingController();
   var _type = IssueType.video;
+  int? _season;
+  int? _episode;
 
   TitleKey get _key => (widget.source, widget.wanted);
 
@@ -67,13 +70,21 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
     }
     final source = widget.source;
     final type = _type;
+    final season = _season;
+    final episode = season == null ? null : _episode;
     final sending = ref
         .read(manageSendsProvider.notifier)
         .send<Issue>(
           source,
           ChangeKind.report,
           widget.wanted,
-          () => source.requests.reportIssue(title, type, message),
+          () => source.requests.reportIssue(
+            title,
+            type,
+            message,
+            season: season,
+            episode: episode,
+          ),
         );
     if (sending == null) return;
     final route = ModalRoute.of(context);
@@ -117,6 +128,96 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
     );
   }
 
+  List<Widget> _where(BuildContext context, DiscoveryTitle title) {
+    final strings = SeerrLocalizations.of(context);
+    final theme = Theme.of(context);
+    final seasons = ref.watch(
+      seasonsProvider((
+        source: widget.source,
+        tmdbId: widget.wanted.tmdbId,
+        is4k: false,
+      )),
+    );
+    final numbers = switch (seasons) {
+      AsyncData(value: Ok(:final value)) => [
+        for (final season in value.seasons)
+          if (season.number > 0) season.number,
+      ],
+      _ => const <int>[],
+    };
+    final failed = switch (seasons) {
+      AsyncData(value: Err()) || AsyncError() => true,
+      _ => false,
+    };
+    return [
+      const SizedBox(height: 16),
+      Text(strings.reportWhereHeading, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 8),
+      if (failed)
+        Semantics(liveRegion: true, child: Text(strings.reportSeasonsUnread))
+      else if (seasons is AsyncLoading<Object?>)
+        Center(
+          child: CircularProgressIndicator(
+            semanticsLabel: UiLocalizations.of(context).loading,
+          ),
+        )
+      else if (numbers.isNotEmpty) ...[
+        _Pick(
+          label: strings.reportSeasonLabel,
+          value: _season,
+          none: strings.reportWholeSeries,
+          options: {
+            for (final number in numbers) number: strings.seasonNumber(number),
+          },
+          onChanged: (number) => setState(() {
+            _season = number;
+            _episode = null;
+          }),
+        ),
+        if (_season case final season?) ..._episodes(context, season),
+      ],
+    ];
+  }
+
+  List<Widget> _episodes(BuildContext context, int season) {
+    final strings = SeerrLocalizations.of(context);
+    final episodes = ref.watch(
+      seasonEpisodesProvider((
+        source: widget.source,
+        tmdbId: widget.wanted.tmdbId,
+        number: season,
+      )),
+    );
+    final numbers = switch (episodes) {
+      AsyncData(value: Ok(:final value)) => [
+        for (final episode in value.episodes)
+          if (episode.number > 0) episode.number,
+      ],
+      _ => const <int>[],
+    };
+    final failed = switch (episodes) {
+      AsyncData(value: Err()) || AsyncError() => true,
+      _ => false,
+    };
+    return [
+      const SizedBox(height: 12),
+      if (failed)
+        Semantics(liveRegion: true, child: Text(strings.reportEpisodesUnread))
+      else if (episodes is AsyncLoading<Object?>)
+        Semantics(liveRegion: true, child: Text(strings.reportEpisodesLoading))
+      else if (numbers.isNotEmpty)
+        _Pick(
+          label: strings.reportEpisodeLabel,
+          value: numbers.contains(_episode) ? _episode : null,
+          none: strings.reportWholeSeason,
+          options: {
+            for (final number in numbers) number: strings.episodeNumber(number),
+          },
+          onChanged: (number) => setState(() => _episode = number),
+        ),
+    ];
+  }
+
   Widget _form(BuildContext context, TitlePage page, {required bool isStale}) {
     final strings = SeerrLocalizations.of(context);
     final theme = Theme.of(context);
@@ -152,6 +253,8 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
                   ),
               ],
             ),
+            if (title.mediaType == DiscoveryMediaType.series)
+              ..._where(context, title),
             const SizedBox(height: 16),
             TextField(
               controller: _message,
@@ -190,4 +293,44 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
       ),
     );
   }
+}
+
+class _Pick extends StatelessWidget {
+  const _Pick({
+    required this.label,
+    required this.value,
+    required this.none,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final String label;
+
+  final int? value;
+
+  final String none;
+
+  final Map<int, String> options;
+
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context) => InputDecorator(
+    decoration: InputDecoration(
+      labelText: label,
+      border: const OutlineInputBorder(),
+    ),
+    child: DropdownButtonHideUnderline(
+      child: DropdownButton<int?>(
+        isExpanded: true,
+        value: value,
+        items: [
+          DropdownMenuItem<int?>(child: Text(none)),
+          for (final MapEntry(:key, value: text) in options.entries)
+            DropdownMenuItem<int?>(value: key, child: Text(text)),
+        ],
+        onChanged: onChanged,
+      ),
+    ),
+  );
 }

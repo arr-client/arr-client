@@ -47,8 +47,10 @@ abstract interface class RequestProvider implements Capability {
   ServiceResult<Issue> reportIssue(
     DiscoveryTitle title,
     IssueType type,
-    String message,
-  );
+    String message, {
+    int? season,
+    int? episode,
+  });
 
   ServiceResult<void> comment(int issueId, String message);
 

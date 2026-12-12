@@ -4,10 +4,11 @@ final class ParamRule {
       nonEmpty = false,
       accepts = null;
 
-  const ParamRule.matching(bool Function(String value) this.accepts)
-    : values = null,
-      required = true,
-      nonEmpty = false;
+  const ParamRule.matching(
+    bool Function(String value) this.accepts, {
+    this.required = true,
+  }) : values = null,
+       nonEmpty = false;
 
   const ParamRule.only(Set<String> this.values, {this.required = true})
     : nonEmpty = false,

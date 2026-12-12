@@ -6,6 +6,7 @@ import 'package:core/testing/allow_list.dart';
 const _any = ParamRule.any();
 const _required = ParamRule.any(required: true);
 const _text = ParamRule.nonEmpty();
+const _number = ParamRule.matching(_isPositiveNumber, required: false);
 const _paging = {'take': _required, 'skip': _required};
 const _page = {'page': _any};
 
@@ -26,6 +27,10 @@ final _hexSecret = RegExp(r'^[A-Fa-f0-9]{8,128}$');
 const _quickConnectSecret = ParamRule.matching(_isHexSecret);
 
 bool _isHexSecret(String value) => _hexSecret.hasMatch(value);
+
+final _positiveNumber = RegExp(r'^[1-9][0-9]{0,5}$');
+
+bool _isPositiveNumber(String value) => _positiveNumber.hasMatch(value);
 
 final allowList = AllowList([
   AllowedRequest.read('imageproxy/**'),
@@ -68,7 +73,15 @@ final allowList = AllowList([
     },
   ),
   _read('request/count'),
-  _read('issue', query: {..._paging, 'filter': _any, 'sort': _any}),
+  _read(
+    'issue',
+    query: {
+      ..._paging,
+      'filter': ParamRule.only({'open', 'resolved', 'all'}),
+      'sort': ParamRule.only({'modified'}, required: false),
+    },
+  ),
+  _read('issue/count'),
   _read('issue/{id}'),
   _write(
     'request',
@@ -89,6 +102,8 @@ final allowList = AllowList([
       'issueType': ParamRule.only({'1', '2', '3', '4'}),
       'message': _text,
       'mediaId': _required,
+      'problemSeason': _number,
+      'problemEpisode': _number,
     }, closed: true),
   ),
   _write(

@@ -10,7 +10,7 @@ import '../../l10n/generated/seerr_localizations.dart';
 import '../../routes.dart';
 import '../labels.dart';
 import '../seerr_source.dart';
-import '../title_parts.dart';
+import 'issue_filter_bar.dart';
 import 'list_controllers.dart';
 import 'manage_parts.dart';
 
@@ -30,11 +30,17 @@ class IssuesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = SeerrLocalizations.of(context);
     final state = ref.watch(issueListProvider(source));
+    final choices = ref.watch(issueViewProvider(source.instanceId));
+    final permitted = switch (state) {
+      ViewData(:final value) => value.permitted,
+      _ => false,
+    };
     return ListingScaffold<Issue>(
       title: strings.issuesTitle,
       state: state,
       controller: ref.read(issueListProvider(source).notifier),
-      emptyMessage: strings.issuesNone,
+      header: permitted ? IssueFilterBar(source: source) : null,
+      emptyMessage: issuesEmptyMessage(strings, choices.filter),
       refusedMessage: strings.issuesRefused,
       row: (listing, issue, {required isStale}) =>
           _IssueRow(source: source, issue: issue),
@@ -73,10 +79,10 @@ class _IssueRow extends StatelessWidget {
                 style: theme.textTheme.titleMedium,
               ),
               Text(issueTypeLabel(strings, issue.type)),
+              if (issueScope(strings, issue) case final scope?) Text(scope),
               if (reporter != null) Text(strings.reportedBy(reporter)),
               Text(formatDay(context, issue.createdAt)),
-              if (issueStatusLabel(strings, issue.status) case final status?)
-                IconLine(issueStatusIcon(issue.status), status),
+              IssueStatusLine(issue.status),
             ],
           ),
         ),

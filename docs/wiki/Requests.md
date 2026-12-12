@@ -53,6 +53,15 @@ approved (asks first; it is sent to Radarr or Sonarr at once), declined (asks fi
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
 
+The **Issues** list has chips for **Open** (orange, with an alert icon), **Resolved** (green, with a check
+icon) and **All**, each with how many issues it holds, and a sort by when the issue was added or last
+changed. It opens on Open. An account that may see every issue gets the server's counts; an account that
+sees only the issues it reported gets a line saying so and counts of its own issues, never the server's
+total. A report on a series can name a season and an episode of it (choose **Season**, then **Episode**;
+leave them on **Whole series** or **Whole season** to report on all of it). The list and the issue show
+"Season 2, episode 5" when the report named one. A report on a film has no season or episode. Seasons
+numbered 0 (specials) are not offered, because Seerr reads 0 as no season.
+
 Each request in the list is a coloured card with a word and an icon, so colour is never the only sign:
 **Waiting for approval** (orange), **Approved, being fetched** (purple), **Available** and **Completed**
 (green), **Partly available** (amber), **Declined** and **Failed** (red), and grey for **Removed**,

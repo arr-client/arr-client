@@ -637,5 +637,42 @@ void main() {
       expect(rule.permits(['ok', 'ok']), isFalse);
       expect(rule.permits(const []), isFalse);
     });
+
+    test('permits an absent value when it is not required', () {
+      final optional = ParamRule.matching(
+        (value) => value == 'ok',
+        required: false,
+      );
+
+      expect(optional.permits(const []), isTrue);
+      expect(optional.permits(['ok']), isTrue);
+      expect(optional.permits(['no']), isFalse);
+    });
+
+    test('refuses a body field that is a list or an object', () {
+      final body = BodyRule.jsonObject({
+        'n': ParamRule.matching((value) => value == '1', required: false),
+      }, closed: true);
+
+      expect(body.permits(const JsonBody({'n': 1})), isTrue);
+      expect(body.permits(const JsonBody({})), isTrue);
+      expect(body.permits(const JsonBody({'n': 2})), isFalse);
+      expect(
+        body.permits(
+          const JsonBody({
+            'n': [1],
+          }),
+        ),
+        isFalse,
+      );
+      expect(
+        body.permits(
+          const JsonBody({
+            'n': {'a': 1},
+          }),
+        ),
+        isFalse,
+      );
+    });
   });
 }

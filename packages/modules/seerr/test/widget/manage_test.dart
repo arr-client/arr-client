@@ -744,7 +744,7 @@ void main() {
       await openSeerr(tester, _server(), at: 'seerr/issues');
       expect(find.text('Metropolis'), findsOneWidget);
       expect(find.text('Reported by User 2'), findsOneWidget);
-      expect(find.text('Open'), findsOneWidget);
+      expect(inList('Open'), findsOneWidget);
 
       await tapOn(tester, find.text('Metropolis'));
 

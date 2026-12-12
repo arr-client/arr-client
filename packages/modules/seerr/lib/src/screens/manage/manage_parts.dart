@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../l10n/generated/seerr_localizations.dart';
+import '../title_parts.dart';
 import 'listing_controller.dart';
 
 String issueTypeLabel(SeerrLocalizations strings, IssueType type) =>
@@ -26,9 +27,73 @@ String? issueStatusLabel(SeerrLocalizations strings, IssueStatus status) =>
 
 IconData issueStatusIcon(IssueStatus status) => switch (status) {
   IssueStatus.open => Icons.error_outline,
-  IssueStatus.resolved => Icons.check_circle_outline,
+  IssueStatus.resolved => Icons.check_circle,
   IssueStatus.unknown => Icons.help_outline,
 };
+
+ItemState? issueStatusState(IssueStatus status) => switch (status) {
+  IssueStatus.open => ItemState.needsAttention,
+  IssueStatus.resolved => ItemState.downloaded,
+  IssueStatus.unknown => null,
+};
+
+String? issueScope(SeerrLocalizations strings, Issue issue) {
+  final season = issue.problemSeason;
+  final episode = issue.problemEpisode;
+  return switch ((season, episode)) {
+    (final int season, final int episode) => strings.issueSeasonEpisode(
+      season,
+      episode,
+    ),
+    (final int season, null) => strings.issueSeasonOnly(season),
+    (null, final int episode) => strings.issueEpisodeOnly(episode),
+    (null, null) => null,
+  };
+}
+
+class IssueStatusLine extends StatelessWidget {
+  const IssueStatusLine(this.status, {super.key});
+
+  final IssueStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = SeerrLocalizations.of(context);
+    final word = issueStatusLabel(strings, status);
+    if (word == null) return const SizedBox.shrink();
+    final state = issueStatusState(status);
+    if (state == null) return IconLine(issueStatusIcon(status), word);
+    final tone = state.tone(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tone.container,
+          border: Border.all(color: tone.accent),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                issueStatusIcon(status),
+                size: MediaQuery.textScalerOf(context).scale(16),
+                color: tone.accent,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(word, style: TextStyle(color: tone.onContainer)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 final _unprintable = RegExp(r'[^\P{C}\n]', unicode: true);
 

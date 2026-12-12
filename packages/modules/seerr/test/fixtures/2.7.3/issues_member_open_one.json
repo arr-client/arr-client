@@ -1,0 +1,69 @@
+{
+  "pageInfo": {
+    "pages": 2,
+    "pageSize": 1,
+    "results": 2,
+    "page": 1
+  },
+  "results": [
+    {
+      "id": 2,
+      "issueType": 2,
+      "status": 1,
+      "problemSeason": 1,
+      "problemEpisode": 0,
+      "createdAt": "2026-12-12T22:34:03.000Z",
+      "updatedAt": "2026-12-12T22:34:03.000Z",
+      "createdBy": {
+        "permissions": 4194336,
+        "warnings": [],
+        "id": 3,
+        "email": "redacted",
+        "plexUsername": null,
+        "jellyfinUsername": "redacted",
+        "username": null,
+        "recoveryLinkExpirationDate": null,
+        "userType": 3,
+        "plexId": null,
+        "jellyfinUserId": "redacted",
+        "avatar": "/redacted/1",
+        "avatarETag": null,
+        "avatarVersion": null,
+        "movieQuotaLimit": null,
+        "movieQuotaDays": null,
+        "tvQuotaLimit": null,
+        "tvQuotaDays": null,
+        "createdAt": "2026-12-12T22:34:01.000Z",
+        "updatedAt": "2026-12-12T22:34:01.000Z",
+        "requestCount": 2,
+        "displayName": "redacted-2"
+      },
+      "media": {
+        "downloadStatus": [],
+        "downloadStatus4k": [],
+        "id": 1,
+        "mediaType": "tv",
+        "tmdbId": 1396,
+        "tvdbId": 81189,
+        "imdbId": null,
+        "status": 2,
+        "status4k": 1,
+        "createdAt": "2026-12-12T22:34:02.000Z",
+        "updatedAt": "2026-12-12T22:34:02.000Z",
+        "lastSeasonChange": "2026-12-12T22:34:02.000Z",
+        "mediaAddedAt": "2026-12-12T22:34:02.000Z",
+        "serviceId": null,
+        "serviceId4k": null,
+        "externalServiceId": null,
+        "externalServiceId4k": null,
+        "externalServiceSlug": null,
+        "externalServiceSlug4k": null,
+        "ratingKey": null,
+        "ratingKey4k": null,
+        "jellyfinMediaId": null,
+        "jellyfinMediaId4k": null
+      },
+      "modifiedBy": null
+    }
+  ]
+}

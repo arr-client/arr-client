@@ -75,6 +75,7 @@ final class _JsonObject extends BodyRule {
             final bool value => field.value.permits(['$value']),
             final other =>
               field.value.values == null &&
+                  field.value.accepts == null &&
                   (!field.value.nonEmpty || _holdsSomething(other)),
           };
         });
