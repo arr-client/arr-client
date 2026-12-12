@@ -64,8 +64,7 @@ void main() {
       'mediaId': comet.tmdbId,
       'is4k': false,
     });
-    await app.waitFor(find.text(words.requestPending));
-    expect(find.text(words.availabilityPending), findsOneWidget);
+    await app.waitFor(find.text(words.stateWaiting));
     expect(app.button(words.request), findsNothing);
     await app.back();
 
@@ -82,7 +81,7 @@ void main() {
       'is4k': false,
       'seasons': [2],
     });
-    await app.waitFor(find.text(words.requestPending));
+    await app.waitFor(find.text(words.stateWaiting));
     await app.tap(app.button(words.request));
     await app.waitFor(find.textContaining(words.seasonRequested));
     expect(app.tester.widget<CheckboxListTile>(second).onChanged, isNull);
@@ -146,15 +145,11 @@ void main() {
       'mediaId': peak.tmdbId,
       'is4k': true,
     });
-    await app.waitFor(find.text(words.requestApproved));
+    await app.waitFor(find.text(words.stateFetching));
     expect(app.button(words.request4k), findsNothing);
     double top(String text) => app.tester.getTopLeft(find.text(text)).dy;
     expect(top(words.availabilityAvailable), lessThan(top(words.variant4k)));
-    expect(
-      top(words.availabilityProcessing),
-      greaterThan(top(words.variant4k)),
-    );
-    expect(top(words.requestApproved), greaterThan(top(words.variant4k)));
+    expect(top(words.stateFetching), greaterThan(top(words.variant4k)));
     await app.back();
     await app.back();
 
@@ -166,7 +161,7 @@ void main() {
       admin,
       'POST request/${cometRequest.id}/approve',
     );
-    await app.waitFor(rowText(cometRequest, words.requestApproved));
+    await app.waitFor(rowText(cometRequest, words.stateFetching));
     expect(rowButton(app, cometRequest, words.approve), findsNothing);
     expect(rowButton(app, cometRequest, words.decline), findsNothing);
 
@@ -177,13 +172,13 @@ void main() {
       admin,
       'POST request/${valleyRequest.id}/decline',
     );
-    await app.waitFor(rowText(valleyRequest, words.requestDeclined));
+    await app.waitFor(rowText(valleyRequest, words.stateDeclined));
 
-    await app.waitFor(rowText(failed, words.requestFailedStatus));
+    await app.waitFor(rowText(failed, words.stateFailed));
     await app.tap(rowButton(app, failed, words.retryRequest));
     await app.tap(app.button(words.retryAndSend));
     await app.expectWrite(seerr, admin, 'POST request/${failed.id}/retry');
-    await app.waitFor(rowText(failed, words.requestApproved));
+    await app.waitFor(rowText(failed, words.stateFetching));
     expect(rowButton(app, failed, words.retryRequest), findsNothing);
 
     await app.tap(rowButton(app, valleyRequest, words.delete));
@@ -243,10 +238,11 @@ void main() {
     await app.addSeerr(server, as: member);
 
     final requested = {
-      pearl: words.requestPending,
-      willow: words.requestApproved,
-      umber: words.in4k(words.requestCompleted),
-      peaks: words.requestApproved,
+      pearl: words.stateWaiting,
+      willow: words.stateFetching,
+      umber: words.in4k(words.stateCompleted),
+      peaks: words.statePartly,
+      river: words.stateAvailable,
     };
 
     Future<void> expectRow(FakeTitle title, List<String> lines) async {
@@ -261,14 +257,13 @@ void main() {
       }
     }
 
-    final available4k = words.in4k(words.availabilityAvailable);
     final shown = {
-      pearl: [words.availabilityPending],
+      pearl: <String>[],
       prairie: [words.availabilityNone],
-      river: [words.availabilityAvailable],
-      willow: [words.availabilityProcessing],
-      umber: [words.availabilityNone, available4k],
-      peaks: [words.availabilityPartial],
+      river: <String>[],
+      willow: <String>[],
+      umber: [words.availabilityNone],
+      peaks: <String>[],
       falls: [words.availabilityNone],
     };
 
