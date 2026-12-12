@@ -20,7 +20,8 @@ has the table with usual ports, and
 [supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md)
 the minimum versions. Only Sonarr is verified; Radarr, Lidarr, Readarr, Bookshelf, Prowlarr, Bazarr and qBittorrent are
 partly verified and the others are unverified. Lidarr was run as 2.0.7.3849 and 3.1.6.5079, as requests and a first look on an emulator, never on a phone; Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1
-(4.4.5 worked); the minimum is Lidarr 2.0.7.
+(4.4.5 worked); the minimum is Lidarr 2.0.7. Readarr 0.4.18.2805 also could not sign in to qBittorrent 5.3.1 (4.4.5 worked), while
+Sonarr 4.0.20, Sonarr 5.0.0, Radarr 7.0.3 and Lidarr 3.1.6 signed in to both.
 
 ## HTTP and HTTPS
 

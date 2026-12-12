@@ -22,7 +22,9 @@ Flutter, GPL-3.0.
 > `main` is not in v0.5.0-beta.1. Prowlarr 3.1.0.5799 and 1.17.2.4511 were run the same way, and
 > its work on `main` is not in v0.5.0-beta.1 either. Bazarr 1.6.2 and 1.5.0 were run the same way,
 > with a local subtitle provider only: no real provider was reached, so no search on a provider's site
-> was seen, and its work on `main` is not in v0.5.0-beta.1 either. Radarr, Lidarr, Readarr, Bookshelf,
+> was seen, and its work on `main` is not in v0.5.0-beta.1 either. qBittorrent 4.4.3.1 to 5.3.1 (six versions) were run the same way (the app's
+> code without a screen, against throwaway servers, with no download from a peer), and its work on `main` is not in v0.5.0-beta.1 either. Radarr, Lidarr,
+> Readarr, Bookshelf,
 > Prowlarr, Bazarr and qBittorrent are partly verified on `main`. In v0.5.0-beta.1 the other services are in the app but unverified. Try anything that deletes,
 > renames, retags, changes an edition or imports on a library you can lose first. The
 > [release notes](docs/release-notes/v0.5.0-beta.1.md) and the
@@ -52,7 +54,7 @@ and token, test it, and go. It needs Android 8.0 or later.
 | Requests | Seerr (Overseerr and Jellyseerr best effort) | Unverified |
 | Search | Prowlarr | Partly verified (1.17 to 3.1) |
 | Subtitles | Bazarr | Partly verified (1.5 to 1.6) |
-| Real download progress (read only) | qBittorrent | Partly verified (4.4) |
+| Real download progress (read only) | qBittorrent | Partly verified (4.4 to 5.3) |
 
 Minimum versions are in [Supported versions](docs/user/supported-versions.md).
 

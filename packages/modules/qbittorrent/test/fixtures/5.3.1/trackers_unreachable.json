@@ -1,0 +1,125 @@
+[
+  {
+    "msg": "",
+    "num_downloaded": 0,
+    "num_leeches": 0,
+    "num_peers": 0,
+    "num_seeds": 0,
+    "status": 0,
+    "tier": -1,
+    "url": "** [DHT] **"
+  },
+  {
+    "msg": "",
+    "num_downloaded": 0,
+    "num_leeches": 0,
+    "num_peers": 0,
+    "num_seeds": 0,
+    "status": 0,
+    "tier": -1,
+    "url": "** [PeX] **"
+  },
+  {
+    "msg": "",
+    "num_downloaded": 0,
+    "num_leeches": 0,
+    "num_peers": 0,
+    "num_seeds": 0,
+    "status": 0,
+    "tier": -1,
+    "url": "** [LSD] **"
+  },
+  {
+    "endpoints": [
+      {
+        "bt_version": 1,
+        "min_announce": 1797039978,
+        "msg": "skipping tracker announce (unreachable)",
+        "name": "redacted-46",
+        "next_announce": 1797040095,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 6,
+        "updating": false
+      },
+      {
+        "bt_version": 1,
+        "min_announce": 1797039978,
+        "msg": "skipping tracker announce (unreachable)",
+        "name": "redacted-47",
+        "next_announce": 1797040095,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 6,
+        "updating": false
+      },
+      {
+        "bt_version": 1,
+        "min_announce": 1797039978,
+        "msg": "skipping tracker announce (unreachable)",
+        "name": "redacted-48",
+        "next_announce": 1797040095,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 6,
+        "updating": false
+      },
+      {
+        "bt_version": 1,
+        "min_announce": 1797039978,
+        "msg": "Connection refused",
+        "name": "redacted-49",
+        "next_announce": 1797040095,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 4,
+        "updating": false
+      },
+      {
+        "bt_version": 1,
+        "min_announce": 1797040038,
+        "msg": "timed out",
+        "name": "redacted-50",
+        "next_announce": 1797040185,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 4,
+        "updating": false
+      },
+      {
+        "bt_version": 1,
+        "min_announce": 1797039978,
+        "msg": "skipping tracker announce (unreachable)",
+        "name": "redacted-51",
+        "next_announce": 1797040095,
+        "num_downloaded": -1,
+        "num_leeches": -1,
+        "num_peers": -1,
+        "num_seeds": -1,
+        "status": 6,
+        "updating": false
+      }
+    ],
+    "min_announce": 1797039978,
+    "msg": "Connection refused",
+    "next_announce": 1797040095,
+    "num_downloaded": -1,
+    "num_leeches": -1,
+    "num_peers": -1,
+    "num_seeds": -1,
+    "status": 4,
+    "tier": 0,
+    "updating": false,
+    "url": "http://redacted.invalid/7"
+  }
+]
