@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seerr/seerr_module.dart';
+import 'package:seerr/src/adapters/requests.dart';
 import 'package:seerr/src/adapters/seasons.dart';
 import 'package:seerr/src/screens/discover_controller.dart';
 import 'package:seerr/src/screens/request_sends.dart';
@@ -461,7 +462,9 @@ void main() {
         final source = SeerrSource(
           instanceId: instance.instance.id,
           discovery: module.capability<DiscoveryProvider>(instance)!,
-          requests: module.capability<RequestProvider>(instance)!,
+          requests:
+              module.capability<RequestProvider>(instance)!
+                  as SeerrRequestAdapter,
           seasons: SeerrSeasonAdapter(instance),
           artwork: instance.artwork,
           logger: instance.logger,

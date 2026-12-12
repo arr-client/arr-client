@@ -46,7 +46,21 @@ final allowList = AllowList([
   _read('user/{id}/quota'),
   _read(
     'request',
-    query: {..._paging, 'filter': _any, 'sort': _any, 'requestedBy': _any},
+    query: {
+      ..._paging,
+      'filter': ParamRule.only({
+        'pending',
+        'approved',
+        'processing',
+        'completed',
+        'available',
+        'failed',
+      }, required: false),
+      'sort': ParamRule.only({'modified'}, required: false),
+      'sortDirection': ParamRule.only({'asc'}, required: false),
+      'mediaType': ParamRule.only({'movie', 'tv'}, required: false),
+      'requestedBy': _any,
+    },
   ),
   _read('request/count'),
   _read('issue', query: {..._paging, 'filter': _any, 'sort': _any}),

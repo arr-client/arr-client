@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seerr/seerr_module.dart';
+import 'package:seerr/src/adapters/request_query.dart';
+import 'package:seerr/src/adapters/requests.dart';
 
 import 'support.dart';
 
@@ -204,6 +206,184 @@ void main() {
 
       expect(heard, isEmpty);
       await subscription.cancel();
+    });
+  });
+
+  group('filtered list', () {
+    SeerrRequestAdapter adapter(FakeSeerr http, {String? version}) =>
+        SeerrModule().capability<RequestProvider>(
+              contextOf(http, version: version),
+            )!
+            as SeerrRequestAdapter;
+
+    Map<String, List<String>> asked(FakeSeerr http) =>
+        http.reads('request').single.query;
+
+    FakeSeerr serving(Product product, String name) =>
+        FakeSeerr(product: product)
+          ..set('GET api/v1/request', ok(fixture(name, product)));
+
+    test('asks for the failed requests of Seerr 3.5.2', () async {
+      final http = serving(Product.seerr, 'requests_failed');
+
+      final page = valueOf(
+        await adapter(http)
+            .filtered(const RequestQuery(filter: RequestFilter.failed)),
+      );
+
+      expect(asked(http)['filter'], ['failed']);
+      expect(asked(http), isNot(contains('mediaType')));
+      expect(asked(http), isNot(contains('sort')));
+      expect(asked(http), isNot(contains('sortDirection')));
+      expect(page.items.single.status, RequestStatus.failed);
+      expect(page.hasMore, isTrue);
+    });
+
+    test('asks for every state with no filter', () async {
+      final http = serving(Product.seerr, 'requests');
+
+      valueOf(await adapter(http).filtered(const RequestQuery()));
+
+      expect(asked(http), isNot(contains('filter')));
+    });
+
+    for (final (filter, wire) in [
+      (RequestFilter.pending, 'pending'),
+      (RequestFilter.processing, 'processing'),
+      (RequestFilter.available, 'available'),
+      (RequestFilter.failed, 'failed'),
+    ]) {
+      test('names the $wire filter as the server does', () async {
+        final http = serving(Product.seerr, 'requests');
+
+        valueOf(await adapter(http).filtered(RequestQuery(filter: filter)));
+
+        expect(asked(http)['filter'], [wire]);
+      });
+    }
+
+    for (final (kind, wire) in [
+      (RequestKind.movie, 'movie'),
+      (RequestKind.series, 'tv'),
+    ]) {
+      test('names the type $wire as the server does', () async {
+        final http = serving(Product.seerr, 'requests');
+
+        valueOf(await adapter(http).filtered(RequestQuery(kind: kind)));
+
+        expect(asked(http)['mediaType'], [wire]);
+      });
+    }
+
+    test('orders by the time of the last change, oldest first', () async {
+      final http = serving(Product.seerr, 'requests');
+
+      valueOf(
+        await adapter(http).filtered(
+          const RequestQuery(
+            sort: RequestSort.modified,
+            order: RequestOrder.oldest,
+          ),
+        ),
+      );
+
+      expect(asked(http)['sort'], ['modified']);
+      expect(asked(http)['sortDirection'], ['asc']);
+    });
+
+    test(
+      'leaves the order of the server where it is asked for newest',
+      () async {
+        final http = serving(Product.seerr, 'requests');
+
+        valueOf(await adapter(http).filtered(const RequestQuery()));
+
+        expect(asked(http), isNot(contains('sort')));
+        expect(asked(http), isNot(contains('sortDirection')));
+      },
+    );
+
+    test('asks for the signed-in account\'s own requests', () async {
+      final http = serving(Product.seerr, 'requests')
+        ..set('GET api/v1/auth/me', ok(fixture('auth_me_member')));
+
+      valueOf(
+        await adapter(http)
+            .filtered(const RequestQuery(owner: RequestOwner.mine)),
+      );
+
+      expect(asked(http)['requestedBy'], [
+        '${recorded('auth_me_member')['id']}',
+      ]);
+    });
+
+    test('asks for nobody in particular where everyone is wanted', () async {
+      final http = serving(Product.seerr, 'requests');
+
+      valueOf(await adapter(http).filtered(const RequestQuery()));
+
+      expect(asked(http), isNot(contains('requestedBy')));
+      expect(http.reads('auth/me'), isEmpty);
+    });
+
+    for (final version in ['2.2.0', '2.7.3']) {
+      test('sends type and direction to Jellyseerr $version', () async {
+        final http = serving(Product.jellyseerr, 'requests');
+        final provider = adapter(http, version: version);
+
+        valueOf(
+          await provider.filtered(
+            const RequestQuery(
+              kind: RequestKind.movie,
+              order: RequestOrder.oldest,
+            ),
+          ),
+        );
+
+        expect(provider.narrowsByType, isTrue);
+        expect(provider.ordersBothWays, isTrue);
+        expect(asked(http)['mediaType'], ['movie']);
+        expect(asked(http)['sortDirection'], ['asc']);
+      });
+    }
+
+    for (final (product, version) in [
+      (Product.jellyseerr, '2.1.0'),
+      (Product.jellyseerr, '2.0.0'),
+      (Product.overseerr, '1.35.0'),
+      (Product.overseerr, '1.34.0'),
+    ]) {
+      test('does not send what ${product.label} $version ignores', () async {
+        final http = serving(product, 'requests');
+        final provider = adapter(http, version: version);
+
+        valueOf(
+          await provider.filtered(
+            const RequestQuery(
+              filter: RequestFilter.pending,
+              kind: RequestKind.series,
+              sort: RequestSort.modified,
+              order: RequestOrder.oldest,
+            ),
+          ),
+        );
+
+        expect(provider.narrowsByType, isFalse);
+        expect(provider.ordersBothWays, isFalse);
+        expect(asked(http)['filter'], ['pending']);
+        expect(asked(http)['sort'], ['modified']);
+        expect(asked(http), isNot(contains('mediaType')));
+        expect(asked(http), isNot(contains('sortDirection')));
+      });
+    }
+
+    test('says it was refused where the server answers 403', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/request', answered(403, fixture('delete_refused')));
+
+      final answer = await adapter(http).filtered(const RequestQuery());
+
+      expect(failureOf(answer), isA<Forbidden>());
     });
   });
 

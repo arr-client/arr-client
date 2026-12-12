@@ -299,7 +299,8 @@ void main() {
     await app.goTo(strings.navMore);
     await app.tapNotification(approve.name);
     await app.waitFor(find.text(seerrWords.requestsTitle));
-    await app.waitFor(find.text(approve.name));
+    await app.tap(find.widgetWithText(ChoiceChip, seerrWords.filterAll));
+    await app.reveal(find.text(approve.name));
     await app.back();
 
     await app.check(() => films.imported('Distant.Dynamo.2004'));

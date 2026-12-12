@@ -695,7 +695,10 @@ void main() {
     testWidgets('says that there are none', (tester) async {
       await open(tester, _server(requests: []));
 
-      expect(find.text('There are no requests.'), findsOneWidget);
+      expect(
+        find.text('There are no requests waiting for approval.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('opens the title of a request', (tester) async {

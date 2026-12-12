@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../adapters/request_query.dart';
 import '../../l10n/generated/seerr_localizations.dart';
 import '../../routes.dart';
 import '../labels.dart';
@@ -17,6 +18,7 @@ import 'listing_controller.dart';
 import 'manage_changes.dart';
 import 'manage_parts.dart';
 import 'manage_rules.dart';
+import 'request_filter_bar.dart';
 import 'send_change.dart';
 
 class RequestsScreen extends ConsumerStatefulWidget {
@@ -245,11 +247,19 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     final strings = SeerrLocalizations.of(context);
     final source = widget.source;
     final state = ref.watch(requestListProvider(source));
+    final view = ref.watch(requestViewProvider(source.instanceId));
+    final query = view.choices.resolve(view.user);
     return ListingScaffold<MediaRequest>(
       title: strings.requestsTitle,
       state: state,
       controller: ref.read(requestListProvider(source).notifier),
-      emptyMessage: strings.requestsNone,
+      header: RequestFilterBar(source: source),
+      forbiddenMessage: strings.requestsForbidden,
+      emptyMessage: requestsEmptyMessage(
+        strings,
+        query,
+        ownOnlyChoice: query.owner == RequestOwner.mine,
+      ),
       row: (listing, request, {required isStale}) => _RequestRow(
         key: ValueKey(request.id),
         source: source,
