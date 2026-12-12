@@ -1,6 +1,6 @@
 # Getting started
 
-These guides describe `main`, which is ahead of v0.5.0-beta.1 (see [Home](Home)). The app needs Android
+These guides describe `main`, which is ahead of v0.9.0-beta.1 (see [Home](Home)). The app needs Android
 8.0 or later. Library, Discover, Activity and the entries of More appear only when a service in the
 active profile can fill them.
 
@@ -14,13 +14,16 @@ active profile can fill them.
 
 Radarr, Sonarr, Lidarr, Readarr (and Bookshelf, added as Readarr), Prowlarr and Bazarr sign in with
 an API key. Seerr, Overseerr and Jellyseerr take a local account, a media server account or an API
-key. qBittorrent takes an API key or a user name and password and is only read, for download
-progress. The [connections page](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#sign-in)
+key. qBittorrent takes an API key or a user name and password and is only read: for download
+progress and in its read-only Torrents screens, which were tested on recordings and have not run against a real qBittorrent through the app. The [connections page](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#sign-in)
 has the table with usual ports, and
 [supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md)
 the minimum versions. Only Sonarr is verified; Radarr, Lidarr, Readarr, Bookshelf, Prowlarr, Bazarr and qBittorrent are
 partly verified and the others are unverified. Lidarr was run as 2.0.7.3849 and 3.1.6.5079, as requests and a first look on an emulator, never on a phone; Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1
-(4.4.5 worked); the minimum is Lidarr 2.0.7.
+(4.4.5 worked); the minimum is Lidarr 2.0.7. The app sends no change to a Lidarr artist or a Readarr author while the server refreshes it, and a manual import warns before it is sent and reports
+after when files were lost, but Lidarr and Readarr can still lose them. Readarr is only partly verified, as requests. Uploading a subtitle file to Bazarr
+was sent to Bazarr 1.6.2 and 1.5.0 with `curl`, with no real subtitle provider and no phone. The dialog that offers the app's settings when the local network
+permission stays denied was not tested on a device.
 
 ## HTTP and HTTPS
 

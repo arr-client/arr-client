@@ -2093,7 +2093,7 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 35 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 36 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
@@ -2189,6 +2189,10 @@ rename**, **Preview retag** and **Delete a track file**.
   metadata profile asks first and says that Lidarr removes albums; do not confirm it on an artist you
   cannot lose. Check on the server that nothing else of the artist changed. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **No change while Lidarr refreshes the artist (#495).** Start **Refresh metadata** on an artist and, while it is queued or running, switch
+  the artist or an album off, choose a monitor option, edit the artist and change an edition. Expect each to send nothing, to say that Lidarr is
+  refreshing and to ask you to try again, and a selection of artists that includes the refreshing one to be refused whole. After the refresh has
+  ended the same changes are sent. Not tried on 2.0.7.3849 by the builder. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Delete.** **Delete artist** and **Delete album** name the item, have Delete files and the import
   exclusion off until chosen, and cancelling sends nothing; the item leaves the library and, with Delete
   files, the folder is gone. Use an artist you can lose. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -2450,7 +2454,7 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 30 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 31 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Book page**.
 2. **Monitoring**, **Search and interactive search**.
@@ -2502,6 +2506,10 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
 - [ ] **Search for it now.** The same with **Search for it now** on. Expect one search for that book.
 - [ ] **Edit author.** Change the quality profile, metadata profile, **Monitor new books** and tags. A new
   metadata profile asks first. No path field. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **No change while Readarr refreshes the author (#599).** Start a refresh of an author and, while it is queued or running, switch the author
+  off, edit the author and edit a selection that includes it. Expect each to send nothing and to say that Readarr is refreshing, and the selection
+  to be refused whole. Book monitoring is not refused. After the refresh has ended the same changes are sent. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ].
 - [ ] **Delete.** Delete an author and a book you can lose. Expect the folder, the number of files and their
   size named, Delete files off at first, and the exclusion off. TalkBack: [ ]. 200%: [ ].
 - [ ] **Selection.** Select several authors; set monitoring, profile, tags; **Rename files**; delete; search.
@@ -3136,6 +3144,48 @@ if one run reaches 80% of it.
 - [ ] **A request that outlasts its limit** (stop Bazarr's network or block the provider): the message
   says there was no answer, that the request may still be running and was not sent again, and
   **Refresh** shows the real state. TalkBack reads the waiting text: [ ].
+
+## qBittorrent screens: device checklist
+
+**Nobody has run this list, and the app has never run against a real qBittorrent.** Every box is unchecked and no result is recorded. The qBittorrent
+screens are read only and were tested at widget level over recordings of qBittorrent 4.4.5 and 5.3.1 made with `curl` from throwaway containers
+(`sync/maindata`, torrent properties, files and trackers), at 320 dp and 100%, 200% and 300% text in three looks. Nothing was run on a device or an
+emulator, against a real server through the app, or in the integration tests ([#575](https://github.com/arr-client/arr-client/issues/575)). A box
+here is not a result until a person ticks it.
+
+How to run it: a release build of the commit that is tagged, a qBittorrent 4.4.5 and a qBittorrent 5.3.1 (the web interface on, a user name and
+password, and for 5.x an API key too) with a few torrents of mixed state (downloading, stalled, queued, paused or stopped, completed, seeding, one
+with missing files, one in error, one with a tracker that fails), and, for one step, a Sonarr or Radarr that uses it. The words for **Light, dark and
+true black**, **TalkBack** and **200%** are those of the Sonarr checklist above. State must always be a word and an icon as well as a colour. Write
+the date, device, Android version, qBittorrent version and the commit beside a box when you tick it; leave it empty if you did not run the step.
+Nothing in this list changes qBittorrent; if anything does, that is a defect.
+
+- [ ] **Add the service.** Add qBittorrent with a user name and password, and (5.x) with an API key. Expect "Connected to qBittorrent" with its version.
+  A wrong password and a closed port say so. TalkBack: [ ].
+- [ ] **Service page and Home tile.** Expect the counts by state (purple, green, orange, red, each with a word and an icon), the speeds, the limits as numbers
+  with no control, the connection (connected, firewalled or disconnected), free space, totals and the share ratio. Turn the port closed in qBittorrent
+  and expect **Firewalled** or **Disconnected** as a warning on the tile and on Home under Health, and no notification. Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Torrents board, states.** Every state the torrents are in is shown by its word, icon and colour; on 4.4 paused ones read **Paused** and on 5.x
+  **Stopped**; a state the app does not know reads "Unknown state" and the name. Progress, speeds, time left, size, ratio, seeds and peers, added day,
+  category and tags are right against qBittorrent's own web page. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Torrents board, find, filter, sort.** The chips count and filter; sort by name, added, progress, speed and size; the name box finds a name with an
+  accent or another case; category and tag filters; the choices are kept after leaving the app. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Torrents board, live.** Pull to refresh; start and stop a torrent in qBittorrent's own page and expect the row to change after the next read, not a
+  duplicate. Restart qBittorrent and expect the list to come back whole (the kept feed position goes back). With a few thousand torrents, expect it to scroll
+  and to read in one request. Record the number of torrents and how long a read takes: [ ].
+- [ ] **Torrents board, server away.** Stop qBittorrent: the last list stays with its age and a message; start it and expect it to recover. A wrong
+  password or a proxy login page says so.
+- [ ] **Torrent screen.** Tap a row: Details (state, size, ratio, times, limits and the like), Files (names relative inside the torrent, priority in words with
+  an icon and a colour) and Trackers (host only, never the full address, an address host or another scheme reads "address hidden"; status in words, messages
+  redacted). No save path, content path, magnet link or comment is shown. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Torrent removed while shown.** Remove the torrent in qBittorrent's page, then refresh the screen: expect it to say the torrent no longer exists.
+- [ ] **No writes.** Look for any button that pauses, removes, adds, sets a limit, a category or a tag, or opens qBittorrent's settings: there must be none,
+  and qBittorrent must show no change after a whole session.
+- [ ] **Queue rows of the other clients.** In a Sonarr or Radarr queue that uses this qBittorrent, expect the row to show the percentage, speed and remaining
+  time from the same feed, one read for the whole queue, on 4.4.5 and on 5.3.1. Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1 (a Lidarr fact).
+- [ ] **A torrent with an error.** Make a torrent fail (a read-only folder): record the reason qBittorrent gives and whether the app shows it cut short and with
+  addresses and paths hidden. Neither version recorded an error text.
 
 ## How to run them
 

@@ -4,7 +4,7 @@ A free, open-source mobile client for the *arr apps you host yourself. Android f
 Flutter, GPL-3.0.
 
 > **Status: beta, in active development.** The latest pre-release is
-> [v0.5.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.5.0-beta.1); most phones
+> [v0.9.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.9.0-beta.1); most phones
 > need the `arm64-v8a` APK. It is not on any app store. The work goes one service at a time: Sonarr
 > first, then Radarr and Lidarr, now Readarr, then the others. The guides under
 > [Using the app](#using-the-app) describe `main`, which is ahead of the beta.
@@ -18,14 +18,21 @@ Flutter, GPL-3.0.
 > 3.1.6.5079 and a few against 2.0.7.3849 in the second round. The import existing artists and import
 > lists screens were not in that build, work merged after it was not run on the emulator, and no
 > Lidarr screen has been run on a phone. Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 were run
-> as adapters only, in containers, with no screen on an emulator or a phone, and the Readarr work on
-> `main` is not in v0.5.0-beta.1. Prowlarr 3.1.0.5799 and 1.17.2.4511 were run the same way, and
-> its work on `main` is not in v0.5.0-beta.1 either. Bazarr 1.6.2 and 1.5.0 were run the same way,
+> as adapters only, in containers, with no screen on an emulator or a phone. Prowlarr 3.1.0.5799 and 1.17.2.4511 were run the same way, and
+> the same. Bazarr 1.6.2 and 1.5.0 were run the same way,
 > with a local subtitle provider only: no real provider was reached, so no search on a provider's site
-> was seen, and its work on `main` is not in v0.5.0-beta.1 either. Radarr, Lidarr, Readarr, Bookshelf,
-> Prowlarr, Bazarr and qBittorrent are partly verified on `main`. In v0.5.0-beta.1 the other services are in the app but unverified. Try anything that deletes,
+> was seen. Radarr, Lidarr, Readarr, Bookshelf,
+> Prowlarr, Bazarr and qBittorrent are partly verified on `main`. The other services are in the app but unverified.
+>
+> **In v0.9.0-beta.1**, beyond the Lidarr checks above (minimum Lidarr 2.0.7): the app sends no change to a Lidarr artist or a Readarr author
+> while the server refreshes it, and a manual import warns before it is sent and reports after when files were lost, but Lidarr and
+> Readarr can still lose them; Readarr itself is only partly verified, as adapters. Bazarr can take an uploaded subtitle file (sent to Bazarr
+> 1.6.2 and 1.5.0 with `curl`, no real subtitle provider, not run on a device). A dialog offers the app's settings when the local network
+> permission stays denied (not tested on a device). qBittorrent has a read-only Torrents board, a torrent screen and a service page and Home
+> tile, tested on recordings of 4.4.5 and 5.3.1 only: the app has not run against a real qBittorrent for them and none of it is verified.
+> No new screen of this release was run on a phone. Try anything that deletes,
 > renames, retags, changes an edition or imports on a library you can lose first. The
-> [release notes](docs/release-notes/v0.5.0-beta.1.md) and the
+> [release notes](docs/release-notes/v0.9.0-beta.1.md) and the
 > [verification matrix](docs/verification-matrix.md) have the details.
 
 arr-client is for **using** your services, not configuring them. Add each service with its address
