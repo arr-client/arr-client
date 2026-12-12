@@ -3233,11 +3233,10 @@ podman network; user name and password):
 | Sonarr 5.0.0.3041 | Pass | Pass |
 | Radarr 7.0.3.10918 | Pass | Pass |
 | Lidarr 3.1.6.5079 | Pass | Pass |
-| Readarr 0.4.18.2805 | Pass | **Authentication failure** ("Please verify your username and password": the password was right; the server answers a sign-in with `204` and no body, which this Readarr does not accept) |
+| Readarr 0.4.18.2805 | Pass | **Authentication failure** ("Please verify your username and password": the password was right; the cause was not investigated) |
 | Lidarr 2.0.7.3849 | Pass (Lidarr round 3, not run again) | **Cannot sign in** (Lidarr round 3, not run again) |
 
-Sonarr 4.0.0.748 could not sign in to 5.3.1 either, as found in the Sonarr work. So the 5.x versions need a Servarr of 2025 or later; 4.4.5 works with all
-of them. A magnet link with no tracker is refused by Sonarr ("Magnet not supported by download client. Magnet Links without trackers not supported if
+Sonarr 4.0.0.748 could not sign in to 5.3.1 either, as found in the Sonarr work. Observed: every Servarr listed signed in to 4.4.5; to 5.3.1 the ones marked Pass signed in and Readarr 0.4.18.2805 did not. A magnet link with no tracker is refused by Sonarr ("Magnet not supported by download client. Magnet Links without trackers not supported if
 DHT is disabled") when qBittorrent's DHT is off; the releases of the queue test had a tracker address.
 
 Defects of this round, ranked (data loss, wrong data, crash, missing feature, cosmetic): **none in the app's requests.** One limit was filed:
@@ -3248,7 +3247,7 @@ Defects of this round, ranked (data loss, wrong data, crash, missing feature, co
    newer than the 2.16.2 of qBittorrent 5.3.1, as the [parity document](product/qbittorrent-parity.md) says; no tested version sends it
    ([#621](https://github.com/arr-client/arr-client/issues/621), closed).
 
-Two documents said less than is now known and are corrected: the wiki's size limit (about 40,000 torrents with the shortest names, fewer with real ones),
+Two documents said less than is now known and are corrected: the wiki's size limit (about 42,000 torrents with the shortest names, fewer with real ones),
 and the Getting-started note on which Servarr cannot sign in to 5.x (Readarr 0.4.18 as well).
 
 ### Not run in round 1

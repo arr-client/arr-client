@@ -242,7 +242,7 @@ is too large to read ([#622](https://github.com/arr-client/arr-client/issues/622
 page, a wrong sub-path, a refused host name, a banned address), the sign-in of each version (cookie `SID` before 5.2 and `QBT_SID_<port>` from 5.2) and a
 restart of the server, the torrent list with `sync/maindata`, the details, files and trackers of a torrent, the connection and health, and the API key of
 5.3.1. **5.x says Stopped where 4.4 says Paused**, and both are counted together. **Free disk space is only sent by 5.3.1**; before it the app shows none.
-A very large list is slow on 4.4: with 20,000 torrents the server needed about 2.5 seconds for an answer with nothing changed.
+A very large list is slow on 4.4: with 20,000 torrents the app measured 2.7 to 3.3 seconds for an answer with nothing changed.
 Which of your other services can sign in to which qBittorrent (tried with the "Test" of a download client): Sonarr 4.0.20.3014, Sonarr 5.0.0.3041,
 Radarr 7.0.3.10918 and Lidarr 3.1.6.5079 can sign in to 4.4.5 and 5.3.1; **Readarr 0.4.18.2805 cannot sign in to 5.3.1** (4.4.5 works); Lidarr 2.0.7.3849
 and Sonarr 4.0.0.748 cannot sign in to 5.3.1 either (4.4.5 works). Not run: any screen on a phone or emulator, a real download, HTTPS, basic authentication,
