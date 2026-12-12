@@ -99,14 +99,16 @@ final class SeerrModule implements ServiceModule {
   }
 
   @override
-  List<ModuleScreen> routes() => seerrScreens(
-    (context) => _sources[context.http] ??= SeerrSource(
+  List<ModuleScreen> routes() => seerrScreens((context) {
+    final discovery = SeerrDiscoveryAdapter(context);
+    return _sources[context.http] ??= SeerrSource(
       instanceId: context.instance.id,
-      discovery: SeerrDiscoveryAdapter(context),
+      discovery: discovery,
+      titles: discovery,
       requests: _requests(context),
       seasons: SeerrSeasonAdapter(context),
       artwork: context.artwork,
       logger: context.logger,
-    ),
-  );
+    );
+  });
 }

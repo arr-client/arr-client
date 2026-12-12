@@ -6,15 +6,23 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../adapters/standing.dart';
 import 'seerr_source.dart';
 import 'title_news.dart';
 
 typedef TitleKey = (SeerrSource, DiscoveryRef);
 
 final class TitlePage {
-  const TitlePage({required this.title, this.user, this.userFailure});
+  const TitlePage({
+    required this.title,
+    required this.standing,
+    this.user,
+    this.userFailure,
+  });
 
   final DiscoveryTitle title;
+
+  final TitleStanding standing;
 
   final SessionUser? user;
 
@@ -64,7 +72,7 @@ final class TitleController extends Notifier<ViewState<TitlePage>> {
   Future<void> _fetch(int load) async {
     final (source, title) = key;
     final (detail, session) = await (
-      source.guard(() => source.discovery.detail(title)),
+      source.guard(() => source.titles.detailWithStanding(title)),
       source.guard(source.requests.session),
     ).wait;
     if (!ref.mounted || load != _load) return;
@@ -73,7 +81,8 @@ final class TitleController extends Notifier<ViewState<TitlePage>> {
         _fetchedAt = DateTime.now();
         state = ViewData(
           TitlePage(
-            title: value,
+            title: value.title,
+            standing: value.standing,
             user: switch (session) {
               Ok(:final value) => value,
               Err() => null,
@@ -84,7 +93,7 @@ final class TitleController extends Notifier<ViewState<TitlePage>> {
             },
           ),
         );
-        ref.read(readTitleProvider(source).notifier).publish(value);
+        ref.read(readTitleProvider(source).notifier).publish(value.title);
       case Err(error: NotFound()):
         state = const ViewError(NotFound());
       case Err(:final error):

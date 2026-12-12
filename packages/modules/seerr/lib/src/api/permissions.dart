@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 
 const _admin = 2;
 const _manageRequests = 16;
+const _requestView = 16384;
 const _request = 32;
 const _autoApprove = 128;
 const _autoApproveMovie = 256;
@@ -48,3 +49,6 @@ Set<ServicePermission> permissionsOf(
     if (has(_manageIssues)) ServicePermission.manageIssues,
   };
 }
+
+bool seesEveryRequest(int bits) =>
+    bits & (_admin | _manageRequests | _requestView) != 0;

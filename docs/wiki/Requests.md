@@ -17,6 +17,15 @@ best-effort basis; add them as Seerr (see
   After you send, the message
   says what the server answered: waiting, approved, or approved and being fetched. It never says
   approved unless the server did.
+- A series page lists its seasons with the episode count and a state in words, an icon and a colour:
+  available (green), partly available (amber), processing (purple), waiting (orange), request failed
+  (red), not requested (grey), and who requested it. Where 4K is on, the standard and the 4K version
+  each have their own state. Seerr tracks availability by season, so the app shows no state for an
+  episode; touch a season to read its episodes (name, air date, overview) from the title database.
+- A movie or series page also lists its requests: who asked, when, which version, the seasons and what
+  became of it. An account that manages requests or may see every request sees them all; any other
+  account sees its own. A waiting request of yours has **Open in Requests**, which opens the Requests
+  screen at that request; nothing is changed from the title page.
 - A request quota screen shows how much of your account's limit is used, where the server has one.
 
 If the connection breaks while a request is sent, the app says it does not know whether it arrived
