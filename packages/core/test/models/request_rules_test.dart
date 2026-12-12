@@ -62,4 +62,44 @@ void main() {
     expect(asked.shows4k({ServicePermission.request4kMovies}), isTrue);
     expect(asked.shows4k({ServicePermission.request4kSeries}), isFalse);
   });
+
+  group('request plan', () {
+    const series = DiscoveryMediaType.series;
+    const movie = DiscoveryMediaType.movie;
+
+    test('waits without an auto-approve right', () {
+      for (final is4k in [false, true]) {
+        for (final type in [movie, series]) {
+          expect(
+            title(type: type).requestPlan({
+              ...standard,
+              ServicePermission.manageRequests,
+            }, is4k: is4k),
+            RequestPlan.waiting,
+          );
+        }
+      }
+    });
+
+    test('is approved at once with the matching right only', () {
+      const rights = {
+        (movie, false): ServicePermission.autoApproveMovies,
+        (movie, true): ServicePermission.autoApprove4kMovies,
+        (series, false): ServicePermission.autoApproveSeries,
+        (series, true): ServicePermission.autoApprove4kSeries,
+      };
+      for (final MapEntry(key: (type, is4k), value: right) in rights.entries) {
+        expect(
+          title(type: type).requestPlan({right}, is4k: is4k),
+          RequestPlan.approvedAtOnce,
+        );
+        for (final other in rights.values.where((one) => one != right)) {
+          expect(
+            title(type: type).requestPlan({other}, is4k: is4k),
+            RequestPlan.waiting,
+          );
+        }
+      }
+    });
+  });
 }

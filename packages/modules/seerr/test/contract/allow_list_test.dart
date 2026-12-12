@@ -34,7 +34,7 @@ const _first = {
 };
 
 const _secret =
-    'A39B3892D1E4EF4DAF3E8446B12563B9203375DA0622AD1AC9B82EBB94282D31';
+    'ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789';
 
 const _movie = {'mediaType': 'movie', 'mediaId': 19, 'is4k': false};
 

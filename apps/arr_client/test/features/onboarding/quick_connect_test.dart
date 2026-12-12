@@ -13,7 +13,7 @@ import 'instance_form_test.dart'
     show FormModule, SignIn, button, enter, go, openForm, press, saved, start;
 
 const _secret =
-    'A39B3892D1E4EF4DAF3E8446B12563B9203375DA0622AD1AC9B82EBB94282D31';
+    'ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789';
 const _code = QuickConnectCode(code: '490769', secret: _secret);
 const _session = 'connect.sid=zq-session-1234567890';
 

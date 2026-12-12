@@ -10,7 +10,7 @@ import 'support.dart';
 
 const _code = '123456';
 const _secret =
-    'A39B3892D1E4EF4DAF3E8446B12563B9203375DA0622AD1AC9B82EBB94282D31';
+    'ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789';
 const _session = 's%3AzqSession.zqSignature';
 const _sessionCookie =
     'connect.sid=$_session; Path=/; Expires=Sat, 26 Dec 2026 22:06:52 GMT; '
