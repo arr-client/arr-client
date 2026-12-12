@@ -15,16 +15,16 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 36 |
-| Partial | 9 |
-| Missing | 11 |
+| Done | 39 |
+| Partial | 7 |
+| Missing | 10 |
 | Out of scope | 14 |
 | Total | 70 |
 
 Left, in order of priority:
 
 - Left (P1): #607 the real-server round on Seerr 3.5.2 and Jellyseerr 2.7.3 (Overseerr cannot be set up without a Plex account), with recorded writes for 2.7.3.
-- Left (P2): #608 request rows coloured and worded by state, with what is being fetched; #609 filter and sort the request list; #611 notification for a failed request (owner decision); #612 title page with season states and requests.
+- Left (P2): #609 filter and sort the request list; #611 notification for a failed request (owner decision); #612 title page with season states and requests.
 - Left (P3): #613 choose server, profile and root folder among the server's own (held for the owner); #614 a Sonarr series or Radarr movie says whether it was requested; #615 issue filters, counts, season or episode; #616 Discover extras; #617 account page; #618 Jellyfin Quick Connect (owner decision); #619 quiet status probe and version table.
 - Already there: the service page and Home tile with request counts and the servers Seerr cannot reach, Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete, each asking first, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request and for an own request being approved, declined or available, sign-in with a local account, a media server account or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
 
@@ -81,14 +81,14 @@ Left, in order of priority:
 | Season list with episodes | `tv/{id}/season/{n}` is allow-listed and not read. | Missing | `seerr/test/allow_list.dart:23`; `S tv.ts` 69 | #612 | TMDB data only, no availability. |
 | Episode status | Seerr has none; availability is by season. | Out of scope | `S tv.ts` 69-100; `S downloadtracker.ts` 14-25 (an episode is named only while it downloads) | none | Not in the API. |
 | Who requested a title and what became of each request | One status line per variant (the newest request). | Missing | `records.dart:128-140`; `S Media.ts` 146, 443 | #612 | |
-| What is being fetched (progress of the request) | `downloadStatus` and `downloadStatus4k` of a media object are not read. | Missing | `S downloadtracker.ts` 14-25; `S Media.ts` 224-225, 384-396; `O Media.ts` 145-146 | #608 | Percent, time left, status from Radarr's or Sonarr's queue. |
+| What is being fetched (progress of the request) | An approved request whose title is not there yet says "Waiting for Radarr" or "Waiting for Sonarr" when the media object has no download entry, and otherwise shows percent, time left and status of the first entry of `downloadStatus` (`downloadStatus4k` for a 4K request) with a bar. Only the numbers `size`, `sizeLeft`, a `timeLeft` clock and a plain-word `status` are read; the release title and every other field are dropped. | Done | `seerr/lib/src/adapters/records.dart`; `seerr/lib/src/screens/manage/requests_screen.dart`; `seerr/test/widget/request_states_test.dart`; `S downloadtracker.ts` 14-25; `S Media.ts` 224-225, 384-396; `O Media.ts` 145-146 | #608 | No recording with a download in progress exists (the 3.5.2 recordings have an empty list); the tests edit a recorded request and say so. |
 
 ### Requests
 
 | Seerr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Request list | A Requests screen (poster, name, type, year, 4K, seasons, requester, status, availability) with paging; a member sees their own requests, an account with `REQUEST_VIEW` or `MANAGE_REQUESTS` all. | Done | `seerr/lib/src/screens/manage/requests_screen.dart`; `adapters/requests.dart:131-174`; `seerr/test/contract/request_test.dart:192-272`; `S request.ts` 38-170 | none | |
-| Status colours, words and icons | Status and availability as two plain lines with icons and words; no state colour (none of `ItemStateColors` in the module). | Partial | `requests_screen.dart:196-206`; `labels.dart:27-70`; `docs/design/state-colours.md` | #608 | Wanted: pending orange, approved or processing purple, available green, declined and failed red. |
+| Status colours, words and icons | A request row is a tinted card with a bar and a chip of word and icon: Waiting for approval (orange), Approved, being fetched (purple), Available and Completed (green), Partly available (amber), Declined and Failed (red), Removed, Blocklisted and Status unknown (grey); it also says when it was requested and who approved or declined it, and the state comes first for a screen reader. | Done | `seerr/lib/src/screens/request_look.dart`; `seerr/lib/src/screens/manage/requests_screen.dart`; `seerr/test/widget/request_states_test.dart`; `docs/design/state-colours.md` | #608 | Checked in tests at 320 dp, 200% and 300% text in light, dark and true black; not on a device. |
 | Filters, sort, movies or series, mine or everyone's | None on the screen (Home asks for waiting and own). | Missing | `S request.ts` 38-127 (`filter`, `sort`, `sortDirection`, `mediaType`, `requestedBy`); `seerr/test/allow_list.dart:41-45` | #609 | |
 | Waiting requests and own requests on Home | Two sections; a manager sees waiting ones, anyone their own; tap opens the title or the list. | Done | `apps/arr_client/lib/features/home/requests_section.dart`; `requests_data.dart`; `docs/design/service-tiles.md:20-21` | none | |
 | Request counts on the service page and the Home tile | The page and the tile read `request/count` once (own counts from filtered list reads for an account that sees only its own requests); waiting orange, approved or processing purple, available green, declined and failed red, with words and icons; a warning while requests wait for an account that manages them; the own quota; Requests, Issues and Discover shortcuts. | Done | `seerr/lib/src/adapters/board.dart`; `apps/arr_client/lib/features/home/dashboard/request_dashboard.dart`; `service_tiles_data.dart`; `seerr/test/contract/board_test.dart`; `apps/arr_client/test/features/home/request_dashboard_test.dart`; `docs/decisions/2026-12-12-seerr-service-page-tile-and-health.md` | none | Recorded on 3.5.2 (`request_count.json`); a count of `processing` and `available` above 0 is not in the recording. |
@@ -154,14 +154,14 @@ Left, in order of priority:
 
 | Seerr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Graphic, colourful state | Posters on tiles and rows; state is an icon and a word, no colour yet. | Partial | `seerr/lib/src/screens/discover_screen.dart`; `labels.dart`; `docs/design/state-colours.md` | #608 | |
+| Graphic, colourful state | Posters on tiles and rows; Discover tiles and the title page show the same coloured state chip for the standard and the 4K variant. | Done | `seerr/lib/src/screens/discover_screen.dart`; `seerr/lib/src/screens/title_screen.dart`; `seerr/lib/src/screens/request_look.dart` | #608 |  |
 | Accessibility of the Seerr screens | Spoken labels and text-scale handling covered by widget tests; no TalkBack on a device. | Partial | `seerr/test/widget/screens_test.dart` (42 tests); `manage_test.dart` (40 tests) | #607 | Device checklist boxes for Seerr do not exist yet. |
 | Wording in the ARB, no code comments | All Seerr wording in `seerr_en.arb`; no comments. | Done | `seerr/lib/src/l10n/seerr_en.arb` | none | |
 
 ## 5. Open issues
 
 - P1: #607.
-- P2: #608, #609, #611 (owner decision), #612.
+- P2: #609, #611 (owner decision), #612.
 - P3: #613 (held for the owner), #614, #615, #616, #617, #618 (owner decision), #619.
 
 ## 6. Owner decisions

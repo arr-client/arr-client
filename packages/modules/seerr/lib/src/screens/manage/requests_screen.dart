@@ -9,6 +9,7 @@ import 'package:ui/ui.dart';
 import '../../l10n/generated/seerr_localizations.dart';
 import '../../routes.dart';
 import '../labels.dart';
+import '../request_look.dart';
 import '../request_sends.dart';
 import '../seerr_source.dart';
 import '../title_parts.dart';
@@ -348,9 +349,64 @@ class _RequestRow extends ConsumerWidget {
     ];
 
     final requester = serverText(request.requestedBy.name);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
+    final look = requestLook(strings, request.status, request.availability);
+    final tone = look?.tone(context);
+    final series = request.titleRef.mediaType == DiscoveryMediaType.series;
+    final fetching = isFetching(request.status, request.availability);
+    final first = request.fetches.isEmpty ? null : request.fetches.first;
+    final progress = first == null
+        ? null
+        : [
+            if (first.fraction case final fraction?)
+              strings.fetchPercent((fraction * 100).round()),
+            if (first.timeLeft case final left?)
+              strings.fetchTimeLeft(formatDuration(context, left)),
+            if (first.status case final status?) strings.fetchStatus(status),
+          ].join(' · ');
+    final decided = request.decidedBy;
+    final decidedName = serverText(decided?.name);
+    final decidedWhen = request.updatedAt;
+    final decision =
+        decidedName != null &&
+            decidedWhen != null &&
+            (request.status == RequestStatus.declined ||
+                request.status == RequestStatus.approved)
+        ? (request.status == RequestStatus.declined
+              ? strings.declinedBy
+              : strings.approvedBy)(
+            decidedName,
+            formatDay(context, decidedWhen),
+          )
+        : null;
+    final created = request.createdAt;
+
+    Widget card(Widget child) {
+      if (tone == null || look == null) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: child,
+        );
+      }
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: StateAccent(
+          state: look.state,
+          child: ColoredBox(
+            color: tone.container,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: tone.onContainer),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return card(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MergeSemantics(
@@ -378,6 +434,7 @@ class _RequestRow extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (look != null) RequestStateChip(look),
                         Text(name, style: theme.textTheme.titleMedium),
                         Text(
                           [
@@ -390,13 +447,37 @@ class _RequestRow extends ConsumerWidget {
                           Text(seasons),
                         if (requester != null)
                           Text(strings.requestedBy(requester)),
-                        if (requestStatusLabel(strings, request.status)
-                            case final status?)
-                          IconLine(Icons.assignment_outlined, status),
-                        IconLine(
-                          availabilityIcon(request.availability),
-                          availabilityLabel(strings, request.availability),
-                        ),
+                        if (created != null)
+                          Text(
+                            strings.requestedOn(formatDay(context, created)),
+                          ),
+                        if (decision != null) Text(decision),
+                        if (fetching && progress == null)
+                          IconLine(
+                            Icons.hourglass_empty,
+                            series
+                                ? strings.waitingForSonarr
+                                : strings.waitingForRadarr,
+                          ),
+                        if (fetching && progress != null && progress.isNotEmpty)
+                          IconLine(Icons.downloading, progress),
+                        if (fetching && first?.fraction != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: LinearProgressIndicator(
+                              value: first!.fraction,
+                              color: tone?.accent,
+                              backgroundColor: tone?.accent.withValues(
+                                alpha: 0.25,
+                              ),
+                              semanticsLabel: progress,
+                            ),
+                          ),
+                        if (look == null)
+                          IconLine(
+                            availabilityIcon(request.availability),
+                            availabilityLabel(strings, request.availability),
+                          ),
                       ],
                     ),
                   ),

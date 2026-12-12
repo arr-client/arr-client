@@ -176,10 +176,58 @@ DiscoveryRef _mediaRef(JsonObject media) => DiscoveryRef(
   tmdbId: requireInt(media, 'tmdbId'),
 );
 
+DateTime? _optionalTime(Object? value) =>
+    value is String ? DateTime.tryParse(value) : null;
+
+final _timeLeft = RegExp(r'^(?:(\d{1,3})\.)?(\d{1,3}):(\d{2}):(\d{2})$');
+
+final _fetchStatus = RegExp(r'^[A-Za-z][A-Za-z ]{0,23}$');
+
+Duration? _timeLeftOf(Object? value) {
+  if (value is! String) return null;
+  final match = _timeLeft.firstMatch(value.trim());
+  if (match == null) return null;
+  return Duration(
+    days: int.parse(match[1] ?? '0'),
+    hours: int.parse(match[2]!),
+    minutes: int.parse(match[3]!),
+    seconds: int.parse(match[4]!),
+  );
+}
+
+double? _fractionOf(Object? size, Object? left) {
+  if (size is! num || left is! num || size <= 0 || left < 0) return null;
+  return ((size - left) / size).clamp(0.0, 1.0).toDouble();
+}
+
+List<RequestFetch> _fetchesOf(Object? value) {
+  if (value is! List<Object?>) return const [];
+  return [
+    for (final entry in value)
+      if (entry is JsonObject)
+        RequestFetch(
+          fraction: _fractionOf(entry['size'], entry['sizeLeft']),
+          timeLeft: _timeLeftOf(entry['timeLeft']),
+          status: switch (entry['status']) {
+            final String text when _fetchStatus.hasMatch(text.trim()) =>
+              text.trim().toLowerCase(),
+            _ => null,
+          },
+        ),
+  ];
+}
+
 MediaRequest mediaRequest(JsonObject object, SeerrServer server) {
   final media = asObject(object['media']);
   final is4k = object['is4k'] == true;
   return MediaRequest(
+    createdAt: _optionalTime(object['createdAt']),
+    updatedAt: _optionalTime(object['updatedAt']),
+    decidedBy: switch (object['modifiedBy']) {
+      final JsonObject user when user['id'] is int => serviceUser(user),
+      _ => null,
+    },
+    fetches: _fetchesOf(media[is4k ? 'downloadStatus4k' : 'downloadStatus']),
     id: requireInt(object, 'id'),
     titleRef: _mediaRef(media),
     requestedBy: serviceUser(object['requestedBy']),
