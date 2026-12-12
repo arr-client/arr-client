@@ -9,6 +9,7 @@ const _series = ServicePermission.requestSeries;
 const _movies4k = ServicePermission.request4kMovies;
 const _series4k = ServicePermission.request4kSeries;
 const _manage = ServicePermission.manageRequests;
+const _viewRequests = ServicePermission.viewRequests;
 const _approveMovies = ServicePermission.autoApproveMovies;
 const _approveSeries = ServicePermission.autoApproveSeries;
 const _approve4kMovies = ServicePermission.autoApprove4kMovies;
@@ -52,6 +53,7 @@ void main() {
         Bits.manageRequests,
         {
           _manage,
+          _viewRequests,
           _approveMovies,
           _approveSeries,
           _approve4kMovies,
@@ -71,9 +73,10 @@ void main() {
       'view issues': (Bits.viewIssues, {_view}),
       'manage issues': (Bits.manageIssues, {_report, _view, _resolve}),
       'bits the app has no use for': (
-        Bits.manageUsers | Bits.requestAdvanced | Bits.requestView,
+        Bits.manageUsers | Bits.requestAdvanced,
         {},
       ),
+      'view requests': (Bits.requestView, {_viewRequests}),
       'several': (
         Bits.request | Bits.request4kTv | Bits.createIssues,
         {_movies, _series, _series4k, _report, _view},

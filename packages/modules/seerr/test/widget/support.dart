@@ -138,3 +138,6 @@ Finder filledButton(String label) => find.widgetWithText(FilledButton, label);
 
 bool filledEnabled(WidgetTester tester, String label) =>
     tester.widget<FilledButton>(filledButton(label)).onPressed != null;
+
+Finder inList(String text) =>
+    find.descendant(of: find.byType(ListView), matching: find.text(text));

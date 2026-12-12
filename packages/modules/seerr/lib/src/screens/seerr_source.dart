@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 
+import '../adapters/requests.dart';
 import '../adapters/seasons.dart';
 
 final class SeerrSource {
@@ -16,7 +17,7 @@ final class SeerrSource {
 
   final DiscoveryProvider discovery;
 
-  final RequestProvider requests;
+  final SeerrRequestAdapter requests;
 
   final SeerrSeasonAdapter seasons;
 
