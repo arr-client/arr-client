@@ -160,13 +160,19 @@ class FakeServer {
     ServiceUser by = other,
     RequestStatus status = RequestStatus.pending,
     Availability availability = Availability.unknown,
+    DateTime? updatedAt,
+    bool series = false,
   }) => requests[id] = MediaRequest(
     id: id,
-    titleRef: DiscoveryRef(mediaType: DiscoveryMediaType.movie, tmdbId: id),
+    titleRef: DiscoveryRef(
+      mediaType: series ? DiscoveryMediaType.series : DiscoveryMediaType.movie,
+      tmdbId: id,
+    ),
     requestedBy: by,
     status: status,
     availability: availability,
     is4k: false,
+    updatedAt: updatedAt,
   );
 
   ServiceResult<T> _answer<T>(String read, T Function() value) async {
@@ -271,9 +277,16 @@ class _Requests implements RequestProvider {
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+    bool failedOnly = false,
   }) => server._answer(requestsRead, () {
-    final all = server.requests.values.toList()
-      ..sort((a, b) => b.id.compareTo(a.id));
+    final all =
+        server.requests.values
+            .where(
+              (request) =>
+                  !failedOnly || request.status == RequestStatus.failed,
+            )
+            .toList()
+          ..sort((a, b) => b.id.compareTo(a.id));
     return _page(all, page, server.requestPageSize);
   });
 
@@ -487,6 +500,7 @@ String describe(Notice notice) => switch (notice) {
   DownloadProblemNotice(:final title) => 'problem $title',
   HealthNotice(:final issue) => 'health ${issue.message} ${issue.level.name}',
   PendingRequestNotice(:final request) => 'pending ${request.id}',
+  FailedRequestNotice(:final request) => 'failed ${request.id}',
   OwnRequestNotice(:final request) =>
     'own ${request.id} ${request.status.name} ${request.availability.name}',
   SummaryNotice(:final count) => 'summary $count',

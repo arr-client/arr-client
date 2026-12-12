@@ -465,6 +465,134 @@ void main() {
       });
     });
 
+    group('failed', () {
+      final stamp = DateTime.utc(2026, 12, 12, 7, 24, 23);
+
+      Future<void> subscribe() =>
+          world.subscribe(requestsId, [NotificationEventType.failedRequest]);
+
+      test('notifies a request that fails, once', () async {
+        requests.request(1, status: RequestStatus.approved, updatedAt: stamp);
+        await subscribe();
+        expect(await check(), isEmpty);
+
+        requests.request(1, status: RequestStatus.failed, updatedAt: stamp);
+
+        final notice = (await world.check()).single as FailedRequestNotice;
+        expect(notice.instanceId, requestsId);
+        expect(notice.request.id, 1);
+        expect(await check(), isEmpty);
+        expect(await check(), isEmpty);
+      });
+
+      test('does not notify what had failed before it was turned on', () async {
+        requests.request(1, status: RequestStatus.failed, updatedAt: stamp);
+        await subscribe();
+
+        expect(await check(), isEmpty);
+      });
+
+      test('ignores every status but failed', () async {
+        await subscribe();
+        for (final (id, status) in [
+          (1, RequestStatus.pending),
+          (2, RequestStatus.approved),
+          (3, RequestStatus.declined),
+          (4, RequestStatus.completed),
+          (5, RequestStatus.unknown),
+        ]) {
+          requests.request(id, status: status, updatedAt: stamp);
+        }
+
+        expect(await check(), isEmpty);
+      });
+
+      test('tells again of one retried that failed again', () async {
+        await subscribe();
+        requests.request(1, status: RequestStatus.failed, updatedAt: stamp);
+        expect(await check(), ['failed 1']);
+
+        requests.request(1, status: RequestStatus.approved, updatedAt: stamp);
+        expect(await check(), isEmpty);
+        requests.request(
+          1,
+          status: RequestStatus.failed,
+          updatedAt: stamp.add(const Duration(minutes: 20)),
+        );
+
+        expect(await check(), ['failed 1']);
+        expect(await check(), isEmpty);
+      });
+
+      test(
+        'tells again of one retried and failed between two checks',
+        () async {
+          await subscribe();
+          requests.request(1, status: RequestStatus.failed, updatedAt: stamp);
+          expect(await check(), ['failed 1']);
+
+          requests.request(
+            1,
+            status: RequestStatus.failed,
+            updatedAt: stamp.add(const Duration(minutes: 5)),
+          );
+
+          expect(await check(), ['failed 1']);
+        },
+      );
+
+      test('does not tell twice of one that stays failed, for a new engine '
+          'over the same database as after a restart', () async {
+        await subscribe();
+        requests.request(1, status: RequestStatus.failed, updatedAt: stamp);
+        expect(await check(), ['failed 1']);
+
+        expect(
+          await NotificationEngine(
+            database: world.database,
+            log: world.log,
+          ).check(world.registry.scope!),
+          isEmpty,
+        );
+      });
+
+      test('keeps what it knew when the list cannot be read', () async {
+        await subscribe();
+        requests.request(1, status: RequestStatus.failed, updatedAt: stamp);
+        expect(await check(), ['failed 1']);
+        requests.failing.add(requestsRead);
+        expect(await check(), isEmpty);
+        requests.comeUp();
+
+        expect(await check(), isEmpty);
+        requests.request(2, status: RequestStatus.failed, updatedAt: stamp);
+        expect(await check(), ['failed 2']);
+      });
+
+      test('asks only for the failed ones, one read for each page', () async {
+        requests.requestPageSize = 2;
+        await subscribe();
+        for (var id = 1; id <= 5; id++) {
+          requests.request(id, status: RequestStatus.failed, updatedAt: stamp);
+        }
+        requests.request(9, updatedAt: stamp);
+        requests.reads.clear();
+
+        expect(await check(), hasLength(5));
+        expect(requests.reads, List.filled(3, requestsRead));
+      });
+
+      test('shares nothing with the other two request switches', () async {
+        await world.subscribe(requestsId, [
+          NotificationEventType.pendingRequest,
+          NotificationEventType.failedRequest,
+        ]);
+        requests.request(2, status: RequestStatus.failed, updatedAt: stamp);
+
+        expect(await check(), ['failed 2']);
+      });
+    });
+
     group('of the user', () {
       Future<void> subscribe() =>
           world.subscribe(requestsId, [NotificationEventType.ownRequestUpdate]);
