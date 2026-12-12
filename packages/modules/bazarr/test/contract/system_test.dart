@@ -123,6 +123,8 @@ void main() {
           contains(CapabilityKind.health),
         );
         expect(run.reports.providesRootFolders, isFalse);
+        expect(run.reports.providesTasks, isTrue);
+        expect(run.reports.providesUpdates, isTrue);
         expect(run.reports.providesDiskSpace, isFalse);
       });
 

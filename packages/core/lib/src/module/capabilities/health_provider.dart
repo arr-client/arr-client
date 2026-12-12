@@ -10,3 +10,5 @@ abstract interface class HealthProvider implements Capability {
 
   ServiceResult<List<DiskSpace>> diskSpace();
 }
+
+abstract interface class WithoutHealthAlerts implements Capability {}

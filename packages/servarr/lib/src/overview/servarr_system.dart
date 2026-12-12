@@ -28,6 +28,12 @@ abstract base class ServarrSystemReports implements SystemReports {
   final bool providesRootFolders;
 
   @override
+  bool get providesTasks => true;
+
+  @override
+  bool get providesUpdates => true;
+
+  @override
   bool get providesDiskSpace => _health.providesDiskSpace;
 
   @override

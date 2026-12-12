@@ -21,16 +21,17 @@ Flutter, GPL-3.0.
 > as adapters only, in containers, with no screen on an emulator or a phone. Prowlarr 3.1.0.5799 and 1.17.2.4511 were run the same way, and
 > the same. Bazarr 1.6.2 and 1.5.0 were run the same way,
 > with a local subtitle provider only: no real provider was reached, so no search on a provider's site
-> was seen. Radarr, Lidarr, Readarr, Bookshelf,
+> was seen. qBittorrent 4.4.3.1 to 5.3.1 (six versions) were run the same way (the app's code without a screen, against throwaway servers, with no
+> download from a peer). Radarr, Lidarr, Readarr, Bookshelf,
 > Prowlarr, Bazarr and qBittorrent are partly verified on `main`. The other services are in the app but unverified.
 >
 > **In v0.9.0-beta.1**, beyond the Lidarr checks above (minimum Lidarr 2.0.7): the app sends no change to a Lidarr artist or a Readarr author
 > while the server refreshes it, and a manual import warns before it is sent and reports after when files were lost, but Lidarr and
 > Readarr can still lose them; Readarr itself is only partly verified, as adapters. Bazarr can take an uploaded subtitle file (sent to Bazarr
 > 1.6.2 and 1.5.0 with `curl`, no real subtitle provider, not run on a device). A dialog offers the app's settings when the local network
-> permission stays denied (not tested on a device). qBittorrent has a read-only Torrents board, a torrent screen and a service page and Home
-> tile, tested on recordings of 4.4.5 and 5.3.1 only: the app has not run against a real qBittorrent for them and none of it is verified.
-> No new screen of this release was run on a phone. Try anything that deletes,
+> permission stays denied (not tested on a device). qBittorrent is read only and has a Torrents board, a torrent screen, a service page and Home
+> tile, and a Status page with versions and a redacted log; its requests were run through the app's adapters on the six versions, but no qBittorrent
+> screen was run on a phone or an emulator. No new screen of this release was run on a phone. Try anything that deletes,
 > renames, retags, changes an edition or imports on a library you can lose first. The
 > [release notes](docs/release-notes/v0.9.0-beta.1.md) and the
 > [verification matrix](docs/verification-matrix.md) have the details.
@@ -59,7 +60,7 @@ and token, test it, and go. It needs Android 8.0 or later.
 | Requests | Seerr (Overseerr and Jellyseerr best effort) | Unverified |
 | Search | Prowlarr | Partly verified (1.17 to 3.1) |
 | Subtitles | Bazarr | Partly verified (1.5 to 1.6) |
-| Real download progress (read only) | qBittorrent | Partly verified (4.4) |
+| Real download progress (read only) | qBittorrent | Partly verified (4.4 to 5.3) |
 
 Minimum versions are in [Supported versions](docs/user/supported-versions.md).
 

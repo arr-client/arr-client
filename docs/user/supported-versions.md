@@ -21,8 +21,8 @@ and no other version was run; 2.0.0 to 2.0.6 are refused and everything from 3.2
 Since then the app sends no change to a Lidarr artist or a Readarr author while the server refreshes it (reproduced on Lidarr 3.1.6.5079 and Readarr
 0.4.18.2805; not run on a screen), and a manual import warns before it is sent and reports after when files were lost, which the app cannot prevent. Readarr
 and Bookshelf remain only partly verified: adapters only, no screen. The Bazarr upload of a subtitle file was sent to Bazarr 1.6.2 and 1.5.0 with
-`curl`, not from the app and with no real provider. qBittorrent 4.4.5 and 5.3.1 were recorded for its Torrents screens, which are tested on those recordings
-only: the app has not run against a real qBittorrent for them, so nothing of that is verified.
+`curl`, not from the app and with no real provider. qBittorrent's requests (sign-in, the feed, details, files, trackers, the Status page reads) were run through the app's adapters
+against six real servers, 4.4.3.1 to 5.3.1; its screens were tested on recordings only and none was run on a phone or an emulator.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Best effort, which means they are meant to work but are not promised:
   Other successors than Bookshelf are not claimed. On 2026-12-09 a stock Readarr 0.4.18.2805 pointed at
   `https://api.bookinfo.pro` found authors and books by name, while Bookshelf 0.4.21.182 with its default
   source failed every name search (its own call to Goodreads answered 403) and found them only by id.
-- qBittorrent is only read, for download progress, for the list of its torrents (a Torrents screen on its service page), for one torrent's details, files and trackers, and for its service page and Home tile. All of that was tested on recordings of 4.4.5 and 5.3.1 only, not against a real server through the app ([#575](https://github.com/arr-client/arr-client/issues/575)). The app changes nothing in it: no pause, no remove, no add, no limit, no category or tag. Both the 4.4 states (`pausedDL`) and the 5.x ones (`stoppedDL`) are read.
+- qBittorrent is only read, for download progress, for the list of its torrents (a Torrents screen on its service page), for one torrent's details, files and trackers, for its service page and Home tile, and for a Status page with its versions and a redacted log. The app changes nothing in it: no pause, no remove, no add, no limit, no category or tag, and no notifications. Both the 4.4 states (`pausedDL`) and the 5.x ones (`stoppedDL`) are read. The requests were run on six versions; the screens were not run on a device or an emulator. A list of more than about 42,000 torrents cannot be read ([#622](https://github.com/arr-client/arr-client/issues/622)).
 
 SABnzbd, NZBGet, Transmission, Deluge and media servers such as Jellyfin and Plex are not supported
 as services.
@@ -168,6 +168,8 @@ servers in containers and a throwaway signing key. Each round names its build an
   Bazarr's list of linked services does not offer it (#184).
 - **qBittorrent 4.4.5:** signing in with a user name and password, and its progress in the queue, in
   rounds 2 to 4.
+- **qBittorrent 4.4.3.1, 4.4.5, 5.0.4, 5.1.4, 5.2.0 and 5.3.1** (round 1 of qBittorrent, 2026-12-11 and 12):
+  the app's code without its screens, against throwaway servers. See "qBittorrent, round 1" below.
 
 The library's sorting and filters ran on 4.0.20.3014 and 4.0.0.748 together, and again in round 4 on
 4.0.0.748 and 5.0.0.3041 together. The queue rows show the numbering of an episode only where the
@@ -236,6 +238,21 @@ Of the 2.0 line only **2.0.7.3849** was run, so on 2026-12-11 the minimum was ra
 qBittorrent 5.3.1 (the only 5.x tried); 4.4.5 worked with it. The [release
 checks](../release-checks.md#round-3-the-whole-lidarr-module-on-main-against-both-versions) have the results, and the device checklist is
 [there too](../release-checks.md#lidarr-screens-device-checklist), every box empty.
+
+## qBittorrent, round 1
+
+One round, on 2026-12-11 and 12 (UTC), ran the app's code for qBittorrent without its screens against six real servers: **4.4.3.1, 4.4.5, 5.0.4, 5.1.4, 5.2.0 and 5.3.1**
+(the minimum is 4.4; 5.3.1 is the tested version). It found no wrong answer and no data lost, and one limit: a list of more than about 42,000 torrents
+is too large to read ([#622](https://github.com/arr-client/arr-client/issues/622)). It ran the failure classes (a wrong password, a closed port, a web
+page, a wrong sub-path, a refused host name, a banned address), the sign-in of each version (cookie `SID` before 5.2 and `QBT_SID_<port>` from 5.2) and a
+restart of the server, the torrent list with `sync/maindata`, the details, files and trackers of a torrent, the connection and health, and the API key of
+5.3.1. **5.x says Stopped where 4.4 says Paused**, and both are counted together. **Free disk space is only sent by 5.3.1**; before it the app shows none.
+A very large list is slow on 4.4: with 20,000 torrents the app measured 2.7 to 3.3 seconds for an answer with nothing changed.
+Which of your other services can sign in to which qBittorrent (tried with the "Test" of a download client): Sonarr 4.0.20.3014, Sonarr 5.0.0.3041,
+Radarr 7.0.3.10918 and Lidarr 3.1.6.5079 can sign in to 4.4.5 and 5.3.1; **Readarr 0.4.18.2805 cannot sign in to 5.3.1** (4.4.5 works); Lidarr 2.0.7.3849
+and Sonarr 4.0.0.748 cannot sign in to 5.3.1 either (4.4.5 works). Not run: any screen on a phone or emulator, a real download, HTTPS, basic authentication,
+a reverse proxy, other versions. qBittorrent stays **partly verified**; the [release checks](../release-checks.md#qbittorrent-against-real-servers) have the
+results and the device checklist is [there too](../release-checks.md#qbittorrent-screens-device-checklist), every box empty.
 
 ## How Sonarr series are numbered
 

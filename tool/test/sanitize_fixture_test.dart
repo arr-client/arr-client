@@ -449,6 +449,56 @@ void main() {
       }
     });
 
+    test('keeps what qBittorrent says of its build, and hides the rest', () {
+      final build = {
+        'bitness': 64,
+        'boost': '1.92.0',
+        'libtorrent': '2.1.3.0',
+        'openssl': '4.1.0',
+        'platform': 'linux',
+        'qt': '6.12.1',
+        'zlib': '1.3.2',
+      };
+      expect(FixtureSanitizer().sanitizeJson(build), build);
+      final other = FixtureSanitizer().sanitizeJson({
+        'qt': 'my-host.lan',
+        'libtorrent': '10.0.0.5 ',
+        'zlib': '/data/x',
+        'platform': 'nas.home.lan',
+        'boost': 'x.1.2',
+      })!;
+      for (final value in (other as Map<String, Object?>).values) {
+        expect(value, matches(r'^/?redacted'));
+      }
+    });
+
+    test('hides an address-shaped value in a qBittorrent build field', () {
+      for (final key in ['qt', 'libtorrent', 'boost', 'openssl', 'zlib']) {
+        for (final value in ['203.0.113.7', '10.0.0.5', '1.1.1.1', '2.1.3.7']) {
+          final out = FixtureSanitizer().sanitizeJson({key: value})!;
+          expect((out as Map<String, Object?>)[key], isNot(value));
+        }
+      }
+      expect(FixtureSanitizer().sanitizeJson({'libtorrent': '2.0.10.0'}), {
+        'libtorrent': '2.0.10.0',
+      });
+    });
+
+    test('keeps the id, kind and time of a qBittorrent log line only', () {
+      final input = {
+        'id': 3,
+        'message': 'Torrent: "Some Show" from 10.0.0.5',
+        'timestamp': 1796992214,
+        'type': 4,
+      };
+      expect(FixtureSanitizer().sanitizeJson(input), {
+        'id': 3,
+        'message': 'redacted-1',
+        'timestamp': 1796992214,
+        'type': 4,
+      });
+    });
+
     test('keeps those values in their own fields and spelling only', () {
       for (final input in [
         {'title': 'True'},
@@ -681,6 +731,26 @@ void main() {
         'redacted-1',
       );
     });
+
+    test(
+      'the fixed messages of a qBittorrent tracker, and redacts any other',
+      () {
+        for (final text in [
+          'This torrent is private',
+          'Connection refused',
+          'timed out',
+          'skipping tracker announce (unreachable)',
+        ]) {
+          unchanged({'msg': text});
+        }
+        final other =
+            FixtureSanitizer().sanitizeJson({
+                  'msg': 'Tracker 192.0.2.17 said no',
+                })!
+                as Map<String, Object?>;
+        expect(other['msg'], 'redacted-1');
+      },
+    );
 
     test('Bazarr language profiles, and redacts a profile name', () {
       const profiles = [

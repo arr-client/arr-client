@@ -44,6 +44,22 @@ give a reason; it is shown cut short and with addresses and paths hidden.
 - Pull down, or **Refresh**, to read again. After the first read only what changed is fetched. If
   qBittorrent cannot be reached, the last list stays with its age and a **Retry** button.
 
+## Status
+
+A qBittorrent service has a **Status** button on its page. It shows the qBittorrent version, the
+Web API version and, when qBittorrent gives them, the platform and the versions of Qt, libtorrent,
+Boost, OpenSSL and zlib. **Events** shows qBittorrent's log, newest first, with a filter for warnings
+and errors, and keeps the newest 2000 messages. The time is the server's.
+
+The log is read only, and the app never clears it. Before a message is shown, anything in quotes
+(torrent names, folders, trackers, addresses) is hidden, and so is everything after a label such as
+`Torrent:`, `File:`, `Username:` or `Path:` to the end of the line, and anything that looks like an
+address, a host name, a path, an e-mail address or a key. If a quote is not closed, the rest of the
+line is hidden. So some useful words are hidden with the names. A torrent name that appears in a
+sentence with no label and no quote can still show; the app cannot know it is a name. qBittorrent has
+no scheduled tasks or updates, so the Status page does not show those parts, and its settings are
+never read.
+
 ## One torrent
 
 Tap a row to open the torrent. It has three tabs, all read only, with the torrent's state, name and
@@ -72,5 +88,7 @@ paths and keys hidden.
 
 ## Limits
 
-A qBittorrent with about 40000 torrents or more answers too much for the first read, and the app says
-the answer could not be read. The screen was tested with 100000 torrents in the app's own tests.
+A qBittorrent with about 42,000 torrents (fewer when the names, folders, categories and tags are long) answers
+more than the app reads at once, 64 MiB, and the app says the answer could not be read. It was measured on 5.3.1:
+20,000 short torrents are 32 MB and take about 5 seconds the first time, 41,000 are 65 MB and take about 14 seconds,
+and 42,600 fail. qBittorrent 4.4.5 needed 2.7 to 3.3 seconds for every read of 20,000 torrents, even when nothing changed. The screen was tested with 100000 torrents in the app's own tests.

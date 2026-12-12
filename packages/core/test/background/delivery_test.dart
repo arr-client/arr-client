@@ -141,6 +141,12 @@ void main() {
       },
     );
 
+    test('do not offer health issues of a server that opts out', () async {
+      final quiet = await world.add(FakeServer('quiet'), serviceType: 'quiet');
+
+      expect(world.engine.offered(world.active(quiet)), isEmpty);
+    });
+
     test('ignore a type the instance does not offer', () async {
       await world.subscribe(id, [NotificationEventType.pendingRequest]);
 
