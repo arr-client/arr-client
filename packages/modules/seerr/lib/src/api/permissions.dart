@@ -53,3 +53,6 @@ Set<ServicePermission> permissionsOf(
       ServicePermission.chooseDestination,
   };
 }
+
+bool seesEveryRequest(int bits) =>
+    bits & (_admin | _manageRequests | _requestView) != 0;

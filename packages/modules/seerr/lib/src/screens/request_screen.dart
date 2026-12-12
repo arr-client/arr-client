@@ -322,15 +322,10 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
             ),
           ),
         ];
-      case Err(:final error):
+      case Err():
         return [
           gap,
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              '${strings.destinationUnread} ${failureMessage(context, error)}',
-            ),
-          ),
+          Semantics(liveRegion: true, child: Text(strings.destinationUnread)),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(

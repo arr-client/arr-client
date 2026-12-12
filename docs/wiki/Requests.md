@@ -23,7 +23,19 @@ best-effort basis; add them as Seerr (see
   the name Seerr gives it. Nothing is chosen at first: the server marked default and "The server's
   default" profile apply, and the request is sent without a choice. The folder is always the server's
   own, and no address, key or folder is shown. If the servers cannot be read the screen says so and the
-  request goes to Seerr's defaults. Other accounts see no such choice; Seerr would ignore it.
+  request goes to Seerr's defaults. Other accounts see no such choice: the app hides it from them on every Seerr, although only Seerr 3.5.2 is known to ignore the fields from an account without the right (Overseerr and Jellyseerr may accept them).
+- A series page lists its seasons with the episode count and a state in words, an icon and a colour:
+  available (green), partly available (amber), processing (purple), waiting (orange), request failed
+  (red), not requested (grey), and who requested it. Where 4K is on, the standard and the 4K version
+  each have their own state. Seerr tracks availability by season, so the app shows no state for an
+  episode; touch a season to read its episodes (name, air date, overview) from the title database.
+- A movie or series page also lists its requests: who asked, when, which version, the seasons and what
+  became of it. An account that manages requests or may see every request sees them all; any other
+  account sees its own. A waiting request of yours has **Open in Requests**, which opens the Requests
+  screen at that request; nothing is changed from the title page. If the screen's choices would hide
+  that request (the Waiting filter a manager starts with, another state, Movies or Series, or Mine),
+  they are switched to All, Movies and Series, and Everyone's, and a notice that stays until you close
+  it says so. The choices are not put back afterwards; choose again if you want them.
 - A request quota screen shows how much of your account's limit is used, where the server has one.
 
 If the connection breaks while a request is sent, the app says it does not know whether it arrived

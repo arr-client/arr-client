@@ -331,7 +331,93 @@ void main() {
     });
   });
 
+  group('names the server gave', () {
+    const long =
+        'A very long name for a quality profile that goes on and on and on '
+        'without any break so that it must wrap on a narrow screen';
+    const names = [
+      '',
+      '   ',
+      long,
+      'اللغة العربية للملف',
+      '<b>bold</b> &amp; <script>x</script>',
+    ];
+
+    HeldServer named() {
+      final detail = {
+        ..._wire('service_radarr_server'),
+        'profiles': [
+          for (final (index, name) in names.indexed)
+            {'id': index + 1, 'name': name},
+        ],
+      };
+      final listed = [
+        for (final server
+            in jsonDecode(fixture('service_radarr')) as List<Object?>)
+          server! as Map<String, Object?>,
+      ];
+      return _server(twoServers: true, radarrServer: json(detail))..set(
+        'GET api/v1/service/radarr',
+        json([
+          {...listed.first, 'name': '  '},
+          {...listed.first, 'id': 7, 'name': '', 'isDefault': false},
+          listed.last,
+        ]),
+      );
+    }
+
+    testWidgets('fall back to a plain number where blank (edited copy)', (
+      tester,
+    ) async {
+      await _open(tester, named());
+
+      expect(find.text('Server 1 (default)'), findsOneWidget);
+      expect(find.text('Server 2'), findsOneWidget);
+      expect(find.text('Profile 1'), findsOneWidget);
+      expect(find.text('Profile 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Profile 1'), findsWidgets);
+    });
+
+    testWidgets('are shown as plain text, long or right to left or '
+        'like markup (edited copy)', (tester) async {
+      await _open(tester, named());
+
+      expect(find.text(long), findsOneWidget);
+      expect(find.text('اللغة العربية للملف'), findsOneWidget);
+      expect(find.text('<b>bold</b> &amp; <script>x</script>'), findsOneWidget);
+    });
+
+    testWidgets('fit 320 dp at 300% text (edited copy)', (tester) async {
+      await _open(tester, named(), size: const Size(320, 640), textScale: 3);
+
+      await tester.scrollUntilVisible(
+        find.text(long),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('where the servers cannot be read', () {
+    testWidgets('and never shows the text the server sent (edited copy)', (
+      tester,
+    ) async {
+      final server = _server(
+        radarrServer: answered(
+          500,
+          '{"message":"connect ECONNREFUSED 10.1.2.3:7878 for radarr.lan:7878"}',
+        ),
+      );
+
+      await _open(tester, server);
+
+      expect(find.textContaining('could not be read'), findsOneWidget);
+      expect(find.textContaining('10.1.2.3'), findsNothing);
+      expect(find.textContaining('7878'), findsNothing);
+      expect(find.textContaining('radarr.lan'), findsNothing);
+    });
+
     testWidgets('says so and still lets the request go with the defaults', (
       tester,
     ) async {

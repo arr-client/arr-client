@@ -96,7 +96,7 @@ class DestinationChoice extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final option in servers)
+                for (final (index, option) in servers.indexed)
                   RadioListTile<int>(
                     key: ValueKey('server-${option.id}'),
                     contentPadding: EdgeInsets.zero,
@@ -104,9 +104,11 @@ class DestinationChoice extends StatelessWidget {
                     title: Text(
                       option.isDefault
                           ? strings.destinationServerDefault(
-                              serverText(option.name) ?? '',
+                              serverText(option.name) ??
+                                  strings.destinationServerNumbered(index + 1),
                             )
-                          : serverText(option.name) ?? '',
+                          : serverText(option.name) ??
+                                strings.destinationServerNumbered(index + 1),
                     ),
                   ),
               ],
@@ -137,12 +139,15 @@ class DestinationChoice extends StatelessWidget {
                     null => strings.destinationProfileDefault,
                   }),
                 ),
-                for (final option in server.profiles)
+                for (final (index, option) in server.profiles.indexed)
                   RadioListTile<int?>(
                     key: ValueKey('profile-${option.id}'),
                     contentPadding: EdgeInsets.zero,
                     value: option.id,
-                    title: Text(serverText(option.name) ?? ''),
+                    title: Text(
+                      serverText(option.name) ??
+                          strings.destinationProfileNumbered(index + 1),
+                    ),
                   ),
               ],
             ),

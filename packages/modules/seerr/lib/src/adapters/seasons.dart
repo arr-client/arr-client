@@ -39,6 +39,31 @@ final class SeasonChoices {
   final bool mayChoose;
 }
 
+final class SeasonEpisode {
+  const SeasonEpisode({
+    required this.number,
+    this.name,
+    this.airDate,
+    this.overview,
+  });
+
+  final int number;
+
+  final String? name;
+
+  final DateTime? airDate;
+
+  final String? overview;
+}
+
+final class SeasonEpisodes {
+  const SeasonEpisodes({required this.number, required this.episodes});
+
+  final int number;
+
+  final List<SeasonEpisode> episodes;
+}
+
 final class SeerrSeasonAdapter {
   SeerrSeasonAdapter(InstanceContext context)
     : _api = SeerrApi(context),
@@ -69,6 +94,31 @@ final class SeerrSeasonAdapter {
       ),
     );
   }
+
+  ServiceResult<SeasonEpisodes> episodes(int tmdbId, int number) => readRecord(
+    _api,
+    'tv/$tmdbId/season/$number',
+    (season) => SeasonEpisodes(
+      number: number,
+      episodes: [
+        for (final episode in _objects(season['episodes']))
+          SeasonEpisode(
+            number: requireInt(episode, 'episodeNumber'),
+            name: _text(episode['name']),
+            airDate: switch (episode['airDate']) {
+              final String date => DateTime.tryParse(date),
+              _ => null,
+            },
+            overview: _text(episode['overview']),
+          ),
+      ],
+    ),
+  );
+
+  static String? _text(Object? value) => switch (value) {
+    final String text when text.trim().isNotEmpty => text.trim(),
+    _ => null,
+  };
 
   SeasonChoices _choices(
     JsonObject series, {
