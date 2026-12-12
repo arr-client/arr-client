@@ -41,6 +41,12 @@ somewhere else.
 - With a Seerr local account, enter its email address in the **User name** field.
 - The media server account of Seerr is for Jellyfin and Emby accounts. Overseerr does not offer it,
   and signing in with a Plex account is not supported.
+- Jellyfin Quick Connect is offered for a Seerr 3 that is set up with Jellyfin and where Quick Connect
+  is turned on in Jellyfin. The app shows a code; you enter it in a Jellyfin app where you are signed
+  in (profile, Quick Connect). No password is typed or stored: the app keeps only the session Seerr
+  gives it, and asks for a new code when Seerr ends that session. The app asks every few seconds for
+  five minutes and then stops; it stops at once when you cancel, close the form or leave the app.
+  Jellyseerr 2 and Overseerr have no Quick Connect, and the app says so.
 - A Seerr API key is an administrator's key. With an account, the app offers what that account is
   permitted to do.
 

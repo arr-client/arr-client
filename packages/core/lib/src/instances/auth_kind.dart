@@ -1,1 +1,1 @@
-enum AuthKind { apiKey, userPassword, mediaServerAccount, none }
+enum AuthKind { apiKey, userPassword, mediaServerAccount, quickConnect, none }

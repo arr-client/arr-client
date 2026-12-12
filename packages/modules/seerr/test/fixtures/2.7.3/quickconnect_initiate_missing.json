@@ -1,0 +1,9 @@
+{
+  "message": "redacted-1",
+  "errors": [
+    {
+      "path": "/redacted/2",
+      "message": "redacted-1"
+    }
+  ]
+}

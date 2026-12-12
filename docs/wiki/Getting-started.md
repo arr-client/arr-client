@@ -14,7 +14,7 @@ active profile can fill them.
 
 Radarr, Sonarr, Lidarr, Readarr (and Bookshelf, added as Readarr), Prowlarr and Bazarr sign in with
 an API key. Seerr, Overseerr and Jellyseerr take a local account, a media server account or an API
-key. qBittorrent takes an API key or a user name and password and is only read, for download
+key; a Seerr 3 with Jellyfin also offers Jellyfin Quick Connect (a code you approve in a Jellyfin app). qBittorrent takes an API key or a user name and password and is only read, for download
 progress. The [connections page](https://github.com/arr-client/arr-client/blob/main/docs/user/connections.md#sign-in)
 has the table with usual ports, and
 [supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md)

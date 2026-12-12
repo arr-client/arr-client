@@ -316,4 +316,74 @@ void main() {
     semantics.dispose();
     await app.stop(tester);
   });
+
+  group('a Quick Connect service whose session ended', () {
+    Future<(TestApp, String)> latched(WidgetTester tester) async {
+      final module = films();
+      final app = await start(tester, module);
+      unawaited(app.services.prober.close());
+      final id = await app.add(
+        module,
+        'Films',
+        authKind: AuthKind.quickConnect,
+        credential: const Credential(sessionCookie: 'connect.sid=zq-1234567'),
+      );
+      await app.services.profiles.markAuthFailed(id);
+      await app.services.registry.refresh();
+      await openList(tester, app);
+      return (app, id);
+    }
+
+    testWidgets('says so and offers a new code, not a retry', (tester) async {
+      final (app, id) = await latched(tester);
+
+      expect(find.text('Quick Connect session ended'), findsOneWidget);
+      expect(find.textContaining('keeps no password'), findsOneWidget);
+      expect(find.textContaining('Repeated attempts'), findsNothing);
+      expect(find.textContaining('correct the sign-in'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
+      expect(find.byIcon(Icons.lock_outline), findsWidgets);
+
+      await tester.tap(
+        find.widgetWithText(TextButton, 'Sign in again with a new code'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit Films'), findsOneWidget);
+      expect(find.text('Not signed in yet'), findsOneWidget);
+      expect((await saved(app, id)).authFailed, isTrue);
+      await app.stop(tester);
+    });
+
+    for (final (width, scale) in [(320.0, 1.0), (320.0, 3.0)]) {
+      testWidgets('fits at ${width}dp and ${scale}x', (tester) async {
+        final semantics = tester.ensureSemantics();
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final module = films();
+        final app = await start(tester, module);
+        tester.view.physicalSize = Size(width, 800);
+        unawaited(app.services.prober.close());
+        final id = await app.add(
+          module,
+          'Films',
+          authKind: AuthKind.quickConnect,
+          credential: const Credential(sessionCookie: 'connect.sid=zq-1234567'),
+        );
+        await app.services.profiles.markAuthFailed(id);
+        await app.services.registry.refresh();
+        await openList(tester, app);
+
+        await tester.scrollUntilVisible(
+          find.widgetWithText(TextButton, 'Sign in again with a new code'),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(tester.takeException(), isNull);
+        await expectAccessibleThroughout(tester);
+        semantics.dispose();
+        await app.stop(tester);
+      });
+    }
+  });
 }
