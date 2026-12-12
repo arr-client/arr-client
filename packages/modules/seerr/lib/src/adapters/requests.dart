@@ -152,6 +152,7 @@ base class SeerrRequestAdapter implements RequestProvider {
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+    bool failedOnly = false,
   }) async {
     int? requestedBy;
     if (ownOnly) {
@@ -175,7 +176,10 @@ base class SeerrRequestAdapter implements RequestProvider {
       ),
       query: {
         ..._paging(page),
-        if (pendingOnly) 'filter': ['pending'],
+        if (failedOnly)
+          'filter': ['failed']
+        else if (pendingOnly)
+          'filter': ['pending'],
         if (requestedBy != null) 'requestedBy': ['$requestedBy'],
       },
     );

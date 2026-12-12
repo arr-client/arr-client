@@ -4,6 +4,7 @@ enum NotificationChannelId {
   healthIssue,
   pendingRequest,
   ownRequestUpdate,
+  failedRequest,
 
   summary,
 }

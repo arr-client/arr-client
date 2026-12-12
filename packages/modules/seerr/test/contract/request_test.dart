@@ -262,6 +262,43 @@ void main() {
       expect(http.reads('auth/me'), isEmpty);
     });
 
+    test(
+      'asks for those that failed and reads when they last changed',
+      () async {
+        final http = FakeSeerr()
+          ..set('GET api/v1/request', ok(fixture('requests_failed')));
+
+        final page = valueOf(await requests(http).list(failedOnly: true));
+
+        final query = http.reads('request').single.query;
+        expect(query['filter'], ['failed']);
+        expect(query, isNot(contains('requestedBy')));
+        expect(http.reads('auth/me'), isEmpty);
+        expect(page.items.single.status, RequestStatus.failed);
+        expect(
+          page.items.single.updatedAt,
+          DateTime.utc(2026, 12, 12, 7, 24, 23),
+        );
+      },
+    );
+
+    test('reads a request without the time it changed, from the recorded one '
+        'with updatedAt removed', () async {
+      final first = results('requests_failed').first..remove('updatedAt');
+      final http = FakeSeerr()
+        ..set(
+          'GET api/v1/request',
+          json({
+            ...recorded('requests_failed'),
+            'results': [first],
+          }),
+        );
+
+      final page = valueOf(await requests(http).list(failedOnly: true));
+
+      expect(page.items.single.updatedAt, isNull);
+    });
+
     for (final product in Product.values) {
       test('asks ${product.label} for the signed-in user\'s own', () async {
         final http = FakeSeerr(product: product)

@@ -30,6 +30,8 @@ List<ChannelText> channelTexts(AppLocalizations strings) => [
           strings.channelPendingRequestAbout,
         NotificationChannelId.ownRequestUpdate =>
           strings.channelOwnRequestAbout,
+        NotificationChannelId.failedRequest =>
+          strings.channelFailedRequestAbout,
         NotificationChannelId.summary => strings.channelSummaryAbout,
       },
     ),
@@ -42,6 +44,7 @@ String _channelName(AppLocalizations strings, NotificationChannelId id) =>
       NotificationChannelId.healthIssue => strings.channelHealth,
       NotificationChannelId.pendingRequest => strings.channelPendingRequest,
       NotificationChannelId.ownRequestUpdate => strings.channelOwnRequest,
+      NotificationChannelId.failedRequest => strings.channelFailedRequest,
       NotificationChannelId.summary => strings.channelSummary,
     };
 
@@ -144,6 +147,21 @@ Future<_Words> _words(
           RequestChange.partlyAvailable => strings.notificationRequestPartly,
         },
         body: await _requestTitle(request, instance, strings),
+        place: NotificationPlace.requests,
+        item: null,
+      );
+    case FailedRequestNotice(:final request):
+      return (
+        channel: NotificationChannelId.failedRequest,
+        key: request.id,
+        title: strings.notificationRequestFailed,
+        body: strings.notificationRequestFailedBody(
+          await _requestTitle(request, instance, strings),
+          switch (request.titleRef.mediaType) {
+            DiscoveryMediaType.movie => strings.notificationRadarr,
+            DiscoveryMediaType.series => strings.notificationSonarr,
+          },
+        ),
         place: NotificationPlace.requests,
         item: null,
       );
