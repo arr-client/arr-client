@@ -162,7 +162,7 @@ Left, in order of priority:
 
 - P1: #605, #606, #607.
 - P2: #608, #609, #610, #611 (owner decision), #612.
-- P3: #613 (held for the owner), #614, #615, #616, #617, #618 (owner decision), #619.
+- P3: #613 (held for the owner), #614, #615, #616, #617, #618 (owner decision).
 
 ## 6. Owner decisions
 
