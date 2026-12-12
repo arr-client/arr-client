@@ -51,6 +51,7 @@ class _Requests implements RequestProvider {
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+    bool failedOnly = false,
   }) async {
     server.reads.add((pendingOnly: pendingOnly, ownOnly: ownOnly));
     final failure = server.failure;

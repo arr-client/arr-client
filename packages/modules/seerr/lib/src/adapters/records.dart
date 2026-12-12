@@ -186,6 +186,10 @@ MediaRequest mediaRequest(JsonObject object, SeerrServer server) {
     status: requestStatusOf(object['status']),
     availability: server.availability(media[is4k ? 'status4k' : 'status']),
     is4k: is4k,
+    updatedAt: switch (object['updatedAt']) {
+      final String time => DateTime.tryParse(time),
+      _ => null,
+    },
     seasons: switch (object['seasons']) {
       null => const [],
       final seasons => [

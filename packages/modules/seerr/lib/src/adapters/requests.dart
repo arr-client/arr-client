@@ -157,7 +157,16 @@ base class SeerrRequestAdapter implements RequestProvider {
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
-  }) => _list(page, filter: pendingOnly ? 'pending' : null, ownOnly: ownOnly);
+    bool failedOnly = false,
+  }) => _list(
+    page,
+    filter: failedOnly
+        ? 'failed'
+        : pendingOnly
+        ? 'pending'
+        : null,
+    ownOnly: ownOnly,
+  );
 
   ServiceResult<ResultPage<MediaRequest>> filtered(
     RequestQuery query, {

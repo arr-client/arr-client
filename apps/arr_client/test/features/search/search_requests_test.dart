@@ -104,6 +104,7 @@ class _Requests implements RequestProvider {
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+    bool failedOnly = false,
   }) async => const Ok(ResultPage(items: [], page: 1, hasMore: false));
 
   @override

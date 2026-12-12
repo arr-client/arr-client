@@ -16,6 +16,7 @@ const _problem = 'Download failed or needs attention';
 const _health = 'Health problem';
 const _pending = 'New request waiting for approval';
 const _own = 'My request approved, declined or available';
+const _failed = 'Request that could not be sent to Radarr or Sonarr';
 const _allowed = 'The app may show notifications';
 const _refused = 'Notifications are not allowed';
 const _settingsButton = 'Open system settings';
@@ -91,6 +92,7 @@ void main() {
     }
     expect(_switch(_pending), findsNothing);
     expect(_switch(_own), findsNothing);
+    expect(_switch(_failed), findsNothing);
     expect(_device.requests, 0);
     expect(_check.isScheduled, isFalse);
     await _app.stop(tester);
@@ -273,7 +275,14 @@ void main() {
     for (final name in ['Torrents', 'Resting', 'Cabin']) {
       expect(find.text(name), findsNothing, reason: name);
     }
-    for (final title in [_imported, _problem, _health, _pending, _own]) {
+    for (final title in [
+      _imported,
+      _problem,
+      _health,
+      _pending,
+      _own,
+      _failed,
+    ]) {
       expect(_switch(title), findsOneWidget, reason: title);
     }
     expect(find.textContaining('turned off are not checked'), findsOneWidget);
@@ -467,6 +476,66 @@ void main() {
     expect(await database.select(database.eventMarkers).get(), isEmpty);
     expect(find.byType(SnackBar), findsNothing);
     expect(_check.isScheduled, isFalse);
+    await _app.stop(tester);
+  });
+
+  testWidgets('the failed request switch is off, turns on and off again', (
+    tester,
+  ) async {
+    await _start(tester);
+    final id = await _app.add(_requests, 'Asks');
+    _device.isAllowed = true;
+    await _showAll(tester);
+
+    expect(_isOn(tester, _failed), isFalse);
+    expect(await _subscribed(id), isEmpty);
+
+    await _tap(tester, _switch(_failed));
+
+    expect(_isOn(tester, _failed), isTrue);
+    expect(await _subscribed(id), {NotificationEventType.failedRequest});
+    expect(_check.isScheduled, isTrue);
+
+    await _tap(tester, _switch(_failed));
+
+    expect(_isOn(tester, _failed), isFalse);
+    expect(await _subscribed(id), isEmpty);
+    await _app.stop(tester);
+  });
+
+  testWidgets('the failed request switch is said whole at 320 dp and 300% '
+      'text', (tester) async {
+    final semantics = tester.ensureSemantics();
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _start(tester);
+    await _app.add(_requests, 'Asks');
+    _device.isAllowed = false;
+    usePhone(tester, const Size(320, 640));
+    await _app.pump(tester);
+    await open(tester, 'More');
+    await _tap(tester, find.text('Settings'));
+    await tester.scrollUntilVisible(
+      find.text('Notifications'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await _tap(tester, find.text('Notifications'));
+    await tester.scrollUntilVisible(
+      _switch(_failed),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(_switch(_failed));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(_switch(_failed)),
+      isSemantics(hasToggledState: true, isToggled: false, hasTapAction: true),
+    );
+    await expectAccessibleThroughout(tester, pages: 120);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
     await _app.stop(tester);
   });
 

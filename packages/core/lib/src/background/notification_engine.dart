@@ -56,7 +56,8 @@ class NotificationEngine {
                   _ => false,
                 },
           NotificationEventType.pendingRequest ||
-          NotificationEventType.ownRequestUpdate => requests,
+          NotificationEventType.ownRequestUpdate ||
+          NotificationEventType.failedRequest => requests,
         })
           type,
     };
@@ -233,6 +234,7 @@ class NotificationEngine {
       requests,
     ),
     NotificationEventType.ownRequestUpdate => _own(instance, marker, requests),
+    NotificationEventType.failedRequest => _failed(instance, marker),
   };
 
   Future<_Step?> _imported(
@@ -440,6 +442,37 @@ class NotificationEngine {
             change: change,
           ),
       ],
+    );
+  }
+
+  Future<_Step?> _failed(
+    ActiveInstance instance,
+    EventMarkerRow? marker,
+  ) async {
+    final provider = instance.capability(CapabilityKind.request);
+    if (provider == null) return null;
+    final list = await _allPages(
+      (page) => provider.list(page: page, failedOnly: true),
+    );
+    if (list == null) return null;
+    final found = <String, (ConditionSeverity, Notice)>{};
+    for (final request in list) {
+      if (request.status != RequestStatus.failed) continue;
+      final stamp = request.updatedAt?.toUtc().toIso8601String() ?? '';
+      found['${request.id}:$stamp'] = (
+        ConditionSeverity.error,
+        FailedRequestNotice(instanceId: instance.instance.id, request: request),
+      );
+    }
+    return _Step(
+      _newMarker(
+        instance,
+        NotificationEventType.failedRequest,
+        openKeys: {
+          for (final MapEntry(:key, :value) in found.entries) key: value.$1,
+        },
+      ),
+      marker == null ? const [] : _risen(found, _openKeys(marker)),
     );
   }
 

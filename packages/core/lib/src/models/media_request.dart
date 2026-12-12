@@ -14,6 +14,7 @@ final class MediaRequest {
     required this.availability,
     required this.is4k,
     this.seasons = const [],
+    this.updatedAt,
   });
 
   final int id;
@@ -29,6 +30,8 @@ final class MediaRequest {
   final List<int> seasons;
 
   final bool is4k;
+
+  final DateTime? updatedAt;
 
   bool canBeDeletedBy(SessionUser user) =>
       user.permissions.contains(ServicePermission.manageRequests) ||

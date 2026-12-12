@@ -15,18 +15,18 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 
 | Status | Rows |
 |---|---|
-| Done | 38 |
+| Done | 39 |
 | Partial | 9 |
-| Missing | 9 |
+| Missing | 8 |
 | Out of scope | 14 |
 | Total | 70 |
 
 Left, in order of priority:
 
 - Left (P1): #607 the real-server round on Seerr 3.5.2 and Jellyseerr 2.7.3 (Overseerr cannot be set up without a Plex account), with recorded writes for 2.7.3.
-- Left (P2): #608 request rows coloured and worded by state, with what is being fetched; #611 notification for a failed request (owner decision); #612 title page with season states and requests.
+- Left (P2): #608 request rows coloured and worded by state, with what is being fetched; #612 title page with season states and requests.
 - Left (P3): #613 choose server, profile and root folder among the server's own (held for the owner); #614 a Sonarr series or Radarr movie says whether it was requested; #615 issue filters, counts, season or episode; #616 Discover extras; #617 account page; #619 quiet status probe and version table.
-- Already there: the service page and Home tile with request counts and the servers Seerr cannot reach, Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete, each asking first, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request and for an own request being approved, declined or available, sign-in with a local account, a media server account, Jellyfin Quick Connect or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
+- Already there: the service page and Home tile with request counts and the servers Seerr cannot reach, Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete, each asking first, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request, for an own request being approved, declined or available, and for a failed request, sign-in with a local account, a media server account, Jellyfin Quick Connect or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
 
 ## 3. What Seerr is, for the app
 
@@ -127,7 +127,7 @@ Left, in order of priority:
 | A user's own requests (`user/{id}/requests`) | Not used; the request list with `requestedBy` serves. | Out of scope | `S user/index.ts` 454 | none | Own choice. |
 | Notification: a request waiting for approval | Offered per service for a manager; one notice per request; opens the Requests screen. | Done | `packages/core/lib/src/background/notification_engine.dart:41-56`; `apps/arr_client/lib/app/background/notice_wording.dart:123-135`; `docs/user/notifications.md:21` | none | Not verified on a device (`docs/wiki/Notifications.md`). |
 | Notification: own request approved, declined, available, partly available, completed | Offered; opens the title. | Done | `notice_wording.dart:135-150` | none | |
-| Notification: a request failed | Not offered. | Missing | `S request.ts` 754-790 (status 4) | #611 | Owner decision. |
+| Notification: a request failed | A switch per service, off at first; one notice for each try of a failed request, naming the title and Radarr or Sonarr; a manager is told of every failed request, a member of their own; opens the Requests screen. | Done | `core/lib/src/background/notification_engine.dart`; `apps/arr_client/lib/app/background/notice_wording.dart`; `seerr/lib/src/adapters/requests.dart`; `core/test/background/events_test.dart`; `seerr/test/contract/request_test.dart`; `docs/decisions/2026-12-13-seerr-failed-request-notification.md` | none | Recorded on 3.5.2 (`requests_failed.json`); not shown on a device. It opens the Requests screen, not yet at a Failed filter (#609). |
 | Seerr's own notification agents, push registration | Not offered. | Out of scope | `S settings/notifications.ts`; `enablePushRegistration` | none | Configuration; the app polls (no push). |
 | Seerr settings, servers, jobs, cache, logs | Not read, not written; `settings/*` is refused by the allow-list. | Out of scope | `S routes/index.ts` 156 (admin only) | none | Constitution principle I. |
 
@@ -161,13 +161,13 @@ Left, in order of priority:
 ## 5. Open issues
 
 - P1: #607.
-- P2: #608, #611 (owner decision), #612.
+- P2: #608, #612.
 - P3: #613 (held for the owner), #614, #615, #616, #617, #619.
 
 ## 6. Owner decisions
 
 1. Root folder (and server and profile) selection among the server's own choices (#613): constitution principle I calls choosing among existing options usage, and the owner rule says no path editing and no moving files. Recommendation: allow the server and the quality profile by name only for an account with the "request advanced" or "manage requests" right; decide separately whether a root folder may be chosen by its name and free space. Until decided, the server's defaults apply and nothing is sent.
-2. Notification for a failed request (#611): for managers only, or also for the requester; or none.
+2. Settled (2026-12-13): a notification for a failed request is offered, for managers and for a member's own (#611).
 3. Notification for a request waiting for approval: already offered (a switch per service, off at first; `docs/user/notifications.md:21`); no decision is needed unless the owner wants it on by default or grouped.
 4. Jellyfin Quick Connect sign-in (#618): wanted (owner decision 2026-12-11), built.
 5. Plex sign-in stays out (spec); confirm that an Overseerr with only Plex users is served by a local password or the API key.
