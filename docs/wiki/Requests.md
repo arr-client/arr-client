@@ -29,6 +29,15 @@ approved (asks first; it is sent to Radarr or Sonarr at once), declined (asks fi
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
 
+Each request in the list is a coloured card with a word and an icon, so colour is never the only sign:
+**Waiting for approval** (orange), **Approved, being fetched** (purple), **Available** and **Completed**
+(green), **Partly available** (amber), **Declined** and **Failed** (red), and grey for **Removed**,
+**Blocklisted** or a status the app does not know. A card says when the request was made. For an approved request whose title is not there yet it says
+**Approved. Not available yet.** until the server reports a download, then the percent, the time left and the
+status of the first download, with a bar. Discover and the title page use the same states for the standard and
+the 4K version; a title that is there says so even if its newest request was declined or failed, and adds a line
+about that request.
+
 ## Filter and sort the Requests list
 
 The chips at the top of **Requests** choose which requests are listed, each with an icon and its words:
