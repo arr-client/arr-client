@@ -13,7 +13,8 @@ best-effort basis; add them as Seerr (see
   servers take only all remaining seasons together. The app checks what your account may do, and says
   when it may not request, or when the title is already available or requested.
 - Before you send, the request screen says what your account's request will do: be approved at once
-  and sent to Radarr or Sonarr, or wait for a manager to approve it. After you send, the message
+  and passed on to Radarr or Sonarr if one is set up in Seerr, or wait for a manager to approve it.
+  After you send, the message
   says what the server answered: waiting, approved, or approved and being fetched. It never says
   approved unless the server did.
 - A request quota screen shows how much of your account's limit is used, where the server has one.

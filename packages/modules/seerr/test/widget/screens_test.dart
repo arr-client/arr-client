@@ -761,7 +761,9 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('Approved at once. Seerr then sends it to Radarr.'),
+          find.text(
+            'Approved at once. Seerr passes it on to Radarr if one is set up.',
+          ),
           findsNothing,
         );
 
@@ -786,7 +788,9 @@ void main() {
         await openRequest(tester, server);
 
         expect(
-          find.text('Approved at once. Seerr then sends it to Radarr.'),
+          find.text(
+            'Approved at once. Seerr passes it on to Radarr if one is set up.',
+          ),
           findsOneWidget,
         );
 
@@ -794,8 +798,8 @@ void main() {
 
         expect(
           find.text(
-            'Requested Metropolis. Seerr approved it at once and sends it '
-            'to Radarr.',
+            'Requested Metropolis. Seerr approved it at once and passes it on '
+            'to Radarr if one is set up.',
           ),
           findsOneWidget,
         );
@@ -811,7 +815,9 @@ void main() {
         await tapOn(tester, filledButton('Request'));
 
         expect(
-          find.text('Approved at once. Seerr then sends it to Sonarr.'),
+          find.text(
+            'Approved at once. Seerr passes it on to Sonarr if one is set up.',
+          ),
           findsOneWidget,
         );
 
@@ -819,7 +825,9 @@ void main() {
         await tapOn(tester, filledButton('Request 2 seasons'));
 
         expect(
-          find.textContaining('approved it at once and sends it to Sonarr'),
+          find.textContaining(
+            'approved it at once and passes it on to Sonarr if one is set up',
+          ),
           findsOneWidget,
         );
       });
