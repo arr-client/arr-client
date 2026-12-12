@@ -148,10 +148,10 @@ RequestStatus? _newestStatus(List<JsonObject> requests, {required bool is4k}) {
       newest = request;
     }
   }
-  return newest == null ? null : _requestStatus(newest['status']);
+  return newest == null ? null : requestStatusOf(newest['status']);
 }
 
-RequestStatus _requestStatus(Object? number) => switch (number) {
+RequestStatus requestStatusOf(Object? number) => switch (number) {
   1 => RequestStatus.pending,
   2 => RequestStatus.approved,
   3 => RequestStatus.declined,
@@ -183,7 +183,7 @@ MediaRequest mediaRequest(JsonObject object, SeerrServer server) {
     id: requireInt(object, 'id'),
     titleRef: _mediaRef(media),
     requestedBy: serviceUser(object['requestedBy']),
-    status: _requestStatus(object['status']),
+    status: requestStatusOf(object['status']),
     availability: server.availability(media[is4k ? 'status4k' : 'status']),
     is4k: is4k,
     seasons: switch (object['seasons']) {

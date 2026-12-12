@@ -20,7 +20,7 @@ and does not send it again by itself. Check the status first.
 ## Manage requests and issues
 
 When your account may, **Discover** also has **Requests** and **Issues** tabs. Requests can be
-approved, declined (asks first), retried or deleted (asks first; files and downloads stay). Issues can
+approved (asks first; it is sent to Radarr or Sonarr at once), declined (asks first), retried (asks first) or deleted (asks first; files and downloads stay). The app says what the server answered. Issues can
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
 
