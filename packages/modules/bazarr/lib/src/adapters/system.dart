@@ -20,6 +20,12 @@ final class BazarrSystemAdapter implements SystemReports, EventsMemory {
   bool get providesRootFolders => false;
 
   @override
+  bool get providesTasks => true;
+
+  @override
+  bool get providesUpdates => true;
+
+  @override
   bool get providesDiskSpace => false;
 
   @override

@@ -125,6 +125,12 @@ class _Reports extends _Health implements SystemReports {
   bool get providesRootFolders => true;
 
   @override
+  bool get providesTasks => true;
+
+  @override
+  bool get providesUpdates => true;
+
+  @override
   ServiceResult<SystemStatus> systemStatus() async => const Err(_down);
 
   @override

@@ -1,4 +1,4 @@
-import 'package:core/core.dart';
+import 'secret_redactor.dart';
 
 const _marker = SecretRedactor.marker;
 
@@ -73,15 +73,19 @@ const _longestRun = 200;
 
 final _blob = RegExp('[^\\s]{$_longestRun,}');
 
+const _lookBack = 64;
+
+String _before(Match match) => match.start > _lookBack
+    ? 'x${match.input.substring(match.start - _lookBack, match.start)}'
+    : match.input.substring(0, match.start);
+
 String _addresses(String text) => text
     .replaceAll(_address, _marker)
     .replaceAll(_email, _marker)
     .replaceAll(_bracketed, _marker)
     .replaceAllMapped(
       _ipv4,
-      (match) => _version.hasMatch(match.input.substring(0, match.start))
-          ? match[0]!
-          : _marker,
+      (match) => _version.hasMatch(_before(match)) ? match[0]! : _marker,
     )
     .replaceAll(_ipv6, _marker)
     .replaceAll(_hostPort, _marker);

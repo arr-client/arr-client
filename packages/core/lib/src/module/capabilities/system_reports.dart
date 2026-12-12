@@ -10,6 +10,10 @@ import 'health_provider.dart';
 abstract interface class SystemReports implements HealthProvider {
   bool get providesRootFolders;
 
+  bool get providesTasks;
+
+  bool get providesUpdates;
+
   ServiceResult<SystemStatus> systemStatus();
 
   ServiceResult<List<RootFolder>> rootFolders();

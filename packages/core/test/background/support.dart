@@ -238,6 +238,10 @@ class _Health implements SystemReports {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _QuietHealth extends _Health implements WithoutHealthAlerts {
+  _QuietHealth(super.server);
+}
+
 class _PlainHealth implements HealthProvider {
   _PlainHealth(this.server);
 
@@ -327,8 +331,11 @@ class _Module implements ServiceModule {
     final Capability? found = switch (T) {
       const (HistoryProvider) => _History(server),
       const (QueueProvider) => _Queue(server),
-      const (HealthProvider) =>
-        id == 'plain' ? _PlainHealth(server) : _Health(server),
+      const (HealthProvider) => switch (id) {
+        'plain' => _PlainHealth(server),
+        'quiet' => _QuietHealth(server),
+        _ => _Health(server),
+      },
       const (RequestProvider) => _Requests(server),
       _ => null,
     };
@@ -362,6 +369,7 @@ class World {
     _Module('arr', _arrKinds, servers),
     _Module('requests', _requestKinds, servers),
     _Module('plain', _plainKinds, servers),
+    _Module('quiet', _plainKinds, servers),
   ];
   late final preferences = PreferencesRepository(database);
   late final profiles = ProfileRepository(
@@ -418,7 +426,7 @@ class World {
       version: '1',
       capabilities: switch (serviceType) {
         'arr' => _arrKinds,
-        'plain' => _plainKinds,
+        'plain' || 'quiet' => _plainKinds,
         _ => _requestKinds,
       },
     ),
