@@ -30,7 +30,12 @@ bool _isHexSecret(String value) => _hexSecret.hasMatch(value);
 final allowList = AllowList([
   AllowedRequest.read('imageproxy/**'),
   _read('auth/me'),
-  _read('status'),
+  _read(
+    'status',
+    query: {
+      'checkUpdateAvailable': ParamRule.only({'false'}, required: false),
+    },
+  ),
   _read('settings/public'),
   _read('search', query: {'query': _text, ..._page}),
   _read('discover/{trending|movies|tv}', query: _page),
