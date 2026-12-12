@@ -33,6 +33,9 @@ const _first = {
   'page': ['1'],
 };
 
+const _secret =
+    'ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789';
+
 const _movie = {'mediaType': 'movie', 'mediaId': 19, 'is4k': false};
 
 void main() {
@@ -93,6 +96,14 @@ void main() {
       _post('issue/4/resolved'),
       _post('auth/local', {'email': 'a@b.test', 'password': 'p'}),
       _post('auth/jellyfin', {'username': 'a', 'password': 'p'}),
+      _post('auth/jellyfin/quickconnect/initiate'),
+      _get(
+        'auth/jellyfin/quickconnect/check',
+        query: {
+          'secret': [_secret],
+        },
+      ),
+      _post('auth/jellyfin/quickconnect/authenticate', {'secret': _secret}),
       _post('auth/logout'),
     ];
     for (final request in listed) {
@@ -139,6 +150,40 @@ void main() {
       }),
       _post('auth/plex', {'authToken': 't'}),
       _post('auth/reset-password', {'email': 'a@b.test'}),
+      _get('auth/jellyfin/quickconnect/check'),
+      _get(
+        'auth/jellyfin/quickconnect/check',
+        query: {
+          'secret': ['not hex'],
+        },
+      ),
+      _get(
+        'auth/jellyfin/quickconnect/check',
+        query: {
+          'secret': [_secret],
+          'extra': ['1'],
+        },
+      ),
+      _get(
+        'auth/jellyfin/quickconnect/check',
+        query: {
+          'secret': [_secret, _secret],
+        },
+      ),
+      _get('auth/jellyfin/quickconnect/initiate'),
+      _get('auth/jellyfin/quickconnect/authenticate'),
+      _post('auth/jellyfin/quickconnect/initiate', {'secret': _secret}),
+      _post('auth/jellyfin/quickconnect/check'),
+      _post('auth/jellyfin/quickconnect/authenticate'),
+      _post('auth/jellyfin/quickconnect/authenticate', {'secret': 'not hex'}),
+      _post('auth/jellyfin/quickconnect/authenticate', {
+        'secret': _secret,
+        'hostname': 'x',
+      }),
+      _post('auth/jellyfin/quickconnect/other'),
+      _post('user/2/settings/linked-accounts/jellyfin/quickconnect', {
+        'secret': _secret,
+      }),
     ];
     for (final request in unlisted) {
       expect(

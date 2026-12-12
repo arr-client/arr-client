@@ -18,6 +18,7 @@ String failureMessage(BuildContext context, ServiceFailure failure) {
       AuthKind.apiKey => l10n.failureAuthApiKey,
       AuthKind.userPassword => l10n.failureAuthUserPassword,
       AuthKind.mediaServerAccount => l10n.failureAuthAccount,
+      AuthKind.quickConnect => l10n.failureAuthQuickConnect,
       AuthKind.none || null => l10n.failureAuth,
     },
     Forbidden() => l10n.failureForbidden,
