@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -396,6 +397,67 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('a request that fails to send', () {
+    Future<void> sendWith(WidgetTester tester, Answer answer) async {
+      final server = _server()..set('POST api/v1/request', answer);
+      await _open(tester, server);
+      await tapOn(tester, filledButton('Request movie'));
+    }
+
+    void expectNoAddress() {
+      expect(find.textContaining('10.1.2.3'), findsNothing);
+      expect(find.textContaining('7878'), findsNothing);
+      expect(find.textContaining('radarr.lan'), findsNothing);
+      expect(find.textContaining('ECONNREFUSED'), findsNothing);
+    }
+
+    testWidgets('shows only the app\'s words for a server error, with an '
+        'address in the answer (edited copy)', (tester) async {
+      await sendWith(
+        tester,
+        unsent(
+          const ServerError(
+            statusCode: 500,
+            message: 'connect ECONNREFUSED 10.1.2.3:7878 radarr.lan',
+          ),
+        ),
+      );
+
+      expect(find.textContaining('Metropolis was not requested.'), findsOne);
+      expectNoAddress();
+    });
+
+    testWidgets('withholds a refusal that names an address (edited copy)', (
+      tester,
+    ) async {
+      await sendWith(
+        tester,
+        answered(
+          403,
+          '{"message":"Radarr at radarr.lan:7878 refused: ECONNREFUSED 10.1.2.3"}',
+        ),
+      );
+
+      expect(find.textContaining('Metropolis was not requested.'), findsOne);
+      expect(find.textContaining('The server says'), findsNothing);
+      expectNoAddress();
+    });
+
+    testWidgets('still shows the recorded refusal in the server\'s words', (
+      tester,
+    ) async {
+      await sendWith(tester, answered(403, fixture('request_over_quota')));
+
+      expect(
+        find.text(
+          'Metropolis was not requested. The server says: '
+          'Movie Quota exceeded.',
+        ),
+        findsOneWidget,
+      );
     });
   });
 

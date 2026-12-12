@@ -12,6 +12,8 @@ const seasonPattern = 'seerr/titles/:mediaType/:tmdbId/seasons/:season';
 
 const quotaPattern = 'seerr/quota';
 
+const accountPattern = 'seerr/account';
+
 const requestsPattern = 'seerr/requests';
 
 const issuesPattern = 'seerr/issues';

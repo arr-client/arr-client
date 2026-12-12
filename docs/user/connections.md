@@ -48,7 +48,9 @@ somewhere else.
   five minutes and then stops; it stops at once when you cancel, close the form or leave the app.
   Jellyseerr 2 and Overseerr have no Quick Connect, and the app says so.
 - A Seerr API key is an administrator's key. With an account, the app offers what that account is
-  permitted to do.
+  permitted to do. The Account screen of the Seerr page (the person icon) says who is signed in, how
+  the app signed in and what the account may do; for a key it says that the key signs in as the first
+  administrator of Seerr and may approve, decline and delete requests.
 
 Under **Advanced** you can add HTTP basic authentication, custom headers and certificate settings.
 

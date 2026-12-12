@@ -37,6 +37,18 @@ best-effort basis; add them as Seerr (see
   they are switched to All, Movies and Series, and Everyone's, and a notice that stays until you close
   it says so. The choices are not put back afterwards; choose again if you want them.
 - A request quota screen shows how much of your account's limit is used, where the server has one.
+- An Account screen (the person icon on Discover) says who is signed in, what kind of account it is
+  (local, Jellyfin, Emby or Plex), how the app signed in (email and password, media server account,
+  Jellyfin Quick Connect or API key), what the account may do in words with an icon each (request
+  movies and series, in 4K where Seerr has a 4K server, approve, decline and delete requests, see
+  everyone's requests, whether your requests are approved at once or wait for a manager, report issues,
+  see your own or everyone's issues, resolve issues) and your quota. A kind of request you may not make
+  says the approval does not apply. It shows no email address, key, cookie or media server id; a
+  name that is an email address is left out. An
+  API key signs in as the first administrator of Seerr, so for a key the screen says: "This key signs in
+  as the first administrator of Seerr. It may approve, decline and delete requests." That is a notice,
+  not a refusal. If the account cannot be read, the screen says so and offers Retry. It lists no users
+  and changes no rights.
 
 If the connection breaks while a request is sent, the app says it does not know whether it arrived
 and does not send it again by itself. Check the status first.

@@ -6,6 +6,7 @@ import '../api/permissions.dart';
 import '../api/refusals.dart';
 import '../api/seerr_api.dart';
 import '../routes.dart';
+import 'account.dart';
 import 'destinations.dart';
 import 'records.dart';
 import 'request_query.dart';
@@ -58,6 +59,51 @@ base class SeerrRequestAdapter implements RequestProvider {
               movie4k: settings['movie4kEnabled'] == true,
               series4k: settings['series4kEnabled'] == true,
             ),
+            quota: switch (await _quotaOf(user.id)) {
+              Ok(:final value) => value,
+              Err() => null,
+            },
+          ),
+        );
+    }
+  }
+
+  ServiceResult<SeerrAccount> account() async {
+    final me = await readRecord(
+      _api,
+      'auth/me',
+      (object) => (
+        user: serviceUser(object),
+        bits: requireInt(object, 'permissions'),
+        kind: accountKindOf(object['userType']),
+      ),
+    );
+    switch (me) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(value: (:final user, :final bits, :final kind)):
+        final Map<String, Object?> settings;
+        switch (await _api.readObject('settings/public')) {
+          case Err(:final error):
+            return Err(error);
+          case Ok(:final value):
+            settings = value;
+        }
+        final movie4k = settings['movie4kEnabled'] == true;
+        final series4k = settings['series4kEnabled'] == true;
+        return Ok(
+          SeerrAccount(
+            name: user.name,
+            kind: kind,
+            isAdministrator: bits & 2 != 0,
+            seesAllIssues: bits & (2 | 1048576 | 2097152) != 0,
+            permissions: permissionsOf(
+              bits,
+              movie4k: movie4k,
+              series4k: series4k,
+            ),
+            movie4kOffered: movie4k,
+            series4kOffered: series4k,
             quota: switch (await _quotaOf(user.id)) {
               Ok(:final value) => value,
               Err() => null,

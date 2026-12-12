@@ -13,6 +13,7 @@ import 'destinations_controller.dart';
 import 'labels.dart';
 import 'request_rules.dart';
 import 'request_sends.dart';
+import 'safe_text.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_controller.dart';
@@ -104,10 +105,19 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
       describeFailure: (message) => switch (failure) {
         OutcomeUnknown() => strings.requestOutcomeUnknown(title.title),
         Conflict() => strings.requestExists(title.title),
-        Validation(:final messages) => switch (serverText(messages.join(' '))) {
+        Validation(:final messages) => switch (hostFreeText(
+          messages.join(' '),
+        )) {
           final reason? => strings.requestRefused(title.title, reason),
-          null => strings.requestNotSent(title.title, message),
+          null => strings.requestNotSent(
+            title.title,
+            failureMessage(context, const Validation([])),
+          ),
         },
+        ServerError(:final statusCode) => strings.requestNotSent(
+          title.title,
+          failureMessage(context, ServerError(statusCode: statusCode)),
+        ),
         _ => strings.requestNotSent(title.title, message),
       },
       onRefresh: () {},
