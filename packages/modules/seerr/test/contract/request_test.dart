@@ -73,6 +73,26 @@ void main() {
       _expectMatches(made, recorded('request_created_movie'));
     });
 
+    test('reads an approved request of an administrator', () async {
+      final made = valueOf(
+        await requests(server('request_created_admin'))
+            .request(title(tmdbId: 603, mediaId: 1), is4k: false),
+      );
+
+      expect(made.status, RequestStatus.approved);
+      _expectMatches(made, recorded('request_created_admin'));
+    });
+
+    test('reads a pending request of a member', () async {
+      final made = valueOf(
+        await requests(server('request_created_user'))
+            .request(title(tmdbId: 10331, mediaId: 9), is4k: false),
+      );
+
+      expect(made.status, RequestStatus.pending);
+      _expectMatches(made, recorded('request_created_user'));
+    });
+
     test('asks for chosen seasons in 4K', () async {
       final http = server('request_created_tv');
 

@@ -8,6 +8,8 @@ import 'service_permission.dart';
 
 enum RequestBlock { notPermitted, blocklisted, available, requested }
 
+enum RequestPlan { approvedAtOnce, waiting }
+
 extension RequestRules on DiscoveryTitle {
   RequestBlock? requestBlock(
     Set<ServicePermission> permissions, {
@@ -35,6 +37,13 @@ extension RequestRules on DiscoveryTitle {
         : RequestBlock.notPermitted;
   }
 
+  RequestPlan requestPlan(
+    Set<ServicePermission> permissions, {
+    required bool is4k,
+  }) => permissions.contains(_autoApproval(is4k: is4k))
+      ? RequestPlan.approvedAtOnce
+      : RequestPlan.waiting;
+
   bool shows4k(Set<ServicePermission> permissions) =>
       availability4k != Availability.unknown ||
       requestStatus4k != null ||
@@ -47,4 +56,14 @@ extension RequestRules on DiscoveryTitle {
         (DiscoveryMediaType.series, false) => ServicePermission.requestSeries,
         (DiscoveryMediaType.series, true) => ServicePermission.request4kSeries,
       };
+
+  ServicePermission _autoApproval({required bool is4k}) => switch ((
+    mediaType,
+    is4k,
+  )) {
+    (DiscoveryMediaType.movie, false) => ServicePermission.autoApproveMovies,
+    (DiscoveryMediaType.movie, true) => ServicePermission.autoApprove4kMovies,
+    (DiscoveryMediaType.series, false) => ServicePermission.autoApproveSeries,
+    (DiscoveryMediaType.series, true) => ServicePermission.autoApprove4kSeries,
+  };
 }

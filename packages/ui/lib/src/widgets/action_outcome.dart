@@ -14,6 +14,7 @@ Future<Result<T, ServiceFailure>> runAction<T>(
   required VoidCallback onRefresh,
   VoidCallback? onGone,
   String Function(String message)? describeFailure,
+  String Function(T value)? describeAccepted,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final started = unreadFailuresOf(messenger).round;
@@ -27,7 +28,7 @@ Future<Result<T, ServiceFailure>> runAction<T>(
       result.error is NotFound;
   if (messenger.mounted && !aboutLeftScreen) {
     var message = switch (result) {
-      Ok() => acceptedMessage,
+      Ok(:final value) => describeAccepted?.call(value) ?? acceptedMessage,
       Err(error: NotFound()) => UiLocalizations.of(messenger.context).itemGone,
       Err(:final error) => failureMessage(messenger.context, error),
     };
