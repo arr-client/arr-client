@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
 import 'src/adapters/board.dart';
+import 'src/adapters/destinations.dart';
 import 'src/adapters/discovery.dart';
 import 'src/adapters/requests.dart';
 import 'src/adapters/seasons.dart';
@@ -108,6 +109,7 @@ final class SeerrModule implements ServiceModule {
       titles: discovery,
       requests: _requests(context),
       seasons: SeerrSeasonAdapter(context),
+      destinations: SeerrDestinationAdapter(context),
       artwork: context.artwork,
       logger: context.logger,
     );

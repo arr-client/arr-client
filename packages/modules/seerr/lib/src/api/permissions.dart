@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 
 const _admin = 2;
 const _manageRequests = 16;
+const _requestAdvanced = 8192;
 const _requestView = 16384;
 const _request = 32;
 const _autoApprove = 128;
@@ -48,6 +49,8 @@ Set<ServicePermission> permissionsOf(
     if (has(_createIssues | _viewIssues | _manageIssues))
       ServicePermission.viewIssues,
     if (has(_manageIssues)) ServicePermission.manageIssues,
+    if (has(_requestAdvanced | _manageRequests))
+      ServicePermission.chooseDestination,
   };
 }
 

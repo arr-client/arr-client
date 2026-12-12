@@ -1,0 +1,45 @@
+{
+  "server": {
+    "id": 1,
+    "name": "redacted-3",
+    "is4k": true,
+    "isDefault": true,
+    "activeDirectory": "/redacted/4",
+    "activeProfileId": 5,
+    "activeTags": []
+  },
+  "profiles": [
+    {
+      "id": 1,
+      "name": "Any"
+    },
+    {
+      "id": 2,
+      "name": "redacted-5"
+    },
+    {
+      "id": 3,
+      "name": "redacted-6"
+    },
+    {
+      "id": 4,
+      "name": "redacted-7"
+    },
+    {
+      "id": 5,
+      "name": "redacted-8"
+    },
+    {
+      "id": 6,
+      "name": "redacted-9"
+    }
+  ],
+  "rootFolders": [
+    {
+      "id": 1,
+      "freeSpace": 452985368576,
+      "path": "/redacted/4"
+    }
+  ],
+  "tags": []
+}

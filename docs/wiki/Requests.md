@@ -17,6 +17,13 @@ best-effort basis; add them as Seerr (see
   After you send, the message
   says what the server answered: waiting, approved, or approved and being fetched. It never says
   approved unless the server did.
+- An account that may choose where a request goes (the "request advanced" right in Seerr, or a
+  manager) also sees **Where it goes** on the request screen: the Radarr or Sonarr server, if Seerr has
+  more than one of the right kind (the 4K servers for a 4K request), and the quality profile, each by
+  the name Seerr gives it. Nothing is chosen at first: the server marked default and "The server's
+  default" profile apply, and the request is sent without a choice. The folder is always the server's
+  own, and no address, key or folder is shown. If the servers cannot be read the screen says so and the
+  request goes to Seerr's defaults. Other accounts see no such choice: the app hides it from them on every Seerr, although only Seerr 3.5.2 is known to ignore the fields from an account without the right (Overseerr and Jellyseerr may accept them).
 - A series page lists its seasons with the episode count and a state in words, an icon and a colour:
   available (green), partly available (amber), processing (purple), waiting (orange), request failed
   (red), not requested (grey), and who requested it. Where 4K is on, the standard and the 4K version

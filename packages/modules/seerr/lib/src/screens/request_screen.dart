@@ -5,11 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../adapters/destinations.dart';
 import '../adapters/seasons.dart';
 import '../l10n/generated/seerr_localizations.dart';
+import 'destination_choice.dart';
+import 'destinations_controller.dart';
 import 'labels.dart';
 import 'request_rules.dart';
 import 'request_sends.dart';
+import 'safe_text.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_controller.dart';
@@ -36,6 +40,10 @@ class RequestScreen extends ConsumerStatefulWidget {
 class _RequestScreenState extends ConsumerState<RequestScreen> {
   final _chosen = <int>{};
 
+  int? _serverId;
+
+  int? _profileId;
+
   TitleKey get _key => (widget.source, widget.wanted);
 
   SeasonsKey get _seasonsKey =>
@@ -47,12 +55,20 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
     is4k: widget.is4k,
   );
 
+  DestinationsKey _destinationsKey(DiscoveryMediaType type) =>
+      (source: widget.source, type: type, is4k: widget.is4k);
+
   Future<void> _refresh() async {
     ref.invalidate(seasonsProvider(_seasonsKey));
+    ref.invalidate(destinationsProvider);
     await ref.read(titleProvider(_key).notifier).refresh();
   }
 
-  Future<void> _send(DiscoveryTitle title, List<int> seasons) async {
+  Future<void> _send(
+    DiscoveryTitle title,
+    List<int> seasons,
+    Destination? destination,
+  ) async {
     final strings = SeerrLocalizations.of(context);
     final sends = ref.read(requestSendsProvider.notifier);
     if (ref.read(requestSendsProvider)[_sendKey] == SendMark.unknown) {
@@ -72,6 +88,7 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
       title,
       is4k: widget.is4k,
       seasons: seasons,
+      destination: destination,
     );
     if (sending == null) return;
     final route = ModalRoute.of(context);
@@ -88,10 +105,19 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
       describeFailure: (message) => switch (failure) {
         OutcomeUnknown() => strings.requestOutcomeUnknown(title.title),
         Conflict() => strings.requestExists(title.title),
-        Validation(:final messages) => switch (serverText(messages.join(' '))) {
+        Validation(:final messages) => switch (hostFreeText(
+          messages.join(' '),
+        )) {
           final reason? => strings.requestRefused(title.title, reason),
-          null => strings.requestNotSent(title.title, message),
+          null => strings.requestNotSent(
+            title.title,
+            failureMessage(context, const Validation([])),
+          ),
         },
+        ServerError(:final statusCode) => strings.requestNotSent(
+          title.title,
+          failureMessage(context, ServerError(statusCode: statusCode)),
+        ),
         _ => strings.requestNotSent(title.title, message),
       },
       onRefresh: () {},
@@ -178,8 +204,24 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
               if (_chosen.contains(number)) number,
           ]
         : open;
+    final mayChoose =
+        offered &&
+        user.permissions.contains(ServicePermission.chooseDestination);
+    final destinations = mayChoose
+        ? ref.watch(destinationsProvider(_destinationsKey(title.mediaType)))
+        : null;
+    final servers = switch (destinations?.value) {
+      Ok(:final value) => value,
+      _ => const <DestinationServer>[],
+    };
+    final destination = destinationOf(
+      servers,
+      serverId: _serverId,
+      profileId: _profileId,
+    );
     final ready =
-        !isSeries || selected.isNotEmpty && !(seasons?.isLoading ?? true);
+        (!isSeries || selected.isNotEmpty && !(seasons?.isLoading ?? true)) &&
+        !(destinations?.isLoading ?? false);
 
     final usage = switch (title.mediaType) {
       DiscoveryMediaType.movie => user?.quota?.movies,
@@ -224,6 +266,8 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
               Text(quotaLabel(strings, usage)),
             ],
             if (seasons != null) ..._seasons(context, seasons, open),
+            if (destinations != null)
+              ..._destinations(context, destinations, servers, title),
             const SizedBox(height: 16),
             Text(switch (title.requestPlan(
               user.permissions,
@@ -245,7 +289,11 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
                 onPressed: isStale || !ready || mark == SendMark.sending
                     ? null
                     : () => unawaited(
-                        _send(title, isSeries ? selected : const []),
+                        _send(
+                          title,
+                          isSeries ? selected : const [],
+                          destination,
+                        ),
                       ),
                 child: Text(
                   mark == SendMark.sending
@@ -263,6 +311,57 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
         ],
       ),
     );
+  }
+
+  List<Widget> _destinations(
+    BuildContext context,
+    AsyncValue<Result<List<DestinationServer>, ServiceFailure>> destinations,
+    List<DestinationServer> servers,
+    DiscoveryTitle title,
+  ) {
+    final strings = SeerrLocalizations.of(context);
+    final gap = const SizedBox(height: 16);
+    switch (destinations.value) {
+      case null:
+        return [
+          gap,
+          Semantics(liveRegion: true, child: Text(strings.destinationReading)),
+          Center(
+            child: CircularProgressIndicator(
+              semanticsLabel: UiLocalizations.of(context).loading,
+            ),
+          ),
+        ];
+      case Err():
+        return [
+          gap,
+          Semantics(liveRegion: true, child: Text(strings.destinationUnread)),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => ref.invalidate(
+                destinationsProvider(_destinationsKey(title.mediaType)),
+              ),
+              child: Text(UiLocalizations.of(context).retry),
+            ),
+          ),
+        ];
+      case Ok():
+        if (!offersChoice(servers)) return const [];
+        return [
+          gap,
+          DestinationChoice(
+            servers: servers,
+            serverId: _serverId,
+            profileId: _profileId,
+            onServer: (id) => setState(() {
+              if (id != _serverId) _profileId = null;
+              _serverId = id;
+            }),
+            onProfile: (id) => setState(() => _profileId = id),
+          ),
+        ];
+    }
   }
 
   List<Widget> _seasons(

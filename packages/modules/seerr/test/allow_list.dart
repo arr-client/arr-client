@@ -25,6 +25,12 @@ final _hexSecret = RegExp(r'^[A-Fa-f0-9]{8,128}$');
 
 const _quickConnectSecret = ParamRule.matching(_isHexSecret);
 
+final _serviceId = RegExp(r'^\d{1,9}$');
+
+const _destinationId = ParamRule.matching(_isServiceId, required: false);
+
+bool _isServiceId(String value) => _serviceId.hasMatch(value);
+
 bool _isHexSecret(String value) => _hexSecret.hasMatch(value);
 
 final allowList = AllowList([
@@ -49,6 +55,8 @@ final allowList = AllowList([
   _read('tv/{id}/season/{n}'),
   _read('{movie|tv}/{id}/recommendations', query: _page),
   _read('user/{id}/quota'),
+  _read('service/{radarr|sonarr}'),
+  _read('service/{radarr|sonarr}/{id}'),
   _read(
     'request',
     query: {
@@ -78,6 +86,8 @@ final allowList = AllowList([
       'is4k': ParamRule.only({'true', 'false'}),
       'seasons': _any,
       'tvdbId': _any,
+      'serverId': _destinationId,
+      'profileId': _destinationId,
     }, closed: true),
   ),
   _write('request/{id}', method: HttpMethod.delete),

@@ -7,6 +7,7 @@ import '../api/refusals.dart';
 import '../api/seerr_api.dart';
 import '../routes.dart';
 import 'account.dart';
+import 'destinations.dart';
 import 'records.dart';
 import 'request_query.dart';
 import 'server.dart';
@@ -144,13 +145,19 @@ base class SeerrRequestAdapter implements RequestProvider {
     DiscoveryTitle title, {
     required bool is4k,
     List<int> seasons = const [],
+    Destination? destination,
   }) async {
     final isSeries = title.mediaType == DiscoveryMediaType.series;
     if (isSeries && seasons.isEmpty) return const Err(Validation([]));
     final ref = DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId);
     _sends.add((title: ref, is4k: is4k, sending: true));
     try {
-      return await _send(title, is4k: is4k, seasons: seasons);
+      return await _send(
+        title,
+        is4k: is4k,
+        seasons: seasons,
+        destination: destination,
+      );
     } finally {
       _sends.add((title: ref, is4k: is4k, sending: false));
     }
@@ -160,6 +167,7 @@ base class SeerrRequestAdapter implements RequestProvider {
     DiscoveryTitle title, {
     required bool is4k,
     required List<int> seasons,
+    required Destination? destination,
   }) async {
     final isSeries = title.mediaType == DiscoveryMediaType.series;
     final answer = await _api.write(
@@ -170,6 +178,8 @@ base class SeerrRequestAdapter implements RequestProvider {
         'mediaId': title.tmdbId,
         'is4k': is4k,
         if (isSeries) 'seasons': seasons,
+        'serverId': ?destination?.serverId,
+        'profileId': ?destination?.profileId,
       },
     );
     switch (answer) {
