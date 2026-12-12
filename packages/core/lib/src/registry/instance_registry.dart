@@ -260,7 +260,9 @@ final class InstanceRegistry {
   static bool _signsIn(Instance instance, ServiceModule module) =>
       module.sessionHandler != null &&
       switch (instance.authKind) {
-        AuthKind.userPassword || AuthKind.mediaServerAccount => true,
+        AuthKind.userPassword ||
+        AuthKind.mediaServerAccount ||
+        AuthKind.quickConnect => true,
         AuthKind.apiKey || AuthKind.none => false,
       };
 

@@ -1240,4 +1240,94 @@ void main() {
       expect(await latched(), isTrue);
     });
   });
+
+  group('a Quick Connect session', () {
+    const issued = 'SID=zq-quick-1';
+
+    setUp(() async {
+      service.sessions.add(issued);
+      await edit(
+        authKind: AuthKind.quickConnect,
+        credential: const Credential(sessionCookie: issued),
+      );
+    });
+
+    test('is kept as the form gave it', () async {
+      expect(await storedCookie(), issued);
+      final credential = await profiles.credential(instance.id);
+      expect(credential?.username, isNull);
+      expect(credential?.password, isNull);
+    });
+
+    test('is replaced by a newer one given by the form', () async {
+      await edit(
+        authKind: AuthKind.quickConnect,
+        credential: const Credential(sessionCookie: 'SID=zq-quick-2'),
+      );
+
+      expect(await storedCookie(), 'SID=zq-quick-2');
+    });
+
+    test('is kept when the form gives none', () async {
+      await edit(
+        authKind: AuthKind.quickConnect,
+        credential: const Credential(),
+      );
+
+      expect(await storedCookie(), issued);
+    });
+
+    test('is dropped when the way to sign in changes', () async {
+      await edit(authKind: AuthKind.userPassword, credential: _entered);
+
+      expect(await storedCookie(), isNull);
+    });
+
+    test('is sent, and nothing is signed in', () async {
+      expectOk(await session().send(_read()));
+
+      expect(service.server.requests.single.headers['cookie'], issued);
+      expect(service.logins, isEmpty);
+      expect(handler.given, isEmpty);
+      expect(await latched(), isFalse);
+    });
+
+    test(
+      'that has ended is not replaced, and the sign-in is latched',
+      () async {
+        service.sessions.clear();
+
+        final result = await session().send(_read());
+
+        final failure = switch (result) {
+          Err(:final error) => error.failure,
+          Ok() => fail('answered'),
+        };
+        expect(failure, isA<AuthFailed>());
+        expect((failure as AuthFailed).authKind, AuthKind.quickConnect);
+        expect(service.logins, isEmpty);
+        expect(handler.given, isEmpty);
+        expect(await latched(), isTrue);
+      },
+    );
+
+    test('that was never given sends nothing and is latched', () async {
+      await edit(
+        authKind: AuthKind.userPassword,
+        credential: const Credential(),
+      );
+      await edit(
+        authKind: AuthKind.quickConnect,
+        credential: const Credential(),
+      );
+      service.server.requests.clear();
+
+      final result = await session().send(_read());
+
+      expect(result, isA<Err<ServiceResponse, HttpError>>());
+      expect(service.server.requests, isEmpty);
+      expect(handler.given, isEmpty);
+      expect(await latched(), isTrue);
+    });
+  });
 }

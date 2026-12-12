@@ -15,9 +15,9 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 30 |
+| Done | 31 |
 | Partial | 12 |
-| Missing | 14 |
+| Missing | 13 |
 | Out of scope | 14 |
 | Total | 70 |
 
@@ -25,8 +25,8 @@ Left, in order of priority:
 
 - Left (P1): #605 the request form says what the request will do (auto-approved and sent to Radarr or Sonarr, or waiting) and the answer says what happened; #606 approve and retry say what they set going and every change is read back; #607 the real-server round on Seerr 3.5.2 and Jellyseerr 2.7.3 (Overseerr cannot be set up without a Plex account), with recorded writes for 2.7.3.
 - Left (P2): #608 request rows coloured and worded by state, with what is being fetched; #609 filter and sort the request list; #610 service page and Home tile with request counts and the servers Seerr cannot reach; #611 notification for a failed request (owner decision); #612 title page with season states and requests.
-- Left (P3): #613 choose server, profile and root folder among the server's own (held for the owner); #614 a Sonarr series or Radarr movie says whether it was requested; #615 issue filters, counts, season or episode; #616 Discover extras; #617 account page; #618 Jellyfin Quick Connect (owner decision); #619 quiet status probe and version table.
-- Already there: Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete with confirmation for the destructive two, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request and for an own request being approved, declined or available, sign-in with a local account, a media server account or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
+- Left (P3): #613 choose server, profile and root folder among the server's own (held for the owner); #614 a Sonarr series or Radarr movie says whether it was requested; #615 issue filters, counts, season or episode; #616 Discover extras; #617 account page; #619 quiet status probe and version table.
+- Already there: Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete with confirmation for the destructive two, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request and for an own request being approved, declined or available, sign-in with a local account, a media server account, Jellyfin Quick Connect or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
 
 ## 3. What Seerr is, for the app
 
@@ -51,7 +51,7 @@ Left, in order of priority:
 | Sign in with a media server account (Jellyfin, Emby) | `POST auth/jellyfin` with user name and password; refused on a server without it (Overseerr). | Done | `session_handler.dart:14-18`; `login_test.dart:103-127`; `S auth.ts` 255-648; `J auth.ts` 226; `docs/user/connections.md:41-44` | none | The body sends only `username` and `password`; the setup fields (`hostname`, `serverType`) are never sent. |
 | API key | Header `X-Api-Key`; checked against `auth/me`; a 403 that is not the no-permission text is not taken for a rejected key. | Done | `seerr/lib/seerr_module.dart:30-34`; `seerr/lib/src/api/refusals.dart:17-23`; `seerr/test/contract/probe_test.dart:41-80`; `S middleware/auth.ts` 12-27 | none | The key signs in as the first administrator (see #617). |
 | Plex sign-in | Not offered. | Out of scope | `S auth.ts` 69; `O auth.ts` 28; spec "Out of Scope for 1.0" line 598 | none | Owner decision (spec). An Overseerr with only Plex accounts is used with a local password or the API key (`docs/user/connections.md:41-44`). |
-| Jellyfin Quick Connect | Not offered. | Missing | `S auth.ts` 649-860; `S seerr-api.yml` 4109, 4132 | #618 | Seerr 3.x only; owner decision. |
+| Jellyfin Quick Connect | A code is shown, approved in a Jellyfin app, and the session cookie is kept; no password is stored. Polls every 3 seconds for 5 minutes, stops on cancel, on leaving and in the background, and words expired, timed out, refused account, no Quick Connect on this server, no Jellyfin, Quick Connect off and network. | Done | `seerr/lib/src/api/session_handler.dart`; `core/lib/src/session/quick_connect_run.dart`; `apps/arr_client/lib/features/onboarding/quick_connect_dialog.dart`; `seerr/test/contract/quick_connect_test.dart`; `docs/decisions/2026-12-12-seerr-jellyfin-quick-connect.md`; `S auth.ts` 649-860; `S seerr-api.yml` 4109, 4132 | none | Seerr 3.x only (Jellyseerr 2.7.3 answers 404 and the app says so). Run against a throwaway Seerr 3.5.2 with Jellyfin 10.11.11, not on a device. |
 | Session cookie, CSRF double submit, session end | Both CSRF cookies read from `auth/me` and sent; "invalid csrf token" read as writes refused; 401 or no-permission 403 ends the session and signs in again once. | Done | `seerr/lib/src/api/csrf.dart`; `seerr_api.dart:30-62`; `seerr/test/contract/csrf_test.dart`; `session_test.dart`; `S server/index.ts` 195-227 | none | Stored credential record keeps the password for the sign-in again (core). |
 | Failure classes of a sign-in | Wrong password, disabled login, a login page served as success, a firewall page, no answer: each worded. | Done | `session_handler.dart:52-70`; `probe_test.dart:181-280`; `login_test.dart:97-127` | none | |
 | Product and minimum by version | Major 0 or 1 is Overseerr (minimum 1.34), 2 Jellyseerr (2.0), newer Seerr (3.0); development builds accepted; newer than tested noticed; too old refused with the minimum named. | Done | `seerr/lib/src/api/probe.dart:11-95`; `probe_test.dart:60-180`; `docs/user/supported-versions.md:30,39-40` | none | Tested 3.5.2, 2.7.3, 1.35.0. |
@@ -162,14 +162,14 @@ Left, in order of priority:
 
 - P1: #605, #606, #607.
 - P2: #608, #609, #610, #611 (owner decision), #612.
-- P3: #613 (held for the owner), #614, #615, #616, #617, #618 (owner decision), #619.
+- P3: #613 (held for the owner), #614, #615, #616, #617, #619.
 
 ## 6. Owner decisions
 
 1. Root folder (and server and profile) selection among the server's own choices (#613): constitution principle I calls choosing among existing options usage, and the owner rule says no path editing and no moving files. Recommendation: allow the server and the quality profile by name only for an account with the "request advanced" or "manage requests" right; decide separately whether a root folder may be chosen by its name and free space. Until decided, the server's defaults apply and nothing is sent.
 2. Notification for a failed request (#611): for managers only, or also for the requester; or none.
 3. Notification for a request waiting for approval: already offered (a switch per service, off at first; `docs/user/notifications.md:21`); no decision is needed unless the owner wants it on by default or grouped.
-4. Jellyfin Quick Connect sign-in (#618): wanted or not.
+4. Jellyfin Quick Connect sign-in (#618): wanted (owner decision 2026-12-11), built.
 5. Plex sign-in stays out (spec); confirm that an Overseerr with only Plex users is served by a local password or the API key.
 6. Confirmation for Approve and Retry (#606) is proposed because they act on Radarr and Sonarr; confirm the owner does not want a one-tap approve for managers.
 7. Whether the API key may be used for approvals at all (it is the first administrator): the audit proposes a notice, not a refusal (#617).

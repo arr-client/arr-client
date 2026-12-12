@@ -9,6 +9,7 @@ import '../module/service_module.dart';
 import '../preferences/preferences_repository.dart';
 import '../secrets/secret_store.dart';
 import '../storage/database.dart';
+import 'auth_kind.dart';
 import 'credential.dart';
 import 'credential_json.dart';
 import 'instance.dart';
@@ -579,7 +580,11 @@ class ProfileRepository {
         !newOrigin && !edited && draft.authKind == row.authKind;
     final next = withSession(
       given,
-      keepsSession ? stored?.sessionCookie : null,
+      draft.authKind == AuthKind.quickConnect && given.sessionCookie != null
+          ? given.sessionCookie
+          : keepsSession
+          ? stored?.sessionCookie
+          : null,
     );
     final violation = _checkCredential(draft, next);
     if (violation != null) return Err(violation);

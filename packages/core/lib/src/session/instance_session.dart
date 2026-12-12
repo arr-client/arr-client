@@ -163,7 +163,9 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
 
   static bool _signsIn(InstanceAccess access) =>
       switch (access.instance.authKind) {
-        AuthKind.userPassword || AuthKind.mediaServerAccount => true,
+        AuthKind.userPassword ||
+        AuthKind.mediaServerAccount ||
+        AuthKind.quickConnect => true,
         AuthKind.apiKey || AuthKind.none => false,
       };
 
@@ -254,6 +256,7 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
     if (!replace && cookie != null && cookie != stale) return const Ok(null);
     final credential = withSession(used.credential ?? const Credential(), null);
     if (credential.username == null && credential.password == null) {
+      if (used.instance.authKind == AuthKind.quickConnect) await _reject(used);
       return Err(AuthFailed(authKind: used.instance.authKind));
     }
     final settings = _settingsOf(used);

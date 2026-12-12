@@ -38,21 +38,25 @@ void main() {
       expect(descriptor.testedVersion, '3.5.2');
     });
 
-    test('takes a local account, a media server account or a key', () {
-      final module = SeerrModule();
+    test(
+      'takes a local account, a media server account, Quick Connect or a key',
+      () {
+        final module = SeerrModule();
 
-      expect(
-        module.descriptor.authKinds,
-        unorderedEquals([
-          AuthKind.userPassword,
-          AuthKind.mediaServerAccount,
-          AuthKind.apiKey,
-        ]),
-      );
-      expect(module.sessionHandler, isNotNull);
-      expect(module.descriptor.apiKeyHeader?.name, 'X-Api-Key');
-      expect(module.descriptor.apiKeyHeader?.prefix, isEmpty);
-    });
+        expect(
+          module.descriptor.authKinds,
+          unorderedEquals([
+            AuthKind.userPassword,
+            AuthKind.mediaServerAccount,
+            AuthKind.quickConnect,
+            AuthKind.apiKey,
+          ]),
+        );
+        expect(module.sessionHandler, isNotNull);
+        expect(module.descriptor.apiKeyHeader?.name, 'X-Api-Key');
+        expect(module.descriptor.apiKeyHeader?.prefix, isEmpty);
+      },
+    );
 
     test('does not take every 403 for a rejected key', () {
       expect(SeerrModule().descriptor.apiKeyHeader?.rejectionStatus, isNull);
