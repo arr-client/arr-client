@@ -104,7 +104,8 @@ void main() {
     }
 
     test('asks for the status without the server\'s update check', () async {
-      final http = FakeSeerr();
+      final http = FakeSeerr()
+        ..set('GET api/v1/status', ok(fixture('status_quiet')));
 
       valueOf(await _probe(http));
 
@@ -119,10 +120,7 @@ void main() {
           'parameter', () async {
         final http = _OldServer(
           product,
-          answered(
-            400,
-            '{"message":"Unknown query parameter \'checkUpdateAvailable\'"}',
-          ),
+          answered(400, fixture('status_unknown_parameter', product)),
         );
 
         final result = valueOf(await _probe(http));
