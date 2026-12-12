@@ -8,6 +8,8 @@ const titlePattern = 'seerr/titles/:mediaType/:tmdbId';
 
 const requestPattern = 'seerr/titles/:mediaType/:tmdbId/request';
 
+const seasonPattern = 'seerr/titles/:mediaType/:tmdbId/seasons/:season';
+
 const quotaPattern = 'seerr/quota';
 
 const accountPattern = 'seerr/account';
@@ -28,3 +30,6 @@ String titlePath(String pattern, DiscoveryTitle title) => titleRefPath(
 String titleRefPath(String pattern, DiscoveryRef ref) => pattern
     .replaceFirst(':mediaType', ref.mediaType.name)
     .replaceFirst(':tmdbId', '${ref.tmdbId}');
+
+String seasonPath(DiscoveryRef ref, int season) =>
+    titleRefPath(seasonPattern, ref).replaceFirst(':season', '$season');

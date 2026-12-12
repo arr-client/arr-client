@@ -4,6 +4,7 @@ import '../api/seerr_api.dart';
 import '../routes.dart';
 import 'records.dart';
 import 'server.dart';
+import 'standing.dart';
 
 final class SeerrDiscoveryAdapter implements DiscoveryProvider {
   SeerrDiscoveryAdapter(InstanceContext context)
@@ -135,27 +136,62 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
   }
 
   @override
-  ServiceResult<DiscoveryTitle> detail(DiscoveryRef ref) async {
-    final answer = await readRecord(
-      _api,
-      '${wireName(ref.mediaType)}/${ref.tmdbId}',
-      (object) => object,
-    );
+  ServiceResult<DiscoveryTitle> detail(DiscoveryRef ref) async =>
+      switch (await _detail(ref, withViewer: false)) {
+        Err(:final error) => Err(error),
+        Ok(:final value) => Ok(value.title),
+      };
+
+  ServiceResult<TitleDetail> detailWithStanding(DiscoveryRef ref) =>
+      _detail(ref, withViewer: true);
+
+  ServiceResult<TitleDetail> _detail(
+    DiscoveryRef ref, {
+    required bool withViewer,
+  }) async {
+    final (answer, viewer) = await (
+      readRecord(
+        _api,
+        '${wireName(ref.mediaType)}/${ref.tmdbId}',
+        (object) => object,
+      ),
+      withViewer ? _viewer() : Future<Viewer?>.value(),
+    ).wait;
     switch (answer) {
       case Err(:final error):
         return Err(error);
       case Ok(:final value):
         final cacheImages = await _cacheImages([value]);
         return reading(
-          () => discoveryTitle(
-            value,
-            ref.mediaType,
-            server: _server,
-            cacheImages: cacheImages,
+          () => TitleDetail(
+            title: discoveryTitle(
+              value,
+              ref.mediaType,
+              server: _server,
+              cacheImages: cacheImages,
+            ),
+            standing: withViewer
+                ? titleStanding(
+                    value,
+                    ref.mediaType,
+                    server: _server,
+                    viewer: viewer,
+                  )
+                : const TitleStanding(),
           ),
         );
     }
   }
+
+  Future<Viewer?> _viewer() async => switch (await readRecord(
+    _api,
+    'auth/me',
+    (object) =>
+        (id: requireInt(object, 'id'), bits: requireInt(object, 'permissions')),
+  )) {
+    Ok(:final value) => value,
+    Err() => null,
+  };
 
   Future<bool?> _cacheImages(List<JsonObject> titles) async {
     if (titles.every((title) => title['posterPath'] == null)) return null;

@@ -14,3 +14,12 @@ final seasonsProvider = FutureProvider.autoDispose
         () => key.source.seasons.seasons(key.tmdbId, is4k: key.is4k),
       ),
     );
+
+typedef SeasonEpisodesKey = ({SeerrSource source, int tmdbId, int number});
+
+final seasonEpisodesProvider = FutureProvider.autoDispose
+    .family<Result<SeasonEpisodes, ServiceFailure>, SeasonEpisodesKey>(
+      (ref, key) => key.source.guard(
+        () => key.source.seasons.episodes(key.tmdbId, key.number),
+      ),
+    );

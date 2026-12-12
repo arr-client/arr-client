@@ -147,7 +147,7 @@ void main() {
     });
     await app.waitFor(find.text(words.stateFetching));
     expect(app.button(words.request4k), findsNothing);
-    double top(String text) => app.tester.getTopLeft(find.text(text)).dy;
+    double top(String text) => app.tester.getTopLeft(find.text(text).first).dy;
     expect(top(words.availabilityAvailable), lessThan(top(words.variant4k)));
     expect(top(words.stateFetching), greaterThan(top(words.variant4k)));
     await app.back();

@@ -13,6 +13,7 @@ import '../labels.dart';
 import '../request_look.dart';
 import '../request_sends.dart';
 import '../seerr_source.dart';
+import '../standing_look.dart';
 import '../title_parts.dart';
 import 'list_controllers.dart';
 import 'listing_controller.dart';
@@ -23,9 +24,11 @@ import 'request_filter_bar.dart';
 import 'send_change.dart';
 
 class RequestsScreen extends ConsumerStatefulWidget {
-  const RequestsScreen({required this.source, super.key});
+  const RequestsScreen({required this.source, this.focus, super.key});
 
   final SeerrSource source;
+
+  final int? focus;
 
   @override
   ConsumerState<RequestsScreen> createState() => _RequestsScreenState();
@@ -35,6 +38,107 @@ enum _Change { approve, decline, retry, delete }
 
 class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   final _asking = <int>{};
+  var _seeking = false;
+  var _missing = false;
+  var _stalled = false;
+  var _widened = false;
+  var _announce = false;
+
+  void _say(ViewState<Listing<MediaRequest>> state) {
+    if (!_announce || state is! ViewData<Listing<MediaRequest>>) return;
+    _announce = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(SeerrLocalizations.of(context).requestFocusedWidened),
+            showCloseIcon: true,
+            persist: true,
+          ),
+        );
+    });
+  }
+
+  void _widen(RequestView view, RequestQuery query) {
+    if (widget.focus == null || _widened || view.user == null) return;
+    _widened = true;
+    if (query.filter == RequestFilter.all &&
+        query.kind == RequestKind.all &&
+        query.owner == RequestOwner.everyone) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(requestViewProvider(widget.source.instanceId).notifier)
+          .choose(
+            view.choices.copyWith(
+              filter: RequestFilter.all,
+              kind: RequestKind.all,
+              owner: RequestOwner.everyone,
+            ),
+          );
+      _announce = true;
+    });
+  }
+
+  void _seek(ViewState<Listing<MediaRequest>> state) {
+    final focus = widget.focus;
+    if (focus == null || _seeking || _missing || _stalled) return;
+    if (state is! ViewData<Listing<MediaRequest>> || state.staleness != null) {
+      return;
+    }
+    final listing = state.value;
+    if (listing.items.any((request) => request.id == focus)) return;
+    _seeking = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _seeking = false;
+      if (!mounted) return;
+      if (listing.hasMore && listing.moreFailure == null) {
+        if (!listing.loadingMore) {
+          unawaited(
+            ref.read(requestListProvider(widget.source).notifier).loadMore(),
+          );
+        }
+        return;
+      }
+      if (listing.hasMore && listing.moreFailure != null) {
+        _stalled = true;
+        final strings = SeerrLocalizations.of(context);
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(strings.requestFocusedUnread),
+              action: SnackBarAction(
+                label: UiLocalizations.of(context).retry,
+                onPressed: () {
+                  _stalled = false;
+                  unawaited(
+                    ref
+                        .read(requestListProvider(widget.source).notifier)
+                        .loadMore(),
+                  );
+                },
+              ),
+            ),
+          );
+        return;
+      }
+      if (!listing.hasMore) {
+        _missing = true;
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(SeerrLocalizations.of(context).requestFocusedGone),
+            ),
+          );
+      }
+    });
+  }
 
   Future<void> _change(
     MediaRequest request,
@@ -250,9 +354,19 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     final state = ref.watch(requestListProvider(source));
     final view = ref.watch(requestViewProvider(source.instanceId));
     final query = view.choices.resolve(view.user);
+    final focus = widget.focus;
+    _widen(view, query);
+    _say(state);
+    _seek(state);
     return ListingScaffold<MediaRequest>(
       title: strings.requestsTitle,
-      state: state,
+      state: switch (state) {
+        ViewData(:final value, :final staleness) when focus != null => ViewData(
+          value.firstOf((request) => request.id == focus),
+          staleness: staleness,
+        ),
+        _ => state,
+      },
       controller: ref.read(requestListProvider(source).notifier),
       header: RequestFilterBar(source: source),
       forbiddenMessage: strings.requestsForbidden,
@@ -272,21 +386,15 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
         listing: listing,
         request: request,
         isStale: isStale,
+        focused: request.id == focus,
         onChange: _change,
       ),
     );
   }
 }
 
-String? _seasonsOf(SeerrLocalizations strings, MediaRequest request) {
-  if (request.seasons.isEmpty) return null;
-  final seasons = [...request.seasons]..sort();
-  return strings.seasonList(
-    seasons.length,
-    [for (final number in seasons) number == 0 ? strings.specials : '$number']
-        .join(', '),
-  );
-}
+String? _seasonsOf(SeerrLocalizations strings, MediaRequest request) =>
+    seasonsLabel(strings, request.seasons);
 
 sealed class _Read {
   const _Read();
@@ -312,6 +420,7 @@ class _RequestRow extends ConsumerWidget {
     required this.listing,
     required this.request,
     required this.isStale,
+    required this.focused,
     required this.onChange,
     super.key,
   });
@@ -320,6 +429,7 @@ class _RequestRow extends ConsumerWidget {
   final Listing<MediaRequest> listing;
   final MediaRequest request;
   final bool isStale;
+  final bool focused;
 
   final Future<void> Function(MediaRequest request, String name, _Change change)
   onChange;
@@ -404,7 +514,7 @@ class _RequestRow extends ConsumerWidget {
       );
     }
 
-    return card(
+    final row = card(
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -488,6 +598,26 @@ class _RequestRow extends ConsumerWidget {
           if (actions.isNotEmpty)
             Wrap(alignment: WrapAlignment.end, spacing: 8, children: actions),
         ],
+      ),
+    );
+    if (!focused) return row;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: IconLine(Icons.push_pin_outlined, strings.requestFocused),
+            ),
+            row,
+          ],
+        ),
       ),
     );
   }
