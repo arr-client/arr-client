@@ -224,22 +224,17 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
               Text(quotaLabel(strings, usage)),
             ],
             if (seasons != null) ..._seasons(context, seasons, open),
-            if (user case final user?) ...[
-              const SizedBox(height: 16),
-              Semantics(
-                container: true,
-                child: Text(switch (title.requestPlan(
-                  user.permissions,
-                  is4k: widget.is4k,
-                )) {
-                  RequestPlan.approvedAtOnce =>
-                    isSeries
-                        ? strings.requestPlanApprovedSeries
-                        : strings.requestPlanApprovedMovie,
-                  RequestPlan.waiting => strings.requestPlanWaiting,
-                }),
-              ),
-            ],
+            const SizedBox(height: 16),
+            Text(switch (title.requestPlan(
+              user.permissions,
+              is4k: widget.is4k,
+            )) {
+              RequestPlan.approvedAtOnce =>
+                isSeries
+                    ? strings.requestPlanApprovedSeries
+                    : strings.requestPlanApprovedMovie,
+              RequestPlan.waiting => strings.requestPlanWaiting,
+            }),
             if (mark == SendMark.unknown) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(strings.sendUnknown)),
