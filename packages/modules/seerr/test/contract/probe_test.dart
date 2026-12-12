@@ -93,7 +93,7 @@ void main() {
       });
     }
 
-    test('offers discovery and requests to any identity', () async {
+    test('offers discovery, requests and health to any identity', () async {
       final module = SeerrModule();
       for (final product in Product.values) {
         for (final name in ['auth_me_admin', 'auth_me_member']) {
@@ -104,6 +104,7 @@ void main() {
           expect(module.capabilitiesFor(result, result.session), {
             CapabilityKind.discovery,
             CapabilityKind.request,
+            CapabilityKind.health,
           });
         }
       }

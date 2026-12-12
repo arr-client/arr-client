@@ -36,6 +36,10 @@ final class QuickConnectDenied extends QuickConnectFailure {
   const QuickConnectDenied();
 }
 
+final class QuickConnectRefused extends QuickConnectFailure {
+  const QuickConnectRefused();
+}
+
 final class QuickConnectTimedOut extends QuickConnectFailure {
   const QuickConnectTimedOut();
 }

@@ -157,6 +157,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     app.services.log.log(LogLevel.info, 'signed in with $_session');
+    app.services.log.log(LogLevel.info, 'bare zq-session-1234567890 value');
 
     final exported = app.services.log.export();
     expect(exported, isNot(contains(_secret)));
@@ -241,6 +242,7 @@ void main() {
         'This server has no Quick Connect. It needs Seerr 3',
         false,
       ),
+      (QuickConnectRefused(), 'Seerr refused Quick Connect', true),
       (
         QuickConnectNotJellyfin(),
         'This Seerr is not set up with Jellyfin',

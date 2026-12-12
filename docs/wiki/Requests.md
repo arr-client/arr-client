@@ -24,6 +24,16 @@ approved, declined (asks first), retried or deleted (asks first; files and downl
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
 
+## The Seerr page and tile
+
+The Seerr page and its tile on Home count the requests in words with icons: waiting for approval (orange),
+approved or processing (purple), available (green), declined and failed (red). An account that may see
+every request gets the numbers of the whole server; any other account gets the numbers of its own
+requests, and the page says which. An account that approves requests is warned while some wait. The page
+also shows your request quota and opens Requests, Issues and Discover. If Seerr cannot reach one of its
+Radarr or Sonarr servers, the page and the tile show a warning with the server's name (newer Seerr
+versions report this; Overseerr and Jellyseerr 2.7 do not). No notification is offered for it.
+
 Seerr can also notify you; see [Notifications](Notifications).
 
 Back to [Home](Home).

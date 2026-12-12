@@ -121,6 +121,19 @@ void main() {
       );
     });
 
+    test('does not take another 403 for no Jellyfin', () async {
+      final http = _server()
+        ..set(
+          'POST $_base/initiate',
+          answered(403, '{"message":"Quick Connect is not available."}'),
+        );
+
+      expect(
+        _failure(await _handler.start(_through(http))),
+        isA<QuickConnectRefused>(),
+      );
+    });
+
     test(
       'says Quick Connect is off or Jellyfin out of reach on a 500',
       () async {
@@ -282,6 +295,43 @@ void main() {
         isA<QuickConnectDenied>(),
       );
     });
+
+    test('does not take any other 403 for a denied account', () async {
+      for (final body in [
+        '{"message":"Quick Connect is not available during initial setup."}',
+        '{"message":"Forbidden."}',
+        '<html>',
+        '{}',
+      ]) {
+        final http = _server()
+          ..set('POST $_base/authenticate', answered(403, body));
+
+        expect(
+          _failure(await _handler.complete(_through(http), _given)),
+          isA<QuickConnectRefused>(),
+          reason: body,
+        );
+      }
+    });
+
+    test(
+      'takes the Jellyfin-only 403 of the sign-in for no Jellyfin',
+      () async {
+        final http = _server()
+          ..set(
+            'POST $_base/authenticate',
+            answered(
+              403,
+              '{"message":"Quick Connect is only supported by Jellyfin."}',
+            ),
+          );
+
+        expect(
+          _failure(await _handler.complete(_through(http), _given)),
+          isA<QuickConnectNotJellyfin>(),
+        );
+      },
+    );
 
     test('takes a code that is not approved any more for expired', () async {
       final http = _server()

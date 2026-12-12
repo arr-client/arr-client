@@ -110,7 +110,8 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
 
     if (gone()) return dropped;
     final result = await _sendAs(used, request);
-    if (handler == null || !_isExpired(handler, result)) {
+    if (handler == null ||
+        !_isExpired(handler, result, used.instance.authKind)) {
       if (result is Ok) _refused.remove(request.path);
       return _settle(used, result);
     }
@@ -134,7 +135,9 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
     if (session == null || session == stale) return result;
     if (gone()) return dropped;
     final repeated = await _sendAs(used, request);
-    if (!_isExpired(handler, repeated)) return _settle(used, repeated);
+    if (!_isExpired(handler, repeated, used.instance.authKind)) {
+      return _settle(used, repeated);
+    }
     _refused[request.path] = _now();
     return repeated;
   }
@@ -345,12 +348,16 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
   bool _isExpired(
     SessionHandler handler,
     Result<ServiceResponse, HttpError> result,
+    AuthKind authKind,
   ) {
     final response = switch (result) {
       Ok(:final value) => value,
       Err(:final error) => error.response,
     };
-    return response != null && handler.isSessionExpired(response);
+    if (response == null) return false;
+    return authKind == AuthKind.quickConnect
+        ? response.statusCode == 401
+        : handler.isSessionExpired(response);
   }
 
   Future<Result<ServiceResponse, HttpError>> _settle(

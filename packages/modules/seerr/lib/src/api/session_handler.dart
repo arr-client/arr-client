@@ -82,7 +82,7 @@ final class SeerrSessionHandler implements SessionHandler, QuickConnectHandler {
         }
         return Err(switch (response.statusCode) {
           404 => const QuickConnectUnsupported(),
-          403 => const QuickConnectNotJellyfin(),
+          403 => _refusal(response),
           500 => const QuickConnectUnavailable(),
           _ => QuickConnectNetwork(error.failure),
         });
@@ -157,7 +157,7 @@ final class SeerrSessionHandler implements SessionHandler, QuickConnectHandler {
           return const Err(QuickConnectNetwork(WritesRefused()));
         }
         return Err(switch (response.statusCode) {
-          403 => const QuickConnectDenied(),
+          403 => _refusal(response),
           404 => const QuickConnectExpired(),
           _ => QuickConnectNetwork(error.failure),
         });
@@ -167,6 +167,16 @@ final class SeerrSessionHandler implements SessionHandler, QuickConnectHandler {
             ? const Err(QuickConnectMalformed())
             : Ok('$_sessionCookie=$session');
     }
+  }
+
+  static QuickConnectFailure _refusal(ServiceResponse response) {
+    final message = jsonObjectOf(response)?['message'];
+    if (message is! String) return const QuickConnectRefused();
+    if (message == 'Access denied.') return const QuickConnectDenied();
+    if (message.contains('only supported by Jellyfin')) {
+      return const QuickConnectNotJellyfin();
+    }
+    return const QuickConnectRefused();
   }
 
   @override

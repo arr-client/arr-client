@@ -136,7 +136,9 @@ class _QuickConnectDialogState extends ConsumerState<QuickConnectDialog>
       http: client,
       interval: widget.interval,
       timeout: widget.timeout,
-      protect: (secret) => services.log.addSecrets([secret]),
+      protect: (value) => value.contains('=')
+          ? services.log.addCredential(Credential(sessionCookie: value))
+          : services.log.addSecrets([value]),
     );
     _subscription = run.states.listen(_changed);
     run.begin();
@@ -218,6 +220,7 @@ class _QuickConnectDialogState extends ConsumerState<QuickConnectDialog>
     QuickConnectTimedOut() ||
     QuickConnectUnavailable() ||
     QuickConnectMalformed() ||
+    QuickConnectRefused() ||
     QuickConnectNetwork() => true,
     QuickConnectUnsupported() ||
     QuickConnectNotJellyfin() ||
@@ -237,6 +240,7 @@ class _QuickConnectDialogState extends ConsumerState<QuickConnectDialog>
       QuickConnectNotJellyfin() => strings.quickConnectNotJellyfin,
       QuickConnectUnavailable() => strings.quickConnectUnavailable,
       QuickConnectMalformed() => strings.quickConnectMalformed,
+      QuickConnectRefused() => strings.quickConnectRefused,
       QuickConnectNetwork(:final failure) => strings.quickConnectNetwork(
         failureMessage(context, failure),
       ),

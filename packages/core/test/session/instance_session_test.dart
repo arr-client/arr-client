@@ -1295,7 +1295,7 @@ void main() {
     test(
       'that has ended is not replaced, and the sign-in is latched',
       () async {
-        service.sessions.clear();
+        service.fixed['torrents'] = 401;
 
         final result = await session().send(_read());
 
@@ -1310,6 +1310,43 @@ void main() {
         expect(await latched(), isTrue);
       },
     );
+
+    test('is kept when a call is forbidden, whatever the call', () async {
+      service.sessions.clear();
+      final client = session();
+
+      for (final call in [_read(), _write()]) {
+        final result = await client.send(call);
+        final failure = switch (result) {
+          Err(:final error) => error.failure,
+          Ok() => fail('answered'),
+        };
+        expect(failure, isNot(isA<AuthFailed>()));
+      }
+
+      expect(await latched(), isFalse);
+      expect(await storedCookie(), issued);
+      expect(service.logins, isEmpty);
+      expect(
+        service.server.requests.every(
+          (received) => received.headers['cookie'] == issued,
+        ),
+        isTrue,
+      );
+    });
+
+    test('is ended by a 401 on a write, and not sent again', () async {
+      service.fixed['torrents'] = 401;
+      final client = session();
+
+      await client.send(_write());
+      final after = await storedCookie();
+      await client.send(_read());
+
+      expect(after, isNull);
+      expect(await latched(), isTrue);
+      expect(service.logins, isEmpty);
+    });
 
     test('that was never given sends nothing and is latched', () async {
       await edit(
