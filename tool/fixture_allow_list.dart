@@ -165,7 +165,12 @@ final _fieldValues = <String, Set<String>>{
   'platform': {'linux'},
   'appname': {'Sonarr', 'Radarr', 'Lidarr', 'Readarr', 'Prowlarr'},
   'url': {'** [DHT] **', '** [PeX] **', '** [LSD] **'},
-  'msg': {'This torrent is private'},
+  'msg': {
+    'This torrent is private',
+    'Connection refused',
+    'timed out',
+    'skipping tracker announce (unreachable)',
+  },
   'message': {
     'Internal Server Error',
     'invalid csrf token',
