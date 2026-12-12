@@ -78,6 +78,12 @@ class _Reports implements SystemReports {
   bool get providesRootFolders => true;
 
   @override
+  bool get providesTasks => true;
+
+  @override
+  bool get providesUpdates => true;
+
+  @override
   ServiceResult<List<HealthIssue>> health() =>
       server.answer('health', server.issues);
 

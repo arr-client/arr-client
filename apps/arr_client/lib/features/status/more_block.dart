@@ -2,20 +2,29 @@ library;
 
 import 'dart:async';
 
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/navigation/locations.dart';
+import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 
-class MoreBlock extends StatelessWidget {
+class MoreBlock extends ConsumerWidget {
   const MoreBlock({required this.instanceId, super.key});
 
   final String instanceId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
+    final reports = ref
+        .watch(scopeProvider)
+        ?.instance(instanceId)
+        ?.capability(CapabilityKind.health);
+    final tasks = reports is! SystemReports || reports.providesTasks;
+    final updates = reports is! SystemReports || reports.providesUpdates;
     final margin =
         ListTileTheme.of(context).contentPadding ??
         const EdgeInsets.symmetric(horizontal: 16);
@@ -45,16 +54,18 @@ class MoreBlock extends StatelessWidget {
             spacing: 12,
             runSpacing: 8,
             children: [
-              link(
-                Icons.event_repeat,
-                strings.sysTasksTitle,
-                instanceTasksLocation(instanceId),
-              ),
-              link(
-                Icons.system_update_alt,
-                strings.sysUpdatesTitle,
-                instanceUpdatesLocation(instanceId),
-              ),
+              if (tasks)
+                link(
+                  Icons.event_repeat,
+                  strings.sysTasksTitle,
+                  instanceTasksLocation(instanceId),
+                ),
+              if (updates)
+                link(
+                  Icons.system_update_alt,
+                  strings.sysUpdatesTitle,
+                  instanceUpdatesLocation(instanceId),
+                ),
               link(
                 Icons.list_alt,
                 strings.sysEventsTitle,

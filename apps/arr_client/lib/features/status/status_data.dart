@@ -41,17 +41,29 @@ final statusRootsProvider = NotifierProvider.autoDispose
 
 final statusTasksProvider = NotifierProvider.autoDispose
     .family<_Read<ServerTask>, ServiceAnswers<ServerTask>?, String>(
-      (id) => _Read(id, (reports) => reports.tasks()),
+      (id) => _Read(
+        id,
+        (reports) => reports.tasks(),
+        (reports) => reports.providesTasks,
+      ),
     );
 
 final statusScheduledProvider = NotifierProvider.autoDispose
     .family<_Read<ScheduledTask>, ServiceAnswers<ScheduledTask>?, String>(
-      (id) => _Read(id, (reports) => reports.scheduledTasks()),
+      (id) => _Read(
+        id,
+        (reports) => reports.scheduledTasks(),
+        (reports) => reports.providesTasks,
+      ),
     );
 
 final statusUpdatesProvider = NotifierProvider.autoDispose
     .family<_Read<ServerUpdate>, ServiceAnswers<ServerUpdate>?, String>(
-      (id) => _Read(id, (reports) => reports.updates()),
+      (id) => _Read(
+        id,
+        (reports) => reports.updates(),
+        (reports) => reports.providesUpdates,
+      ),
     );
 
 class _Read<T> extends ServiceReadNotifier<HealthProvider, T> {

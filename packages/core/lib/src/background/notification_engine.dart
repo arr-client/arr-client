@@ -13,6 +13,7 @@ import '../models/queue_item.dart';
 import '../models/queue_severity.dart';
 import '../models/request_status.dart';
 import '../models/result_page.dart';
+import '../module/capabilities/health_provider.dart';
 import '../module/capabilities/history_provider.dart';
 import '../module/capabilities/system_reports.dart';
 import '../module/capability_kind.dart';
@@ -49,7 +50,9 @@ class NotificationEngine {
           NotificationEventType.healthIssue =>
             kinds.contains(CapabilityKind.health) &&
                 switch (instance.capability(CapabilityKind.health)) {
-                  null || SystemReports() => true,
+                  null => true,
+                  final SystemReports reports =>
+                    reports is! WithoutHealthAlerts,
                   _ => false,
                 },
           NotificationEventType.pendingRequest ||
