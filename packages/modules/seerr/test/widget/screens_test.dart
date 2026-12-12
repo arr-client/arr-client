@@ -118,7 +118,8 @@ Future<Completer<void>> _sendAndLeave(
 Finder _saysSending() => find.bySemanticsLabel(RegExp('Sending request'));
 
 const _read19 = 'GET api/v1/movie/19';
-const _pending = 'Request waiting for approval';
+const _pending = 'Waiting for approval';
+const _fetching = 'Approved, being fetched';
 const _unread = 'The request status could not be read. ';
 
 void main() {
@@ -136,7 +137,7 @@ void main() {
       await openSeerr(tester, server);
 
       expect(find.text(_pending), findsOneWidget);
-      expect(find.text('4K: Request approved'), findsOneWidget);
+      expect(find.text('4K: Approved, being fetched'), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(1));
       expect(server.reads('movie/20'), isEmpty);
     });
@@ -226,13 +227,13 @@ void main() {
 
       server.set(_read19, _requested(standard: 2));
       await tapOn(tester, find.byTooltip('Refresh'));
-      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_fetching), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(2));
 
       server.set(_read19, _requested(standard: 3));
       await tester.ensureVisible(find.text('Upcoming movies'));
       await tapOn(tester, find.text('Upcoming movies'));
-      expect(find.text('Request declined'), findsOneWidget);
+      expect(find.text('Declined'), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(3));
 
       server
@@ -241,7 +242,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'metro');
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await settle(tester);
-      expect(find.text('Request completed'), findsOneWidget);
+      expect(find.text('Completed'), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(4));
     });
 
@@ -294,7 +295,7 @@ void main() {
       await settle(tester);
 
       expect(server.reads('movie/19'), hasLength(2));
-      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_fetching), findsOneWidget);
       expect(find.text(_pending), findsNothing);
     });
 
@@ -321,7 +322,7 @@ void main() {
       older.complete();
       await settle(tester);
 
-      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_fetching), findsOneWidget);
       expect(find.text(_pending), findsNothing);
     });
 
@@ -536,7 +537,7 @@ void main() {
       await settle(tester);
       expect(server.reads('search').single.query['query'], ['a term']);
       expect(find.text('Found'), findsOneWidget);
-      expect(find.text('Processing'), findsOneWidget);
+      expect(find.text(_fetching), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '');
       await settle(tester);
@@ -611,12 +612,12 @@ void main() {
           ),
         );
       await openSeerr(tester, server);
-      expect(find.text('Request waiting for approval'), findsNothing);
+      expect(find.text(_pending), findsNothing);
       await tapOn(tester, find.text('Metropolis'));
 
       await tapOn(tester, find.byType(BackButton));
 
-      expect(find.text('Request waiting for approval'), findsOneWidget);
+      expect(find.text(_pending), findsOneWidget);
       expect(server.reads('discover/trending'), hasLength(1));
     });
 
@@ -647,7 +648,7 @@ void main() {
       await openSeerr(tester, server, at: _movie);
 
       expect(find.text('Waiting for approval'), findsOneWidget);
-      expect(find.text('Request waiting for approval'), findsOneWidget);
+      expect(find.text(_pending), findsOneWidget);
       expect(filledButton('Request'), findsNothing);
       expect(find.text('Request in 4K'), findsOneWidget);
     });
@@ -732,7 +733,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Request movie'), findsNothing);
-      expect(find.text('Request waiting for approval'), findsOneWidget);
+      expect(find.text(_pending), findsOneWidget);
     });
 
     group('says what the request does', () {
