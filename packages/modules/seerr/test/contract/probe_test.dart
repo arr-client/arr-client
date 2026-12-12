@@ -20,6 +20,20 @@ Future<Result<ProbeResult, ServiceFailure>> _probeVersion(String version) =>
 Future<ServiceFailure> _failure(Answer answer) async =>
     failureOf(await _probe(FakeSeerr.always(answer)));
 
+class _OldServer extends FakeSeerr {
+  _OldServer(Product product, this.unknownParameter) : super(product: product);
+
+  final Answer unknownParameter;
+
+  @override
+  Answer decide(ServiceRequest request) =>
+      request.path == 'api/v1/status' && request.query.isNotEmpty
+      ? unknownParameter
+      : super.decide(request);
+}
+
+List<ServiceRequest> _statusReads(FakeSeerr http) => http.reads('status');
+
 void main() {
   group('descriptor', () {
     test('identifies Seerr', () {
@@ -88,6 +102,47 @@ void main() {
         expect(http.reads('auth/me'), isNotEmpty);
       });
     }
+
+    test('asks for the status without the server\'s update check', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/status', ok(fixture('status_quiet')));
+
+      valueOf(await _probe(http));
+
+      expect(_statusReads(http), hasLength(1));
+      expect(_statusReads(http).single.query, {
+        'checkUpdateAvailable': ['false'],
+      });
+    });
+
+    for (final product in [Product.jellyseerr, Product.overseerr]) {
+      test('reads ${product.label} again plainly when it refuses the '
+          'parameter', () async {
+        final http = _OldServer(
+          product,
+          answered(400, fixture('status_unknown_parameter', product)),
+        );
+
+        final result = valueOf(await _probe(http));
+
+        expect(result.product, product.label);
+        expect(result.version, product.version);
+        expect(_statusReads(http).map((r) => r.query), [
+          {
+            'checkUpdateAvailable': ['false'],
+          },
+          isEmpty,
+        ]);
+      });
+    }
+
+    test('does not read again after another refusal', () async {
+      final http = FakeSeerr.always(answered(403, fixture('auth_me_rejected')));
+
+      await _probe(http);
+
+      expect(_statusReads(http), hasLength(1));
+    });
 
     test('offers discovery, requests and health to any identity', () async {
       final module = SeerrModule();

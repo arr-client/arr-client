@@ -41,6 +41,8 @@ Best effort, which means they are meant to work but are not promised:
 
 - A server **older** than the minimum is reported as **Server version not supported**. If you save it
   anyway, the app offers nothing from it until it is updated. The message names the version found and the minimum for that service.
+- The version is read from the server's status page without asking it to check for updates, so
+  adding a server does not make it contact GitHub (Seerr 3.x only; Overseerr and Jellyseerr always do).
 - A server **newer** than the version in the third column works as usual, with a notice. A
   development build of Seerr counts as newer.
 - Readarr is retired and archived by its authors, who say its metadata

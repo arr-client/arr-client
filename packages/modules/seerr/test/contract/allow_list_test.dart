@@ -42,6 +42,12 @@ void main() {
       _request(HttpMethod.get, 'imageproxy/t/p/w500/poster.jpg'),
       _get('auth/me'),
       _get('status'),
+      _get(
+        'status',
+        query: {
+          'checkUpdateAvailable': ['false'],
+        },
+      ),
       _get('settings/public'),
       _get(
         'search',
@@ -103,6 +109,18 @@ void main() {
   test('refuses what changes configuration, users or media', () {
     final unlisted = [
       _get('settings/main'),
+      _get(
+        'status',
+        query: {
+          'checkUpdateAvailable': ['true'],
+        },
+      ),
+      _get(
+        'status',
+        query: {
+          'other': ['false'],
+        },
+      ),
       _get('genres/music'),
       _get('discover/tv/studio/420'),
       _get('discover/movies/network/213'),
