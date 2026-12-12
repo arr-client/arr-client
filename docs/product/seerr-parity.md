@@ -15,16 +15,16 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 
 | Status | Rows |
 |---|---|
-| Done | 37 |
+| Done | 38 |
 | Partial | 9 |
-| Missing | 10 |
+| Missing | 9 |
 | Out of scope | 14 |
 | Total | 70 |
 
 Left, in order of priority:
 
 - Left (P1): #607 the real-server round on Seerr 3.5.2 and Jellyseerr 2.7.3 (Overseerr cannot be set up without a Plex account), with recorded writes for 2.7.3.
-- Left (P2): #608 request rows coloured and worded by state, with what is being fetched; #609 filter and sort the request list; #611 notification for a failed request (owner decision); #612 title page with season states and requests.
+- Left (P2): #608 request rows coloured and worded by state, with what is being fetched; #611 notification for a failed request (owner decision); #612 title page with season states and requests.
 - Left (P3): #613 choose server, profile and root folder among the server's own (held for the owner); #614 a Sonarr series or Radarr movie says whether it was requested; #615 issue filters, counts, season or episode; #616 Discover extras; #617 account page; #619 quiet status probe and version table.
 - Already there: the service page and Home tile with request counts and the servers Seerr cannot reach, Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, requests of a movie, a series by season and in 4K with quota, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete, each asking first, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request and for an own request being approved, declined or available, sign-in with a local account, a media server account, Jellyfin Quick Connect or an API key, CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
 
@@ -89,7 +89,7 @@ Left, in order of priority:
 |---|---|---|---|---|---|
 | Request list | A Requests screen (poster, name, type, year, 4K, seasons, requester, status, availability) with paging; a member sees their own requests, an account with `REQUEST_VIEW` or `MANAGE_REQUESTS` all. | Done | `seerr/lib/src/screens/manage/requests_screen.dart`; `adapters/requests.dart:131-174`; `seerr/test/contract/request_test.dart:192-272`; `S request.ts` 38-170 | none | |
 | Status colours, words and icons | Status and availability as two plain lines with icons and words; no state colour (none of `ItemStateColors` in the module). | Partial | `requests_screen.dart:196-206`; `labels.dart:27-70`; `docs/design/state-colours.md` | #608 | Wanted: pending orange, approved or processing purple, available green, declined and failed red. |
-| Filters, sort, movies or series, mine or everyone's | None on the screen (Home asks for waiting and own). | Missing | `S request.ts` 38-127 (`filter`, `sort`, `sortDirection`, `mediaType`, `requestedBy`); `seerr/test/allow_list.dart:41-45` | #609 | |
+| Filters, sort, movies or series, mine or everyone's | Chips for All, Waiting for approval, Approved and being fetched, Available and Failed (each with its icon and state colour), Movies and Series, and for an account that sees every request Everyone's and Mine; a sort by added or changed, newest or oldest first; a manager opens on Waiting, a member on All of its own; the choices are kept for the service while the app runs; an empty answer names its filter; a refused list says the account may only see its own. The type and the direction are sent only to Seerr 3.x and Jellyseerr 2.2 and later. | Done | `seerr/lib/src/screens/manage/request_filter_bar.dart`; `list_controllers.dart`; `adapters/request_query.dart`; `adapters/requests.dart`; `seerr/test/allow_list.dart`; `seerr/test/contract/request_test.dart`; `allow_list_test.dart`; `seerr/test/widget/request_filters_test.dart`; `S request.ts` 38-127; `docs/decisions/2026-12-13-seerr-request-list-filters-and-sort.md` | none | Declined is not a chip: no server has a declined filter (the list of all includes them). Recorded on 3.5.2 (`requests_failed.json`, `requests_member_pending.json`, `requests_member_completed.json`); the 403 is a recorded 403 body of another route; Jellyseerr 2.7.3 and Overseerr 1.35.0 are read from the shipped source only; no real server was asked for a filtered list with type or direction. |
 | Waiting requests and own requests on Home | Two sections; a manager sees waiting ones, anyone their own; tap opens the title or the list. | Done | `apps/arr_client/lib/features/home/requests_section.dart`; `requests_data.dart`; `docs/design/service-tiles.md:20-21` | none | |
 | Request counts on the service page and the Home tile | The page and the tile read `request/count` once (own counts from filtered list reads for an account that sees only its own requests); waiting orange, approved or processing purple, available green, declined and failed red, with words and icons; a warning while requests wait for an account that manages them; the own quota; Requests, Issues and Discover shortcuts. | Done | `seerr/lib/src/adapters/board.dart`; `apps/arr_client/lib/features/home/dashboard/request_dashboard.dart`; `service_tiles_data.dart`; `seerr/test/contract/board_test.dart`; `apps/arr_client/test/features/home/request_dashboard_test.dart`; `docs/decisions/2026-12-12-seerr-service-page-tile-and-health.md` | none | Recorded on 3.5.2 (`request_count.json`); a count of `processing` and `available` above 0 is not in the recording. |
 | Servers Seerr cannot reach (health) | `serviceErrors` of the failed-requests list read is a warning per server, for an account that sees every request; no notification is offered. | Done | `seerr/lib/src/adapters/board.dart`; `seerr/test/contract/board_test.dart`; `S request.ts` 280-300 | none | Recorded on 3.5.2 (`requests_failed.json`); Overseerr 1.35.0 and Jellyseerr 2.7.3 send no `serviceErrors`. |
@@ -161,7 +161,7 @@ Left, in order of priority:
 ## 5. Open issues
 
 - P1: #607.
-- P2: #608, #609, #611 (owner decision), #612.
+- P2: #608, #611 (owner decision), #612.
 - P3: #613 (held for the owner), #614, #615, #616, #617, #619.
 
 ## 6. Owner decisions

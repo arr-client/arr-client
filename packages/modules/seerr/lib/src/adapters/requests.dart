@@ -7,6 +7,7 @@ import '../api/refusals.dart';
 import '../api/seerr_api.dart';
 import '../routes.dart';
 import 'records.dart';
+import 'request_query.dart';
 import 'server.dart';
 
 const _pageSize = 20;
@@ -147,11 +148,39 @@ base class SeerrRequestAdapter implements RequestProvider {
     return message is String ? message : null;
   }
 
+  bool get narrowsByType => _server.narrowsRequestsByType;
+
+  bool get ordersBothWays => _server.ordersRequestsBothWays;
+
   @override
   ServiceResult<ResultPage<MediaRequest>> list({
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+  }) => _list(page, filter: pendingOnly ? 'pending' : null, ownOnly: ownOnly);
+
+  ServiceResult<ResultPage<MediaRequest>> filtered(
+    RequestQuery query, {
+    int page = 1,
+  }) => _list(
+    page,
+    filter: query.filter.wire,
+    ownOnly: query.owner == RequestOwner.mine,
+    mediaType: _server.narrowsRequestsByType ? query.kind.wire : null,
+    sort: query.sort.wire,
+    sortDirection:
+        _server.ordersRequestsBothWays && query.order == RequestOrder.oldest
+        ? 'asc'
+        : null,
+  );
+
+  ServiceResult<ResultPage<MediaRequest>> _list(
+    int page, {
+    String? filter,
+    bool ownOnly = false,
+    String? mediaType,
+    String? sort,
+    String? sortDirection,
   }) async {
     int? requestedBy;
     if (ownOnly) {
@@ -175,7 +204,10 @@ base class SeerrRequestAdapter implements RequestProvider {
       ),
       query: {
         ..._paging(page),
-        if (pendingOnly) 'filter': ['pending'],
+        if (filter != null) 'filter': [filter],
+        if (mediaType != null) 'mediaType': [mediaType],
+        if (sort != null) 'sort': [sort],
+        if (sortDirection != null) 'sortDirection': [sortDirection],
         if (requestedBy != null) 'requestedBy': ['$requestedBy'],
       },
     );
