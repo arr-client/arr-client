@@ -390,6 +390,8 @@ class TestApp {
     String name, {
     String? profileId,
     bool enabled = true,
+    AuthKind authKind = AuthKind.apiKey,
+    Credential credential = const Credential(apiKey: 'zq-key-0123456789'),
   }) async {
     final added = await services.profiles.addInstance(
       profileId ?? await activeProfile,
@@ -397,11 +399,11 @@ class TestApp {
         name: name,
         serviceType: module.id,
         url: Uri.parse('http://server.invalid/$name'),
-        authKind: AuthKind.apiKey,
+        authKind: authKind,
         enabled: enabled,
         probe: module.snapshot,
       ),
-      credential: const Credential(apiKey: 'zq-key-0123456789'),
+      credential: credential,
     );
     await services.registry.refresh();
     return (added as Ok<Instance, RuleViolation>).value.id;

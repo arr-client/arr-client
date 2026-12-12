@@ -43,9 +43,11 @@ FailureText testFailureText(
           ? strings.testApiKeyRejectedTitle
           : strings.testSignInRejectedTitle,
       message: [
-        authKind == AuthKind.apiKey
-            ? strings.testApiKeyRejected
-            : strings.testSignInRejected,
+        switch (authKind) {
+          AuthKind.apiKey => strings.testApiKeyRejected,
+          AuthKind.quickConnect => strings.testQuickConnectRejected,
+          _ => strings.testSignInRejected,
+        },
         if (hint != null) hint(context),
       ].join('\n'),
     ),

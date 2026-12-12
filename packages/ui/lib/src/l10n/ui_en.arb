@@ -94,6 +94,10 @@
   "@failureAuthAccount": {
     "description": "Error: media server account refused."
   },
+  "failureAuthQuickConnect": "The Quick Connect sign-in has ended. Edit the service and sign in again with a new code.",
+  "@failureAuthQuickConnect": {
+    "description": "Error: a Quick Connect session was refused or ended."
+  },
   "failureForbidden": "The server does not allow this account to do that. Check its permissions on the server.",
   "@failureForbidden": {
     "description": "Error: not permitted."

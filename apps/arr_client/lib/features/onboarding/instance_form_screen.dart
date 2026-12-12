@@ -22,6 +22,7 @@ import 'connection_tester.dart';
 import 'form_fields.dart';
 import 'instance_form_controller.dart';
 import 'local_network_explanation.dart';
+import 'quick_connect_dialog.dart';
 import 'test_result.dart';
 
 class InstanceFormScreen extends ConsumerWidget {
@@ -100,6 +101,7 @@ bool _oneCharacterApart(String a, String b) {
 class _InstanceFormState extends ConsumerState<_InstanceForm> {
   final _form = GlobalKey<FormState>();
   final _result = GlobalKey();
+  final _quickKey = GlobalKey();
 
   late final TextEditingController _name;
   late final TextEditingController _address;
@@ -120,6 +122,10 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
   var _httpsAdded = false;
 
   var _addressBefore = '';
+
+  String? _quickSession;
+  Uri? _quickUrl;
+  var _quickMissing = false;
   String? _nameError;
 
   ServiceModule get _module => widget.seed.module;
@@ -149,7 +155,16 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     _authKind = instance?.authKind ?? _module.descriptor.authKinds.first;
     _advanced = _headers.isNotEmpty || _hasBasicAuth;
     _trust = FormTrust(instance);
+    if (instance != null &&
+        instance.authKind == AuthKind.quickConnect &&
+        !instance.authFailed) {
+      _quickSession = credential.sessionCookie;
+      _quickUrl = instance.url;
+    }
   }
+
+  bool get _hasQuickSession =>
+      _quickSession != null && _quickUrl != null && _quickUrl == _url;
 
   @override
   void dispose() {
@@ -178,7 +193,7 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     setState(() {});
   }
 
-  ConnectionInput? _read() {
+  ConnectionInput? _read({bool forSignIn = false}) {
     setState(() => _submitted = true);
     final invalid = _form.currentState!.validateGranularly();
     if (invalid.isNotEmpty) {
@@ -195,6 +210,11 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
     if (!namesScheme(_address.text)) _httpsAdded = true;
     _address.text = _addressBefore = url.toString();
 
+    if (_authKind == AuthKind.quickConnect && !forSignIn && !_hasQuickSession) {
+      setState(() => _quickMissing = true);
+      _reveal(() => _quickKey.currentContext);
+      return null;
+    }
     final signsIn =
         _authKind == AuthKind.userPassword ||
         _authKind == AuthKind.mediaServerAccount;
@@ -205,6 +225,9 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
         apiKey: _authKind == AuthKind.apiKey ? _apiKey.text.trim() : null,
         username: signsIn ? _username.text.trim() : null,
         password: signsIn ? _password.text : null,
+        sessionCookie: _authKind == AuthKind.quickConnect && _hasQuickSession
+            ? _quickSession
+            : null,
         basicUser: _hasBasicAuth ? _basicUser.text : null,
         basicPassword: _hasBasicAuth ? _basicPassword.text : null,
         customHeaders: {
@@ -233,6 +256,24 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
         ),
       );
     });
+  }
+
+  Future<void> _signInWithQuickConnect() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final input = _read(forSignIn: true);
+    if (input == null) return;
+    final session = await showQuickConnect(
+      context,
+      module: _module,
+      input: input,
+    );
+    if (session == null || !mounted) return;
+    setState(() {
+      _quickSession = session;
+      _quickUrl = input.url;
+      _quickMissing = false;
+    });
+    _controller.invalidate();
   }
 
   Future<void> _test() async {
@@ -576,6 +617,7 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
                   AuthKind.apiKey => strings.formApiKey,
                   AuthKind.userPassword => strings.formUserPassword,
                   AuthKind.mediaServerAccount => strings.formMediaAccount,
+                  AuthKind.quickConnect => strings.formQuickConnect,
                   AuthKind.none => strings.formNoSignIn,
                 }),
               ),
@@ -618,6 +660,7 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
           onChanged: _changed,
         ),
       ],
+      AuthKind.quickConnect => _quickConnectFields(strings),
       AuthKind.none => const <Widget>[],
     },
     ..._notes(descriptor, withBasicAuth: false),
@@ -637,6 +680,50 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
       },
     ),
   ];
+
+  List<Widget> _quickConnectFields(AppLocalizations strings) {
+    final theme = Theme.of(context);
+    final signedIn = _hasQuickSession;
+    return [
+      FormNote(strings.formQuickConnectExplain),
+      const SizedBox(height: 12),
+      Row(
+        key: _quickKey,
+        children: [
+          ExcludeSemantics(
+            child: Icon(
+              signedIn ? Icons.check_circle_outline : Icons.error_outline,
+              color: signedIn
+                  ? theme.colorScheme.primary
+                  : _quickMissing
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              signedIn
+                  ? strings.formQuickConnectSignedIn
+                  : _quickMissing
+                  ? strings.formQuickConnectNeeded
+                  : strings.formQuickConnectNotSignedIn,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      OutlinedButton(
+        key: const ValueKey('quickConnect'),
+        onPressed: () => unawaited(_signInWithQuickConnect()),
+        child: Text(
+          signedIn
+              ? strings.formQuickConnectGetNewCode
+              : strings.formQuickConnectGetCode,
+        ),
+      ),
+    ];
+  }
 
   List<Widget> _notes(
     ModuleDescriptor descriptor, {
