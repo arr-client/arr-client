@@ -2,13 +2,10 @@ library;
 
 import 'package:core/core.dart';
 
+import '../api/permissions.dart';
 import '../api/seerr_api.dart';
 import 'records.dart';
 import 'requests.dart';
-
-const _admin = 2;
-const _manageRequests = 16;
-const _requestView = 16384;
 
 typedef _Reading = ({int results, List<UnreachableServer> unreachable});
 
@@ -43,7 +40,7 @@ final class SeerrBoardFeed {
         return Err(error);
       case Ok(value: (:final id, :final bits)):
         final quota = _quotaOf(id);
-        final everyone = bits & (_admin | _manageRequests | _requestView) != 0;
+        final everyone = seesEveryRequest(bits);
         final board = everyone ? await _everyone() : await _own(id);
         return switch (board) {
           Err(:final error) => Err(error),

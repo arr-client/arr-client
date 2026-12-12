@@ -15,6 +15,7 @@ import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_controller.dart';
 import 'title_parts.dart';
+import 'title_standing.dart';
 
 class TitleScreen extends ConsumerWidget {
   const TitleScreen({required this.source, required this.wanted, super.key});
@@ -144,6 +145,17 @@ class _Title extends ConsumerWidget {
           ],
           ..._variant(context, offer, is4k: false),
           if (offer4k != null) ..._variant(context, offer4k, is4k: true),
+          SeasonsSection(
+            source: source,
+            title: title,
+            standing: page.standing,
+            with4k: offer4k != null,
+          ),
+          RequestsSection(
+            source: source,
+            standing: page.standing,
+            with4k: offer4k != null,
+          ),
           if (user != null && mayReport(user) && title.mediaId != null) ...[
             const SizedBox(height: 24),
             Align(

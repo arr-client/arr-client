@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seerr/seerr_module.dart';
+import 'package:seerr/src/adapters/discovery.dart';
 import 'package:seerr/src/adapters/seasons.dart';
 import 'package:seerr/src/screens/discover_controller.dart';
 import 'package:seerr/src/screens/request_sends.dart';
@@ -458,9 +459,13 @@ void main() {
         final server = _known()..set(_read19, json(_movieTitle(status: 1)));
         final instance = context(AllowListClient(allowList, server));
         final module = SeerrModule();
+        final discovery =
+            module.capability<DiscoveryProvider>(instance)!
+                as SeerrDiscoveryAdapter;
         final source = SeerrSource(
           instanceId: instance.instance.id,
-          discovery: module.capability<DiscoveryProvider>(instance)!,
+          discovery: discovery,
+          titles: discovery,
           requests: module.capability<RequestProvider>(instance)!,
           seasons: SeerrSeasonAdapter(instance),
           artwork: instance.artwork,
@@ -647,7 +652,7 @@ void main() {
       await openSeerr(tester, server, at: _movie);
 
       expect(find.text('Waiting for approval'), findsOneWidget);
-      expect(find.text('Request waiting for approval'), findsOneWidget);
+      expect(find.text('Request waiting for approval'), findsNWidgets(2));
       expect(filledButton('Request'), findsNothing);
       expect(find.text('Request in 4K'), findsOneWidget);
     });
