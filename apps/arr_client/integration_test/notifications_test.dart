@@ -299,6 +299,7 @@ void main() {
     await app.goTo(strings.navMore);
     await app.tapNotification(approve.name);
     await app.waitFor(find.text(seerrWords.requestsTitle));
+    await app.tap(find.widgetWithText(ChoiceChip, seerrWords.filterAll));
     await app.waitFor(find.text(approve.name));
     await app.back();
 

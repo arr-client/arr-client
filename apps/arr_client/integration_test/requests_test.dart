@@ -159,6 +159,8 @@ void main() {
     await app.back();
 
     await app.openRequests();
+    await app.waitFor(find.widgetWithText(ChoiceChip, words.filterPending));
+    await app.tap(find.widgetWithText(ChoiceChip, words.filterAll));
     await app.tap(rowButton(app, cometRequest, words.approve));
     await app.tap(app.button(words.approveAndSend));
     await app.expectWrite(
