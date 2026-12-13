@@ -1,0 +1,470 @@
+{
+  "page": 1,
+  "totalPages": 7,
+  "totalResults": 126,
+  "results": [
+    {
+      "id": 603,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        28,
+        878
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-395",
+      "overview": "redacted-396",
+      "popularity": 44.9967,
+      "releaseDate": "1999-03-31",
+      "title": "redacted-395",
+      "video": false,
+      "voteAverage": 8.267,
+      "voteCount": 29502,
+      "backdropPath": "/redacted/397.jpg",
+      "posterPath": "/redacted/398.jpg"
+    },
+    {
+      "id": 604,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        28,
+        53,
+        878
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-399",
+      "overview": "redacted-400",
+      "popularity": 17.7412,
+      "releaseDate": "2003-05-15",
+      "title": "redacted-399",
+      "video": false,
+      "voteAverage": 7.089,
+      "voteCount": 12661,
+      "backdropPath": "/redacted/401.jpg",
+      "posterPath": "/redacted/402.jpg"
+    },
+    {
+      "id": 711,
+      "firstAirDate": "2003-09-18",
+      "genreIds": [
+        18,
+        10759
+      ],
+      "mediaType": "tv",
+      "name": "redacted-403",
+      "originCountry": [
+        "redacted-180"
+      ],
+      "originalLanguage": "en",
+      "originalName": "redacted-403",
+      "overview": "redacted-404",
+      "popularity": 12.3223,
+      "voteAverage": 6.2,
+      "voteCount": 6,
+      "backdropPath": "/redacted/405.jpg",
+      "posterPath": "/redacted/406.jpg"
+    },
+    {
+      "id": 624860,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        878,
+        28,
+        12
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-407",
+      "overview": "redacted-408",
+      "popularity": 14.5909,
+      "releaseDate": "2021-12-16",
+      "title": "redacted-407",
+      "video": false,
+      "voteAverage": 6.296,
+      "voteCount": 6950,
+      "backdropPath": "/redacted/409.jpg",
+      "posterPath": "/redacted/410.jpg"
+    },
+    {
+      "id": 605,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        28,
+        53,
+        878
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-411",
+      "overview": "redacted-412",
+      "popularity": 13.4242,
+      "releaseDate": "2003-11-05",
+      "title": "redacted-411",
+      "video": false,
+      "voteAverage": 6.766,
+      "voteCount": 11435,
+      "backdropPath": "/redacted/413.jpg",
+      "posterPath": "/redacted/414.jpg"
+    },
+    {
+      "id": 11393,
+      "firstAirDate": "1993-03-01",
+      "genreIds": [
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-415",
+      "originCountry": [
+        "redacted-416"
+      ],
+      "originalLanguage": "en",
+      "originalName": "redacted-415",
+      "overview": "redacted-417",
+      "popularity": 4.8893,
+      "voteAverage": 6.8,
+      "voteCount": 4,
+      "backdropPath": "/redacted/418.jpg",
+      "posterPath": "/redacted/419.jpg"
+    },
+    {
+      "id": 21769,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        53,
+        28,
+        16,
+        878,
+        12
+      ],
+      "originalLanguage": "ja",
+      "originalTitle": "redacted-420",
+      "overview": "redacted-421",
+      "popularity": 2.5878,
+      "releaseDate": "2002-03-22",
+      "title": "redacted-422",
+      "video": false,
+      "voteAverage": 6.371,
+      "voteCount": 62,
+      "backdropPath": "/redacted/423.jpg",
+      "posterPath": "/redacted/424.jpg"
+    },
+    {
+      "id": 1217455,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        99
+      ],
+      "originalLanguage": "fr",
+      "originalTitle": "redacted-425",
+      "overview": "redacted-426",
+      "popularity": 1.0986,
+      "releaseDate": "2023-12-13",
+      "title": "redacted-427",
+      "video": false,
+      "voteAverage": 6.923,
+      "voteCount": 26,
+      "backdropPath": "/redacted/428.jpg",
+      "posterPath": "/redacted/429.jpg"
+    },
+    {
+      "id": 33322,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        16,
+        878,
+        53
+      ],
+      "originalLanguage": "ja",
+      "originalTitle": "redacted-430",
+      "overview": "redacted-431",
+      "popularity": 1.8238,
+      "releaseDate": "1996-06-25",
+      "title": "redacted-432",
+      "video": false,
+      "voteAverage": 6.353,
+      "voteCount": 75,
+      "backdropPath": "/redacted/433.jpg",
+      "posterPath": "/redacted/434.jpg"
+    },
+    {
+      "id": 14543,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        99
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-435",
+      "overview": "redacted-436",
+      "popularity": 2.1116,
+      "releaseDate": "2001-11-19",
+      "title": "redacted-435",
+      "video": false,
+      "voteAverage": 6.954,
+      "voteCount": 218,
+      "backdropPath": "/redacted/437.jpg",
+      "posterPath": "/redacted/438.jpg"
+    },
+    {
+      "id": 51767,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        878,
+        10749
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-439",
+      "overview": "redacted-440",
+      "popularity": 1.0059,
+      "releaseDate": "2000-04-01",
+      "title": "redacted-439",
+      "video": false,
+      "voteAverage": 6.4,
+      "voteCount": 23,
+      "backdropPath": null,
+      "posterPath": "/redacted/441.jpg"
+    },
+    {
+      "id": 4381244,
+      "name": "redacted-442",
+      "popularity": 0.2865,
+      "adult": false,
+      "mediaType": "person",
+      "profilePath": "/redacted/443.jpg",
+      "knownFor": [
+        {
+          "id": 94038,
+          "firstAirDate": "2020-07-02",
+          "genreIds": [
+            10764
+          ],
+          "mediaType": "tv",
+          "name": "redacted-444",
+          "originCountry": [
+            "redacted-416"
+          ],
+          "originalLanguage": "en",
+          "originalName": "redacted-444",
+          "overview": "redacted-445",
+          "popularity": 19.7752,
+          "voteAverage": 6.8,
+          "voteCount": 31,
+          "backdropPath": "/redacted/446.jpg",
+          "posterPath": "/redacted/447.jpg"
+        },
+        {
+          "id": 314487,
+          "firstAirDate": "2026-07-09",
+          "genreIds": [
+            10764
+          ],
+          "mediaType": "tv",
+          "name": "redacted-448",
+          "originCountry": [
+            "redacted-416"
+          ],
+          "originalLanguage": "en",
+          "originalName": "redacted-448",
+          "overview": "redacted-449",
+          "popularity": 3.0906,
+          "voteAverage": 7,
+          "voteCount": 1,
+          "backdropPath": "/redacted/450.jpg",
+          "posterPath": "/redacted/451.jpg"
+        },
+        {
+          "id": 245323,
+          "firstAirDate": "2022-12-06",
+          "genreIds": [
+            10767,
+            10764,
+            35
+          ],
+          "mediaType": "tv",
+          "name": "redacted-452",
+          "originCountry": [
+            "redacted-180"
+          ],
+          "originalLanguage": "en",
+          "originalName": "redacted-452",
+          "overview": "redacted-453",
+          "popularity": 2.5087,
+          "voteAverage": 9,
+          "voteCount": 1,
+          "backdropPath": "/redacted/454.jpg",
+          "posterPath": "/redacted/455.jpg"
+        }
+      ]
+    },
+    {
+      "id": 555879,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-415",
+      "overview": "redacted-456",
+      "popularity": 0.3736,
+      "releaseDate": "1998-12-31",
+      "title": "redacted-415",
+      "video": false,
+      "voteAverage": 7.1,
+      "voteCount": 51,
+      "backdropPath": null,
+      "posterPath": "/redacted/457.jpg"
+    },
+    {
+      "id": 373223,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-415",
+      "overview": "redacted-458",
+      "popularity": 0.3371,
+      "releaseDate": "1973-09-06",
+      "title": "redacted-415",
+      "video": false,
+      "voteAverage": 6.4,
+      "voteCount": 22,
+      "backdropPath": null,
+      "posterPath": "/redacted/459.jpg"
+    },
+    {
+      "id": 684431,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        99
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-460",
+      "overview": "redacted-461",
+      "popularity": 1.2431,
+      "releaseDate": "1999-09-21",
+      "title": "redacted-460",
+      "video": false,
+      "voteAverage": 7.483,
+      "voteCount": 60,
+      "backdropPath": "/redacted/462.jpg",
+      "posterPath": "/redacted/463.jpg"
+    },
+    {
+      "id": 411948,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        16
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-415",
+      "overview": "redacted-464",
+      "popularity": 0.413,
+      "releaseDate": "1971-05-18",
+      "title": "redacted-415",
+      "video": false,
+      "voteAverage": 7.3,
+      "voteCount": 3,
+      "backdropPath": "/redacted/465.jpg",
+      "posterPath": "/redacted/466.jpg"
+    },
+    {
+      "id": 31636,
+      "firstAirDate": "",
+      "genreIds": [],
+      "mediaType": "tv",
+      "name": "redacted-415",
+      "originCountry": [
+        "redacted-467"
+      ],
+      "originalLanguage": "en",
+      "originalName": "redacted-415",
+      "overview": "redacted-468",
+      "popularity": 0.1827,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": null,
+      "posterPath": null
+    },
+    {
+      "id": 18401,
+      "firstAirDate": "2016-08-17",
+      "genreIds": [
+        10765
+      ],
+      "mediaType": "tv",
+      "name": "redacted-469",
+      "originCountry": [
+        "redacted-180"
+      ],
+      "originalLanguage": "en",
+      "originalName": "redacted-469",
+      "overview": "redacted-470",
+      "popularity": 0.6254,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/471.jpg",
+      "posterPath": null
+    },
+    {
+      "id": 4528372,
+      "name": "redacted-472",
+      "popularity": 0.1315,
+      "adult": false,
+      "mediaType": "person",
+      "profilePath": null,
+      "knownFor": [
+        {
+          "id": 227539,
+          "firstAirDate": "2023-04-09",
+          "genreIds": [],
+          "mediaType": "tv",
+          "name": "redacted-473",
+          "originCountry": [
+            "redacted-180"
+          ],
+          "originalLanguage": "en",
+          "originalName": "redacted-473",
+          "overview": "redacted-473",
+          "popularity": 2.2168,
+          "voteAverage": 0,
+          "voteCount": 0,
+          "backdropPath": null,
+          "posterPath": null
+        }
+      ]
+    },
+    {
+      "id": 2368741,
+      "name": "redacted-474",
+      "popularity": 0.098,
+      "adult": false,
+      "mediaType": "person",
+      "profilePath": null,
+      "knownFor": [
+        {
+          "id": 617643,
+          "mediaType": "movie",
+          "adult": false,
+          "genreIds": [],
+          "originalLanguage": "en",
+          "originalTitle": "redacted-475",
+          "overview": "redacted-476",
+          "popularity": 0.3208,
+          "releaseDate": "2010-07-16",
+          "title": "redacted-475",
+          "video": false,
+          "voteAverage": 0,
+          "voteCount": 0,
+          "backdropPath": null,
+          "posterPath": "/redacted/477.jpg"
+        }
+      ]
+    }
+  ]
+}

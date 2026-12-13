@@ -1,0 +1,431 @@
+{
+  "page": 1,
+  "totalPages": 122,
+  "totalResults": 2439,
+  "results": [
+    {
+      "id": 1003596,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        878,
+        28,
+        12
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-6",
+      "overview": "redacted-7",
+      "popularity": 372.3369,
+      "releaseDate": "2026-12-15",
+      "title": "redacted-6",
+      "video": false,
+      "voteAverage": 7.7,
+      "voteCount": 20,
+      "backdropPath": "/redacted/8.jpg",
+      "posterPath": "/redacted/9.jpg"
+    },
+    {
+      "id": 1170608,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        878,
+        12
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-46",
+      "overview": "redacted-47",
+      "popularity": 147.7329,
+      "releaseDate": "2026-12-15",
+      "title": "redacted-46",
+      "video": false,
+      "voteAverage": 5.1,
+      "voteCount": 24,
+      "backdropPath": "/redacted/48.jpg",
+      "posterPath": "/redacted/49.jpg"
+    },
+    {
+      "id": 1401586,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        35,
+        28,
+        10751,
+        878
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-91",
+      "overview": "redacted-92",
+      "popularity": 51.3684,
+      "releaseDate": "2027-03-11",
+      "title": "redacted-91",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/93.jpg",
+      "posterPath": "/redacted/94.jpg"
+    },
+    {
+      "id": 911916,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        16,
+        28,
+        12,
+        878
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-95",
+      "overview": "redacted-96",
+      "popularity": 32.6414,
+      "releaseDate": "2027-06-16",
+      "title": "redacted-95",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/97.jpg",
+      "posterPath": "/redacted/98.jpg"
+    },
+    {
+      "id": 1260649,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        12,
+        35,
+        14
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-99",
+      "overview": "redacted-100",
+      "popularity": 26.4001,
+      "releaseDate": "2026-12-23",
+      "title": "redacted-99",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/101.jpg",
+      "posterPath": "/redacted/102.jpg"
+    },
+    {
+      "id": 1288438,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        878,
+        28,
+        12
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-103",
+      "overview": "redacted-104",
+      "popularity": 26.0158,
+      "releaseDate": "2027-03-24",
+      "title": "redacted-103",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/105.jpg",
+      "posterPath": "/redacted/106.jpg"
+    },
+    {
+      "id": 1458319,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        14,
+        10751,
+        28,
+        12
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-107",
+      "overview": "redacted-108",
+      "popularity": 20.4436,
+      "releaseDate": "2027-06-09",
+      "title": "redacted-107",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/109.jpg",
+      "posterPath": "/redacted/110.jpg"
+    },
+    {
+      "id": 1300926,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        12,
+        16,
+        35,
+        10751
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-111",
+      "overview": "redacted-112",
+      "popularity": 19.9378,
+      "releaseDate": "2026-12-23",
+      "title": "redacted-111",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/113.jpg",
+      "posterPath": "/redacted/114.jpg"
+    },
+    {
+      "id": 1421903,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        27
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-115",
+      "overview": "redacted-116",
+      "popularity": 17.5941,
+      "releaseDate": "2026-12-24",
+      "title": "redacted-115",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/117.jpg",
+      "posterPath": "/redacted/118.jpg"
+    },
+    {
+      "id": 1389765,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        16,
+        28,
+        12
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-119",
+      "overview": "redacted-120",
+      "popularity": 16.4696,
+      "releaseDate": "2026-12-14",
+      "title": "redacted-119",
+      "video": false,
+      "voteAverage": 8.5,
+      "voteCount": 4,
+      "backdropPath": "/redacted/121.jpg",
+      "posterPath": "/redacted/122.jpg"
+    },
+    {
+      "id": 1384758,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        12,
+        16,
+        10751,
+        35
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-123",
+      "overview": "redacted-124",
+      "popularity": 14.8612,
+      "releaseDate": "2027-01-28",
+      "title": "redacted-123",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/125.jpg",
+      "posterPath": "/redacted/126.jpg"
+    },
+    {
+      "id": 1003598,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        878,
+        28,
+        12
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-127",
+      "overview": "redacted-128",
+      "popularity": 14.4463,
+      "releaseDate": "2027-12-15",
+      "title": "redacted-127",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/129.jpg",
+      "posterPath": "/redacted/130.jpg"
+    },
+    {
+      "id": 1440769,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        28,
+        80,
+        53
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-131",
+      "overview": "redacted-132",
+      "popularity": 12.7489,
+      "releaseDate": "2027-01-13",
+      "title": "redacted-131",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/133.jpg",
+      "posterPath": "/redacted/134.jpg"
+    },
+    {
+      "id": 1306322,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        35,
+        878,
+        12
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-135",
+      "overview": "redacted-136",
+      "popularity": 12.1713,
+      "releaseDate": "2027-04-22",
+      "title": "redacted-135",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/137.jpg",
+      "posterPath": "/redacted/138.jpg"
+    },
+    {
+      "id": 1600653,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        35,
+        10749
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-139",
+      "overview": "redacted-140",
+      "popularity": 11.9711,
+      "releaseDate": "2026-12-31",
+      "title": "redacted-139",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/141.jpg",
+      "posterPath": "/redacted/142.jpg"
+    },
+    {
+      "id": 1492198,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        36,
+        18,
+        35
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-143",
+      "overview": "redacted-144",
+      "popularity": 11.9181,
+      "releaseDate": "2026-12-25",
+      "title": "redacted-143",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/145.jpg",
+      "posterPath": "/redacted/146.jpg"
+    },
+    {
+      "id": 1417668,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        878,
+        12,
+        28
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-147",
+      "overview": "redacted-148",
+      "popularity": 11.3885,
+      "releaseDate": "2027-05-26",
+      "title": "redacted-147",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/149.jpg",
+      "posterPath": "/redacted/150.jpg"
+    },
+    {
+      "id": 1147572,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        14,
+        12,
+        10751
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-151",
+      "overview": "redacted-152",
+      "popularity": 10.0759,
+      "releaseDate": "2027-02-10",
+      "title": "redacted-151",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/153.jpg",
+      "posterPath": "/redacted/154.jpg"
+    },
+    {
+      "id": 421892,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        35,
+        16,
+        14,
+        12,
+        10751
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-155",
+      "overview": "redacted-156",
+      "popularity": 9.7925,
+      "releaseDate": "2027-06-30",
+      "title": "redacted-155",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/157.jpg",
+      "posterPath": "/redacted/158.jpg"
+    },
+    {
+      "id": 1497464,
+      "mediaType": "movie",
+      "adult": false,
+      "genreIds": [
+        16,
+        35,
+        80,
+        10751
+      ],
+      "originalLanguage": "en",
+      "originalTitle": "redacted-159",
+      "overview": "redacted-160",
+      "popularity": 9.7157,
+      "releaseDate": "2027-03-03",
+      "title": "redacted-159",
+      "video": false,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": "/redacted/161.jpg",
+      "posterPath": "/redacted/162.jpg"
+    }
+  ]
+}
