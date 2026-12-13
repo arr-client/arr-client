@@ -15,6 +15,7 @@ import 'request_rules.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_controller.dart';
+import 'title_extras.dart';
 import 'title_parts.dart';
 import 'title_standing.dart';
 
@@ -157,6 +158,14 @@ class _Title extends ConsumerWidget {
             title: title,
             standing: page.standing,
             with4k: offer4k != null,
+          ),
+          TitleExtrasSection(
+            source: source,
+            wanted: DiscoveryRef(
+              mediaType: title.mediaType,
+              tmdbId: title.tmdbId,
+            ),
+            extras: page.extras,
           ),
           if (user != null && mayReport(user) && title.mediaId != null) ...[
             const SizedBox(height: 24),

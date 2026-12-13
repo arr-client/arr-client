@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 
 import '../api/seerr_api.dart';
 import '../routes.dart';
+import 'extras.dart';
 import 'records.dart';
 import 'server.dart';
 import 'standing.dart';
@@ -84,6 +85,94 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
     page,
     fallback: ref.mediaType,
   );
+
+  ServiceResult<ResultPage<DiscoveryTitle>> similar(
+    DiscoveryRef ref, {
+    int page = 1,
+  }) => _page(
+    '${wireName(ref.mediaType)}/${ref.tmdbId}/similar',
+    page,
+    fallback: ref.mediaType,
+  );
+
+  ServiceResult<TitleCollection> collection(int id) async {
+    final answer = await readRecord(
+      _api,
+      'collection/$id',
+      (object) => (object: object, parts: asObjects(object['parts'])),
+    );
+    switch (answer) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        final cacheImages = await _cacheImages(value.parts);
+        return reading(
+          () => TitleCollection(
+            id: requireInt(value.object, 'id'),
+            name: requireString(value.object, 'name'),
+            overview: value.object['overview'] is String
+                ? value.object['overview']! as String
+                : null,
+            parts: [
+              for (final part in value.parts)
+                discoveryTitle(
+                  part,
+                  mediaTypeOf(part['mediaType']) ?? DiscoveryMediaType.movie,
+                  server: _server,
+                  cacheImages: cacheImages,
+                ),
+            ],
+          ),
+        );
+    }
+  }
+
+  ServiceResult<PersonDetail> person(int id) =>
+      readRecord(_api, 'person/$id', personDetail);
+
+  ServiceResult<PersonCredits> credits(int id) async {
+    final answer = await readRecord(
+      _api,
+      'person/$id/combined_credits',
+      (object) => (
+        cast: _titled(asObjects(object['cast'])),
+        crew: _titled(asObjects(object['crew'])),
+      ),
+    );
+    switch (answer) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        final cacheImages = await _cacheImages([...value.cast, ...value.crew]);
+        PersonCredit credit(JsonObject entry, String roleField) => PersonCredit(
+          title: discoveryTitle(
+            entry,
+            mediaTypeOf(entry['mediaType'])!,
+            server: _server,
+            cacheImages: cacheImages,
+          ),
+          role:
+              entry[roleField] is String &&
+                  (entry[roleField]! as String).trim().isNotEmpty
+              ? (entry[roleField]! as String).trim()
+              : null,
+        );
+        return reading(
+          () => PersonCredits(
+            cast: [for (final entry in value.cast) credit(entry, 'character')],
+            crew: [for (final entry in value.crew) credit(entry, 'job')],
+          ),
+        );
+    }
+  }
+
+  List<JsonObject> _titled(List<JsonObject> entries) => [
+    for (final entry in entries)
+      if (mediaTypeOf(entry['mediaType']) != null) entry,
+  ];
+
+  ServiceResult<HideRules> hiding() =>
+      readRecord(_api, 'settings/public', hideRules);
 
   DiscoveryMediaType? _typeOf(
     JsonObject result,
@@ -170,6 +259,7 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
               server: _server,
               cacheImages: cacheImages,
             ),
+            extras: titleExtras(value, ref.mediaType),
             standing: withViewer
                 ? titleStanding(
                     value,
