@@ -3533,6 +3533,13 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Request from Discover.** A movie and a series (with seasons) as a member and as an administrator: the form says whether it is approved at once or waits, and the request is shown in the list. TalkBack: [ ]. 200%: [ ].
 - [ ] **Approve, decline, retry and delete.** Each asks first and names the status the server returned. TalkBack: [ ].
 - [ ] **A failed request.** Stop Radarr, request as an administrator, and see the failed request and the notice. TalkBack: [ ].
+- [ ] **Seerr page and Home tile.** The request counts, and whether a stopped Radarr or Sonarr shows as a server Seerr cannot reach (#639; the round did not see it). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Requests list.** Colour, word and icon of each state, the filters by state, type and owner, and the sort. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Title page.** The state of each season, its episodes and the requests of the title; as a member, other accounts' requesters are not shown. TalkBack: [ ]. 200%: [ ].
+- [ ] **Server and quality profile.** As an account with the advanced request right, choose them by name in the form; as a member, no choice is offered. TalkBack: [ ].
+- [ ] **Issues.** Open, Resolved and All with counts, a report on a series with a season and an episode, resolve and reopen. As a member the counts are the account's own and a line says so. TalkBack: [ ]. 200%: [ ].
+- [ ] **Account page.** Who is signed in and what the account may do; with an API key the page says it is the first administrator. TalkBack: [ ].
+- [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 
 ## How to run them
 
