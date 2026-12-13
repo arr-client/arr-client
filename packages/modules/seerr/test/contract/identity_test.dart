@@ -17,6 +17,7 @@ const _approve4kSeries = ServicePermission.autoApprove4kSeries;
 const _report = ServicePermission.reportIssues;
 const _view = ServicePermission.viewIssues;
 const _resolve = ServicePermission.manageIssues;
+const _choose = ServicePermission.chooseDestination;
 
 FakeSeerr _server(
   int permissions, {
@@ -58,8 +59,10 @@ void main() {
           _approveSeries,
           _approve4kMovies,
           _approve4kSeries,
+          _choose,
         },
       ),
+      'request advanced': (Bits.requestAdvanced, {_choose}),
       'auto-approve': (Bits.autoApprove, {_approveMovies, _approveSeries}),
       'auto-approve movies': (Bits.autoApproveMovie, {_approveMovies}),
       'auto-approve series': (Bits.autoApproveTv, {_approveSeries}),
@@ -72,10 +75,7 @@ void main() {
       'create issues': (Bits.createIssues, {_report, _view}),
       'view issues': (Bits.viewIssues, {_view}),
       'manage issues': (Bits.manageIssues, {_report, _view, _resolve}),
-      'bits the app has no use for': (
-        Bits.manageUsers | Bits.requestAdvanced,
-        {},
-      ),
+      'bits the app has no use for': (Bits.manageUsers, {}),
       'view requests': (Bits.requestView, {_viewRequests}),
       'several': (
         Bits.request | Bits.request4kTv | Bits.createIssues,
@@ -105,6 +105,47 @@ void main() {
         final http = _server(Bits.admin, product: product);
 
         expect(await _granted(http), {...ServicePermission.values});
+      });
+    }
+  });
+
+  group('the right to choose a server and a quality profile', () {
+    Future<Set<ServicePermission>> recordedAs(String name) async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/auth/me', ok(fixture(name)))
+        ..set(
+          'GET api/v1/settings/public',
+          json(publicSettings(movie4k: true, series4k: true)),
+        );
+      return _granted(http);
+    }
+
+    test('belongs to the recorded account with the advanced right', () async {
+      expect(await recordedAs('auth_me_advanced'), contains(_choose));
+    });
+
+    test('is not held by the recorded member', () async {
+      expect(await recordedAs('auth_me_member'), isNot(contains(_choose)));
+    });
+
+    test('is not held by a member with every other request right', () async {
+      final others =
+          Bits.request |
+          Bits.autoApprove |
+          Bits.request4k |
+          Bits.autoApprove4k |
+          Bits.requestView |
+          Bits.manageUsers;
+
+      expect(await _granted(_server(others)), isNot(contains(_choose)));
+    });
+
+    for (final product in Product.values) {
+      test('is held by an administrator of ${product.label}', () async {
+        expect(
+          await _granted(_server(Bits.admin, product: product)),
+          contains(_choose),
+        );
       });
     }
   });

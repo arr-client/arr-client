@@ -192,6 +192,7 @@ void main() {
         'reportIssues',
         'viewIssues',
         'manageIssues',
+        'chooseDestination',
       ]);
     });
   });
