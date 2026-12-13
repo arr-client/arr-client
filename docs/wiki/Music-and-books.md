@@ -14,11 +14,11 @@ reads. **No screen was opened in that round**, and no real indexer or download o
 record and what was not run are in the
 [release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-against-real-servers).
 Of the 2.0 line only 2.0.7.3849 was run, so the minimum is Lidarr 2.0.7 and the app refuses 2.0.0 to 2.0.6.
-Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1 (4.4.5 worked). Two findings are open: a manual import over files whose names are already taken in the
+Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1 (4.4.5 worked). One finding is open: a manual import over files whose names are already taken in the
 artist folder deleted the old files and imported nothing on 2.0.7 and on 3.1.6.5079; the app warns before sending and
 reports afterwards but does not prevent it
-([#593](https://github.com/arr-client/arr-client/issues/593)), and after the monitor option None a later option
-leaves the artist unmonitored ([#594](https://github.com/arr-client/arr-client/issues/594)). The device
+([#593](https://github.com/arr-client/arr-client/issues/593)). The monitor option None used to leave the artist
+unmonitored after every later option; that is fixed ([#594](https://github.com/arr-client/arr-client/issues/594)). The device
 checklist, with every box empty, is in the
 [release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-screens-device-checklist).
 For Readarr and Bookshelf, only what the servers do with an added author or book, an edition change, a file
@@ -61,7 +61,9 @@ against one.
   with, so your choice stays; with it on, Lidarr may switch back at once.
 - **Monitoring.** The monitored switches of an artist and of an album change that one thing. A monitor
   option (All albums, Future albums, Missing albums, Existing albums, First album, Latest album, None) is
-  chosen when an artist is added and can be applied again to an artist afterwards.
+  chosen when an artist is added and can be applied again to an artist afterwards. Lidarr's None also
+  unmonitors the artist itself, so any other option applied afterwards also monitors the artist again; the edit
+  sheet says so under the chosen option when the artist is unmonitored.
 - **While Lidarr is still doing the first scan of an artist**, the scan may undo changes, so for that artist
   and its albums the app sends no monitoring change (the switches, a monitor option, a wanted list), no
   **Edit artist**, no **Change edition**, and no monitoring, quality profile or tag change from a selection.

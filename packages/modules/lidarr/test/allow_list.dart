@@ -455,7 +455,16 @@ final allowList = AllowList([
   AllowedRequest.write(
     HttpMethod.post,
     'api/v1/albumstudio',
-    body: const BodyRule.jsonObject({'artist': _nonEmpty}),
+    body: const BodyRule.jsonObject(
+      {'artist': _nonEmpty, 'monitoringOptions': _nonEmpty},
+      closed: true,
+      items: {
+        'artist': BodyRule.jsonObject({
+          'id': _nonEmpty,
+          'monitored': ParamRule.only({'true'}, required: false),
+        }, closed: true),
+      },
+    ),
   ),
   AllowedRequest.write(HttpMethod.delete, 'api/v1/trackfile/{id}'),
   AllowedRequest.write(

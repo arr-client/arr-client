@@ -344,7 +344,7 @@ class _EditSheetState extends ConsumerState<EditSheet> {
                     child: Text(strings.editSave),
                   ),
                   if (widget.library.monitorOptions.isNotEmpty)
-                    ..._monitorOptions(context, enabled: enabled),
+                    ..._monitorOptions(context, item, enabled: enabled),
                 ],
               ],
             ],
@@ -535,9 +535,18 @@ class _EditSheetState extends ConsumerState<EditSheet> {
     ];
   }
 
-  List<Widget> _monitorOptions(BuildContext context, {required bool enabled}) {
+  List<Widget> _monitorOptions(
+    BuildContext context,
+    LibraryItem item, {
+    required bool enabled,
+  }) {
     final strings = AppLocalizations.of(context);
     final chosen = _monitorOptionId;
+    final monitorsItem =
+        !item.monitored &&
+        widget.library.monitorOptions.any(
+          (option) => option.id == chosen && option.alsoMonitorsItem,
+        );
     return [
       const Divider(height: 32),
       AddChoice<String>(
@@ -554,6 +563,21 @@ class _EditSheetState extends ConsumerState<EditSheet> {
               })
             : null,
       ),
+      if (monitorsItem) ...[
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const ExcludeSemantics(child: Icon(Icons.info_outline, size: 20)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                strings.editMonitorOptionMonitorsItem(item.ref.kind.name),
+              ),
+            ),
+          ],
+        ),
+      ],
       const SizedBox(height: 8),
       OutlinedButton(
         onPressed: enabled && chosen != null

@@ -1312,7 +1312,7 @@ void main() {
               ]);
               expect(sentBody(server.writes.single), {
                 'artist': [
-                  {'id': 1},
+                  {'id': 1, if (option != 'none') 'monitored': true},
                 ],
                 'monitoringOptions': {'monitor': option},
               });

@@ -541,6 +541,78 @@ void main() {
     }
   });
 
+  test('permits the studio to monitor an artist and nothing else of it', () {
+    const options = {'monitor': 'all'};
+    Map<String, Object?> studio(Object? artist, [Map<String, Object?>? more]) =>
+        {'artist': artist, 'monitoringOptions': options, ...?more};
+    final permitted = [
+      studio([
+        {'id': 1},
+      ]),
+      studio([
+        {'id': 1, 'monitored': true},
+        {'id': 2, 'monitored': true},
+      ]),
+    ];
+    final refused = [
+      studio([
+        {'id': 1, 'monitored': false},
+      ]),
+      studio([
+        {'id': 1, 'monitored': 'yes'},
+      ]),
+      studio([
+        {'id': 1, 'Monitored': true},
+      ]),
+      studio([
+        {'id': 1, 'path': '/music'},
+      ]),
+      studio([
+        {'id': 1, 'albums': <Object?>[]},
+      ]),
+      studio([
+        {'monitored': true},
+      ]),
+      studio([
+        {'id': 1},
+        {'id': 2, 'monitored': false},
+      ]),
+      studio({'id': 1, 'monitored': true}),
+      studio(<Object?>[]),
+      studio(
+        [
+          {'id': 1},
+        ],
+        {'monitorNewItems': 'all'},
+      ),
+      {
+        'artist': [
+          {'id': 1, 'monitored': true},
+        ],
+      },
+    ];
+    for (final body in permitted) {
+      expect(
+        allowList.permits(_send(HttpMethod.post, 'albumstudio', body: body)),
+        isTrue,
+        reason: '$body',
+      );
+    }
+    for (final body in refused) {
+      expect(
+        allowList.permits(_send(HttpMethod.post, 'albumstudio', body: body)),
+        isFalse,
+        reason: '$body',
+      );
+    }
+    for (final method in [HttpMethod.put, HttpMethod.delete]) {
+      expect(
+        allowList.permits(_send(method, 'albumstudio', body: permitted.first)),
+        isFalse,
+      );
+    }
+  });
+
   test('every write is to the library or its activity', () {
     for (final entry in allowList.entries) {
       if (entry.method == HttpMethod.get) continue;

@@ -281,23 +281,25 @@ final class LidarrApi {
         body: JsonBody({'albumIds': ids, 'monitored': monitored}),
       );
 
-  ServiceResult<void> albumStudio(List<int> ids, {required String monitor}) =>
-      _write(
-        HttpMethod.post,
-        'albumstudio',
-        body: JsonBody({
-          'artist': [
-            for (final id in ids) {'id': id},
-          ],
-          'monitoringOptions': {'monitor': monitor},
-        }),
-        classify: (error) => switch (error.failure) {
-          _ when ids.length == 1 && _saysNoSuchRecord(error) =>
-            const NotFound(),
-          NotFound() => const ServerError(statusCode: 404),
-          final failure => failure,
-        },
-      );
+  ServiceResult<void> albumStudio(
+    List<int> ids, {
+    required String monitor,
+    bool monitorArtists = false,
+  }) => _write(
+    HttpMethod.post,
+    'albumstudio',
+    body: JsonBody({
+      'artist': [
+        for (final id in ids) {'id': id, if (monitorArtists) 'monitored': true},
+      ],
+      'monitoringOptions': {'monitor': monitor},
+    }),
+    classify: (error) => switch (error.failure) {
+      _ when ids.length == 1 && _saysNoSuchRecord(error) => const NotFound(),
+      NotFound() => const ServerError(statusCode: 404),
+      final failure => failure,
+    },
+  );
 
   ServiceResult<void> deleteArtists(
     List<int> ids, {

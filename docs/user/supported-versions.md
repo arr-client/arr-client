@@ -230,7 +230,7 @@ indexer and qBittorrent: the connection and its failures, the library, the artis
 existing folder, monitoring and edits, commands, interactive search and grab, the queue, history, blocklist, a manual import, Wanted, the calendar, rename,
 retag, edition and quality, deletes, and the system reads. Everything read and wrote as designed except two findings:
 [#593](https://github.com/arr-client/arr-client/issues/593), where a manual import over files whose names were taken deleted the old files and
-imported nothing, on 2.0.7.3849 and (reproduced afterwards) on 3.1.6.5079; the app warns before and reports after, and does not prevent it, and [#594](https://github.com/arr-client/arr-client/issues/594), where an artist set to None stays unmonitored after a later monitor option.
+imported nothing, on 2.0.7.3849 and (reproduced afterwards) on 3.1.6.5079; the app warns before and reports after, and does not prevent it, and [#594](https://github.com/arr-client/arr-client/issues/594), where an artist set to None stayed unmonitored after a later monitor option (fixed afterwards: a monitor option other than None also monitors the artist, as recorded on both versions).
 Of the 2.0 line only **2.0.7.3849** was run, so on 2026-12-11 the minimum was raised from 2.0 to **2.0.7** (the app refuses 2.0.0 to 2.0.6, which were never run). Lidarr 2.0.7.3849 could not sign in to
 qBittorrent 5.3.1 (the only 5.x tried); 4.4.5 worked with it. The [release
 checks](../release-checks.md#round-3-the-whole-lidarr-module-on-main-against-both-versions) have the results, and the device checklist is

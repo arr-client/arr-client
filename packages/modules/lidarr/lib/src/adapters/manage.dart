@@ -46,9 +46,15 @@ final class LidarrLibraryWrites {
     }
     return _forgettingGone(
       ref,
-      changeArtistsUnlessScanning(_api, [
-        id,
-      ], () => _api.albumStudio([id], monitor: optionId)),
+      changeArtistsUnlessScanning(
+        _api,
+        [id],
+        () => _api.albumStudio(
+          [id],
+          monitor: optionId,
+          monitorArtists: optionId != 'none',
+        ),
+      ),
     );
   }
 

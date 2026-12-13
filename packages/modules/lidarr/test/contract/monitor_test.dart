@@ -21,6 +21,24 @@ void main() {
     );
   });
 
+  test('says which options also monitor the artist', () {
+    expect(
+      {
+        for (final option in Harness().library.monitorOptions)
+          option.id: option.alsoMonitorsItem,
+      },
+      {
+        'all': true,
+        'future': true,
+        'missing': true,
+        'existing': true,
+        'first': true,
+        'latest': true,
+        'none': false,
+      },
+    );
+  });
+
   group('monitoring', () {
     for (final monitored in [true, false]) {
       test('sets an artist to $monitored, keeping the rest', () async {
@@ -118,7 +136,7 @@ void main() {
         ]);
         expect(sentBody(harness.server.writes.single), {
           'artist': [
-            {'id': 1},
+            {'id': 1, if (option != 'none') 'monitored': true},
           ],
           'monitoringOptions': {'monitor': option},
         });
