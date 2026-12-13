@@ -1,0 +1,23 @@
+{
+  "permissions": 2,
+  "warnings": [],
+  "id": 1,
+  "plexUsername": null,
+  "jellyfinUsername": "redacted",
+  "username": null,
+  "recoveryLinkExpirationDate": null,
+  "userType": 3,
+  "jellyfinUserId": "redacted",
+  "avatar": "/redacted/3",
+  "avatarETag": null,
+  "avatarVersion": null,
+  "movieQuotaLimit": null,
+  "movieQuotaDays": null,
+  "tvQuotaLimit": null,
+  "tvQuotaDays": null,
+  "createdAt": "2026-12-12T23:37:30.000Z",
+  "updatedAt": "2026-12-12T23:37:30.000Z",
+  "settings": null,
+  "requestCount": 0,
+  "displayName": "redacted-4"
+}

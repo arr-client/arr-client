@@ -19,6 +19,7 @@ import 'dashboard/client_dashboard.dart';
 import 'dashboard/indexer_dashboard.dart';
 import 'dashboard/movie_dashboard.dart';
 import 'dashboard/music_dashboard.dart';
+import 'dashboard/request_dashboard.dart';
 import 'dashboard/series_dashboard.dart';
 import 'dashboard/subtitle_dashboard.dart';
 import 'downloaded_today_section.dart';
@@ -86,6 +87,9 @@ class ServicePage extends ConsumerWidget {
         descriptor.category == ModuleCategory.downloadClient &&
         active.capability(CapabilityKind.downloadProgress)
             is TorrentClientOverview;
+    final requestBoard =
+        descriptor.category == ModuleCategory.requests &&
+        active.capability(CapabilityKind.request) is RequestOverview;
     final dashboard = seriesBoard || movieBoard || musicBoard || bookBoard;
     Future<void> refresh() => seriesBoard
         ? refreshSeriesPage(context, ref, instanceId)
@@ -236,6 +240,22 @@ class ServicePage extends ConsumerWidget {
           ),
         ),
       ],
+      if (active.capability(CapabilityKind.request)
+          case final RequestProvider requests when requestBoard) ...[
+        (
+          Icons.inbox_outlined,
+          strings.servicePageRequests,
+          () =>
+              unawaited(context.push<void>(requests.requestsRoute().location)),
+        ),
+        if (active.permissions.contains(ServicePermission.viewIssues))
+          (
+            Icons.report_problem_outlined,
+            strings.servicePageIssues,
+            () =>
+                unawaited(context.push<void>(requests.issuesRoute().location)),
+          ),
+      ],
       if (active.capability(CapabilityKind.downloadProgress)
           case final TorrentBoardEntry torrents)
         (
@@ -364,6 +384,7 @@ class ServicePage extends ConsumerWidget {
                           if (indexerBoard) ...indexerDashboard(instanceId),
                           if (subtitleBoard) ...subtitleDashboard(instanceId),
                           if (clientBoard) ...clientDashboard(instanceId),
+                          if (requestBoard) ...requestDashboard(instanceId),
                           HealthSection(instanceId: instanceId),
                           SliverToBoxAdapter(
                             child: Column(

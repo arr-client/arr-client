@@ -1,0 +1,91 @@
+{
+  "pageInfo": {
+    "pages": 1,
+    "pageSize": 1,
+    "results": 1,
+    "page": 1
+  },
+  "results": [
+    {
+      "id": 1,
+      "status": 1,
+      "createdAt": "2026-12-12T07:24:19.000Z",
+      "updatedAt": "2026-12-12T07:24:19.000Z",
+      "type": "movie",
+      "is4k": false,
+      "serverId": null,
+      "profileId": null,
+      "rootFolder": null,
+      "languageProfileId": null,
+      "tags": null,
+      "isAutoRequest": false,
+      "ignoreQuota": false,
+      "media": {
+        "downloadStatus": [],
+        "downloadStatus4k": [],
+        "id": 1,
+        "mediaType": "movie",
+        "tmdbId": 603,
+        "tvdbId": null,
+        "imdbId": null,
+        "status": 2,
+        "status4k": 1,
+        "createdAt": "2026-12-12T07:24:19.000Z",
+        "updatedAt": "2026-12-12T07:24:19.000Z",
+        "lastSeasonChange": "2026-12-12T07:24:19.000Z",
+        "mediaAddedAt": "2026-12-12T07:24:19.000Z",
+        "serviceId": null,
+        "serviceId4k": null,
+        "externalServiceId": null,
+        "externalServiceId4k": null,
+        "externalServiceSlug": null,
+        "externalServiceSlug4k": null,
+        "ratingKey": null,
+        "ratingKey4k": null,
+        "jellyfinMediaId": null,
+        "jellyfinMediaId4k": null
+      },
+      "seasons": [],
+      "modifiedBy": null,
+      "requestedBy": {
+        "permissions": 32,
+        "warnings": [],
+        "id": 2,
+        "email": "redacted",
+        "plexUsername": null,
+        "jellyfinUsername": null,
+        "username": "redacted-5",
+        "recoveryLinkExpirationDate": null,
+        "userType": 2,
+        "plexId": null,
+        "jellyfinUserId": null,
+        "avatar": "https://redacted.invalid/6",
+        "avatarETag": null,
+        "avatarVersion": null,
+        "movieQuotaLimit": null,
+        "movieQuotaDays": null,
+        "tvQuotaLimit": null,
+        "tvQuotaDays": null,
+        "createdAt": "2026-12-12T07:24:17.000Z",
+        "updatedAt": "2026-12-12T07:24:17.000Z",
+        "requestCount": 3,
+        "displayName": "redacted-5"
+      },
+      "seasonCount": 0
+    }
+  ],
+  "serviceErrors": {
+    "radarr": [
+      {
+        "id": 0,
+        "name": "redacted-3"
+      }
+    ],
+    "sonarr": [
+      {
+        "id": 0,
+        "name": "redacted-4"
+      }
+    ]
+  }
+}

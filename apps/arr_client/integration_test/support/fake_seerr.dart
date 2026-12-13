@@ -241,7 +241,20 @@ class FakeSeerr {
                   '${entry.by.id}')
             _request(entry),
       ]),
-      ['issue'] => _listed([for (final issue in issues) _issue(issue)]),
+      ['issue'] => _listed([
+        for (final issue in issues)
+          if (switch (request.query['filter']?.single) {
+            'open' => !issue.resolved,
+            'resolved' => issue.resolved,
+            _ => true,
+          })
+            _issue(issue),
+      ]),
+      ['issue', 'count'] => Reply.json({
+        'total': issues.length,
+        'open': issues.where((issue) => !issue.resolved).length,
+        'closed': issues.where((issue) => issue.resolved).length,
+      }),
       ['issue', final id] => Reply.json(_issue(_issueOf(id), comments: true)),
       _ => const Reply(404),
     };

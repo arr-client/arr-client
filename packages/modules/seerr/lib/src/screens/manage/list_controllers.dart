@@ -6,6 +6,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../../adapters/issue_query.dart';
+import '../../adapters/request_query.dart';
 import '../seerr_source.dart';
 import 'listing_controller.dart';
 import 'manage_changes.dart';
@@ -18,6 +20,30 @@ final requestListProvider = NotifierProvider.autoDispose
       SeerrSource
     >(RequestListController.new);
 
+typedef RequestView = ({RequestChoices choices, SessionUser? user});
+
+final requestViewProvider =
+    NotifierProvider.family<RequestViewController, RequestView, String>(
+      RequestViewController.new,
+    );
+
+final class RequestViewController extends Notifier<RequestView> {
+  RequestViewController(this.instanceId);
+
+  final String instanceId;
+
+  @override
+  RequestView build() => (choices: const RequestChoices(), user: null);
+
+  void choose(RequestChoices choices) =>
+      state = (choices: choices, user: state.user);
+
+  void seen(SessionUser? user) {
+    if (user == null) return;
+    state = (choices: state.choices, user: user);
+  }
+}
+
 final class RequestListController extends ListingController<MediaRequest> {
   RequestListController(super.source);
 
@@ -25,8 +51,27 @@ final class RequestListController extends ListingController<MediaRequest> {
   SeerrList get list => SeerrList.requests;
 
   @override
-  ServiceResult<ResultPage<MediaRequest>> fetch(int number) =>
-      source.guard(() => source.requests.list(page: number));
+  ViewState<Listing<MediaRequest>> build() {
+    ref.listen(requestViewProvider(source.instanceId), (before, after) {
+      if (before != null && before.choices != after.choices) {
+        unawaited(restart());
+      }
+    });
+    return super.build();
+  }
+
+  @override
+  void sessionRead(SessionUser? user) =>
+      ref.read(requestViewProvider(source.instanceId).notifier).seen(user);
+
+  @override
+  ServiceResult<ResultPage<MediaRequest>> fetch(int number) {
+    final query = ref
+        .read(requestViewProvider(source.instanceId))
+        .choices
+        .resolve(sessionUser);
+    return source.guard(() => source.requests.filtered(query, page: number));
+  }
 
   @override
   int identify(MediaRequest item) => item.id;
@@ -34,6 +79,27 @@ final class RequestListController extends ListingController<MediaRequest> {
   @override
   DiscoveryRef titleOf(MediaRequest item) => item.titleRef;
 }
+
+final issueViewProvider =
+    NotifierProvider.family<IssueViewController, IssueChoices, String>(
+      IssueViewController.new,
+    );
+
+final class IssueViewController extends Notifier<IssueChoices> {
+  IssueViewController(this.instanceId);
+
+  final String instanceId;
+
+  @override
+  IssueChoices build() => const IssueChoices();
+
+  void choose(IssueChoices choices) => state = choices;
+}
+
+final issueCountsProvider = FutureProvider.autoDispose
+    .family<Result<IssueCounts, ServiceFailure>, SeerrSource>(
+      (ref, source) => source.guard(source.requests.issueCounts),
+    );
 
 final issueListProvider = NotifierProvider.autoDispose
     .family<IssueListController, ViewState<Listing<Issue>>, SeerrSource>(
@@ -47,11 +113,29 @@ final class IssueListController extends ListingController<Issue> {
   SeerrList get list => SeerrList.issues;
 
   @override
+  ViewState<Listing<Issue>> build() {
+    ref.listen(issueViewProvider(source.instanceId), (before, after) {
+      if (before != after) unawaited(restart());
+    });
+    return super.build();
+  }
+
+  @override
+  Future<void> reload() {
+    if (ref.mounted) ref.invalidate(issueCountsProvider(source));
+    return super.reload();
+  }
+
+  @override
   bool? mayList(SessionUser? user) => user == null ? null : maySeeIssues(user);
 
   @override
-  ServiceResult<ResultPage<Issue>> fetch(int number) =>
-      source.guard(() => source.requests.issues(page: number));
+  ServiceResult<ResultPage<Issue>> fetch(int number) => source.guard(
+    () => source.requests.issuesMatching(
+      ref.read(issueViewProvider(source.instanceId)),
+      page: number,
+    ),
+  );
 
   @override
   int identify(Issue item) => item.id;

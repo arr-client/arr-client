@@ -10,6 +10,7 @@ import '../l10n/generated/seerr_localizations.dart';
 import '../routes.dart';
 import 'discover_controller.dart';
 import 'labels.dart';
+import 'request_look.dart';
 import 'seerr_source.dart';
 import 'title_parts.dart';
 
@@ -76,6 +77,18 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             icon: const Icon(Icons.refresh),
             tooltip: strings.refresh,
             onPressed: () => unawaited(refresh()),
+          ),
+          IconButton(
+            icon: const Icon(Icons.account_circle_outlined),
+            tooltip: strings.accountTitle,
+            onPressed: () => unawaited(
+              context.push<void>(
+                ModuleRoute(
+                  instanceId: widget.source.instanceId,
+                  path: accountPattern,
+                ).location,
+              ),
+            ),
           ),
           if (widget.offersQuota)
             IconButton(
@@ -329,26 +342,47 @@ class _TitleRowState extends ConsumerState<_TitleRow> {
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        IconLine(
-                          availabilityIcon(title.availability),
-                          availabilityLabel(strings, title.availability),
-                        ),
-                        if (requestStatusLabel(strings, title.requestStatus)
-                            case final status?)
-                          IconLine(Icons.assignment_outlined, status),
-                        if (title.availability4k != Availability.unknown)
+                        if (requestLook(
+                              strings,
+                              title.requestStatus,
+                              title.availability,
+                              forTitle: true,
+                            )
+                            case final look?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: RequestStateChip(look),
+                          )
+                        else
                           IconLine(
-                            availabilityIcon(title.availability4k),
-                            strings.in4k(
-                              availabilityLabel(strings, title.availability4k),
-                            ),
+                            availabilityIcon(title.availability),
+                            availabilityLabel(strings, title.availability),
                           ),
-                        if (requestStatusLabel(strings, title.requestStatus4k)
-                            case final status?)
-                          IconLine(
-                            Icons.assignment_outlined,
-                            strings.in4k(status),
+                        if (requestLook(
+                              strings,
+                              title.requestStatus4k,
+                              title.availability4k,
+                              forTitle: true,
+                            )
+                            case final look?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: RequestStateChip(look, is4k: true),
                           ),
+                        if (newestRequestNote(
+                              strings,
+                              title.requestStatus,
+                              title.availability,
+                            )
+                            case final note?)
+                          Text(note),
+                        if (newestRequestNote(
+                              strings,
+                              title.requestStatus4k,
+                              title.availability4k,
+                            )
+                            case final note?)
+                          Text(strings.in4k(note)),
                         if (reading || sending)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),

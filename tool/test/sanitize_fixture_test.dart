@@ -733,6 +733,24 @@ void main() {
     });
 
     test(
+      'the fixed answers of a Seerr retry and issue, and redacts any other',
+      () {
+        for (final text in [
+          'Only failed requests can be retried.',
+          'Issue not found.',
+        ]) {
+          unchanged({'message': text});
+        }
+        final other =
+            FixtureSanitizer().sanitizeJson({
+                  'message': 'Issue 17 of someone was not found.',
+                })!
+                as Map<String, Object?>;
+        expect(other['message'], 'redacted-1');
+      },
+    );
+
+    test(
       'the fixed messages of a qBittorrent tracker, and redacts any other',
       () {
         for (final text in [

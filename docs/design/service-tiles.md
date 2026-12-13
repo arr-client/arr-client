@@ -53,6 +53,14 @@ qBittorrent's tile counts its torrents from the `server_state` and torrents of t
 firewalled and low disk space (under 5 GiB) are health warnings, so they turn the tile to Warning
 and count as problems. No notification is offered for them.
 
+Seerr's tile reads `request/count` once (and one `take=1` read of the failed requests, which the
+count does not have), shared with its page: waiting (orange, clock), approved or processing (purple),
+available (green) and declined and failed (red), the orange and red ones only while above zero, all with
+words and icons. An account that may not see every request gets the counts of its own requests, from
+filtered list reads, not the server-wide numbers. The tile turns amber while an account that manages
+requests has requests waiting, and for a server Seerr cannot reach (`serviceErrors`, a health warning for
+the accounts that see every request); no notification is offered for it.
+
 Instances of one service each have a tile, named by the instance, not chips
 under one tile: two Sonarr servers are two tiles. Hiding and reordering tiles
 are not done.
@@ -72,7 +80,7 @@ Library, Calendar, Wanted, Queue, History, Search and add, Discover, Subtitles,
 Indexer search and Service settings (the form of the instance). A Bazarr page
 shows the movies and episodes without subtitles, the Sonarr and Radarr versions
 Bazarr reports ("Sonarr not connected" when it reports none) and opens Wanted,
-History, Browse and the providers. A qBittorrent page shows the same counts as its tile in tinted
+History, Browse and the providers. A Seerr page shows the request counts, a warning while requests wait for an account that manages them, the own quota, and opens Requests, Issues and Discover. A qBittorrent page shows the same counts as its tile in tinted
 boxes with words and icons, then the speeds, the limits as numbers only, the connection, the free
 space, the totals and the ratio, and opens the Torrents screen; it changes nothing. Those screens
 cover the whole profile, not only this instance (the library by kind of item,

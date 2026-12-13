@@ -10,6 +10,7 @@ import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
 import 'dashboard/client_board_data.dart';
 import 'dashboard/indexer_board_data.dart';
+import 'dashboard/request_board_data.dart';
 import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
 import 'requests_data.dart';
@@ -29,6 +30,10 @@ enum TileCounterKind {
   newToday,
   upcoming,
   pendingRequests,
+  requestsProcessing,
+  requestsAvailable,
+  requestsDeclined,
+  requestsFailed,
   problems,
   indexersOn,
   indexersPaused,
@@ -103,7 +108,20 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
           final queue = queues.queue(id);
           final released = of(upcoming, id);
           final imported = of(imports, id);
-          final pending = of(requests, id);
+          final overview =
+              scope?.instance(id)?.capability(CapabilityKind.request)
+                  is RequestOverview;
+          final pending = overview ? null : of(requests, id);
+          final requestBoard = overview
+              ? of(ref.watch(requestBoardProvider(id)), id)
+              : null;
+          final board = requestBoard?.value?.firstOrNull;
+          final approves =
+              scope
+                  ?.instance(id)
+                  ?.permissions
+                  .contains(ServicePermission.manageRequests) ??
+              false;
           final reads = scope
               ?.instance(id)
               ?.capabilities
@@ -130,6 +148,7 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
           final others =
               queue != null ||
               torrents != null ||
+              requestBoard != null ||
               released != null ||
               imported != null ||
               boards != null ||
@@ -145,6 +164,7 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
             ?day?.failure,
             ?subtitles?.failure,
             ?torrents?.failure,
+            ?requestBoard?.failure,
           ];
           final unread = <TileCounterKind>{
             if (queue != null && queue.items == null && queue.failure != null)
@@ -182,6 +202,15 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
               TileCounterKind.wantedMovies,
               TileCounterKind.wantedEpisodes,
             ],
+            if (requestBoard != null &&
+                requestBoard.value == null &&
+                requestBoard.failure != null) ...[
+              TileCounterKind.pendingRequests,
+              TileCounterKind.requestsProcessing,
+              TileCounterKind.requestsAvailable,
+              TileCounterKind.requestsDeclined,
+              TileCounterKind.requestsFailed,
+            ],
             if (torrents != null &&
                 torrents.value == null &&
                 torrents.failure != null) ...[
@@ -206,7 +235,9 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
                     instance,
                     scope?.instance(id)?.connection,
                     hasError: hasError,
-                    hasWarning: hasWarning,
+                    hasWarning:
+                        hasWarning ||
+                        (approves && (board?.counts.pending ?? 0) > 0),
                     failure: failures.firstOrNull,
                   ),
             counters: <TileCounter>[
@@ -248,6 +279,31 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
                   kind: TileCounterKind.pendingRequests,
                   count: pending.value?.length,
                 ),
+              if (requestBoard != null) ...[
+                if (board == null || board.counts.pending > 0)
+                  (
+                    kind: TileCounterKind.pendingRequests,
+                    count: board?.counts.pending,
+                  ),
+                (
+                  kind: TileCounterKind.requestsProcessing,
+                  count: board?.counts.processing,
+                ),
+                (
+                  kind: TileCounterKind.requestsAvailable,
+                  count: board?.counts.available,
+                ),
+                if (board != null && board.counts.declined > 0)
+                  (
+                    kind: TileCounterKind.requestsDeclined,
+                    count: board.counts.declined,
+                  ),
+                if (board != null && board.counts.failed > 0)
+                  (
+                    kind: TileCounterKind.requestsFailed,
+                    count: board.counts.failed,
+                  ),
+              ],
               if (boards != null) ...[
                 (kind: TileCounterKind.indexersOn, count: counts?.on),
                 (kind: TileCounterKind.indexersPaused, count: counts?.paused),

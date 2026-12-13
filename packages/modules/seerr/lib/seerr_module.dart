@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
+import 'src/adapters/board.dart';
+import 'src/adapters/destinations.dart';
 import 'src/adapters/discovery.dart';
 import 'src/adapters/requests.dart';
 import 'src/adapters/seasons.dart';
@@ -28,6 +30,7 @@ const _descriptor = ModuleDescriptor(
   authKinds: [
     AuthKind.userPassword,
     AuthKind.mediaServerAccount,
+    AuthKind.quickConnect,
     AuthKind.apiKey,
   ],
   apiKeyHeader: ApiKeyHeader(
@@ -45,8 +48,14 @@ final class SeerrModule implements ServiceModule {
 
   final _sends = Expando<StreamController<RequestSend>>();
 
-  SeerrRequestAdapter _requests(InstanceContext context) => SeerrRequestAdapter(
+  final _boards = Expando<SeerrBoardFeed>();
+
+  SeerrBoardFeed _board(InstanceContext context) =>
+      _boards[context.http] ??= SeerrBoardFeed(context);
+
+  SeerrRequestAdapter _requests(InstanceContext context) => SeerrRequestBoard(
     context,
+    _board(context),
     sends: _sends[context.http] ??= StreamController<RequestSend>.broadcast(),
   );
 
@@ -71,27 +80,38 @@ final class SeerrModule implements ServiceModule {
   Set<CapabilityKind> capabilitiesFor(
     ProbeResult probe,
     SessionInfo? session,
-  ) => const {CapabilityKind.discovery, CapabilityKind.request};
+  ) => const {
+    CapabilityKind.discovery,
+    CapabilityKind.request,
+    CapabilityKind.health,
+  };
 
   @override
   T? capability<T extends Capability>(InstanceContext context) {
     final Capability? found = switch (T) {
       const (DiscoveryProvider) => SeerrDiscoveryAdapter(context),
       const (RequestProvider) => _requests(context),
+      const (HealthProvider) => SeerrHealth(
+        _board(context),
+        context.instance.lastProbe?.product ?? _product,
+      ),
       _ => null,
     };
     return found as T?;
   }
 
   @override
-  List<ModuleScreen> routes() => seerrScreens(
-    (context) => _sources[context.http] ??= SeerrSource(
+  List<ModuleScreen> routes() => seerrScreens((context) {
+    final discovery = SeerrDiscoveryAdapter(context);
+    return _sources[context.http] ??= SeerrSource(
       instanceId: context.instance.id,
-      discovery: SeerrDiscoveryAdapter(context),
+      discovery: discovery,
+      titles: discovery,
       requests: _requests(context),
       seasons: SeerrSeasonAdapter(context),
+      destinations: SeerrDestinationAdapter(context),
       artwork: context.artwork,
       logger: context.logger,
-    ),
-  );
+    );
+  });
 }

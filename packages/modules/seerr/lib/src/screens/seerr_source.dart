@@ -1,13 +1,18 @@
 import 'package:core/core.dart';
 
+import '../adapters/destinations.dart';
+import '../adapters/discovery.dart';
+import '../adapters/requests.dart';
 import '../adapters/seasons.dart';
 
 final class SeerrSource {
   SeerrSource({
     required this.instanceId,
     required this.discovery,
+    required this.titles,
     required this.requests,
     required this.seasons,
+    required this.destinations,
     required this.artwork,
     required this.logger,
   });
@@ -16,9 +21,13 @@ final class SeerrSource {
 
   final DiscoveryProvider discovery;
 
-  final RequestProvider requests;
+  final SeerrDiscoveryAdapter titles;
+
+  final SeerrRequestAdapter requests;
 
   final SeerrSeasonAdapter seasons;
+
+  final SeerrDestinationAdapter destinations;
 
   final ArtworkLoader artwork;
 

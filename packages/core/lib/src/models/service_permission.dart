@@ -9,9 +9,21 @@ enum ServicePermission {
 
   manageRequests,
 
+  viewRequests,
+
+  autoApproveMovies,
+
+  autoApproveSeries,
+
+  autoApprove4kMovies,
+
+  autoApprove4kSeries,
+
   reportIssues,
 
   viewIssues,
 
   manageIssues,
+
+  chooseDestination,
 }

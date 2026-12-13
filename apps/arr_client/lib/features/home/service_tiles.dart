@@ -172,6 +172,14 @@ class ServiceTile extends StatelessWidget {
         TileCounterKind.grabs => strings.tileGrabs(count),
         TileCounterKind.wantedMovies => strings.tileWantedMovies(count),
         TileCounterKind.wantedEpisodes => strings.tileWantedEpisodes(count),
+        TileCounterKind.requestsProcessing => strings.tileRequestsProcessing(
+          count,
+        ),
+        TileCounterKind.requestsAvailable => strings.tileRequestsAvailable(
+          count,
+        ),
+        TileCounterKind.requestsDeclined => strings.tileRequestsDeclined(count),
+        TileCounterKind.requestsFailed => strings.tileRequestsFailed(count),
         TileCounterKind.torrentsCompleted => strings.tileTorrentsCompleted(
           count,
         ),
@@ -205,6 +213,20 @@ class ServiceTile extends StatelessWidget {
         Icons.pause_circle_outline,
       ),
       TileCounterKind.torrentsErrored => (states.missing, Icons.error_outline),
+      TileCounterKind.pendingRequests => (
+        states.needsAttention,
+        Icons.schedule,
+      ),
+      TileCounterKind.requestsProcessing => (
+        states.downloading,
+        Icons.downloading,
+      ),
+      TileCounterKind.requestsAvailable => (
+        states.downloaded,
+        Icons.check_circle_outline,
+      ),
+      TileCounterKind.requestsDeclined => (states.missing, Icons.block),
+      TileCounterKind.requestsFailed => (states.missing, Icons.error_outline),
       TileCounterKind.downSpeed => (states.downloading, Icons.arrow_downward),
       TileCounterKind.upSpeed => (states.downloaded, Icons.arrow_upward),
       TileCounterKind.downloading

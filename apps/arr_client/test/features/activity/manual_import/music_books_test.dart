@@ -471,6 +471,126 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('says how many files an import deleted and how many it put in', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist);
+    haveFiles([held(1, '/music/Band/01.mp3'), held(2, '/music/Band/02.mp3')]);
+    queue
+      ..files = [song('one.flac')]
+      ..afterImport = () =>
+          module.films.albumFiles[5] = [held(3, '/music/Band/one.flac')];
+    await open(tester);
+
+    await importOne(tester);
+
+    expect(
+      find.textContaining('Collection deleted 2 files and imported 1 file.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Files were lost'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('says when only the read after the import failed', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist);
+    haveFiles([held(1, '/music/Band/01.mp3')]);
+    queue
+      ..files = [song('one.flac')]
+      ..afterImport = () => module.films.filesFailure = const Unreachable();
+    await open(tester);
+
+    await importOne(tester);
+
+    expect(find.textContaining('Files were lost'), findsNothing);
+    expect(
+      find.textContaining('Collection reports that the import finished.'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('not known whether any were lost'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('does not say files were lost when the album had none', (
+    tester,
+  ) async {
+    await start(tester, MediaKind.artist);
+    haveFiles([]);
+    queue
+      ..files = [song('one.flac')]
+      ..afterImport = () =>
+          module.films.albumFiles[5] = [held(3, '/music/Band/one.flac')];
+    await open(tester);
+
+    await importOne(tester);
+
+    expect(find.textContaining('Files were lost'), findsNothing);
+    expect(find.textContaining('not known whether'), findsNothing);
+    expect(
+      find.textContaining('Collection reports that the import finished.'),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  for (final scale in [2.0, 3.0]) {
+    testWidgets('shows the loss card whole at 320 dp and $scale times text', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await start(tester, MediaKind.artist, size: const Size(320, 6000));
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      haveFiles([held(1, '/music/Band/01.mp3'), held(2, '/music/Band/02.mp3')]);
+      queue
+        ..files = [song('one.flac')]
+        ..afterImport = () =>
+            module.films.albumFiles[5] = [held(2, '/music/Band/02.mp3')];
+      await open(tester);
+
+      Future<void> reveal(Finder finder) => tester.scrollUntilVisible(
+        finder,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      await reveal(find.text('one.flac'));
+      await tap(tester, find.text('one.flac'));
+      await reveal(button('Import 1 file'));
+      await tap(tester, button('Import 1 file'));
+      await tester.drag(
+        find
+            .descendant(
+              of: find.byType(AlertDialog),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+        const Offset(0, -20000),
+      );
+      await step(tester);
+      await tap(tester, inDialog('Import 1 file'));
+      await tester.pump(const Duration(seconds: 3));
+      await step(tester);
+
+      final card = find.textContaining('Files were lost', skipOffstage: false);
+      await tester.ensureVisible(card);
+      await step(tester);
+      expect(card, findsOneWidget);
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final box = tester.getRect(card);
+      expect(box.left, greaterThanOrEqualTo(0));
+      expect(box.right, lessThanOrEqualTo(320));
+      semantics.dispose();
+      await app.stop(tester);
+    });
+  }
+
   testWidgets('warns of a file name the album already has', (tester) async {
     await start(tester, MediaKind.artist);
     haveFiles([

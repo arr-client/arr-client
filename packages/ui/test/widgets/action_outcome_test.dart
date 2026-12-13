@@ -208,6 +208,33 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('an accepted answer can be reworded from its value', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => runAction<int>(
+              context,
+              action: () async => const Ok(7),
+              acceptedMessage: 'Accepted',
+              describeAccepted: (value) => 'Accepted as $value',
+              onRefresh: () {},
+            ),
+            child: const Text('Send'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accepted as 7'), findsOneWidget);
+    expect(find.text('Accepted'), findsNothing);
+  });
+
   testWidgets('a failure can be reworded', (tester) async {
     await tester.pumpWidget(
       testApp(

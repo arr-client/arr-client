@@ -6,12 +6,16 @@ import '../api/permissions.dart';
 import '../api/refusals.dart';
 import '../api/seerr_api.dart';
 import '../routes.dart';
+import 'account.dart';
+import 'destinations.dart';
+import 'issue_query.dart';
 import 'records.dart';
+import 'request_query.dart';
 import 'server.dart';
 
 const _pageSize = 20;
 
-final class SeerrRequestAdapter implements RequestProvider {
+base class SeerrRequestAdapter implements RequestProvider {
   SeerrRequestAdapter(
     InstanceContext context, {
     StreamController<RequestSend>? sends,
@@ -65,6 +69,51 @@ final class SeerrRequestAdapter implements RequestProvider {
     }
   }
 
+  ServiceResult<SeerrAccount> account() async {
+    final me = await readRecord(
+      _api,
+      'auth/me',
+      (object) => (
+        user: serviceUser(object),
+        bits: requireInt(object, 'permissions'),
+        kind: accountKindOf(object['userType']),
+      ),
+    );
+    switch (me) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(value: (:final user, :final bits, :final kind)):
+        final Map<String, Object?> settings;
+        switch (await _api.readObject('settings/public')) {
+          case Err(:final error):
+            return Err(error);
+          case Ok(:final value):
+            settings = value;
+        }
+        final movie4k = settings['movie4kEnabled'] == true;
+        final series4k = settings['series4kEnabled'] == true;
+        return Ok(
+          SeerrAccount(
+            name: user.name,
+            kind: kind,
+            isAdministrator: bits & 2 != 0,
+            seesAllIssues: seesEveryIssue(bits),
+            permissions: permissionsOf(
+              bits,
+              movie4k: movie4k,
+              series4k: series4k,
+            ),
+            movie4kOffered: movie4k,
+            series4kOffered: series4k,
+            quota: switch (await _quotaOf(user.id)) {
+              Ok(:final value) => value,
+              Err() => null,
+            },
+          ),
+        );
+    }
+  }
+
   @override
   ServiceResult<Quota> quota() async => switch (await _userId()) {
     Err(:final error) => Err(error),
@@ -97,13 +146,19 @@ final class SeerrRequestAdapter implements RequestProvider {
     DiscoveryTitle title, {
     required bool is4k,
     List<int> seasons = const [],
+    Destination? destination,
   }) async {
     final isSeries = title.mediaType == DiscoveryMediaType.series;
     if (isSeries && seasons.isEmpty) return const Err(Validation([]));
     final ref = DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId);
     _sends.add((title: ref, is4k: is4k, sending: true));
     try {
-      return await _send(title, is4k: is4k, seasons: seasons);
+      return await _send(
+        title,
+        is4k: is4k,
+        seasons: seasons,
+        destination: destination,
+      );
     } finally {
       _sends.add((title: ref, is4k: is4k, sending: false));
     }
@@ -113,6 +168,7 @@ final class SeerrRequestAdapter implements RequestProvider {
     DiscoveryTitle title, {
     required bool is4k,
     required List<int> seasons,
+    required Destination? destination,
   }) async {
     final isSeries = title.mediaType == DiscoveryMediaType.series;
     final answer = await _api.write(
@@ -123,6 +179,8 @@ final class SeerrRequestAdapter implements RequestProvider {
         'mediaId': title.tmdbId,
         'is4k': is4k,
         if (isSeries) 'seasons': seasons,
+        'serverId': ?destination?.serverId,
+        'profileId': ?destination?.profileId,
       },
     );
     switch (answer) {
@@ -147,11 +205,48 @@ final class SeerrRequestAdapter implements RequestProvider {
     return message is String ? message : null;
   }
 
+  bool get narrowsByType => _server.narrowsRequestsByType;
+
+  bool get ordersBothWays => _server.ordersRequestsBothWays;
+
   @override
   ServiceResult<ResultPage<MediaRequest>> list({
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+    bool failedOnly = false,
+  }) => _list(
+    page,
+    filter: failedOnly
+        ? 'failed'
+        : pendingOnly
+        ? 'pending'
+        : null,
+    ownOnly: ownOnly,
+  );
+
+  ServiceResult<ResultPage<MediaRequest>> filtered(
+    RequestQuery query, {
+    int page = 1,
+  }) => _list(
+    page,
+    filter: query.filter.wire,
+    ownOnly: query.owner == RequestOwner.mine,
+    mediaType: _server.narrowsRequestsByType ? query.kind.wire : null,
+    sort: query.sort.wire,
+    sortDirection:
+        _server.ordersRequestsBothWays && query.order == RequestOrder.oldest
+        ? 'asc'
+        : null,
+  );
+
+  ServiceResult<ResultPage<MediaRequest>> _list(
+    int page, {
+    String? filter,
+    bool ownOnly = false,
+    String? mediaType,
+    String? sort,
+    String? sortDirection,
   }) async {
     int? requestedBy;
     if (ownOnly) {
@@ -175,7 +270,10 @@ final class SeerrRequestAdapter implements RequestProvider {
       ),
       query: {
         ..._paging(page),
-        if (pendingOnly) 'filter': ['pending'],
+        if (filter != null) 'filter': [filter],
+        if (mediaType != null) 'mediaType': [mediaType],
+        if (sort != null) 'sort': [sort],
+        if (sortDirection != null) 'sortDirection': [sortDirection],
         if (requestedBy != null) 'requestedBy': ['$requestedBy'],
       },
     );
@@ -190,16 +288,16 @@ final class SeerrRequestAdapter implements RequestProvider {
       page < requireInt(asObject(object['pageInfo']), 'pages');
 
   @override
-  ServiceResult<void> approve(int requestId) =>
-      _change(HttpMethod.post, 'request/$requestId/approve');
+  ServiceResult<RequestStatus> approve(int requestId) =>
+      _decide('request/$requestId/approve');
 
   @override
-  ServiceResult<void> decline(int requestId) =>
-      _change(HttpMethod.post, 'request/$requestId/decline');
+  ServiceResult<RequestStatus> decline(int requestId) =>
+      _decide('request/$requestId/decline');
 
   @override
-  ServiceResult<void> retry(int requestId) =>
-      _change(HttpMethod.post, 'request/$requestId/retry');
+  ServiceResult<RequestStatus> retry(int requestId) =>
+      _decide('request/$requestId/retry');
 
   @override
   ServiceResult<void> delete(int requestId) =>
@@ -214,8 +312,67 @@ final class SeerrRequestAdapter implements RequestProvider {
     Ok() => const Ok(null),
   };
 
+  ServiceResult<RequestStatus> _decide(String path) async {
+    switch (await _api.write(HttpMethod.post, path)) {
+      case Err(:final error):
+        return Err(error.failure);
+      case Ok(:final value):
+        return decode(value, (object) => requestStatusOf(object['status']));
+    }
+  }
+
   @override
-  ServiceResult<ResultPage<Issue>> issues({int page = 1}) async {
+  ServiceResult<ResultPage<Issue>> issues({int page = 1}) =>
+      issuesMatching(const IssueChoices(filter: IssueFilter.all), page: page);
+
+  ServiceResult<IssueCounts> issueCounts() async {
+    final me = await readRecord(
+      _api,
+      'auth/me',
+      (object) => requireInt(object, 'permissions'),
+    );
+    switch (me) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value) when seesEveryIssue(value):
+        return readRecord(
+          _api,
+          'issue/count',
+          (object) => IssueCounts(
+            open: requireInt(object, 'open'),
+            resolved: requireInt(object, 'closed'),
+            everyone: true,
+          ),
+        );
+      case Ok():
+        final (open, resolved) = await (
+          _ownIssues(IssueFilter.open),
+          _ownIssues(IssueFilter.resolved),
+        ).wait;
+        return switch ((open, resolved)) {
+          (Ok(value: final open), Ok(value: final resolved)) => Ok(
+            IssueCounts(open: open, resolved: resolved, everyone: false),
+          ),
+          (Err(:final error), _) || (_, Err(:final error)) => Err(error),
+        };
+    }
+  }
+
+  ServiceResult<int> _ownIssues(IssueFilter filter) => readRecord(
+    _api,
+    'issue',
+    (object) => requireInt(asObject(object['pageInfo']), 'results'),
+    query: {
+      'take': ['1'],
+      'skip': ['0'],
+      'filter': [filter.wire],
+    },
+  );
+
+  ServiceResult<ResultPage<Issue>> issuesMatching(
+    IssueChoices choices, {
+    int page = 1,
+  }) async {
     final answer = await readRecord(
       _api,
       'issue',
@@ -228,7 +385,8 @@ final class SeerrRequestAdapter implements RequestProvider {
       ),
       query: {
         ..._paging(page),
-        'filter': ['all'],
+        'filter': [choices.filter.wire],
+        if (choices.sort.wire case final sort?) 'sort': [sort],
       },
     );
     switch (answer) {
@@ -287,10 +445,18 @@ final class SeerrRequestAdapter implements RequestProvider {
   ServiceResult<Issue> reportIssue(
     DiscoveryTitle title,
     IssueType type,
-    String message,
-  ) async {
+    String message, {
+    int? season,
+    int? episode,
+  }) async {
     final mediaId = title.mediaId;
     if (mediaId == null || message.trim().isEmpty) {
+      return const Err(Validation([]));
+    }
+    final isSeries = title.mediaType == DiscoveryMediaType.series;
+    if ((season != null || episode != null) && !isSeries ||
+        season != null && season < 1 ||
+        episode != null && (season == null || episode < 1)) {
       return const Err(Validation([]));
     }
     final answer = await _api.write(
@@ -305,6 +471,8 @@ final class SeerrRequestAdapter implements RequestProvider {
         },
         'message': message,
         'mediaId': mediaId,
+        'problemSeason': ?season,
+        'problemEpisode': ?episode,
       },
     );
     return switch (answer) {

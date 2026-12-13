@@ -1,0 +1,20 @@
+[
+  {
+    "id": 0,
+    "name": "redacted-478",
+    "is4k": false,
+    "isDefault": true,
+    "activeDirectory": "/redacted/479",
+    "activeProfileId": 4,
+    "activeTags": []
+  },
+  {
+    "id": 1,
+    "name": "redacted-480",
+    "is4k": true,
+    "isDefault": true,
+    "activeDirectory": "/redacted/481",
+    "activeProfileId": 5,
+    "activeTags": []
+  }
+]

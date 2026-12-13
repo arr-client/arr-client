@@ -5,6 +5,7 @@ import '../../models/issue_type.dart';
 import '../../models/media_request.dart';
 import '../../models/quota.dart';
 import '../../models/request_send.dart';
+import '../../models/request_status.dart';
 import '../../models/result_page.dart';
 import '../../models/session_user.dart';
 import '../capability.dart';
@@ -28,13 +29,14 @@ abstract interface class RequestProvider implements Capability {
     int page = 1,
     bool pendingOnly = false,
     bool ownOnly = false,
+    bool failedOnly = false,
   });
 
-  ServiceResult<void> approve(int requestId);
+  ServiceResult<RequestStatus> approve(int requestId);
 
-  ServiceResult<void> decline(int requestId);
+  ServiceResult<RequestStatus> decline(int requestId);
 
-  ServiceResult<void> retry(int requestId);
+  ServiceResult<RequestStatus> retry(int requestId);
 
   ServiceResult<void> delete(int requestId);
 
@@ -45,8 +47,10 @@ abstract interface class RequestProvider implements Capability {
   ServiceResult<Issue> reportIssue(
     DiscoveryTitle title,
     IssueType type,
-    String message,
-  );
+    String message, {
+    int? season,
+    int? episode,
+  });
 
   ServiceResult<void> comment(int issueId, String message);
 

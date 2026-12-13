@@ -25,9 +25,14 @@ abstract final class Bits {
   static const manageRequests = 16;
   static const request = 32;
   static const autoApprove = 128;
+  static const autoApproveMovie = 256;
+  static const autoApproveTv = 512;
   static const request4k = 1024;
   static const request4kMovie = 2048;
   static const request4kTv = 4096;
+  static const autoApprove4k = 32768;
+  static const autoApprove4kMovie = 65536;
+  static const autoApprove4kTv = 131072;
   static const requestAdvanced = 8192;
   static const requestView = 16384;
   static const requestMovie = 262144;

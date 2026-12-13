@@ -109,6 +109,48 @@ void main() {
     expect(shown.payload, '/instances/${instance.instance.id}/open/requests');
   });
 
+  test('a failed request names the title and the server it was for', () async {
+    final instance = await _instance();
+
+    final shown = await wordNotice(
+      FailedRequestNotice(
+        instanceId: 'a',
+        request: _request(status: RequestStatus.failed),
+      ),
+      instance,
+      strings,
+    );
+
+    expect(shown.channel, NotificationChannelId.failedRequest);
+    expect(shown.title, 'Request failed');
+    expect(shown.body, 'Dune: Seerr could not send it to Radarr');
+    expect(shown.payload, '/instances/${instance.instance.id}/open/requests');
+  });
+
+  test('a failed series says Sonarr, and a title that cannot be read is '
+      'still said', () async {
+    final shown = await wordNotice(
+      FailedRequestNotice(
+        instanceId: 'a',
+        request: MediaRequest(
+          id: 4,
+          titleRef: const DiscoveryRef(
+            mediaType: DiscoveryMediaType.series,
+            tmdbId: 1,
+          ),
+          requestedBy: const ServiceUser(id: 2, name: 'Alex'),
+          status: RequestStatus.failed,
+          availability: Availability.unknown,
+          is4k: false,
+        ),
+      ),
+      await _instance(const Err(Unreachable())),
+      strings,
+    );
+
+    expect(shown.body, 'A series: Seerr could not send it to Sonarr');
+  });
+
   test('a title that cannot be read does not hold it back', () async {
     final shown = await wordNotice(
       PendingRequestNotice(instanceId: 'a', request: _request()),
@@ -118,6 +160,32 @@ void main() {
 
     expect(shown.body, 'A movie, requested by Alex');
   });
+
+  test(
+    'a pending request of a requester with no name says only the title',
+    () async {
+      final shown = await wordNotice(
+        PendingRequestNotice(
+          instanceId: 'a',
+          request: MediaRequest(
+            id: 4,
+            titleRef: const DiscoveryRef(
+              mediaType: DiscoveryMediaType.movie,
+              tmdbId: 1,
+            ),
+            requestedBy: const ServiceUser(id: 2, name: ''),
+            status: RequestStatus.pending,
+            availability: Availability.unknown,
+            is4k: false,
+          ),
+        ),
+        await _instance(),
+        strings,
+      );
+
+      expect(shown.body, 'Dune');
+    },
+  );
 
   test("the user's own request says what changed", () async {
     final instance = await _instance();

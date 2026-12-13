@@ -8,4 +8,6 @@ enum NotificationEventType {
   pendingRequest,
 
   ownRequestUpdate,
+
+  failedRequest,
 }

@@ -7,6 +7,7 @@ import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
 import 'dashboard/client_board_data.dart';
 import 'dashboard/indexer_board_data.dart';
+import 'dashboard/request_board_data.dart';
 import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
 import 'requests_data.dart';
@@ -52,6 +53,13 @@ Future<void> reloadBoardCounts(WidgetRef ref) {
     final summary = clientBoardProvider(active.instance.id);
     if (ref.read(summary.exists)) {
       reads.add(ref.read(summary.notifier).reload());
+    }
+  }
+  for (final (active, provider) in scope.providers(CapabilityKind.request)) {
+    if (provider is! RequestOverview) continue;
+    final board = requestBoardProvider(active.instance.id);
+    if (ref.read(board.exists)) {
+      reads.add(ref.read(board.notifier).reload());
     }
   }
   return Future.wait(reads);

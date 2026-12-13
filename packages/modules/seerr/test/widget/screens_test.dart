@@ -7,6 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seerr/seerr_module.dart';
+import 'package:seerr/src/adapters/destinations.dart';
+import 'package:seerr/src/adapters/discovery.dart';
+import 'package:seerr/src/adapters/requests.dart';
 import 'package:seerr/src/adapters/seasons.dart';
 import 'package:seerr/src/screens/discover_controller.dart';
 import 'package:seerr/src/screens/request_sends.dart';
@@ -118,7 +121,8 @@ Future<Completer<void>> _sendAndLeave(
 Finder _saysSending() => find.bySemanticsLabel(RegExp('Sending request'));
 
 const _read19 = 'GET api/v1/movie/19';
-const _pending = 'Request waiting for approval';
+const _pending = 'Waiting for approval';
+const _approved = 'Approved';
 const _unread = 'The request status could not be read. ';
 
 void main() {
@@ -136,7 +140,7 @@ void main() {
       await openSeerr(tester, server);
 
       expect(find.text(_pending), findsOneWidget);
-      expect(find.text('4K: Request approved'), findsOneWidget);
+      expect(find.text('4K: Approved'), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(1));
       expect(server.reads('movie/20'), isEmpty);
     });
@@ -226,13 +230,13 @@ void main() {
 
       server.set(_read19, _requested(standard: 2));
       await tapOn(tester, find.byTooltip('Refresh'));
-      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_approved), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(2));
 
       server.set(_read19, _requested(standard: 3));
       await tester.ensureVisible(find.text('Upcoming movies'));
       await tapOn(tester, find.text('Upcoming movies'));
-      expect(find.text('Request declined'), findsOneWidget);
+      expect(find.text('Declined'), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(3));
 
       server
@@ -241,7 +245,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'metro');
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await settle(tester);
-      expect(find.text('Request completed'), findsOneWidget);
+      expect(find.text('Completed'), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(4));
     });
 
@@ -294,7 +298,7 @@ void main() {
       await settle(tester);
 
       expect(server.reads('movie/19'), hasLength(2));
-      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_approved), findsOneWidget);
       expect(find.text(_pending), findsNothing);
     });
 
@@ -321,7 +325,7 @@ void main() {
       older.complete();
       await settle(tester);
 
-      expect(find.text('Request approved'), findsOneWidget);
+      expect(find.text(_approved), findsOneWidget);
       expect(find.text(_pending), findsNothing);
     });
 
@@ -458,11 +462,18 @@ void main() {
         final server = _known()..set(_read19, json(_movieTitle(status: 1)));
         final instance = context(AllowListClient(allowList, server));
         final module = SeerrModule();
+        final discovery =
+            module.capability<DiscoveryProvider>(instance)!
+                as SeerrDiscoveryAdapter;
         final source = SeerrSource(
           instanceId: instance.instance.id,
-          discovery: module.capability<DiscoveryProvider>(instance)!,
-          requests: module.capability<RequestProvider>(instance)!,
+          discovery: discovery,
+          titles: discovery,
+          requests:
+              module.capability<RequestProvider>(instance)!
+                  as SeerrRequestAdapter,
           seasons: SeerrSeasonAdapter(instance),
+          destinations: SeerrDestinationAdapter(instance),
           artwork: instance.artwork,
           logger: instance.logger,
         );
@@ -536,7 +547,7 @@ void main() {
       await settle(tester);
       expect(server.reads('search').single.query['query'], ['a term']);
       expect(find.text('Found'), findsOneWidget);
-      expect(find.text('Processing'), findsOneWidget);
+      expect(find.text(_approved), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '');
       await settle(tester);
@@ -611,12 +622,12 @@ void main() {
           ),
         );
       await openSeerr(tester, server);
-      expect(find.text('Request waiting for approval'), findsNothing);
+      expect(find.text(_pending), findsNothing);
       await tapOn(tester, find.text('Metropolis'));
 
       await tapOn(tester, find.byType(BackButton));
 
-      expect(find.text('Request waiting for approval'), findsOneWidget);
+      expect(find.text(_pending), findsOneWidget);
       expect(server.reads('discover/trending'), hasLength(1));
     });
 
@@ -646,8 +657,7 @@ void main() {
 
       await openSeerr(tester, server, at: _movie);
 
-      expect(find.text('Waiting for approval'), findsOneWidget);
-      expect(find.text('Request waiting for approval'), findsOneWidget);
+      expect(find.text('Waiting for approval'), findsNWidgets(2));
       expect(filledButton('Request'), findsNothing);
       expect(find.text('Request in 4K'), findsOneWidget);
     });
@@ -725,9 +735,198 @@ void main() {
         'mediaId': 19,
         'is4k': false,
       });
-      expect(find.text('Requested Metropolis.'), findsOneWidget);
+      expect(
+        find.text(
+          'Requested Metropolis. It waits for a manager to approve it.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Request movie'), findsNothing);
-      expect(find.text('Request waiting for approval'), findsOneWidget);
+      expect(find.text(_pending), findsOneWidget);
+    });
+
+    group('says what the request does', () {
+      Map<String, Object?> approved(String name, {int? media}) {
+        final wire = recorded(name);
+        return {
+          ...wire,
+          'status': 2,
+          if (media != null)
+            'media': {
+              ...(wire['media']! as Map<String, Object?>),
+              'status': media,
+            },
+        };
+      }
+
+      testWidgets('waits for a manager, before and after', (tester) async {
+        final server = _server();
+        await openRequest(tester, server);
+
+        expect(
+          find.text(
+            'Waits for a manager to approve it. '
+            'Nothing is sent to Radarr or Sonarr until then.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(
+            'Approved at once. Seerr passes it on to Radarr if one is set up.',
+          ),
+          findsNothing,
+        );
+
+        await tapOn(tester, filledButton('Request movie'));
+
+        expect(
+          find.text(
+            'Requested Metropolis. It waits for a manager to approve it.',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('is approved at once for a manager, before and after', (
+        tester,
+      ) async {
+        final server = _server(me: 'auth_me_admin')
+          ..set(
+            'POST api/v1/request',
+            answered(201, fixture('request_created_admin')),
+          );
+        await openRequest(tester, server);
+
+        expect(
+          find.text(
+            'Approved at once. Seerr passes it on to Radarr if one is set up.',
+          ),
+          findsOneWidget,
+        );
+
+        await tapOn(tester, filledButton('Request movie'));
+
+        expect(
+          find.text(
+            'Requested Metropolis. Seerr approved it at once and passes it on '
+            'to Radarr if one is set up.',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('names Sonarr for a series (edited copy)', (tester) async {
+        final server = _server(me: 'auth_me_admin')
+          ..set(
+            'POST api/v1/request',
+            json(approved('request_created_tv'), status: 201),
+          );
+        await openSeerr(tester, server, at: _series);
+        await tapOn(tester, filledButton('Request'));
+
+        expect(
+          find.text(
+            'Approved at once. Seerr passes it on to Sonarr if one is set up.',
+          ),
+          findsOneWidget,
+        );
+
+        await tapOn(tester, find.text('All seasons'));
+        await tapOn(tester, filledButton('Request 2 seasons'));
+
+        expect(
+          find.textContaining(
+            'approved it at once and passes it on to Sonarr if one is set up',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets(
+        'says so when the title is already being fetched (edited copy)',
+        (tester) async {
+          final server = _server(me: 'auth_me_admin')
+            ..set(
+              'POST api/v1/request',
+              json(approved('request_created_admin', media: 3), status: 201),
+            );
+          await openRequest(tester, server);
+
+          await tapOn(tester, filledButton('Request movie'));
+
+          expect(
+            find.text(
+              'Requested Metropolis. Seerr approved it and marked it as processing.',
+            ),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets('never says approved when the server says waiting', (
+        tester,
+      ) async {
+        final server = _server(me: 'auth_me_admin');
+        await openRequest(tester, server);
+
+        await tapOn(tester, filledButton('Request movie'));
+
+        expect(
+          find.text(
+            'Requested Metropolis. It waits for a manager to approve it.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('approved it'), findsNothing);
+      });
+
+      testWidgets(
+        'says it does not know when the answer has no state (edited copy)',
+        (tester) async {
+          final server = _server()
+            ..set(
+              'POST api/v1/request',
+              json({
+                ...recorded('request_created_movie'),
+                'status': 9,
+              }, status: 201),
+            );
+          await openRequest(tester, server);
+
+          await tapOn(tester, filledButton('Request movie'));
+
+          expect(
+            find.text(
+              'Requested Metropolis. The server did not say whether it is '
+              'approved. Check the Requests list.',
+            ),
+            findsOneWidget,
+          );
+        },
+      );
+
+      for (final me in ['auth_me_member', 'auth_me_admin']) {
+        testWidgets('fits 320 dp at 300% text, $me', (tester) async {
+          final server = _server(me: me);
+          final router = await openSeerr(
+            tester,
+            server,
+            size: const Size(320, 640),
+            textScale: 3,
+          );
+          unawaited(router.push('/instances/i1/$_movie/request?is4k=false'));
+          await settle(tester);
+
+          expect(tester.takeException(), isNull);
+          await tester.scrollUntilVisible(
+            find.textContaining('Radarr'),
+            100,
+            scrollable: find.byType(Scrollable).last,
+          );
+          expect(find.textContaining('Radarr'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
     });
 
     testWidgets('shows why the server refused', (tester) async {

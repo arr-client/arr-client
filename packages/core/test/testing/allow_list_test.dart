@@ -637,5 +637,47 @@ void main() {
       expect(rule.permits(['ok', 'ok']), isFalse);
       expect(rule.permits(const []), isFalse);
     });
+
+    test('may be optional, and then still refuses a value that fails', () {
+      final optional = ParamRule.matching(
+        (value) => value == 'ok',
+        required: false,
+      );
+
+      expect(optional.permits(const []), isTrue);
+      expect(optional.permits(['ok']), isTrue);
+      expect(optional.permits(['no']), isFalse);
+    });
+
+    test('refuses a list or an object where a field must match', () {
+      final list = AllowList([
+        AllowedRequest.write(
+          HttpMethod.post,
+          'api/v3/command',
+          body: BodyRule.jsonObject({
+            'id': ParamRule.matching((value) => value == '1', required: false),
+          }, closed: true),
+        ),
+      ]);
+      bool permits(Map<String, Object?> body) => list.permits(
+        ServiceRequest(HttpMethod.post, 'api/v3/command', body: JsonBody(body)),
+      );
+
+      expect(permits({}), isTrue);
+      expect(permits({'id': 1}), isTrue);
+      expect(permits({'id': 2}), isFalse);
+      expect(
+        permits({
+          'id': [1],
+        }),
+        isFalse,
+      );
+      expect(
+        permits({
+          'id': {'a': 1},
+        }),
+        isFalse,
+      );
+    });
   });
 }

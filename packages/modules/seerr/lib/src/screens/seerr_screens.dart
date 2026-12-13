@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../routes.dart';
+import 'account_screen.dart';
 import 'discover_screen.dart';
 import 'manage/issue_screen.dart';
 import 'manage/issues_screen.dart';
@@ -10,6 +11,7 @@ import 'manage/report_issue_screen.dart';
 import 'manage/requests_screen.dart';
 import 'quota_screen.dart';
 import 'request_screen.dart';
+import 'season_screen.dart';
 import 'seerr_source.dart';
 import 'title_screen.dart';
 
@@ -58,6 +60,23 @@ List<ModuleScreen> seerrScreens(
       },
     ),
     ModuleScreen(
+      path: seasonPattern,
+      builder: (context, instance, parameters) => switch ((
+        titleOf(parameters),
+        int.tryParse(parameters['season'] ?? ''),
+      )) {
+        (final wanted?, final number?)
+            when wanted.mediaType == DiscoveryMediaType.series =>
+          SeasonScreen(
+            key: ValueKey((wanted, number)),
+            source: sourceOf(instance),
+            wanted: wanted,
+            number: number,
+          ),
+        _ => gone(),
+      },
+    ),
+    ModuleScreen(
       path: requestPattern,
       builder: (context, instance, parameters) => switch ((
         titleOf(parameters),
@@ -78,9 +97,18 @@ List<ModuleScreen> seerrScreens(
           QuotaScreen(source: sourceOf(instance)),
     ),
     ModuleScreen(
+      path: accountPattern,
+      builder: (context, instance, parameters) => AccountScreen(
+        source: sourceOf(instance),
+        signIn: instance.instance.authKind,
+      ),
+    ),
+    ModuleScreen(
       path: requestsPattern,
-      builder: (context, instance, parameters) =>
-          RequestsScreen(source: sourceOf(instance)),
+      builder: (context, instance, parameters) => RequestsScreen(
+        source: sourceOf(instance),
+        focus: int.tryParse(parameters['request'] ?? ''),
+      ),
     ),
     ModuleScreen(
       path: issuesPattern,

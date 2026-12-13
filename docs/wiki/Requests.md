@@ -12,7 +12,43 @@ best-effort basis; add them as Seerr (see
 - Open a title and press **Request** (or **Request in 4K**). For a series you choose seasons; some
   servers take only all remaining seasons together. The app checks what your account may do, and says
   when it may not request, or when the title is already available or requested.
+- Before you send, the request screen says what your account's request will do: be approved at once
+  and passed on to Radarr or Sonarr if one is set up in Seerr, or wait for a manager to approve it.
+  After you send, the message
+  says what the server answered: waiting, approved, or approved and processing. It never says
+  approved unless the server did.
+- An account that may choose where a request goes (the "request advanced" right in Seerr, or a
+  manager) also sees **Where it goes** on the request screen: the Radarr or Sonarr server, if Seerr has
+  more than one of the right kind (the 4K servers for a 4K request), and the quality profile, each by
+  the name Seerr gives it. Nothing is chosen at first: the server marked default and "The server's
+  default" profile apply, and the request is sent without a choice. The folder is always the server's
+  own, and no address, key or folder is shown. If the servers cannot be read the screen says so and the
+  request goes to Seerr's defaults. Other accounts see no such choice: the app hides it from them on every Seerr, although only Seerr 3.5.2 is known to ignore the fields from an account without the right (Overseerr and Jellyseerr may accept them).
+- A series page lists its seasons with the episode count and a state in words, an icon and a colour:
+  available (green), partly available (amber), processing (purple), waiting (orange), request failed
+  (red), not requested (grey), and who requested it. Where 4K is on, the standard and the 4K version
+  each have their own state. Seerr tracks availability by season, so the app shows no state for an
+  episode; touch a season to read its episodes (name, air date, overview) from the title database.
+- A movie or series page also lists its requests: who asked, when, which version, the seasons and what
+  became of it. An account that manages requests or may see every request sees them all; any other
+  account sees its own. A waiting request of yours has **Open in Requests**, which opens the Requests
+  screen at that request; nothing is changed from the title page. If the screen's choices would hide
+  that request (the Waiting filter a manager starts with, another state, Movies or Series, or Mine),
+  they are switched to All, Movies and Series, and Everyone's, and a notice that stays until you close
+  it says so. The choices are not put back afterwards; choose again if you want them.
 - A request quota screen shows how much of your account's limit is used, where the server has one.
+- An Account screen (the person icon on Discover) says who is signed in, what kind of account it is
+  (local, Jellyfin, Emby or Plex), how the app signed in (email and password, media server account,
+  Jellyfin Quick Connect or API key), what the account may do in words with an icon each (request
+  movies and series, in 4K where Seerr has a 4K server, approve, decline and delete requests, see
+  everyone's requests, whether your requests are approved at once or wait for a manager, report issues,
+  see your own or everyone's issues, resolve issues) and your quota. A kind of request you may not make
+  says the approval does not apply. It shows no email address, key, cookie or media server id; a
+  name that is an email address is left out. An
+  API key signs in as the first administrator of Seerr, so for a key the screen says: "This key signs in
+  as the first administrator of Seerr. It may approve, decline and delete requests." That is a notice,
+  not a refusal. If the account cannot be read, the screen says so and offers Retry. It lists no users
+  and changes no rights.
 
 If the connection breaks while a request is sent, the app says it does not know whether it arrived
 and does not send it again by itself. Check the status first.
@@ -20,9 +56,54 @@ and does not send it again by itself. Check the status first.
 ## Manage requests and issues
 
 When your account may, **Discover** also has **Requests** and **Issues** tabs. Requests can be
-approved, declined (asks first), retried or deleted (asks first; files and downloads stay). Issues can
+approved (asks first; it is sent to Radarr or Sonarr at once), declined (asks first), retried (asks first) or deleted (asks first; files and downloads stay). The app says what the server answered. Issues can
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
+
+The **Issues** list has chips for **Open** (orange, with an alert icon), **Resolved** (green, with a check
+icon) and **All**, each with how many issues it holds, and a sort by when the issue was added or last
+changed. It opens on Open. An account that may see every issue gets the server's counts; an account that
+sees only the issues it reported gets a line saying so and counts of its own issues, never the server's
+total. A report on a series can name a season and an episode of it (choose **Season**, then **Episode**;
+leave them on **Whole series** or **Whole season** to report on all of it). The list and the issue show
+"Season 2, episode 5" when the report named one. A report on a film has no season or episode. Seasons
+numbered 0 (specials) are not offered, because Seerr reads 0 as no season.
+
+Each request in the list is a coloured card with a word and an icon, so colour is never the only sign:
+**Waiting for approval** (orange), **Approved** (purple; **Approved, being fetched** once the server lists a download), **Available** and **Completed**
+(green), **Partly available** (amber), **Declined** and **Failed** (red), and grey for **Removed**,
+**Blocklisted** or a status the app does not know. A card says when the request was made. For an approved request whose title is not there yet it says
+**Approved. Not available yet.** until the server reports a download, then the percent, the time left and the
+status of the first download, with a bar. Discover and the title page use the same states for the standard and
+the 4K version; a title that is there says so even if its newest request was declined or failed, and adds a line
+about that request.
+
+## Filter and sort the Requests list
+
+The chips at the top of **Requests** choose which requests are listed, each with an icon and its words:
+**All**, **Waiting for approval** (orange), **Approved, not yet available** (purple), **Available** (green)
+and **Failed** (red). **Movies** and **Series** narrow the list to one type; tap the chosen one again to
+clear it. **Sort** lists them by when they were added or last changed, newest or oldest first. An
+account that approves requests opens on Waiting for approval; any other account opens on All. Your
+choices are kept while the app runs, per Seerr service.
+
+An account that may see every request also gets **Everyone's** and **Mine**. Any other account sees its
+own requests only, and the screen says so. When nothing matches, the list says which filter found
+nothing ("There are no failed requests."). Declined requests have no chip, because Seerr cannot filter
+on them: they are in **All**, with their status. Overseerr cannot narrow by type or list oldest first, Jellyseerr
+older than 2.6 cannot narrow by type, and Jellyseerr older than 2.2 cannot list oldest first, so those
+controls are not offered there. If a server rejects a choice, the screen says so and offers **Show all
+requests**.
+
+## The Seerr page and tile
+
+The Seerr page and its tile on Home count the requests in words with icons: waiting for approval (orange),
+approved or processing (purple), available (green), declined and failed (red). An account that may see
+every request gets the numbers of the whole server; any other account gets the numbers of its own
+requests, and the page says which. An account that approves requests is warned while some wait. The page
+also shows your request quota and opens Requests, Issues and Discover. If Seerr cannot reach one of its
+Radarr or Sonarr servers, the page and the tile show a warning with the server's name (newer Seerr
+versions report this; Overseerr and Jellyseerr 2.7 do not). No notification is offered for it.
 
 Seerr can also notify you; see [Notifications](Notifications).
 

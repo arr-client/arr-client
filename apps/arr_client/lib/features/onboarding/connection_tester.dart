@@ -25,6 +25,29 @@ final class ConnectionInput {
 
 typedef ExplainLocalNetwork = Future<bool> Function();
 
+Future<bool> mayUseNetwork({
+  required String host,
+  required LocalNetworkPermission localNetwork,
+  required DiagnosticLog log,
+  required ExplainLocalNetwork explain,
+  required bool Function() cancelled,
+}) async {
+  try {
+    if (await localNetwork.status(host) != LocalNetworkPermissionState.denied) {
+      return true;
+    }
+    if (cancelled() || !await explain() || cancelled()) return false;
+    return await localNetwork.request(host) !=
+        LocalNetworkPermissionState.denied;
+  } catch (error) {
+    log.log(
+      LogLevel.warning,
+      'Local network permission unknown (${error.runtimeType})',
+    );
+    return true;
+  }
+}
+
 final class ConnectionTest {
   ConnectionTest({
     required this.module,
@@ -72,7 +95,7 @@ final class ConnectionTest {
       final handler = module.sessionHandler;
       final signsIn = switch (input.authKind) {
         AuthKind.userPassword || AuthKind.mediaServerAccount => true,
-        AuthKind.apiKey || AuthKind.none => false,
+        AuthKind.apiKey || AuthKind.quickConnect || AuthKind.none => false,
       };
       if (signsIn && handler != null) {
         final http = _StatusClient(_open(credential));
@@ -128,24 +151,13 @@ final class ConnectionTest {
     _ => failure,
   };
 
-  Future<bool> _mayUseNetwork(ExplainLocalNetwork explain) async {
-    final host = input.url.host;
-    try {
-      if (await _localNetwork.status(host) !=
-          LocalNetworkPermissionState.denied) {
-        return true;
-      }
-      if (_cancelled || !await explain() || _cancelled) return false;
-      return await _localNetwork.request(host) !=
-          LocalNetworkPermissionState.denied;
-    } catch (error) {
-      _log.log(
-        LogLevel.warning,
-        'Local network permission unknown (${error.runtimeType})',
-      );
-      return true;
-    }
-  }
+  Future<bool> _mayUseNetwork(ExplainLocalNetwork explain) => mayUseNetwork(
+    host: input.url.host,
+    localNetwork: _localNetwork,
+    log: _log,
+    explain: explain,
+    cancelled: () => _cancelled,
+  );
 
   InstanceHttpClient _open(Credential credential) {
     final settings = ConnectionSettings(

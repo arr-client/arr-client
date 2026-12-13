@@ -1,0 +1,115 @@
+{
+  "pageInfo": {
+    "pages": 2,
+    "pageSize": 1,
+    "results": 2,
+    "page": 1
+  },
+  "results": [
+    {
+      "id": 4,
+      "status": 4,
+      "createdAt": "2026-12-12T07:24:23.000Z",
+      "updatedAt": "2026-12-12T07:24:23.000Z",
+      "type": "movie",
+      "is4k": false,
+      "serverId": null,
+      "profileId": null,
+      "rootFolder": null,
+      "languageProfileId": null,
+      "tags": null,
+      "isAutoRequest": false,
+      "ignoreQuota": false,
+      "media": {
+        "downloadStatus": [],
+        "downloadStatus4k": [],
+        "id": 4,
+        "mediaType": "movie",
+        "tmdbId": 680,
+        "tvdbId": null,
+        "imdbId": null,
+        "status": 2,
+        "status4k": 1,
+        "createdAt": "2026-12-12T07:24:23.000Z",
+        "updatedAt": "2026-12-12T07:24:23.000Z",
+        "lastSeasonChange": "2026-12-12T07:24:23.000Z",
+        "mediaAddedAt": "2026-12-12T07:24:23.000Z",
+        "serviceId": null,
+        "serviceId4k": null,
+        "externalServiceId": null,
+        "externalServiceId4k": null,
+        "externalServiceSlug": null,
+        "externalServiceSlug4k": null,
+        "ratingKey": null,
+        "ratingKey4k": null,
+        "jellyfinMediaId": null,
+        "jellyfinMediaId4k": null
+      },
+      "seasons": [],
+      "modifiedBy": {
+        "permissions": 2,
+        "warnings": [],
+        "id": 1,
+        "email": "redacted",
+        "plexUsername": null,
+        "jellyfinUsername": "redacted",
+        "username": null,
+        "recoveryLinkExpirationDate": null,
+        "userType": 3,
+        "plexId": null,
+        "jellyfinUserId": "redacted",
+        "avatar": "/redacted/1",
+        "avatarETag": null,
+        "avatarVersion": null,
+        "movieQuotaLimit": null,
+        "movieQuotaDays": null,
+        "tvQuotaLimit": null,
+        "tvQuotaDays": null,
+        "createdAt": "2026-12-12T07:24:07.000Z",
+        "updatedAt": "2026-12-12T07:24:07.000Z",
+        "requestCount": 1,
+        "displayName": "redacted-2"
+      },
+      "requestedBy": {
+        "permissions": 2,
+        "warnings": [],
+        "id": 1,
+        "email": "redacted",
+        "plexUsername": null,
+        "jellyfinUsername": "redacted",
+        "username": null,
+        "recoveryLinkExpirationDate": null,
+        "userType": 3,
+        "plexId": null,
+        "jellyfinUserId": "redacted",
+        "avatar": "/redacted/1",
+        "avatarETag": null,
+        "avatarVersion": null,
+        "movieQuotaLimit": null,
+        "movieQuotaDays": null,
+        "tvQuotaLimit": null,
+        "tvQuotaDays": null,
+        "createdAt": "2026-12-12T07:24:07.000Z",
+        "updatedAt": "2026-12-12T07:24:07.000Z",
+        "requestCount": 1,
+        "displayName": "redacted-2"
+      },
+      "seasonCount": 0,
+      "canRemove": false
+    }
+  ],
+  "serviceErrors": {
+    "radarr": [
+      {
+        "id": 0,
+        "name": "redacted-3"
+      }
+    ],
+    "sonarr": [
+      {
+        "id": 0,
+        "name": "redacted-4"
+      }
+    ]
+  }
+}

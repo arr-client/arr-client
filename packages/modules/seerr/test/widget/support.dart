@@ -42,7 +42,7 @@ class _Logger implements Logger {
   }) {}
 }
 
-Instance _instance(Set<ServicePermission> permissions) {
+Instance _instance(Set<ServicePermission> permissions, AuthKind authKind) {
   final saved = instance(product: Product.seerr);
   return Instance(
     id: saved.id,
@@ -50,7 +50,7 @@ Instance _instance(Set<ServicePermission> permissions) {
     name: saved.name,
     serviceType: saved.serviceType,
     url: saved.url,
-    authKind: saved.authKind,
+    authKind: authKind,
     lastProbe: ProbeSnapshot(
       product: Product.seerr.label,
       version: Product.seerr.version,
@@ -69,14 +69,16 @@ Future<GoRouter> openSeerr(
   Size size = const Size(400, 2000),
   double textScale = 1,
   Brightness brightness = Brightness.light,
+  bool trueBlack = false,
   Set<ServicePermission> permissions = const {ServicePermission.requestMovies},
+  AuthKind authKind = AuthKind.userPassword,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
   final instanceContext = InstanceContext(
-    instance: _instance(permissions),
+    instance: _instance(permissions, authKind),
     http: AllowListClient(allowList, server),
     artwork: _NoArtwork(),
     navigator: _Navigator(),
@@ -105,7 +107,7 @@ Future<GoRouter> openSeerr(
         routerConfig: router,
         theme: brightness == Brightness.light
             ? ArrTheme.light()
-            : ArrTheme.dark(),
+            : ArrTheme.dark(trueBlack: trueBlack),
         localizationsDelegates: const [
           SeerrLocalizations.delegate,
           ...uiLocalizationsDelegates,
@@ -137,3 +139,6 @@ Finder filledButton(String label) => find.widgetWithText(FilledButton, label);
 
 bool filledEnabled(WidgetTester tester, String label) =>
     tester.widget<FilledButton>(filledButton(label)).onPressed != null;
+
+Finder inList(String text) =>
+    find.descendant(of: find.byType(ListView), matching: find.text(text));
