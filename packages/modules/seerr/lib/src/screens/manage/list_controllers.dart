@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../../adapters/issue_query.dart';
 import '../../adapters/request_query.dart';
 import '../seerr_source.dart';
 import 'listing_controller.dart';
@@ -79,6 +80,27 @@ final class RequestListController extends ListingController<MediaRequest> {
   DiscoveryRef titleOf(MediaRequest item) => item.titleRef;
 }
 
+final issueViewProvider =
+    NotifierProvider.family<IssueViewController, IssueChoices, String>(
+      IssueViewController.new,
+    );
+
+final class IssueViewController extends Notifier<IssueChoices> {
+  IssueViewController(this.instanceId);
+
+  final String instanceId;
+
+  @override
+  IssueChoices build() => const IssueChoices();
+
+  void choose(IssueChoices choices) => state = choices;
+}
+
+final issueCountsProvider = FutureProvider.autoDispose
+    .family<Result<IssueCounts, ServiceFailure>, SeerrSource>(
+      (ref, source) => source.guard(source.requests.issueCounts),
+    );
+
 final issueListProvider = NotifierProvider.autoDispose
     .family<IssueListController, ViewState<Listing<Issue>>, SeerrSource>(
       IssueListController.new,
@@ -91,11 +113,29 @@ final class IssueListController extends ListingController<Issue> {
   SeerrList get list => SeerrList.issues;
 
   @override
+  ViewState<Listing<Issue>> build() {
+    ref.listen(issueViewProvider(source.instanceId), (before, after) {
+      if (before != after) unawaited(restart());
+    });
+    return super.build();
+  }
+
+  @override
+  Future<void> reload() {
+    if (ref.mounted) ref.invalidate(issueCountsProvider(source));
+    return super.reload();
+  }
+
+  @override
   bool? mayList(SessionUser? user) => user == null ? null : maySeeIssues(user);
 
   @override
-  ServiceResult<ResultPage<Issue>> fetch(int number) =>
-      source.guard(() => source.requests.issues(page: number));
+  ServiceResult<ResultPage<Issue>> fetch(int number) => source.guard(
+    () => source.requests.issuesMatching(
+      ref.read(issueViewProvider(source.instanceId)),
+      page: number,
+    ),
+  );
 
   @override
   int identify(Issue item) => item.id;

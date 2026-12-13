@@ -56,3 +56,6 @@ Set<ServicePermission> permissionsOf(
 
 bool seesEveryRequest(int bits) =>
     bits & (_admin | _manageRequests | _requestView) != 0;
+
+bool seesEveryIssue(int bits) =>
+    bits & (_admin | _manageIssues | _viewIssues) != 0;
