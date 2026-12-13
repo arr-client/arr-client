@@ -80,6 +80,12 @@ void main() {
         },
       ),
       _get('movie/19/recommendations'),
+      _get('movie/155/similar'),
+      _get('movie/155/similar', query: _first),
+      _get('tv/1396/similar', query: _first),
+      _get('collection/263'),
+      _get('person/525'),
+      _get('person/525/combined_credits'),
       _get('user/2/quota'),
       _get('request', query: _paging),
       _get('request/count'),
@@ -390,6 +396,74 @@ void main() {
       _post('user/2/settings/linked-accounts/jellyfin/quickconnect', {
         'secret': _secret,
       }),
+    ];
+    for (final request in unlisted) {
+      expect(
+        allowList.permits(request),
+        isFalse,
+        reason: '${request.method.name} ${request.path}',
+      );
+    }
+  });
+
+  test('refuses every other read of a title, a person and a collection', () {
+    final unlisted = [
+      _get('collection'),
+      _get('collection/abc'),
+      _get('collection/-1'),
+      _get('collection/263/extra'),
+      _get('collection/263', query: _first),
+      _get(
+        'collection/263',
+        query: {
+          'language': ['de'],
+        },
+      ),
+      _get('person'),
+      _get('person/abc'),
+      _get('person/-1'),
+      _get('person/525/images'),
+      _get('person/525/combined_credits/extra'),
+      _get(
+        'person/525',
+        query: {
+          'language': ['de'],
+        },
+      ),
+      _get(
+        'person/525/combined_credits',
+        query: {
+          'language': ['de'],
+        },
+      ),
+      _get('person/525', query: _first),
+      _get(
+        'movie/155/similar',
+        query: {
+          'language': ['de'],
+        },
+      ),
+      _get('movie/155/similar/extra'),
+      _get('movie/abc/similar'),
+      _get('person/525/similar'),
+      _get('collection/263/similar'),
+      _get('movie/155/ratings'),
+      _get('movie/155/ratingscombined'),
+      _get('tv/1396/ratings'),
+      _get('discover/movies/language/en'),
+      _get('discover/tv/language/en'),
+      _get('discover/keyword/1/movies'),
+      _get('search/keyword'),
+      _get('search/company'),
+      _get('discover/watchlist'),
+      _get('watchlist'),
+      _post('collection/263'),
+      _post('person/525'),
+      _post('person/525/combined_credits'),
+      _post('movie/155/similar'),
+      _request(HttpMethod.delete, 'api/v1/collection/263'),
+      _request(HttpMethod.put, 'api/v1/person/525'),
+      _get('settings/public/extra'),
     ];
     for (final request in unlisted) {
       expect(

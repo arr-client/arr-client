@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 
 import '../api/permissions.dart';
+import 'extras.dart';
 import 'records.dart';
 import 'server.dart';
 
@@ -97,11 +98,17 @@ final class TitleStanding {
 }
 
 final class TitleDetail {
-  const TitleDetail({required this.title, required this.standing});
+  const TitleDetail({
+    required this.title,
+    required this.standing,
+    this.extras = const TitleExtras(),
+  });
 
   final DiscoveryTitle title;
 
   final TitleStanding standing;
+
+  final TitleExtras extras;
 }
 
 typedef _Raw = ({
