@@ -163,7 +163,7 @@ Left, in order of priority:
 
 - P1: none.
 - P2: none.
-- P3: #614, #642, #616; observations of round 1 to re-run: #639, #640, #641.
+- P3: #614, #616; observations of round 1 to re-run: #639, #640, #641.
 
 ## 6. Owner decisions
 
