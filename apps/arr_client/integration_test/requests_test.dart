@@ -145,11 +145,11 @@ void main() {
       'mediaId': peak.tmdbId,
       'is4k': true,
     });
-    await app.waitFor(find.text(words.stateFetching));
+    await app.waitFor(find.text(words.stateApproved));
     expect(app.button(words.request4k), findsNothing);
     double top(String text) => app.tester.getTopLeft(find.text(text).first).dy;
     expect(top(words.availabilityAvailable), lessThan(top(words.variant4k)));
-    expect(top(words.stateFetching), greaterThan(top(words.variant4k)));
+    expect(top(words.stateApproved), greaterThan(top(words.variant4k)));
     await app.back();
     await app.back();
 
@@ -163,7 +163,7 @@ void main() {
       admin,
       'POST request/${cometRequest.id}/approve',
     );
-    await app.waitFor(rowText(cometRequest, words.stateFetching));
+    await app.waitFor(rowText(cometRequest, words.stateApproved));
     expect(rowButton(app, cometRequest, words.approve), findsNothing);
     expect(rowButton(app, cometRequest, words.decline), findsNothing);
 
@@ -180,7 +180,7 @@ void main() {
     await app.tap(rowButton(app, failed, words.retryRequest));
     await app.tap(app.button(words.retryAndSend));
     await app.expectWrite(seerr, admin, 'POST request/${failed.id}/retry');
-    await app.waitFor(rowText(failed, words.stateFetching));
+    await app.waitFor(rowText(failed, words.stateApproved));
     expect(rowButton(app, failed, words.retryRequest), findsNothing);
 
     await app.tap(rowButton(app, valleyRequest, words.delete));
@@ -241,7 +241,7 @@ void main() {
 
     final requested = {
       pearl: words.stateWaiting,
-      willow: words.stateFetching,
+      willow: words.stateApproved,
       umber: words.in4k(words.stateCompleted),
       peaks: words.statePartly,
       river: words.stateAvailable,
