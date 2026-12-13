@@ -19,10 +19,9 @@ String plain(String text) => serverText(text) ?? '';
 
 final _lineBreaks = RegExp(r'\n+');
 
-String paragraphs(String text) => [
-  for (final part in text.split(_lineBreaks))
-    if (serverText(part) case final clean?) clean,
-].join('\n\n');
+String paragraphs(String text) =>
+    [for (final part in text.split(_lineBreaks)) ?serverText(part)]
+        .join('\n\n');
 
 bool isUnknownRoute(ServiceFailure failure) =>
     failure is NotFound || failure is Validation;
