@@ -10,7 +10,8 @@ The minimums below are what the app enforces and aims to support. **Only Sonarr 
 [verification matrix](../verification-matrix.md), which records what has been checked, marks Sonarr
 verified (4.0.0.748 and 5.0.0.3041, in seven rounds on an emulator; what only a person can check is
 listed and not claimed), Radarr, Lidarr, Readarr, Bookshelf, Prowlarr, Bazarr and qBittorrent partly verified and
-every other row unverified. Readarr was run as 0.4.18.2805 and Bookshelf as 0.4.21.182, against the servers
+every other row unverified, except Seerr 3.5.2 and Jellyseerr 2.7.3, which `main` marks partly verified after a round that is **not part of
+v0.9.0-beta.1** (it is in the next release; in v0.9.0-beta.1 Seerr, Overseerr and Jellyseerr are unverified). Readarr was run as 0.4.18.2805 and Bookshelf as 0.4.21.182, against the servers
 without a screen; no other version was run. Prowlarr was run as 3.1.0.5799 and 1.17.2.4511, and refusals
 of older versions as 1.0.1.2220, against throwaway servers without a screen. Before Prowlarr 1.17 a grab that
 failed answered as if it had worked and the download client you chose was ignored, so the app refuses those

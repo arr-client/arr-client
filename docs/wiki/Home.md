@@ -5,10 +5,10 @@ arr-client is a free, open-source Android client for the *arr services you host 
 ## Installing
 
 The latest pre-release,
-[v0.5.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.5.0-beta.1), can be
+[v0.9.0-beta.1](https://github.com/arr-client/arr-client/releases/tag/v0.9.0-beta.1), can be
 installed from its release page; most phones need the `arm64-v8a` APK. It is not on any app store.
 These guides describe `main`, which is ahead of the pre-release. The
-[release notes](https://github.com/arr-client/arr-client/blob/main/docs/release-notes/v0.5.0-beta.1.md)
+[release notes](https://github.com/arr-client/arr-client/blob/main/docs/release-notes/v0.9.0-beta.1.md)
 say what it holds and what was checked. You can also
 [build the app from source](https://github.com/arr-client/arr-client#build-from-source).
 
