@@ -131,6 +131,11 @@ class _SeriesBody extends ConsumerWidget {
               isStale: isStale,
             ),
             DetailSlot(DetailSlotName.downloadProgress, item: series.ref),
+            DetailSlot(
+              DetailSlotName.requestedInSeerr,
+              item: series.ref,
+              tmdbId: series.ids.tmdb,
+            ),
             if (series.previousAiring case final date?)
               AiringLine(
                 name: strings.previousAiring,
