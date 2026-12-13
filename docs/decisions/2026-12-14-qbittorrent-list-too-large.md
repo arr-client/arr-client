@@ -1,0 +1,11 @@
+---
+date: 2026-12-14
+title: "qBittorrent: a list over the 64 MiB limit is said to be too large and is not read again by itself (#622)"
+---
+
+A qBittorrent with more than about 42,000 torrents (fewer with long names, paths, categories and tags) answers `sync/maindata?rid=0` with more than the 64 MiB the app reads (`ResponseLimit.api`). Before, that read ended as "unexpected answer" and every poll downloaded up to 64 MiB again.
+
+- **Distinguishable error.** `MalformedResponse` has a `tooLarge` flag, set only where the shared client stops a read at the size limit (a declared `Content-Length` over it, or a counted body over it). A body that arrives in full but cannot be parsed is still `MalformedResponse` with `tooLarge` false. Writes over the limit are unchanged (`OutcomeUnknown`). Other services keep their text.
+- **Wording.** The torrent list shows "This list is too large to read", with the error icon and a Retry button, as a `NotReady` failure with the module's own text (`listTooLarge` in the ARB). Tested at 320 dp with 100%, 200% and 300% text.
+- **Exact rule.** When the first read of the list fails for size, `TorrentFeed` remembers it. From then on `read()` answers the same message at once, without a request, for every caller (the board, the queue rows of the library services, the health check). The memory ends only when (1) the user starts a read: Retry, pull down, or Refresh on the list screen (`read(retry: true)`), which reads once; if it is still too large the message stays and nothing more is read; or (2) the server connection changes, because the feed belongs to one HTTP client and a new address, sign-in or certificate makes a new feed. Opening the screen again, a timer, the app returning to the foreground and the generic automatic retry (which does not retry this failure) do not read it again. A later failure of another kind (no network, a server error) never sets the memory.
+- **Not changed.** qBittorrent stays read-only (FR-031), no notifications. There is still no way to ask qBittorrent for a smaller first answer (`torrents/info` pages but has no `rid` deltas). The slowness of 4.4.x (2.2 to 3.3 s for every read of 20,009 torrents, even with nothing changed; the first answer of 20,009 takes 7.9 s) is the server's and stays noted in `docs/wiki/Torrents.md` and `docs/release-checks.md`.

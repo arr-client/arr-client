@@ -499,7 +499,9 @@ void main() {
     });
 
     test('an answer over the limit fails one instance only', () async {
-      final large = FakeHttp.always(error(const MalformedResponse()));
+      final large = FakeHttp.always(
+        error(const MalformedResponse(tooLarge: true)),
+      );
       final fine = FakeHttp.server('5.3.1');
       final module = QbittorrentModule();
       final broken = module.capability<DownloadProgressProvider>(
@@ -507,9 +509,10 @@ void main() {
       )!;
       final other = module.capability<DownloadProgressProvider>(context(fine))!;
 
-      expect(failureOf(await broken.progress()), isA<MalformedResponse>());
+      expect(failureOf(await broken.progress()), isA<NotReady>());
       expect(valueOf(await other.progress()), hasLength(8));
-      expect(failureOf(await broken.progress()), isA<MalformedResponse>());
+      expect(failureOf(await broken.progress()), isA<NotReady>());
+      expect(large.requests, hasLength(1));
     });
   });
 

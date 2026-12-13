@@ -3242,7 +3242,9 @@ DHT is disabled") when qBittorrent's DHT is off; the releases of the queue test 
 Defects of this round, ranked (data loss, wrong data, crash, missing feature, cosmetic): **none in the app's requests.** One limit was filed:
 
 1. **A very long list cannot be read** ([#622](https://github.com/arr-client/arr-client/issues/622), P3): over about 42,000 torrents (fewer with real names)
-   the first answer is over 64 MiB, the app shows "unexpected answer", and every read repeats the download. Nothing is wrong or lost; the list is not shown.
+   the first answer is over 64 MiB. The app now says "This list is too large to read" and stops repeating the download until you tap Retry
+   (decision [2026-12-14-qbittorrent-list-too-large](decisions/2026-12-14-qbittorrent-list-too-large.md), #622). Nothing is wrong or lost; the list is not shown.
+   The slowness of 4.4.x (2.2 to 3.3 s for each read of 20,009 torrents, felt from a few thousand) is the server's and is unchanged.
 2. A reported claim was withdrawn: it looked as if the torrent's error reason ("error" text) were never read, but the reason exists from Web API 2.17.0,
    newer than the 2.16.2 of qBittorrent 5.3.1, as the [parity document](product/qbittorrent-parity.md) says; no tested version sends it
    ([#621](https://github.com/arr-client/arr-client/issues/621), closed).
