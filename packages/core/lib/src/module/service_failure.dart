@@ -143,7 +143,9 @@ final class ServerError extends ServiceFailure {
 }
 
 final class MalformedResponse extends ServiceFailure {
-  const MalformedResponse();
+  const MalformedResponse({this.tooLarge = false});
+
+  final bool tooLarge;
 }
 
 final class OutcomeUnknown extends ServiceFailure {

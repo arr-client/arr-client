@@ -15,3 +15,6 @@ String unauthorizedHint(BuildContext context) =>
 
 String signInRefusedHint(BuildContext context) =>
     QbittorrentLocalizations.of(context).signInRefusedHint;
+
+String listTooLarge(BuildContext context) =>
+    QbittorrentLocalizations.of(context).listTooLarge;

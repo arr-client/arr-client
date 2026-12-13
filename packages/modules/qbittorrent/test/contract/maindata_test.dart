@@ -53,6 +53,76 @@ List<String> _rids(FakeHttp http) => [
 ];
 
 void main() {
+  group('a list over the size limit', () {
+    const over = Err<ServiceResponse, HttpError>(
+      HttpError(MalformedResponse(tooLarge: true)),
+    );
+
+    test('is reported as too large to read', () async {
+      final setup = _setup((_, _) => over);
+
+      final answer = await setup.feed.read();
+
+      final failure = (answer as Err<TorrentSnapshot, ServiceFailure>).error;
+      expect(failure, isA<NotReady>());
+      expect(setup.feed.tooLarge, isTrue);
+    });
+
+    test('is not read again until a read is asked for again', () async {
+      final setup = _setup((_, _) => over);
+
+      await setup.feed.read();
+      await setup.feed.read();
+      await setup.feed.read();
+
+      expect(_rids(setup.http), ['0']);
+    });
+
+    test('is read once more on an explicit retry', () async {
+      final setup = _setup((_, _) => over);
+      await setup.feed.read();
+
+      final again = await setup.feed.read(retry: true);
+
+      expect(again, isA<Err<TorrentSnapshot, ServiceFailure>>());
+      expect(_rids(setup.http), ['0', '0']);
+    });
+
+    test('is read and kept when it has become small enough', () async {
+      var small = false;
+      final setup = _setup(
+        (_, _) => small ? _recorded('5.3.1', 'maindata_full.json') : over,
+      );
+      await setup.feed.read();
+      small = true;
+
+      final snapshot = valueOf(await setup.feed.read(retry: true));
+
+      expect(snapshot.items, hasLength(8));
+      expect(setup.feed.tooLarge, isFalse);
+    });
+
+    test('is not latched by an answer that is only malformed', () async {
+      final setup = _setup((_, _) => ok('{', type: 'application/json'));
+
+      await setup.feed.read();
+      await setup.feed.read();
+
+      expect(setup.feed.tooLarge, isFalse);
+      expect(_rids(setup.http), ['0', '0']);
+    });
+
+    test('is not latched by a failure that is not about size', () async {
+      final setup = _setup((_, _) => error(const Unreachable()));
+
+      await setup.feed.read();
+      await setup.feed.read();
+
+      expect(setup.feed.tooLarge, isFalse);
+      expect(_rids(setup.http), ['0', '0']);
+    });
+  });
+
   for (final version in ['4.4.5', '5.3.1']) {
     final full = maindata(version);
     final partial = maindata(version, 'maindata_partial.json');

@@ -775,7 +775,7 @@ void main() {
       expect(server.rids.last, 1);
     });
 
-    testWidgets('says an answer that is too large could not be read', (
+    testWidgets('says an unreadable answer is unexpected, not too large', (
       tester,
     ) async {
       final server = _Server((_) => error(const MalformedResponse()));
@@ -783,9 +783,81 @@ void main() {
 
       expect(find.byIcon(Icons.error_outline), findsWidgets);
       expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.textContaining('too large'), findsNothing);
       expect(find.byType(StateAccent), findsNothing);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('says plainly that a list over the limit is too large', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => error(const MalformedResponse(tooLarge: true)),
+      );
+      await _open(tester, server);
+
+      expect(find.textContaining('This list is too large to read'), findsOne);
+      expect(find.textContaining('could not be read'), findsNothing);
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
+    });
+
+    testWidgets('does not read a list that was too large again by itself', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => error(const MalformedResponse(tooLarge: true)),
+      );
+      await _open(tester, server);
+
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(minutes: 10));
+
+      expect(server.rids, [0]);
+    });
+
+    testWidgets('reads a list that was too large once more on Retry only', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => error(const MalformedResponse(tooLarge: true)),
+      );
+      await _open(tester, server);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
+      await tester.pumpAndSettle();
+      expect(server.rids, [0, 0]);
+      expect(find.textContaining('This list is too large to read'), findsOne);
+
+      server.answer = (_) => json(_full([_torrent('Small now', 'stalledDL')]));
+      await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
+      await tester.pumpAndSettle();
+
+      expect(server.rids, [0, 0, 0]);
+      expect(find.text('Small now'), findsOneWidget);
+    });
+
+    for (final scale in [1.0, 2.0, 3.0]) {
+      testWidgets('shows the too large message at 320 dp and $scale x text', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await _open(
+          tester,
+          _Server((_) => error(const MalformedResponse(tooLarge: true))),
+          size: const Size(320, 640),
+          textScale: scale,
+        );
+
+        expect(find.textContaining('This list is too large to read'), findsOne);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      });
+    }
 
     testWidgets('shows a login page as a failure', (tester) async {
       final server = _Server((_) => ok(loginPage, type: null));

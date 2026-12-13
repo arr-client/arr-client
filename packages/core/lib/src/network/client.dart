@@ -229,7 +229,9 @@ final class InstanceHttpClient implements ServiceHttpClient {
       } on _ResponseTooLarge {
         return _failed(
           request,
-          isRead ? const MalformedResponse() : const OutcomeUnknown(),
+          isRead
+              ? const MalformedResponse(tooLarge: true)
+              : const OutcomeUnknown(),
           cause: 'the answer is over ${request.maxBytes} bytes',
         );
       } on DioException catch (error) {
