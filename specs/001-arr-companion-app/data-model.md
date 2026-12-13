@@ -80,7 +80,7 @@ Credential and view data of deleted instances are removed with them.
 
 ### NotificationSubscription
 instanceId, eventType (imported, downloadProblem, healthIssue, pendingRequest,
-ownRequestUpdate), enabled (default false).
+ownRequestUpdate, failedRequest), enabled (default false).
 
 ### EventMarker
 instanceId, eventType, lastSeenCursor (server history id, or server timestamp), openKeys (map of
@@ -100,6 +100,10 @@ unreachable), without notifying. Only instances of the active profile are checke
   check: the first of declined, available, completed, partly available and approved. The rest of the
   series arriving after that notifies available. So that nothing is notified twice, the snapshot of a
   `completed` request does not go back from available, nor from partial once seen `completed`.
+- failedRequest: requests whose status is failed (the list is asked for failed ones, and each answer is
+  checked for the status again); condition key: request id + its `updatedAt`, so one failure notifies
+  once and a request retried that fails again notifies again. What had failed before it was turned on
+  does not notify.
 
 ### CacheEntry
 instanceId, kind, remoteId, parentRemoteId? (episodes, tracks, albums, books), sortTitle, state,
