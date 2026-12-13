@@ -23,6 +23,7 @@ RequestLook? requestLook(
   RequestStatus? status,
   Availability availability, {
   bool forTitle = false,
+  bool fetching = false,
 }) {
   RequestLook declined() =>
       RequestLook(ItemState.missing, Icons.block, strings.stateDeclined);
@@ -40,11 +41,17 @@ RequestLook? requestLook(
     Icons.schedule,
     strings.stateWaiting,
   );
-  RequestLook fetching() => RequestLook(
-    ItemState.downloading,
-    Icons.downloading,
-    strings.stateFetching,
-  );
+  RequestLook approved() => fetching
+      ? RequestLook(
+          ItemState.downloading,
+          Icons.downloading,
+          strings.stateFetching,
+        )
+      : RequestLook(
+          ItemState.downloading,
+          Icons.thumb_up_outlined,
+          strings.stateApproved,
+        );
   RequestLook available(String word) =>
       RequestLook(ItemState.downloaded, Icons.check_circle, word);
   RequestLook partly() => RequestLook(
@@ -69,7 +76,7 @@ RequestLook? requestLook(
       return switch (availability) {
         Availability.available => available(strings.stateAvailable),
         Availability.partial => partly(),
-        _ => fetching(),
+        _ => approved(),
       };
     case RequestStatus.completed:
       return availability == Availability.partial
@@ -83,7 +90,7 @@ RequestLook? requestLook(
       final known = switch (availability) {
         Availability.available => available(strings.stateAvailable),
         Availability.partial => partly(),
-        Availability.processing => fetching(),
+        Availability.processing => approved(),
         Availability.pending => waiting(),
         _ => null,
       };

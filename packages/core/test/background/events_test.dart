@@ -507,6 +507,24 @@ void main() {
         expect(await check(), isEmpty);
       });
 
+      test('ignores every status but failed from a server that answers '
+          'every status to the failed filter', () async {
+        requests.answersEveryStatusToFailedOnly = true;
+        await subscribe();
+        for (final (id, status) in [
+          (1, RequestStatus.pending),
+          (2, RequestStatus.approved),
+          (3, RequestStatus.declined),
+          (4, RequestStatus.completed),
+          (5, RequestStatus.unknown),
+        ]) {
+          requests.request(id, status: status, updatedAt: stamp);
+        }
+        requests.request(6, status: RequestStatus.failed, updatedAt: stamp);
+
+        expect(await check(), ['failed 6']);
+      });
+
       test('tells again of one retried that failed again', () async {
         await subscribe();
         requests.request(1, status: RequestStatus.failed, updatedAt: stamp);

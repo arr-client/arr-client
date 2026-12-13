@@ -15,7 +15,7 @@ best-effort basis; add them as Seerr (see
 - Before you send, the request screen says what your account's request will do: be approved at once
   and passed on to Radarr or Sonarr if one is set up in Seerr, or wait for a manager to approve it.
   After you send, the message
-  says what the server answered: waiting, approved, or approved and being fetched. It never says
+  says what the server answered: waiting, approved, or approved and processing. It never says
   approved unless the server did.
 - An account that may choose where a request goes (the "request advanced" right in Seerr, or a
   manager) also sees **Where it goes** on the request screen: the Radarr or Sonarr server, if Seerr has
@@ -70,7 +70,7 @@ leave them on **Whole series** or **Whole season** to report on all of it). The 
 numbered 0 (specials) are not offered, because Seerr reads 0 as no season.
 
 Each request in the list is a coloured card with a word and an icon, so colour is never the only sign:
-**Waiting for approval** (orange), **Approved, being fetched** (purple), **Available** and **Completed**
+**Waiting for approval** (orange), **Approved** (purple; **Approved, being fetched** once the server lists a download), **Available** and **Completed**
 (green), **Partly available** (amber), **Declined** and **Failed** (red), and grey for **Removed**,
 **Blocklisted** or a status the app does not know. A card says when the request was made. For an approved request whose title is not there yet it says
 **Approved. Not available yet.** until the server reports a download, then the percent, the time left and the
@@ -81,7 +81,7 @@ about that request.
 ## Filter and sort the Requests list
 
 The chips at the top of **Requests** choose which requests are listed, each with an icon and its words:
-**All**, **Waiting for approval** (orange), **Approved, being fetched** (purple), **Available** (green)
+**All**, **Waiting for approval** (orange), **Approved, not yet available** (purple), **Available** (green)
 and **Failed** (red). **Movies** and **Series** narrow the list to one type; tap the chosen one again to
 clear it. **Sort** lists them by when they were added or last changed, newest or oldest first. An
 account that approves requests opens on Waiting for approval; any other account opens on All. Your

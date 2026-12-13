@@ -27,7 +27,7 @@ and no other version was run; 2.0.0 to 2.0.6 are refused and everything from 3.2
 | Readarr | 0.4 | 0.4.21.182 | Partly verified |
 | Prowlarr | 1.17.2.4511 | 3.1.0.5799 | Partly verified |
 | Bazarr | 1.5 | 1.6.2 | Partly verified |
-| Seerr | 3.0 | 3.5.2 | Unverified |
+| Seerr | 3.0 | 3.5.2 | Partly verified |
 | qBittorrent | 4.4 | 5.3.1 | Partly verified |
 
 Best effort, which means they are meant to work but are not promised:
@@ -37,7 +37,7 @@ Best effort, which means they are meant to work but are not promised:
 | Sonarr 5 beta, through its v3-compatible interface | 5 | 4.0.20.3014 | Verified |
 | Bookshelf, a fork of Readarr with the same API (add it as Readarr) | Not specified | As Readarr | Partly verified |
 | Overseerr (add it as Seerr) | 1.34 and later | 1.35.0 | Unverified |
-| Jellyseerr (add it as Seerr) | 2.x | 2.7.3 | Unverified |
+| Jellyseerr (add it as Seerr) | 2.x | 2.7.3 | Partly verified |
 
 - A server **older** than the minimum is reported as **Server version not supported**. If you save it
   anyway, the app offers nothing from it until it is updated. The message names the version found and the minimum for that service.

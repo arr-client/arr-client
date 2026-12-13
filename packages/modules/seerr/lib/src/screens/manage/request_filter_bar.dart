@@ -25,7 +25,7 @@ String requestFilterLabel(SeerrLocalizations strings, RequestFilter filter) =>
 IconData requestFilterIcon(RequestFilter filter) => switch (filter) {
   RequestFilter.all => Icons.list_alt,
   RequestFilter.pending => Icons.schedule,
-  RequestFilter.processing => Icons.downloading,
+  RequestFilter.processing => Icons.thumb_up_outlined,
   RequestFilter.available => Icons.check_circle_outline,
   RequestFilter.failed => Icons.error_outline,
 };

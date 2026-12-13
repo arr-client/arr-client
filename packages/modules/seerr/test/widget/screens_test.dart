@@ -122,7 +122,7 @@ Finder _saysSending() => find.bySemanticsLabel(RegExp('Sending request'));
 
 const _read19 = 'GET api/v1/movie/19';
 const _pending = 'Waiting for approval';
-const _fetching = 'Approved, being fetched';
+const _approved = 'Approved';
 const _unread = 'The request status could not be read. ';
 
 void main() {
@@ -140,7 +140,7 @@ void main() {
       await openSeerr(tester, server);
 
       expect(find.text(_pending), findsOneWidget);
-      expect(find.text('4K: Approved, being fetched'), findsOneWidget);
+      expect(find.text('4K: Approved'), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(1));
       expect(server.reads('movie/20'), isEmpty);
     });
@@ -230,7 +230,7 @@ void main() {
 
       server.set(_read19, _requested(standard: 2));
       await tapOn(tester, find.byTooltip('Refresh'));
-      expect(find.text(_fetching), findsOneWidget);
+      expect(find.text(_approved), findsOneWidget);
       expect(server.reads('movie/19'), hasLength(2));
 
       server.set(_read19, _requested(standard: 3));
@@ -298,7 +298,7 @@ void main() {
       await settle(tester);
 
       expect(server.reads('movie/19'), hasLength(2));
-      expect(find.text(_fetching), findsOneWidget);
+      expect(find.text(_approved), findsOneWidget);
       expect(find.text(_pending), findsNothing);
     });
 
@@ -325,7 +325,7 @@ void main() {
       older.complete();
       await settle(tester);
 
-      expect(find.text(_fetching), findsOneWidget);
+      expect(find.text(_approved), findsOneWidget);
       expect(find.text(_pending), findsNothing);
     });
 
@@ -547,7 +547,7 @@ void main() {
       await settle(tester);
       expect(server.reads('search').single.query['query'], ['a term']);
       expect(find.text('Found'), findsOneWidget);
-      expect(find.text(_fetching), findsOneWidget);
+      expect(find.text(_approved), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '');
       await settle(tester);
@@ -856,7 +856,7 @@ void main() {
 
           expect(
             find.text(
-              'Requested Metropolis. Seerr approved it and it is being fetched.',
+              'Requested Metropolis. Seerr approved it and marked it as processing.',
             ),
             findsOneWidget,
           );

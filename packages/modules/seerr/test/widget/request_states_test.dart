@@ -119,17 +119,17 @@ void main() {
       'approved and not there yet',
       2,
       2,
-      'Approved, being fetched',
+      'Approved',
       ItemState.downloading,
-      Icons.downloading,
+      Icons.thumb_up_outlined,
     ),
     (
-      'approved and processing',
+      'approved and processing with no download listed',
       2,
       3,
-      'Approved, being fetched',
+      'Approved',
       ItemState.downloading,
-      Icons.downloading,
+      Icons.thumb_up_outlined,
     ),
     (
       'approved and there',
@@ -253,6 +253,21 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Approved. Not available yet.'), findsNothing);
+      final fetchingTone = _tone(tester, ItemState.downloading);
+      expect(
+        find.descendant(
+          of: _tinted(fetchingTone),
+          matching: find.text('Approved, being fetched'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: _tinted(fetchingTone),
+          matching: find.byIcon(Icons.downloading),
+        ),
+        findsWidgets,
+      );
       final bar = tester.widget<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator),
       );
@@ -468,7 +483,7 @@ void main() {
       expect(
         find.descendant(
           of: _chip(fetching),
-          matching: find.text('4K: Approved, being fetched'),
+          matching: find.text('4K: Approved'),
         ),
         findsOneWidget,
       );
