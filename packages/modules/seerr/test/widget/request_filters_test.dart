@@ -100,7 +100,7 @@ void main() {
       for (final (label, icon) in [
         ('All', Icons.list_alt),
         ('Waiting for approval', Icons.schedule),
-        ('Approved, being fetched', Icons.downloading),
+        ('Approved, not yet available', Icons.thumb_up_outlined),
         ('Available', Icons.check_circle_outline),
         ('Failed', Icons.error_outline),
       ]) {
@@ -355,7 +355,7 @@ void main() {
               await tester.ensureVisible(_chip(label));
               expect(_chip(label), findsOneWidget);
             }
-            await _choose(tester, 'Approved, being fetched');
+            await _choose(tester, 'Approved, not yet available');
             expect(tester.takeException(), isNull);
             await tester.ensureVisible(find.textContaining('Sort: '));
             await tapOn(tester, find.textContaining('Sort: '));
@@ -372,7 +372,7 @@ void main() {
       expectChipLabelsFit([
         'All',
         'Waiting for approval',
-        'Approved, being fetched',
+        'Approved, not yet available',
         'Available',
         'Failed',
       ]);

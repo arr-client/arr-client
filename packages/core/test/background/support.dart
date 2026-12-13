@@ -40,6 +40,7 @@ class FakeServer {
   var _eventId = 0;
 
   var requestPageSize = 20;
+  var answersEveryStatusToFailedOnly = false;
 
   final failing = <String>{};
 
@@ -283,7 +284,9 @@ class _Requests implements RequestProvider {
         server.requests.values
             .where(
               (request) =>
-                  !failedOnly || request.status == RequestStatus.failed,
+                  !failedOnly ||
+                  server.answersEveryStatusToFailedOnly ||
+                  request.status == RequestStatus.failed,
             )
             .toList()
           ..sort((a, b) => b.id.compareTo(a.id));

@@ -161,6 +161,32 @@ void main() {
     expect(shown.body, 'A movie, requested by Alex');
   });
 
+  test(
+    'a pending request of a requester with no name says only the title',
+    () async {
+      final shown = await wordNotice(
+        PendingRequestNotice(
+          instanceId: 'a',
+          request: MediaRequest(
+            id: 4,
+            titleRef: const DiscoveryRef(
+              mediaType: DiscoveryMediaType.movie,
+              tmdbId: 1,
+            ),
+            requestedBy: const ServiceUser(id: 2, name: ''),
+            status: RequestStatus.pending,
+            availability: Availability.unknown,
+            is4k: false,
+          ),
+        ),
+        await _instance(),
+        strings,
+      );
+
+      expect(shown.body, 'Dune');
+    },
+  );
+
   test("the user's own request says what changed", () async {
     final instance = await _instance();
     Future<String> title(RequestChange change, RequestStatus status) async {

@@ -474,7 +474,12 @@ class _RequestRow extends ConsumerWidget {
     ];
 
     final requester = serverText(request.requestedBy.name);
-    final look = requestLook(strings, request.status, request.availability);
+    final look = requestLook(
+      strings,
+      request.status,
+      request.availability,
+      fetching: request.fetches.isNotEmpty,
+    );
     final tone = look?.tone(context);
     final fetching = isFetching(request.status, request.availability);
     final first = request.fetches.isEmpty ? null : request.fetches.first;
