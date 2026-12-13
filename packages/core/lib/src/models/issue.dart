@@ -14,6 +14,8 @@ final class Issue {
     required this.createdBy,
     required this.createdAt,
     this.comments = const [],
+    this.problemSeason,
+    this.problemEpisode,
   });
 
   final int id;
@@ -31,4 +33,8 @@ final class Issue {
   final DateTime createdAt;
 
   final List<IssueComment> comments;
+
+  final int? problemSeason;
+
+  final int? problemEpisode;
 }

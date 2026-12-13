@@ -13,7 +13,7 @@ import 'support.dart';
 const _admin = 1;
 const _member = 2;
 const _pending = 'Waiting for approval';
-const _fetching = 'Approved, being fetched';
+const _approved = 'Approved';
 
 Answer _me(int id, int bits) => json({
   ...recorded(id == _admin ? 'auth_me_admin' : 'auth_me_member'),
@@ -133,7 +133,7 @@ void main() {
       expect(find.text('Movie · 1927 · 4K'), findsOneWidget);
       expect(find.text('Requested by User 2'), findsNWidgets(2));
       expect(inList(_pending), findsOneWidget);
-      expect(inList(_fetching), findsOneWidget);
+      expect(inList(_approved), findsOneWidget);
     });
 
     testWidgets('keeps a request whose title cannot be read', (tester) async {
@@ -225,7 +225,7 @@ void main() {
         find.text('Approved Metropolis. Seerr is sending it to Radarr.'),
         findsOneWidget,
       );
-      expect(inList(_fetching), findsOneWidget);
+      expect(inList(_approved), findsOneWidget);
       expect(_textButton('Approve'), findsNothing);
     });
 
@@ -744,7 +744,7 @@ void main() {
       await openSeerr(tester, _server(), at: 'seerr/issues');
       expect(find.text('Metropolis'), findsOneWidget);
       expect(find.text('Reported by User 2'), findsOneWidget);
-      expect(find.text('Open'), findsOneWidget);
+      expect(inList('Open'), findsOneWidget);
 
       await tapOn(tester, find.text('Metropolis'));
 

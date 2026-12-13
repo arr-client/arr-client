@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -52,8 +53,11 @@ class PersonScreen extends ConsumerWidget {
             child: StateScaffold<PersonPage>(
               state: state,
               onRetry: () => unawaited(refresh()),
-              builder: (context, page, {required isStale}) =>
-                  _Person(source: source, page: page),
+              builder: (context, page, {required isStale}) => _Person(
+                source: source,
+                page: page,
+                onRetry: () => unawaited(refresh()),
+              ),
             ),
           ),
         },
@@ -78,6 +82,12 @@ final class _Credit extends _Row {
   final PersonCredit credit;
 }
 
+final class _Unread extends _Row {
+  const _Unread(this.failure);
+
+  final ServiceFailure failure;
+}
+
 final class _Facts extends _Row {
   const _Facts(this.detail);
 
@@ -88,20 +98,29 @@ int _newestFirst(PersonCredit a, PersonCredit b) =>
     (b.title.year ?? 0).compareTo(a.title.year ?? 0);
 
 class _Person extends StatelessWidget {
-  const _Person({required this.source, required this.page});
+  const _Person({
+    required this.source,
+    required this.page,
+    required this.onRetry,
+  });
 
   final SeerrSource source;
 
   final PersonPage page;
 
+  final VoidCallback onRetry;
+
   @override
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
-    final cast = [...page.credits.cast]..sort(_newestFirst);
-    final crew = [...page.credits.crew]..sort(_newestFirst);
+    final credits = page.credits;
+    final cast = [...?credits?.cast]..sort(_newestFirst);
+    final crew = [...?credits?.crew]..sort(_newestFirst);
     final rows = <_Row>[
       _Facts(page.detail),
-      if (cast.isEmpty && crew.isEmpty) _Heading(strings.personNoCredits),
+      if (page.creditsFailure case final failure?) _Unread(failure),
+      if (credits != null && cast.isEmpty && crew.isEmpty)
+        _Heading(strings.personNoCredits),
       if (cast.isNotEmpty) ...[
         _Heading(strings.personActing),
         for (final credit in cast) _Credit(credit),
@@ -118,6 +137,27 @@ class _Person extends StatelessWidget {
         itemCount: rows.length,
         itemBuilder: (context, index) => switch (rows[index]) {
           _Facts(:final detail) => _PersonFacts(detail: detail),
+          _Unread(:final failure) => Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    isUnknownRoute(failure)
+                        ? strings.shelfNotOffered
+                        : failureMessage(context, failure),
+                  ),
+                ),
+                if (!isUnknownRoute(failure))
+                  TextButton(
+                    onPressed: onRetry,
+                    child: Text(UiLocalizations.of(context).retry),
+                  ),
+              ],
+            ),
+          ),
           _Heading(:final text) => Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 4),
             child: Semantics(

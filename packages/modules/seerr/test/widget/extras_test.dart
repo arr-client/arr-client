@@ -259,7 +259,7 @@ void main() {
       for (final part in _list(wire['parts'])) {
         expect(find.text(_object(part)['title']! as String), findsOneWidget);
       }
-      expect(find.text('Approved, being fetched'), findsNWidgets(2));
+      expect(find.text('Approved'), findsNWidgets(2));
       expect(find.text('Blocklisted'), findsOneWidget);
       expect(find.text('Parts of the collection'), findsOneWidget);
       expect(server.reads('collection/263'), hasLength(1));
@@ -375,6 +375,31 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('keeps the person when only the titles fail, and retries', (
+      tester,
+    ) async {
+      final server = _server()
+        ..set(
+          'GET api/v1/person/525/combined_credits',
+          answered(500, '{"message":"x"}'),
+        );
+      await _open(tester, server, at: 'seerr/people/525');
+
+      expect(find.text(recorded('person')['name']! as String), findsWidgets);
+      expect(find.text('Biography'), findsOneWidget);
+      expect(find.text('Acting'), findsNothing);
+      expect(find.text('Retry'), findsOneWidget);
+      server.set(
+        'GET api/v1/person/525/combined_credits',
+        ok(fixture('person_credits')),
+      );
+
+      await tapOn(tester, find.text('Retry'));
+
+      expect(find.text('Acting'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
     });
 
     testWidgets('names a person without titles', (tester) async {
@@ -637,7 +662,7 @@ void main() {
           unawaited(router.push('/instances/i1/seerr/collections/263'));
           await settle(tester);
           expect(tester.takeException(), isNull);
-          expectTextFits(find.text('Approved, being fetched').first);
+          expectTextFits(find.text('Approved').first);
 
           unawaited(router.push('/instances/i1/seerr/people/525'));
           await settle(tester);

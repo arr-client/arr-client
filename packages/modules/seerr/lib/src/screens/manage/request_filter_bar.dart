@@ -25,7 +25,7 @@ String requestFilterLabel(SeerrLocalizations strings, RequestFilter filter) =>
 IconData requestFilterIcon(RequestFilter filter) => switch (filter) {
   RequestFilter.all => Icons.list_alt,
   RequestFilter.pending => Icons.schedule,
-  RequestFilter.processing => Icons.downloading,
+  RequestFilter.processing => Icons.thumb_up_outlined,
   RequestFilter.available => Icons.check_circle_outline,
   RequestFilter.failed => Icons.error_outline,
 };
@@ -110,11 +110,11 @@ class RequestFilterBar extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(strings.requestsOwnOnly),
           ),
-        _Group(
+        FilterGroup(
           label: strings.filterStateGroup,
           children: [
             for (final filter in RequestFilter.values)
-              _Choice(
+              FilterChoice(
                 label: requestFilterLabel(strings, filter),
                 icon: requestFilterIcon(filter),
                 state: requestFilterTone(filter),
@@ -127,14 +127,14 @@ class RequestFilterBar extends ConsumerWidget {
               ),
           ],
         ),
-        _Group(
+        FilterGroup(
           label: null,
           children: [
             if (narrows)
               _Named(
                 label: strings.filterKindGroup,
                 children: [
-                  _Choice(
+                  FilterChoice(
                     label: strings.filterMovies,
                     icon: Icons.movie_outlined,
                     selected: query.kind == RequestKind.movie,
@@ -146,7 +146,7 @@ class RequestFilterBar extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  _Choice(
+                  FilterChoice(
                     label: strings.filterSeries,
                     icon: Icons.tv,
                     selected: query.kind == RequestKind.series,
@@ -164,7 +164,7 @@ class RequestFilterBar extends ConsumerWidget {
               _Named(
                 label: strings.filterOwnerGroup,
                 children: [
-                  _Choice(
+                  FilterChoice(
                     label: strings.filterEveryone,
                     icon: Icons.groups_outlined,
                     selected: query.owner == RequestOwner.everyone,
@@ -172,7 +172,7 @@ class RequestFilterBar extends ConsumerWidget {
                       view.choices.copyWith(owner: RequestOwner.everyone),
                     ),
                   ),
-                  _Choice(
+                  FilterChoice(
                     label: strings.filterMine,
                     icon: Icons.person_outline,
                     selected: query.owner == RequestOwner.mine,
@@ -252,8 +252,8 @@ class _Named extends StatelessWidget {
   );
 }
 
-class _Group extends StatelessWidget {
-  const _Group({required this.label, required this.children});
+class FilterGroup extends StatelessWidget {
+  const FilterGroup({required this.label, required this.children, super.key});
 
   final String? label;
 
@@ -279,13 +279,14 @@ class _Group extends StatelessWidget {
   );
 }
 
-class _Choice extends StatelessWidget {
-  const _Choice({
+class FilterChoice extends StatelessWidget {
+  const FilterChoice({
     required this.label,
     required this.icon,
     required this.selected,
     required this.onSelected,
     this.state,
+    super.key,
   });
 
   final String label;

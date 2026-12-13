@@ -30,6 +30,11 @@ String requireString(JsonObject object, String field) =>
       _ => throw const FormatException('A text is missing'),
     };
 
+int? _problemNumber(Object? value) => switch (value) {
+  final int number when number > 0 => number,
+  _ => null,
+};
+
 DateTime _requireTime(JsonObject object, String field) =>
     DateTime.parse(requireString(object, field));
 
@@ -274,6 +279,8 @@ Issue issueRecord(
   title: title,
   createdBy: serviceUser(object['createdBy']),
   createdAt: _requireTime(object, 'createdAt'),
+  problemSeason: _problemNumber(object['problemSeason']),
+  problemEpisode: _problemNumber(object['problemEpisode']),
   comments: [
     if (withComments)
       for (final comment in asObjects(object['comments']))

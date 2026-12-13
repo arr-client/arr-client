@@ -45,11 +45,13 @@ abstract class ReadController<T> extends Notifier<ViewState<T>> {
 }
 
 final class PersonPage {
-  const PersonPage({required this.detail, required this.credits});
+  const PersonPage({required this.detail, this.credits, this.creditsFailure});
 
   final PersonDetail detail;
 
-  final PersonCredits credits;
+  final PersonCredits? credits;
+
+  final ServiceFailure? creditsFailure;
 }
 
 typedef PersonKey = (SeerrSource, int);
@@ -74,9 +76,12 @@ final class PersonController extends ReadController<PersonPage> {
       source.guard(() => source.titles.credits(key.$2)),
     ).wait;
     return switch ((detail, credits)) {
-      (Err(:final error), _) || (_, Err(:final error)) => Err(error),
+      (Err(:final error), _) => Err(error),
       (Ok(value: final detail), Ok(value: final credits)) => Ok(
         PersonPage(detail: detail, credits: credits),
+      ),
+      (Ok(value: final detail), Err(:final error)) => Ok(
+        PersonPage(detail: detail, creditsFailure: error),
       ),
     };
   }

@@ -10,7 +10,6 @@ import '../../l10n/generated/seerr_localizations.dart';
 import '../../routes.dart';
 import '../request_sends.dart';
 import '../seerr_source.dart';
-import '../title_parts.dart';
 import 'issues_screen.dart';
 import 'list_controllers.dart';
 import 'manage_changes.dart';
@@ -175,10 +174,10 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
     return [
       Text(issueTitle(strings, issue), style: theme.textTheme.titleLarge),
       Text(issueTypeLabel(strings, issue.type)),
+      if (issueScope(strings, issue) case final scope?) Text(scope),
       if (reporter != null) Text(strings.reportedBy(reporter)),
       Text(formatMoment(context, issue.createdAt)),
-      if (issueStatusLabel(strings, issue.status) case final status?)
-        IconLine(issueStatusIcon(issue.status), status),
+      IssueStatusLine(issue.status),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton(

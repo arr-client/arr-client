@@ -139,7 +139,23 @@ void main() {
           'requestedBy': ['2'],
         },
       ),
-      _get('issue', query: _paging),
+      for (final filter in ['open', 'resolved', 'all'])
+        _get(
+          'issue',
+          query: {
+            ..._paging,
+            'filter': [filter],
+          },
+        ),
+      _get(
+        'issue',
+        query: {
+          ..._paging,
+          'filter': ['all'],
+          'sort': ['modified'],
+        },
+      ),
+      _get('issue/count'),
       _get('issue/4'),
       _post('request', _movie),
       _post('request', {
@@ -160,6 +176,19 @@ void main() {
       _post('request/9/decline'),
       _post('request/9/retry'),
       _post('issue', {'issueType': 1, 'message': 'a', 'mediaId': 9}),
+      _post('issue', {
+        'issueType': 1,
+        'message': 'a',
+        'mediaId': 9,
+        'problemSeason': 2,
+      }),
+      _post('issue', {
+        'issueType': 1,
+        'message': 'a',
+        'mediaId': 9,
+        'problemSeason': 2,
+        'problemEpisode': 5,
+      }),
       _post('issue/4/comment', {'message': 'a'}),
       _post('issue/4/open'),
       _post('issue/4/resolved'),
@@ -213,6 +242,48 @@ void main() {
       _request(HttpMethod.put, 'api/v1/request/9', body: _movie),
       _post('request/9/pending'),
       _request(HttpMethod.delete, 'api/v1/issue/4'),
+      _request(HttpMethod.delete, 'api/v1/issue/4/comment'),
+      _request(HttpMethod.put, 'api/v1/issueComment/4', body: {'message': 'a'}),
+      _request(HttpMethod.delete, 'api/v1/issueComment/4'),
+      _get('issue', query: _paging),
+      _get(
+        'issue',
+        query: {
+          ..._paging,
+          'filter': ['bogus'],
+        },
+      ),
+      _get(
+        'issue',
+        query: {
+          ..._paging,
+          'filter': ['open', 'resolved'],
+        },
+      ),
+      _get(
+        'issue',
+        query: {
+          ..._paging,
+          'filter': ['all'],
+          'sort': ['created'],
+        },
+      ),
+      _get(
+        'issue',
+        query: {
+          ..._paging,
+          'filter': ['all'],
+          'createdBy': ['2'],
+        },
+      ),
+      _get(
+        'issue/count',
+        query: {
+          'filter': ['open'],
+        },
+      ),
+      _post('issue/count'),
+      _request(HttpMethod.delete, 'api/v1/issue/count'),
       _post('request', {..._movie, 'userId': 1}),
       _post('request', {..._movie, 'rootFolder': '/x'}),
       _post('request', {
@@ -243,6 +314,46 @@ void main() {
         'message': 'a',
         'mediaId': 9,
         'userId': 1,
+      }),
+      for (final bad in ['two', '0', '-1', '1.5', '1e3', '', '1234567'])
+        _post('issue', {
+          'issueType': 1,
+          'message': 'a',
+          'mediaId': 9,
+          'problemSeason': bad,
+        }),
+      _post('issue', {
+        'issueType': 1,
+        'message': 'a',
+        'mediaId': 9,
+        'problemEpisode': 0,
+      }),
+      _post('issue', {
+        'issueType': 1,
+        'message': 'a',
+        'mediaId': 9,
+        'problemSeason': 2,
+        'problemEpisode': -3,
+      }),
+      _post('issue', {
+        'issueType': 1,
+        'message': 'a',
+        'mediaId': 9,
+        'problemSeason': [2],
+      }),
+      _post('issue', {
+        'issueType': 1,
+        'message': 'a',
+        'mediaId': 9,
+        'problemseason': 2,
+      }),
+      _post('issue', {
+        'issueType': 1,
+        'message': 'a',
+        'mediaId': 9,
+        'problemSeason': 2,
+        'problemEpisode': 5,
+        'problemSeries': 1,
       }),
       _post('auth/jellyfin', {
         'username': 'a',

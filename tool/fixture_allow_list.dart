@@ -183,6 +183,8 @@ final _fieldValues = <String, Set<String>>{
     'You do not have permission to make 4K movie requests.',
     'This media is blocklisted.',
     'Only pending requests can be approved or declined.',
+    'Only failed requests can be retried.',
+    'Issue not found.',
     'You do not have permission to delete this request.',
     'Request not found.',
     'Media does not exist.',
