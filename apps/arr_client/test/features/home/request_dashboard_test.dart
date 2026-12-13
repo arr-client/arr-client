@@ -36,7 +36,8 @@ RequestBoard _board({
   RequestCounts counts = _counts,
   RequestScope scope = RequestScope.everyone,
   Quota? quota = _quota,
-}) => RequestBoard(counts: counts, scope: scope, quota: quota);
+  OpenIssues? issues,
+}) => RequestBoard(counts: counts, scope: scope, quota: quota, issues: issues);
 
 class _Server implements RequestOverview {
   var answer = _board();
@@ -663,6 +664,197 @@ void main() {
     expectTextFits(find.text('Movie requests: 2 of 5 used in the last 7 days'));
     expect(tester.takeException(), isNull);
     await harness.stop(tester);
+  });
+
+  group('the open issues', () {
+    const everyone = OpenIssues(open: 4, scope: RequestScope.everyone);
+    const own = OpenIssues(open: 2, scope: RequestScope.own);
+
+    testWidgets('the page counts the server issues in words and orange', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      harness.server.answer = _board(issues: everyone);
+      await harness.pump(tester);
+
+      expect(find.text('4 issues are open on this server'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('request-open-issues')),
+          matching: find.byIcon(Icons.error_outline),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        _colourOf(tester, '4 issues are open on this server'),
+        _states(tester, 'Declined').needsAttention.container,
+      );
+      await harness.stop(tester);
+    });
+
+    testWidgets('a member is told the count is of their own issues', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(
+        tester,
+        size: const Size(400, 2400),
+        permissions: const {ServicePermission.viewIssues},
+      );
+      harness.server.answer = _board(scope: RequestScope.own, issues: own);
+      await harness.pump(tester);
+
+      expect(find.text('2 of your issues are open'), findsOneWidget);
+      expect(find.textContaining('on this server'), findsNothing);
+      expect(find.textContaining('4'), findsNothing);
+      await harness.stop(tester);
+    });
+
+    testWidgets('one open issue is worded in the singular', (tester) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      harness.server.answer = _board(
+        issues: const OpenIssues(open: 1, scope: RequestScope.everyone),
+      );
+      await harness.pump(tester);
+
+      expect(find.text('1 issue is open on this server'), findsOneWidget);
+      await harness.stop(tester);
+    });
+
+    testWidgets('no open issue is said in words and not coloured', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      harness.server.answer = _board(
+        issues: const OpenIssues(open: 0, scope: RequestScope.everyone),
+      );
+      await harness.pump(tester);
+
+      expect(find.text('No open issues on this server'), findsOneWidget);
+      expect(
+        _colourOf(tester, 'No open issues on this server'),
+        isNot(_states(tester, 'Declined').needsAttention.container),
+      );
+      await harness.stop(tester);
+    });
+
+    testWidgets('an account without issue rights is shown no count', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(
+        tester,
+        size: const Size(400, 2400),
+        permissions: const {},
+      );
+      harness.server.answer = _board(scope: RequestScope.own);
+      await harness.pump(tester);
+
+      expect(find.byKey(const ValueKey('request-open-issues')), findsNothing);
+      expect(find.textContaining('open'), findsNothing);
+      await harness.stop(tester);
+    });
+
+    testWidgets('a count that could not be read leaves the rest of the page', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      await harness.pump(tester);
+
+      expect(find.byKey(const ValueKey('request-open-issues')), findsNothing);
+      expect(find.text('Waiting for approval'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(
+        find.text('Movie requests: 2 of 5 used in the last 7 days'),
+        findsOneWidget,
+      );
+      await harness.stop(tester);
+    });
+
+    testWidgets('the Home tile shows the server count in words and orange', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(
+        tester,
+        size: const Size(400, 1400),
+        tiles: true,
+      );
+      harness.server.answer = _board(issues: everyone);
+      await harness.pump(tester);
+
+      expect(find.text('4 open issues'), findsOneWidget);
+      expect(find.byIcon(Icons.error_outline), findsNWidgets(2));
+      expect(harness.server.reads, 1);
+      await harness.stop(tester);
+    });
+
+    testWidgets('the Home tile of a member says the issues are their own', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(
+        tester,
+        size: const Size(400, 1400),
+        tiles: true,
+        permissions: const {ServicePermission.viewIssues},
+      );
+      harness.server.answer = _board(scope: RequestScope.own, issues: own);
+      await harness.pump(tester);
+
+      expect(find.text('2 of your issues open'), findsOneWidget);
+      expect(find.textContaining('open issues'), findsNothing);
+      await harness.stop(tester);
+    });
+
+    testWidgets('the Home tile hides a count of nothing and an unread one', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(
+        tester,
+        size: const Size(400, 1400),
+        tiles: true,
+      );
+      harness.server.answer = _board(
+        issues: const OpenIssues(open: 0, scope: RequestScope.everyone),
+      );
+      await harness.pump(tester);
+
+      expect(find.textContaining('issue'), findsNothing);
+      expect(find.text('7 available'), findsOneWidget);
+      await harness.stop(tester);
+    });
+
+    for (final tiles in [false, true]) {
+      for (final (name, trueBlack) in [
+        ('light and dark', false),
+        ('light and true black', true),
+      ]) {
+        for (final scale in [1.0, 2.0, 3.0]) {
+          testWidgets('is accessible at 320 dp and ${scale * 100}% text, '
+              '${tiles ? 'Home tile' : 'service page'}, $name theme', (
+            tester,
+          ) async {
+            final semantics = tester.ensureSemantics();
+            final harness = await _Harness.start(
+              tester,
+              size: const Size(320, 640),
+              tiles: tiles,
+              permissions: const {ServicePermission.viewIssues},
+            );
+            harness.server.answer = _board(
+              scope: RequestScope.own,
+              issues: own,
+            );
+            await harness.pump(tester, textScale: scale, trueBlack: trueBlack);
+
+            expect(tester.takeException(), isNull);
+            if (!tiles) {
+              expectTextFits(find.text('2 of your issues are open'));
+            }
+            await expectAccessibleThroughout(tester, pages: 200);
+            semantics.dispose();
+            await harness.stop(tester);
+          });
+        }
+      }
+    }
   });
 
   for (final tiles in [false, true]) {

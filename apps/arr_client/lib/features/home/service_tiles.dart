@@ -180,6 +180,8 @@ class ServiceTile extends StatelessWidget {
         ),
         TileCounterKind.requestsDeclined => strings.tileRequestsDeclined(count),
         TileCounterKind.requestsFailed => strings.tileRequestsFailed(count),
+        TileCounterKind.openIssues => strings.tileOpenIssues(count),
+        TileCounterKind.ownOpenIssues => strings.tileOwnOpenIssues(count),
         TileCounterKind.torrentsCompleted => strings.tileTorrentsCompleted(
           count,
         ),
@@ -227,6 +229,10 @@ class ServiceTile extends StatelessWidget {
       ),
       TileCounterKind.requestsDeclined => (states.missing, Icons.block),
       TileCounterKind.requestsFailed => (states.missing, Icons.error_outline),
+      TileCounterKind.openIssues || TileCounterKind.ownOpenIssues => (
+        states.needsAttention,
+        Icons.error_outline,
+      ),
       TileCounterKind.downSpeed => (states.downloading, Icons.arrow_downward),
       TileCounterKind.upSpeed => (states.downloaded, Icons.arrow_upward),
       TileCounterKind.downloading

@@ -34,6 +34,8 @@ enum TileCounterKind {
   requestsAvailable,
   requestsDeclined,
   requestsFailed,
+  openIssues,
+  ownOpenIssues,
   problems,
   indexersOn,
   indexersPaused,
@@ -302,6 +304,13 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
                   (
                     kind: TileCounterKind.requestsFailed,
                     count: board.counts.failed,
+                  ),
+                if (board?.issues case final issues? when issues.open > 0)
+                  (
+                    kind: issues.scope == RequestScope.everyone
+                        ? TileCounterKind.openIssues
+                        : TileCounterKind.ownOpenIssues,
+                    count: issues.open,
                   ),
               ],
               if (boards != null) ...[
