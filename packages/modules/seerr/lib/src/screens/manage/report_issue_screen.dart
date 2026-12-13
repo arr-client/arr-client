@@ -36,6 +36,8 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
   var _type = IssueType.video;
   int? _season;
   int? _episode;
+  int? _shownSeason;
+  int? _shownEpisode;
 
   TitleKey get _key => (widget.source, widget.wanted);
 
@@ -51,7 +53,12 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
     super.dispose();
   }
 
-  Future<void> _refresh() => ref.read(titleProvider(_key).notifier).refresh();
+  Future<void> _refresh() {
+    ref
+      ..invalidate(seasonsProvider)
+      ..invalidate(seasonEpisodesProvider);
+    return ref.read(titleProvider(_key).notifier).refresh();
+  }
 
   Future<void> _send(DiscoveryTitle title) async {
     final strings = SeerrLocalizations.of(context);
@@ -70,8 +77,8 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
     }
     final source = widget.source;
     final type = _type;
-    final season = _season;
-    final episode = season == null ? null : _episode;
+    final season = _shownSeason;
+    final episode = season == null ? null : _shownEpisode;
     final sending = ref
         .read(manageSendsProvider.notifier)
         .send<Issue>(
@@ -145,6 +152,8 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
       ],
       _ => const <int>[],
     };
+    _shownSeason = null;
+    _shownEpisode = null;
     final failed = switch (seasons) {
       AsyncData(value: Err()) || AsyncError() => true,
       _ => false,
@@ -164,7 +173,7 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
       else if (numbers.isNotEmpty) ...[
         _Pick(
           label: strings.reportSeasonLabel,
-          value: _season,
+          value: numbers.contains(_season) ? _season : null,
           none: strings.reportWholeSeries,
           options: {
             for (final number in numbers) number: strings.seasonNumber(number),
@@ -174,7 +183,8 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
             _episode = null;
           }),
         ),
-        if (_season case final season?) ..._episodes(context, season),
+        if (_season case final season? when numbers.contains(season))
+          ..._episodes(context, season),
       ],
     ];
   }
@@ -195,10 +205,12 @@ class _ReportIssueScreenState extends ConsumerState<ReportIssueScreen> {
       ],
       _ => const <int>[],
     };
+    _shownSeason = season;
     final failed = switch (episodes) {
       AsyncData(value: Err()) || AsyncError() => true,
       _ => false,
     };
+    if (numbers.contains(_episode)) _shownEpisode = _episode;
     return [
       const SizedBox(height: 12),
       if (failed)

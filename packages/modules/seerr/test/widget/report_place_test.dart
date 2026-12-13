@@ -20,15 +20,20 @@ class _Server extends FakeSeerr {
 
   final bool episodesRead;
 
+  int? failSeasonsAfter;
+
+  bool failEpisodes = false;
+
   @override
   Answer decide(ServiceRequest request) {
     if (request.path == 'api/v1/tv/1100' &&
-        !seasonsRead &&
-        reads('tv/1100').length > 1) {
+        (failSeasonsAfter != null &&
+                reads('tv/1100').length > failSeasonsAfter! ||
+            !seasonsRead && reads('tv/1100').length > 1)) {
       return answered(500, '{"message":"x"}');
     }
     if (request.path == 'api/v1/tv/1100/season/1') {
-      return episodesRead
+      return episodesRead && !failEpisodes
           ? ok(fixture('tv_season'))
           : answered(500, '{"message":"x"}');
     }
@@ -167,6 +172,49 @@ void main() {
       await _send(tester);
 
       expect(_body(server)['problemSeason'], 2);
+      expect(_body(server).containsKey('problemEpisode'), isFalse);
+    });
+
+    testWidgets('sends no season when a refresh cannot read the seasons', (
+      tester,
+    ) async {
+      final server = _Server();
+      await openSeerr(tester, server, at: _series);
+      await _choose(tester, 'Season', 'Season 1');
+      await _choose(tester, 'Episode', 'Episode 2');
+
+      server.failSeasonsAfter = server.reads('tv/1100').length + 1;
+      await tapOn(tester, find.byIcon(Icons.refresh));
+      expect(
+        find.text(
+          'The seasons of this series could not be read, so the report will be about the whole series.',
+        ),
+        findsOneWidget,
+      );
+      await _send(tester);
+
+      expect(_body(server).keys, {'issueType', 'message', 'mediaId'});
+    });
+
+    testWidgets('sends no episode when a refresh cannot read the episodes', (
+      tester,
+    ) async {
+      final server = _Server();
+      await openSeerr(tester, server, at: _series);
+      await _choose(tester, 'Season', 'Season 1');
+      await _choose(tester, 'Episode', 'Episode 2');
+
+      server.failEpisodes = true;
+      await tapOn(tester, find.byIcon(Icons.refresh));
+      expect(
+        find.text(
+          'The episodes of this season could not be read, so the report will name the season only.',
+        ),
+        findsOneWidget,
+      );
+      await _send(tester);
+
+      expect(_body(server)['problemSeason'], 1);
       expect(_body(server).containsKey('problemEpisode'), isFalse);
     });
 
