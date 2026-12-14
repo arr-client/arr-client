@@ -837,7 +837,7 @@ void main() {
         music ? 'POST albumstudio' : 'POST bookshelf',
         body: {
           music ? 'artist' : 'authors': [
-            {'id': 1},
+            {'id': 1, if (music) 'monitored': true},
           ],
           'monitoringOptions': {'monitor': 'missing'},
         },
