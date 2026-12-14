@@ -127,8 +127,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Previous series'), findsNothing);
-      expect(find.bySemanticsLabel('Next series: ${order[1]['title']}'),
-          findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Next series: ${order[1]['title']}'),
+        findsOneWidget,
+      );
       await screens.back(tester);
       await _open(tester, screens, order[1]['id']! as int);
 
