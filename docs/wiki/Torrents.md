@@ -89,6 +89,9 @@ paths and keys hidden.
 ## Limits
 
 A qBittorrent with about 42,000 torrents (fewer when the names, folders, categories and tags are long) answers
-more than the app reads at once, 64 MiB, and the app says the answer could not be read. It was measured on 5.3.1:
+more than the app reads at once, 64 MiB, and the app says **"This list is too large to read"** (with an error icon and a Retry button).
+It then stops reading the list by itself: it reads it again only when you tap Retry, pull down or tap Refresh, or when the connection to the
+server changes (a different address or sign-in makes a new connection). Opening the screen again, the queue rows and the health check do not repeat
+the download. If the list has become small enough, the next tap shows it. It was measured on 5.3.1:
 20,000 short torrents are 32 MB and take about 5 seconds the first time, 41,000 are 65 MB and take about 14 seconds,
 and 42,600 fail. qBittorrent 4.4.5 needed 2.7 to 3.3 seconds for every read of 20,000 torrents, even when nothing changed. The screen was tested with 100000 torrents in the app's own tests.

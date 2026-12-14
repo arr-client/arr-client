@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 
 import '../api/qbittorrent_api.dart';
+import '../l10n/texts.dart';
 import '../models/torrent_store.dart';
 
 final class TorrentFeed {
@@ -20,8 +21,15 @@ final class TorrentFeed {
 
   TorrentSnapshot? get last => _store.snapshot;
 
-  ServiceResult<TorrentSnapshot> read() =>
-      _reading ??= _sync().whenComplete(() => _reading = null);
+  bool _tooLarge = false;
+
+  bool get tooLarge => _tooLarge;
+
+  ServiceResult<TorrentSnapshot> read({bool retry = false}) {
+    if (retry) _tooLarge = false;
+    if (_tooLarge) return Future.value(const Err(_listTooLarge));
+    return _reading ??= _sync().whenComplete(() => _reading = null);
+  }
 
   ServiceResult<TorrentSnapshot> _sync() async {
     try {
@@ -29,6 +37,10 @@ final class TorrentFeed {
       for (var attempt = 0; attempt < 2; attempt++) {
         final answer = await _api.maindata(requested);
         switch (answer) {
+          case Err(error: MalformedResponse(tooLarge: true)):
+            _store.forget();
+            _tooLarge = true;
+            return const Err(_listTooLarge);
           case Err(:final error):
             _store.forget();
             return Err(error);
@@ -54,3 +66,5 @@ final class TorrentFeed {
     }
   }
 }
+
+const _listTooLarge = NotReady(listTooLarge);

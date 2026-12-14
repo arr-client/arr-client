@@ -36,10 +36,14 @@ final class TorrentListController extends Notifier<ViewState<TorrentSnapshot>> {
     };
   }
 
-  Future<void> reload() async {
+  Future<void> reload() => _read(retry: false);
+
+  Future<void> retry() => _read(retry: true);
+
+  Future<void> _read({required bool retry}) async {
     if (state is ViewError<TorrentSnapshot>) state = const ViewLoading();
     final number = ++_reads;
-    final answer = await feed.read();
+    final answer = await feed.read(retry: retry);
     if (!ref.mounted || number != _reads) return;
     state = switch (answer) {
       Ok(:final value) => ViewData(value),

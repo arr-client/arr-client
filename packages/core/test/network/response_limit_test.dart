@@ -70,14 +70,20 @@ void main() {
     final server = await _serving(_limit + 1);
     final client = clientFor(settingsFor(server.url()));
 
-    expectFailure<MalformedResponse>(await client.send(_read()));
+    expect(
+      expectFailure<MalformedResponse>(await client.send(_read())).tooLarge,
+      isTrue,
+    );
   });
 
   test('a chunked answer without a length is cut off over the limit', () async {
     final server = await _serving(_limit + 1, chunked: true);
     final client = clientFor(settingsFor(server.url()));
 
-    expectFailure<MalformedResponse>(await client.send(_read()));
+    expect(
+      expectFailure<MalformedResponse>(await client.send(_read())).tooLarge,
+      isTrue,
+    );
   });
 
   test('an answer that claims too much is refused before it is read', () async {
@@ -86,7 +92,10 @@ void main() {
     });
     final client = clientFor(settingsFor(server.url()));
 
-    expectFailure<MalformedResponse>(await client.send(_read()));
+    expect(
+      expectFailure<MalformedResponse>(await client.send(_read())).tooLarge,
+      isTrue,
+    );
   });
 
   test('an endless answer stops the download', () async {

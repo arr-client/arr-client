@@ -84,9 +84,9 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
     final controller = ref.read(torrentListProvider(feed).notifier);
     final view = ref.watch(torrentViewProvider(feed));
     final viewController = ref.read(torrentViewProvider(feed).notifier);
-    void refresh() => unawaited(controller.reload());
+    void refresh() => unawaited(controller.retry());
     return RefreshIndicator(
-      onRefresh: controller.reload,
+      onRefresh: controller.retry,
       child: StateScaffold<TorrentSnapshot>(
         state: ref.watch(torrentListProvider(feed)),
         onRetry: refresh,
