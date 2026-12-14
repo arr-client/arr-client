@@ -16,6 +16,7 @@ final class DiscoveryTitle {
     this.poster,
     this.requestStatus,
     this.requestStatus4k,
+    this.hasActiveRequest = false,
   });
 
   final int tmdbId;
@@ -39,4 +40,6 @@ final class DiscoveryTitle {
   final RequestStatus? requestStatus;
 
   final RequestStatus? requestStatus4k;
+
+  final bool hasActiveRequest;
 }

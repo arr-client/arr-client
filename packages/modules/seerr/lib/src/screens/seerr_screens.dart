@@ -4,11 +4,13 @@ import 'package:ui/ui.dart';
 
 import '../routes.dart';
 import 'account_screen.dart';
+import 'collection_screen.dart';
 import 'discover_screen.dart';
 import 'manage/issue_screen.dart';
 import 'manage/issues_screen.dart';
 import 'manage/report_issue_screen.dart';
 import 'manage/requests_screen.dart';
+import 'person_screen.dart';
 import 'quota_screen.dart';
 import 'request_screen.dart';
 import 'season_screen.dart';
@@ -58,6 +60,30 @@ List<ModuleScreen> seerrScreens(
         ),
         null => gone(),
       },
+    ),
+    ModuleScreen(
+      path: personPattern,
+      builder: (context, instance, parameters) =>
+          switch (int.tryParse(parameters['personId'] ?? '')) {
+            final id? => PersonScreen(
+              key: ValueKey(id),
+              source: sourceOf(instance),
+              id: id,
+            ),
+            null => gone(),
+          },
+    ),
+    ModuleScreen(
+      path: collectionPattern,
+      builder: (context, instance, parameters) =>
+          switch (int.tryParse(parameters['collectionId'] ?? '')) {
+            final id? => CollectionScreen(
+              key: ValueKey(id),
+              source: sourceOf(instance),
+              id: id,
+            ),
+            null => gone(),
+          },
     ),
     ModuleScreen(
       path: seasonPattern,

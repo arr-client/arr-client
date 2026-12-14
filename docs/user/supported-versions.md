@@ -10,7 +10,8 @@ The minimums below are what the app enforces and aims to support. **Only Sonarr 
 [verification matrix](../verification-matrix.md), which records what has been checked, marks Sonarr
 verified (4.0.0.748 and 5.0.0.3041, in seven rounds on an emulator; what only a person can check is
 listed and not claimed), Radarr, Lidarr, Readarr, Bookshelf, Prowlarr, Bazarr and qBittorrent partly verified and
-every other row unverified. Readarr was run as 0.4.18.2805 and Bookshelf as 0.4.21.182, against the servers
+every other row unverified, except Seerr 3.5.2 and Jellyseerr 2.7.3, which `main` marks partly verified after a round that is **not part of
+v0.9.0-beta.1** (it is in the next release; in v0.9.0-beta.1 Seerr, Overseerr and Jellyseerr are unverified). Readarr was run as 0.4.18.2805 and Bookshelf as 0.4.21.182, against the servers
 without a screen; no other version was run. Prowlarr was run as 3.1.0.5799 and 1.17.2.4511, and refusals
 of older versions as 1.0.1.2220, against throwaway servers without a screen. Before Prowlarr 1.17 a grab that
 failed answered as if it had worked and the download client you chose was ignored, so the app refuses those
@@ -18,6 +19,11 @@ versions. Bazarr was run as 1.6.2 and 1.5.0 (and 1.4.5, which the app refuses), 
 local subtitle provider only, without a screen; no real subtitle provider was reached and no other version was run.
 Lidarr was run as 2.0.7.3849 and 3.1.6.5079 in three rounds against throwaway servers (the second with a first look at most screens on an emulator),
 and no other version was run; 2.0.0 to 2.0.6 are refused and everything from 3.2 on was not run.
+Since then the app sends no change to a Lidarr artist or a Readarr author while the server refreshes it (reproduced on Lidarr 3.1.6.5079 and Readarr
+0.4.18.2805; not run on a screen), and a manual import warns before it is sent and reports after when files were lost, which the app cannot prevent. Readarr
+and Bookshelf remain only partly verified: adapters only, no screen. The Bazarr upload of a subtitle file was sent to Bazarr 1.6.2 and 1.5.0 with
+`curl`, not from the app and with no real provider. qBittorrent's requests (sign-in, the feed, details, files, trackers, the Status page reads) were run through the app's adapters
+against six real servers, 4.4.3.1 to 5.3.1; its screens were tested on recordings only and none was run on a phone or an emulator.
 
 | Service | Minimum | Newer-version notice above | Status |
 |---|---|---|---|
@@ -56,7 +62,7 @@ Best effort, which means they are meant to work but are not promised:
   Other successors than Bookshelf are not claimed. On 2026-12-09 a stock Readarr 0.4.18.2805 pointed at
   `https://api.bookinfo.pro` found authors and books by name, while Bookshelf 0.4.21.182 with its default
   source failed every name search (its own call to Goodreads answered 403) and found them only by id.
-- qBittorrent is only read, for download progress and for the list of its torrents (a Torrents screen on its service page). The app changes nothing in it: no pause, no remove, no add, no limit, no category or tag. Both the 4.4 states (`pausedDL`) and the 5.x ones (`stoppedDL`) are read.
+- qBittorrent is only read, for download progress, for the list of its torrents (a Torrents screen on its service page), for one torrent's details, files and trackers, for its service page and Home tile, and for a Status page with its versions and a redacted log. The app changes nothing in it: no pause, no remove, no add, no limit, no category or tag, and no notifications. Both the 4.4 states (`pausedDL`) and the 5.x ones (`stoppedDL`) are read. The requests were run on six versions; the screens were not run on a device or an emulator. A list of more than about 42,000 torrents cannot be read ([#622](https://github.com/arr-client/arr-client/issues/622)).
 
 SABnzbd, NZBGet, Transmission, Deluge and media servers such as Jellyfin and Plex are not supported
 as services.
@@ -230,7 +236,7 @@ indexer and qBittorrent: the connection and its failures, the library, the artis
 existing folder, monitoring and edits, commands, interactive search and grab, the queue, history, blocklist, a manual import, Wanted, the calendar, rename,
 retag, edition and quality, deletes, and the system reads. Everything read and wrote as designed except two findings:
 [#593](https://github.com/arr-client/arr-client/issues/593), where a manual import over files whose names were taken deleted the old files and
-imported nothing, on 2.0.7.3849 and (reproduced afterwards) on 3.1.6.5079; the app warns before and reports after, and does not prevent it, and [#594](https://github.com/arr-client/arr-client/issues/594), where an artist set to None stayed unmonitored after a later monitor option (fixed afterwards: a monitor option other than None also monitors the artist, as recorded on both versions).
+imported nothing, on 2.0.7.3849 and (reproduced afterwards) on 3.1.6.5079; the app warns before and reports after, and does not prevent it, and [#594](https://github.com/arr-client/arr-client/issues/594), where an artist set to None stayed unmonitored after a later monitor option (fixed on `main` after v0.9.0-beta.1, not in it: a monitor option other than None also monitors the artist, as recorded on both versions).
 Of the 2.0 line only **2.0.7.3849** was run, so on 2026-12-11 the minimum was raised from 2.0 to **2.0.7** (the app refuses 2.0.0 to 2.0.6, which were never run). Lidarr 2.0.7.3849 could not sign in to
 qBittorrent 5.3.1 (the only 5.x tried); 4.4.5 worked with it. The [release
 checks](../release-checks.md#round-3-the-whole-lidarr-module-on-main-against-both-versions) have the results, and the device checklist is

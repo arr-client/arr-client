@@ -998,6 +998,25 @@ void main() {
       });
     });
 
+    test('Seerr crew job keeps Director and redacts every other job', () {
+      expect(
+        FixtureSanitizer().sanitizeJson({
+          'crew': [
+            {'job': 'Director', 'name': 'a person'},
+            {'job': 'Screenplay', 'name': 'another'},
+            {'job': 'director'},
+          ],
+        }),
+        {
+          'crew': [
+            {'job': 'Director', 'name': 'redacted-1'},
+            {'job': 'redacted-2', 'name': 'redacted-3'},
+            {'job': 'redacted-4'},
+          ],
+        },
+      );
+    });
+
     test('no other key with that many digits, and no other value there', () {
       expect(
         FixtureSanitizer().sanitizeJson({

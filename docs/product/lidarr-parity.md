@@ -23,7 +23,7 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (done: three real-server rounds, release notes, wiki and a device checklist; Lidarr stays partly verified).
-- P1 found by the third round: #593 (a manual import that replaces files can delete them and import nothing, on both 2.0.7.3849 and 3.1.6.5079; the app now warns before and reports after, it does not prevent it). P3: #594 (a monitor option after None left the artist unmonitored; fixed: any option but None now also monitors the artist and the sheet says so first). Manual import for music (deletion warning, album, release and track pickers) is not listed as fine while #593 is open.
+- P1 found by the third round: #593 (a manual import that replaces files can delete them and import nothing, on both 2.0.7.3849 and 3.1.6.5079; the app now warns before and reports after, it does not prevent it). P3: #594 (a monitor option after None left the artist unmonitored; fixed on `main` after v0.9.0-beta.1 (not in that release): any option but None now also monitors the artist and the sheet says so first). Manual import for music (deletion warning, album, release and track pickers) is not listed as fine while #593 is open.
 - P2: #420 (statistics: albums by type; the service page dashboard is done).
 - Already fine and not to be redone: interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 

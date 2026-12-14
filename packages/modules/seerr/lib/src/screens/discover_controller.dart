@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../adapters/extras.dart';
 import 'seerr_source.dart';
 import 'title_news.dart';
 
@@ -40,6 +41,8 @@ final class DiscoverState {
     this.loadingMore = false,
     this.moreFailure,
     this.reads = const {},
+    this.rules,
+    this.hide,
   });
 
   final DiscoverQuery query;
@@ -64,6 +67,24 @@ final class DiscoverState {
 
   final Map<DiscoveryRef, TitleRead> reads;
 
+  final HideRules? rules;
+
+  final bool? hide;
+
+  bool get hiding => hide ?? rules?.any ?? false;
+
+  bool get filters => hiding && rules != null && query.term.isEmpty;
+
+  List<DiscoveryTitle>? get shown => switch (items) {
+    final items? when filters => [
+      for (final title in items)
+        if (!rules!.hides(title)) title,
+    ],
+    final items => items,
+  };
+
+  int get hiddenCount => (items?.length ?? 0) - (shown?.length ?? 0);
+
   DiscoverState _with({
     List<DiscoveryTitle>? items,
     int? page,
@@ -74,6 +95,8 @@ final class DiscoverState {
     bool loadingMore = false,
     ServiceFailure? moreFailure,
     Map<DiscoveryRef, TitleRead>? reads,
+    HideRules? rules,
+    bool? hide,
   }) => DiscoverState(
     query: query,
     listing: listing,
@@ -86,6 +109,8 @@ final class DiscoverState {
     loadingMore: loadingMore,
     moreFailure: moreFailure,
     reads: reads ?? this.reads,
+    rules: rules ?? this.rules,
+    hide: hide ?? this.hide,
   );
 }
 
@@ -128,16 +153,33 @@ final class DiscoverController extends Notifier<DiscoverState> {
       listing: Object(),
       loading: true,
       reads: _dropReads(),
+      rules: state.rules,
+      hide: state.hide,
     );
     await refresh();
   }
+
+  void hideListed({required bool hide}) => state = state._with(
+    hide: hide,
+    failure: state.failure,
+    loading: state.loading,
+    loadingMore: state.loadingMore,
+    moreFailure: state.moreFailure,
+  );
 
   Future<void> refresh() async {
     if (!ref.mounted) return;
     final load = ++_load;
     state = state._with(loading: true);
-    final answer = await _read(1);
+    final (rules, answer) = await (
+      source.guard(source.titles.hiding),
+      _read(1),
+    ).wait;
     if (!ref.mounted || load != _load) return;
+    final known = switch (rules) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
     state = switch (answer) {
       Ok(:final value) => state._with(
         items: List.unmodifiable(value.items),
@@ -145,8 +187,9 @@ final class DiscoverController extends Notifier<DiscoverState> {
         hasMore: value.hasMore,
         fetchedAt: DateTime.now(),
         reads: _dropReads(),
+        rules: known,
       ),
-      Err(:final error) => state._with(failure: error),
+      Err(:final error) => state._with(failure: error, rules: known),
     };
   }
 

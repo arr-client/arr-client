@@ -1,0 +1,422 @@
+{
+  "page": 1,
+  "totalPages": 1001,
+  "totalResults": 20001,
+  "results": [
+    {
+      "id": 623,
+      "firstAirDate": "1996-04-08",
+      "genreIds": [
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2876",
+      "originCountry": [
+        "redacted-37"
+      ],
+      "originalLanguage": "en",
+      "originalName": "redacted-2876",
+      "overview": "redacted-2877",
+      "popularity": 7.3186,
+      "voteAverage": 7.923,
+      "voteCount": 26,
+      "backdropPath": "/redacted/2878.jpg",
+      "posterPath": "/redacted/2879.jpg"
+    },
+    {
+      "id": 30083,
+      "firstAirDate": "1993-12-12",
+      "genreIds": [
+        16,
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2880",
+      "originCountry": [
+        "redacted-2881"
+      ],
+      "originalLanguage": "ja",
+      "originalName": "redacted-2882",
+      "overview": "redacted-2883",
+      "popularity": 12.0425,
+      "voteAverage": 6.7,
+      "voteCount": 12,
+      "backdropPath": "/redacted/2884.jpg",
+      "posterPath": "/redacted/2885.jpg"
+    },
+    {
+      "id": 128904,
+      "firstAirDate": "2022-06-12",
+      "genreIds": [
+        18,
+        80,
+        9648
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2886",
+      "originCountry": [
+        "redacted-37"
+      ],
+      "originalLanguage": "en",
+      "originalName": "redacted-2886",
+      "overview": "redacted-2887",
+      "popularity": 26.5378,
+      "voteAverage": 7.5,
+      "voteCount": 230,
+      "backdropPath": "/redacted/2888.jpg",
+      "posterPath": "/redacted/2889.jpg"
+    },
+    {
+      "id": 292,
+      "firstAirDate": "2005-12-12",
+      "genreIds": [
+        16,
+        35,
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2890",
+      "originCountry": [
+        "redacted-37"
+      ],
+      "originalLanguage": "en",
+      "originalName": "redacted-2890",
+      "overview": "redacted-2891",
+      "popularity": 15.9515,
+      "voteAverage": 8,
+      "voteCount": 112,
+      "backdropPath": "/redacted/2892.jpg",
+      "posterPath": "/redacted/2893.jpg"
+    },
+    {
+      "id": 282696,
+      "firstAirDate": "2026-05-22",
+      "genreIds": [
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2894",
+      "originCountry": [
+        "redacted-2895"
+      ],
+      "originalLanguage": "ca",
+      "originalName": "redacted-2896",
+      "overview": "redacted-2897",
+      "popularity": 4.592,
+      "voteAverage": 8.8,
+      "voteCount": 10,
+      "backdropPath": "/redacted/2898.jpg",
+      "posterPath": "/redacted/2899.jpg"
+    },
+    {
+      "id": 314465,
+      "firstAirDate": "1981-04-27",
+      "genreIds": [
+        18,
+        9648,
+        10766
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2900",
+      "originCountry": [
+        "redacted-2901"
+      ],
+      "originalLanguage": "es",
+      "originalName": "redacted-2900",
+      "overview": "",
+      "popularity": 13.6978,
+      "voteAverage": 9,
+      "voteCount": 2,
+      "backdropPath": "/redacted/2902.jpg",
+      "posterPath": "/redacted/2903.jpg"
+    },
+    {
+      "id": 245327,
+      "firstAirDate": "2024-04-19",
+      "genreIds": [
+        18,
+        80
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2904",
+      "originCountry": [
+        "redacted-2905"
+      ],
+      "originalLanguage": "da",
+      "originalName": "redacted-2904",
+      "overview": "redacted-2906",
+      "popularity": 3.3207,
+      "voteAverage": 6.571,
+      "voteCount": 7,
+      "backdropPath": "/redacted/2907.jpg",
+      "posterPath": "/redacted/2908.jpg"
+    },
+    {
+      "id": 95946,
+      "firstAirDate": "2019-04-09",
+      "genreIds": [
+        9648,
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2909",
+      "originCountry": [
+        "redacted-2910"
+      ],
+      "originalLanguage": "zh",
+      "originalName": "redacted-2911",
+      "overview": "redacted-2912",
+      "popularity": 2.7146,
+      "voteAverage": 8,
+      "voteCount": 1,
+      "backdropPath": "/redacted/2913.jpg",
+      "posterPath": "/redacted/2914.jpg"
+    },
+    {
+      "id": 95459,
+      "firstAirDate": "2019-09-26",
+      "genreIds": [
+        9648,
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2915",
+      "originCountry": [
+        "redacted-2910"
+      ],
+      "originalLanguage": "zh",
+      "originalName": "redacted-2916",
+      "overview": "redacted-2917",
+      "popularity": 3.5568,
+      "voteAverage": 8.3,
+      "voteCount": 10,
+      "backdropPath": "/redacted/2918.jpg",
+      "posterPath": "/redacted/2919.jpg"
+    },
+    {
+      "id": 95467,
+      "firstAirDate": "2019-11-15",
+      "genreIds": [
+        35,
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2920",
+      "originCountry": [
+        "redacted-2901"
+      ],
+      "originalLanguage": "es",
+      "originalName": "redacted-2921",
+      "overview": "redacted-2922",
+      "popularity": 4.419,
+      "voteAverage": 7.5,
+      "voteCount": 168,
+      "backdropPath": "/redacted/2923.jpg",
+      "posterPath": "/redacted/2924.jpg"
+    },
+    {
+      "id": 282471,
+      "firstAirDate": "2025-10-27",
+      "genreIds": [
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2925",
+      "originCountry": [
+        "redacted-2926"
+      ],
+      "originalLanguage": "th",
+      "originalName": "redacted-2927",
+      "overview": "redacted-2928",
+      "popularity": 8.1844,
+      "voteAverage": 8.459,
+      "voteCount": 37,
+      "backdropPath": "/redacted/2929.jpg",
+      "posterPath": "/redacted/2930.jpg"
+    },
+    {
+      "id": 61304,
+      "firstAirDate": "2014-09-08",
+      "genreIds": [
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2931",
+      "originCountry": [
+        "redacted-2932"
+      ],
+      "originalLanguage": "fr",
+      "originalName": "redacted-2931",
+      "overview": "redacted-2933",
+      "popularity": 4.8772,
+      "voteAverage": 8,
+      "voteCount": 2,
+      "backdropPath": "/redacted/2934.jpg",
+      "posterPath": "/redacted/2935.jpg"
+    },
+    {
+      "id": 61068,
+      "firstAirDate": "2014-05-06",
+      "genreIds": [
+        80,
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2936",
+      "originCountry": [
+        "redacted-2937"
+      ],
+      "originalLanguage": "it",
+      "originalName": "redacted-2938",
+      "overview": "redacted-2939",
+      "popularity": 24.4977,
+      "voteAverage": 8.018,
+      "voteCount": 623,
+      "backdropPath": "/redacted/2940.jpg",
+      "posterPath": "/redacted/2941.jpg"
+    },
+    {
+      "id": 61112,
+      "firstAirDate": "2014-07-27",
+      "genreIds": [
+        18,
+        10768
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2942",
+      "originCountry": [
+        "redacted-37"
+      ],
+      "originalLanguage": "en",
+      "originalName": "redacted-2942",
+      "overview": "redacted-2943",
+      "popularity": 17.2965,
+      "voteAverage": 7.017,
+      "voteCount": 145,
+      "backdropPath": "/redacted/2944.jpg",
+      "posterPath": "/redacted/2945.jpg"
+    },
+    {
+      "id": 282497,
+      "firstAirDate": "2026-06-07",
+      "genreIds": [
+        80
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2946",
+      "originCountry": [
+        "redacted-2910"
+      ],
+      "originalLanguage": "zh",
+      "originalName": "redacted-2947",
+      "overview": "redacted-2948",
+      "popularity": 4.4785,
+      "voteAverage": 5.5,
+      "voteCount": 4,
+      "backdropPath": "/redacted/2949.jpg",
+      "posterPath": "/redacted/2950.jpg"
+    },
+    {
+      "id": 61014,
+      "firstAirDate": "2014-08-08",
+      "genreIds": [
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2951",
+      "originCountry": [
+        "redacted-37"
+      ],
+      "originalLanguage": "en",
+      "originalName": "redacted-2951",
+      "overview": "redacted-2952",
+      "popularity": 15.8333,
+      "voteAverage": 7.853,
+      "voteCount": 548,
+      "backdropPath": "/redacted/2953.jpg",
+      "posterPath": "/redacted/2954.jpg"
+    },
+    {
+      "id": 314298,
+      "firstAirDate": "",
+      "genreIds": [
+        80,
+        35
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2955",
+      "originCountry": [
+        "redacted-2895"
+      ],
+      "originalLanguage": "es",
+      "originalName": "redacted-2956",
+      "overview": "redacted-2957",
+      "popularity": 1.3124,
+      "voteAverage": 0,
+      "voteCount": 0,
+      "backdropPath": null,
+      "posterPath": null
+    },
+    {
+      "id": 314138,
+      "firstAirDate": "2026-02-20",
+      "genreIds": [
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2958",
+      "originCountry": [
+        "redacted-2959"
+      ],
+      "originalLanguage": "sv",
+      "originalName": "redacted-2958",
+      "overview": "redacted-2960",
+      "popularity": 4.8335,
+      "voteAverage": 5.8,
+      "voteCount": 4,
+      "backdropPath": "/redacted/2961.jpg",
+      "posterPath": "/redacted/2962.jpg"
+    },
+    {
+      "id": 95734,
+      "firstAirDate": "2019-11-21",
+      "genreIds": [
+        18
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2963",
+      "originCountry": [
+        "redacted-2932"
+      ],
+      "originalLanguage": "fr",
+      "originalName": "redacted-2963",
+      "overview": "redacted-2964",
+      "popularity": 3.8174,
+      "voteAverage": 7.143,
+      "voteCount": 7,
+      "backdropPath": "/redacted/2965.jpg",
+      "posterPath": "/redacted/2966.jpg"
+    },
+    {
+      "id": 95744,
+      "firstAirDate": "2019-11-06",
+      "genreIds": [
+        18,
+        9648
+      ],
+      "mediaType": "tv",
+      "name": "redacted-2967",
+      "originCountry": [
+        "redacted-2926"
+      ],
+      "originalLanguage": "th",
+      "originalName": "redacted-2968",
+      "overview": "redacted-2969",
+      "popularity": 2.8865,
+      "voteAverage": 6.75,
+      "voteCount": 4,
+      "backdropPath": "/redacted/2970.jpg",
+      "posterPath": "/redacted/2971.jpg"
+    }
+  ]
+}
