@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../adapters/extras.dart';
 import '../l10n/generated/seerr_localizations.dart';
 import '../routes.dart';
 import 'discover_controller.dart';
@@ -159,6 +160,25 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     ],
                   ),
                 ),
+                if (state.rules case final rules?
+                    when rules.any && state.query.term.isEmpty)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: margin),
+                    child: SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(strings.hideSwitch),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(strings.hideNote(_kinds(strings, rules))),
+                          if (state.hiding && state.hiddenCount > 0)
+                            Text(strings.hiddenCount(state.hiddenCount)),
+                        ],
+                      ),
+                      value: state.hiding,
+                      onChanged: (hide) => _controller.hideListed(hide: hide),
+                    ),
+                  ),
               ],
             );
             return Column(
@@ -201,14 +221,16 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           ? ViewError(failure)
           : const ViewLoading(),
       onRetry: () => unawaited(_controller.refresh()),
-      isEmpty: (state) => state.items!.isEmpty && !state.hasMore,
+      isEmpty: (state) => state.shown!.isEmpty && !state.hasMore,
       emptyMessage: state.query.term.isEmpty
-          ? strings.browseEmpty
+          ? (state.filters && items!.isNotEmpty
+                ? strings.hiddenAll
+                : strings.browseEmpty)
           : strings.searchNone,
       builder: (context, state, {required isStale}) => LayoutBuilder(
         key: PageStorageKey(state.listing),
         builder: (context, constraints) {
-          final titles = state.items!;
+          final titles = state.shown!;
           return ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(
@@ -257,6 +279,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     );
   }
 }
+
+String _kinds(SeerrLocalizations strings, HideRules rules) => [
+  if (rules.available) strings.hideKindAvailable,
+  if (rules.requested) strings.hideKindRequested,
+  if (rules.blocklisted) strings.hideKindBlocklisted,
+].join(', ');
 
 DiscoveryRef _refOf(DiscoveryTitle title) =>
     DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId);

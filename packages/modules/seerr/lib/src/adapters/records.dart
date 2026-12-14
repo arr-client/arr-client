@@ -126,6 +126,7 @@ DiscoveryTitle discoveryTitle(
     availability4k: server.availability(media?['status4k']),
     requestStatus: _newestStatus(requests, is4k: false),
     requestStatus4k: _newestStatus(requests, is4k: true),
+    hasActiveRequest: media?['hasActiveRequest'] == true,
   );
 }
 
