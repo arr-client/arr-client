@@ -38,7 +38,7 @@ disk with the number of episode files, and the previous and next airing (tap one
 "in 3 days" and the exact date). **Links** opens TheTVDB, IMDb, TheMovieDB, TVmaze, Trakt or
 MDBList in your browser; the app never contacts those sites itself and no link carries a key.
 **More actions** on a series has a **Colour key** that names every state colour (Missing, Downloading, Downloaded, Partly downloaded, Needs attention, Unmonitored, Unreleased) with its icon and what it means. A complete series is green whether it continues or has ended; the Continuing or Ended word says which.
-**Previous series** and **Next series** under the header open the series before and after this one in your library, in title order (the order of the library's Title sort), and are left out at the ends. They read the library the app saved on the phone and ask the server for nothing; until the library has been opened once on this phone they are not shown. They replace the page, so **Back** returns to where you came from.
+**Previous series** and **Next series** at the bottom of the page open the series before and after this one in your library, in title order (the order of the library's Title sort), and are left out at the ends. They read the library the app saved on the phone and ask the server for nothing; until the library has been opened once on this phone they are not shown. They replace the page, so **Back** returns to where you came from.
 **Alternate titles** lists the other names with their season and source. A long plot folds with
 **More**. **Show more details** adds genres, original language, series type, quality profile, tags
 and the path; the path is shown only, it cannot be edited here.

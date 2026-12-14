@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sonarr/src/screens/series_steps.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
@@ -154,6 +155,17 @@ void main() {
             textScale: scale,
           );
 
+          for (
+            var i = 0;
+            i < 40 && find.text('Previous series').evaluate().isEmpty;
+            i++
+          ) {
+            await tester.drag(
+              find.byType(Scrollable).first,
+              const Offset(0, -3000),
+            );
+            await tester.pumpAndSettle();
+          }
           expect(find.text('Previous series'), findsOneWidget);
           expect(tester.takeException(), isNull);
           await expectAccessibleThroughout(

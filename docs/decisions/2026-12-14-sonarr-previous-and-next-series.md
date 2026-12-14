@@ -3,7 +3,7 @@ date: 2026-12-14
 title: "The series page has Previous series and Next series, stepping through the saved library in sort-title order, with no new request (#650)"
 ---
 
-The one Missing row of the Sonarr parity audit (Sonarr's previous and next series arrows in the series header) is built as two buttons under the header of the series page.
+The one Missing row of the Sonarr parity audit (Sonarr's previous and next series arrows in the series header) is built as two buttons at the bottom of the series page.
 
 - **Order.** The library the app saved on the phone (`LibraryProvider.cachedList`), by `sortTitle` and then id, which is Sonarr's own order for the arrows. The library screen's sort and filters are not used: the buttons do not depend on what the user last looked at.
 - **No request.** The buttons read the saved library only. Nothing is read from the server, no write is made, no fixture was recorded and no allow-list entry was added. A phone that has never opened the library, a series that is not in the saved list, and a library of one series show no button; a neighbour deleted on the server since the library was saved opens the existing "no longer exists" page.

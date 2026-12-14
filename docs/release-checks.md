@@ -1119,7 +1119,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   browser, **Alternate titles**, **More** on a long plot, **Show more details** with the path shown
   and not editable. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Previous and next series.** Open the library once, then a series in the middle, the first and
-  the last. Expect **Previous series** and **Next series** under the header, in title order, left out
+  the last. Expect **Previous series** and **Next series** at the bottom of the page, in title order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that
   never opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the series: [ ]. 200%: [ ].
 - [ ] **Season cards.** Expect a card per season with progress, state, size, a monitor switch and the

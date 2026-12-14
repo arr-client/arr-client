@@ -124,7 +124,6 @@ class _SeriesBody extends ConsumerWidget {
         SliverList.list(
           children: [
             _Header(sources: sources, series: series, news: news),
-            SeriesSteps(sourcesKey: key),
             const SizedBox(height: 16),
             SonarrActions(
               sources: sources,
@@ -230,6 +229,7 @@ class _SeriesBody extends ConsumerWidget {
             },
           ),
         ),
+        SliverToBoxAdapter(child: SeriesSteps(sourcesKey: key)),
       ],
     );
   }
