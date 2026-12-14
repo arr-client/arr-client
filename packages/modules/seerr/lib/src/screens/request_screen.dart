@@ -71,7 +71,17 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
   ) async {
     final strings = SeerrLocalizations.of(context);
     final sends = ref.read(requestSendsProvider.notifier);
-    if (ref.read(requestSendsProvider)[_sendKey] == SendMark.unknown) {
+    final arrival = arrivalOf(
+      title,
+      is4k: widget.is4k,
+      before: sends.seenBefore(_sendKey),
+      userId: switch (ref.read(titleProvider(_key))) {
+        ViewData(:final value) => value.user?.id,
+        _ => null,
+      },
+    );
+    if (ref.read(requestSendsProvider)[_sendKey] == SendMark.unknown &&
+        arrival == null) {
       final confirmed = await showConfirmDialog(
         context,
         title: strings.sendAgainTitle,
@@ -89,6 +99,7 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
       is4k: widget.is4k,
       seasons: seasons,
       destination: destination,
+      seen: {for (final request in title.requests) request.id},
     );
     if (sending == null) return;
     final route = ModalRoute.of(context);
@@ -186,16 +197,24 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
         : requestBlock(title, user, is4k: widget.is4k);
     final offered = user != null && block == null;
     final mark = ref.watch(requestSendsProvider)[_sendKey];
-    final arrivedStatus = requestStatusLabel(
-      strings,
-      widget.is4k ? title.requestStatus4k : title.requestStatus,
-    );
-    final arrived =
-        block == RequestBlock.requested &&
-            mark == SendMark.unknown &&
-            arrivedStatus != null
-        ? strings.requestArrived(title.title, arrivedStatus)
+    final arrival = mark == SendMark.unknown
+        ? arrivalOf(
+            title,
+            is4k: widget.is4k,
+            before: ref
+                .read(requestSendsProvider.notifier)
+                .seenBefore(_sendKey),
+            userId: user?.id,
+          )
         : null;
+    final arrivalStatus = requestStatusLabel(strings, arrival?.status);
+    final arrived = switch ((arrival, arrivalStatus)) {
+      (final shown?, final status?) => switch (shown.owner) {
+        ArrivalOwner.own => strings.requestArrived(title.title, status),
+        ArrivalOwner.unknown => strings.requestShown(title.title, status),
+      },
+      _ => null,
+    };
 
     final seasons = offered && isSeries
         ? ref.watch(seasonsProvider(_seasonsKey))
@@ -257,29 +276,31 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
               ),
             ),
           ],
-          if (block case final block?) ...[
+          if (arrived case final arrived?) ...[
             const SizedBox(height: 16),
-            if (arrived case final arrived?)
-              Semantics(
-                liveRegion: true,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const ExcludeSemantics(
-                      child: Icon(Icons.check_circle_outline),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(arrived)),
-                  ],
-                ),
-              )
-            else
-              Text(switch (block) {
-                RequestBlock.notPermitted => strings.blockNotPermitted,
-                RequestBlock.blocklisted => strings.blockBlocklisted,
-                RequestBlock.available => strings.blockAvailable,
-                RequestBlock.requested => strings.blockRequested,
-              }),
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const ExcludeSemantics(
+                    child: Icon(Icons.check_circle_outline),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(arrived)),
+                ],
+              ),
+            ),
+          ],
+          if (block case final block?
+              when arrived == null || block != RequestBlock.requested) ...[
+            const SizedBox(height: 16),
+            Text(switch (block) {
+              RequestBlock.notPermitted => strings.blockNotPermitted,
+              RequestBlock.blocklisted => strings.blockBlocklisted,
+              RequestBlock.available => strings.blockAvailable,
+              RequestBlock.requested => strings.blockRequested,
+            }),
           ],
           if (offered) ...[
             if (usage != null) ...[
@@ -304,7 +325,7 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
                     : strings.requestPlanApprovedMovie,
               RequestPlan.waiting => strings.requestPlanWaiting,
             }),
-            if (mark == SendMark.unknown) ...[
+            if (mark == SendMark.unknown && arrived == null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(strings.sendUnknown)),
             ],

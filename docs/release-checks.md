@@ -3579,7 +3579,7 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Add Seerr, Overseerr or Jellyseerr.** With an API key, a local account, a Jellyfin account and, on Seerr 3.x with Jellyfin, Quick Connect: **Test connection** names the product and version. Themes: [ ]. TalkBack: [ ].
 - [ ] **Request from Discover.** A movie and a series (with seasons) as a member and as an administrator: the form says whether it is approved at once or waits, and the request is shown in the list. TalkBack: [ ]. 200%: [ ].
 - [ ] **Approve, decline, retry and delete.** Each asks first and names the status the server returned. TalkBack: [ ].
-- [ ] **A request whose answer is lost.** Request a movie, cut the connection as the answer would arrive, then refresh: the screen says the request arrived and shows the status; a series keeps the warning. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **A request whose answer is lost.** Request a movie, cut the connection as the answer would arrive, then refresh: the screen says the request arrived and shows the status; a request of another account is not called yours. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **A failed request.** Stop Radarr, request as an administrator, and see the failed request and the notice. TalkBack: [ ].
 - [ ] **Seerr page and Home tile.** The request counts, and whether a stopped Radarr or Sonarr shows as a server Seerr cannot reach (#639; the round did not see it). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Requests list.** Colour, word and icon of each state, the filters by state, type and owner, and the sort. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].

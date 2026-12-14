@@ -3,6 +3,23 @@ import 'discovery_media_type.dart';
 import 'media_image.dart';
 import 'request_status.dart';
 
+final class ExistingRequest {
+  const ExistingRequest({
+    required this.id,
+    required this.status,
+    required this.is4k,
+    this.requestedById,
+  });
+
+  final int id;
+
+  final RequestStatus status;
+
+  final bool is4k;
+
+  final int? requestedById;
+}
+
 final class DiscoveryTitle {
   const DiscoveryTitle({
     required this.tmdbId,
@@ -17,6 +34,7 @@ final class DiscoveryTitle {
     this.requestStatus,
     this.requestStatus4k,
     this.hasActiveRequest = false,
+    this.requests = const [],
   });
 
   final int tmdbId;
@@ -42,4 +60,6 @@ final class DiscoveryTitle {
   final RequestStatus? requestStatus4k;
 
   final bool hasActiveRequest;
+
+  final List<ExistingRequest> requests;
 }

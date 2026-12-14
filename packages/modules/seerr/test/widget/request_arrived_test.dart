@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,33 @@ import 'support.dart';
 
 const _movie = 'seerr/titles/movie/19';
 const _series = 'seerr/titles/series/1100';
+
+Map<String, Object?> _movieWith({
+  int status = 1,
+  Object? by = 2,
+  int media = 2,
+}) {
+  final wire = jsonDecode(fixture('movie_requested')) as Map<String, Object?>;
+  final info = wire['mediaInfo']! as Map<String, Object?>;
+  final request = {
+    ...(info['requests']! as List<Object?>).first! as Map<String, Object?>,
+  }..remove('requestedBy');
+  return {
+    ...wire,
+    'id': 19,
+    'mediaInfo': {
+      ...info,
+      'status': media,
+      'requests': [
+        {
+          ...request,
+          'status': status,
+          if (by != null) 'requestedBy': {'id': by},
+        },
+      ],
+    },
+  };
+}
 
 FakeSeerr _server() => FakeSeerr()
   ..set('GET api/v1/auth/me', ok(fixture('auth_me_member')))
@@ -76,6 +104,90 @@ void main() {
       expect(server.writes, hasLength(1));
     });
 
+    for (final (status, word) in [
+      (3, 'Request declined'),
+      (5, 'Request completed'),
+      (4, 'Request failed'),
+    ]) {
+      testWidgets('says it arrived with the status $word (edited copy)', (
+        tester,
+      ) async {
+        final server = _server();
+        await _open(tester, server);
+        server.set(
+          'GET api/v1/movie/19',
+          json(_movieWith(status: status, media: status == 3 ? 1 : 2)),
+        );
+
+        await tapOn(tester, filledButton('Request movie'));
+
+        expect(
+          find.textContaining('arrived. The server now says: $word.'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('whether your last request arrived'),
+          findsNothing,
+        );
+      });
+    }
+
+    testWidgets('sends again without asking once it is known to have arrived '
+        '(edited copy)', (tester) async {
+      final server = _server();
+      await _open(tester, server);
+      server.set('GET api/v1/movie/19', json(_movieWith(status: 3, media: 1)));
+      await tapOn(tester, filledButton('Request movie'));
+
+      await tapOn(tester, filledButton('Request movie'));
+
+      expect(find.text('Send the request again?'), findsNothing);
+      expect(server.writes, hasLength(2));
+    });
+
+    testWidgets('does not claim a request of another account (edited copy)', (
+      tester,
+    ) async {
+      final server = _server();
+      await _open(tester, server);
+      server.set('GET api/v1/movie/19', json(_movieWith(by: 9)));
+
+      await tapOn(tester, filledButton('Request movie'));
+
+      expect(find.textContaining('The server now'), findsNothing);
+      expect(find.textContaining('arrived. The server'), findsNothing);
+    });
+
+    testWidgets('does not claim a request that existed before the send '
+        '(edited copy)', (tester) async {
+      final server = _server()
+        ..set('GET api/v1/movie/19', json(_movieWith(status: 3, media: 1)));
+      await _open(tester, server);
+
+      await tapOn(tester, filledButton('Request movie'));
+
+      expect(find.textContaining('The server now'), findsNothing);
+      expect(
+        find.textContaining('whether your last request arrived'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('words it neutrally when the requester cannot be read '
+        '(edited copy)', (tester) async {
+      final server = _server();
+      await _open(tester, server);
+      server.set('GET api/v1/movie/19', json(_movieWith(by: null)));
+
+      await tapOn(tester, filledButton('Request movie'));
+
+      expect(
+        find.textContaining('The server now shows a request for'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('arrived. The server'), findsNothing);
+    });
+
     testWidgets('keeps the warning while the title shows no request', (
       tester,
     ) async {
@@ -84,7 +196,7 @@ void main() {
 
       await tapOn(tester, filledButton('Request movie'));
 
-      expect(find.textContaining('The server now says'), findsNothing);
+      expect(find.textContaining('The server now'), findsNothing);
       expect(
         find.textContaining('whether your last request arrived'),
         findsOneWidget,
@@ -92,14 +204,37 @@ void main() {
       expect(filledButton('Request movie'), findsOneWidget);
     });
 
-    testWidgets('does not claim arrival for a series', (tester) async {
+    testWidgets('says it arrived for a series (edited copy)', (tester) async {
       final server = _server();
       await _open(tester, server, at: _series);
+      server.set(
+        'GET api/v1/tv/1100',
+        json({
+          ...recorded('tv'),
+          'name': 'A series',
+          'mediaInfo': {
+            'id': 5,
+            'status': 2,
+            'status4k': 1,
+            'requests': [
+              {
+                'id': 8,
+                'status': 1,
+                'is4k': false,
+                'requestedBy': {'id': 2},
+              },
+            ],
+          },
+        }),
+      );
       await tapOn(tester, find.text('All seasons'));
 
       await tapOn(tester, filledButton('Request 2 seasons'));
 
-      expect(find.textContaining('The server now says'), findsNothing);
+      expect(
+        find.textContaining('arrived. The server now says: '),
+        findsOneWidget,
+      );
     });
 
     testWidgets('says nothing of arrival without a lost request', (
@@ -110,7 +245,7 @@ void main() {
       await _open(tester, server);
 
       expect(find.text('This has already been requested.'), findsOneWidget);
-      expect(find.textContaining('The server now says'), findsNothing);
+      expect(find.textContaining('The server now'), findsNothing);
     });
   });
 

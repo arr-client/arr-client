@@ -224,6 +224,8 @@
   "@blockRequested": {"description": "Why the request screen offers nothing."},
   "requestArrived": "The request for {title} arrived. The server now says: {status}.",
   "@requestArrived": {"description": "Shown after a request of unknown outcome once the title is read again and shows a request.", "placeholders": {"title": {"type": "String"}, "status": {"type": "String"}}},
+  "requestShown": "The server now shows a request for {title}: {status}.",
+  "@requestShown": {"description": "Shown after a request of unknown outcome when a new request shows and it cannot be told whose it is.", "placeholders": {"title": {"type": "String"}, "status": {"type": "String"}}},
   "seasons": "Seasons",
   "@seasons": {"description": "Heading of the choice of seasons."},
   "allSeasons": "All seasons",
