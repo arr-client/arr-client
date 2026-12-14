@@ -14,15 +14,15 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 66 |
-| Partial | 2 |
+| Done | 67 |
+| Partial | 1 |
 | Missing | 0 |
 | Out of scope | 8 |
 | Total | 76 |
 
 Left, in one place:
 
-- P1, blockers for a Lidarr release: #411 (an unreleased album reads Missing, a stuck download reads Downloading), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (done: three real-server rounds, release notes, wiki and a device checklist; Lidarr stays partly verified).
+- P1, blockers for a Lidarr release: #411 (done in #424: an unreleased album reads Unreleased, a queue entry reads by QueueEffect), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (done: three real-server rounds, release notes, wiki and a device checklist; Lidarr stays partly verified).
 - P1 found by the third round: #593 (a manual import that replaces files can delete them and import nothing, on both 2.0.7.3849 and 3.1.6.5079; the app now warns before and reports after, it does not prevent it). P3: #594 (a monitor option after None left the artist unmonitored; fixed on `main` after v0.9.0-beta.1 (not in that release): any option but None now also monitors the artist and the sheet says so first). Manual import for music (deletion warning, album, release and track pickers) is not listed as fine while #593 is open.
 - P2: #420 (statistics: albums by type; the service page dashboard is done).
 - Already fine and not to be redone: interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
@@ -44,7 +44,7 @@ Left, in one place:
 | Lidarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Artist index: poster grid, list, overview | A Music tab with the three layouts of the shared library, per profile; artist artwork (poster, banner, fanart) loaded through the instance. | Done | `apps/arr_client/lib/app/navigation/destinations.dart` (`LibraryTab.music`); `packages/modules/lidarr/lib/src/models/media_record.dart` `readImages`; `apps/arr_client/lib/features/library/library_view_body.dart`; `packages/modules/lidarr/test/contract/library_test.dart` group artists | none | Shared layouts; the tiles show only state and size (see below). |
-| Artist state on each tile | Missing, Unmonitored, Downloading, Downloaded, Partly downloaded, from `statistics.trackCount` and `trackFileCount`, monitored and the queue. | Partial | `packages/modules/lidarr/lib/src/models/library_record.dart` `containerState`; `adapters/library.dart`; `test/contract/library_test.dart` | #411 | The album's release date is never read, so an unreleased album can read Missing; any queue entry reads Downloading, never Needs attention. |
+| Artist state on each tile | Missing, Unmonitored, Downloading, Downloaded, Partly downloaded, from `statistics.trackCount` and `trackFileCount`, monitored and the queue. | Done | `packages/modules/lidarr/lib/src/models/library_record.dart` (`artistState`, `albumState`); `adapters/library.dart`; `test/contract/library_test.dart` ("one not released yet is unreleased") | #411 (closed), #424 | The album's release date is read, so an unreleased album reads Unreleased; a queue entry reads Downloading or Needs attention by `QueueEffect` (decision 2026-12-07). |
 | Tile facts and progress: albums, tracks on disk of tracks, Continuing or Ended, progress bar | Grid, list and Overview show the status (icon and word), a progress bar in the state colour with the tracks on disk of the tracks wanted, and in the Overview the number of albums; each is switched on or off in Display options. | Done | `packages/modules/lidarr/lib/src/models/library_record.dart` `readArtist`; `apps/arr_client/lib/features/library/library_details.dart` `progressOf`; `library_tiles.dart` `tileStatusWord`; `apps/arr_client/test/features/library/library_artist_test.dart` | none | |
 | Sort keys of the artist index | Name, monitored status, quality profile, metadata profile, last album, next album, added, albums, tracks, track progress, size on disk, path, tags; an empty value sorts last. | Done | `packages/modules/lidarr/lib/src/adapters/library_ordering.dart`; `packages/modules/lidarr/test/contract/library_ordering_test.dart`; `library_artist_test.dart` | none | `LidarrLibraryAdapter` is a `LibraryOrdering` as Sonarr and Radarr are. |
 | Quick and facet filters | Quick: monitored, unmonitored, missing tracks, continuing, ended. Facets: artist type, genre, metadata profile; quality profile and tags are the filters every library has; remembered and saved with the other filters. | Done | `library_ordering.dart` `lidarrMatches`, `lidarrFacet`; `apps/arr_client/lib/features/library/library_facets.dart`; `library_artist_test.dart`; `library_metadata_profile_test.dart` | none | A metadata profile facet holds the server and the profile id, so each server has its own choices. |
