@@ -63,8 +63,10 @@ against one.
   option (All albums, Future albums, Missing albums, Existing albums, First album, Latest album, None) is
   chosen when an artist is added and can be applied again to an artist afterwards. Lidarr's None also
   unmonitors the artist itself, so any other option applied afterwards also monitors the artist again; the edit
-  sheet says so under the chosen option when the artist is unmonitored (on `main` after v0.9.0-beta.1; that
-  release does not do this).
+  sheet says so under the chosen option when the artist is unmonitored. The same holds for a selection of
+  artists: any option but None also monitors the unmonitored artists in it, and the sheet and the confirmation say
+  "also monitors N unmonitored artists" before you apply (on `main` after v0.9.0-beta.1; that release does not
+  do this).
 - **While Lidarr is still doing the first scan of an artist**, the scan may undo changes, so for that artist
   and its albums the app sends no monitoring change (the switches, a monitor option, a wanted list), no
   **Edit artist**, no **Change edition**, and no monitoring, quality profile or tag change from a selection.

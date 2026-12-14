@@ -14,6 +14,7 @@ Future<String?> showMonitoringSheet(
   bool seriesOnly = true,
   bool authorsOnly = false,
   List<String> notSent = const [],
+  Map<String, int> alsoMonitors = const {},
 }) => showModalBottomSheet<String>(
   context: context,
   isScrollControlled: true,
@@ -26,6 +27,7 @@ Future<String?> showMonitoringSheet(
     seriesOnly: seriesOnly,
     authorsOnly: authorsOnly,
     notSent: notSent,
+    alsoMonitors: alsoMonitors,
   ),
 );
 
@@ -36,6 +38,7 @@ class _MonitoringSheet extends StatefulWidget {
     required this.seriesOnly,
     required this.authorsOnly,
     required this.notSent,
+    required this.alsoMonitors,
   });
 
   final List<BulkService> services;
@@ -43,6 +46,7 @@ class _MonitoringSheet extends StatefulWidget {
   final bool seriesOnly;
   final bool authorsOnly;
   final List<String> notSent;
+  final Map<String, int> alsoMonitors;
 
   @override
   State<_MonitoringSheet> createState() => _MonitoringSheetState();
@@ -56,6 +60,8 @@ class _MonitoringSheetState extends State<_MonitoringSheet> {
   ];
 
   String get _names => widget.services.map((s) => s.name).join(', ');
+
+  int get _monitorsArtists => widget.alsoMonitors[_chosen] ?? 0;
 
   Future<void> _review() async {
     final chosen = widget.options.firstWhere((option) => option.id == _chosen);
@@ -77,6 +83,8 @@ class _MonitoringSheetState extends State<_MonitoringSheet> {
             : widget.authorsOnly
             ? strings.bulkMonitoringConsequenceAuthors
             : strings.bulkMonitoringConsequenceTitles,
+        if (_monitorsArtists > 0)
+          strings.bulkMonitoringMonitorsArtists(_monitorsArtists),
       ].join('\n'),
       options: count == 1 ? null : Text(_titles.join('\n')),
       confirmLabel: strings.bulkMonitoringConfirm(count),
@@ -129,6 +137,23 @@ class _MonitoringSheetState extends State<_MonitoringSheet> {
                 ],
               ),
             ),
+            if (_monitorsArtists > 0) ...[
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const ExcludeSemantics(
+                    child: Icon(Icons.info_outline, size: 20),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      strings.bulkMonitoringMonitorsArtists(_monitorsArtists),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
           const SizedBox(height: 8),
           FilledButton(

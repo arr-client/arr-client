@@ -2030,13 +2030,43 @@ artist monitored with it, and None unmonitors the artist whatever else is sent. 
 `monitored: true` with every option but None (the monitor option of an artist in the edit sheet), and the
 sheet says, under the chosen option and before Apply, that the option also monitors the artist when the artist
 is unmonitored ([decision](decisions/2026-12-13-lidarr-monitor-option-monitors-the-artist.md)). The app's
-bulk monitoring of a selection is not changed.
+bulk monitoring of a selection follows the same rule from #648 ([record](#lidarr-bulk-monitoring-monitors-the-artists-648)).
 
 Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5079`, sanitised with
 `tool/sanitize_fixture.dart` (closed allow-list): `artist_after_none.json`, `artist_after_none_then_all.json`
 (the defect), `artist_after_monitoring_all.json` and `albumstudio_refused_monitored.json`.
 `test/contract/monitor_artist_test.dart` replays them for both versions: after None and then All the artist
 reads `monitored: true`.
+
+## Lidarr: bulk monitoring monitors the artists (#648)
+
+The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-14 (UTC) for
+[#648](https://github.com/arr-client/arr-client/issues/648), over plain HTTP (`X-Api-Key`, no app code)
+against two throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and
+**3.1.6.5079** (`3.1.6.5079-ls50`), each with three artists added from Lidarr's own metadata service
+(Portishead, Massive Attack, Tricky; 3, 5 and 14 albums; monitor All). The containers, config folders and
+the 2.0.7 image were removed afterwards. Not run: any other version, an artist with files, and the app on a
+screen against these servers.
+
+Artist 1 stayed monitored; artists 2 and 3 were set to None (so unmonitored). Then one request for all three
+(`POST /api/v1/albumstudio`, answer 202 `{}`), identical on both versions:
+
+| Request body, artists 1, 2, 3 | Artists read (monitored) | Albums monitored (1, 2, 3) |
+|---|---|---|
+| `monitored` absent, option `all` (what the app sent: the defect) | true, false, false | 3, 5, 14 of 3, 5, 14 |
+| `monitored: true` on each, option `all` | true, true, true | 3, 5, 14 |
+| `monitored: true` on each, after None for 2 and 3: existing / missing / latest / first / future | true, true, true | 0 / all / 1 / 1 / 0 for each artist |
+| `monitored: true` on each, option `none` | false, false, false | 0 |
+| `monitored: true` on each, option `all`, after that None (all three unmonitored) | true, true, true | 3, 5, 14 |
+
+So an artist that was already monitored is not harmed, and every selected artist reads monitored after any option
+but None. Owner decision: bulk monitoring follows the rule of the artist's edit sheet
+([decision](decisions/2026-12-14-lidarr-bulk-monitoring-monitors-the-artists.md)).
+
+Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5079`, sanitised with
+`tool/sanitize_fixture.dart` (closed allow-list): `artist_monitored_before_bulk.json`,
+`artist_unmonitored_before_bulk.json`, `artist_monitored_after_bulk.json` and
+`artist_unmonitored_after_bulk.json`. `test/contract/monitor_bulk_test.dart` replays them for both versions.
 
 ## Lidarr 2.0.7.3849 contract fixtures
 
@@ -2224,7 +2254,9 @@ rename**, **Preview retag** and **Delete a track file**.
   album page; each says what it did and the server holds it. Choose a monitor option for an artist and
   expect the albums to be monitored as the option says (All, Future, Missing, Existing, First, Latest,
   None). On an unmonitored artist, every option but None shows "also monitors the artist" before Apply
-  and the artist reads monitored afterwards. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  and the artist reads monitored afterwards. Select two artists, one unmonitored, open Monitoring and choose
+  All albums: the sheet and the confirmation say "also monitors 1 unmonitored artist", and after Set monitoring both artists read
+  monitored. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Search automatically and interactive search.** Search for an album; one search is sent. In the
   interactive search of an album and of an artist, expect each release with its quality, size, seeders,
   age and rejections ("Wrong album", "Release in queue already meets cutoff"); a rejected release asks again
