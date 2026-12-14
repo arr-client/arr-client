@@ -474,6 +474,8 @@
   "@editApplyMonitorOption": {"description": "Button that applies the chosen monitoring option."},
   "editMonitorOptionAccepted": "{name} accepted the monitoring option.",
   "@editMonitorOptionAccepted": {"description": "The server accepted a monitoring option.", "placeholders": {"name": {"type": "String"}}},
+  "editMonitorOptionMonitorsItem": "{kind, select, artist{Applying this option also monitors the artist, which is unmonitored now.} other{Applying this option also monitors the item, which is unmonitored now.}}",
+  "@editMonitorOptionMonitorsItem": {"description": "Warning under the chosen monitoring option of an unmonitored item: the option turns the item monitored again.", "placeholders": {"kind": {"type": "String"}}},
   "deleteTitle": "{kind, select, movie{Delete movie?} series{Delete series?} artist{Delete artist?} album{Delete album?} author{Delete author?} book{Delete book?} other{Delete item?}}",
   "@deleteTitle": {"description": "Title of the dialog that deletes an item.", "placeholders": {"kind": {"type": "String"}}},
   "editMonitorNewAll": "All new seasons",

@@ -1994,6 +1994,50 @@ Seen and not filed: Lidarr 2.0.7.3849 lists the folders of `/` for `filesystem?p
 - **Real audio**: bit depth, lossless files and the quality cutoff flag of a file, a release group and a scene name.
 - **Notifications and Home** use the same adapters as the history, queue and health reads above and were not run as features.
 
+## Lidarr: a monitor option monitors the artist (#594)
+
+The fix is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-13 (UTC) for [#594](https://github.com/arr-client/arr-client/issues/594), over plain HTTP
+(`X-Api-Key`, no app code) against two throwaway containers: Lidarr **2.0.7.3849**
+(`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079** (`3.1.6.5079-ls50`), each with one artist
+added from Lidarr's own metadata service (Portishead, three albums, monitor All). The containers, volumes and
+the 2.0.7 image were removed afterwards. Not run: any other version, an artist with files, and the app on a
+screen.
+
+What Lidarr's source says (read, not run; `v2.0.7.3849` and the current default branch, the controller
+`AlbumStudioController.UpdateAll` and `AlbumMonitoredService.SetAlbumMonitoredStatus` are the same in both):
+the body is `{"artist": [{"id": n, "monitored": bool?}], "monitoringOptions": {"monitor": ...}, "monitorNewItems": ...}`.
+A `monitored` in an artist element sets that artist's monitored flag; then, whatever it said, the option `none`
+sets the artist to unmonitored; the albums follow the option; the artist is saved. Lidarr's own page sends
+`monitored` only when its toggle is changed.
+
+Raw requests and what the server read back (identical on both versions):
+
+| Request body (`POST /api/v1/albumstudio`, answer 202 `{}`) | Artist read | Albums monitored |
+|---|---|---|
+| artist monitored at the start | `monitored: true` | 3 of 3 |
+| `{"artist":[{"id":1}],"monitoringOptions":{"monitor":"none"}}` | `monitored: false` | 0 of 3 |
+| then `{"artist":[{"id":1}],"monitoringOptions":{"monitor":"all"}}` (what the app sent: the defect) | `monitored: false` | 3 of 3 |
+| then `{"artist":[{"id":1,"monitored":true}],"monitoringOptions":{"monitor":"all"}}` | `monitored: true` | 3 of 3 |
+| after None again, with `monitored: true`: existing / missing / latest / first / future / all | `true` each | 0 / 3 / 1 / 1 / 0 / 3 of 3 |
+| `none` with `monitored: true` | `monitored: false` | 0 of 3 |
+| `all` with `monitored: false` | `monitored: false` | 3 of 3 |
+| `all` with `monitored: true` on an already monitored artist | `monitored: true` | 3 of 3 |
+| `monitored: "yes"` | 400 problem details | not changed |
+| an artist id that does not exist, `monitored: true` | 500 | not changed |
+
+So `monitored: true` per artist in `artist[]` is accepted by both versions, every option but None leaves the
+artist monitored with it, and None unmonitors the artist whatever else is sent. Owner decision: the app sends
+`monitored: true` with every option but None (the monitor option of an artist in the edit sheet), and the
+sheet says, under the chosen option and before Apply, that the option also monitors the artist when the artist
+is unmonitored ([decision](decisions/2026-12-13-lidarr-monitor-option-monitors-the-artist.md)). The app's
+bulk monitoring of a selection is not changed.
+
+Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5079`, sanitised with
+`tool/sanitize_fixture.dart` (closed allow-list): `artist_after_none.json`, `artist_after_none_then_all.json`
+(the defect), `artist_after_monitoring_all.json` and `albumstudio_refused_monitored.json`.
+`test/contract/monitor_artist_test.dart` replays them for both versions: after None and then All the artist
+reads `monitored: true`.
+
 ## Lidarr 2.0.7.3849 contract fixtures
 
 Recorded on 2026-12-07 (UTC) for [#414](https://github.com/arr-client/arr-client/issues/414), from a
@@ -2087,7 +2131,7 @@ commit beside a box when you tick it; leave the box empty if you did not run the
 Do not read a box here as a result. A step that fails is a new issue, not an edit of this list. Known
 problems that a step can meet: a manual import that replaces files whose names are already taken in the artist folder can delete the old files and import
 nothing, on 2.0.7 and 3.1.6.5079 ([#593](https://github.com/arr-client/arr-client/issues/593)), a monitor option applied after None leaves the artist unmonitored
-([#594](https://github.com/arr-client/arr-client/issues/594)), monitoring an album from the artist or album page while Lidarr does the first
+([#594](https://github.com/arr-client/arr-client/issues/594), fixed in the app afterwards, [the record](#lidarr-a-monitor-option-monitors-the-artist-594)), monitoring an album from the artist or album page while Lidarr does the first
 scan of a new artist is undone by Lidarr when the scan ends, and
 [#420](https://github.com/arr-client/arr-client/issues/420) (Statistics has no albums by type).
 
@@ -2179,7 +2223,8 @@ rename**, **Preview retag** and **Delete a track file**.
 - [ ] **Monitoring.** Switch an artist and an album off and on, from the artist page's rows and from the
   album page; each says what it did and the server holds it. Choose a monitor option for an artist and
   expect the albums to be monitored as the option says (All, Future, Missing, Existing, First, Latest,
-  None). Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  None). On an unmonitored artist, every option but None shows "also monitors the artist" before Apply
+  and the artist reads monitored afterwards. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Search automatically and interactive search.** Search for an album; one search is sent. In the
   interactive search of an album and of an artist, expect each release with its quality, size, seeders,
   age and rejections ("Wrong album", "Release in queue already meets cutoff"); a rejected release asks again

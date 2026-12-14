@@ -3,12 +3,20 @@ import 'package:core/core.dart';
 import '../l10n/generated/lidarr_localizations.dart';
 
 final lidarrMonitorOptions = List<MonitorOption>.unmodifiable([
-  _option('all', (strings) => strings.monitorAll),
-  _option('future', (strings) => strings.monitorFuture),
-  _option('missing', (strings) => strings.monitorMissing),
-  _option('existing', (strings) => strings.monitorExisting),
-  _option('first', (strings) => strings.monitorFirst),
-  _option('latest', (strings) => strings.monitorLatest),
+  _option('all', (strings) => strings.monitorAll, alsoMonitorsItem: true),
+  _option('future', (strings) => strings.monitorFuture, alsoMonitorsItem: true),
+  _option(
+    'missing',
+    (strings) => strings.monitorMissing,
+    alsoMonitorsItem: true,
+  ),
+  _option(
+    'existing',
+    (strings) => strings.monitorExisting,
+    alsoMonitorsItem: true,
+  ),
+  _option('first', (strings) => strings.monitorFirst, alsoMonitorsItem: true),
+  _option('latest', (strings) => strings.monitorLatest, alsoMonitorsItem: true),
   _option('none', (strings) => strings.monitorNone),
 ]);
 
@@ -26,8 +34,10 @@ final lidarrListMonitorOptions = List<MonitorOption>.unmodifiable([
 
 MonitorOption _option(
   String id,
-  String Function(LidarrLocalizations strings) label,
-) => MonitorOption(
+  String Function(LidarrLocalizations strings) label, {
+  bool alsoMonitorsItem = false,
+}) => MonitorOption(
   id: id,
   label: (context) => label(LidarrLocalizations.of(context)),
+  alsoMonitorsItem: alsoMonitorsItem,
 );

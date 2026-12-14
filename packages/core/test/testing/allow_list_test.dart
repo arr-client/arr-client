@@ -341,6 +341,61 @@ void main() {
     expect(list.permits(grab(<String, Object?>{})), isFalse);
   });
 
+  test('the objects inside a list field obey their own rule', () {
+    final list = AllowList([
+      AllowedRequest.write(
+        HttpMethod.post,
+        'api/v1/albumstudio',
+        body: const BodyRule.jsonObject(
+          {'artist': ParamRule.nonEmpty()},
+          closed: true,
+          items: {
+            'artist': BodyRule.jsonObject({
+              'id': ParamRule.nonEmpty(),
+              'monitored': ParamRule.only({'true'}, required: false),
+            }, closed: true),
+          },
+        ),
+      ),
+    ]);
+    ServiceRequest studio(Object? body) => ServiceRequest(
+      HttpMethod.post,
+      'api/v1/albumstudio',
+      body: JsonBody(body),
+    );
+
+    expect(
+      list.permits(
+        studio({
+          'artist': [
+            {'id': 1, 'monitored': true},
+            {'id': 2},
+          ],
+        }),
+      ),
+      isTrue,
+    );
+    for (final artist in <Object?>[
+      [
+        {'id': 1, 'monitored': false},
+      ],
+      [
+        {'id': 1, 'path': '/x'},
+      ],
+      [
+        {'monitored': true},
+      ],
+      [
+        {'id': 1},
+        {'id': 2, 'Monitored': true},
+      ],
+      [1],
+      {'id': 1},
+    ]) {
+      expect(list.permits(studio({'artist': artist})), isFalse);
+    }
+  });
+
   test('a list of JSON objects holds at least one and each obeys the rule', () {
     final list = AllowList([
       AllowedRequest.write(
