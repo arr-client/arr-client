@@ -41,7 +41,7 @@ stay. Pull down, or use the refresh button, to read everything again.
 in your library (a film series, for example). Each card shows the poster, how many of its movies the
 library has, how many are missing (a movie on Radarr's exclusion list is not counted), and whether the
 collection is monitored, always with an icon and a word. **Movies** opens the list of the collection, each
-movie with its year, runtime, release status and whether it is in the library.
+movie with its year, runtime, release status and whether it is in the library. A movie that the library has opens its movie page when you tap it (the app finds it by its TMDb number in the library); one that it lacks, or that is excluded, does not open. If Radarr no longer has the movie, the app says so and stays on the collections.
 
 - **Monitored** is Radarr's own setting for the collection: when it is on, Radarr adds the movies of the
   collection that you do not have the next time it refreshes collections, with the quality profile, root

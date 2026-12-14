@@ -23,6 +23,22 @@ final class RadarrCollections {
     }
   }
 
+  ServiceResult<int> libraryMovieId(int tmdbId) async {
+    switch (await _api.movies()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        for (final record in value) {
+          if (record['tmdbId'] == tmdbId) {
+            final id = record['id'];
+            if (id is int && id > 0) return Ok(id);
+            return const Err(MalformedResponse());
+          }
+        }
+        return const Err(NotFound());
+    }
+  }
+
   ServiceResult<void> setMonitored(
     int collectionId, {
     required bool monitored,
