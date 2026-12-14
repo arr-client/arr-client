@@ -16,15 +16,15 @@ Status: product owner reading of `main` at bfd5df28 (2026-12-10), with the Real-
 |---|---|
 | Done | 26 |
 | Partial | 2 |
-| Missing | 1 |
-| Out of scope | 29 |
+| Missing | 0 |
+| Out of scope | 30 |
 | Total | 58 |
 
 Left, in order of priority:
 
 - Left (P1): none. The real-server round (#575, read only, 4.4.3.1 to 5.3.1), the matrix, the wiki and the device checklist (every box empty) are done; the release notes are written with the release, not here.
 - Left (P2): none. The torrent list board (#576, with `sync/maindata` and `rid`), the torrent screen (#577: details, files, trackers; read only, redacted) and the service page and Home tile with speeds, counts and health (#578) are done.
-- Left (P3): #587 notification for a finished or errored torrent (read only; owner may still decline).
+- Closed by the owner: #587 notification for a finished or errored torrent (decision 2026-12-11: no qBittorrent notifications).
 - Decided out: every write (decision of 2026-12-11; stories #572, #573, #574, #579 to #586 and #589 closed).
 - Already there: the Status page (versions, build, redacted log), the torrent list board (read only, coloured by state, with search, filters, sort and an incremental `sync/maindata` read), connection with user name and password or an API key, the version check (4.4 up to newer than tested), the failure classes (wrong password, ban, host name refused, proxy page), the session cookie under any name, the progress, speed, time left and state of a torrent in a Sonarr or Radarr queue row, hashes of version 1 and 2, and an allow-list of exactly the reads and the login.
 
@@ -103,7 +103,7 @@ Left, in order of priority:
 | Add, edit and remove trackers; reannounce | Not offered. | Out of scope | `torrents/addTrackers` W5 lines 1929-1992; `reannounce` line 1784 | none | Owner decision 2026-12-11: qBittorrent stays read only (FR-031 stays); API evidence kept. |
 | Recheck, force start, queue position, sequential, first and last piece | Not offered. | Out of scope | W5 lines 1760, 2012-2110, 2588-2658 | none | The toggles repeat as a cancel: read, send once, read. Owner decision 2026-12-11: qBittorrent stays read only (FR-031 stays); API evidence kept. |
 | Share limits of a torrent | Not offered. | Out of scope | `torrents/setShareLimits` W5 lines 2192-2222 | none | `RemoveWithContent` is the server's own action; the app would not offer it. Owner decision 2026-12-11: qBittorrent stays read only (FR-031 stays); API evidence kept. |
-| Notifications for a finished or errored torrent | None from qBittorrent. | Missing | `docs/user/notifications.md` | #587 | A read (`sync/maindata` or `torrents/info`), so kept, re-scoped read only; owner may still decline. Depends on `docs/decisions/2026-12-11-qbittorrent-read-only-screens.md`. |
+| Notifications for a finished or errored torrent | None from qBittorrent. | Out of scope | `docs/user/notifications.md` | #587 (closed) | Owner decision 2026-12-11 on #587: no qBittorrent notifications (`docs/release-notes/v0.9.0-beta.1.md`). |
 | Open a magnet link or .torrent file from other apps | Not offered. | Out of scope | spec "Out of Scope for 1.0" | none | Owner decision. Owner decision 2026-12-11: qBittorrent stays read only (FR-031 stays); API evidence kept. |
 
 ### Out of scope
@@ -135,7 +135,7 @@ Left, in order of priority:
 
 - P1: none.
 - P2: none.
-- P3: #587 (read only), #622 (a list over about 42,000 torrents cannot be read).
+- P3: #622 (a list over about 42,000 torrents cannot be read).
 
 ## 6. Owner decisions
 
