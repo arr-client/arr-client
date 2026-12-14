@@ -115,6 +115,14 @@ bool _seriesOnly(List<BulkGroup> groups) =>
 bool _authorsOnly(List<BulkGroup> groups) =>
     groups.every((group) => group.items.every((item) => item is Author));
 
+int _unmonitoredMonitoredBy(List<BulkGroup> groups, String optionId) => [
+  for (final group in groups)
+    if (_bulk(group).bulkMonitorOptions
+        .any((option) => option.id == optionId && option.alsoMonitorsItem))
+      for (final item in group.items)
+        if (!item.monitored) item,
+].length;
+
 List<ItemRef> _refs(BulkGroup group) => [
   for (final item in group.items) item.ref,
 ];
@@ -158,6 +166,10 @@ Future<void> monitorSelection(
     seriesOnly: _seriesOnly(groups),
     authorsOnly: _authorsOnly(groups),
     notSent: sendable.unsupported,
+    alsoMonitors: {
+      for (final option in shared)
+        option.id: _unmonitoredMonitoredBy(groups, option.id),
+    },
   );
   if (option == null) return;
   await sendGroups(
