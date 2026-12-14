@@ -10,7 +10,9 @@ import 'support.dart';
 
 List<Map<String, Object?>> _ordered(Screens screens) =>
     [...screens.server.series]..sort((a, b) {
-      final byTitle = '${a['sortTitle']}'.compareTo('${b['sortTitle']}');
+      final byTitle = '${a['sortTitle']}'.toLowerCase().compareTo(
+        '${b['sortTitle']}'.toLowerCase(),
+      );
       return byTitle != 0
           ? byTitle
           : (a['id']! as int).compareTo(b['id']! as int);
@@ -59,6 +61,20 @@ void main() {
       expect(seriesNeighbours(all, seriesRef(3)).next?.ref, seriesRef(4));
     });
 
+    test('order mixed-case titles as the library does', () {
+      final mixed = [
+        _series(1, 'b'),
+        _series(2, 'A'),
+        _series(3, 'C'),
+        _series(4, 'a'),
+      ];
+
+      expect(seriesNeighbours(mixed, seriesRef(2)).next?.ref, seriesRef(4));
+      expect(seriesNeighbours(mixed, seriesRef(4)).next?.ref, seriesRef(1));
+      expect(seriesNeighbours(mixed, seriesRef(1)).next?.ref, seriesRef(3));
+      expect(seriesNeighbours(mixed, seriesRef(3)).previous?.ref, seriesRef(1));
+    });
+
     test('stop at the first and the last', () {
       expect(seriesNeighbours(all, seriesRef(1)).previous, isNull);
       expect(seriesNeighbours(all, seriesRef(1)).next, isNotNull);
@@ -96,6 +112,35 @@ void main() {
       expect(find.text('${order[2]['title']}'), findsWidgets);
       expect(
         find.bySemanticsLabel('Previous series: ${order[1]['title']}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Previous opens the previous series and Next the next', (
+      tester,
+    ) async {
+      final screens = Screens();
+      final order = _ordered(screens);
+      await _open(tester, screens, order[1]['id']! as int);
+
+      await tester.tap(find.text('Previous series'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Previous series'), findsNothing);
+      expect(find.bySemanticsLabel('Next series: ${order[1]['title']}'),
+          findsOneWidget);
+      await screens.back(tester);
+      await _open(tester, screens, order[1]['id']! as int);
+
+      await tester.tap(find.text('Next series'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.bySemanticsLabel('Previous series: ${order[1]['title']}'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Next series: ${order[3]['title']}'),
         findsOneWidget,
       );
     });

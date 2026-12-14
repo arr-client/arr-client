@@ -15,7 +15,9 @@ const _noNeighbours = (previous: null, next: null);
 SeriesNeighbours seriesNeighbours(List<LibraryItem> library, ItemRef current) {
   final ordered = [...library.whereType<Series>()]
     ..sort((a, b) {
-      final byTitle = a.sortTitle.compareTo(b.sortTitle);
+      final byTitle = a.sortTitle.toLowerCase().compareTo(
+        b.sortTitle.toLowerCase(),
+      );
       return byTitle != 0 ? byTitle : a.ref.remoteId.compareTo(b.ref.remoteId);
     });
   final index = ordered.indexWhere((series) => series.ref == current);
