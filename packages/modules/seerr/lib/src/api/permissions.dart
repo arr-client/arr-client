@@ -59,3 +59,6 @@ bool seesEveryRequest(int bits) =>
 
 bool seesEveryIssue(int bits) =>
     bits & (_admin | _manageIssues | _viewIssues) != 0;
+
+bool mayViewIssues(int bits) =>
+    bits & (_admin | _manageIssues | _viewIssues | _createIssues) != 0;

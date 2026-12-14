@@ -32,12 +32,21 @@ final class UnreachableServer {
   final String name;
 }
 
+final class OpenIssues {
+  const OpenIssues({required this.open, required this.scope});
+
+  final int open;
+
+  final RequestScope scope;
+}
+
 final class RequestBoard {
   const RequestBoard({
     required this.counts,
     required this.scope,
     this.unreachable = const [],
     this.quota,
+    this.issues,
   });
 
   final RequestCounts counts;
@@ -47,4 +56,6 @@ final class RequestBoard {
   final List<UnreachableServer> unreachable;
 
   final Quota? quota;
+
+  final OpenIssues? issues;
 }

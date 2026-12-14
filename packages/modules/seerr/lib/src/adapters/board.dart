@@ -40,6 +40,7 @@ final class SeerrBoardFeed {
         return Err(error);
       case Ok(value: (:final id, :final bits)):
         final quota = _quotaOf(id);
+        final issues = _openIssues(bits);
         final everyone = seesEveryRequest(bits);
         final board = everyone ? await _everyone() : await _own(id);
         return switch (board) {
@@ -50,10 +51,35 @@ final class SeerrBoardFeed {
               scope: everyone ? RequestScope.everyone : RequestScope.own,
               unreachable: value.unreachable,
               quota: await quota,
+              issues: await issues,
             ),
           ),
         };
     }
+  }
+
+  Future<OpenIssues?> _openIssues(int bits) async {
+    if (!mayViewIssues(bits)) return null;
+    final everyone = seesEveryIssue(bits);
+    final answer = await (everyone
+        ? readRecord(_api, 'issue/count', (o) => requireInt(o, 'open'))
+        : readRecord(
+            _api,
+            'issue',
+            (o) => requireInt(asObject(o['pageInfo']), 'results'),
+            query: {
+              'take': ['1'],
+              'skip': ['0'],
+              'filter': ['open'],
+            },
+          ));
+    return switch (answer) {
+      Ok(:final value) => OpenIssues(
+        open: value,
+        scope: everyone ? RequestScope.everyone : RequestScope.own,
+      ),
+      Err() => null,
+    };
   }
 
   Future<Quota?> _quotaOf(int userId) async => switch (await readRecord(
