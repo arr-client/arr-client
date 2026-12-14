@@ -186,6 +186,16 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
         : requestBlock(title, user, is4k: widget.is4k);
     final offered = user != null && block == null;
     final mark = ref.watch(requestSendsProvider)[_sendKey];
+    final arrivedStatus = requestStatusLabel(
+      strings,
+      widget.is4k ? title.requestStatus4k : title.requestStatus,
+    );
+    final arrived =
+        block == RequestBlock.requested &&
+            mark == SendMark.unknown &&
+            arrivedStatus != null
+        ? strings.requestArrived(title.title, arrivedStatus)
+        : null;
 
     final seasons = offered && isSeries
         ? ref.watch(seasonsProvider(_seasonsKey))
@@ -249,12 +259,27 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
           ],
           if (block case final block?) ...[
             const SizedBox(height: 16),
-            Text(switch (block) {
-              RequestBlock.notPermitted => strings.blockNotPermitted,
-              RequestBlock.blocklisted => strings.blockBlocklisted,
-              RequestBlock.available => strings.blockAvailable,
-              RequestBlock.requested => strings.blockRequested,
-            }),
+            if (arrived case final arrived?)
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ExcludeSemantics(
+                      child: Icon(Icons.check_circle_outline),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(arrived)),
+                  ],
+                ),
+              )
+            else
+              Text(switch (block) {
+                RequestBlock.notPermitted => strings.blockNotPermitted,
+                RequestBlock.blocklisted => strings.blockBlocklisted,
+                RequestBlock.available => strings.blockAvailable,
+                RequestBlock.requested => strings.blockRequested,
+              }),
           ],
           if (offered) ...[
             if (usage != null) ...[

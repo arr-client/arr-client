@@ -59,7 +59,10 @@ best-effort basis; add them as Seerr (see
   and changes no rights.
 
 If the connection breaks while a request is sent, the app says it does not know whether it arrived
-and does not send it again by itself. Check the status first.
+and does not send it again by itself. The app reads the title again: for a movie that now shows a
+request, the screen says the request arrived and what the server now says about it, with a check icon, and
+offers nothing to send. For a series, or while the title still shows no request, the warning stays and
+sending again asks first.
 
 ## Manage requests and issues
 
