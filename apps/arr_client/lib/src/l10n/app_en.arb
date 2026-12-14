@@ -4554,6 +4554,8 @@
   "@libraryDisplayLastBook": {"description": "Switch that shows when the newest released book of an author came out."},
   "libraryDisplayReleaseDate": "Show release date",
   "@libraryDisplayReleaseDate": {"description": "Switch that shows when a book came out."},
+  "bulkMonitoringMonitorsArtists": "{count, plural, one{Applying this option also monitors {count} unmonitored artist.} other{Applying this option also monitors {count} unmonitored artists.}}",
+  "@bulkMonitoringMonitorsArtists": {"description": "Warning in the sheet and the confirmation of the monitoring of several artists: the option turns the unmonitored ones monitored again.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "bulkMonitoringConsequenceAuthors": "The server changes which books of these authors are monitored. Paths, folders and files on disk are not changed.",
   "@bulkMonitoringConsequenceAuthors": {"description": "Closing line of the confirmation of the monitoring of several authors."},
   "bulkRenameConsequenceAuthors": "{names} renames the book files of these authors on its own disk to match its naming format, and moves them into the folders of that format. A format without a book folder takes files out of their book folders. This cannot be undone from this app.",
