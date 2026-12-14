@@ -66,7 +66,11 @@ final class LidarrLibraryWrites {
     return changeArtistsUnlessScanning(
       _api,
       ids,
-      () => _api.albumStudio(ids, monitor: optionId),
+      () => _api.albumStudio(
+        ids,
+        monitor: optionId,
+        monitorArtists: optionId != 'none',
+      ),
     );
   }
 

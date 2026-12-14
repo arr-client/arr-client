@@ -24,6 +24,8 @@ import 'manage_test.dart'
         tap,
         ticked;
 
+const _monitorsOne = 'Applying this option also monitors 1 unmonitored artist.';
+
 const _long =
     'Aaron Extraordinarily Long Named Orchestra of the Southern Hemisphere';
 
@@ -32,7 +34,11 @@ class ArtistBulkLibrary extends ManagedLibrary implements LibraryBulk {
 
   @override
   List<MonitorOption> get bulkMonitorOptions => [
-    MonitorOption(id: 'all', label: (_) => 'All albums'),
+    MonitorOption(
+      id: 'all',
+      label: (_) => 'All albums',
+      alsoMonitorsItem: true,
+    ),
     MonitorOption(id: 'none', label: (_) => 'None'),
   ];
 
@@ -69,21 +75,29 @@ class ArtistBulkLibrary extends ManagedLibrary implements LibraryBulk {
   }
 }
 
-Artist _artist(String instance, int id, String title, {int files = 12}) =>
-    Artist(
-      ref: ItemRef(instanceId: instance, kind: MediaKind.artist, remoteId: id),
-      title: title,
-      sortTitle: title.toLowerCase(),
-      monitored: true,
-      state: ItemState.downloaded,
-      qualityProfileId: 1,
-      path: '/music/$title',
-      sizeOnDisk: 1 << 30,
-      trackFileCount: files,
-      trackCount: files,
-    );
+Artist _artist(
+  String instance,
+  int id,
+  String title, {
+  int files = 12,
+  bool monitored = true,
+}) => Artist(
+  ref: ItemRef(instanceId: instance, kind: MediaKind.artist, remoteId: id),
+  title: title,
+  sortTitle: title.toLowerCase(),
+  monitored: monitored,
+  state: ItemState.downloaded,
+  qualityProfileId: 1,
+  path: '/music/$title',
+  sizeOnDisk: 1 << 30,
+  trackFileCount: files,
+  trackCount: files,
+);
 
-Future<String> _addArtists(WidgetTester tester) async {
+Future<String> _addArtists(
+  WidgetTester tester, {
+  Set<int> unmonitored = const {3},
+}) async {
   final library = libraries['Songs'] = ArtistBulkLibrary(
     serverOptions: options,
   );
@@ -91,8 +105,8 @@ Future<String> _addArtists(WidgetTester tester) async {
   final id = await app.add(module, 'Songs');
   library.items = [
     _artist(id, 1, 'Alpha Band'),
-    _artist(id, 2, 'Beta Band', files: 0),
-    _artist(id, 3, _long, files: 30),
+    _artist(id, 2, 'Beta Band', files: 0, monitored: !unmonitored.contains(2)),
+    _artist(id, 3, _long, files: 30, monitored: !unmonitored.contains(3)),
   ];
   await openSelection(tester);
   return id;
@@ -142,6 +156,59 @@ void main() {
       expect(find.text('Set monitoring of 2 titles?'), findsOneWidget);
       expect(find.text('2 titles on Songs'), findsOneWidget);
       expect(_songs().monitorings, isEmpty);
+      await app.stop(tester);
+    });
+
+    testWidgets('says before applying that an option also monitors the '
+        'unmonitored artists and not for None', (tester) async {
+      await start(tester);
+      await _addArtists(tester);
+      await _selectTwo(tester);
+      await tap(tester, button('Monitoring'));
+      expect(find.textContaining('also monitors'), findsNothing);
+
+      await tap(tester, find.text('All albums'));
+      expect(find.text(_monitorsOne), findsOneWidget);
+      await tap(tester, button('Review changes'));
+      expect(find.textContaining(_monitorsOne), findsNWidgets(2));
+      expect(_songs().monitorings, isEmpty);
+      await tap(tester, button('Cancel').last);
+
+      await tap(tester, find.text('None'));
+      expect(find.textContaining('also monitors'), findsNothing);
+      await tap(tester, button('Review changes'));
+      expect(find.textContaining('also monitors'), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('counts every unmonitored artist and says nothing when all '
+        'are monitored', (tester) async {
+      await start(tester);
+      await _addArtists(tester, unmonitored: {2, 3});
+      await tester.longPress(find.text('Alpha Band'));
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('Beta Band'));
+      await tap(tester, find.text(_long));
+      await tap(tester, button('Monitoring'));
+      await tap(tester, find.text('All albums'));
+      expect(
+        find.text('Applying this option also monitors 2 unmonitored artists.'),
+        findsOneWidget,
+      );
+      await app.stop(tester);
+    });
+
+    testWidgets('says nothing when every selected artist is monitored', (
+      tester,
+    ) async {
+      await start(tester);
+      await _addArtists(tester);
+      await tester.longPress(find.text('Alpha Band'));
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('Beta Band'));
+      await tap(tester, button('Monitoring'));
+      await tap(tester, find.text('All albums'));
+      expect(find.textContaining('also monitors'), findsNothing);
       await app.stop(tester);
     });
 
@@ -338,6 +405,13 @@ void main() {
       await check();
       await tap(tester, find.text('None'));
       await tap(tester, button('Review changes'));
+      await check();
+      await tap(tester, button('Cancel').last);
+      await tap(tester, find.text('All albums'));
+      expect(find.text(_monitorsOne), findsOneWidget);
+      await check();
+      await tap(tester, button('Review changes'));
+      expect(find.textContaining(_monitorsOne), findsNWidgets(2));
       await check();
       await tap(tester, button('Cancel').last);
       await tap(tester, button('Cancel').last);

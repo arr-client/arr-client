@@ -1339,8 +1339,8 @@ void main() {
           ]);
           expect(sentBody(server.writes.first), {
             'artist': [
-              {'id': 1},
-              {'id': 2},
+              {'id': 1, 'monitored': true},
+              {'id': 2, 'monitored': true},
             ],
             'monitoringOptions': {'monitor': 'all'},
           });
