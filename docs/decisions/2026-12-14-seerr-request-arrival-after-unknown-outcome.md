@@ -1,0 +1,14 @@
+---
+date: 2026-12-14
+title: "A request of unknown outcome says it arrived only when a request that was not there before the send now shows and is this account's; otherwise it is worded neutrally or not claimed (#649)"
+---
+
+The row "Unknown outcome: not sent again by itself" of `docs/product/seerr-parity.md` was Partial because the screen only said "check its status".
+
+- **Read, not write.** After an answer lost on the way the title is already read again (`RequestSends` asks the title changes provider to reload). The request screen uses that read. No request is sent and the closed write allow-list is unchanged, so its refusal test is unchanged too.
+- **What is compared.** When a send starts, the ids of the requests the title showed are kept (`RequestSends.seenBefore`; kept from the first send while the outcome stays unknown, dropped when a send succeeds). `DiscoveryTitle.requests` carries id, status, 4K flag and, where the server answers it, the id of the account that requested. A request counts as new only if its id is not in the kept set and it is of the same variant (standard or 4K).
+- **Who it says it for.** A new request whose requester is the signed-in account (`auth/me` id): "The request for {title} arrived. The server now says: {status}." with a check icon and a live region. A new request whose requester is not in the answer, so it cannot be told apart: "The server now shows a request for {title}: {status}." (neutral, no claim). A new request of another account: nothing is claimed, the warning and the confirm before sending again stay. A request that already existed before the send is never claimed.
+- **Every status.** The status is that of the new request itself, so waiting, approved, declined, failed and completed are all said (the app's existing words). It no longer depends on the request block, so a declined or completed request is covered, and so are series.
+- **Sending again.** Once an arrival or a neutral line shows, the confirm "Send the request again?" is not asked (the form is still offered where the title allows a new request, as after a declined one) and the warning "may request it twice" is replaced by the line. Otherwise the warning and the confirm stay.
+- **Look.** No new colour: the default text colour with a check icon and words.
+- **Tests.** Widget tests on edited copies of the recorded `movie_requested` fixture (labelled "edited copy"): own request waiting, declined, completed and failed; another account's request not claimed; a request that existed before the send not claimed; requester unreadable worded neutrally; a series; no request keeps the warning; no lost send says nothing; 320 dp at 200% and 300% text in the light, dark and true black themes. Mutations caught: the before-the-send comparison removed, and the requester comparison removed. No fixture was recorded and nothing ran against a server or a device.

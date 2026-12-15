@@ -127,6 +127,19 @@ DiscoveryTitle discoveryTitle(
     requestStatus: _newestStatus(requests, is4k: false),
     requestStatus4k: _newestStatus(requests, is4k: true),
     hasActiveRequest: media?['hasActiveRequest'] == true,
+    requests: [
+      for (final request in requests)
+        if (request['id'] case final int id)
+          ExistingRequest(
+            id: id,
+            status: requestStatusOf(request['status']),
+            is4k: request['is4k'] == true,
+            requestedById: switch (request['requestedBy']) {
+              {'id': final int user} => user,
+              _ => null,
+            },
+          ),
+    ],
   );
 }
 

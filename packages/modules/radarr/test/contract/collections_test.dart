@@ -119,6 +119,36 @@ void main() {
         expect(movie.excluded, isFalse);
       });
 
+      test(
+        'find a movie of the library by its TMDB id with one read',
+        () async {
+          final harness = _serving(version);
+          harness.radarr.routes['GET movie'] = replyJson(
+            _fixture(version, 'movie'),
+          );
+
+          final id = await succeed(_collections(harness).libraryMovieId(862));
+
+          expect(id, 8);
+          final sent = harness.radarr.requests.single;
+          expect(sent.method, HttpMethod.get);
+          expect(sent.path, 'api/v3/movie');
+          expect(sent.query, isEmpty);
+        },
+      );
+
+      test('say not found when the library lacks the movie', () async {
+        final harness = _serving(version);
+        harness.radarr.routes['GET movie'] = replyJson(
+          _fixture(version, 'movie'),
+        );
+
+        final read = await _collections(harness).libraryMovieId(1);
+
+        expect(read, isA<Err<int, ServiceFailure>>());
+        expect((read as Err<int, ServiceFailure>).error, isA<NotFound>());
+      });
+
       test('read the state after the missing movies were added', () async {
         final harness = ManageHarness();
         harness.radarr.routes['GET collection'] = replyJson(
