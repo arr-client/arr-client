@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 
 import '../api/bazarr_api.dart';
+import '../models/history_stats.dart';
 import '../models/language_profile.dart';
 import '../models/provider_status.dart';
 import '../models/upload_rules.dart';
@@ -23,6 +24,26 @@ final class BazarrSource {
 
   ServiceResult<List<ProviderStatus>> providerStatuses() =>
       guard(() => api.providerStatuses(readProviderStatuses));
+
+  ServiceResult<HistoryStats> historyStats() => guard(() async {
+    final DownloadCounts week;
+    switch (await api.historyStats(
+      HistoryStatsFrame.week.name,
+      readDownloadCounts,
+    )) {
+      case Ok(:final value):
+        week = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    return switch (await api.historyStats(
+      HistoryStatsFrame.month.name,
+      readDownloadCounts,
+    )) {
+      Ok(:final value) => Ok(HistoryStats(week: week, month: value)),
+      Err(:final error) => Err(error),
+    };
+  });
 
   ServiceResult<List<LanguageProfile>> languageProfiles() =>
       guard(() => api.languageProfiles(readLanguageProfiles));

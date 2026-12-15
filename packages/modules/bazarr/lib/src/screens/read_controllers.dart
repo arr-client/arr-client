@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
+import '../models/history_stats.dart';
 import '../models/language_profile.dart';
 import '../models/provider_status.dart';
 import 'bazarr_source.dart';
@@ -138,6 +139,20 @@ final class ProviderStatusesController
 
   @override
   ServiceResult<List<ProviderStatus>> read() => source.providerStatuses();
+}
+
+final historyStatsProvider = NotifierProvider.autoDispose
+    .family<HistoryStatsController, ViewState<HistoryStats>, BazarrSource>(
+      HistoryStatsController.new,
+    );
+
+final class HistoryStatsController extends ReadController<HistoryStats> {
+  HistoryStatsController(this.source);
+
+  final BazarrSource source;
+
+  @override
+  ServiceResult<HistoryStats> read() => source.historyStats();
 }
 
 final languageProfilesProvider = NotifierProvider.autoDispose

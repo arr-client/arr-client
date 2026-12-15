@@ -15,9 +15,11 @@ import 'blacklist_actions.dart';
 import 'browse_board.dart';
 import 'history_event_tile.dart';
 import 'history_filter.dart';
+import 'history_stats_strip.dart';
 import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
+import 'read_controllers.dart';
 import 'wanted_board.dart';
 
 enum SubtitleTab { wanted, history, blacklist, browse }
@@ -113,6 +115,7 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
       case SubtitleTab.history:
         final provider = historyProvider(key);
         final state = ref.watch(provider);
+        ref.watch(historyStatsProvider(widget.source));
         final events = switch (state) {
           ViewData(:final value) => value.items,
           _ => const <SubtitleHistoryEvent>[],
@@ -158,6 +161,12 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                 state: shown,
                 controller: ref.read(provider.notifier),
                 storageKey: storageKey,
+                header: HistoryStatsStrip(source: widget.source),
+                onRefresh: () => unawaited(
+                  ref
+                      .read(historyStatsProvider(widget.source).notifier)
+                      .reload(),
+                ),
                 emptyMessage: !_filter.isEmpty
                     ? strings.historyFilterNone
                     : movies

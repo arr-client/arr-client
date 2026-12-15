@@ -152,6 +152,11 @@ final class BazarrApi {
   ServiceResult<T> systemStatus<T>(T Function(Object? json) decode) =>
       _read('system/status', decode, query: const {});
 
+  ServiceResult<T> historyStats<T>(
+    String timeFrame,
+    T Function(Object? json) decode,
+  ) => _read('history/stats', decode, query: {'timeFrame': timeFrame});
+
   ServiceResult<T> providerStatuses<T>(T Function(Object? json) decode) =>
       _read('providers', decode, query: const {});
 

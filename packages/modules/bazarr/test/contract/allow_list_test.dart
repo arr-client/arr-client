@@ -61,6 +61,8 @@ void main() {
         _send(HttpMethod.get, path, query: {'start': '0', 'length': '50'}),
       _send(HttpMethod.get, 'movies/blacklist'),
       _send(HttpMethod.get, 'providers'),
+      _send(HttpMethod.get, 'history/stats', query: {'timeFrame': 'week'}),
+      _send(HttpMethod.get, 'history/stats', query: {'timeFrame': 'month'}),
       _send(HttpMethod.get, 'system/languages/profiles'),
       _send(HttpMethod.get, 'system/languages'),
       _send(HttpMethod.get, 'providers/episodes', query: {'episodeid': '2'}),
@@ -94,6 +96,22 @@ void main() {
 
   test('refuses what is not listed', () {
     final unlisted = [
+      _send(HttpMethod.get, 'history/stats'),
+      _send(HttpMethod.get, 'history/stats', query: {'timeFrame': 'year'}),
+      _send(HttpMethod.get, 'history/stats', query: {'timeFrame': 'trimester'}),
+      for (final extra in ['action', 'provider', 'language'])
+        _send(
+          HttpMethod.get,
+          'history/stats',
+          query: {'timeFrame': 'week', extra: 'All'},
+        ),
+      for (final method in [
+        HttpMethod.post,
+        HttpMethod.patch,
+        HttpMethod.put,
+        HttpMethod.delete,
+      ])
+        _send(method, 'history/stats', query: {'timeFrame': 'week'}, form: {}),
       _send(HttpMethod.get, 'system/settings'),
       _send(HttpMethod.post, 'system/settings', form: {}),
       _send(HttpMethod.get, 'system/languages', query: {'history': 'true'}),
