@@ -3,6 +3,7 @@ library;
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -10,6 +11,7 @@ import '../adapters/collections.dart';
 import '../adapters/manage.dart';
 import '../l10n/generated/radarr_localizations.dart';
 import '../models/collection_record.dart';
+import '../movie_route.dart';
 import 'movie_header_parts.dart';
 
 const _target = 48.0;
@@ -39,6 +41,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   final _busy = <int>{};
   final _asked = <int, int>{};
   var _following = false;
+  var _opening = false;
   var _disposed = false;
   CommandProgress? _progress;
   late final CommandFollower _follower;
@@ -117,6 +120,41 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       _asked.clear();
       _following = false;
     });
+  }
+
+  Future<void> _open(CollectionMovie movie) async {
+    setState(() => _opening = true);
+    final strings = RadarrLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final instanceId = widget.instance.instance.id;
+    try {
+      final found = await widget.collections.libraryMovieId(movie.tmdbId);
+      if (_disposed || !mounted) return;
+      switch (found) {
+        case Ok(:final value):
+          await router.push<void>(
+            ModuleRoute(
+              instanceId: instanceId,
+              path: movieDetailPath(value),
+            ).location,
+          );
+        case Err(error: NotFound()):
+          messenger
+            ..clearSnackBars()
+            ..showSnackBar(
+              SnackBar(content: Text(strings.collectionMovieNotFound)),
+            );
+        case Err(:final error):
+          messenger
+            ..clearSnackBars()
+            ..showSnackBar(
+              SnackBar(content: Text(failureMessage(context, error))),
+            );
+      }
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
   }
 
   Future<void> _monitor(MovieCollection collection, bool monitored) async {
@@ -228,6 +266,9 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                         onMonitor: (value) =>
                             unawaited(_monitor(collection, value)),
                         onAdd: () => unawaited(_addMissing(collection)),
+                        onOpen: _opening
+                            ? null
+                            : (movie) => unawaited(_open(movie)),
                       ),
                   ],
                 ),
@@ -248,6 +289,7 @@ class _CollectionCard extends StatelessWidget {
     required this.locked,
     required this.onMonitor,
     required this.onAdd,
+    required this.onOpen,
   });
 
   final MovieCollection collection;
@@ -256,6 +298,7 @@ class _CollectionCard extends StatelessWidget {
   final bool locked;
   final ValueChanged<bool> onMonitor;
   final VoidCallback onAdd;
+  final ValueChanged<CollectionMovie>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -357,7 +400,7 @@ class _CollectionCard extends StatelessWidget {
                   label: Text(strings.collectionAddMissing(missing)),
                 ),
               ),
-            _Movies(movies: collection.movies),
+            _Movies(movies: collection.movies, onOpen: onOpen),
           ],
         ),
       ),
@@ -366,9 +409,11 @@ class _CollectionCard extends StatelessWidget {
 }
 
 class _Movies extends StatelessWidget {
-  const _Movies({required this.movies});
+  const _Movies({required this.movies, required this.onOpen});
 
   final List<CollectionMovie> movies;
+
+  final ValueChanged<CollectionMovie>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -378,15 +423,19 @@ class _Movies extends StatelessWidget {
       tilePadding: EdgeInsets.zero,
       minTileHeight: _target,
       title: Text('${strings.collectionMoviesHeading} (${movies.length})'),
-      children: [for (final movie in movies) _MovieRow(movie: movie)],
+      children: [
+        for (final movie in movies) _MovieRow(movie: movie, onOpen: onOpen),
+      ],
     );
   }
 }
 
 class _MovieRow extends StatelessWidget {
-  const _MovieRow({required this.movie});
+  const _MovieRow({required this.movie, required this.onOpen});
 
   final CollectionMovie movie;
+
+  final ValueChanged<CollectionMovie>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -420,17 +469,33 @@ class _MovieRow extends StatelessWidget {
       if (movieStatusLook(context, strings, movie.status) case final look?)
         look.label,
     ].join(', ');
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
-          children: [
-            Text(movie.title, style: theme.textTheme.bodyLarge),
-            if (details.isNotEmpty) Text(details, style: quiet),
-            StateChip(tone: tone, icon: icon, text: text),
-          ],
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(movie.title, style: theme.textTheme.bodyLarge),
+        if (details.isNotEmpty) Text(details, style: quiet),
+        StateChip(tone: tone, icon: icon, text: text),
+      ],
+    );
+    if (!movie.inLibrary) {
+      return MergeSemantics(
+        child: Padding(padding: const EdgeInsets.only(bottom: 12), child: body),
+      );
+    }
+    return Semantics(
+      button: true,
+      hint: strings.collectionMovieOpenHint,
+      child: InkWell(
+        onTap: onOpen == null ? null : () => onOpen!(movie),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            children: [
+              Expanded(child: body),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
         ),
       ),
     );

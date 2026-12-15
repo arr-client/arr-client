@@ -1628,6 +1628,11 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   chip (icon, word and colour), Monitored or Not monitored with an icon, and the list of its movies, each
   with In the library or Not in the library. Themes: [ ], [ ], [ ]. TalkBack reads each card as one block:
   [ ]. 200%: [ ].
+- [ ] **Open a movie of a collection.** In the list of a collection, tap a movie that is In the library.
+  Expect its movie page. A movie that is Not in the library or On the exclusion list has no chevron and
+  does nothing. Delete that movie in Radarr, reopen **Collections** without refreshing and tap it: expect
+  "This movie is not in the library any more." and the screen unchanged. Themes: [ ], [ ], [ ]. TalkBack
+  reads it as a button with "Opens the movie page": [ ]. 200%: [ ].
 - [ ] **Monitor a collection.** Turn the switch on and off. Expect one change in Radarr each time and the
   card to show what Radarr now holds; refused or lost answers say so and the switch shows the server's
   state after a re-read. Nothing is added by monitoring alone. Themes: [ ], [ ], [ ]. TalkBack: [ ].
@@ -3615,6 +3620,7 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Add Seerr, Overseerr or Jellyseerr.** With an API key, a local account, a Jellyfin account and, on Seerr 3.x with Jellyfin, Quick Connect: **Test connection** names the product and version. Themes: [ ]. TalkBack: [ ].
 - [ ] **Request from Discover.** A movie and a series (with seasons) as a member and as an administrator: the form says whether it is approved at once or waits, and the request is shown in the list. TalkBack: [ ]. 200%: [ ].
 - [ ] **Approve, decline, retry and delete.** Each asks first and names the status the server returned. TalkBack: [ ].
+- [ ] **A request whose answer is lost.** Request a movie, cut the connection as the answer would arrive, then refresh: the screen says the request arrived and shows the status; a request of another account is not called yours. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **A failed request.** Stop Radarr, request as an administrator, and see the failed request and the notice. TalkBack: [ ].
 - [ ] **Seerr page and Home tile.** The request counts, and whether a stopped Radarr or Sonarr shows as a server Seerr cannot reach (#639; the round did not see it). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Requests list.** Colour, word and icon of each state, the filters by state, type and owner, and the sort. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].

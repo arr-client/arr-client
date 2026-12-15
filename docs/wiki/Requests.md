@@ -59,7 +59,11 @@ best-effort basis; add them as Seerr (see
   and changes no rights.
 
 If the connection breaks while a request is sent, the app says it does not know whether it arrived
-and does not send it again by itself. Check the status first.
+and does not send it again by itself. The app reads the title again: if a request that was not there before now shows and is yours, the screen
+says it arrived and what the server says about it (waiting, approved, declined, failed or completed), with a check
+icon. If the server does not say whose it is, the screen says only that a request now shows. A request of someone
+else, or one that already existed, is never called yours, and the warning stays with a confirm before sending
+again.
 
 ## Manage requests and issues
 

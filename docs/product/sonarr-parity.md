@@ -15,10 +15,10 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 81 |
-| Partial | 3 |
+| Done | 82 |
+| Partial | 0 |
 | Missing | 0 |
-| Out of scope | 10 |
+| Out of scope | 12 |
 | Total | 94 |
 
 All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
@@ -28,9 +28,9 @@ Left, in one place:
 - #255 is done (#355): `ServiceStatusColors` is a view over `ItemStateColors`.
 - #311 is done: the import lists view (#340) and the Discover genre and network chips (#402).
 - #327 is done: the Continuing and Ended line is on every series tile, the progress bar option is series only, and a series has a colour key in its menu.
-- #335 is closed (relative dates and 24 hour times are fixed by #343); not built: the short and long date patterns and the server time zone display of #284.
+- #335 is closed (relative dates and 24 hour times are fixed by #343). The short and long date patterns and the server time zone display of #284 are out of scope (owner decision 2026-12-15).
 - #337, #295, #303 and #286 are closed, and #344 is done (#356).
-- #650 (previous and next series) is done in its pull request. Candidate with no issue yet: Sonarr's calendar option for full colour.
+- #650 (previous and next series) is done in its pull request. Sonarr's calendar full colour is met.
 
 ## 3. Feature by feature
 
@@ -49,7 +49,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | View options (poster size, show title, monitored, profile, tags, search action, detailed progress) | Per view, remembered. | Done | `library_display_sheet.dart`, `library_display_data.dart`; #315 | #258 (closed) | Kept per profile and layout (`series-display` in `view_preferences`). |
 | Jump bar | Letter or group bar beside the list. | Done | `library_fast_scroll.dart`, `library_fast_scroll_index.dart`; #329 | #260 (closed) | A handle with a bubble that follows the sort; offered from 30 titles. |
 | Legend and library summary footer | Colour legend, series, ended, continuing, monitored, unmonitored, episodes, files, total size. | Done | `library_legend_sheet.dart` (`summaryOf`); #326, #340 (Continuing and Ended on tiles), `colour_key_sheet.dart` (colour key of a series) | #257 (closed), #327 (closed) | Complete series show one Downloaded green, the airing status is a word (decision 2026-12-05, #327). |
-| Header search | Fuzzy search over title, alternate titles and ids from every page. | Partial | `apps/arr_client/lib/features/library/library_toolbar.dart` (title filter); the Search screen is for adding | #259 (closed) | The library text field finds alternate titles, TVDB, TMDB and IMDb ids and the year (`library_entry.dart`). Not built: a search from every page. |
+| Header search | Fuzzy search over title, alternate titles and ids from every page. | Out of scope | Owner decision 2026-12-15: the library's own search is enough (`docs/decisions/2026-12-15-sonarr-header-search-and-date-patterns-out-of-scope.md`). The library text field finds alternate titles, TVDB, TMDB and IMDb ids and the year (`apps/arr_client/lib/features/library/library_entry.dart`, `library_toolbar.dart`). | #259 (closed) | A search from every page is not built and will not be. |
 | Update all, RSS sync | Toolbar commands. | Done | `apps/arr_client/lib/features/server_commands/`; #321 | #262 | Update all, RSS sync and Search all missing, each confirmed, with progress. |
 | Select mode: edit (monitored, profile, tags) | Select footer with count. | Done | `apps/arr_client/lib/features/library/manage/bulk_edit_sheet.dart`, `selection_bar.dart`; #323 (series type, season folders, monitor new seasons), #94 | #261 (closed) | Root folder is out of scope (owner decision: no file moving). |
 | Season pass / update monitoring in bulk | Apply a monitoring option to selected series (old /seasonpass page). | Done | `library/manage/selection_actions.dart`, `bulk_series_sheets.dart`; #339 | #261 (closed) | One `POST seasonpass` with every selected id. |
@@ -112,7 +112,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Day, forecast and agenda views | List of days. | Done | `calendar/agenda_view.dart` | none | |
 | Status colours and legend (downloaded, downloading, unmonitored, on air, missing, unaired) | Event colours and legend. | Done | `calendar/marker_state.dart` (`CalendarStatus.onAir`), `calendar_look.dart`; #300 | #270 (closed) | Six statuses in Sonarr's order (decision 2026-12-05). |
 | Premiere, finale, special, cutoff-not-met markers | Icons. | Done | `calendar/calendar_tiles.dart`; #300 | #270 (closed) | |
-| Options: show unmonitored, collapse episodes, show info, full colour, tag filter, first day, week header, time format | Options modal. | Partial | `calendar/calendar_options_data.dart`, `calendar_sheets.dart` (unmonitored, collapse, information, premieres only, tags); #300. First day of the week and time format: `features/settings/display`, #331. | #270, #284 | Not built: full colour, week header. No issue: candidate, low value. |
+| Options: show unmonitored, collapse episodes, show info, full colour, tag filter, first day, week header, time format | Options modal. | Done | `calendar/calendar_options_data.dart`, `calendar_sheets.dart` (unmonitored, collapse, information, premieres only, tags); #300. First day of the week and time format: `features/settings/display`, #331. | #270, #284 | Full colour is met: every calendar entry is filled with its state colour (`calendar_tiles.dart`). The week header date format is out of scope with the date-pattern decision (`docs/decisions/2026-12-15-sonarr-header-search-and-date-patterns-out-of-scope.md`); the app keeps the phone's own date format. |
 | iCal feed link | Feed URL with API key. | Out of scope | Owner decision 2026-12-05 on #271: the app does not show or copy the iCal address, because it contains the API key. #271 closed as won't do. | #271 (closed) | |
 | RSS sync, search for missing | Toolbar. | Done | `features/server_commands/`; #321; #262 | #262 | On the commands screen, from the library toolbar (series and movies), the calendar top bar and the service page. |
 | Several services in one calendar | Not in Sonarr. | Done | `features/calendar/*` | none | Beyond Sonarr. |
@@ -157,7 +157,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Import Lists | Configuration. | Done | Read-only list from `GET importlist`: `apps/arr_client/lib/features/import_lists/`; #340 | #311 (closed) | Creating, editing, testing and deleting lists are out of scope (FR-019). Sonarr has no endpoint for what a list holds, so there are no items to add from. |
 | Tags | Create and delete tags. | Out of scope | tag names shown read-only (`ServerOption`) | none | Assigning tags is in scope and done. |
 | General (host, security, proxy, logging, updates, backups) | Configuration. | Out of scope | FR-019 | none | |
-| UI (first day of week, date formats, time format, relative dates, colour-impaired, theme, language) | Display preferences. | Partial | `apps/arr_client/lib/features/settings/display`, `settings/theme`; #331, #343 (relative dates, 12 or 24 hour time, first day of the week; theme with true black and dynamic colour) | #284 (closed), #335 (closed) | Not built: the short and long date patterns and the server time zone display (the issue names no pattern list to implement). Colour-impaired mode is covered by icon plus word; language follows the system. |
+| UI (first day of week, date formats, time format, relative dates, colour-impaired, theme, language) | Display preferences. | Out of scope | `apps/arr_client/lib/features/settings/display`, `settings/theme`; #331, #343 (relative dates, 12 or 24 hour time, first day of the week; theme with true black and dynamic colour) | #284 (closed), #335 (closed) | The short and long date patterns and the server time zone display are out of scope: owner decision 2026-12-15, the app keeps the phone's own date format (`docs/decisions/2026-12-15-sonarr-header-search-and-date-patterns-out-of-scope.md`). Colour-impaired mode is covered by icon plus word; language follows the system. |
 | Root folders (free space, unmapped) | Under Media Management. | Done | `apps/arr_client/lib/features/status/roots_block.dart`; #313 | #282 (closed) | Read-only; also free space in the add sheet. |
 
 ### System

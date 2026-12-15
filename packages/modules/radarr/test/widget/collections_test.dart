@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:radarr/radarr_module.dart';
 import 'package:radarr/src/movie_route.dart';
@@ -30,6 +31,14 @@ Map<String, Object?> _command(String status, [String? result]) => {
   'result': result ?? 'unknown',
 };
 
+List<Map<String, Object?>> _library() =>
+    (jsonDecode(
+              File('test/fixtures/versions/7.0.3.10918/movie.json')
+                  .readAsStringSync(),
+            )!
+            as List<Object?>)
+        .cast<Map<String, Object?>>();
+
 class _NoArtwork implements ArtworkLoader {
   @override
   ImageProvider<Object>? image(MediaImage image) => null;
@@ -49,6 +58,8 @@ class _Radarr extends FakeRadarr {
   Completer<void>? holdMonitor;
 
   Completer<void>? holdCommand;
+
+  Completer<void>? holdLibrary;
 
   var commandStatus = 'completed';
 
@@ -101,6 +112,11 @@ class _Radarr extends FakeRadarr {
       }
       return monitorAnswer ?? jsonAnswer(collections);
     }
+    if (key == 'GET movie' && down == null) {
+      requests.add(request);
+      await holdLibrary?.future;
+      return jsonAnswer(movies);
+    }
     if (key == 'POST command') {
       requests.add(request);
       await holdCommand?.future;
@@ -126,6 +142,7 @@ void main() {
     WidgetTester tester, {
     double width = 400,
     double textScale = 1,
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = Size(width, 4000);
     tester.view.devicePixelRatio = 1;
@@ -143,12 +160,34 @@ void main() {
     final screen = RadarrModule().routes().singleWhere(
       (screen) => screen.path == collectionsPath,
     );
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) =>
+              screen.builder(context, instance, const {}),
+        ),
+        GoRoute(
+          path: '/instances/:instanceId/$movieDetailPattern',
+          builder: (context, state) => Scaffold(
+            body: Text('movie page ${state.pathParameters['movieId']}'),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         retry: (_, _) => null,
-        child: MaterialApp(
-          theme: ArrTheme.light(),
-          darkTheme: ArrTheme.dark(),
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: theme ?? ArrTheme.light(),
+          darkTheme: theme ?? ArrTheme.dark(),
+          themeMode: switch (theme?.brightness) {
+            null => ThemeMode.system,
+            Brightness.dark => ThemeMode.dark,
+            Brightness.light => ThemeMode.light,
+          },
           localizationsDelegates: const [
             RadarrLocalizations.delegate,
             ...uiLocalizationsDelegates,
@@ -157,9 +196,6 @@ void main() {
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
-          ),
-          home: Builder(
-            builder: (context) => screen.builder(context, instance, const {}),
           ),
         ),
       ),
@@ -260,6 +296,112 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Collections'), findsOneWidget);
       expect(find.text('2 of 5 movies in the library'), findsOneWidget);
+    });
+  });
+
+  group('opening a movie of a collection', () {
+    setUp(() => server.movies = _library());
+
+    Future<void> expand(WidgetTester tester) async {
+      await tester.tap(find.text('Movies (5)'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a movie in the library opens its page, found by its TMDB id '
+        'in one read of the library', (tester) async {
+      await open(tester);
+      await expand(tester);
+      final before = server.requests.length;
+
+      await tester.tap(find.text('redacted-7'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('movie page 8'), findsOneWidget);
+      final sent = server.requests.skip(before).toList();
+      expect(sent.map(asked), ['GET movie']);
+      expect(sent.single.query, isEmpty);
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('a movie in the library is spoken as a button with a hint', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+      await expand(tester);
+
+      final node = tester.getSemantics(find.text('redacted-7'));
+
+      expect(node.hint, 'Opens the movie page');
+      expect(node.flagsCollection.isButton, isTrue);
+      semantics.dispose();
+    });
+
+    testWidgets('a movie that is not in the library has no way to open', (
+      tester,
+    ) async {
+      await open(tester);
+      await expand(tester);
+      final before = server.requests.length;
+
+      await tester.tap(find.text('Not in the library').first);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('movie page'), findsNothing);
+      expect(server.requests.length, before);
+      expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
+    });
+
+    testWidgets('a movie the library no longer has says so and stays', (
+      tester,
+    ) async {
+      server.movies = [];
+      await open(tester);
+      await expand(tester);
+
+      await tester.tap(find.text('redacted-7'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('This movie is not in the library any more.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('movie page'), findsNothing);
+    });
+
+    testWidgets('a failed read says why and stays', (tester) async {
+      await open(tester);
+      await expand(tester);
+      server.down = failedAnswer(const Unreachable());
+
+      await tester.tap(find.text('redacted-7'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('movie page'), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('a second tap while the library is read sends one read', (
+      tester,
+    ) async {
+      server.holdLibrary = Completer<void>();
+      await open(tester);
+      await expand(tester);
+      final before = server.requests.length;
+
+      final row = find.text('redacted-7');
+      await tester.tap(row);
+      await tester.pump();
+      await tester.tap(row, warnIfMissed: false);
+      await tester.pump();
+      server.holdLibrary!.complete();
+      await tester.pumpAndSettle();
+
+      expect(
+        server.requests.skip(before).where((r) => asked(r) == 'GET movie'),
+        hasLength(1),
+      );
+      expect(find.text('movie page 8'), findsOneWidget);
     });
   });
 
@@ -514,6 +656,35 @@ void main() {
         await expectAccessibleThroughout(tester);
         semantics.dispose();
       });
+    }
+
+    for (final (theme, name) in [
+      (ArrTheme.light(), 'light'),
+      (ArrTheme.dark(), 'dark'),
+      (ArrTheme.dark(trueBlack: true), 'true black'),
+    ]) {
+      for (final scale in const [2.0, 3.0]) {
+        testWidgets('a movie of the library is a reachable button at 320 dp, '
+            '${(scale * 100).round()}% text, $name theme', (tester) async {
+          final semantics = tester.ensureSemantics();
+          server.movies = _library();
+          await open(tester, width: 320, textScale: scale, theme: theme);
+          await tester.ensureVisible(find.textContaining('Movies ('));
+          await tester.pumpAndSettle();
+          await tester.tap(find.textContaining('Movies ('));
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          await tester.scrollUntilVisible(
+            find.text('redacted-7'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          expect(find.byIcon(Icons.chevron_right), findsWidgets);
+          await expectAccessibleThroughout(tester, bothThemes: false);
+          semantics.dispose();
+        });
+      }
     }
 
     testWidgets('a collection is one spoken block with its facts', (
