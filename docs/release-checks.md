@@ -2073,6 +2073,25 @@ Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5
 `artist_unmonitored_before_bulk.json`, `artist_monitored_after_bulk.json` and
 `artist_unmonitored_after_bulk.json`. `test/contract/monitor_bulk_test.dart` replays them for both versions.
 
+## Lidarr: albums by type in Statistics (#660)
+
+The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-15 (UTC) for
+[#660](https://github.com/arr-client/arr-client/issues/660), over plain HTTP (`X-Api-Key`, no app code) against two
+throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079**
+(`3.1.6.5079-ls50`), each with one artist added from Lidarr's own metadata service (30 albums; metadata profile
+limited to Album, EP and Single, official releases; monitor none). The containers and their volumes were removed
+afterwards. Not run: any other version, an artist with files, a library of thousands of albums, and the app on a screen
+against these servers.
+
+`GET /api/v1/album` with no parameter answers every album of the library in one request on both versions, an empty
+list on an empty library, each album with `albumType`. 30 albums were 291 KB sanitised (about 10 KB each, the releases
+are embedded), so a library of several thousand albums is tens of MB; the app refuses an answer over 64 MB and says so
+on that card only. Counts on both versions: Single 16, EP 12, Album 2.
+
+Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5079`, sanitised with
+`tool/sanitize_fixture.dart` (closed allow-list): `album_library.json`. `test/contract/album_types_test.dart` and
+`versions_test.dart` replay them. [Decision](decisions/2026-12-15-lidarr-statistics-albums-by-type.md).
+
 ## Lidarr 2.0.7.3849 contract fixtures
 
 Recorded on 2026-12-07 (UTC) for [#414](https://github.com/arr-client/arr-client/issues/414), from a
@@ -2168,7 +2187,7 @@ problems that a step can meet: a manual import that replaces files whose names a
 nothing, on 2.0.7 and 3.1.6.5079 ([#593](https://github.com/arr-client/arr-client/issues/593)), a monitor option applied after None leaves the artist unmonitored
 ([#594](https://github.com/arr-client/arr-client/issues/594), fixed in the app afterwards, [the record](#lidarr-a-monitor-option-monitors-the-artist-594)), monitoring an album from the artist or album page while Lidarr does the first
 scan of a new artist is undone by Lidarr when the scan ends, and
-[#420](https://github.com/arr-client/arr-client/issues/420) (Statistics has no albums by type).
+[#660](https://github.com/arr-client/arr-client/issues/660) (albums by type was built; it asks for every album at once, see [the record](#lidarr-albums-by-type-in-statistics-660)).
 
 ### Lidarr: what is left to run
 
@@ -2341,7 +2360,7 @@ rename**, **Preview retag** and **Delete a track file**.
 ### Statistics, status, import
 
 - [ ] **Statistics.** Totals, tracks on disk against missing, artists by quality profile, type and tag, the
-  largest artists, **Show as table**, and a figure opens the library filtered to it. Themes: [ ], [ ], [ ].
+  largest artists, **Albums by type** (its own progress and Retry; the figures add up to the albums of the library), **Show as table**, and a figure opens the library filtered to it. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
 - [ ] **Status, scheduled tasks, updates, events.** Each block reads on its own, events filter by level,
   and no control changes the server. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].

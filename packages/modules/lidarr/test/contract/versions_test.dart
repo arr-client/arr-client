@@ -148,6 +148,7 @@ class VersionServer extends FakeLidarr {
       case 'artist':
         return json('artist');
       case 'album':
+        if (query.isEmpty) return json('album_library');
         final ids = query['albumIds']?.expand((v) => v.split(',')).toSet();
         final foreign = one('foreignAlbumId');
         final artistId = one('artistId');
@@ -394,6 +395,26 @@ void main() {
 
           expect(items[1], ItemState.needsAttention);
           expect(items[2], ItemState.missing);
+        });
+
+        test('counts the albums of the library by type', () async {
+          final raw = server.list('album_library');
+
+          final counts = await ok(
+            (harness.library as AlbumTypeStatistics).albumTypeCounts(),
+          );
+
+          final expected = <String, int>{};
+          for (final record in raw) {
+            expected.update(
+              record['albumType']! as String,
+              (count) => count + 1,
+              ifAbsent: () => 1,
+            );
+          }
+          expect({for (final c in counts) c.type: c.count}, expected);
+          expect(raw, isNotEmpty);
+          expect(server.writes, isEmpty);
         });
 
         test('the albums of an artist, as the server says', () async {
