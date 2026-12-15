@@ -3151,6 +3151,9 @@ The steps that only a real server and a working provider can answer are **Search
 
 ### History, blacklist, providers, profiles
 
+- [ ] **Download figures on History.** Above the events, "Subtitles downloaded" with "Last 7 days" and "Last 30 days", each with a number of movies and
+  of episodes in words. Download a subtitle in Bazarr, pull to refresh: the number rises. With Bazarr stopped the line reads "The download figures could
+  not be read." with a refresh button and the events still list. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **History.** Newest first, each event a badge with an icon and words (Deleted, Downloaded, Downloaded by hand, Upgraded, Uploaded, Synchronized,
   Translated; an unknown one reads Other with Bazarr's own description), the language, provider, score and Bazarr's time text. Blacklisted and Can be
   upgraded tags. Filters by action, language and provider narrow the loaded events. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].

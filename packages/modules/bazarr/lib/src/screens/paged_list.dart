@@ -14,8 +14,11 @@ class PagedList<T> extends StatelessWidget {
     required this.row,
     required this.storageKey,
     this.note,
+    this.header,
     super.key,
   });
+
+  final Widget? header;
 
   final ViewState<Pages<T>> state;
 
@@ -55,6 +58,7 @@ class PagedList<T> extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    ?header,
                     TextButton.icon(
                       onPressed: refresh,
                       icon: const Icon(Icons.refresh),

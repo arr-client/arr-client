@@ -37,7 +37,10 @@ profile needs a movie or series service to link.
   Downloaded by hand, Upgraded, Uploaded, Synchronized, Translated or Deleted (an action number the
   app does not know reads Other, with the description Bazarr gave). A **Blacklisted** or **Can be
   upgraded** tag appears where Bazarr says so. Filter chips and menus narrow the events already
-  loaded by action, language and provider; **Show more** loads older ones. The time is the text
+  loaded by action, language and provider; **Show more** loads older ones. Above the events,
+  **Subtitles downloaded** gives the number of movie and episode subtitles Bazarr downloaded in the
+  last 7 and the last 30 days (downloads, manual downloads and upgrades, as Bazarr counts them);
+  if Bazarr cannot give them, a line says so and the events still list. The time is the text
   Bazarr gives. A download that is still the file on disk has **Blacklist and delete**, here and in
   the recent history of a title: it asks first, naming the title, the language and the provider,
   and says that Bazarr **deletes the subtitle file from the disk, which cannot be undone**, never
