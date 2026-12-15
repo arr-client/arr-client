@@ -1624,6 +1624,11 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   chip (icon, word and colour), Monitored or Not monitored with an icon, and the list of its movies, each
   with In the library or Not in the library. Themes: [ ], [ ], [ ]. TalkBack reads each card as one block:
   [ ]. 200%: [ ].
+- [ ] **Open a movie of a collection.** In the list of a collection, tap a movie that is In the library.
+  Expect its movie page. A movie that is Not in the library or On the exclusion list has no chevron and
+  does nothing. Delete that movie in Radarr, reopen **Collections** without refreshing and tap it: expect
+  "This movie is not in the library any more." and the screen unchanged. Themes: [ ], [ ], [ ]. TalkBack
+  reads it as a button with "Opens the movie page": [ ]. 200%: [ ].
 - [ ] **Monitor a collection.** Turn the switch on and off. Expect one change in Radarr each time and the
   card to show what Radarr now holds; refused or lost answers say so and the switch shows the server's
   state after a re-read. Nothing is added by monitoring alone. Themes: [ ], [ ], [ ]. TalkBack: [ ].
