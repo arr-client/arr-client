@@ -15,8 +15,8 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 80 |
-| Partial | 1 |
+| Done | 81 |
+| Partial | 0 |
 | Missing | 1 |
 | Out of scope | 12 |
 | Total | 94 |
@@ -112,7 +112,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Day, forecast and agenda views | List of days. | Done | `calendar/agenda_view.dart` | none | |
 | Status colours and legend (downloaded, downloading, unmonitored, on air, missing, unaired) | Event colours and legend. | Done | `calendar/marker_state.dart` (`CalendarStatus.onAir`), `calendar_look.dart`; #300 | #270 (closed) | Six statuses in Sonarr's order (decision 2026-12-05). |
 | Premiere, finale, special, cutoff-not-met markers | Icons. | Done | `calendar/calendar_tiles.dart`; #300 | #270 (closed) | |
-| Options: show unmonitored, collapse episodes, show info, full colour, tag filter, first day, week header, time format | Options modal. | Partial | `calendar/calendar_options_data.dart`, `calendar_sheets.dart` (unmonitored, collapse, information, premieres only, tags); #300. First day of the week and time format: `features/settings/display`, #331. | #270, #284 | Full colour is met: every calendar entry is filled with its state colour (`calendar_tiles.dart`). The week header is a date pattern and depends on the date-pattern decision, which is out of scope (`docs/decisions/2026-12-15-sonarr-header-search-and-date-patterns-out-of-scope.md`); the app keeps the phone's own date format. |
+| Options: show unmonitored, collapse episodes, show info, full colour, tag filter, first day, week header, time format | Options modal. | Done | `calendar/calendar_options_data.dart`, `calendar_sheets.dart` (unmonitored, collapse, information, premieres only, tags); #300. First day of the week and time format: `features/settings/display`, #331. | #270, #284 | Full colour is met: every calendar entry is filled with its state colour (`calendar_tiles.dart`). The week header date format is out of scope with the date-pattern decision (`docs/decisions/2026-12-15-sonarr-header-search-and-date-patterns-out-of-scope.md`); the app keeps the phone's own date format. |
 | iCal feed link | Feed URL with API key. | Out of scope | Owner decision 2026-12-05 on #271: the app does not show or copy the iCal address, because it contains the API key. #271 closed as won't do. | #271 (closed) | |
 | RSS sync, search for missing | Toolbar. | Done | `features/server_commands/`; #321; #262 | #262 | On the commands screen, from the library toolbar (series and movies), the calendar top bar and the service page. |
 | Several services in one calendar | Not in Sonarr. | Done | `features/calendar/*` | none | Beyond Sonarr. |
