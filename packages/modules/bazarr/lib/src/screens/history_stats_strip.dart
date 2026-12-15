@@ -21,13 +21,43 @@ class HistoryStatsStrip extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: switch (state) {
-        ViewLoading() => const SizedBox.shrink(),
+        ViewLoading() => const _Reading(),
         ViewError(:final failure) => _Failed(
           reason: failureMessage(context, failure),
           onRetry: () => unawaited(controller.reload()),
         ),
         ViewData(:final value) => _Figures(stats: value),
       },
+    );
+  }
+}
+
+class _Reading extends StatelessWidget {
+  const _Reading();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = BazarrLocalizations.of(context);
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 112),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: 12),
+              Flexible(child: Text(strings.historyStatsReading)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

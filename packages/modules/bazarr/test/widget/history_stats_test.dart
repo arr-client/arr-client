@@ -83,19 +83,21 @@ void main() {
   ) async {
     await _history(tester);
 
-    expect(find.text('Subtitles downloaded'), findsOneWidget);
-    expect(find.text('Last 7 days'), findsOneWidget);
-    expect(find.text('Last 30 days'), findsOneWidget);
+    expect(find.text('Downloads and upgrades'), findsOneWidget);
+    expect(find.text('Today and the 6 days before'), findsOneWidget);
+    expect(find.text('Today and the 30 days before'), findsOneWidget);
     expect(find.text('4 movies, 3 episodes'), findsOneWidget);
     expect(find.text('7 movies, 7 episodes'), findsOneWidget);
     expect(find.byIcon(Icons.download_done_outlined), findsNWidgets(2));
     expect(
-      find.bySemanticsLabel('Last 7 days. 4 movies, 3 episodes'),
+      find.bySemanticsLabel(
+        'Today and the 6 days before. 4 movies, 3 episodes',
+      ),
       findsOneWidget,
     );
     expect(
       find.text(
-        'Downloads, manual downloads and upgrades, as Bazarr counts them.',
+        'Downloads, manual downloads and upgrades, as Bazarr counts them. The earliest day counts only from the current time of day.',
       ),
       findsOneWidget,
     );
@@ -118,7 +120,7 @@ void main() {
       find.textContaining('The download figures could not be read.'),
       findsOneWidget,
     );
-    expect(find.text('Last 7 days'), findsNothing);
+    expect(find.text('Today and the 6 days before'), findsNothing);
     expect(find.byType(ListTile), findsWidgets);
   });
 
@@ -136,6 +138,48 @@ void main() {
     expect(find.text('2 movies, 5 episodes'), findsOneWidget);
   });
 
+  testWidgets('the Refresh button reads the figures again', (tester) async {
+    final server = FakeBazarr();
+    await _history(tester, server: server);
+    expect(server.sent.where((r) => r == 'GET history/stats'), hasLength(2));
+    server.routes['GET history/stats?week'] = jsonAnswer(_days(8, 9));
+
+    await tester.tap(find.text('Refresh'));
+    await tester.pumpAndSettle();
+
+    expect(server.sent.where((r) => r == 'GET history/stats'), hasLength(4));
+    expect(find.text('8 movies, 9 episodes'), findsOneWidget);
+  });
+
+  testWidgets('pull to refresh reads the figures again', (tester) async {
+    final server = FakeBazarr();
+    await _history(tester, server: server);
+
+    await tester.drag(
+      find.descendant(
+        of: find.byType(RefreshIndicator).hitTestable(),
+        matching: find.byType(ListView).hitTestable(),
+      ),
+      const Offset(0, 1500),
+    );
+    await tester.pumpAndSettle();
+
+    expect(server.sent.where((r) => r == 'GET history/stats'), hasLength(4));
+  });
+
+  testWidgets('keeps the figures when the chips are switched', (tester) async {
+    final server = FakeBazarr();
+    await _history(tester, server: server);
+
+    await tester.tap(find.text('Episodes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Movies'));
+    await tester.pumpAndSettle();
+
+    expect(server.sent.where((r) => r == 'GET history/stats'), hasLength(2));
+    expect(find.text('Today and the 6 days before'), findsOneWidget);
+  });
+
   for (final look in _Look.values) {
     for (final scale in [2.0, 3.0]) {
       testWidgets('fits 320 dp at ${scale * 100}% text, ${look.name}', (
@@ -148,7 +192,7 @@ void main() {
           look: look,
         );
 
-        expect(find.text('Last 30 days'), findsOneWidget);
+        expect(find.text('Today and the 30 days before'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 

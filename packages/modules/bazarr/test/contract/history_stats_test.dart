@@ -105,7 +105,7 @@ void main() {
     expect((answer as Err).error, isA<MalformedResponse>());
   });
 
-  test('skips a malformed day and a count it cannot trust', () {
+  test('skips a malformed day and a count it cannot trust, and adds repeated dates', () {
     final counts = readDownloadCounts({
       'movies': [
         _day('2026-12-01', 2),
@@ -122,7 +122,7 @@ void main() {
     });
 
     expect(counts.movies, 5);
-    expect(counts.episodes, 1);
+    expect(counts.episodes, 10);
   });
 
   test('reads at most 400 days', () {

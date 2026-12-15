@@ -15,10 +15,13 @@ class PagedList<T> extends StatelessWidget {
     required this.storageKey,
     this.note,
     this.header,
+    this.onRefresh,
     super.key,
   });
 
   final Widget? header;
+
+  final VoidCallback? onRefresh;
 
   final ViewState<Pages<T>> state;
 
@@ -35,9 +38,14 @@ class PagedList<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = BazarrLocalizations.of(context);
-    void refresh() => unawaited(controller.reload());
+    Future<void> reload() {
+      onRefresh?.call();
+      return controller.reload();
+    }
+
+    void refresh() => unawaited(reload());
     return RefreshIndicator(
-      onRefresh: controller.reload,
+      onRefresh: reload,
       child: StateScaffold<Pages<T>>(
         state: state,
         onRetry: refresh,

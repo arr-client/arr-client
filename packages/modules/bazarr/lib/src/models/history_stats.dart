@@ -29,17 +29,16 @@ int _total(Object? days) {
   if (days is! List<Object?>) {
     throw const FormatException('Statistics are not a list of days');
   }
-  final counts = <String, int>{};
-  for (final day in days) {
-    if (counts.length >= _mostDays) break;
+  var total = 0;
+  for (final day in days.take(_mostDays)) {
     if (day is! JsonObject) continue;
     final date = day['date'];
     final count = day['count'];
     if (date is! String || !_day.hasMatch(date)) continue;
     if (count is! int || count < 0 || count > _largestCount) continue;
-    counts.putIfAbsent(date, () => count);
+    total += count;
   }
-  return counts.values.fold(0, (sum, count) => sum + count);
+  return total;
 }
 
 DownloadCounts readDownloadCounts(Object? json) {
