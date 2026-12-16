@@ -24,16 +24,21 @@ class WantedSearches extends Notifier<Set<String>> {
   Future<Result<Command, ServiceFailure>>? send(
     ActiveInstance instance,
     List<LibraryItem> items,
+  ) => sendTargets(instance, [for (final item in items) MediaTarget(item.ref)]);
+
+  Future<Result<Command, ServiceFailure>>? sendTargets(
+    ActiveInstance instance,
+    List<MediaTarget> targets,
   ) {
     final id = instance.instance.id;
     if (state.contains(id)) return null;
     state = {...state, id};
-    return _send(instance, items);
+    return _send(instance, targets);
   }
 
   Future<Result<Command, ServiceFailure>> _send(
     ActiveInstance instance,
-    List<LibraryItem> items,
+    List<MediaTarget> targets,
   ) async {
     final log = ref.read(appServicesProvider).log;
     try {
@@ -41,9 +46,7 @@ class WantedSearches extends Notifier<Set<String>> {
       if (!instance.isCurrent || commands == null) {
         return const Err(Unreachable());
       }
-      return await commands.search([
-        for (final item in items) MediaTarget(item.ref),
-      ]);
+      return await commands.search(targets);
     } catch (error) {
       log.log(LogLevel.error, 'A search failed (${error.runtimeType})');
       return const Err(OutcomeUnknown());

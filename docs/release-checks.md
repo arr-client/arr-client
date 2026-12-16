@@ -3719,6 +3719,10 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 - [ ] **Discover rows (#703).** On Upcoming movies and Upcoming series, then Trending and a search: each row shows a calendar icon with the release date (the first air date of a series) and, on Upcoming only, "today", "tomorrow" or "in N days"; up to two lines of the synopsis with an ellipsis; the first two genre names; and the request state chip as before. A title already out shows only its date. A title without a synopsis or date shows no empty line, and turning the server off after the list loaded leaves the rows readable without genres. Themes: [ ], [ ], [ ]. TalkBack reads the name, the date and the state: [ ]. 200%: [ ]. 300%: [ ].
 
+## Search from a calendar row (#714): device checklist
+
+- [ ] **Search from a calendar row (#714).** In the agenda, the month list, the week guide and Upcoming on Home, press and hold a missing episode: a menu offers Search and Interactive search; Search says the service accepted it, Interactive search opens the release page; a downloaded, unaired or not monitored episode offers no menu; a missing movie of Radarr does the same. With the server stopped, Search says why it failed. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+
 ## Service picker: device checklist
 
 - [ ] **Add service.** With a new profile, Home shows a card for each service (its coloured mark, its name and its category) under the sentence and the **Add service** button. **Add service** opens the picker: cards under Library, Downloads, Requests, Subtitles and Indexers, each with the mark, the name, the category, what the service is for and what the form asks for. Tap one: the form of that service opens (title "Add" and its name). Themes: [ ], [ ], [ ]. TalkBack: [ ] (each card is one button read as name, category, what it is for, what it asks for). 200%: [ ], 300%: [ ] (one column, nothing cut off).
