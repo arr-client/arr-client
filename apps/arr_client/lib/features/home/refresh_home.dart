@@ -7,6 +7,7 @@ import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
 import 'dashboard/client_board_data.dart';
 import 'dashboard/indexer_board_data.dart';
+import 'dashboard/missing_board_data.dart';
 import 'dashboard/request_board_data.dart';
 import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
@@ -44,6 +45,13 @@ Future<void> reloadBoardCounts(WidgetRef ref) {
     final summary = subtitleBoardProvider(active.instance.id);
     if (ref.read(summary.exists)) {
       reads.add(ref.read(summary.notifier).reload());
+    }
+  }
+  for (final (active, provider) in scope.providers(CapabilityKind.command)) {
+    if (provider is! LibraryCommands) continue;
+    final missing = missingBoardProvider(active.instance.id);
+    if (ref.read(missing.exists)) {
+      reads.add(ref.read(missing.notifier).reload());
     }
   }
   for (final (active, provider) in scope.providers(

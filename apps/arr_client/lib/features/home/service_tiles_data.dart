@@ -10,6 +10,7 @@ import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
 import 'dashboard/client_board_data.dart';
 import 'dashboard/indexer_board_data.dart';
+import 'dashboard/missing_board_data.dart';
 import 'dashboard/request_board_data.dart';
 import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
@@ -44,6 +45,7 @@ enum TileCounterKind {
   grabs,
   wantedMovies,
   wantedEpisodes,
+  missing,
   torrentsCompleted,
   torrentsStalled,
   torrentsPaused,
@@ -141,6 +143,12 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
               ? of(ref.watch(subtitleBoardProvider(id)), id)
               : null;
           final summary = subtitles?.value?.firstOrNull;
+          final missingRead =
+              scope?.instance(id)?.capability(CapabilityKind.command)
+                  is LibraryCommands
+              ? of(ref.watch(missingBoardProvider(id)), id)
+              : null;
+          final missing = missingRead?.value?.firstOrNull;
           final torrents =
               scope?.instance(id)?.capability(CapabilityKind.downloadProgress)
                   is TorrentClientOverview
@@ -204,6 +212,10 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
               TileCounterKind.wantedMovies,
               TileCounterKind.wantedEpisodes,
             ],
+            if (missingRead != null &&
+                missingRead.value == null &&
+                missingRead.failure != null)
+              TileCounterKind.missing,
             if (requestBoard != null &&
                 requestBoard.value == null &&
                 requestBoard.failure != null) ...[
@@ -334,6 +346,8 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
                     count: summary?.wantedEpisodes,
                   ),
               ],
+              if (missingRead != null && (missing == null || missing > 0))
+                (kind: TileCounterKind.missing, count: missing),
               if (issues != null && (!others || (problems ?? 0) > 0))
                 (kind: TileCounterKind.problems, count: problems),
             ].where((counter) => !unread.contains(counter.kind)).toList(),
