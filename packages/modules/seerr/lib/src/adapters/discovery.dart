@@ -234,6 +234,48 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
   ServiceResult<TitleDetail> detailWithStanding(DiscoveryRef ref) =>
       _detail(ref, withViewer: true);
 
+  ServiceResult<TitleRequests> requestsOf(DiscoveryRef ref) async {
+    final (answer, viewer) = await (
+      readRecord(
+        _api,
+        '${wireName(ref.mediaType)}/${ref.tmdbId}',
+        (object) => object,
+        timeout: RequestLookup.readTimeout,
+      ),
+      _viewer(timeout: RequestLookup.readTimeout),
+    ).wait;
+    switch (answer) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        return reading(() {
+          final media = switch (value['mediaInfo']) {
+            null => null,
+            final info => asObject(info),
+          };
+          final standing = titleStanding(
+            value,
+            ref.mediaType,
+            server: _server,
+            viewer: viewer,
+          );
+          return TitleRequests(
+            ref: ref,
+            availability: _server.availability(media?['status']),
+            availability4k: _server.availability(media?['status4k']),
+            entries: [
+              for (final request in standing.requests)
+                TitleRequestEntry(
+                  status: request.status,
+                  is4k: request.is4k,
+                  requester: request.requestedBy.name,
+                ),
+            ],
+          );
+        });
+    }
+  }
+
   ServiceResult<TitleDetail> _detail(
     DiscoveryRef ref, {
     required bool withViewer,
@@ -273,15 +315,19 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
     }
   }
 
-  Future<Viewer?> _viewer() async => switch (await readRecord(
-    _api,
-    'auth/me',
-    (object) =>
-        (id: requireInt(object, 'id'), bits: requireInt(object, 'permissions')),
-  )) {
-    Ok(:final value) => value,
-    Err() => null,
-  };
+  Future<Viewer?> _viewer({Duration? timeout}) async =>
+      switch (await readRecord(
+        _api,
+        'auth/me',
+        (object) => (
+          id: requireInt(object, 'id'),
+          bits: requireInt(object, 'permissions'),
+        ),
+        timeout: timeout,
+      )) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
 
   Future<bool?> _cacheImages(List<JsonObject> titles) async {
     if (titles.every((title) => title['posterPath'] == null)) return null;

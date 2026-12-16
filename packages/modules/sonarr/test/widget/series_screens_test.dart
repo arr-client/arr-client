@@ -118,8 +118,16 @@ void main() {
     expect(find.text('Monitored'), findsOneWidget);
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
       (DetailSlotName.downloadProgress, seriesRef(1)),
+      (DetailSlotName.requestedInSeerr, seriesRef(1)),
       (DetailSlotName.subtitles, seriesRef(1)),
     });
+    expect(
+      screens.slots
+          .where((slot) => slot.name == DetailSlotName.requestedInSeerr)
+          .map((slot) => slot.tmdbId)
+          .toSet(),
+      {1930},
+    );
 
     await showMoreDetails(tester);
     await scrollTo(tester, find.text('Rating'));

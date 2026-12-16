@@ -5,13 +5,21 @@ import 'detail_slot_name.dart';
 import 'detail_slot_scope.dart';
 
 class DetailSlot extends StatelessWidget {
-  const DetailSlot(this.name, {required this.item, this.parent, super.key});
+  const DetailSlot(
+    this.name, {
+    required this.item,
+    this.parent,
+    this.tmdbId,
+    super.key,
+  });
 
   final DetailSlotName name;
 
   final ItemRef item;
 
   final ItemRef? parent;
+
+  final int? tmdbId;
 
   @override
   Widget build(BuildContext context) =>

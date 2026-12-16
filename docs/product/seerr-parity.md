@@ -15,16 +15,16 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 
 | Status | Rows |
 |---|---|
-| Done | 52 |
+| Done | 53 |
 | Partial | 5 |
-| Missing | 1 |
+| Missing | 0 |
 | Out of scope | 15 |
 | Total | 73 |
 
 Left, in order of priority:
 
 - Left (P1): none. The real-server round (#607, adapters only, Seerr 3.5.2 and Jellyseerr 2.7.3, with recorded writes for 2.7.3), the matrix, supported versions and an empty device checklist are done; Overseerr cannot be set up without a Plex account and was only probed; the release notes are written with the release, not here.
-- Left (P3): #614 a Sonarr series or Radarr movie says whether it was requested; quiet status probe and version table. Observations of round 1 to re-run: #640, #641.
+- Left (P3): quiet status probe and version table. Observations of round 1 to re-run: #640, #641.
 - Already there: the service page and Home tile with request counts and the servers Seerr cannot reach, Discover (trending, popular, upcoming, search, genre, network and studio, recommendations), the title page with the standard and 4K state, the state of each season, who requested what, and the episodes of a season, requests of a movie, a series by season and in 4K with quota, the server and the quality profile chosen by name for an account with the advanced request right, permission and duplicate checks, an unknown outcome that is never repeated by itself, approve, decline, retry and delete, each asking first, issues (list, report, comment, resolve, reopen), the Requests list, Home's waiting and own requests, notifications for a new request, for an own request being approved, declined or available, and for a failed request, sign-in with a local account, a media server account, Jellyfin Quick Connect or an API key, an Account page (who is signed in, how, what the account may do, the quota; an API key is said to be the first administrator), CSRF and the session cookie, version recognition of the three products, and an allow-list of exactly these reads and writes.
 
 ## 3. What Seerr is, for the app
@@ -149,7 +149,7 @@ Left, in order of priority:
 |---|---|---|---|---|---|
 | Request from the app-wide search | A result from Seerr shows its status and Request. | Done | `apps/arr_client/lib/features/search/search_request_status.dart`; `search_requests.dart` | none | |
 | Discover and Request from the Sonarr and Radarr pages | Offered when the profile has a Seerr; the Request button opens the Seerr request form and sends nothing itself. | Done | `docs/decisions/2026-12-05-the-sonarr-page-offers-discover-shows-only.md`; `2026-12-06-discover-for-movies-354-item-14-is.md`; `apps/arr_client/lib/features/discover/discover_data.dart` | none | |
-| Is a request visible from a title in Sonarr or Radarr? | No: no library screen reads a request; the link goes only from Seerr to the library. | Missing | `apps/arr_client/lib/features/library/library_request.dart` (a library filter hand-over, not a Seerr read) | #614 | |
+| A Sonarr series or Radarr movie says whether it was requested in Seerr | When the profile has a Seerr and Sonarr or Radarr gives the TMDB id, one read of the Seerr title when the page opens (and on refresh) fills the line "Requested in Seerr by (name)" with the state as word, icon and colour of the shared palette; tap opens the Seerr title page; an account that cannot see other requests sees only its own; no line without a request, a TMDB id or a Seerr; "Seerr could not be read" (orange) with Retry when the read fails; with several Seerr the first that knows the title, named; nothing is written. | Done | `core/lib/src/module/capabilities/request_lookup.dart`; `seerr/lib/src/screens/request_lookup.dart`; `seerr/lib/src/screens/requested_lines.dart`; `seerr/lib/src/adapters/discovery.dart`; `apps/arr_client/lib/app/slots/requested_in_seerr_slot.dart`; `seerr/test/contract/title_requests_test.dart`; `seerr/test/widget/requested_lines_test.dart`; `apps/arr_client/test/app/slots/requested_in_seerr_slot_test.dart`; `docs/decisions/2026-12-14-requested-in-seerr-line.md`; `S movie.ts` 15-50; `S Media.ts` 98-115, 440-455 | none | The Sonarr page passes the TMDB id Sonarr sends and nothing is searched by name. Reads recorded from Seerr 3.5.2, Jellyseerr 2.7.3 and Overseerr 1.35.0; the requests of another account are tested on edited copies of a recording. No real server was started for this row and no screen was run on a device. |
 | Lidarr and Readarr | No link: Seerr has no music or books. | Out of scope | `DiscoveryMediaType` (movie, series) | none | |
 
 ### Look and access
@@ -164,7 +164,7 @@ Left, in order of priority:
 
 - P1: none.
 - P2: none.
-- P3: #614; observations of round 1 to re-run: #640, #641.
+- P3: observations of round 1 to re-run: #640, #641.
 
 ## 6. Owner decisions
 
@@ -175,7 +175,7 @@ Left, in order of priority:
 5. Plex sign-in stays out (spec); confirm that an Overseerr with only Plex users is served by a local password or the API key.
 6. Settled (2026-12-11): Approve and Retry ask first (#606).
 7. Settled (2026-12-13): the API key is not refused for approvals; the Account page says it signs in as the first administrator (#617).
-8. Cross-service link on Sonarr and Radarr pages (#614): read only, one read of Seerr per page; confirm it may cost that read.
+8. Settled, built (#614): the Sonarr series and Radarr movie pages say whether the title was requested in Seerr, from one read of the Seerr title per page open (`movie/{tmdbId}` or `tv/{tmdbId}`, with `auth/me`); read only.
 9. Changes to Seerr's own settings (servers, users, notifications, jobs) stay held for the owner and are not proposed.
 
 ## 7. Verification: what is not verified

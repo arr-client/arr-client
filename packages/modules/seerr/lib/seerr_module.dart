@@ -13,6 +13,7 @@ import 'src/adapters/seasons.dart';
 import 'src/api/probe.dart';
 import 'src/api/refusals.dart';
 import 'src/api/session_handler.dart';
+import 'src/screens/request_lookup.dart';
 import 'src/screens/seerr_screens.dart';
 import 'src/screens/seerr_source.dart';
 
@@ -53,7 +54,7 @@ final class SeerrModule implements ServiceModule {
   SeerrBoardFeed _board(InstanceContext context) =>
       _boards[context.http] ??= SeerrBoardFeed(context);
 
-  SeerrRequestAdapter _requests(InstanceContext context) => SeerrRequestBoard(
+  SeerrRequestAdapter _requests(InstanceContext context) => SeerrRequestLookup(
     context,
     _board(context),
     sends: _sends[context.http] ??= StreamController<RequestSend>.broadcast(),

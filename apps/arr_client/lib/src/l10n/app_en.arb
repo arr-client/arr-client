@@ -4767,5 +4767,7 @@
   "indexerStatsColAverage": "Average",
   "@indexerStatsColAverage": {"description": "Heading of the column with an average response time."},
   "indexerStatsThresholds": "Failing often: {percent} or more of the queries and grabs failed. Slow: an average response of {time} or more.",
-  "@indexerStatsThresholds": {"description": "Says when the statistics call an indexer failing or slow.", "placeholders": {"percent": {"type": "String"}, "time": {"type": "String"}}}
+  "@indexerStatsThresholds": {"description": "Says when the statistics call an indexer failing or slow.", "placeholders": {"percent": {"type": "String"}, "time": {"type": "String"}}},
+  "requestedInSeerrUnread": "Seerr could not be read",
+  "@requestedInSeerrUnread": {"description": "Line on the page of a Sonarr series or Radarr movie when the Seerr request of the title could not be read."}
 }
