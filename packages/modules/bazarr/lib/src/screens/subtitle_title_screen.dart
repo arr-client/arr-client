@@ -11,6 +11,7 @@ import '../subtitles_route.dart';
 import 'blacklist_actions.dart';
 import 'history_event_tile.dart';
 import 'labels.dart';
+import 'poster_header.dart';
 import 'profile_line.dart';
 import 'read_controllers.dart';
 import 'request_note.dart';
@@ -127,15 +128,29 @@ class SubtitleTitleScreen extends ConsumerWidget {
                 context.push<void>(tasksLocation(target.source.instanceId)),
               ),
             ),
-          if (serverText(series?.title) case final series?)
-            Text(series, style: theme.textTheme.titleMedium),
-          Text(switch (title.year) {
-            final year? => strings.titleWithYear(heads, '$year'),
-            null => heads,
-          }, style: theme.textTheme.titleLarge),
-          ProfileLine(
+          PosterHeader(
             source: target.source,
-            title: title.media.kind == SubtitleKind.episode ? series : title,
+            image: (title.media.kind == SubtitleKind.episode
+                ? series?.poster
+                : title.poster),
+            title: serverText(series?.title) ?? heads,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (serverText(series?.title) case final series?)
+                  Text(series, style: theme.textTheme.titleMedium),
+                Text(switch (title.year) {
+                  final year? => strings.titleWithYear(heads, '$year'),
+                  null => heads,
+                }, style: theme.textTheme.titleLarge),
+                ProfileLine(
+                  source: target.source,
+                  title: title.media.kind == SubtitleKind.episode
+                      ? series
+                      : title,
+                ),
+              ],
+            ),
           ),
           heading(strings.missingHeading),
           if (title.missing.isEmpty) Text(strings.nothingMissing),
