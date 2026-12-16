@@ -112,6 +112,7 @@ final class LidarrModule implements ServiceModule {
       artwork: context.artwork,
       navigator: context.navigator,
       removals: context.cache.removals,
+      albumsLayout: context.albumsLayout,
     ),
   );
 }
