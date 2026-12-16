@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/prowlarr_localizations.dart';
 import 'grabs.dart';
 import 'result_filter.dart';
+import 'swarm.dart';
 
 final class ResultTools {
   final filter = ValueNotifier(const ResultFilter());
@@ -34,10 +35,16 @@ class ResultHeader extends StatelessWidget {
     required this.total,
     required this.chosen,
     required this.onSelectAll,
+    required this.deadHidden,
+    required this.hasTorrents,
     super.key,
   });
 
   final ResultTools tools;
+
+  final int deadHidden;
+
+  final bool hasTorrents;
 
   final int shown;
 
@@ -103,6 +110,12 @@ class ResultHeader extends StatelessWidget {
               selected: filter.protocol == DownloadProtocol.usenet,
               onSelected: (_) => protocol(DownloadProtocol.usenet),
             ),
+            WrappingChip.choice(
+              label: strings.resultHideDead,
+              selected: filter.hideDead,
+              onSelected: (on) =>
+                  tools.filter.value = filter.withHideDead(hide: on),
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -111,6 +124,20 @@ class ResultHeader extends StatelessWidget {
               ? strings.searchCountOf(shown, total)
               : strings.searchCount(total),
         ),
+        if (filter.hideDead)
+          Semantics(
+            liveRegion: true,
+            child: Text(strings.resultDeadHidden(deadHidden)),
+          ),
+        if (hasTorrents)
+          Text(
+            strings.swarmBands(
+              deadSeeders,
+              deadSeeders + 1,
+              fewSeedersMax,
+              wellSeededMin,
+            ),
+          ),
         if (total > 0 && shown == 0) ...[
           const SizedBox(height: 8),
           Text(strings.resultFilterNone),

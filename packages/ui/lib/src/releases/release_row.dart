@@ -33,6 +33,7 @@ class ReleaseRow extends StatelessWidget {
     this.extraFacts = const [],
     this.onOverride,
     this.selection,
+    this.badge,
     super.key,
   });
 
@@ -51,6 +52,8 @@ class ReleaseRow extends StatelessWidget {
   final VoidCallback? onOverride;
 
   final ReleaseSelection? selection;
+
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +106,7 @@ class ReleaseRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                ?badge,
                 Text(title, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 4),
                 for (final fact in facts) Text(fact, style: note),

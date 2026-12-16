@@ -14,11 +14,11 @@ Status: product owner reading of `main` at 805d572d (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 38 |
+| Done | 40 |
 | Partial | 1 |
 | Missing | 0 |
 | Out of scope | 11 |
-| Total | 50 |
+| Total | 52 |
 
 Left, in one place:
 
@@ -81,6 +81,7 @@ Left, in one place:
 | Choose the download client of a grab | The confirmation lists Prowlarr's own choice and each turned-on client of the result's protocol, read through the safe client models (never `fields`); the choice is named in the answer. A client of another protocol or a turned-off one is never offered, though Prowlarr 3.1.0.5799 accepts a mismatched one. | Done | `lib/src/screens/grab_result.dart` `_ClientChoice`; `screens/result_filter.dart` `clientsFor`; `test/widget/grab_tools_test.dart`; `test/contract/grab_test.dart` | none | `ReleaseResource.DownloadClientId`; `docs/decisions/2026-12-09-prowlarr-result-filters-client-choice-and-bulk-grab.md`. |
 | Grab several results | Select mode, at most 10 results, one confirmation with the titles and the clients, one `POST search/bulk`, then a list of what Prowlarr accepted, did not report and could not be told of; an unknown outcome is never sent again. Prowlarr's bulk takes no client, so none is chosen. | Done | `lib/src/screens/grab_many.dart`; `grabs.dart` `grabMany`; `servarr_manage.dart` `grabBulk`; `test/contract/grab_many_test.dart`, `grab_batch_test.dart`; `test/widget/grab_tools_test.dart` | none | Recorded partial, refused and missing-indexer answers of 3.1.0.5799. |
 | Filter and search the results on the device (protocol, words) | Protocol chips (all, Torrent, Usenet) and a words box over the found results, in the title or indexer; nothing is requested. | Done | `lib/src/screens/result_filter.dart`; `result_tools.dart`; `test/widget/grab_tools_test.dart` | none | |
+| Seeders as a badge, Hide dead and a grab warning (#726) | A torrent result is tinted, edged and badged No seeders (0, red, error icon), Few seeders (1 to 4, orange, warning icon) or Well seeded (5 and over, green, check icon); a result without a `seeders` figure, and every Usenet result, has no badge and is never called dead. The bands are stated once above the list. A Hide dead chip hides the No seeders results on the device and says how many; the grab confirmation of a No seeders result, and of a batch holding some, adds a line and still lets the grab through. | Done | `lib/src/screens/swarm.dart`; `result_filter.dart`; `result_tools.dart`; `grab_result.dart`; `grab_many.dart`; `packages/ui/lib/src/releases/release_row.dart` (`badge`); `test/widget/swarm_test.dart` | none | The number is the indexer's claim and can be stale, so nothing is blocked. No new read or write. |
 | Open or copy the download link, magnet link or info page | Not offered. | Out of scope | owner rule: secrets are never shown or kept; `test/contract/secrets_test.dart` | none | The download and magnet addresses carry the indexer key or the app's key. An info page without a key could be a later story. |
 | Accessibility of search and indexers | Labelled controls; a state is an icon and words; tested at 320 dp at 200% and 300% text, in light, dark and true black (tap target, label, contrast, colour never alone); tab labels and filter labels whole. | Partial | `indexer_screen_test.dart` ("fits large text on a small phone and is labelled", "shows the whole of each tab label"), `accessibility_test.dart` (search, filter sheet, indexer list, one indexer's page at 300% in three themes) | #523, #661 | TalkBack on a device was not tried; the History and Setup tabs have no three-theme test. |
 
