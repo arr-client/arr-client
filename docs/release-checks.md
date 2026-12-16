@@ -3663,6 +3663,11 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Account page.** Who is signed in and what the account may do; with an API key the page says it is the first administrator. TalkBack: [ ].
 - [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 
+## Service picker: device checklist
+
+- [ ] **Add service.** With a new profile, Home shows a card for each service (its coloured mark, its name and its category) under the sentence and the **Add service** button. **Add service** opens the picker: cards under Library, Downloads, Requests, Subtitles and Indexers, each with the mark, the name, the category, what the service is for and what the form asks for. Tap one: the form of that service opens (title "Add" and its name). Themes: [ ], [ ], [ ]. TalkBack: [ ] (each card is one button read as name, category, what it is for, what it asks for). 200%: [ ], 300%: [ ] (one column, nothing cut off).
+- [ ] **Services list.** Each service shows its coloured mark beside its name; a service whose type this build lacks shows the grey mark and "Not supported by this version". Themes: [ ], [ ], [ ]. TalkBack: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in

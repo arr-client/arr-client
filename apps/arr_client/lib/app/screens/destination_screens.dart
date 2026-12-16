@@ -20,6 +20,7 @@ import '../../features/library/books_section.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/library/library_request.dart';
 import '../../features/library/library_view_body.dart';
+import '../../features/onboarding/empty_home.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/wanted/wanted_screen.dart';
 import '../../src/l10n/generated/app_localizations.dart';
@@ -57,14 +58,7 @@ class HomeScreen extends ConsumerWidget {
       body: switch (saved) {
         AsyncData(value: final active?) when active.instances.isNotEmpty =>
           UnreachableOffer(child: HomeBody(instances: active.instances)),
-        AsyncData() => StateMessage(
-          icon: Icons.dns_outlined,
-          message: strings.noServicesYet,
-          action: FilledButton(
-            onPressed: () => context.push(addInstanceLocation),
-            child: Text(strings.addService),
-          ),
-        ),
+        AsyncData() => const EmptyHome(),
         AsyncError() => StateMessage(
           icon: Icons.error_outline,
           message: strings.loadFailed,
