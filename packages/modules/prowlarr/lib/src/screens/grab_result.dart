@@ -11,6 +11,7 @@ import 'grabs.dart';
 import 'prowlarr_source.dart';
 import 'result_filter.dart';
 import 'setup_controller.dart';
+import 'swarm.dart';
 
 Future<void> grabResult(
   BuildContext context,
@@ -34,9 +35,11 @@ Future<void> grabResult(
     context,
     title: unknown ? strings.grabAgainTitle : strings.grabTitle,
     target: [title, ?releaseIndexerName(release)].join('\n'),
-    consequence: unknown
-        ? '${strings.grabUnknown}\n${strings.grabOnce}'
-        : strings.grabOnce,
+    consequence: [
+      if (unknown) strings.grabUnknown,
+      strings.grabOnce,
+      if (swarmOf(release) == Swarm.dead) strings.grabDeadNote,
+    ].join('\n'),
     confirmLabel: unknown ? strings.grabAgainButton : strings.grabButton,
     destructive: false,
     options: _ClientChoice(source: source, release: release, chosen: chosen),
