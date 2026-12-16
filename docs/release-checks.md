@@ -2204,11 +2204,11 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 36 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 37 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **Album page**, **Track file card**.
+   **Artist page**, **Previous and next artist**, **Album page**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
@@ -2253,6 +2253,10 @@ rename**, **Preview retag** and **Delete a track file**.
   history. More than six links are behind **Show N links**. The three-dot **More actions** button has Edit
   artist, Refresh metadata, Rescan files, Preview rename, Preview retag and Delete artist. A part that
   cannot be read says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Previous and next artist.** Open the Music tab once, then an artist in the middle, the first and
+  the last. Expect **Previous artist** and **Next artist** under the header, in sort name order, left out
+  at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
+  opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the artist: [ ]. 200%: [ ].
 - [ ] **Album page.** Open an album. Expect a link to its artist, the monitored switch, the search and
   interactive search, Details (genres, rating, total length, tracks on disk, edition in use, disambiguation
   and secondary types, where the server sends them), the links, **Change edition** when there is more than
