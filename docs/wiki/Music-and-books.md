@@ -41,7 +41,7 @@ against one.
   search**, the overview, its type, status, genres, rating, next and last album (what the server does not
   send is left out), the quality profile, metadata profile, tags and path, a button for each link to
   another site (more than six are behind **Show N links**, N being how many there are; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
-  first), and the history of the artist. Each album in the discography shows its secondary types (Live,
+  first), and the history of the artist. **Previous artist** and **Next artist** under the header open the artist before and after this one in your library, in sort name order (the order of the library's sort by name), and are left out at the ends. They read the library the app saved on the phone and ask the server for nothing; until the Music tab has been opened once on this phone they are not shown. They replace the page, so **Back** returns to where you came from. Each album in the discography shows its secondary types (Live,
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
   own switch monitors that album, and its search button asks first and then searches for that album. The three-dot **More actions** button has **Edit artist**, **Refresh
   metadata**, **Rescan files**, **Preview rename**, **Preview retag** and **Delete artist**.
