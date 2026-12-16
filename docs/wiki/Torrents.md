@@ -37,7 +37,8 @@ give a reason; it is shown cut short and with addresses and paths hidden.
 
 - The chips at the top count the torrents (All, Downloading, Completed, Seeding, Paused or stopped,
   Stalled, Error) and filter by one of them. Seeding is what qBittorrent calls uploading: seeding,
-  idle seeding, forced seeding, waiting to seed and checking before seeding; it overlaps Completed.
+  idle seeding, forced seeding, waiting to seed and checking before seeding. Most of these are also
+  counted in Completed; a torrent that is checking before it seeds shows as Checking and is in Seeding only.
 - **Sort by** name, added (newest first), progress, speed and size (largest first), time left
   (soonest first, torrents with no estimate last), ratio (highest first, unknown last) and seeds
   (most first). Equal torrents are put in name order.

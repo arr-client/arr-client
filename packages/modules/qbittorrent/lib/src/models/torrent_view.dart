@@ -80,8 +80,8 @@ int _biggest(Torrent a, Torrent b) {
 }
 
 int _soonest(Torrent a, Torrent b) {
-  final left = a.eta;
-  final right = b.eta;
+  final left = a.timeLeft;
+  final right = b.timeLeft;
   if (left == null && right == null) return _byName(a, b);
   if (left == null) return 1;
   if (right == null) return -1;

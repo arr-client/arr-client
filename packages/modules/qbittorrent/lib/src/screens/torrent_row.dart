@@ -22,8 +22,7 @@ class TorrentRow extends StatelessWidget {
     final tone = look.tone;
     final name = serverText(torrent.name) ?? strings.torrentUntitled;
     final percent = (torrent.progress * 100).floor();
-    final finished = torrent.progress >= 1;
-    final eta = torrent.eta;
+    final eta = torrent.timeLeft;
     final added = torrent.addedOn;
     final facts = <(IconData, String)>[
       (Icons.straighten, formatBytes(context, torrent.size)),
@@ -37,7 +36,7 @@ class TorrentRow extends StatelessWidget {
           Icons.north,
           strings.torrentFactUp(formatSpeed(context, torrent.upSpeed)),
         ),
-      if (!finished && eta != null)
+      if (eta != null)
         (Icons.schedule, strings.torrentFactEta(formatDuration(context, eta))),
       (
         Icons.balance,

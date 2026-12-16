@@ -147,6 +147,8 @@ final class Torrent {
 
   TorrentGroup? get group => groupOfState(state);
 
+  Duration? get timeLeft => progress >= 1 ? null : eta;
+
   bool get seeding =>
       switch (state) {
         TorrentState.seeding ||

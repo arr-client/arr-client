@@ -60,6 +60,21 @@ void main() {
     });
   });
 
+  group('time left of a finished torrent', () {
+    test('is no estimate, so it sorts after a downloading torrent', () {
+      final finished = Torrent.empty('f'.padRight(40, '0')).apply({
+        'name': 'finished',
+        'state': 'stalledUP',
+        'progress': 1,
+        'eta': 300,
+      });
+      final list = [finished, _t('downloading', eta: 9000)];
+
+      expect(finished.timeLeft, isNull);
+      expect(_names(list, TorrentSort.timeLeft), ['downloading', 'finished']);
+    });
+  });
+
   group('ratio', () {
     test('puts the highest first and an unknown ratio last', () {
       final list = [

@@ -978,13 +978,13 @@ void main() {
         'Bravo film',
         'uploading',
         progress: 1,
-        more: {'ratio': 2.5, 'num_seeds': 40, 'upspeed': 900},
+        more: {'ratio': 2.5, 'num_seeds': 40, 'upspeed': 900, 'eta': 5},
       ),
       _torrent(
         'Charlie',
         'stalledUP',
         progress: 1,
-        more: {'ratio': 1.1, 'num_seeds': 7},
+        more: {'ratio': 1.1, 'num_seeds': 7, 'eta': 300},
       ),
       _torrent(
         'Delta',
@@ -1064,6 +1064,32 @@ void main() {
         'category': null,
         'tag': null,
       });
+    });
+
+    testWidgets('opens on a saved time left sort and Seeding chip', (
+      tester,
+    ) async {
+      final cache = FakeCache();
+      cache.documents['qbittorrent.torrents.view'] = Cached(
+        jsonEncode({'sort': 'timeLeft', 'group': 'seeding'}),
+        fetchedAt: DateTime.utc(2026),
+      );
+      await open(tester, cache: cache);
+
+      expect(_order(tester, names), ['Bravo film', 'Charlie']);
+      expect(find.text('Showing 2 of 5 torrents'), findsOneWidget);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Time left'))
+            .selected,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'Seeding 2'))
+            .selected,
+        isTrue,
+      );
     });
 
     testWidgets('falls back to name for a sort that is not known', (
@@ -1174,6 +1200,21 @@ void main() {
 
           await tester.tap(find.widgetWithText(FilterChip, 'Seeding 2'));
           await tester.pumpAndSettle();
+
+          final scaffold = Theme.of(tester.element(find.byType(Scaffold)));
+          expect(scaffold.brightness, theme.brightness);
+          expect(
+            scaffold.scaffoldBackgroundColor,
+            theme.scaffoldBackgroundColor,
+          );
+          if (name == 'true black') {
+            expect(scaffold.scaffoldBackgroundColor, const Color(0xFF000000));
+          }
+          if (name == 'light') {
+            expect(scaffold.brightness, Brightness.light);
+          } else {
+            expect(scaffold.brightness, Brightness.dark);
+          }
 
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
