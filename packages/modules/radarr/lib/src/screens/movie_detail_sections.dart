@@ -131,73 +131,97 @@ class MovieFacts extends StatelessWidget {
   }
 }
 
-class MovieCredits extends StatelessWidget {
-  const MovieCredits({
-    required this.state,
-    required this.offline,
-    required this.onRetry,
-    super.key,
-  });
+const creditPhotoSize = 40.0;
 
-  final ViewState<List<Credit>> state;
+const _castShown = 10;
 
-  final bool offline;
+const _crewShown = 5;
 
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = RadarrLocalizations.of(context);
-    final credits = switch (state) {
-      ViewData(:final value) => value,
-      _ => const <Credit>[],
-    };
-    if (state case ViewData(staleness: null) when credits.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    final cast = [
-      for (final credit in credits)
-        if (credit.type == CreditType.cast) credit,
-    ];
-    final others = [
-      for (final credit in credits)
-        if (credit.type != CreditType.cast) credit,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (cast.isNotEmpty || others.isEmpty)
-          SectionHeading(strings.movieCast),
-        _SectionStatus(state: state, offline: offline, onRetry: onRetry),
-        if (cast.isNotEmpty)
-          _Expandable(
-            shown: 10,
-            moreLabel: strings.movieShowAllCast(cast.length),
-            children: [
-              for (final credit in cast)
-                _Entry(
-                  title: credit.person,
-                  subtitle: switch (credit.character) {
-                    final character? => strings.movieAsCharacter(character),
-                    null => null,
-                  },
-                ),
-            ],
-          ),
-        if (others.isNotEmpty) ...[
-          SectionHeading(strings.movieCrew),
-          _Expandable(
-            shown: 5,
-            moreLabel: strings.movieShowAllCrew(others.length),
-            children: [
-              for (final credit in others)
-                _Entry(title: credit.person, subtitle: credit.role),
-            ],
-          ),
-        ],
-      ],
-    );
+List<Widget> movieCreditChildren(
+  BuildContext context, {
+  required ViewState<List<Credit>> state,
+  required bool offline,
+  required VoidCallback onRetry,
+  required ArtworkLoader? artwork,
+  required bool allCast,
+  required bool allCrew,
+  required VoidCallback onShowAllCast,
+  required VoidCallback onShowAllCrew,
+  required Widget Function(Widget child) inset,
+}) {
+  final strings = RadarrLocalizations.of(context);
+  final credits = switch (state) {
+    ViewData(:final value) => value,
+    _ => const <Credit>[],
+  };
+  if (state case ViewData(staleness: null) when credits.isEmpty) {
+    return const [];
   }
+  final cast = [
+    for (final credit in credits)
+      if (credit.type == CreditType.cast) credit,
+  ];
+  final others = [
+    for (final credit in credits)
+      if (credit.type != CreditType.cast) credit,
+  ];
+  List<Widget> rows(
+    List<Credit> list,
+    int shown,
+    bool all,
+    String moreLabel,
+    VoidCallback onMore,
+    String? Function(Credit credit) subtitle,
+  ) {
+    final cut = !all && list.length > shown;
+    return [
+      for (final credit in cut ? list.take(shown) : list)
+        inset(
+          _Entry(
+            title: credit.person,
+            subtitle: subtitle(credit),
+            image: credit.image,
+            artwork: artwork,
+          ),
+        ),
+      if (cut)
+        inset(
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(onPressed: onMore, child: Text(moreLabel)),
+          ),
+        ),
+    ];
+  }
+
+  return [
+    if (cast.isNotEmpty || others.isEmpty)
+      inset(SectionHeading(strings.movieCast)),
+    inset(_SectionStatus(state: state, offline: offline, onRetry: onRetry)),
+    if (cast.isNotEmpty)
+      ...rows(
+        cast,
+        _castShown,
+        allCast,
+        strings.movieShowAllCast(cast.length),
+        onShowAllCast,
+        (credit) => switch (credit.character) {
+          final character? => strings.movieAsCharacter(character),
+          null => null,
+        },
+      ),
+    if (others.isNotEmpty) ...[
+      inset(SectionHeading(strings.movieCrew)),
+      ...rows(
+        others,
+        _crewShown,
+        allCrew,
+        strings.movieShowAllCrew(others.length),
+        onShowAllCrew,
+        (credit) => credit.role,
+      ),
+    ],
+  ];
 }
 
 const _shownEvents = 5;
@@ -318,57 +342,18 @@ class _SectionStatus extends StatelessWidget {
   }
 }
 
-class _Expandable extends StatefulWidget {
-  const _Expandable({
-    required this.shown,
-    required this.moreLabel,
-    required this.children,
-  });
-
-  final int shown;
-  final String moreLabel;
-  final List<Widget> children;
-
-  @override
-  State<_Expandable> createState() => _ExpandableState();
-}
-
-class _ExpandableState extends State<_Expandable>
-    with AutomaticKeepAliveClientMixin {
-  var _all = false;
-
-  @override
-  bool get wantKeepAlive => _all;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    final cut = !_all && widget.children.length > widget.shown;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ...cut ? widget.children.take(widget.shown) : widget.children,
-        if (cut)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              onPressed: () {
-                setState(() => _all = true);
-                updateKeepAlive();
-              },
-              child: Text(widget.moreLabel),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _Entry extends StatelessWidget {
-  const _Entry({required this.title, required this.subtitle});
+  const _Entry({
+    required this.title,
+    required this.subtitle,
+    required this.image,
+    required this.artwork,
+  });
 
   final String title;
   final String? subtitle;
+  final MediaImage? image;
+  final ArtworkLoader? artwork;
 
   @override
   Widget build(BuildContext context) {
@@ -376,17 +361,40 @@ class _Entry extends StatelessWidget {
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: theme.textTheme.bodyLarge),
-            if (subtitle case final subtitle?)
-              Text(
-                subtitle,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+            ExcludeSemantics(
+              child: SizedBox(
+                width: creditPhotoSize,
+                height: creditPhotoSize,
+                child: ClipOval(
+                  child: ArtworkPoster(
+                    kind: MediaKind.movie,
+                    images: [?image],
+                    artwork: artwork,
+                    width: creditPhotoSize,
+                    icon: Icons.person_outline,
+                  ),
                 ),
               ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.bodyLarge),
+                  if (subtitle case final subtitle?)
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

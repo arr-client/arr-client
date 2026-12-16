@@ -14,11 +14,11 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 57 |
+| Done | 58 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 4 |
-| Total | 61 |
+| Total | 62 |
 
 Left, in one place:
 
@@ -72,6 +72,7 @@ Left, in one place:
 | Interactive search | Title, indexer, size, age, quality, languages, seeders, score, rejections; sort and filter; grab of a rejected release confirms. | Done | `RadarrReleaseAdapter` (`GET release?movieId=`); `test/contract/release_test.dart`; `apps/arr_client/test/features/library/releases` | none | |
 | Saved data while the server is down, item deleted elsewhere, same title in two instances | Age shown, actions off; item gone leaves the list. | Done | `adapters/library.dart`; `movie_detail_test.dart`; `movie_actions_test.dart`; `library_test.dart` group cache | none | |
 | Collections and extras | A Collections screen (a shortcut on the Radarr page) lists each collection with its poster, how many of its movies the library has, the movies missing and their release status, and whether it is monitored. The monitor switch sends `PUT collection` with `collectionIds` and `monitored` only. **Add N missing movies** (on a monitored collection) asks first, then sends `RefreshCollections` for that collection and reports from a second read how many arrived. A movie of a collection that the library has opens its movie page on tap (one `GET movie` read matched on `tmdbId`, nothing written). A movie page lists its extra files (`GET extrafile?movieId=`, read only). | Done | `packages/modules/radarr/lib/src/adapters/collections.dart`, `adapters/files.dart` (`extraFiles`), `models/collection_record.dart`, `screens/collections_screen.dart`, `screens/movie_extras.dart`; `packages/modules/radarr/test/contract/collections_test.dart`, `allow_list_test.dart`; `test/widget/collections_test.dart`, `movie_extras_test.dart`; `apps/arr_client/test/features/home/movie_dashboard_test.dart` | #354 item 18, #654 | Recorded on Radarr 5.6.0.8846 and 7.0.3.10918 (decisions 2026-12-07). Not built: a collection tag, root folder or quality profile edit (out of scope), the kind of an extra file (the servers report a `.txt` file as `subtitle`, so it is not shown), delete of an extra file. |
+| Cast and crew photos | Each cast and crew row on the movie page shows a round 40 dp photo from the headshot Radarr already sends (`credit` `images`), a person icon where there is none or it fails, through the shared artwork poster of the instance (artwork off: icon and no picture request). The rows are separate list items, so photos load as the page scrolls. The text and the Show all buttons are unchanged and a screen reader reads name and character or job only. No new read. | Done | `packages/modules/radarr/lib/src/screens/movie_detail_sections.dart` (`movieCreditChildren`), `movie_detail.dart`; `packages/ui/lib/src/widgets/artwork_poster.dart` (headshot, `icon`); `packages/modules/radarr/test/widget/movie_credit_photos_test.dart`; `packages/ui/test/widgets/artwork_poster_test.dart` | #690 | Recorded `credit_1.json` of 5.6.0.8846 and 7.0.3.10918; no fixture and no allow-list change (decisions 2026-12-16). |
 | Subtitles slot and download progress slot | Shared slots on the movie page. | Done | `movie_detail.dart` (`DetailSlotName.subtitles`, `downloadProgress`); `apps/arr_client/test/app/slots/subtitles_slot_test.dart`; `movie_detail_test.dart` | none | Bazarr was run against real servers with Sonarr and 5.6 only. |
 | Accessibility of the movie screen | `expectAccessibleThroughout` in light, dark and true black, at 320 dp 200% text and 412 dp, over the screen, menu, no file, offline, failure and long titles. | Done | `packages/modules/radarr/test/widget/accessibility_test.dart`; #239 | #237 (closed) | |
 
