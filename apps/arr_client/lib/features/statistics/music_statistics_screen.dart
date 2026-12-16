@@ -4,11 +4,14 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/service_answer.dart';
 import '../home/home_section.dart';
+import '../search/add/open_item.dart';
 import 'collection_statistics_screen.dart';
 import 'music_composition_block.dart';
 import 'music_statistics_logic.dart';
@@ -46,6 +49,17 @@ class MusicStatisticsScreen extends ConsumerWidget {
           MusicCompositionBlock(
             stats: stats,
             links: links,
+            openArtist: links == null
+                ? null
+                : (gap) {
+                    final active = ref
+                        .read(scopeProvider)
+                        ?.instance(instanceId);
+                    final location = itemLocation(active, gap.ref, gap.title);
+                    if (location != null) {
+                      unawaited(context.push<void>(location));
+                    }
+                  },
             profiles: named(ServerOptionKind.qualityProfile),
             tags: named(ServerOptionKind.tag),
             albumTypes: albumTypes?.firstOrNull?.value ?? const [],

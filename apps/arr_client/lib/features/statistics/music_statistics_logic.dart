@@ -6,8 +6,11 @@ import '../home/dashboard/dashboard_logic.dart' show percentOf;
 import 'statistics_logic.dart';
 
 const artistSizeLimit = 10;
+const mostMissingLimit = 10;
 
 typedef ArtistSize = ({String title, int size, int files});
+
+typedef ArtistGap = ({ItemRef ref, String title, int missing, int tracks});
 
 final class MusicStats {
   const MusicStats._({
@@ -23,6 +26,8 @@ final class MusicStats {
     required this.byTag,
     required this.byType,
     required this.biggest,
+    required this.missingRanked,
+    required this.unmonitoredMissing,
   });
 
   factory MusicStats.of(Iterable<Artist> library) {
@@ -34,6 +39,8 @@ final class MusicStats {
     var missing = 0;
     var size = 0;
     var downloading = 0;
+    var unmonitoredGap = 0;
+    final gaps = <ArtistGap>[];
     for (final artist in library) {
       count++;
       if (artist.monitored) monitored++;
@@ -41,7 +48,19 @@ final class MusicStats {
       onDisk += artist.trackFileCount;
       tracks += artist.trackCount;
       final gap = artist.trackCount - artist.trackFileCount;
-      if (gap > 0) missing += gap;
+      if (gap > 0) {
+        missing += gap;
+        if (artist.monitored) {
+          gaps.add((
+            ref: artist.ref,
+            title: artist.title,
+            missing: gap,
+            tracks: artist.trackCount,
+          ));
+        } else {
+          unmonitoredGap += gap;
+        }
+      }
       size += artist.sizeOnDisk;
       if (artist.state == ItemState.downloading) downloading++;
     }
@@ -86,6 +105,12 @@ final class MusicStats {
         return type == null || type.isEmpty ? const [] : [type];
       }),
       biggest: sized.take(artistSizeLimit).toList(),
+      missingRanked: gaps
+        ..sort((a, b) {
+          final byGap = b.missing.compareTo(a.missing);
+          return byGap != 0 ? byGap : a.title.compareTo(b.title);
+        }),
+      unmonitoredMissing: unmonitoredGap,
     );
   }
 
@@ -101,6 +126,11 @@ final class MusicStats {
   final List<StatGroup> byTag;
   final List<StatGroup> byType;
   final List<ArtistSize> biggest;
+  final List<ArtistGap> missingRanked;
+  final int unmonitoredMissing;
+
+  List<ArtistGap> get mostMissing =>
+      missingRanked.take(mostMissingLimit).toList();
 
   int get percentOnDisk => percentOf(tracksOnDisk, trackCount);
 

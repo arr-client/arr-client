@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,8 @@ import '../allow_list.dart';
 import '../contract/support.dart';
 
 class HeldServer extends FakeSeerr {
+  HeldServer({super.product});
+
   final held = <String, Completer<void>>{};
 
   @override
@@ -70,6 +73,9 @@ Future<GoRouter> openSeerr(
   double textScale = 1,
   Brightness brightness = Brightness.light,
   bool trueBlack = false,
+  bool followsPlatform = false,
+  DisplayPreferences? display,
+  List<Override> overrides = const [],
   Set<ServicePermission> permissions = const {ServicePermission.requestMovies},
   AuthKind authKind = AuthKind.userPassword,
 }) async {
@@ -103,11 +109,13 @@ Future<GoRouter> openSeerr(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
+      overrides: overrides,
       child: MaterialApp.router(
         routerConfig: router,
-        theme: brightness == Brightness.light
+        theme: followsPlatform || brightness == Brightness.light
             ? ArrTheme.light()
             : ArrTheme.dark(trueBlack: trueBlack),
+        darkTheme: followsPlatform ? ArrTheme.dark() : null,
         localizationsDelegates: const [
           SeerrLocalizations.delegate,
           ...uiLocalizationsDelegates,
@@ -115,7 +123,9 @@ Future<GoRouter> openSeerr(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+          child: display == null
+              ? child!
+              : DisplayFormatsScope(preferences: display, child: child!),
         ),
       ),
     ),
