@@ -16,8 +16,6 @@ enum StatisticsPeriod {
 
 const failingPercent = 10;
 
-const slowResponseMs = 2000;
-
 const indexerChartLimit = 10;
 
 final class IndexerRow {
@@ -38,7 +36,7 @@ final class IndexerRow {
 
   bool get failing => failures > 0 && failurePercent >= failingPercent;
 
-  bool get slow => stat.queries > 0 && stat.averageResponseMs >= slowResponseMs;
+  bool get slow => stat.slow;
 }
 
 final class IndexerStatsSummary {

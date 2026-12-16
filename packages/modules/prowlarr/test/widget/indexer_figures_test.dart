@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -182,9 +183,11 @@ void main() {
         .where((request) => asked(request) == 'GET indexerstats')
         .toList();
     expect(asks, hasLength(1));
-    final from = DateTime.parse(asks.single.query['startDate']!.single);
-    final to = DateTime.parse(asks.single.query['endDate']!.single);
-    expect(to.difference(from), const Duration(days: 30));
+    final window = indexerStatisticsWindow(DateTime.now(), 30);
+    expect(asks.single.query['startDate'], [
+      window.from.toUtc().toIso8601String(),
+    ]);
+    expect(asks.single.query['endDate'], [window.to.toUtc().toIso8601String()]);
     expect(asks.single.query.keys, {'startDate', 'endDate'});
     expect(
       harness.server.requests.map(asked).toSet(),

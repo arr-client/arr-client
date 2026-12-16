@@ -1,3 +1,15 @@
+const slowResponseMs = 2000;
+
+typedef IndexerStatisticsWindow = ({DateTime from, DateTime to});
+
+IndexerStatisticsWindow indexerStatisticsWindow(DateTime now, int days) {
+  final local = now.toLocal();
+  return (
+    from: DateTime(local.year, local.month, local.day - days),
+    to: DateTime(local.year, local.month, local.day + 1),
+  );
+}
+
 final class IndexerStat {
   const IndexerStat({
     required this.id,
@@ -24,4 +36,6 @@ final class IndexerStat {
   final int averageResponseMs;
 
   int get failures => failedQueries + failedGrabs;
+
+  bool get slow => queries > 0 && averageResponseMs >= slowResponseMs;
 }

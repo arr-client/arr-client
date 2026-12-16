@@ -8,8 +8,6 @@ import 'prowlarr_source.dart';
 
 const figuresDays = 30;
 
-const slowResponseMs = 2000;
-
 typedef IndexerFigures = Map<int, IndexerStat>;
 
 final indexerFiguresProvider = FutureProvider.autoDispose
@@ -19,10 +17,9 @@ final indexerFiguresProvider = FutureProvider.autoDispose
     ) async {
       final provider = source.provider;
       if (provider is! IndexerStatistics) return null;
-      final to = DateTime.now();
-      final from = to.subtract(const Duration(days: figuresDays));
+      final window = indexerStatisticsWindow(DateTime.now(), figuresDays);
       final answer = await source.guard(
-        () => provider.indexerStatistics(from: from, to: to),
+        () => provider.indexerStatistics(from: window.from, to: window.to),
       );
       return switch (answer) {
         Ok(:final value) => Ok({
@@ -39,9 +36,6 @@ String responseText(ProwlarrLocalizations strings, int ms) {
   final text = tenths % 10 == 0 ? '${tenths ~/ 10}' : '${tenths / 10}';
   return strings.indexerSeconds(text);
 }
-
-bool isSlow(IndexerStat stat) =>
-    stat.queries > 0 && stat.averageResponseMs >= slowResponseMs;
 
 typedef FigureLine = ({IconData icon, String text, bool warning});
 
@@ -64,12 +58,12 @@ List<FigureLine> figureLines(ProwlarrLocalizations strings, IndexerStat stat) =>
       ),
       if (stat.queries > 0)
         (
-          icon: isSlow(stat) ? Icons.warning_amber : Icons.timer_outlined,
+          icon: stat.slow ? Icons.warning_amber : Icons.timer_outlined,
           text: strings.indexerFigureResponse(
-            isSlow(stat) ? 'slow' : 'normal',
+            stat.slow ? 'slow' : 'normal',
             responseText(strings, stat.averageResponseMs),
           ),
-          warning: isSlow(stat),
+          warning: stat.slow,
         ),
     ];
 
