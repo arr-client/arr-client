@@ -587,6 +587,8 @@
   "@movieCollectionNotInLibrary": {"description": "Said of a movie of the collection strip that the library lacks; it cannot be opened."},
   "movieCollectionInLibrary": "In your library",
   "@movieCollectionInLibrary": {"description": "State of a movie of the collection strip that the library has when its own state is not saved on this device."},
+  "movieCollectionStatesOld": "The library saved on this phone is more than a day old, so the states of its movies are left out. Open the Library to refresh them.",
+  "@movieCollectionStatesOld": {"description": "Said under the strip of a collection when the saved library is too old to colour the movies by state."},
   "movieCollectionOpen": "Open collection",
   "@movieCollectionOpen": {"description": "Button that opens the Collections screen from the strip on a movie page."},
   "movieCollectionUnlisted": "Radarr does not list this collection.",
