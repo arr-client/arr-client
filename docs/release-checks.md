@@ -3699,6 +3699,11 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 - [ ] **Discover rows (#703).** On Upcoming movies and Upcoming series, then Trending and a search: each row shows a calendar icon with the release date (the first air date of a series) and, on Upcoming only, "today", "tomorrow" or "in N days"; up to two lines of the synopsis with an ellipsis; the first two genre names; and the request state chip as before. A title already out shows only its date. A title without a synopsis or date shows no empty line, and turning the server off after the list loaded leaves the rows readable without genres. Themes: [ ], [ ], [ ]. TalkBack reads the name, the date and the state: [ ]. 200%: [ ]. 300%: [ ].
 
+## Service picker: device checklist
+
+- [ ] **Add service.** With a new profile, Home shows a card for each service (its coloured mark, its name and its category) under the sentence and the **Add service** button. **Add service** opens the picker: cards under Library, Downloads, Requests, Subtitles and Indexers, each with the mark, the name, the category, what the service is for and what the form asks for. Tap one: the form of that service opens (title "Add" and its name). Themes: [ ], [ ], [ ]. TalkBack: [ ] (each card is one button read as name, category, what it is for, what it asks for). 200%: [ ], 300%: [ ] (one column, nothing cut off).
+- [ ] **Services list.** Each service shows its coloured mark beside its name; a service whose type this build lacks shows the grey mark and "Not supported by this version". Themes: [ ], [ ], [ ]. TalkBack: [ ].
+
 ## Missing count on the Home tile (#678): device checklist
 
 - [ ] **Missing on a Sonarr, Radarr, Lidarr and Readarr tile.** Expect a red "N missing" chip with an icon while the service has missing items, none when it has none, and the number the Wanted screen shows. Pull down on Home and the number is read again. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("12 missing" is in the tile's sentence). 200%: [ ]. 300%: [ ].
