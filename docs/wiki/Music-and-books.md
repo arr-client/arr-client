@@ -206,7 +206,11 @@ and no Calibre library was tried. Both are listed as partly verified in
   a wide picture above the poster when the server has one. Missing values are left out. Its books can be
   ordered **By release date** or **By series**; the series come from one request, made only when you choose
   By series, and if it fails the app says so, offers Retry series and keeps the date list. Each book shows its
-  cover, release date, state, a monitor switch and a search button that asks first.
+  cover, release date, state, a monitor switch and a search button that asks first. **Previous author** and
+  **Next author** under the header open the author before and after this one in your library, in sort name
+  order (the order of the library's sort by name), and are left out at the ends. They read the library the
+  app saved on the phone and ask the server for nothing; until the Authors tab has been opened once on this
+  phone they are not shown. They replace the page, so **Back** returns to where you came from.
 - The **book page** shows the release date, rating, pages, genres, series, disambiguation and links, and the
   description of the monitored edition when the book has none. Each file shows its quality with whether the
   cutoff is met, the date added, the size and the audio facts the server sends.

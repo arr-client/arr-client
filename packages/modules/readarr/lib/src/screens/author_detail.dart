@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
 import 'author_books.dart';
+import 'author_steps.dart';
 import 'detail_parts.dart';
 import 'page_facts.dart';
 import 'readarr_actions.dart';
@@ -137,6 +138,7 @@ class _AuthorBody extends ConsumerWidget {
               monitored: author.monitored,
               isStale: isStale,
             ),
+            AuthorSteps(sourcesKey: key),
             DetailSlot(DetailSlotName.downloadProgress, item: author.ref),
             if (overview != null && overview.isNotEmpty) ...[
               const SizedBox(height: 16),
