@@ -67,6 +67,16 @@ ImageProvider<Object>? _refused(MediaImage image) =>
 ImageProvider<Object>? _missing(MediaImage image) =>
     _Failing(const ArtworkException('NotFound', gone: true));
 
+Map<String, Object?> _seriesAs(int id) {
+  final record = {...records('series_artwork').single};
+  record['sonarrSeriesId'] = id;
+  record['poster'] = '/images/series/MediaCover/$id/poster-250.jpg';
+  return {
+    'data': [record],
+    'total': 1,
+  };
+}
+
 FakeBazarr _server({bool series = false, bool wanted = false}) {
   final server = FakeBazarr();
   if (series) {
@@ -88,6 +98,7 @@ Future<Harness> _open(
   required ImageProvider<Object>? Function(MediaImage image)? pictures,
   bool browse = true,
   bool series = false,
+  String location = _main,
   Size size = const Size(400, 3000),
   double textScale = 1,
   ThemeData? theme,
@@ -99,7 +110,7 @@ Future<Harness> _open(
   harness.artwork.pictures = pictures;
   final module = BazarrModule();
   final router = GoRouter(
-    initialLocation: _main,
+    initialLocation: location,
     routes: [
       for (final screen in module.routes())
         GoRoute(
@@ -146,6 +157,7 @@ Future<Harness> _open(
 Finder get _picture => find.byType(RawImage);
 
 void main() {
+  screens();
   testWidgets('Browse draws the poster of a movie', (tester) async {
     final harness = await _open(
       tester,
@@ -312,4 +324,230 @@ void main() {
     expectTextFits(find.byType(Text));
     expect(tester.takeException(), isNull);
   });
+}
+
+const _movieScreen = '$_main/movies/9';
+const _seriesScreen = '$_main/series/7';
+const _episodeScreen = '$_main/series/1/episodes/2';
+
+FakeBazarr _screenServer(String screen, {Object? series, Object? movies}) {
+  final server = FakeBazarr();
+  server.routes['GET movies'] = jsonAnswer(movies ?? fixture('movies_artwork'));
+  server.routes['GET series'] = jsonAnswer(
+    series ??
+        (screen == _episodeScreen ? _seriesAs(1) : fixture('series_artwork')),
+  );
+  return server;
+}
+
+String _pathOf(String screen) => switch (screen) {
+  _movieScreen => 'images/movies/MediaCover/9/poster-500.jpg',
+  _seriesScreen => 'images/series/MediaCover/7/poster-250.jpg',
+  _ => 'images/series/MediaCover/1/poster-250.jpg',
+};
+
+Future<Harness> _screen(
+  WidgetTester tester,
+  String screen, {
+  required ImageProvider<Object>? Function(MediaImage image)? pictures,
+  Object? series,
+  Object? movies,
+  Size size = const Size(400, 3000),
+  double textScale = 1,
+  ThemeData? theme,
+}) => _open(
+  tester,
+  server: _screenServer(screen, series: series, movies: movies),
+  pictures: pictures,
+  browse: false,
+  location: screen,
+  size: size,
+  textScale: textScale,
+  theme: theme,
+);
+
+void screens() {
+  final names = {
+    _movieScreen: 'the movie screen',
+    _seriesScreen: 'the series screen',
+    _episodeScreen: 'the episode screen',
+  };
+  for (final screen in names.keys) {
+    final name = names[screen]!;
+
+    testWidgets('$name draws the poster of its title', (tester) async {
+      final harness = await _screen(
+        tester,
+        screen,
+        pictures: await _drawing(tester),
+      );
+
+      expect(_picture, findsOneWidget);
+      expect(find.byType(ArtworkPlaceholder), findsNothing);
+      expect(harness.artwork.asked.map((image) => image.instancePath).toSet(), {
+        _pathOf(screen),
+      });
+      expect(
+        harness.artwork.asked.every((image) => image.refusalIsLocal),
+        isTrue,
+      );
+      expect(
+        harness.artwork.asked.every((image) => image.remoteUrl == null),
+        isTrue,
+      );
+      expect(find.text(_hint), findsNothing);
+    });
+
+    testWidgets('$name shows the placeholder, no banner, when the picture is '
+        'gone', (tester) async {
+      await _screen(tester, screen, pictures: _missing);
+
+      expect(_picture, findsNothing);
+      expect(find.byType(ArtworkPlaceholder), findsOneWidget);
+      expect(find.text(_hint), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('$name shows the placeholder when the picture fails', (
+      tester,
+    ) async {
+      await _screen(
+        tester,
+        screen,
+        pictures: (image) => _Failing(StateError('broken')),
+      );
+
+      expect(_picture, findsNothing);
+      expect(find.byType(ArtworkPlaceholder), findsOneWidget);
+      expect(find.text(_hint), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('$name shows the placeholder when there is no loader answer', (
+      tester,
+    ) async {
+      await _screen(tester, screen, pictures: null);
+
+      expect(_picture, findsNothing);
+      expect(find.byType(ArtworkPlaceholder), findsOneWidget);
+      expect(find.text(_hint), findsNothing);
+    });
+
+    testWidgets('$name says why once Bazarr refuses and asks no more', (
+      tester,
+    ) async {
+      final harness = await _screen(tester, screen, pictures: _refused);
+
+      expect(find.text(_hint), findsOneWidget);
+      expect(find.byIcon(Icons.image_not_supported_outlined), findsOneWidget);
+      expect(find.byType(ArtworkPlaceholder), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      final asked = harness.artwork.asked.length;
+
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(harness.artwork.asked, hasLength(asked));
+      expect(find.text(_hint), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('$name speaks no poster label', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _screen(tester, screen, pictures: await _drawing(tester));
+
+      expect(
+        find.bySemanticsLabel(RegExp('poster', caseSensitive: false)),
+        findsNothing,
+      );
+      semantics.dispose();
+    });
+  }
+
+  for (final (screen, record, wrongPosters) in [
+    (
+      _movieScreen,
+      'movies_artwork',
+      {
+        'another kind': '/images/series/MediaCover/9/poster-250.jpg',
+        'another id': '/images/movies/MediaCover/8/poster-500.jpg',
+        'a host': 'http://evil.test/images/movies/MediaCover/9/poster-500.jpg',
+      },
+    ),
+    (
+      _seriesScreen,
+      'series_artwork',
+      {
+        'another kind': '/images/movies/MediaCover/7/poster-500.jpg',
+        'another id': '/images/series/MediaCover/8/poster-250.jpg',
+        'a host': 'http://evil.test/images/series/MediaCover/7/poster-250.jpg',
+      },
+    ),
+  ]) {
+    for (final MapEntry(key: what, value: poster) in wrongPosters.entries) {
+      testWidgets('${names[screen]} asks for no poster of $what', (
+        tester,
+      ) async {
+        final data = {...records(record).single};
+        data['poster'] = poster;
+        final wrong = {
+          'data': [data],
+          'total': 1,
+        };
+        final harness = await _screen(
+          tester,
+          screen,
+          pictures: await _drawing(tester),
+          series: screen == _movieScreen ? null : wrong,
+          movies: screen == _movieScreen ? wrong : null,
+        );
+
+        expect(harness.artwork.asked, isEmpty);
+        expect(_picture, findsNothing);
+        expect(find.byType(ArtworkPlaceholder), findsOneWidget);
+      });
+    }
+  }
+
+  for (final (name, theme) in [
+    ('light', ArrTheme.light()),
+    ('dark', ArrTheme.dark()),
+    ('true black', ArrTheme.dark(trueBlack: true)),
+  ]) {
+    for (final scale in [1.0, 2.0, 3.0]) {
+      for (final screen in [_movieScreen, _seriesScreen, _episodeScreen]) {
+        for (final (state, drawn) in [
+          ('a poster', true),
+          ('a refusal', false),
+        ]) {
+          testWidgets('${names[screen]} with $state fits 320 dp at $scale x '
+              'text in the $name theme', (tester) async {
+            final semantics = tester.ensureSemantics();
+            await _screen(
+              tester,
+              screen,
+              pictures: drawn ? await _drawing(tester) : _refused,
+              size: const Size(320, 640),
+              textScale: scale,
+              theme: theme,
+            );
+
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+            expectTextFits(find.byType(Text));
+            expect(tester.takeException(), isNull);
+            semantics.dispose();
+          });
+        }
+      }
+    }
+  }
 }
