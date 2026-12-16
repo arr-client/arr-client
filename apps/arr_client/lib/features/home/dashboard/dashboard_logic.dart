@@ -8,6 +8,29 @@ const newForYouDays = 7;
 
 const dashboardCardLimit = 10;
 
+const missingShelfLimit = 8;
+
+List<Episode> missingShelf(
+  Iterable<LibraryItem> items,
+  DateTime now, {
+  int limit = missingShelfLimit,
+}) {
+  final aired = <(int, Episode)>[
+    for (final (index, item) in items.indexed)
+      if (item is Episode &&
+          item.monitored &&
+          item.state == ItemState.missing &&
+          item.airDateUtc != null &&
+          !item.airDateUtc!.isAfter(now))
+        (index, item),
+  ];
+  aired.sort((a, b) {
+    final byDate = b.$2.airDateUtc!.compareTo(a.$2.airDateUtc!);
+    return byDate != 0 ? byDate : a.$1.compareTo(b.$1);
+  });
+  return [for (final (_, item) in aired.take(limit)) item];
+}
+
 int percentOf(int part, int whole) {
   if (whole <= 0 || part <= 0) return 0;
   if (part >= whole) return 100;
