@@ -117,6 +117,17 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _open(tester, prepare: _mixedIndexers);
     await _tab(tester, 'Indexers');
+    for (final word in const [
+      'All',
+      'Turned on',
+      'Paused',
+      'Turned off in Prowlarr',
+    ]) {
+      expect(
+        find.bySemanticsLabel(RegExp('^Show $word: \\d+')),
+        findsOneWidget,
+      );
+    }
     await expectAccessibleThroughout(tester, scrollable: _list());
     semantics.dispose();
   });

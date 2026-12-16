@@ -363,14 +363,20 @@ bool _isNamed(Element icon) {
       beside = _textBeside(ancestor, below);
       return false;
     }
-    if (widget is ListTile ||
-        widget is Chip ||
+    if (widget is ListTile) {
+      beside = _hasText(ancestor, 30);
+      return false;
+    }
+    if (widget is Chip ||
         widget is InputChip ||
         widget is ActionChip ||
         widget is FilterChip ||
-        widget is ChoiceChip ||
-        widget is InputDecorator) {
-      beside = _hasText(ancestor, 60);
+        widget is ChoiceChip) {
+      beside = _hasLabel(ancestor, 60);
+      return false;
+    }
+    if (widget is InputDecorator) {
+      beside = _decorationSays(widget.decoration);
       return false;
     }
     below = ancestor;
@@ -388,6 +394,25 @@ bool _textBeside(Element row, Element below) {
   row.visitChildren((child) {
     if (found || identical(child, below)) return;
     if (_hasText(child, 8)) found = true;
+  });
+  return found;
+}
+
+bool _decorationSays(InputDecoration decoration) =>
+    (decoration.labelText ?? '').isNotEmpty ||
+    (decoration.hintText ?? '').isNotEmpty ||
+    (decoration.helperText ?? '').isNotEmpty ||
+    decoration.label != null ||
+    decoration.hint != null ||
+    decoration.helper != null;
+
+bool _hasLabel(Element parent, int depth) {
+  if (parent.widget is Icon) return false;
+  if (parent.widget is RichText) return true;
+  if (depth == 0) return false;
+  var found = false;
+  parent.visitChildren((child) {
+    if (!found && _hasLabel(child, depth - 1)) found = true;
   });
   return found;
 }
