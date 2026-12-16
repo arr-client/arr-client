@@ -11,3 +11,9 @@ The tile counted every queue entry as "N downloading", so five failed entries re
 - The attention words say where the pill leads ("tap to open the queue"). A tap on the attention pill (48 dp, its own button inside the tile) does not also open the service, which a test checks. It sets the queue filter to Warning and opens Activity on the Queue tab; a screen reader gets the same as an action. The label of the tile lists the counts.
 - No new read or write: the queue is the read Home already makes. qBittorrent's tile is unchanged and the allow-list is untouched.
 - Not run: a device, TalkBack on a device, a real server.
+
+Limits:
+
+- An entry whose status is failed or downloadClientUnavailable but whose tracked state is importing is still counted as downloading: `QueueEffect.of` does not treat it as stuck, and the Activity badge and the Warning filter agree, so the tile matches them. A change to the classifier is a follow-up, not part of this change.
+- The Warning filter is global: `QueueFilter` has no instance field. A tap on a pill shows the warnings of every instance and service, so the queue can show more rows than the number on the tile.
+- While the queue of a library service loads, its tile now shows a purple "Downloading: loading" pill with the downloading icon, where it was plain text before.
