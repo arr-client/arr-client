@@ -9,6 +9,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/bazarr_localizations.dart';
 import '../subtitles_route.dart';
 import 'labels.dart';
+import 'poster_header.dart';
 import 'profile_line.dart';
 import 'read_controllers.dart';
 
@@ -59,9 +60,12 @@ class SubtitleSeriesScreen extends ConsumerWidget {
                     : const Divider(height: 1),
                 itemBuilder: (context, index) {
                   if (index == 0) {
-                    return ProfileLine(
+                    final series = ref.watch(seriesTitleProvider(target)).value;
+                    return PosterHeader(
                       source: target.source,
-                      title: ref.watch(seriesTitleProvider(target)).value,
+                      image: series?.poster,
+                      title: serverText(name) ?? strings.episodes,
+                      child: ProfileLine(source: target.source, title: series),
                     );
                   }
                   if (episodes.isEmpty) return Text(strings.seriesNoEpisodes);

@@ -36,7 +36,10 @@ profile needs a movie or series service to link.
   Browse and Wanted row, or the title's initials when there is none. Bazarr hands pictures only to a
   signed-in web page, not to the app's key: they show while Bazarr's web login is off (and on Bazarr
   1.5). With the login on, Bazarr answers no and the rows show initials with one line saying posters
-  need Bazarr's web login to be off; the rest of Bazarr keeps working.
+  need Bazarr's web login to be off; the rest of Bazarr keeps working. The same poster sits beside the
+  title on a movie's screen and a series' screen, and an episode's screen shows its series' poster; at
+  large text it moves above the title. A title with none, or a poster Bazarr refuses, shows its initials
+  and the same single line.
 - **History** shows each event with a coloured badge, in words and with an icon: Downloaded,
   Downloaded by hand, Upgraded, Uploaded, Synchronized, Translated or Deleted (an action number the
   app does not know reads Other, with the description Bazarr gave). A **Blacklisted** or **Can be

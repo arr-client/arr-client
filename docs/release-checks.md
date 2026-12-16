@@ -3137,6 +3137,10 @@ The steps that only a real server and a working provider can answer are **Search
   at its start, and a title with none shows its initials. Switch Bazarr's web login on (Settings, General, Security, Authentication) and reopen the board:
   the posters go, the rows keep their colours, words and icons, no error banner shows, and one line says posters need Bazarr's web login to be off.
   Bazarr stays connected on the service page (its key is not marked rejected). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Poster on the title, series and episode screens.** With Bazarr's web login off (1.6.2) or on Bazarr 1.5.0, a movie's screen and a series' screen
+  show the poster beside the title, and an episode's screen shows its series' poster. A title with none shows its initials. At 200% and 300% text the
+  poster sits above the title and "Missing" and the file buttons stay whole. With the web login on, the posters go, no error banner shows, and one line (the
+  same as on Browse) says posters need Bazarr's web login to be off. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the poster is not read). 200%: [ ]. 300%: [ ].
 - [ ] **A title with no language profile.** Orange, "No language profile: Bazarr does not search this title", with an icon, counted by the summary chip
   and absent from the Wanted tab. TalkBack: [ ]. 200%: [ ].
 - [ ] **A series and its episodes.** The bar "3 of 4 episodes have every subtitle", the episodes with their missing languages and file counts, and an
