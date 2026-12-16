@@ -110,6 +110,7 @@ class FakeServer {
   Completer<void>? missingHeld;
   final searches = <List<int>>[];
   Completer<void>? searching;
+  Result<Command, ServiceFailure>? searchAnswer;
 
   Future<Result<List<T>, ServiceFailure>> answer<T>(List<T> value) async {
     await held?.future;
@@ -267,9 +268,8 @@ class _Commands implements CommandProvider {
   ServiceResult<Command> search(List<MediaTarget> targets) async {
     server.searches.add([for (final target in targets) target.item.remoteId]);
     await server.searching?.future;
-    return const Ok(
-      Command(id: 1, name: 'Search', status: CommandStatus.queued),
-    );
+    return server.searchAnswer ??
+        const Ok(Command(id: 1, name: 'Search', status: CommandStatus.queued));
   }
 
   @override

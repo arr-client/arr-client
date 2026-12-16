@@ -287,6 +287,57 @@ void main() {
     await _finish(tester, home);
   });
 
+  testWidgets('a refused search says so and the button can be tried again', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home, server) {
+        server.missing = _seed(home, 2);
+        server.searchAnswer = const Err(Unreachable());
+      },
+    );
+    final server = home.server('Shows');
+
+    await tester.tap(_searchOf('Show 1'));
+    await tester.pumpAndSettle();
+
+    expect(server.searches, [
+      [1],
+    ]);
+    expect(find.textContaining('accepted a search'), findsNothing);
+    expect(find.textContaining('Shows: '), findsOneWidget);
+    expect(find.text('Search'), findsWidgets);
+    await _finish(tester, home);
+  });
+
+  testWidgets('pulling the page down reads the shelf again', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home, server) => server.missing = _seed(home, 2),
+    );
+    final server = home.server('Shows');
+    final before = server.missingReads;
+
+    server.missing = [
+      _episode(
+        7,
+        DateTime(2026, 11, 25, 22),
+        series: 'Fresh Show',
+        instanceId: home.ids['Shows'],
+      ),
+    ];
+    unawaited(
+      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+    );
+    await tester.pumpAndSettle();
+
+    expect(server.missingReads, greaterThan(before));
+    expect(find.text('Fresh Show'), findsOneWidget);
+    expect(find.text('Show 1'), findsNothing);
+    await _finish(tester, home);
+  });
+
   testWidgets('while a search is sent the button says so and cannot repeat', (
     tester,
   ) async {
