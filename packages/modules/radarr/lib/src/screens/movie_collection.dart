@@ -207,6 +207,11 @@ class _Strip extends StatelessWidget {
             ),
           ),
         ),
+        if (strip.statesOld)
+          Padding(
+            padding: EdgeInsets.fromLTRB(margin, 8, margin, 0),
+            child: Text(strings.movieCollectionStatesOld, style: quiet),
+          ),
         if (hidden > 0)
           Padding(
             padding: EdgeInsets.fromLTRB(margin, 8, margin, 0),

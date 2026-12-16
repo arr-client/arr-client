@@ -3,6 +3,7 @@ library;
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/home/dashboard/client_board_data.dart';
 import 'package:arr_client/features/home/dashboard/speed_graph.dart';
 import 'package:arr_client/features/home/service_page.dart';
 import 'package:arr_client/features/home/service_tiles.dart';
@@ -758,6 +759,32 @@ void main() {
     expect(samples.last.at.difference(samples.first.at).inMinutes, 10);
     expect(samples.first.down, 5000);
     expect(find.textContaining('last 10 minutes'), findsWidgets);
+    await harness.stop(tester);
+  });
+
+  testWidgets('a rebuilt board starts the readings over', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _speeds(1048576, 262144);
+    await harness.pump(tester);
+    harness.server.summaryValue = _speeds(3145728, 524288);
+    await _read(tester, harness);
+    expect(find.byKey(const ValueKey('client-speed-chart')), findsOneWidget);
+
+    harness.now = harness.now.add(const Duration(seconds: 5));
+    harness.server.summaryValue = _speeds(2097152, 131072);
+    ProviderScope.containerOf(tester.element(find.byType(ServicePage)))
+        .invalidate(clientBoardProvider(harness.id));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Collecting speed readings'), findsOneWidget);
+    expect(find.byKey(const ValueKey('client-speed-chart')), findsNothing);
+    harness.now = harness.now.add(const Duration(seconds: 5));
+    harness.server.summaryValue = _speeds(524288, 0);
+    await _pull(tester);
+    expect(
+      [for (final s in _painter(tester).samples) s.down],
+      [2097152, 524288],
+    );
     await harness.stop(tester);
   });
 
