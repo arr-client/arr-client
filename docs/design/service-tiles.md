@@ -15,7 +15,7 @@ Disk space, Requests, Services and Go to) is the other segment of Home,
   Unauthorised is a refused key or sign-in (`authFailed`, `AuthFailed`,
   `PermissionDenied`); Problem is a service that cannot be reached or that
   reports a health error; Warning is a reported health warning.
-- Up to ten counters, each only where the service has what it counts:
+- Up to eleven counters, each only where the service has what it counts:
   downloading (its queue), new today (its imports of today), coming up (its
   releases in the next 30 days), pending (requests waiting for approval, for an
   identity that manages requests) and problems (health errors and warnings; for
@@ -42,9 +42,14 @@ Sonarr and Radarr it reports; a count that could not be read is left out. The
 problems counter of Bazarr is its health (`system/health`), a warning each, and
 no notification is offered for it.
 
-Counters that are not shown, as no read the app makes has them: how many items
-are missing (the wanted lists of the other services are read a page at a time
-without a total, and reading them for a tile would be a new heavy read).
+The tile of a Sonarr, Radarr, Lidarr or Readarr instance also counts what is missing, in red with the
+missing icon and the words "N missing", only while N is above zero. It is the `totalRecords` of a one row
+read of `wanted/missing` (`LibraryCommands.missingCount`, the read that confirms Search all missing), one
+read for each instance, independent of every other tile, made when its tile first shows and again when
+Home is pulled down, never polled. A read that fails leaves the counter out and adds no error to the tile.
+Until it is read the tile says "Missing: loading" and a screen reader leaves it out. The chip is 48 dp high
+at the least and wraps at 300% text. The earlier exclusion of this counter is reversed by
+`docs/decisions/2026-12-16-service-tiles-missing-count.md`.
 
 qBittorrent's tile counts its torrents from the `server_state` and torrents of the one
 `sync/maindata` read the Torrents screen shares, so it costs no request of its own: downloading
