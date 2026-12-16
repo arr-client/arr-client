@@ -197,7 +197,7 @@ void main() {
       'Trip hop, Electronic',
       '8.2 out of 10, 21 votes',
       '50:32',
-      '3 of 11 tracks',
+      '3 of 11 tracks on disk',
       'Edition in use',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);

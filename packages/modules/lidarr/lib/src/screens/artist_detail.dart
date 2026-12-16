@@ -12,6 +12,7 @@ import 'labels.dart';
 import 'lidarr_actions.dart';
 import 'lidarr_controllers.dart';
 import 'lidarr_sources.dart';
+import 'tracks_on_disk.dart';
 
 class ArtistScreen extends ConsumerWidget {
   const ArtistScreen({
@@ -334,6 +335,13 @@ class _Header extends StatelessWidget {
               ),
               child: title,
             ),
+            if (artist.trackCount > 0) ...[
+              const SizedBox(height: 12),
+              TracksOnDisk(
+                files: artist.trackFileCount,
+                tracks: artist.trackCount,
+              ),
+            ],
           ],
         );
       },
