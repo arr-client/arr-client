@@ -66,7 +66,8 @@ Future<void> _reach(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _screen(WidgetTester tester) => expectAccessibleThroughout(tester);
+Future<void> _screen(WidgetTester tester) =>
+    expectAccessibleThroughout(tester, pages: 60);
 
 void main() {
   Future<Harness> show(
