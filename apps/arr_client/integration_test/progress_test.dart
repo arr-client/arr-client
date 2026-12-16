@@ -116,7 +116,7 @@ void main() {
     await app.goTo(strings.navLibrary);
     await app.openTab(strings.tabMovies);
     await app.tap(app.libraryItem('Amber Anchor'));
-    await app.waitFor(find.text('An overview of Amber Anchor.'));
+    await app.waitFor(find.text(strings.downloadSlotTitle));
     await app.reveal(find.text(strings.downloadSlotTitle));
     await app.waitFor(find.textContaining(from('90%')));
     torrent['progress'] = 0.95;
