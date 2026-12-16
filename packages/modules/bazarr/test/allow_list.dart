@@ -76,6 +76,12 @@ final allowList = AllowList([
   AllowedRequest.read(
     'images/{series|movies}/MediaCover/{id}/{poster.jpg|poster-250.jpg|poster-500.jpg}',
   ),
+  AllowedRequest.read(
+    'api/history/stats',
+    query: {
+      'timeFrame': ParamRule.only({'week', 'month'}),
+    },
+  ),
   AllowedRequest.read('api/providers'),
   AllowedRequest.read('api/system/languages/profiles'),
   AllowedRequest.read('api/system/languages'),

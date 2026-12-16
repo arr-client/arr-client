@@ -76,6 +76,11 @@ class FakeBazarr implements ServiceHttpClient {
     ]) {
       routes[route] = jsonAnswer(fixture(name, version));
     }
+    for (final frame in const ['week', 'month']) {
+      routes['GET history/stats?$frame'] = textAnswer(
+        recorded('history_stats_$frame', version),
+      );
+    }
     routes['GET system/languages/profiles'] = textAnswer(recorded('profiles'));
     routes['GET system/languages'] = textAnswer(
       recorded('system_languages', version),
@@ -119,7 +124,9 @@ class FakeBazarr implements ServiceHttpClient {
     if (answersAfter > (request.timeout ?? clientLimit)) {
       return failedAnswer(const OutcomeUnknown());
     }
+    final frame = request.query['timeFrame']?.single;
     return down ??
+        routes['${asked(request)}?$frame'] ??
         routes[asked(request)] ??
         failedAnswer(const NotFound(), status: 404);
   }

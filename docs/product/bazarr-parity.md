@@ -14,17 +14,15 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 36 |
+| Done | 37 |
 | Partial | 2 |
-| Missing | 1 |
+| Missing | 0 |
 | Out of scope | 11 |
 | Total | 50 |
 
 Left, in order of priority:
 
 - Left (owner): the device checklist of the Bazarr round (42 steps, no box ticked), a real provider's search, download and synchronization with their seconds, and the history actions Upgraded and Translated.
-- Left (P2): #569 a search or download that Bazarr 1.6 accepts and then fails is never shown.
-- Left (P2): #546 history statistics strip (optional).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History, Blacklist (with adding one and removing one) and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
 
 ## 3. What Bazarr is, for the app
@@ -63,7 +61,7 @@ Left, in order of priority:
 | Series, then its episodes, with files and missing | The series screen lists episodes with missing languages and file counts; opens an episode. | Done | `lib/src/screens/subtitle_series_screen.dart`; `browse_test.dart` | none | |
 | History of subtitle events for movies and episodes | History tab: description, language, provider, score, Bazarr's time text; paged. | Done | `subtitle_tabs.dart:104-122`; `list_controllers.dart` `HistoryController`; `test/contract/history_test.dart` | none | Time shown as Bazarr gives it (spec line ~442). |
 | History action badges, blacklisted and upgradable tags, filters, a title's own history | Coloured badge with icon and words per action, Blacklisted and Can be upgraded tags, filters by action, language and provider on the loaded events, and the last 10 events on the title screen. | Done | `history_event_tile.dart`; `history_filter.dart`; `bazarr_records.dart` `historyRecord`; `test/contract/history_test.dart`; `test/widget/history_test.dart` | none | Filters cover only the loaded events; says so. |
-| History statistics | Not offered. | Missing | `history/stats` unread | #546 (closed) | Optional, read only; #546 was closed without it. |
+| History statistics | A strip above the History events: Today and the 6 days before, and Today and the 30 days before, each with the movies and the episodes Bazarr downloaded (downloads, manual downloads and upgrades), in words and an icon; a failed read says so and the events still list. | Done | `lib/src/screens/history_stats_strip.dart`; `models/history_stats.dart`; `test/contract/history_stats_test.dart`; `test/widget/history_stats_test.dart`; fixtures `history_stats_week.json`, `history_stats_month.json` | #658 | Two reads of `history/stats` with only `timeFrame` (`week`, `month`); decision 2026-12-15-bazarr-history-statistics. |
 | Saved data while Bazarr is down | Lists and screens keep what was read with its age and say why it is old; pull to refresh; nothing is saved on the device. | Done | `read_controllers.dart`; `list_controllers.dart`; `subtitle_screens_test.dart` ("keeps what was read when a refresh fails") | none | The Browse board keeps its last good list and its sort and filter across restarts (`CacheScope` documents); Wanted and History do not. |
 
 ### The title screen and its writes
@@ -115,7 +113,7 @@ Left, in order of priority:
 
 ## 5. Open issues
 
-- P2: #546, #569.
+- P2: none open.
 
 Owner decisions to record: whether the own-choice exclusions above stand (reset of providers, a title's profile, in-place file edits). The audit followed the constitution and called the rest "own choice".
 
