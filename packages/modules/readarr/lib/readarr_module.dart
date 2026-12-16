@@ -120,6 +120,7 @@ final class ReadarrModule implements ServiceModule {
       files: ReadarrFiles(ReadarrApi(context)),
       series: ReadarrSeries(ReadarrApi(context)).ofAuthor,
       removals: context.cache.removals,
+      booksLayout: context.booksLayout,
     ),
     (context) {
       final api = ReadarrApi(context);

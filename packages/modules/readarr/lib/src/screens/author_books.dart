@@ -7,7 +7,9 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
 import '../models/series_record.dart';
+import 'book_covers.dart';
 import 'book_row.dart';
+import 'books_layout.dart';
 import 'detail_parts.dart';
 import 'readarr_controllers.dart';
 import 'readarr_sources.dart';
@@ -64,6 +66,7 @@ class AuthorBooks extends ConsumerWidget {
         return part([Text(strings.noBooks)]);
       case ViewData(:final value):
         final order = ref.watch(bookOrderProvider);
+        final layout = ref.watch(booksLayoutProvider(sources));
         final choice = part([
           Wrap(
             spacing: 8,
@@ -79,6 +82,7 @@ class AuthorBooks extends ConsumerWidget {
                   onSelected: (_) =>
                       ref.read(bookOrderProvider.notifier).choose(each),
                 ),
+              BooksLayoutToggle(sources: sources),
             ],
           ),
           const SizedBox(height: 12),
@@ -87,15 +91,20 @@ class AuthorBooks extends ConsumerWidget {
           slivers: [
             choice,
             ...switch (order) {
-              BookOrder.releaseDate => [_rows(_latestFirst(value))],
-              BookOrder.series => _grouped(context, ref, value),
+              BookOrder.releaseDate => [_rows(layout, _latestFirst(value))],
+              BookOrder.series => _grouped(context, ref, layout, value),
             },
           ],
         );
     }
   }
 
-  List<Widget> _grouped(BuildContext context, WidgetRef ref, List<Book> books) {
+  List<Widget> _grouped(
+    BuildContext context,
+    WidgetRef ref,
+    CoversLayout layout,
+    List<Book> books,
+  ) {
     final strings = ReadarrLocalizations.of(context);
     final key = (sources, author.ref);
     final series = ref.watch(seriesProvider(key));
@@ -103,7 +112,7 @@ class AuthorBooks extends ConsumerWidget {
 
     switch (series.value) {
       case Ok(:final value) when !series.isLoading || value.isNotEmpty:
-        return _groups(strings, value, books);
+        return _groups(strings, layout, value, books);
       case Err(:final error) when !series.isLoading:
         return [
           part([
@@ -115,7 +124,7 @@ class AuthorBooks extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
           ]),
-          _rows(_latestFirst(books)),
+          _rows(layout, _latestFirst(books)),
         ];
       case _:
         return [
@@ -128,6 +137,7 @@ class AuthorBooks extends ConsumerWidget {
 
   List<Widget> _groups(
     ReadarrLocalizations strings,
+    CoversLayout layout,
     List<AuthorSeries> series,
     List<Book> books,
   ) {
@@ -151,15 +161,16 @@ class AuthorBooks extends ConsumerWidget {
             ),
           ),
         )
-        ..add(
-          SliverList.builder(
+        ..add(switch (layout) {
+          CoversLayout.list => SliverList.builder(
             itemCount: entries.length,
             itemBuilder: (context, index) {
               final (book, position) = entries[index];
               return _row(book, position: position, group: each.id);
             },
           ),
-        );
+          CoversLayout.covers => _covers(entries),
+        });
     }
     final rest = [
       for (final book in books)
@@ -173,13 +184,24 @@ class AuthorBooks extends ConsumerWidget {
         if (rest.isNotEmpty)
           SliverToBoxAdapter(child: SectionTitle(strings.notInASeries)),
       ],
-      _rows(_latestFirst(rest)),
+      _rows(layout, _latestFirst(rest)),
     ];
   }
 
-  Widget _rows(List<Book> sorted) => SliverList.builder(
-    itemCount: sorted.length,
-    itemBuilder: (context, index) => _row(sorted[index]),
+  Widget _rows(CoversLayout layout, List<Book> sorted) => switch (layout) {
+    CoversLayout.list => SliverList.builder(
+      itemCount: sorted.length,
+      itemBuilder: (context, index) => _row(sorted[index]),
+    ),
+    CoversLayout.covers => _covers([for (final book in sorted) (book, null)]),
+  };
+
+  Widget _covers(List<BookCoverEntry> entries) => BookCoverGrid(
+    sources: sources,
+    entries: entries,
+    author: author.ref,
+    authorName: author.title,
+    isStale: isStale,
   );
 
   Widget _row(Book book, {String? position, int? group}) => BookRow(

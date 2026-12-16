@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 74 |
+| Done | 75 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 82 |
+| Total | 83 |
 
 Left, in one place:
 
@@ -79,6 +79,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Books of the author | A list with cover, series text, year and state, newest first. | Done | `author_detail.dart` `_BookRow`; `author_screens_test.dart` | none | |
 | Series tab | Books grouped by series in series order, or by release date; read once, only when chosen; a failure says so and keeps the list. | Done | `screens/author_books.dart`; `adapters/series.dart`; `test/widget/author_pages_test.dart`; `test/contract/page_test.dart` | #482 | |
 | Monitor switch and search on each book; edit several books | Each row has cover, release date, state, a monitor switch and a search that asks first; no request per row. Several books are edited from the Books shelf. | Done | `screens/book_row.dart`; `test/widget/author_pages_test.dart` | #482 | |
+| Books as a shelf of covers | A button beside the order choice switches the books between rows and a shelf of portrait covers (rows by default; the choice is remembered for the profile like the library's list or grid): the same order and series groups, the series name above its covers; each cover with its title in full, the year, the place in the series, the state as an icon, a word and its colour; a tap opens the book and a 48 dp menu button has the monitored switch and the search. Two columns at 320 dp, more when wider, one at large text; a lazy grid for each group. | Done | `packages/modules/readarr/lib/src/screens/book_covers.dart`, `books_layout.dart`, `author_books.dart`; `packages/core/lib/src/preferences/covers_layout.dart`; `packages/modules/readarr/test/widget/book_covers_test.dart`; `packages/core/test/preferences/preferences_repository_test.dart` group albums layout; `docs/decisions/2026-12-16-readarr-book-covers-toggle.md` | #708 | No new read or write: the books and series are the ones the page reads. The rows stay and are the default. |
 | Monitored switch, search automatically, refresh, rescan | Reverts on refusal; commands followed. | Done | `screens/readarr_actions.dart`; `test/widget/author_actions_test.dart`; `test/contract/command_test.dart`, `monitor_test.dart` | none | |
 | Monitor option of an author | `POST bookshelf` from the edit sheet. | Done | `adapters/manage.dart` `applyMonitorOption`; `test/contract/monitor_test.dart` | none | |
 | Edit quality profile, metadata profile, tags | Only the changed fields. | Done | `adapters/manage.dart` `edit`; `test/contract/edit_test.dart` | none | No path field. |

@@ -164,7 +164,7 @@ class _ArtistBody extends ConsumerWidget {
   List<Widget> _albums(
     BuildContext context,
     LidarrLocalizations strings,
-    AlbumsLayout layout,
+    CoversLayout layout,
   ) {
     Widget part(List<Widget> children) =>
         SliverList.list(children: [SectionTitle(strings.albums), ...children]);
@@ -206,8 +206,8 @@ class _ArtistBody extends ConsumerWidget {
                   : SectionTitle(albumTypeLabel(strings, type)),
             ),
             switch (layout) {
-              AlbumsLayout.list => _rows(byType[type]!..sort(_newestFirst)),
-              AlbumsLayout.covers => AlbumCoverGrid(
+              CoversLayout.list => _rows(byType[type]!..sort(_newestFirst)),
+              CoversLayout.covers => AlbumCoverGrid(
                 sources: sources,
                 albums: byType[type]!..sort(_newestFirst),
                 artist: artist.ref,
