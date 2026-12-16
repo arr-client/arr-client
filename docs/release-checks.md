@@ -2887,6 +2887,7 @@ The steps that only a real server can answer are **Grab one** to **An expired re
 - [ ] **Notifications.** A Prowlarr health problem (an indexer that fails) notifies once. Notifications need a physical phone.
 - [ ] **Light, dark and true black, and 300%.** The Search, Indexers, History and Setup tabs and the Prowlarr page in each theme and at the largest text
   size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
+  Widget tests (#661) already check Search, its filter sheet, the Indexers tab and one indexer's page at 320 dp and 300% in the three themes; History and Setup are not covered by them.
 
 ## Local network permission: device checklist (#164, #27)
 
