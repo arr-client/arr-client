@@ -222,8 +222,13 @@ class _Reports extends _Health implements SystemReports {
 }
 
 class _HomeModule extends FakeModule {
-  _HomeModule(Set<CapabilityKind> offers, ModuleCategory category)
-    : super('home', offers: offers, category: category);
+  _HomeModule(
+    Set<CapabilityKind> offers,
+    ModuleCategory category,
+    this.commands,
+  ) : super('home', offers: offers, category: category);
+
+  final CommandProvider? commands;
 
   final servers = <String, FakeServer>{};
 
@@ -236,6 +241,7 @@ class _HomeModule extends FakeModule {
         server.systemReports ? _Reports(server) : _Health(server),
       const (QueueProvider) => server.queue,
       const (LibraryProvider) => server.library,
+      const (CommandProvider) => commands,
       _ => null,
     };
     return found as T?;
@@ -264,6 +270,7 @@ class HomeHarness {
     Size size = const Size(400, 4000),
     ModuleCategory category = ModuleCategory.movies,
     MediaKind itemKind = MediaKind.movie,
+    CommandProvider? commands,
     Set<CapabilityKind> offers = const {
       CapabilityKind.calendar,
       CapabilityKind.health,
@@ -274,7 +281,7 @@ class HomeHarness {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final module = _HomeModule(offers, category);
+    final module = _HomeModule(offers, category, commands);
     final app = await TestApp.start(tester, modules: [module]);
     final ids = {for (final name in names) name: await app.add(module, name)};
     return HomeHarness._(app, module, ids, now, itemKind);

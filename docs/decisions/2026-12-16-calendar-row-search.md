@@ -11,4 +11,10 @@ Search reuses the existing search command through `WantedSearches.sendTargets`, 
 
 There is no swipe: the calendar tabs change by swipe, as in Wanted, so a row swipe would fight the tab swipe. There is no new permanent button and no monitor toggle. The menu is a bottom sheet whose entries are at least 48 dp high, tested at 320 dp, 200% and 300% text in light, dark and true black. The row says through its long press hint that it has a menu.
 
-The issue also asks for a swipe and for "already queued" to be said; neither is done. The server answers an accepted command either way, and the app does not read the queue before it sends.
+After an accepted search, and after a refusal that says the item is gone, the calendar read is requested again through `calendarRefreshProvider`, so the agenda, the month list, the week guide and Upcoming on Home read the services again. A failed search does not trigger a read. The row changes only when the server has changed the episode, which for a search is usually later, when a release is grabbed.
+
+What #714 asks for and this change does not do, so #714 stays open and the Sonarr parity row is Partial:
+
+- No swipe to search on the agenda and Home Upcoming rows. Only the week and month views change tab by swipe; the agenda and Home rows could take a swipe, and that is left to a follow-up.
+- No "already queued" message. The server answers an accepted command either way, and the app does not read the queue before it sends.
+- No visible affordance. A long press is invisible; the row has the spoken long press hint and the screen reader actions, but no icon or button, because the issue says no new permanent button.

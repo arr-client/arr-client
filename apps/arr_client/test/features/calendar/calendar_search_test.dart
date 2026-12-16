@@ -8,30 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
-import '../server_commands/support.dart';
 import 'calendar_screen_test.dart' show noon;
 import 'calendar_status_test.dart' show slotOf;
+import 'search_commands.dart';
 import 'support.dart';
-
-class _Searches extends FakeLibraryCommands {
-  final searched = <List<MediaTarget>>[];
-
-  Result<Command, ServiceFailure>? answer;
-
-  Completer<void>? held;
-
-  @override
-  bool supports(CommandAction action, MediaTarget target) =>
-      action == CommandAction.search;
-
-  @override
-  ServiceResult<Command> search(List<MediaTarget> targets) async {
-    searched.add(targets);
-    await held?.future;
-    return answer ??
-        const Ok(Command(id: 1, name: 'x', status: CommandStatus.queued));
-  }
-}
 
 void _episode(
   CalendarHarness calendar,
@@ -75,7 +55,7 @@ List<String> _actionLabels(WidgetTester tester) => [
 
 Future<CalendarHarness> _start(
   WidgetTester tester,
-  _Searches shows, {
+  SearchCommands shows, {
   Size size = const Size(400, 800),
 }) => CalendarHarness.start(
   tester,
@@ -89,7 +69,7 @@ void main() {
   testWidgets('a long press on a missing episode offers both searches', (
     tester,
   ) async {
-    final shows = _Searches();
+    final shows = SearchCommands();
     final calendar = await _start(tester, shows);
     _episode(calendar, _pilot, _missing, slotOf(), id: 7);
     await calendar.pump(tester);
@@ -105,7 +85,7 @@ void main() {
   testWidgets('Search sends this episode and says it was accepted', (
     tester,
   ) async {
-    final shows = _Searches();
+    final shows = SearchCommands();
     final calendar = await _start(tester, shows);
     _episode(calendar, _pilot, _missing, slotOf(), id: 7);
     _episode(
@@ -131,7 +111,7 @@ void main() {
   });
 
   testWidgets('a failed search says why and stays on the row', (tester) async {
-    final shows = _Searches()..answer = const Err(Unreachable());
+    final shows = SearchCommands()..answer = const Err(Unreachable());
     final calendar = await _start(tester, shows);
     _episode(calendar, _pilot, _missing, slotOf(), id: 7);
     await calendar.pump(tester);
@@ -150,7 +130,7 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    final shows = _Searches()..held = Completer<void>();
+    final shows = SearchCommands()..held = Completer<void>();
     final calendar = await _start(tester, shows);
     _episode(calendar, _pilot, _missing, slotOf(), id: 7);
     await calendar.pump(tester);
@@ -174,7 +154,7 @@ void main() {
   testWidgets('Interactive search opens the release page of the episode', (
     tester,
   ) async {
-    final shows = _Searches();
+    final shows = SearchCommands();
     final calendar = await _start(tester, shows);
     _episode(calendar, _pilot, _missing, slotOf(), id: 7);
     await calendar.pump(tester);
@@ -188,11 +168,77 @@ void main() {
     await calendar.stop(tester);
   });
 
+  testWidgets('an accepted search reads the calendar again', (tester) async {
+    final shows = SearchCommands();
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester);
+    final before = calendar.server('Shows').ranges.length;
+
+    await _longPress(tester, _pilot);
+    await tester.tap(find.widgetWithText(ListTile, 'Search'));
+    await tester.pumpAndSettle();
+
+    expect(calendar.server('Shows').ranges.length, greaterThan(before));
+    await calendar.stop(tester);
+  });
+
+  testWidgets('a failed search does not read the calendar again', (
+    tester,
+  ) async {
+    final shows = SearchCommands()..answer = const Err(Unreachable());
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester);
+    final before = calendar.server('Shows').ranges.length;
+
+    await _longPress(tester, _pilot);
+    await tester.tap(find.widgetWithText(ListTile, 'Search'));
+    await tester.pumpAndSettle();
+
+    expect(calendar.server('Shows').ranges.length, before);
+    await calendar.stop(tester);
+  });
+
+  for (final (kind, title) in [
+    (MediaKind.album, 'An Album'),
+    (MediaKind.book, 'A Book'),
+  ]) {
+    testWidgets('a missing ${kind.name} sends its own id and kind', (
+      tester,
+    ) async {
+      final service = SearchCommands();
+      final calendar = await CalendarHarness.start(
+        tester,
+        now: noon,
+        names: const ['Music'],
+        commands: {'Music': service},
+      );
+      calendar.release(
+        'Music',
+        title,
+        _missing.toUtc(),
+        id: 31,
+        mediaKind: kind,
+      );
+      await calendar.pump(tester);
+
+      await _longPress(tester, title);
+      await tester.tap(find.widgetWithText(ListTile, 'Search'));
+      await tester.pumpAndSettle();
+
+      expect(service.searched.single.single.item.remoteId, 31);
+      expect(service.searched.single.single.item.kind, kind);
+      expect(find.text('Music accepted a search for $title.'), findsOneWidget);
+      await calendar.stop(tester);
+    });
+  }
+
   testWidgets('a screen reader gets both searches named for the row', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    final shows = _Searches();
+    final shows = SearchCommands();
     final calendar = await _start(tester, shows);
     _episode(calendar, _pilot, _missing, slotOf(), id: 7);
     await calendar.pump(tester);
@@ -211,7 +257,7 @@ void main() {
 
   testWidgets('rows that cannot be searched offer nothing', (tester) async {
     final semantics = tester.ensureSemantics();
-    final shows = _Searches();
+    final shows = SearchCommands();
     final calendar = await _start(tester, shows);
     _episode(
       calendar,
@@ -252,7 +298,7 @@ void main() {
   });
 
   testWidgets('only the service that can search offers it', (tester) async {
-    final shows = _Searches();
+    final shows = SearchCommands();
     final calendar = await CalendarHarness.start(
       tester,
       now: noon,
@@ -276,7 +322,7 @@ void main() {
   testWidgets('a missing movie of a service that searches offers it', (
     tester,
   ) async {
-    final films = _Searches();
+    final films = SearchCommands();
     final calendar = await CalendarHarness.start(
       tester,
       now: noon,
@@ -304,7 +350,7 @@ void main() {
   });
 
   testWidgets('a cell of the week guide opens the same menu', (tester) async {
-    final shows = _Searches();
+    final shows = SearchCommands();
     final calendar = await _start(tester, shows);
     _episode(calendar, _pilot, _missing, slotOf(), id: 7);
     await calendar.pump(tester, tab: CalendarTab.week);
@@ -326,7 +372,7 @@ void main() {
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      final shows = _Searches();
+      final shows = SearchCommands();
       final calendar = await _start(tester, shows, size: const Size(320, 640));
       _episode(calendar, _pilot, _missing, slotOf(), id: 7);
       await calendar.pump(tester, textScale: scale, trueBlack: trueBlack);

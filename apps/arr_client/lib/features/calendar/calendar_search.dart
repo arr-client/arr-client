@@ -13,6 +13,7 @@ import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../wanted/wanted_search.dart';
+import 'calendar_data.dart';
 
 enum _Choice { search, interactive }
 
@@ -138,11 +139,14 @@ Future<void> _search(
     MediaTarget(event.itemRef),
   ]);
   if (sent == null) return;
-  await runAction<Command>(
+  final refresh = ref.read(calendarRefreshProvider.notifier);
+  final result = await runAction<Command>(
     context,
     action: () => sent,
     acceptedMessage: strings.wantedSearchAcceptedOne(name, event.title),
     describeFailure: (message) => strings.wantedSearchFailed(name, message),
-    onRefresh: () {},
+    onRefresh: refresh.request,
+    onGone: refresh.request,
   );
+  if (result is Ok) refresh.request();
 }
