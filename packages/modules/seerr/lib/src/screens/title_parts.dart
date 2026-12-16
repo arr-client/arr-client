@@ -1,7 +1,6 @@
 library;
 
 import 'package:core/core.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -48,8 +47,7 @@ String? releaseLine(
   required bool upcoming,
 }) {
   if (date == null) return null;
-  final day = DateFormat.yMMMd(Localizations.localeOf(context).toString())
-      .format(date);
+  final day = formatYearMonthDay(context, date);
   if (!upcoming || !showRelativeDates(context)) return day;
   final days = DateTime.utc(
     date.year,
