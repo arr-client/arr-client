@@ -251,6 +251,7 @@ export 'src/platform/local_network_permission_state.dart';
 export 'src/platform/network_connectivity.dart';
 export 'src/platform/network_status.dart';
 export 'src/platform/network_transport.dart';
+export 'src/preferences/albums_layout.dart';
 export 'src/preferences/app_lock.dart';
 export 'src/preferences/app_theme_mode.dart';
 export 'src/preferences/display_preferences.dart';

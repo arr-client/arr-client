@@ -586,6 +586,54 @@ void main() {
     });
   });
 
+  group('albums layout', () {
+    openInMemory();
+
+    test('is the list until chosen, then kept for each profile', () async {
+      await addProfile('home');
+      await addProfile('work');
+      expect(await repository.albumsLayout('home'), AlbumsLayout.list);
+
+      await repository.saveAlbumsLayout('home', AlbumsLayout.covers);
+
+      expect(await repository.albumsLayout('home'), AlbumsLayout.covers);
+      expect(await repository.albumsLayout('work'), AlbumsLayout.list);
+      await repository.saveAlbumsLayout('home', AlbumsLayout.list);
+      expect(await repository.albumsLayout('home'), AlbumsLayout.list);
+    });
+
+    test('goes with its profile and is copied with the views', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveAlbumsLayout('home', AlbumsLayout.covers);
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {},
+      );
+
+      expect(await repository.albumsLayout('copy'), AlbumsLayout.covers);
+      await (database.delete(
+        database.profiles,
+      )..where((row) => row.id.equals('home'))).go();
+      expect(await repository.albumsLayout('home'), AlbumsLayout.list);
+    });
+
+    test('is read and saved through the scope of a profile', () async {
+      await addProfile('home');
+      final scope = repository.albumsLayoutScope('home');
+
+      await scope.save(AlbumsLayout.covers);
+
+      expect(await scope.read(), AlbumsLayout.covers);
+    });
+
+    test('falls back to the list for a name that is unknown', () {
+      expect(AlbumsLayout.decode('bogus'), AlbumsLayout.list);
+    });
+  });
+
   group('calendar options', () {
     openInMemory();
 

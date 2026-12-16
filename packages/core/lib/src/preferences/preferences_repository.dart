@@ -8,6 +8,7 @@ import '../models/media_kind.dart';
 import '../models/queue_view.dart';
 import '../module/capabilities/wanted_provider.dart';
 import '../storage/database.dart';
+import 'albums_layout.dart';
 import 'app_lock.dart';
 import 'app_theme_mode.dart';
 import 'display_preferences.dart';
@@ -27,6 +28,8 @@ class PreferencesRepository {
   static const _releasesLibrary = 'releases';
   static const _queueLibrary = 'queue';
   static const _episodeColumnsLibrary = 'episode-columns';
+
+  static const _albumsLayoutLibrary = 'albums-layout';
 
   static const _calendarOptionsLibrary = 'calendar-options';
 
@@ -296,6 +299,32 @@ class PreferencesRepository {
 
   EpisodeColumnsScope episodeColumnsScope(String profileId) =>
       _ProfileEpisodeColumns(this, profileId);
+
+  Future<AlbumsLayout> albumsLayout(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_albumsLayoutLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return AlbumsLayout.list;
+    return AlbumsLayout.decode(_view(row).sort.field);
+  }
+
+  Future<void> saveAlbumsLayout(String profileId, AlbumsLayout layout) =>
+      _database
+          .into(_database.viewPreferences)
+          .insertOnConflictUpdate(
+            _row(
+              profileId,
+              _albumsLayoutLibrary,
+              LibraryView(sort: LibrarySort(field: layout.name)),
+            ),
+          );
+
+  AlbumsLayoutScope albumsLayoutScope(String profileId) =>
+      _ProfileAlbumsLayout(this, profileId);
 
   Future<String?> calendarView(String profileId) async {
     final row = await (_database.select(
@@ -655,4 +684,18 @@ final class _ProfileEpisodeColumns implements EpisodeColumnsScope {
   @override
   Future<void> save(Set<EpisodeColumn> columns) =>
       _repository.saveEpisodeColumns(_profileId, columns);
+}
+
+final class _ProfileAlbumsLayout implements AlbumsLayoutScope {
+  _ProfileAlbumsLayout(this._repository, this._profileId);
+
+  final PreferencesRepository _repository;
+  final String _profileId;
+
+  @override
+  Future<AlbumsLayout> read() => _repository.albumsLayout(_profileId);
+
+  @override
+  Future<void> save(AlbumsLayout layout) =>
+      _repository.saveAlbumsLayout(_profileId, layout);
 }

@@ -2228,7 +2228,7 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 37 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 38 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
@@ -2281,6 +2281,14 @@ rename**, **Preview retag** and **Delete a track file**.
   the last. Expect **Previous artist** and **Next artist** under the header, in sort name order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
   opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the artist: [ ]. 200%: [ ].
+- [ ] **Albums as covers.** On an artist with a few albums, tap **Covers** level with the first group
+  heading. Expect the same groups as a wall of square covers (two columns on a narrow phone, more on a
+  tablet, fewer at large text), each with its title in full, the year, the state as an icon, a word and a
+  colour (Missing red, Downloading purple, Downloaded green), and a thin bar of the tracks on disk; a tap
+  opens that album, and the three-dot button on a cover has the monitored switch and the search for that
+  album. **List** goes back, and the choice is still there after the app is closed and the artist opened
+  again. With artwork switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads
+  the album, type, year, state and tracks as one button: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Album page.** Open an album. Expect a link to its artist, the monitored switch, the search and
   interactive search, "N of M tracks on disk" with a bar under the header (green when complete, orange otherwise, hidden without tracks), Details (genres, rating, total length, edition in use, disambiguation
   and secondary types, where the server sends them), the links, **Change edition** when there is more than

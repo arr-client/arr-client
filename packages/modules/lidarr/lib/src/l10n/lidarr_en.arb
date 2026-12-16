@@ -442,6 +442,29 @@
       "album": {"type": "String"}
     }
   },
+  "albumsShowCovers": "Covers",
+  "@albumsShowCovers": {
+    "description": "Label of the button that shows the albums of an artist as a wall of covers."
+  },
+  "albumsShowList": "List",
+  "@albumsShowList": {
+    "description": "Label of the button that shows the albums of an artist as a list of rows."
+  },
+  "albumsShowCoversTooltip": "Show the albums as covers",
+  "@albumsShowCoversTooltip": {
+    "description": "Tooltip and spoken label of the button that shows the albums of an artist as a wall of covers."
+  },
+  "albumsShowListTooltip": "Show the albums as a list",
+  "@albumsShowListTooltip": {
+    "description": "Tooltip and spoken label of the button that shows the albums of an artist as a list of rows."
+  },
+  "albumCoverMenu": "Options for {album}",
+  "@albumCoverMenu": {
+    "description": "Tooltip and spoken label of the menu button on the cover of one album, with the switch that monitors it and the search.",
+    "placeholders": {
+      "album": {"type": "String"}
+    }
+  },
   "albumSearchTooltip": "Search for {album}",
   "@albumSearchTooltip": {
     "description": "Label of the button that searches for one album in the list of albums.",

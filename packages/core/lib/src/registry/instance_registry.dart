@@ -251,6 +251,10 @@ final class InstanceRegistry {
         final profileId? => _preferences.episodeColumnsScope(profileId),
         null => null,
       },
+      albumsLayout: switch (_activation?.profileId) {
+        final profileId? => _preferences.albumsLayoutScope(profileId),
+        null => null,
+      },
       logger: _log,
       files: _files,
       session: _signsIn(instance, module) ? lease : null,
