@@ -3,7 +3,6 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/providers.dart';
 import '../../calendar/service_answer.dart';
 import '../../calendar/today.dart';
 import 'client_board_data.dart';
@@ -91,7 +90,6 @@ class SpeedWindowNotifier extends Notifier<SpeedWindow> {
 
   @override
   SpeedWindow build() {
-    ref.watch(scopeProvider.select((scope) => scope?.profileId));
     final board = clientBoardProvider(instanceId);
     ref.listen(board, (_, answers) => state = _take(state, answers));
     _seen = null;

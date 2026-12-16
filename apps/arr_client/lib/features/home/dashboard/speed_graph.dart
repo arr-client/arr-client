@@ -42,12 +42,20 @@ class SpeedGraph extends ConsumerWidget {
         title: strings.clientSpeedTitle,
         note: strings.clientSpeedNote,
         summary: [
-          strings.clientSpeedDownAlt(minutes, downNow, downHighest),
-          strings.clientSpeedUpAlt(minutes, upNow, upHighest),
+          if (window.unreadable) ...[
+            strings.clientSpeedDownAltLast(minutes, downNow, downHighest),
+            strings.clientSpeedUpAltLast(minutes, upNow, upHighest),
+          ] else ...[
+            strings.clientSpeedDownAlt(minutes, downNow, downHighest),
+            strings.clientSpeedUpAlt(minutes, upNow, upHighest),
+          ],
         ].join('\n'),
         columns: [
           strings.clientSpeedColLine,
-          strings.clientSpeedColNow,
+          if (window.unreadable)
+            strings.clientSpeedLastReading
+          else
+            strings.clientSpeedColNow,
           strings.clientSpeedColHighest,
         ],
         rows: [
@@ -89,7 +97,15 @@ class SpeedGraph extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(strings.clientSpeedNow, style: theme.textTheme.bodySmall),
+                Flexible(
+                  child: Text(
+                    window.unreadable
+                        ? strings.clientSpeedLastReading
+                        : strings.clientSpeedNow,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),

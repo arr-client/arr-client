@@ -722,7 +722,10 @@ void main() {
       [for (final s in _painter(tester).samples) s.isGap],
       [false, false, true],
     );
-    expect(find.textContaining('now 2.0 MiB/s'), findsOneWidget);
+    expect(find.textContaining('last reading 2.0 MiB/s'), findsNWidgets(1));
+    expect(find.textContaining('now 2.0 MiB/s'), findsNothing);
+    expect(find.text('Last reading'), findsOneWidget);
+    expect(find.text('Now'), findsNothing);
 
     harness.server.failure = null;
     harness.server.summaryValue = _speeds(524288, 0);
@@ -737,6 +740,8 @@ void main() {
       [false, false, true, false],
     );
     expect(find.textContaining('now 512.0 KiB/s'), findsOneWidget);
+    expect(find.text('Now'), findsOneWidget);
+    expect(find.textContaining('last reading'), findsNothing);
     await harness.stop(tester);
   });
 
