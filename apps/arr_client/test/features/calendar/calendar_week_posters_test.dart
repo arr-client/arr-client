@@ -1,8 +1,10 @@
 library;
 
+import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/calendar_screen.dart';
 import 'package:arr_client/features/calendar/week_grid.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -31,6 +33,20 @@ String _urlOf(WidgetTester tester, String name) => tester
     .single
     .remoteUrl
     .toString();
+
+ArtworkLoader _loader(WidgetTester tester, CalendarHarness calendar) {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(GuidePoster).first),
+  );
+  final id = calendar.ids['Films']!;
+  return container.read(scopeProvider)!.instance(id)!.context.artwork;
+}
+
+ImageProvider<Object> _providerOf(WidgetTester tester, String name) => tester
+    .widget<Image>(
+      find.descendant(of: _posterOf(name), matching: find.byType(Image)),
+    )
+    .image;
 
 Future<void> _finish(WidgetTester tester, CalendarHarness calendar) async {
   await tester.runAsync(
@@ -107,25 +123,27 @@ void main() {
       await _finish(tester, calendar);
     });
 
-    for (final theme in ['light and dark', 'true black']) {
+    for (final theme in ['light', 'dark', 'true black']) {
       for (final scale in [1.0, 2.0, 3.0]) {
         testWidgets('fits 320 dp at ${scale * 100}% text in $theme', (
           tester,
         ) async {
           final semantics = tester.ensureSemantics();
+          tester.platformDispatcher.platformBrightnessTestValue =
+              theme == 'light' ? Brightness.light : Brightness.dark;
+          addTearDown(
+            tester.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
           final calendar = await CalendarHarness.start(
             tester,
             now: _noon,
             size: const Size(320, 640),
           );
           final day = DateTime(2026, 11, 26);
+          const long =
+              'A very long film title that has to wrap onto several lines';
           calendar
-            ..release(
-              'Films',
-              'A very long film title that has to wrap onto several lines',
-              day,
-              images: _poster('long'),
-            )
+            ..release('Films', long, day, images: _poster('long'))
             ..release('Films', 'Another film without artwork', day, id: 2);
           await calendar.pump(
             tester,
@@ -134,7 +152,6 @@ void main() {
             trueBlack: theme == 'true black',
           );
 
-          expect(tester.takeException(), isNull);
           final title = find.textContaining('A very long film');
           for (var i = 0; i < 10 && title.evaluate().isEmpty; i++) {
             await tester.drag(
@@ -143,6 +160,29 @@ void main() {
             );
             await tester.pumpAndSettle();
           }
+          expect(tester.takeException(), isNull);
+          expect(
+            Theme.of(tester.element(_posterOf(long))).brightness,
+            theme == 'light' ? Brightness.light : Brightness.dark,
+          );
+          final header = [
+            for (final box
+                in find
+                    .ancestor(
+                      of: _posterOf(long),
+                      matching: find.byType(Container),
+                    )
+                    .evaluate())
+              tester.getRect(find.byWidget(box.widget)),
+          ].reduce((a, b) => a.width <= b.width ? a : b);
+          final poster = tester.getRect(_posterOf(long));
+          final name = tester.getRect(title.first);
+          expect(poster.width, GuidePoster.width);
+          expect(GuidePoster.width, lessThanOrEqualTo(header.width - 16));
+          expect(poster.left, greaterThanOrEqualTo(header.left));
+          expect(poster.right, lessThanOrEqualTo(header.right - 8));
+          expect(poster.bottom, lessThanOrEqualTo(name.top));
+          expect(name.right, lessThanOrEqualTo(header.right));
           expectTextFits(title);
           await expectAccessibleThroughout(tester);
           semantics.dispose();
@@ -150,6 +190,95 @@ void main() {
         });
       }
     }
+
+    testWidgets('asks the artwork loader for the image of its own row', (
+      tester,
+    ) async {
+      final calendar = await CalendarHarness.start(tester, now: _noon);
+      calendar
+        ..release(
+          'Films',
+          'Alien',
+          DateTime(2026, 11, 26),
+          images: _poster('alien'),
+        )
+        ..release(
+          'Films',
+          'Brazil',
+          DateTime(2026, 11, 26),
+          id: 2,
+          images: _poster('brazil'),
+        );
+      await calendar.pump(tester, tab: CalendarTab.week);
+
+      final loader = _loader(tester, calendar);
+      ImageProvider<Object> expected(String name) => ResizeImage(
+        loader.image(_poster(name).single)!,
+        width: 64,
+        policy: ResizeImagePolicy.fit,
+      );
+      expect(_providerOf(tester, 'Alien'), expected('alien'));
+      expect(_providerOf(tester, 'Brazil'), expected('brazil'));
+      expect(_providerOf(tester, 'Alien'), isNot(expected('brazil')));
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('shows only the placeholder when third-party artwork is off', (
+      tester,
+    ) async {
+      final calendar = await CalendarHarness.start(tester, now: _noon);
+      await calendar.app.services.preferences.setLoadThirdPartyArtwork(false);
+      calendar.release(
+        'Films',
+        'Alien',
+        DateTime(2026, 11, 26),
+        images: _poster('alien'),
+      );
+      await calendar.pump(tester, tab: CalendarTab.week);
+
+      expect(
+        find.descendant(of: _posterOf('Alien'), matching: find.byType(Image)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: _posterOf('Alien'),
+          matching: find.byType(ArtworkPlaceholder),
+        ),
+        findsOneWidget,
+      );
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('takes the first event of the row that has a poster', (
+      tester,
+    ) async {
+      final calendar = await CalendarHarness.start(tester, now: _noon);
+      calendar
+        ..release(
+          'Films',
+          'Alien',
+          DateTime(2026, 11, 26),
+          group: 'Alien',
+          images: [
+            MediaImage(
+              type: MediaImageType.fanart,
+              remoteUrl: Uri.parse('https://images.invalid/fan.jpg'),
+            ),
+          ],
+        )
+        ..release(
+          'Films',
+          'Alien 2',
+          DateTime(2026, 11, 27),
+          group: 'Alien',
+          images: _poster('later'),
+        );
+      await calendar.pump(tester, tab: CalendarTab.week);
+
+      expect(_urlOf(tester, 'Alien'), 'https://images.invalid/later.jpg');
+      await _finish(tester, calendar);
+    });
 
     testWidgets('builds only the posters of the rows on screen', (
       tester,

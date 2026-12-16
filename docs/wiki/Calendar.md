@@ -15,7 +15,7 @@ Week and Downloaded. The two buttons at the top, Legend and Calendar options, ar
   opens the series.
 - **Downloaded**: what was imported on a day, today first, with arrows to step through days.
 
-In the agenda and under Downloaded a movie shows its poster with the round status icon on it; a movie the service has no image of keeps a plain film icon. In the week view each row starts with a small poster of the show, movie, artist or book (initials of the title when there is no picture, or when third-party artwork is off); the title stays as text beside it.
+In the agenda and under Downloaded a movie shows its poster with the round status icon on it; a movie the service has no image of keeps a plain film icon. In the week view each row starts with a small poster of the show, movie, artist or book (initials of the title when there is no picture, or when third-party artwork is off); the title stays as text under it.
 
 The week and the month start on the day you chose in **Settings**, **Dates and times** (see
 [Settings](Settings)). The app remembers the view you last used, for each profile. The filter button

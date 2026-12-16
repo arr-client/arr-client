@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../artwork/row_thumbnail.dart';
 import '../library/state_appearance.dart';
 import 'calendar_look.dart';
 import 'calendar_tiles.dart';
@@ -21,6 +21,11 @@ class GuideRow {
   final String service;
   final String instanceId;
   List<MediaImage> images = const [];
+
+  bool get hasPicture => images.any(isPicture);
+
+  static bool isPicture(MediaImage image) =>
+      image.type == MediaImageType.poster || image.type == MediaImageType.cover;
 
   final days = <int, List<DatedRelease>>{};
 
@@ -53,7 +58,9 @@ List<GuideRow> guideRows(
           event.itemRef.instanceId,
         ),
       );
-      if (row.images.isEmpty) row.images = event.images;
+      if (!row.hasPicture && event.images.any(GuideRow.isPicture)) {
+        row.images = event.images;
+      }
       (row.days[i] ??= []).add(release);
     }
   }
@@ -444,7 +451,7 @@ class _GuideRowViewState extends State<_GuideRowView> {
   }
 }
 
-class GuidePoster extends ConsumerWidget {
+class GuidePoster extends StatelessWidget {
   const GuidePoster({required this.row, super.key});
 
   final GuideRow row;
@@ -452,23 +459,12 @@ class GuidePoster extends ConsumerWidget {
   static const width = 32.0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SizedBox(
+  Widget build(BuildContext context) => PosterThumbnail(
+    instanceId: row.instanceId,
+    kind: MediaKind.series,
+    images: row.images,
+    title: row.name,
     width: width,
-    height: width * 1.5,
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(4),
-      child: ArtworkPoster(
-        kind: MediaKind.series,
-        images: row.images,
-        artwork: ref
-            .watch(scopeProvider)
-            ?.instance(row.instanceId)
-            ?.context
-            .artwork,
-        width: width,
-        title: row.name,
-      ),
-    ),
   );
 }
 
