@@ -1118,6 +1118,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   previous and next airing (tap to switch between "in 3 days" and the date), **Links** that open the
   browser, **Alternate titles**, **More** on a long plot, **Show more details** with the path shown
   and not editable. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Previous and next series.** Open the library once, then a series in the middle, the first and
+  the last. Expect **Previous series** and **Next series** at the bottom of the page, in title order, left out
+  at the ends, each opening the neighbour with Back returning to where you came from; a phone that
+  never opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the series: [ ]. 200%: [ ].
 - [ ] **Season cards.** Expect a card per season with progress, state, size, a monitor switch and the
   menu (Search season asks first, Interactive search, Season history, Episodes); **Expand all** and
   **Collapse all**; with the series unmonitored the switches are off and say why. Themes: [ ], [ ],

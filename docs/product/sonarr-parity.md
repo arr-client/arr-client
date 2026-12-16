@@ -15,13 +15,13 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 81 |
+| Done | 82 |
 | Partial | 0 |
-| Missing | 1 |
+| Missing | 0 |
 | Out of scope | 12 |
 | Total | 94 |
 
-All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is now closed: the Story column says open or closed for each, and section 4 lists them.
+All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
 
 Left, in one place:
 
@@ -29,8 +29,8 @@ Left, in one place:
 - #311 is done: the import lists view (#340) and the Discover genre and network chips (#402).
 - #327 is done: the Continuing and Ended line is on every series tile, the progress bar option is series only, and a series has a colour key in its menu.
 - #335 is closed (relative dates and 24 hour times are fixed by #343). The short and long date patterns and the server time zone display of #284 are out of scope (owner decision 2026-12-15).
-- #337 is a QA follow-up of #334; #344 is done (#356); #295 needs the parity row (this file), the wiki and tasks.md; #303 is test and colour follow-ups of the dashboard; #286 is a flaky core test.
-- Candidate with no issue yet: previous and next series arrows on the series page (#650 is open for it). Sonarr's calendar full colour is met.
+- #337, #295, #303 and #286 are closed, and #344 is done (#356).
+- #650 (previous and next series) is done in its pull request. Sonarr's calendar full colour is met.
 
 ## 3. Feature by feature
 
@@ -76,7 +76,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Status chip (continuing, ended, upcoming, deleted), running years, original language | Header labels. | Done | `screens/series_facts.dart`, `series_header_parts.dart`; #306 | #263 (closed) | Icon and word, meaning on tap. |
 | External links (TVDB, Trakt, TVmaze, IMDb, MDBList, TMDB) | Links popover. | Done | `screens/series_facts.dart` (`SeriesLinkSite`); #306 | #263 (closed) | Fixed hosts, numeric ids, no key in any link. |
 | Alternate titles | Popover. | Done | `docs/wiki/The-Sonarr-page.md` (Alternate titles), `screens/series_header_parts.dart`; #306 | #263 (closed) | |
-| Previous and next series arrows | Header. | Missing | none | no issue (candidate) | Low value on a phone: Back returns to the library. |
+| Previous and next series arrows | Header. | Done | `screens/series_steps.dart`, `series_detail.dart`; #650 | #650 (open) | Previous series and Next series at the bottom of the page step through the saved library in sort-title order, replace the page and ask the server for nothing; they are left out at the ends and when no library is saved. |
 | Refresh and scan | Toolbar. | Done | `screens/sonarr_actions.dart` (Refresh metadata, Rescan files) | none | |
 | Search monitored (automatic search) | Toolbar. | Done | `screens/sonarr_actions.dart` | none | |
 | Preview rename and rename | Toolbar and season menu. | Done | `screens/rename_page.dart`, `models/rename_preview.dart`; #324 | #267 (closed) | The server renames on its own naming settings; the app sends no path (decision 2026-12-05). |
@@ -227,7 +227,7 @@ Order is what the owner values: daily screens first. Priority 1 was next, 4 was 
 | 29 | #284 | P4 | Closed | #331, #343 | Display preferences |
 | 30 | #285 | P4 | Closed | #328 | Quick actions on rows: swipe and long press |
 
-30 stories. An open issue with a merged pull request means the pull request did not close it (it used `Refs`), or the story names something left; it does not by itself mean the work is missing. No other issue that touches this audit is open (#337, #295, #303 and #286 are closed).
+30 stories. A story issue left open after a merged pull request means the pull request did not close it (it used `Refs`), or the story names something left; it does not by itself mean the work is missing. No other issue that touches this audit is open (#337, #295, #303 and #286 are closed).
 
 ## 5. Colour and icon semantics
 
