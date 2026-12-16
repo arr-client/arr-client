@@ -9,13 +9,13 @@ Week and Downloaded. The two buttons at the top, Legend and Calendar options, ar
   ahead.
 - **Month**: a grid of the month. Each day shows small markers, an icon and a colour for each status with how many, and a screen reader reads the counts as words. Tap a day to list its releases below the grid, use the arrows to change month and **Go to today** to come back. Above the grid a summary counts what is in view, and a chart shows the releases
   of each day with the downloaded part filled.
-- **Week**: a TV guide for seven days. Each row is a show and each column a day, so you see at a glance
+- **Week**: a TV guide for seven days. Each row is a show with its poster and each column a day, so you see at a glance
   which days a show airs on. Use the arrows for the previous and next week, and **Go to today** to come back. Tap a cell to open the
   episode; a cell that holds several episodes of one show (with Collapse episodes of one show on)
   opens the series.
 - **Downloaded**: what was imported on a day, today first, with arrows to step through days.
 
-In the agenda and under Downloaded a movie shows its poster with the round status icon on it; a movie the service has no image of keeps a plain film icon. The week view lists only titles.
+In the agenda and under Downloaded a movie shows its poster with the round status icon on it; a movie the service has no image of keeps a plain film icon. In the week view each row starts with a small poster of the show, movie, artist or book (initials of the title when there is no picture, or when third-party artwork is off); the title stays as text under it.
 
 The week and the month start on the day you chose in **Settings**, **Dates and times** (see
 [Settings](Settings)). The app remembers the view you last used, for each profile. The filter button

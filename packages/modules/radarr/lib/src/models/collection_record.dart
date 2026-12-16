@@ -14,6 +14,7 @@ final class CollectionMovie {
     required this.excluded,
     this.year,
     this.runtimeMinutes,
+    this.images = const [],
   });
 
   final int tmdbId;
@@ -25,6 +26,8 @@ final class CollectionMovie {
   final int? runtimeMinutes;
 
   final MovieStatus status;
+
+  final List<MediaImage> images;
 
   final bool inLibrary;
 
@@ -110,6 +113,7 @@ CollectionMovie _movie(JsonObject record) => CollectionMovie(
       MovieStatus.values.asNameMap()[record['status']] ?? MovieStatus.unknown,
   inLibrary: record['isExisting'] == true,
   excluded: record['isExcluded'] == true,
+  images: readImages(record),
 );
 
 List<ExtraFile> readExtraFiles(List<JsonObject> records) => [

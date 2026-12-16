@@ -8,6 +8,8 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/radarr_localizations.dart';
 import 'movie_actions.dart';
 import 'movie_actions_controller.dart';
+import 'movie_collection.dart';
+import 'movie_collection_controller.dart';
 import 'movie_detail_controller.dart';
 import 'movie_detail_header.dart';
 import 'movie_detail_sections.dart';
@@ -30,6 +32,11 @@ class MovieDetailScreen extends ConsumerWidget {
     Future<void> refresh() {
       DetailSlotScope.refresh(context, source.item);
       ref.invalidate(extraFilesProvider(source));
+      if (ref.read(provider).movie case ViewData(:final value)) {
+        if (movieCollectionKeyOf(source, value) case final key?) {
+          unawaited(ref.read(movieCollectionProvider(key).notifier).refresh());
+        }
+      }
       return ref.read(provider.notifier).refresh();
     }
 
@@ -177,6 +184,7 @@ class _ContentState extends ConsumerState<_Content> {
                   ),
                 ),
               ),
+            MovieCollectionSection(source: source, movie: movie),
             inset(SectionHeading(strings.movieDetails)),
             inset(
               MovieFacts(
