@@ -12,6 +12,7 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import '../home_section.dart';
 import 'client_board_data.dart';
 import 'movie_stats_block.dart';
+import 'speed_graph.dart';
 
 List<Widget> clientDashboard(String instanceId) => [
   ClientBlock(instanceId: instanceId),
@@ -39,6 +40,7 @@ class ClientBlock extends ConsumerWidget {
               unawaited(ref.read(provider.notifier).reload(instanceId: id)),
         ),
         if (summary != null) _Counts(summary: summary),
+        if (summary != null) SpeedGraph(instanceId: instanceId),
       ],
     );
   }
