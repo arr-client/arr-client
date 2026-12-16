@@ -2698,9 +2698,10 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
 
 ### Statistics, status, import lists
 
-- [ ] **Statistics.** The totals, books on disk against missing, authors by quality profile, the largest
-  authors, by tag; each figure opens the filtered library; each chart as a table. Themes: [ ], [ ], [ ].
-  TalkBack: [ ]. 200%: [ ].
+- [ ] **Statistics.** The totals, books on disk against missing, **Most missing** (the ten authors with the
+  most missing books, each with the Missing icon and "N books missing", a row opening the author, the
+  figures adding up to the missing total), authors by quality profile, the largest authors, by tag; each
+  figure opens the filtered library; each chart as a table. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Status.** Version, health, disk space, root folders, scheduled tasks, updates and events; read only.
   TalkBack: [ ]. 200%: [ ].
 - [ ] **Import lists.** Each list with its source, what it monitors, its profiles and folder; read only.

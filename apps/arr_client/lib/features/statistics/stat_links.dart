@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/navigation/destinations.dart';
 import '../../app/navigation/locations.dart';
 import '../library/library_request.dart';
+import '../search/add/open_item.dart';
 
 final class StatLinks {
   const StatLinks({
@@ -16,6 +17,7 @@ final class StatLinks {
     required this.instanceId,
     required this.openLibrary,
     this.openWanted,
+    this.openItem,
     this.facets = const {},
     this.quickFilters = const {},
   });
@@ -39,6 +41,10 @@ final class StatLinks {
             .open(kind: kind, instanceId: active.instance.id, filters: filters);
         context.go(destinationLocation(AppDestination.library));
       },
+      openItem: (ref, title) {
+        final location = itemLocation(active, ref, title);
+        if (location != null) context.push(location);
+      },
       openWanted: active.capabilities.contains(CapabilityKind.wanted)
           ? () => context.go(moreLocation(MoreEntry.wanted))
           : null,
@@ -49,11 +55,17 @@ final class StatLinks {
   final String instanceId;
   final ValueChanged<LibraryFilters> openLibrary;
   final VoidCallback? openWanted;
+  final void Function(ItemRef ref, String title)? openItem;
   final Set<String> facets;
   final Set<String> quickFilters;
 
   VoidCallback library([LibraryFilters filters = const LibraryFilters()]) =>
       () => openLibrary(filters);
+
+  VoidCallback? item(ItemRef ref, String title) {
+    final open = openItem;
+    return open == null ? null : () => open(ref, title);
+  }
 
   VoidCallback? facet(String field, String value) => facets.contains(field)
       ? library(

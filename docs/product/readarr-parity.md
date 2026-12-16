@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 72 |
+| Done | 74 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 80 |
+| Total | 82 |
 
 Left, in one place:
 
@@ -156,6 +156,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Health and disk space | Read only: health on Home, the service page and Status, disk space on Home and Status. | Done | `adapters/system.dart` (`ServarrHealth`); `test/contract/health_test.dart` | none | |
 | Status, root folders, tasks, updates, events | Read only pages. | Done | `adapters/system.dart`; `test/contract/system_test.dart`; `apps/arr_client/test/features/status/readarr_system_test.dart` | #484 | |
 | Statistics | Totals, on disk against missing, profiles, largest authors and tags; figures open the library. | Done | `features/statistics/book_statistics_screen.dart`; `apps/arr_client/test/features/statistics/book_statistics_test.dart` | #484 | |
+| Statistics: Most missing | A card of the ten monitored authors with the most missing books, biggest gap first, ties by title; each row has the name, "N books missing" with the Missing icon and a bar of missing over monitored books, and opens the author; Show as table; no card when nothing is missing. | Done | `features/statistics/book_missing_card.dart`, `book_statistics_logic.dart` `authorGaps`; `apps/arr_client/test/features/statistics/book_statistics_test.dart`; #706 | #706 (open) | The gaps are those of the totals (monitored books only) and add up to the missing books figure; no new request or fixture. |
 | Notifications: imported, needs attention, health | Shared engine fed by history, queue and health; downloads and imports named "Author - Book". | Done | `packages/core/lib/src/background/notification_engine.dart` | none | |
 | Writes limited to the allow-list | No server configuration written. | Done | `test/allow_list.dart`, `test/contract/allow_list_test.dart` | none | FR-019. |
 | Settings pages | Server configuration. | Out of scope | FR-019 | none | |

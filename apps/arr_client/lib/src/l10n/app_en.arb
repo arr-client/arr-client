@@ -4589,7 +4589,7 @@
   "statsChartArtistSize": "Size by artist, top ten",
   "@statsChartArtistSize": {"description": "Title of the chart of the ten artists that take the most room on disk."},
   "statsChartMostMissing": "Most missing",
-  "@statsChartMostMissing": {"description": "Title of the card that lists the monitored artists with the most missing tracks."},
+  "@statsChartMostMissing": {"description": "Title of the card that lists the monitored artists with the most missing tracks, or the authors with the most missing books."},
   "statsMissingTracksCount": "{count, plural, one{1 track missing} other{{count} tracks missing}}",
   "@statsMissingTracksCount": {"description": "The number of tracks an artist is missing, shown on a row of the most missing card.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "statsMissingOfItsTracks": "{percent} of its tracks",
@@ -4879,5 +4879,11 @@
   "indexerStatsThresholds": "Failing often: {percent} or more of the queries and grabs failed. Slow: an average response of {time} or more.",
   "@indexerStatsThresholds": {"description": "Says when the statistics call an indexer failing or slow.", "placeholders": {"percent": {"type": "String"}, "time": {"type": "String"}}},
   "requestedInSeerrUnread": "Seerr could not be read",
-  "@requestedInSeerrUnread": {"description": "Line on the page of a Sonarr series or Radarr movie when the Seerr request of the title could not be read."}
+  "@requestedInSeerrUnread": {"description": "Line on the page of a Sonarr series or Radarr movie when the Seerr request of the title could not be read."},
+  "statsAuthorMissing": "{count, plural, one{1 book missing} other{{count} books missing}}",
+  "@statsAuthorMissing": {"description": "How many monitored books of one author are missing, on a row of the Most missing card.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "statsOpenAuthorMissing": "Open {author}",
+  "@statsOpenAuthorMissing": {"description": "What a screen reader says for a row of the Most missing card, which opens the author.", "placeholders": {"author": {"type": "String"}}},
+  "statsColMonitoredBooks": "Monitored books",
+  "@statsColMonitoredBooks": {"description": "Heading of the column with the number of monitored books of an author."}
 }
