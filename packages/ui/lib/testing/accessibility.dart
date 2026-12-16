@@ -366,8 +366,11 @@ bool _isNamed(Element icon) {
     if (widget is ListTile ||
         widget is Chip ||
         widget is InputChip ||
-        widget is ActionChip) {
-      beside = _hasText(ancestor, 30);
+        widget is ActionChip ||
+        widget is FilterChip ||
+        widget is ChoiceChip ||
+        widget is InputDecorator) {
+      beside = _hasText(ancestor, 60);
       return false;
     }
     below = ancestor;
