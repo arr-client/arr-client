@@ -243,6 +243,12 @@ List<RequestFetch> _fetchesOf(Object? value) {
   ];
 }
 
+String? _profileName(Object? value) => switch (value) {
+  final String name when name.trim().isNotEmpty && name.length <= 200 =>
+    name.trim(),
+  _ => null,
+};
+
 MediaRequest mediaRequest(JsonObject object, SeerrServer server) {
   final media = asObject(object['media']);
   final is4k = object['is4k'] == true;
@@ -255,6 +261,7 @@ MediaRequest mediaRequest(JsonObject object, SeerrServer server) {
     status: requestStatusOf(object['status']),
     availability: server.availability(media[is4k ? 'status4k' : 'status']),
     is4k: is4k,
+    profileName: _profileName(object['profileName']),
     updatedAt: switch (object['updatedAt']) {
       final String time => DateTime.tryParse(time),
       _ => null,
