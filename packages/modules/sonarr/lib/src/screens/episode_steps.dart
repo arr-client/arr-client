@@ -41,20 +41,20 @@ class EpisodeSteps extends StatelessWidget {
         runSpacing: 8,
         children: [
           if (previous != null)
-            _Step(
+            StepButton(
               icon: Icons.chevron_left,
               text: strings.previousEpisode,
               spoken: strings.previousEpisodeTo(
                 _name(context, strings, previous),
               ),
-              target: previous,
+              target: previous.ref,
             ),
           if (next != null)
-            _Step(
+            StepButton(
               icon: Icons.chevron_right,
               text: strings.nextEpisode,
               spoken: strings.nextEpisodeTo(_name(context, strings, next)),
-              target: next,
+              target: next.ref,
               trailing: true,
             ),
         ],
@@ -72,13 +72,14 @@ class EpisodeSteps extends StatelessWidget {
   );
 }
 
-class _Step extends StatelessWidget {
-  const _Step({
+class StepButton extends StatelessWidget {
+  const StepButton({
     required this.icon,
     required this.text,
     required this.spoken,
     required this.target,
     this.trailing = false,
+    super.key,
   });
 
   final IconData icon;
@@ -87,14 +88,14 @@ class _Step extends StatelessWidget {
 
   final String spoken;
 
-  final Episode target;
+  final ItemRef target;
 
   final bool trailing;
 
   @override
   Widget build(BuildContext context) {
     final style = OutlinedButton.styleFrom(minimumSize: const Size(48, 48));
-    void open() => context.pushReplacement(itemRoute(target.ref).location);
+    void open() => context.pushReplacement(itemRoute(target).location);
     return Semantics(
       container: true,
       button: true,

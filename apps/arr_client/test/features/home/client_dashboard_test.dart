@@ -574,36 +574,88 @@ void main() {
     await harness.stop(tester);
   });
 
-  for (final tiles in [false, true]) {
-    for (final trueBlack in [false, true]) {
-      testWidgets('is accessible at 320 dp and 300% text, '
-          '${tiles ? 'Home tile' : 'service page'}, '
-          '${trueBlack ? 'true black' : 'regular'} themes', (tester) async {
-        final semantics = tester.ensureSemantics();
-        final harness = await _Harness.start(
-          tester,
-          size: const Size(320, 640),
-          tiles: tiles,
-        );
-        harness.server.summaryValue = const ClientSummary(
-          downloading: 2,
-          completed: 5,
-          stalled: 1,
-          paused: 3,
-          errored: 1,
-          total: 12,
-          downSpeed: 1572864,
-          upSpeed: 262144,
-          connection: ClientConnection.firewalled,
-          freeSpace: 2147483648,
-        );
-        await harness.pump(tester, textScale: 3, trueBlack: trueBlack);
+  const firewalled = ClientSummary(
+    downloading: 2,
+    completed: 5,
+    stalled: 1,
+    paused: 3,
+    errored: 1,
+    total: 12,
+    downSpeed: 1572864,
+    upSpeed: 262144,
+    downLimit: 2097152,
+    upLimit: 524288,
+    connection: ClientConnection.firewalled,
+    freeSpace: 2147483648,
+    allTimeDownloaded: 10737418240,
+    allTimeUploaded: 21474836480,
+    ratio: 2,
+  );
+  const disconnected = ClientSummary(
+    downloading: 0,
+    completed: 0,
+    stalled: 0,
+    paused: 0,
+    errored: 0,
+    total: 0,
+    downSpeed: 0,
+    upSpeed: 0,
+    connection: ClientConnection.disconnected,
+    freeSpace: 1073741824,
+  );
+  final cases = <(String, bool, void Function(_Server))>[
+    for (final tiles in [false, true]) ...[
+      (
+        '${tiles ? 'Home tile' : 'service page'} firewalled',
+        tiles,
+        (server) => server.summaryValue = firewalled,
+      ),
+      (
+        '${tiles ? 'Home tile' : 'service page'} disconnected',
+        tiles,
+        (server) => server.summaryValue = disconnected,
+      ),
+    ],
+    (
+      'service page with a failed read',
+      false,
+      (server) => server.failure = const Unreachable(),
+    ),
+  ];
+  for (final (label, tiles, setup) in cases) {
+    for (final scale in [1.0, 2.0, 3.0]) {
+      for (final (theme, dark, trueBlack) in [
+        ('light', false, false),
+        ('dark', true, false),
+        ('true black', true, true),
+      ]) {
+        testWidgets('is accessible at 320 dp and ${(scale * 100).round()}% '
+            'text, $label, $theme theme', (tester) async {
+          tester.platformDispatcher.platformBrightnessTestValue = dark
+              ? Brightness.dark
+              : Brightness.light;
+          addTearDown(
+            tester.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
+          final semantics = tester.ensureSemantics();
+          final harness = await _Harness.start(
+            tester,
+            size: const Size(320, 640),
+            tiles: tiles,
+          );
+          setup(harness.server);
+          await harness.pump(tester, textScale: scale, trueBlack: trueBlack);
 
-        expect(tester.takeException(), isNull);
-        await expectAccessibleThroughout(tester, pages: 200);
-        semantics.dispose();
-        await harness.stop(tester);
-      });
+          expect(tester.takeException(), isNull);
+          await expectAccessibleThroughout(
+            tester,
+            pages: 200,
+            bothThemes: false,
+          );
+          semantics.dispose();
+          await harness.stop(tester);
+        });
+      }
     }
   }
 }

@@ -410,6 +410,50 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('keeps the line while the page is refreshed and while Retry '
+      'reads again', (tester) async {
+    await start(tester);
+    final server = seerr.of('Seerr')..known[_movie] = _requested(_movie);
+
+    await open(tester, MediaKind.movie, 7, tmdb: 603);
+    expect(find.text('Line Ada pending'), findsOneWidget);
+
+    server.gate = Completer<void>();
+    await tester.tap(find.byTooltip('Refresh'));
+    await step(tester);
+
+    expect(server.reads, hasLength(2));
+    expect(find.text('Line Ada pending'), findsOneWidget);
+
+    server.known[_movie] = _requested(_movie, by: 'Grace');
+    server.gate!.complete();
+    await step(tester);
+
+    expect(find.text('Line Grace pending'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('keeps the unread line while Retry reads again', (tester) async {
+    await start(tester);
+    final server = seerr.of('Seerr')
+      ..failure = const ServerError(statusCode: 500);
+
+    await open(tester, MediaKind.movie, 7, tmdb: 603);
+    expect(find.text(unread), findsOneWidget);
+
+    server
+      ..failure = null
+      ..gate = Completer<void>();
+    await tester.tap(find.text('Retry'));
+    await step(tester);
+
+    expect(find.text(unread), findsOneWidget);
+    server.gate!.complete();
+    await step(tester);
+    expect(find.text(unread), findsNothing);
+    await app.stop(tester);
+  });
+
   testWidgets('reads again when the page is refreshed', (tester) async {
     await start(tester);
     final server = seerr.of('Seerr');

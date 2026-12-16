@@ -100,13 +100,17 @@ class _SlotState extends ConsumerState<RequestedInSeerrSlot> {
       for (final (active, provider) in scope.providers(CapabilityKind.request))
         if (provider is RequestLookup) (active, provider),
     ];
+    if (services.isEmpty) {
+      setState(() => _read = const _Nothing());
+      return;
+    }
     final answers = List<_Answer?>.filled(services.length, null);
     void settle() {
       if (!mounted || number != _reads) return;
-      setState(() => _read = _combine(services, answers));
+      final next = _combine(services, answers);
+      if (next != null) setState(() => _read = next);
     }
 
-    settle();
     await Future.wait([
       for (final (index, (_, lookup)) in services.indexed)
         _answer(lookup, title).then((answer) {
@@ -130,7 +134,7 @@ class _SlotState extends ConsumerState<RequestedInSeerrSlot> {
     }
   }
 
-  _Read _combine(
+  _Read? _combine(
     List<(ActiveInstance, RequestLookup)> services,
     List<_Answer?> answers,
   ) {
@@ -152,7 +156,8 @@ class _SlotState extends ConsumerState<RequestedInSeerrSlot> {
           break;
       }
     }
-    return unread && !waiting ? const _Unread() : const _Nothing();
+    if (waiting) return null;
+    return unread ? const _Unread() : const _Nothing();
   }
 
   @override

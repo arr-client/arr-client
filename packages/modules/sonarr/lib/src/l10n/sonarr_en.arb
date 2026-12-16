@@ -1389,6 +1389,32 @@
       }
     }
   },
+  "previousSeries": "Previous series",
+  "@previousSeries": {
+    "description": "Button that opens the series before this one in the library, in title order."
+  },
+  "nextSeries": "Next series",
+  "@nextSeries": {
+    "description": "Button that opens the series after this one in the library, in title order."
+  },
+  "previousSeriesTo": "Previous series: {series}",
+  "@previousSeriesTo": {
+    "description": "Spoken name of the button that opens the series before this one.",
+    "placeholders": {
+      "series": {
+        "type": "String"
+      }
+    }
+  },
+  "nextSeriesTo": "Next series: {series}",
+  "@nextSeriesTo": {
+    "description": "Spoken name of the button that opens the series after this one.",
+    "placeholders": {
+      "series": {
+        "type": "String"
+      }
+    }
+  },
   "previousEpisode": "Previous episode",
   "@previousEpisode": {
     "description": "Button that opens the episode before this one in the season."
