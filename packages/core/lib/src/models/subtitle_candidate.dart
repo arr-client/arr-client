@@ -9,6 +9,8 @@ final class SubtitleCandidate {
     required this.token,
     this.matches = const [],
     this.dontMatches = const [],
+    this.releases = const [],
+    this.uploader,
   });
 
   final String provider;
@@ -20,6 +22,10 @@ final class SubtitleCandidate {
   final List<String> matches;
 
   final List<String> dontMatches;
+
+  final List<String> releases;
+
+  final String? uploader;
 
   final String originalFormat;
 

@@ -17,7 +17,10 @@ final class SubtitleTitle {
     this.monitored,
     this.lastAired,
     this.poster,
+    this.videoPath,
   });
+
+  final String? videoPath;
 
   final SubtitleMedia media;
 
