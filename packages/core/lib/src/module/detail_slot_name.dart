@@ -1,1 +1,1 @@
-enum DetailSlotName { subtitles, downloadProgress }
+enum DetailSlotName { subtitles, downloadProgress, requestedInSeerr }

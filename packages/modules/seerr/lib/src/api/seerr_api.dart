@@ -13,9 +13,15 @@ final class SeerrApi {
   Future<Result<ServiceResponse, HttpError>> read(
     String path, {
     Map<String, List<String>> query = const {},
+    Duration? timeout,
   }) async {
     final answer = await _context.http.send(
-      ServiceRequest(HttpMethod.get, 'api/v1/$path', query: query),
+      ServiceRequest(
+        HttpMethod.get,
+        'api/v1/$path',
+        query: query,
+        timeout: timeout,
+      ),
     );
     if (answer case Ok(:final value) when value.text.startsWith('<')) {
       return Err(HttpError(const ProxyInterception(), response: value));

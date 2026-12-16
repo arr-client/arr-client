@@ -144,6 +144,13 @@ class _Content extends ConsumerWidget {
               ),
             ),
             inset(DetailSlot(DetailSlotName.downloadProgress, item: movie.ref)),
+            inset(
+              DetailSlot(
+                DetailSlotName.requestedInSeerr,
+                item: movie.ref,
+                tmdbId: movie.ids.tmdb,
+              ),
+            ),
             inset(MovieLinks(movieLinks(movie.ids))),
             inset(MovieAlternateTitlesButton(movie.alternateTitles)),
             if (movie.overview case final overview?)

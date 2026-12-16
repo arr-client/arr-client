@@ -210,7 +210,7 @@ final class SeerrBoardFeed {
   }
 }
 
-final class SeerrRequestBoard extends SeerrRequestAdapter
+base class SeerrRequestBoard extends SeerrRequestAdapter
     implements RequestOverview {
   SeerrRequestBoard(super.context, this._feed, {super.sends});
 

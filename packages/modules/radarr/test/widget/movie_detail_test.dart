@@ -346,8 +346,9 @@ void main() {
     );
   });
 
-  testWidgets('places both slots with the movie', (tester) async {
+  testWidgets('places its slots with the movie', (tester) async {
     final slots = <DetailSlotName, ItemRef>{};
+    final tmdbIds = <DetailSlotName, int?>{};
 
     await pump(
       tester,
@@ -355,6 +356,7 @@ void main() {
       wrap: (child) => DetailSlotScope(
         builder: (context, slot) {
           slots[slot.name] = slot.item;
+          tmdbIds[slot.name] = slot.tmdbId;
           return const SizedBox.shrink();
         },
         child: child,
@@ -363,8 +365,10 @@ void main() {
 
     expect(slots, {
       DetailSlotName.downloadProgress: movieRef(1),
+      DetailSlotName.requestedInSeerr: movieRef(1),
       DetailSlotName.subtitles: movieRef(1),
     });
+    expect(tmdbIds[DetailSlotName.requestedInSeerr], isNotNull);
   });
 
   testWidgets('a refresh by button or pull tells the slots', (tester) async {

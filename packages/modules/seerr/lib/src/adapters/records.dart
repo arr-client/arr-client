@@ -56,7 +56,8 @@ ServiceResult<T> readRecord<T>(
   String path,
   T Function(JsonObject object) read, {
   Map<String, List<String>> query = const {},
-}) async => switch (await api.read(path, query: query)) {
+  Duration? timeout,
+}) async => switch (await api.read(path, query: query, timeout: timeout)) {
   Err(:final error) => Err(error.failure),
   Ok(:final value) => decode(value, read),
 };

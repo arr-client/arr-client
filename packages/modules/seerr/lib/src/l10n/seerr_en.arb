@@ -627,5 +627,11 @@
   "episodesNone": "Seerr has no episodes listed for this season.",
   "@episodesNone": {"description": "A season without episodes."},
   "episodesTitle": "Episodes",
-  "@episodesTitle": {"description": "Heading of the episodes of a season."}
+  "@episodesTitle": {"description": "Heading of the episodes of a season."},
+  "requestedInSeerr": "Requested in Seerr",
+  "@requestedInSeerr": {"description": "Heading of the line on a Sonarr or Radarr page that says the title was requested in Seerr, when no name is known."},
+  "requestedInSeerrBy": "Requested in Seerr by {name}",
+  "@requestedInSeerrBy": {"description": "Heading of the line on a Sonarr or Radarr page that says who requested the title in Seerr.", "placeholders": {"name": {"type": "String"}}},
+  "requestedInSeerrOpens": "Opens the title in Seerr",
+  "@requestedInSeerrOpens": {"description": "Screen reader hint of the line that opens the Seerr title page."}
 }
