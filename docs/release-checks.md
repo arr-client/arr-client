@@ -1475,14 +1475,14 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 33 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 34 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
 1. **Dashboard** and **Shortcuts**, then **Needs attention** (one movie whose download Radarr will not
    import), then **Movie queue** with a download that transfers.
 2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Live progress and
    Search**.
-3. **Header and facts**, **Movie file card**, **Rename files**.
+3. **Header and facts**, **Previous and next movie**, **Movie file card**, **Rename files**.
 4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
 5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **Calendar
    options** (on 5.6 and on 7.0.3, for the Wanted sort keys).
@@ -1537,6 +1537,10 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   icon and word and its meaning on tap; original language, collection, minimum availability, tags and
   alternate titles where the server sends them; links to TMDb, IMDb, Trakt and the trailer; a red Missing
   line for a missing movie. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Previous and next movie.** Open the Library once, then a movie in the middle, the first and the
+  last. Expect **Previous movie** and **Next movie** under the action buttons, in sort title order, left
+  out at the ends, each opening the neighbour with Back returning to where you came from; a phone that
+  never opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the movie: [ ]. 200%: [ ].
 - [ ] **Delete.** The dialog names the movie, its folder, the file count and the size; files and import
   exclusion are off until chosen; cancelling sends nothing; the movie leaves the library.
 - [ ] **Cast and crew photos.** Open a movie with a cast. Expect each cast and crew row to show a round
