@@ -1663,7 +1663,7 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   **Downloading** purple, **Missing** red, **Unreleased**, **On the exclusion list**), the movie of the
   page marked **This movie**, and **Open collection**. Tap a movie you have: its page opens. A movie you
   lack says **Not in your library** and does nothing. In a collection of more than 40 movies the movie
-  of the page is in the strip even when it is listed after the 40th. A library last opened more than a
+  of the page is in the strip even when it is listed after the 40th. A library last refreshed more than a
   day ago shows **In your library** on its movies, with a line saying so. Stop the server and refresh: the strip stays with
   its age, the reason and **Retry**; the rest of the page stays. Turn third-party artwork off: placeholders
   and no picture request. Themes: [ ], [ ], [ ]. TalkBack reads each poster as one stop with title, year,

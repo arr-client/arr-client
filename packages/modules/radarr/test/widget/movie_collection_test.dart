@@ -688,6 +688,68 @@ void main() {
         });
       }
 
+      for (final title in [
+        'Short',
+        'A Very Long Film Title That Keeps Going On',
+      ]) {
+        testWidgets(
+          'with the title $title and a library saved over a day ago in light, '
+          'dark and true black',
+          (tester) async {
+            final semantics = tester.ensureSemantics();
+            final films = _films();
+            films[0]['title'] = title;
+            final server = _server()
+              ..answers[_collectionPath] = jsonAnswer(_collections(films));
+            await pump(
+              tester,
+              Harness(server),
+              width: width,
+              height: 640,
+              textScale: scale,
+              libraryAge: const Duration(hours: 25),
+            );
+            await scrollToStrip(tester);
+
+            expect(find.textContaining('more than a day old'), findsOneWidget);
+            await expectAccessibleThroughout(
+              tester,
+              scrollable: find.byType(Scrollable).first,
+              pages: 80,
+            );
+            expect(tester.takeException(), isNull);
+            semantics.dispose();
+          },
+        );
+      }
+
+      testWidgets('a collection of one movie and a library saved over a day '
+          'ago', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final server = _server()
+          ..answers[_collectionPath] = jsonAnswer(
+            _collections([_film(0, 862, 'Current Film', existing: true)]),
+          );
+        await pump(
+          tester,
+          Harness(server),
+          width: width,
+          height: 640,
+          textScale: scale,
+          libraryAge: const Duration(hours: 25),
+        );
+        await scrollToStrip(tester);
+
+        expect(find.textContaining('more than a day old'), findsOneWidget);
+        await expectAccessibleThroughout(
+          tester,
+          scrollable: find.byType(Scrollable).first,
+          pages: 80,
+        );
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      });
+
       testWidgets('a collection of one movie', (tester) async {
         final semantics = tester.ensureSemantics();
         final server = _server()

@@ -126,11 +126,15 @@ Future<TestApp> _open(
 }
 
 void _expectTrueBlack(WidgetTester tester) {
-  final scaffold = find.byType(Scaffold).first;
-  expect(
-    Theme.of(tester.element(scaffold)).scaffoldBackgroundColor,
-    const Color(0xFF000000),
-  );
+  final scaffolds = find.byType(Scaffold);
+  expect(scaffolds, findsWidgets);
+  for (final element in scaffolds.evaluate()) {
+    final scaffold = element.widget as Scaffold;
+    expect(
+      scaffold.backgroundColor ?? Theme.of(element).scaffoldBackgroundColor,
+      const Color(0xFF000000),
+    );
+  }
 }
 
 Future<void> _picker(WidgetTester tester) async {
