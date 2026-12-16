@@ -12,6 +12,7 @@ class TitlePoster extends StatelessWidget {
     required this.title,
     required this.artwork,
     required this.width,
+    this.initials = false,
     super.key,
   });
 
@@ -20,6 +21,8 @@ class TitlePoster extends StatelessWidget {
   final ArtworkLoader artwork;
 
   final double width;
+
+  final bool initials;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -30,6 +33,8 @@ class TitlePoster extends StatelessWidget {
       images: [?title.poster],
       artwork: artwork,
       width: width,
+      title: initials ? title.title : null,
+      initials: initials,
     ),
   );
 }

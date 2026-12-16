@@ -1187,6 +1187,12 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **Discover shows, with and without Seerr.** With Seerr linked: the three shelves, **Add** on a
   card (opens the add page) and a tap on the card (opens Seerr). Without Seerr: the screen says it
   needs Seerr and shows nothing else. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Seerr Discover as a poster grid.** On Discover tap the grid button: posters with a coloured
+  badge (icon and word, and 4K where it exists), the list button brings the list back, the choice is
+  kept after closing the app, the place in the list stays about the same, **Show more** and the hide
+  switch work, tapping a poster opens its title page. With artwork off: initials, no images. At 200%
+  and 300% text the names wrap and nothing is cut. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one button per
+  poster: name, type, year, state). 200%: [ ].
 - [ ] **Discover without Seerr, and Request.** With no Seerr in the profile the Sonarr page has no
   **Discover shows** shortcut. With one, a card has **Request** (not on a show that says
   **Requested**); it opens the Seerr request form and sends nothing itself. Themes: [ ], [ ], [ ].

@@ -483,6 +483,84 @@ void main() {
     });
   });
 
+  group('discover layout', () {
+    openInMemory();
+
+    test('is the list until the grid is chosen', () async {
+      await addProfile('home');
+      expect(await repository.discoverLayout('home'), LibraryLayout.list);
+
+      await repository.saveDiscoverLayout('home', LibraryLayout.grid);
+      expect(await repository.discoverLayout('home'), LibraryLayout.grid);
+
+      await repository.saveDiscoverLayout('home', LibraryLayout.list);
+      expect(await repository.discoverLayout('home'), LibraryLayout.list);
+    });
+
+    test('is kept for each profile and goes with it', () async {
+      await addProfile('home');
+      await addProfile('work');
+      await repository.saveDiscoverLayout('home', LibraryLayout.grid);
+
+      expect(await repository.discoverLayout('work'), LibraryLayout.list);
+      await (database.delete(
+        database.profiles,
+      )..where((row) => row.id.equals('home'))).go();
+      expect(await repository.discoverLayout('home'), LibraryLayout.list);
+    });
+
+    test('does not change the layout of a library', () async {
+      await addProfile('home');
+      await repository.saveDiscoverLayout('home', LibraryLayout.grid);
+      await repository.saveView(
+        'home',
+        MediaKind.series,
+        const LibraryView(layout: LibraryLayout.list),
+      );
+
+      expect(await repository.discoverLayout('home'), LibraryLayout.grid);
+      expect(
+        (await repository.view('home', MediaKind.series)).layout,
+        LibraryLayout.list,
+      );
+      expect(
+        (await repository.view('home', MediaKind.movie)).layout,
+        LibraryLayout.grid,
+      );
+    });
+
+    test('is copied with the views of a profile', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveDiscoverLayout('home', LibraryLayout.grid);
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {},
+      );
+
+      expect(await repository.discoverLayout('copy'), LibraryLayout.grid);
+    });
+
+    test('is read and saved through the scope of a profile', () async {
+      await addProfile('home');
+      final scope = repository.discoverLayoutScope('home');
+      expect(await scope.read(), LibraryLayout.list);
+
+      await scope.save(LibraryLayout.grid);
+
+      expect(await scope.read(), LibraryLayout.grid);
+      expect(await repository.discoverLayout('home'), LibraryLayout.grid);
+    });
+
+    test('turns an overview into the list', () async {
+      await addProfile('home');
+      await repository.saveDiscoverLayout('home', LibraryLayout.overview);
+      expect(await repository.discoverLayout('home'), LibraryLayout.list);
+    });
+  });
+
   group('calendar view', () {
     openInMemory();
 

@@ -78,6 +78,8 @@ Future<GoRouter> openSeerr(
   List<Override> overrides = const [],
   Set<ServicePermission> permissions = const {ServicePermission.requestMovies},
   AuthKind authKind = AuthKind.userPassword,
+  ArtworkLoader? artwork,
+  DiscoverLayoutScope? layout,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -86,10 +88,11 @@ Future<GoRouter> openSeerr(
   final instanceContext = InstanceContext(
     instance: _instance(permissions, authKind),
     http: AllowListClient(allowList, server),
-    artwork: _NoArtwork(),
+    artwork: artwork ?? _NoArtwork(),
     navigator: _Navigator(),
     cache: _Cache(),
     logger: _Logger(),
+    discoverLayout: layout,
   );
   final module = SeerrModule();
   final router = GoRouter(

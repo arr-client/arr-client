@@ -27,6 +27,7 @@ class PreferencesRepository {
   static const _releasesLibrary = 'releases';
   static const _queueLibrary = 'queue';
   static const _episodeColumnsLibrary = 'episode-columns';
+  static const _discoverLibrary = 'discover';
 
   static const _calendarOptionsLibrary = 'calendar-options';
 
@@ -296,6 +297,37 @@ class PreferencesRepository {
 
   EpisodeColumnsScope episodeColumnsScope(String profileId) =>
       _ProfileEpisodeColumns(this, profileId);
+
+  Future<LibraryLayout> discoverLayout(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_discoverLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return LibraryLayout.list;
+    final layout = _view(row).layout;
+    return layout == LibraryLayout.grid ? layout : LibraryLayout.list;
+  }
+
+  Future<void> saveDiscoverLayout(String profileId, LibraryLayout layout) =>
+      _database
+          .into(_database.viewPreferences)
+          .insertOnConflictUpdate(
+            _row(
+              profileId,
+              _discoverLibrary,
+              LibraryView(
+                layout: layout == LibraryLayout.grid
+                    ? layout
+                    : LibraryLayout.list,
+              ),
+            ),
+          );
+
+  DiscoverLayoutScope discoverLayoutScope(String profileId) =>
+      _ProfileDiscoverLayout(this, profileId);
 
   Future<String?> calendarView(String profileId) async {
     final row = await (_database.select(
@@ -655,4 +687,18 @@ final class _ProfileEpisodeColumns implements EpisodeColumnsScope {
   @override
   Future<void> save(Set<EpisodeColumn> columns) =>
       _repository.saveEpisodeColumns(_profileId, columns);
+}
+
+final class _ProfileDiscoverLayout implements DiscoverLayoutScope {
+  _ProfileDiscoverLayout(this._repository, this._profileId);
+
+  final PreferencesRepository _repository;
+  final String _profileId;
+
+  @override
+  Future<LibraryLayout> read() => _repository.discoverLayout(_profileId);
+
+  @override
+  Future<void> save(LibraryLayout layout) =>
+      _repository.saveDiscoverLayout(_profileId, layout);
 }

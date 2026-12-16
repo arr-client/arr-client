@@ -5,6 +5,7 @@ import '../logging/logger.dart';
 import '../network/service_http_client.dart';
 import '../platform/file_chooser.dart';
 import '../preferences/episode_columns.dart';
+import '../preferences/library_layout.dart';
 import '../seen/seen_repository.dart';
 import 'app_navigator.dart';
 import 'session_authenticator.dart';
@@ -20,6 +21,7 @@ final class InstanceContext {
     this.session,
     this.seen,
     this.episodeColumns,
+    this.discoverLayout,
     this.files,
   });
 
@@ -40,6 +42,8 @@ final class InstanceContext {
   final SeenScope? seen;
 
   final EpisodeColumnsScope? episodeColumns;
+
+  final DiscoverLayoutScope? discoverLayout;
 
   final FileChooser? files;
 }

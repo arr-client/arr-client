@@ -15,11 +15,11 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 
 | Status | Rows |
 |---|---|
-| Done | 53 |
+| Done | 54 |
 | Partial | 5 |
 | Missing | 0 |
 | Out of scope | 15 |
-| Total | 73 |
+| Total | 74 |
 
 Left, in order of priority:
 
@@ -63,6 +63,7 @@ Left, in order of priority:
 | Seerr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Trending, popular movies and series, upcoming | Five chips with paging; each tile has a poster, the type, the year, the release date (first air date of a series) with a calendar icon and, on Upcoming, how far away it is, up to two lines of the synopsis, the first two genre names and the state. | Done | `seerr/lib/src/adapters/discovery.dart:15-30`; `seerr/lib/src/screens/discover_screen.dart`; `seerr/test/contract/discovery_test.dart`; `seerr/test/widget/discover_rows_test.dart`; `docs/decisions/2026-12-16-seerr-discover-rows-date-synopsis-genres.md`; `S discover.ts` 105, 367, 418, 679, 729 | none | Recorded on 3.5.2 and 2.7.3 (Upcoming movies and series, genres); Overseerr 1.35.0 has no Upcoming answer and none was written by hand: its genre lists carry the same row fields and decode the same (#703). The genre names come from one cached read of `genres/movie` and `genres/tv` per screen, which never blocks a row. Not run on a device or with TalkBack. |
+| Poster grid view of Discover | A switch in the Discover app bar (48 dp, labelled Show as a poster grid or Show as a list) changes the list into a grid of posters; the list stays the default and the choice is kept for the profile with the library layouts. A tile has a large poster, the name, the type and year, and on the poster the request state as a coloured badge with its icon and its word (Available, Waiting for approval, Approved, Partly available, Declined, Failed, and so on) and a second badge for the 4K state ("4K: Available"); the same mapping as the list rows. At large text the badges sit under the poster. The tile is one button read as name, type, year and state, and opens the same title page as the row. Columns follow the width (two at 320 dp, more on wide screens, one at 130% text and above); names wrap and are never cut. With artwork off a tile shows the initials of the title and asks for no image. Show more, the hide switch, search, categories and the per-title read of the state work as in the list, and the place in the list is kept when the view changes (by its share of the list, not by the exact title). | Done | `seerr/lib/src/screens/discover_grid.dart`; `discover_layout.dart`; `discover_screen.dart`; `core/lib/src/preferences/preferences_repository.dart`; `seerr/test/widget/discover_grid_test.dart`; `core/test/preferences/preferences_repository_test.dart`; `docs/decisions/2026-12-16-seerr-discover-poster-grid.md` | none | Tested from recorded Seerr 3.5.2 and Jellyseerr 2.7.3 list entries with states edited in (labelled in the test); no new read. A row whose state could not be read shows the badge "Status not read" and has no Retry in the grid; the title page reads it again. Not run on a device or with TalkBack (#704). |
 | Search by name | A search box on Discover and in the app-wide search; request status on each result. | Done | `discovery.dart:67-80`; `apps/arr_client/lib/features/search/search_request_status.dart`; `S search.ts` 11 | none | |
 | Browse by genre, network, studio | Chips from `genres/{movie\|tv}`; networks and studios from a title. | Done | `discovery.dart:33-64`; `docs/decisions/2026-12-07-discover-genre-and-network-chips.md`; `S discover.ts` 253, 315, 565, 627 | none | |
 | Recommendations of a title | A shelf on the title page. | Done | `discovery.dart:83-90`; `S movie.ts` 63; `S tv.ts` 102 | none | |
