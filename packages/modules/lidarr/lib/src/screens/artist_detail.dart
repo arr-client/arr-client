@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/lidarr_localizations.dart';
 import 'album_row.dart';
+import 'artist_steps.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
 import 'lidarr_actions.dart';
@@ -126,6 +127,7 @@ class _ArtistBody extends ConsumerWidget {
               monitored: artist.monitored,
               isStale: isStale,
             ),
+            ArtistSteps(sourcesKey: key),
             DetailSlot(DetailSlotName.downloadProgress, item: artist.ref),
             if (overview != null && overview.isNotEmpty) ...[
               const SizedBox(height: 16),
