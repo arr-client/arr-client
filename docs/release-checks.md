@@ -3656,6 +3656,7 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Server and quality profile.** As an account with the advanced request right, choose them by name in the form; as a member, no choice is offered. TalkBack: [ ].
 - [ ] **Quality profile of a request.** As an account with the advanced request right, request a movie with a chosen profile, then as an administrator open the request list: the row says "Quality profile: ..." and so does the question before Approve; a request made with the defaults says none. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Issues.** Open, Resolved and All with counts, a report on a series with a season and an episode, resolve and reopen. As a member the counts are the account's own and a line says so. TalkBack: [ ]. 200%: [ ].
+- [ ] **Home rows with poster and state colour (#679).** Overview with a waiting and an own request and an active download of a movie, an episode, an album and a book: each row shows its poster or cover, the request's standing as a chip with colour, icon and word, and the download's state badge; third-party artwork off gives the placeholder. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Account page.** Who is signed in and what the account may do; with an API key the page says it is the first administrator. TalkBack: [ ].
 - [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 

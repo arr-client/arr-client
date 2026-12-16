@@ -13,6 +13,7 @@ import '../activity/queue/queue_controller.dart';
 import '../activity/queue/queue_entry_summary.dart';
 import '../activity/queue/queue_instance_notice.dart';
 import '../activity/queue/queue_labels.dart';
+import '../activity/queue/queue_leading.dart';
 import '../activity/queue/queue_watch.dart';
 import 'home_section.dart';
 
@@ -91,6 +92,13 @@ class _Downloads extends ConsumerWidget {
             state: queueItemState(item),
             child: ListTile(
               tileColor: StateAccent.tint(context, queueItemState(item)),
+              leading: queueLeading(
+                context,
+                instanceId: queue.instance.instance.id,
+                item: item,
+                images: queueImages(item) ?? const [],
+                name: queueName(strings, item),
+              ),
               title: Text(
                 queueName(strings, item),
                 maxLines: 3,
