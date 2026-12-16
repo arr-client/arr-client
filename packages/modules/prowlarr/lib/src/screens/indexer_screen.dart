@@ -118,6 +118,10 @@ class _IndexerScreenState extends ConsumerState<IndexerScreen>
             IndexersTab(
               source: widget.source,
               only: widget.onlyIndexer,
+              onSearch: (indexer) {
+                _filters.value = SearchFilters(indexerIds: {indexer.id});
+                _tabs.animateTo(0);
+              },
               onHistory: (indexer) {
                 _history.value = IndexerHistoryFilter(indexerIds: {indexer.id});
                 _tabs.animateTo(2);
