@@ -1118,6 +1118,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   previous and next airing (tap to switch between "in 3 days" and the date), **Links** that open the
   browser, **Alternate titles**, **More** on a long plot, **Show more details** with the path shown
   and not editable. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Previous and next series.** Open the library once, then a series in the middle, the first and
+  the last. Expect **Previous series** and **Next series** at the bottom of the page, in title order, left out
+  at the ends, each opening the neighbour with Back returning to where you came from; a phone that
+  never opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the series: [ ]. 200%: [ ].
 - [ ] **Season cards.** Expect a card per season with progress, state, size, a monitor switch and the
   menu (Search season asks first, Interactive search, Season history, Episodes); **Expand all** and
   **Collapse all**; with the series unmonitored the switches are off and say why. Themes: [ ], [ ],
@@ -2073,6 +2077,25 @@ Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5
 `artist_unmonitored_before_bulk.json`, `artist_monitored_after_bulk.json` and
 `artist_unmonitored_after_bulk.json`. `test/contract/monitor_bulk_test.dart` replays them for both versions.
 
+## Lidarr: albums by type in Statistics (#660)
+
+The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-15 (UTC) for
+[#660](https://github.com/arr-client/arr-client/issues/660), over plain HTTP (`X-Api-Key`, no app code) against two
+throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079**
+(`3.1.6.5079-ls50`), each with one artist added from Lidarr's own metadata service (30 albums; metadata profile
+limited to Album, EP and Single, official releases; monitor none). The containers and their volumes were removed
+afterwards. Not run: any other version, an artist with files, a library of thousands of albums, and the app on a screen
+against these servers.
+
+`GET /api/v1/album` with no parameter answers every album of the library in one request on both versions, an empty
+list on an empty library, each album with `albumType`. 30 albums were 291 KB sanitised (about 10 KB each, the releases
+are embedded), so a library of several thousand albums is tens of MB (a synthetic body of 6,000 albums, compact, is 35 MB; unmeasured on a real library); the app refuses an answer over 64 MiB and says so
+on that card only. Counts on both versions: Single 16, EP 12, Album 2.
+
+Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5079`, sanitised with
+`tool/sanitize_fixture.dart` (closed allow-list): `album_library.json`. `test/contract/album_types_test.dart` and
+`versions_test.dart` replay them. [Decision](decisions/2026-12-15-lidarr-statistics-albums-by-type.md).
+
 ## Lidarr 2.0.7.3849 contract fixtures
 
 Recorded on 2026-12-07 (UTC) for [#414](https://github.com/arr-client/arr-client/issues/414), from a
@@ -2168,7 +2191,7 @@ problems that a step can meet: a manual import that replaces files whose names a
 nothing, on 2.0.7 and 3.1.6.5079 ([#593](https://github.com/arr-client/arr-client/issues/593)), a monitor option applied after None leaves the artist unmonitored
 ([#594](https://github.com/arr-client/arr-client/issues/594), fixed in the app afterwards, [the record](#lidarr-a-monitor-option-monitors-the-artist-594)), monitoring an album from the artist or album page while Lidarr does the first
 scan of a new artist is undone by Lidarr when the scan ends, and
-[#420](https://github.com/arr-client/arr-client/issues/420) (Statistics has no albums by type).
+[#660](https://github.com/arr-client/arr-client/issues/660) (albums by type was built; it asks for every album at once, see [the record](#lidarr-albums-by-type-in-statistics-660)).
 
 ### Lidarr: what is left to run
 
@@ -2341,7 +2364,7 @@ rename**, **Preview retag** and **Delete a track file**.
 ### Statistics, status, import
 
 - [ ] **Statistics.** Totals, tracks on disk against missing, artists by quality profile, type and tag, the
-  largest artists, **Show as table**, and a figure opens the library filtered to it. Themes: [ ], [ ], [ ].
+  largest artists, **All albums by type** (its own progress and Retry; the figures add up to the albums of the library, monitored or not; a library over the limit reads "too large" on this card only), **Show as table**, and a figure opens the library filtered to it. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
 - [ ] **Status, scheduled tasks, updates, events.** Each block reads on its own, events filter by level,
   and no control changes the server. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -2860,6 +2883,7 @@ The steps that only a real server can answer are **Grab one** to **An expired re
 - [ ] **Notifications.** A Prowlarr health problem (an indexer that fails) notifies once. Notifications need a physical phone.
 - [ ] **Light, dark and true black, and 300%.** The Search, Indexers, History and Setup tabs and the Prowlarr page in each theme and at the largest text
   size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
+  Widget tests (#661) already check Search, its filter sheet, the Indexers tab and one indexer's page at 320 dp and 300% in the three themes; History and Setup are not covered by them.
 
 ## Local network permission: device checklist (#164, #27)
 
@@ -3072,10 +3096,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 41 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 42 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
-2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **A title with no language profile**.
+2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
 4. **History**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
@@ -3109,6 +3133,10 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Browse board.** Movies and series as coloured rows (Complete, Missing N, No language profile, No episode files), the summary chips that filter,
   the sort by name, most missing and last aired, the name box with a capital and an accent. The sort and filter are kept after leaving. When Bazarr
   cannot be read the last board shows with its age. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Posters on Browse and Wanted.** With Bazarr's web login off (1.6.2) or on Bazarr 1.5.0, each Browse and Wanted row shows the title's poster
+  at its start, and a title with none shows its initials. Switch Bazarr's web login on (Settings, General, Security, Authentication) and reopen the board:
+  the posters go, the rows keep their colours, words and icons, no error banner shows, and one line says posters need Bazarr's web login to be off.
+  Bazarr stays connected on the service page (its key is not marked rejected). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **A title with no language profile.** Orange, "No language profile: Bazarr does not search this title", with an icon, counted by the summary chip
   and absent from the Wanted tab. TalkBack: [ ]. 200%: [ ].
 - [ ] **A series and its episodes.** The bar "3 of 4 episodes have every subtitle", the episodes with their missing languages and file counts, and an
@@ -3603,13 +3631,14 @@ New recordings, made from the containers above on 2026-12-12 and 13 (UTC), sanit
   `service_radarr_server`, `service_radarr_4k_server`, `service_sonarr`, `service_sonarr_server`.
 - **Seerr 3.5.2** (`packages/modules/seerr/test/fixtures/3.5.2`, 7 new files): `approve_forbidden`, `approve_missing`, `issue_forbidden`, `issue_missing`, `issue_reopened`,
   `quota_exhausted`, `retry_not_failed`.
+- **#664, 2026-12-15 (UTC)**: `requests_destination` of Seerr 3.5.2 and of Jellyseerr 2.7.3 (`GET request`; Seerr 3.5.2 holds six requests, three with a chosen profile and three made with the defaults; Jellyseerr 2.7.3 holds three, two with a profile and one with the defaults), recorded from throwaway containers (Seerr v3.5.2, Jellyseerr 2.7.3, Jellyfin 10.11.11 and one Radarr 7.0.3 from `tool/devstack/compose.yaml`) and sanitised with `tool/sanitize_fixture.dart`; the containers, volumes and network were removed.
 - Two texts of Seerr, `Only failed requests can be retried.` and `Issue not found.`, were added to the closed list of `tool/fixture_allow_list.dart` (the field `message`, with a test);
   any other message is still replaced. `packages/modules/seerr/test/contract/recorded_round_test.dart` reads each recording through the module: the created requests and their statuses,
   the refusals in the servers' words, the repeated answers of Jellyseerr read as the status they carry, the refusals of approvals and issues, the quota, an issue from report to reopening,
   the request list and the shelves; on Seerr, the `409` of a retry and the refusals.
 
 Not recorded and not claimed: Overseerr 1.35.0 (no writes, no sign-in), Quick Connect on Seerr (it was recorded before), the Account page's answers beyond `auth/me`, any real `downloadStatus`, a
-`serviceErrors` answer from Seerr 3.5.2 on a Sonarr that cannot be reached, and anything from a phone.
+a cold-cache `serviceErrors` answer made in this round for a Sonarr that was stopped (the earlier recording `requests_failed.json`, #610, holds a Radarr and a Sonarr entry of servers that never answered, and the round's own recordings name Radarr only), and anything from a phone.
 
 ## Seerr screens: device checklist
 
@@ -3625,6 +3654,7 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Requests list.** Colour, word and icon of each state, the filters by state, type and owner, and the sort. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Title page.** The state of each season, its episodes and the requests of the title; as a member, other accounts' requesters are not shown. TalkBack: [ ]. 200%: [ ].
 - [ ] **Server and quality profile.** As an account with the advanced request right, choose them by name in the form; as a member, no choice is offered. TalkBack: [ ].
+- [ ] **Quality profile of a request.** As an account with the advanced request right, request a movie with a chosen profile, then as an administrator open the request list: the row says "Quality profile: ..." and so does the question before Approve; a request made with the defaults says none. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Issues.** Open, Resolved and All with counts, a report on a series with a season and an episode, resolve and reopen. As a member the counts are the account's own and a line says so. TalkBack: [ ]. 200%: [ ].
 - [ ] **Account page.** Who is signed in and what the account may do; with an API key the page says it is the first administrator. TalkBack: [ ].
 - [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].

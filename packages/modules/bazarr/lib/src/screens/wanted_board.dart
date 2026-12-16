@@ -8,10 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/bazarr_localizations.dart';
+import '../models/poster_image.dart';
 import 'bazarr_source.dart';
 import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
+import 'poster_thumb.dart';
 import 'requests.dart';
 import 'title_actions.dart';
 import 'wanted_batch.dart';
@@ -140,6 +142,7 @@ class _WantedBoardState extends ConsumerState<WantedBoard> {
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return _Header(
+                    source: key.source,
                     pages: pages,
                     movies: key.type == SubtitleMediaType.movie,
                     selecting: _selecting,
@@ -187,6 +190,7 @@ class _WantedBoardState extends ConsumerState<WantedBoard> {
 
 class _Header extends StatelessWidget {
   const _Header({
+    required this.source,
     required this.pages,
     required this.movies,
     required this.selecting,
@@ -196,6 +200,8 @@ class _Header extends StatelessWidget {
     required this.onSearch,
     required this.onRefresh,
   });
+
+  final BazarrSource source;
 
   final Pages<SubtitleWant> pages;
 
@@ -233,6 +239,7 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        PosterHint(source: source),
         if (totalText != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
@@ -351,6 +358,12 @@ class _Row extends ConsumerWidget {
     final head = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        PosterThumb(
+          source: source,
+          image: wantedPoster(want.media),
+          title: title,
+        ),
+        const SizedBox(width: 12),
         StateBadge(
           tone: tone,
           icon: look.icon,

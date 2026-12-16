@@ -149,6 +149,7 @@ final class InstanceHttpClient implements ServiceHttpClient {
     );
     final check = _apiKeyHeader?.check;
     return check != null &&
+            !request.refusalIsLocal &&
             settings.authKind == AuthKind.apiKey &&
             settings.credential.apiKey != null
         ? _checkKey(check, settings, request, result)

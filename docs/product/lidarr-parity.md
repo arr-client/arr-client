@@ -14,8 +14,8 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 67 |
-| Partial | 1 |
+| Done | 68 |
+| Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
 | Total | 76 |
@@ -24,7 +24,7 @@ Left, in one place:
 
 - P1, blockers for a Lidarr release: #411 (done in #424: an unreleased album reads Unreleased, a queue entry reads by QueueEffect), #412 (queue, history, blocklist, calendar and Home do not name the album or show its cover), #414 (done: three real-server rounds, release notes, wiki and a device checklist; Lidarr stays partly verified).
 - P1 found by the third round: #593 (a manual import that replaces files can delete them and import nothing, on both 2.0.7.3849 and 3.1.6.5079; the app now warns before and reports after, it does not prevent it). P3: #594 (a monitor option after None left the artist unmonitored; fixed on `main` after v0.9.0-beta.1 (not in that release): any option but None now also monitors the artist and the sheet says so first). Manual import for music (deletion warning, album, release and track pickers) is not listed as fine while #593 is open.
-- P2: #420 (statistics: albums by type; the service page dashboard is done).
+- P2: #420 and #660 (statistics: albums by type is done; the service page dashboard is done).
 - Already fine and not to be redone: interactive search, add of an artist and of an album of a new artist, edit and delete of an artist, delete of a track file, offline cache, calendar of releases, Wanted lists.
 
 ## 3. Feature by feature
@@ -139,7 +139,7 @@ Left, in one place:
 |---|---|---|---|---|---|
 | Health and disk space | Read only, on Home and the service page. | Done | `lidarr_module.dart` (`LidarrSystemAdapter`); `packages/modules/lidarr/test/contract/health_test.dart` | none | |
 | Status, root folders, tasks, scheduled tasks, updates, events | A Status entry among the shortcuts of the service page opens the shared Status page (about, health, disk space, root folders with free space) and from it Scheduled tasks, Updates and Events with a level filter; read only. | Done | `packages/modules/lidarr/lib/src/adapters/system.dart` (`LidarrSystemAdapter`); `lidarr_module.dart` (`HealthProvider`); `packages/modules/lidarr/test/contract/system_test.dart` (recorded `command_list`, `system_task`, `update_list`, `log_info`, `log_warn`); `apps/arr_client/test/features/home/music_system_entry_test.dart` | none | No Test, Restart, Update or Backup (FR-019). Lidarr's root folders carry no unmapped folders, so none is counted. |
-| Statistics | Totals (artists, monitored, albums, tracks on disk, missing tracks, size), tracks on disk against missing in the state colours, artists by quality profile, size by artist (top ten), artists by type and by tag; each figure opens the library filtered to it; Show as table. | Partial | `apps/arr_client/lib/features/statistics/music_statistics_screen.dart`, `music_statistics_logic.dart`; `apps/arr_client/test/features/statistics/music_statistics_screen_test.dart` | #420 | Albums by type is not offered: the artist read carries no album types, and `GET album` takes one artist (`LidarrApi.albums`), so counting them would ask the server once per artist. Artists by type (person, group) is shown instead. |
+| Statistics | Totals (artists, monitored, albums, tracks on disk, missing tracks, size), tracks on disk against missing in the state colours, artists by quality profile, size by artist (top ten), artists by type and by tag, all albums by type (album, EP, single, broadcast, other; monitored or not); each figure except the size bars and the albums opens the library filtered to it; Show as table. | Done | `apps/arr_client/lib/features/statistics/music_statistics_screen.dart`, `music_composition_block.dart`, `music_statistics_logic.dart`; `LidarrLibraryAdapter.albumTypeCounts`; `packages/modules/lidarr/test/contract/album_types_test.dart`; `apps/arr_client/test/features/statistics/music_statistics_screen_test.dart` | #420 (closed), #660 | Albums by type is one `GET album` with no parameter, read when Statistics opens and on refresh, recorded on 3.1.6.5079 and 2.0.7.3849 (`album_library.json`); the library has no filter by album type, so those rows do not open it. The read is decoded off the UI isolate and not repeated by a rebuild; an answer over the 64 MiB limit is stated on that card with Retry. The size at which a real library reaches the limit, and the time to read it, are unmeasured (only a synthetic body was tried), and only this card is affected. [Decision](../decisions/2026-12-15-lidarr-statistics-albums-by-type.md). |
 | Notifications: imported, needs attention, health | Shared engine fed by Lidarr's history, queue and health. | Done | `packages/core/lib/src/background/notification_engine.dart`; `apps/arr_client/integration_test/notifications_test.dart` | none | Fake only; Lidarr not run on a real server (#414). |
 | Writes limited to the allow-list | No server configuration written. | Done | `packages/modules/lidarr/test/allow_list.dart`, `test/contract/allow_list_test.dart` | none | FR-019. |
 

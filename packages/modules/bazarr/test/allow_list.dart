@@ -74,6 +74,9 @@ final allowList = AllowList([
   ),
   AllowedRequest.read('api/movies/history', query: {..._page, 'radarrid': _id}),
   AllowedRequest.read(
+    'images/{series|movies}/MediaCover/{id}/{poster.jpg|poster-250.jpg|poster-500.jpg}',
+  ),
+  AllowedRequest.read(
     'api/history/stats',
     query: {
       'timeFrame': ParamRule.only({'week', 'month'}),

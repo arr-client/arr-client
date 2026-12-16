@@ -110,6 +110,7 @@ final class InstanceSession implements ServiceHttpClient, SessionAuthenticator {
 
     if (gone()) return dropped;
     final result = await _sendAs(used, request);
+    if (request.refusalIsLocal) return result;
     if (handler == null ||
         !_isExpired(handler, result, used.instance.authKind)) {
       if (result is Ok) _refused.remove(request.path);

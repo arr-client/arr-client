@@ -19,8 +19,8 @@ import '../../app/support.dart';
 final noon = DateTime(2026, 11, 26, 12);
 
 class StatsServer {
-  StatsServer({MediaKind kind = MediaKind.series})
-    : library = OrderedLibrary(itemKind: kind);
+  StatsServer({MediaKind kind = MediaKind.series, OrderedLibrary? library})
+    : library = library ?? OrderedLibrary(itemKind: kind);
 
   final OrderedLibrary library;
   final aired = <CalendarEvent>[];
@@ -219,6 +219,7 @@ class StatsHarness {
     bool music = false,
     bool books = false,
     bool wanted = false,
+    OrderedLibrary? library,
   }) async {
     tester.view
       ..physicalSize = size
@@ -232,6 +233,7 @@ class StatsHarness {
           : movies
           ? MediaKind.movie
           : MediaKind.series,
+      library: library,
     );
     final module = StatsModule(
       server,
@@ -282,6 +284,7 @@ class StatsHarness {
     WidgetTester tester, {
     double textScale = 1,
     bool trueBlack = false,
+    bool settled = true,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -305,7 +308,7 @@ class StatsHarness {
       ),
     );
     await settle(tester);
-    await tester.pumpAndSettle();
+    if (settled) await tester.pumpAndSettle();
   }
 
   Future<void> stop(WidgetTester tester) => app.stop(tester);

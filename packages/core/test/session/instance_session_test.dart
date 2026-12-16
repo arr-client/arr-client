@@ -971,6 +971,65 @@ void main() {
       expect(await latched(), isFalse);
     });
 
+    group('that is local to the request', () {
+      ServiceRequest local([String path = 'torrents']) =>
+          ServiceRequest(HttpMethod.get, path, refusalIsLocal: true);
+
+      test('with an API key leaves the instance usable', () async {
+        await edit(
+          authKind: AuthKind.apiKey,
+          credential: const Credential(apiKey: apiKey),
+        );
+        service.fixed['picture'] = 401;
+        service.fixed['torrents'] = 200;
+        final client = session();
+
+        final error = expectError(await client.send(local('picture')));
+        expect(error.failure, isA<AuthFailed>());
+        expect(await latched(), isFalse);
+
+        expectOk(await client.send(_read()));
+        expect(await latched(), isFalse);
+        expect(service.calls, ['GET /picture', 'GET /torrents']);
+      });
+
+      test('asks no key check and latches nothing', () async {
+        await edit(
+          authKind: AuthKind.apiKey,
+          credential: const Credential(apiKey: apiKey),
+        );
+        service.fixed['picture'] = 403;
+        service.fixed['me'] = 403;
+        final client = session(
+          header: ApiKeyHeader(
+            'X-Api-Key',
+            check: ApiKeyCheck(
+              path: 'me',
+              refuses: (response) => response.statusCode == 403,
+            ),
+          ),
+        );
+
+        final error = expectError(await client.send(local('picture')));
+
+        expect(error.failure, isA<Forbidden>());
+        expect(await latched(), isFalse);
+        expect(service.calls, ['GET /picture']);
+      });
+
+      test('with a login neither signs in again nor latches', () async {
+        final client = session();
+        expectOk(await client.send(_read()));
+        service.fixed['picture'] = 401;
+
+        expectFailure<AuthFailed>(await client.send(local('picture')));
+
+        expect(await latched(), isFalse);
+        expect(service.logins, hasLength(1));
+        expectOk(await client.send(_read()));
+      });
+    });
+
     test('that is not an expired session latches without a login', () async {
       final client = session();
       expectOk(await client.send(_read()));

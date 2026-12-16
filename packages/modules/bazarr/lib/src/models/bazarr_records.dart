@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 
 import 'health_text.dart';
+import 'poster_image.dart';
 
 JsonObject _object(Object? json) =>
     json is JsonObject ? json : throw const FormatException('Not an object');
@@ -131,23 +132,28 @@ SubtitleTitle movieTitle(JsonObject record) {
     hasProfile: _hasProfile(record),
     profileId: _profileId(record),
     monitored: _flag(record['monitored']),
+    poster: recordedPoster(record['poster'], kind: SubtitleKind.movie, id: id),
   );
 }
 
-SubtitleTitle seriesTitle(JsonObject record) => SubtitleTitle(
-  media: SubtitleMedia.series(_requireInt(record, 'sonarrSeriesId')),
-  title: _requireString(record, 'title'),
-  year: _year(record['year']),
-  missingCount: switch (record['episodeMissingCount']) {
-    final int count => count,
-    _ => 0,
-  },
-  episodeFileCount: _count(record['episodeFileCount']),
-  hasProfile: _hasProfile(record),
-  profileId: _profileId(record),
-  monitored: _flag(record['monitored']),
-  lastAired: _text(record['lastAired']),
-);
+SubtitleTitle seriesTitle(JsonObject record) {
+  final id = _requireInt(record, 'sonarrSeriesId');
+  return SubtitleTitle(
+    media: SubtitleMedia.series(id),
+    title: _requireString(record, 'title'),
+    year: _year(record['year']),
+    missingCount: switch (record['episodeMissingCount']) {
+      final int count => count,
+      _ => 0,
+    },
+    episodeFileCount: _count(record['episodeFileCount']),
+    hasProfile: _hasProfile(record),
+    profileId: _profileId(record),
+    monitored: _flag(record['monitored']),
+    lastAired: _text(record['lastAired']),
+    poster: recordedPoster(record['poster'], kind: SubtitleKind.series, id: id),
+  );
+}
 
 SubtitleTitle episodeTitle(JsonObject record) {
   final seriesId = _requireInt(record, 'sonarrSeriesId');

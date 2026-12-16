@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
 
 import '../api/bazarr_api.dart';
 import '../models/history_stats.dart';
@@ -14,6 +15,7 @@ final class BazarrSource {
     required this.logger,
     required this.cache,
     this.files,
+    this.artwork,
   });
 
   final String instanceId;
@@ -56,6 +58,10 @@ final class BazarrSource {
   final CacheScope cache;
 
   final FileChooser? files;
+
+  final ArtworkLoader? artwork;
+
+  final postersRefused = ValueNotifier<bool>(false);
 
   ServiceResult<T> guard<T>(
     ServiceResult<T> Function() request, {

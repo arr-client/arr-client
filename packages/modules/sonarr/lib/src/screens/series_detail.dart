@@ -14,6 +14,7 @@ import 'season_expansion.dart';
 import 'seen_series.dart';
 import 'series_facts.dart';
 import 'series_header_parts.dart';
+import 'series_steps.dart';
 import 'sonarr_actions.dart';
 import 'sonarr_controllers.dart';
 import 'sonarr_sources.dart';
@@ -228,6 +229,7 @@ class _SeriesBody extends ConsumerWidget {
             },
           ),
         ),
+        SliverToBoxAdapter(child: SeriesSteps(sourcesKey: key)),
       ],
     );
   }

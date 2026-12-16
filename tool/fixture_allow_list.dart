@@ -47,7 +47,7 @@ final _version = RegExp(
   r'(?:-(?:develop|nightly|beta|alpha|rc)(?:\.\d{1,4})?|(?:alpha|beta|rc)\d{1,2})?$',
 );
 final _mediaCover = RegExp(
-  r'^/MediaCover(/Albums|/Books)?(/\d{1,9})?'
+  r'^(/images/(series|movies))?/MediaCover(/Albums|/Books)?(/\d{1,9})?'
   r'/(poster|banner|fanart|cover|logo|clearlogo|disc|screenshot|headshot)'
   r'(-\d{2,4})?\.(jpg|jpeg|png)(\?(lastWrite=\d{1,20}|h=[0-9a-f]{20}))?$',
 );

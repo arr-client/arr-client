@@ -150,10 +150,14 @@ against one.
   disk, missing tracks and downloading), then the shortcuts. Missing is red, downloading purple,
   downloaded green and needs attention orange, each with an icon and a word.
 - **Statistics** (from the Lidarr page) shows the totals, tracks on disk against missing tracks, artists by
-  quality profile, the ten artists that take the most room, and artists by type and by tag. Each figure except the size bars opens
-  the library filtered to it, and each chart can be shown as a table. It is worked out from the artist list
-  the library already reads, so nothing more is asked of Lidarr. Albums by type is not shown: Lidarr gives
-  the albums of one artist at a time, so it would take a request per artist
+  quality profile, the ten artists that take the most room, artists by type and by tag, and **all albums
+  by type** (album, EP, single, broadcast, other; monitored or not). Each figure except the size bars and the
+  albums opens the library filtered to it, and each chart can be shown as a table. Everything but the albums is
+  worked out from the artist list the library already reads. The albums card asks Lidarr once for all its albums
+  when you open Statistics, and again only when you refresh or press Retry; it has its own progress bar. If the
+  answer is over the 64 MiB the app accepts, the card says the library is too large to count its album types
+  and offers Retry. The other figures are not affected either way. How large a library has to be to hit
+  that limit is not measured on a real big library (a synthetic estimate is in the decision record)
   ([#420](https://github.com/arr-client/arr-client/issues/420)).
 
 Lidarr 2.0.7 lists no images for the artists in its library, although it holds their posters. For an artist
@@ -168,7 +172,7 @@ screen.
   settings, after a preview and a question.
 - **No iCal address** and **no import of any folder by typing its path**; importing existing artists works from
   the folders of your root folders only.
-- **Not offered**: statistics of albums by type, a table view of the library, discovery of music (the discovery
+- **Not offered**: a table view of the library, discovery of music (the discovery
   source is Seerr, which has no music), and Lidarr's settings, import list setup, exclusions, root folders and
   metadata profiles. Do those in Lidarr.
 - **Read only**: import lists, and the status pages (version, health, disk space, scheduled tasks, updates and

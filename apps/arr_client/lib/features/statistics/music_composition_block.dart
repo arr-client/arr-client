@@ -19,6 +19,8 @@ class MusicCompositionBlock extends StatelessWidget {
     required this.stats,
     required this.profiles,
     required this.tags,
+    this.albumTypes = const [],
+    this.albumTypesState = const [],
     this.links,
     super.key,
   });
@@ -26,6 +28,8 @@ class MusicCompositionBlock extends StatelessWidget {
   final MusicStats stats;
   final Map<int, String> profiles;
   final Map<int, String> tags;
+  final List<AlbumTypeCount> albumTypes;
+  final List<Widget> albumTypesState;
   final StatLinks? links;
 
   @override
@@ -87,6 +91,8 @@ class MusicCompositionBlock extends StatelessWidget {
           (key) => '$key',
           open: (key) => links?.facet(facetArtistType, key as String),
         ),
+        ...albumTypesState,
+        _AlbumTypesCard(types: albumTypes),
         ranked(
           strings.statsChartArtistTags,
           stats.byTag,
@@ -140,6 +146,110 @@ class _SizeCard extends StatelessWidget {
             formatBytes(context, row.size),
           ],
       ],
+    );
+  }
+}
+
+String albumTypeText(AppLocalizations strings, String type) => switch (type) {
+  'Album' => strings.statsAlbumTypeAlbum,
+  'EP' => strings.statsAlbumTypeEp,
+  'Single' => strings.statsAlbumTypeSingle,
+  'Broadcast' => strings.statsAlbumTypeBroadcast,
+  'Other' => strings.statsAlbumTypeOther,
+  _ => type,
+};
+
+class _AlbumTypesCard extends StatelessWidget {
+  const _AlbumTypesCard({required this.types});
+
+  final List<AlbumTypeCount> types;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final sorted = [...types]
+      ..sort((a, b) {
+        final byCount = b.count.compareTo(a.count);
+        return byCount != 0 ? byCount : a.type.compareTo(b.type);
+      });
+    return linesCard(
+      context,
+      title: strings.statsChartAlbumTypes,
+      countHeading: strings.statsColAlbums,
+      lines: [
+        for (final type in sorted)
+          StatLine(label: albumTypeText(strings, type.type), count: type.count),
+      ],
+    );
+  }
+}
+
+class AlbumTypesFailure extends StatelessWidget {
+  const AlbumTypesFailure({
+    required this.name,
+    required this.failure,
+    required this.onRetry,
+    super.key,
+  });
+
+  final String name;
+  final ServiceFailure failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final tooLarge = switch (failure) {
+      MalformedResponse(:final tooLarge) => tooLarge,
+      _ => false,
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        color: theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ExcludeSemantics(
+                      child: Icon(
+                        Icons.error_outline,
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        tooLarge
+                            ? strings.statsAlbumTypesTooLarge
+                            : failureMessage(context, failure),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: onRetry,
+                  child: Text(
+                    UiLocalizations.of(context).retry,
+                    semanticsLabel: strings.calendarRetryService(name),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

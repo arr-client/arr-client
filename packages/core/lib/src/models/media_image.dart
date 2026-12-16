@@ -1,13 +1,20 @@
 import 'media_image_type.dart';
 
 final class MediaImage {
-  const MediaImage({required this.type, this.instancePath, this.remoteUrl});
+  const MediaImage({
+    required this.type,
+    this.instancePath,
+    this.remoteUrl,
+    this.refusalIsLocal = false,
+  });
 
   final MediaImageType type;
 
   final String? instancePath;
 
   final Uri? remoteUrl;
+
+  final bool refusalIsLocal;
 
   static final _poster = RegExp(r'^(.*/mediacover/\d+/poster)\.jpg(\?.*)?$');
 

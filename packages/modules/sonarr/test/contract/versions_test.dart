@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sonarr/sonarr_module.dart';
+import 'package:sonarr/src/screens/series_steps.dart';
 
 import 'manage_support.dart';
 import 'support.dart';
@@ -241,6 +242,34 @@ void main() {
         expect(probe.version, version);
         expect(probe.newerThanTested, version.startsWith('5'));
       });
+
+      test(
+        'the saved library steps through every series in title order',
+        () async {
+          await ok(harness.library.list());
+          final saved = await ok(harness.library.cachedList());
+          final ordered = [...saved!.value.cast<Series>()]
+            ..sort((a, b) {
+              final byTitle = a.sortTitle.compareTo(b.sortTitle);
+              return byTitle != 0
+                  ? byTitle
+                  : a.ref.remoteId.compareTo(b.ref.remoteId);
+            });
+
+          expect(ordered, hasLength(server.list('series').length));
+          for (var index = 0; index < ordered.length; index++) {
+            final steps = seriesNeighbours(saved.value, ordered[index].ref);
+            expect(
+              steps.previous?.ref,
+              index == 0 ? isNull : ordered[index - 1].ref,
+            );
+            expect(
+              steps.next?.ref,
+              index == ordered.length - 1 ? isNull : ordered[index + 1].ref,
+            );
+          }
+        },
+      );
 
       test('the library holds every series, as the server says', () async {
         final raw = server.list('series');

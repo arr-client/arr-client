@@ -14,7 +14,8 @@ import 'manage.dart';
 import 'monitor_options.dart';
 import 'queued_albums.dart';
 
-final class LidarrLibraryAdapter implements LibraryOrdering, RenameGated {
+final class LidarrLibraryAdapter
+    implements LibraryOrdering, RenameGated, AlbumTypeStatistics {
   LidarrLibraryAdapter(this._api, this._cache)
     : _writes = LidarrLibraryWrites(_api, _cache);
 
@@ -46,6 +47,16 @@ final class LidarrLibraryAdapter implements LibraryOrdering, RenameGated {
 
   @override
   List<MonitorOption> get monitorOptions => lidarrMonitorOptions;
+
+  @override
+  ServiceResult<List<AlbumTypeCount>> albumTypeCounts() async =>
+      switch (await _api.albumTypeCounts()) {
+        Ok(:final value) => Ok([
+          for (final MapEntry(:key, :value) in value.entries)
+            AlbumTypeCount(type: key, count: value),
+        ]),
+        Err(:final error) => Err(error),
+      };
 
   @override
   ServiceResult<List<LibraryItem>> list() async {

@@ -67,7 +67,7 @@ again.
 
 ## Manage requests and issues
 
-When your account may, **Discover** also has **Requests** and **Issues** tabs. Requests can be
+When your account may, **Discover** also has **Requests** and **Issues** tabs. A request that was made with a chosen quality profile shows it as "Quality profile: ..." in the list and in the question before it is approved or tried again; a request made with the server's defaults, or on Overseerr, shows none. Requests can be
 approved (asks first; it is sent to Radarr or Sonarr at once), declined (asks first), retried (asks first) or deleted (asks first; files and downloads stay). The app says what the server answered. Issues can
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
