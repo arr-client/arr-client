@@ -1,5 +1,8 @@
 library;
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:arr_client/features/statistics/music_statistics_logic.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,5 +73,113 @@ void main() {
     ]);
 
     expect(stats.downloading, 1);
+  });
+
+  group('most missing', () {
+    test('ranks monitored artists by missing tracks, ties by title', () {
+      final stats = MusicStats.of([
+        singer(1, tracks: 10, files: 4),
+        singer(2, tracks: 9, files: 3),
+        singer(3, tracks: 20, files: 4),
+        singer(4, tracks: 6),
+      ]);
+
+      expect(
+        [for (final row in stats.missingRanked) row.title],
+        ['Artist 3', 'Artist 1', 'Artist 2', 'Artist 4'],
+      );
+      expect(
+        [for (final row in stats.missingRanked) row.missing],
+        [16, 6, 6, 6],
+      );
+      expect(stats.missingRanked.first.tracks, 20);
+    });
+
+    test('leaves out unmonitored artists and counts what they miss', () {
+      final stats = MusicStats.of([
+        singer(1, tracks: 10, files: 4),
+        singer(2, tracks: 50, monitored: false),
+      ]);
+
+      expect(stats.missingRanked.map((row) => row.title), ['Artist 1']);
+      expect(stats.unmonitoredMissing, 50);
+    });
+
+    test('leaves out artists with no gap, no tracks or more files', () {
+      final stats = MusicStats.of([
+        singer(1, tracks: 10, files: 10),
+        singer(2),
+        singer(3, tracks: 4, files: 9),
+      ]);
+
+      expect(stats.missingRanked, isEmpty);
+      expect(stats.mostMissing, isEmpty);
+      expect(stats.unmonitoredMissing, 0);
+    });
+
+    test('shows ten rows at most', () {
+      final stats = MusicStats.of([
+        for (var id = 1; id <= 13; id++) singer(id, tracks: id),
+      ]);
+
+      expect(stats.missingRanked, hasLength(13));
+      expect(stats.mostMissing, hasLength(mostMissingLimit));
+      expect(stats.mostMissing.first.missing, 13);
+      expect(stats.mostMissing.last.missing, 4);
+    });
+
+    test('the gaps of every artist add up to the missing total', () {
+      final stats = MusicStats.of([
+        ...collection(),
+        singer(5, tracks: 7, files: 2),
+        singer(6, tracks: 9, files: 1, monitored: false),
+        singer(7, tracks: 3, files: 8),
+      ]);
+
+      final listed = stats.missingRanked.fold(
+        0,
+        (sum, row) => sum + row.missing,
+      );
+
+      expect(stats.unmonitoredMissing, 8);
+      expect(listed + stats.unmonitoredMissing, stats.missingTracks);
+      expect(stats.missingTracks, 35);
+    });
+
+    for (final version in ['3.1.6.5079', '2.0.7.3849']) {
+      test('adds up for the recorded artists of Lidarr $version', () {
+        final raw = jsonDecode(
+          File(
+            '../../packages/modules/lidarr/test/fixtures/$version/'
+            'artist.json',
+          ).readAsStringSync(),
+        ) as List<Object?>;
+        final artists = [
+          for (final (index, entry) in raw.indexed)
+            () {
+              final map = entry! as Map<String, Object?>;
+              final statistics = map['statistics']! as Map<String, Object?>;
+              return singer(
+                index + 1,
+                monitored: map['monitored']! as bool,
+                files: statistics['trackFileCount']! as int,
+                tracks: statistics['trackCount']! as int,
+              );
+            }(),
+        ];
+        final stats = MusicStats.of(artists);
+
+        final listed = stats.missingRanked.fold(
+          0,
+          (sum, row) => sum + row.missing,
+        );
+        expect(listed + stats.unmonitoredMissing, stats.missingTracks);
+        for (final row in stats.missingRanked) {
+          final artist = artists.singleWhere((a) => a.ref == row.ref);
+          expect(artist.monitored, isTrue);
+          expect(row.missing, artist.trackCount - artist.trackFileCount);
+        }
+      });
+    }
   });
 }
