@@ -496,13 +496,9 @@
   "@totalLengthFact": {
     "description": "Name of the fact that gives the playing time of an album."
   },
-  "tracksOnDiskFact": "Tracks on disk",
-  "@tracksOnDiskFact": {
-    "description": "Name of the fact that says how many tracks of an album have a file."
-  },
-  "tracksOnDisk": "{tracks, plural, one{{files} of 1 track} other{{files} of {tracks} tracks}}",
-  "@tracksOnDisk": {
-    "description": "How many tracks of an album have a file, of how many it has.",
+  "tracksOnDiskSentence": "{tracks, plural, one{{files} of 1 track on disk} other{{files} of {tracks} tracks on disk}}",
+  "@tracksOnDiskSentence": {
+    "description": "Under the bar on an artist or album page: how many tracks have a file, of how many.",
     "placeholders": {
       "files": {
         "type": "int",

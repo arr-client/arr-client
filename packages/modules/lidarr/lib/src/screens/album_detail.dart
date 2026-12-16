@@ -16,6 +16,7 @@ import 'lidarr_actions_controller.dart';
 import 'lidarr_controllers.dart';
 import 'lidarr_sources.dart';
 import 'track_file_card.dart';
+import 'tracks_on_disk.dart';
 
 class AlbumScreen extends ConsumerWidget {
   const AlbumScreen({required this.sources, required this.albumId, super.key});
@@ -202,9 +203,6 @@ class _AlbumBody extends ConsumerWidget {
     LidarrLocalizations strings,
   ) {
     final rating = album.ratings.firstOrNull;
-    final total = album.totalTrackCount > 0
-        ? album.totalTrackCount
-        : album.trackCount;
     final edition = album.editions
         .where((edition) => edition.monitored)
         .firstOrNull;
@@ -231,11 +229,6 @@ class _AlbumBody extends ConsumerWidget {
         ),
       if (album.duration case final duration?)
         (strings.totalLengthFact, trackLength(strings, duration)),
-      if (total > 0)
-        (
-          strings.tracksOnDiskFact,
-          strings.tracksOnDisk(album.trackFileCount, total),
-        ),
       if (edition != null)
         (
           strings.editionFact,
@@ -319,31 +312,45 @@ class _Header extends StatelessWidget {
       if (album.releaseDate case final date?)
         formatDay(context, DateTime(date.year, date.month, date.day)),
     ];
-    return CoverBeside(
-      cover: Artwork(
-        images: album.images,
-        types: const [MediaImageType.cover],
-        loader: sources.artwork,
-        width: coverWidth,
-        aspectRatio: 1,
-        placeholder: Icons.album_outlined,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(album.title, style: theme.textTheme.headlineSmall),
+    final total = album.totalTrackCount > 0
+        ? album.totalTrackCount
+        : album.trackCount;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CoverBeside(
+          cover: Artwork(
+            images: album.images,
+            types: const [MediaImageType.cover],
+            loader: sources.artwork,
+            width: coverWidth,
+            aspectRatio: 1,
+            placeholder: Icons.album_outlined,
           ),
-          if (facts.isNotEmpty) Text(facts.join(strings.separator)),
-          const SizedBox(height: 8),
-          ItemStateLine(album.state),
-          if (album.sizeOnDisk > 0) ...[
-            const SizedBox(height: 4),
-            Text(strings.sizeOnDisk(formatBytes(context, album.sizeOnDisk))),
-          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(album.title, style: theme.textTheme.headlineSmall),
+              ),
+              if (facts.isNotEmpty) Text(facts.join(strings.separator)),
+              const SizedBox(height: 8),
+              ItemStateLine(album.state),
+              if (album.sizeOnDisk > 0) ...[
+                const SizedBox(height: 4),
+                Text(
+                  strings.sizeOnDisk(formatBytes(context, album.sizeOnDisk)),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (total > 0) ...[
+          const SizedBox(height: 12),
+          TracksOnDisk(files: album.trackFileCount, tracks: total),
         ],
-      ),
+      ],
     );
   }
 }

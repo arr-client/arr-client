@@ -37,7 +37,7 @@ against one.
   tags (an empty value last), has quick filters for Monitored, Missing, Continuing and Ended, and
   filters by artist type, genre, metadata profile, quality profile and tag. With more than one server, the
   profiles and tags are listed under each server.
-- **An artist** shows its header, the monitored switch, **Search automatically** and **Interactive
+- **An artist** shows its header with a bar and "N of M tracks on disk" (green when every track has a file, orange otherwise, left out when there are no tracks), the monitored switch, **Search automatically** and **Interactive
   search**, the overview, its type, status, genres, rating, next and last album (what the server does not
   send is left out), the quality profile, metadata profile, tags and path, a button for each link to
   another site (more than six are behind **Show N links**, N being how many there are; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
@@ -45,8 +45,8 @@ against one.
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
   own switch monitors that album, and its search button asks first and then searches for that album. The three-dot **More actions** button has **Edit artist**, **Refresh
   metadata**, **Rescan files**, **Preview rename**, **Preview retag** and **Delete artist**.
-- **An album** shows its artist, the monitored switch, the same two searches, its genres, rating, total
-  length, how many of its tracks are on disk, the edition in use and a button for each link to another
+- **An album** shows its artist, a bar and "N of M tracks on disk" like the artist's, the monitored switch, the same two searches, its genres, rating, total
+  length, the edition in use and a button for each link to another
   site (what the server does not send is left out), its tracks by disc with number, length and state, and
   its history.
 - **A track's file** has its own card: whether the quality cutoff is met (an icon and words), the quality,
