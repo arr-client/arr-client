@@ -47,6 +47,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('shows a headshot when there is no poster, with its own icon', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ArtworkPoster(
+          kind: MediaKind.movie,
+          images: const [MediaImage(type: MediaImageType.headshot)],
+          artwork: _Pictures(),
+          width: 40,
+          icon: Icons.person_outline,
+        ),
+      ),
+    );
+    expect(find.byType(Image), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ArtworkPoster(
+          kind: MediaKind.movie,
+          images: const [],
+          artwork: _Pictures(),
+          width: 40,
+          icon: Icons.person_outline,
+        ),
+      ),
+    );
+    expect(find.byType(Image), findsNothing);
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
+    expect(find.byIcon(Icons.movie_outlined), findsNothing);
+  });
+
   group('sized files', () {
     final pixel = base64Decode(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',

@@ -1475,7 +1475,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 29 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 33 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
 1. **Dashboard** and **Shortcuts**, then **Needs attention** (one movie whose download Radarr will not
@@ -1539,6 +1539,12 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   line for a missing movie. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Delete.** The dialog names the movie, its folder, the file count and the size; files and import
   exclusion are off until chosen; cancelling sends nothing; the movie leaves the library.
+- [ ] **Cast and crew photos.** Open a movie with a cast. Expect each cast and crew row to show a round
+  40 dp photo beside the name and the character or job, a person icon where Radarr has no picture, and
+  no new request beyond the credits. Turn third-party artwork off: person icons and no picture request.
+  Scroll the cast and tap **Show all cast**: photos appear as the rows come into view. Themes: [ ], [ ],
+  [ ]. TalkBack reads each row as name and character or job, with no mention of the photo: [ ]. 200%: [ ].
+  300%: [ ].
 
 ### Activity, Wanted, calendar
 
