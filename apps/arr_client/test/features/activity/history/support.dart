@@ -174,6 +174,7 @@ HistoryEvent grab(
   int id, {
   String? title,
   int day = 1,
+  DateTime? at,
   HistoryEventType type = HistoryEventType.grabbed,
   String? downloadId,
   MediaKind? kind,
@@ -188,7 +189,7 @@ HistoryEvent grab(
 }) => HistoryEvent(
   id: id,
   eventType: type,
-  date: DateTime.utc(2026, 3, day, 12),
+  date: at ?? DateTime.utc(2026, 3, day, 12),
   sourceTitle: title ?? 'Release $id',
   downloadId: downloadId,
   episode: episode,
@@ -208,6 +209,7 @@ BlocklistEntry blocked(
   int id, {
   String? title,
   int day = 1,
+  DateTime? at,
   String? reason,
   DownloadProtocol protocol = DownloadProtocol.unknown,
   String? indexer,
@@ -218,7 +220,7 @@ BlocklistEntry blocked(
 }) => BlocklistEntry(
   id: id,
   sourceTitle: title ?? 'Release $id',
-  date: DateTime.utc(2026, 3, day, 12),
+  date: at ?? DateTime.utc(2026, 3, day, 12),
   quality: const Quality(id: 3, name: 'WEBDL-1080p'),
   reason: reason,
   protocol: protocol,

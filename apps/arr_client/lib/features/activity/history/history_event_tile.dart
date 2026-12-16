@@ -35,6 +35,7 @@ class HistoryEventTile extends StatelessWidget {
     this.event, {
     this.episode,
     this.instanceName,
+    this.showDay = true,
     this.markable = false,
     this.onMarkFailed,
     this.onOpen,
@@ -46,6 +47,8 @@ class HistoryEventTile extends StatelessWidget {
   final Episode? episode;
 
   final String? instanceName;
+
+  final bool showDay;
 
   final bool markable;
 
@@ -131,7 +134,13 @@ class HistoryEventTile extends StatelessWidget {
             if (episodeLabel != null) Text(episodeLabel),
             if (serverText(event.sourceTitle) case final title?) Text(title),
             Text(
-              strings.historyDateAndTime(
+              showDay
+                  ? strings.historyDateAndTime(
+                      formatDay(context, event.date),
+                      formatTime(context, event.date),
+                    )
+                  : formatTime(context, event.date),
+              semanticsLabel: strings.historyDateAndTime(
                 formatDay(context, event.date),
                 formatTime(context, event.date),
               ),

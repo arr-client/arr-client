@@ -6,6 +6,13 @@
 renamed, file deleted. An entry shows details such as the indexer, download client, release group
 and the server's message. A title's detail screen has its own history. Older events load on request.
 
+The list is grouped under day headings, newest first: **Today** and **Yesterday** when relative dates are on
+(Settings, Display), the full date otherwise. A day is the day on your phone, so an event just after local
+midnight sits under the new day. Each row then shows only its time; the full date is still read out with
+the row and shown in the event's details. The blocklist is grouped the same way. Loading older events adds
+rows under the right heading without repeating one. A heading is a heading for TalkBack and cannot be
+tapped.
+
 **Sonarr, Radarr and Lidarr history** can be filtered. Chips above the list choose one kind of event: All,
 Grabbed, Imported, Download failed, File deleted, File renamed or Download ignored (and, for Lidarr, File retagged), each with its icon
 and its word. **Filters** opens a sheet with quality and language (Lidarr: quality only), and for Sonarr series. Choices of

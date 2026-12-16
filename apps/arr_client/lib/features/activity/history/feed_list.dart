@@ -1,17 +1,21 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../calendar/calendar_tiles.dart';
+import '../../calendar/today.dart';
 import 'activity_feed.dart';
 
 typedef OlderLabels = ({String show, String failed, String retry});
 
-class FeedList<T> extends StatelessWidget {
+class FeedList<T> extends ConsumerWidget {
   const FeedList({
     required this.feed,
     required this.rowBuilder,
+    required this.dateOf,
     required this.controller,
     required this.emptyMessage,
     required this.older,
@@ -21,13 +25,14 @@ class FeedList<T> extends StatelessWidget {
 
   final FeedState<T> feed;
   final Widget Function(FeedRow<T> row) rowBuilder;
+  final DateTime Function(T item) dateOf;
   final ActivityFeed<T> controller;
   final String emptyMessage;
   final OlderLabels older;
   final List<Widget> head;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final sources = feed.sources;
     if (sources.every((s) => s.items == null && s.failure == null)) {
       final spinner = Center(
@@ -54,6 +59,26 @@ class FeedList<T> extends StatelessWidget {
           ),
     ];
     final rows = feed.rows;
+    final today = ref.watch(todayProvider);
+    final yesterday = addDays(today, -1);
+    final relative = showRelativeDates(context);
+    final strings = AppLocalizations.of(context);
+    String heading(DateTime day) {
+      final date = formatDay(context, day);
+      if (!relative) return date;
+      if (day == today) return strings.calendarTodayDate(date);
+      if (day == yesterday) return strings.homeYesterdayDate(date);
+      return date;
+    }
+
+    final entries = <({DateTime? day, int row})>[];
+    DateTime? previous;
+    for (final (index, row) in rows.indexed) {
+      final day = dayOf(dateOf(row.item));
+      if (day != previous) entries.add((day: day, row: index));
+      entries.add((day: null, row: index));
+      previous = day;
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final margin = EdgeInsets.symmetric(
@@ -121,13 +146,16 @@ class FeedList<T> extends StatelessWidget {
           child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.only(bottom: 8),
-            itemCount: above.length + rows.length + below.length,
+            itemCount: above.length + entries.length + below.length,
             itemBuilder: (context, index) {
               if (index < above.length) return above[index];
-              final row = index - above.length;
-              return row < rows.length
-                  ? inset(rowBuilder(rows[row]))
-                  : below[row - rows.length];
+              final at = index - above.length;
+              if (at >= entries.length) return below[at - entries.length];
+              final entry = entries[at];
+              if (entry.day case final day?) {
+                return DayHeading(heading(day), key: ValueKey(('day', day)));
+              }
+              return inset(rowBuilder(rows[entry.row]));
             },
           ),
         );
