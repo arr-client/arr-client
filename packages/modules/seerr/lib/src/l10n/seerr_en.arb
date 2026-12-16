@@ -398,6 +398,8 @@
   "@sortChangedOldest": {"description": "Order of the requests by the time they last changed."},
   "requestedBy": "Requested by {name}",
   "@requestedBy": {"description": "Who asked for a title.", "placeholders": {"name": {"type": "String"}}},
+  "requestProfile": "Quality profile: {name}",
+  "@requestProfile": {"description": "The quality profile that a request was made with, in the request list and in the question before approving or trying again.", "placeholders": {"name": {"type": "String"}}},
   "unnamedTitle": "{type}, TMDB {id}",
   "@unnamedTitle": {"description": "Stands for the name of a title that could not be read; type is Movie or Series.", "placeholders": {"type": {"type": "String"}, "id": {"type": "String"}}},
   "seasonList": "{count, plural, one{Season {seasons}} other{Seasons {seasons}}}",
