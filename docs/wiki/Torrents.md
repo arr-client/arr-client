@@ -15,6 +15,14 @@ disconnected, the free disk space, the totals it has downloaded and uploaded, an
 Warning, and they appear under Health and Disk space on Home. No notification is sent for them.
 Everything comes from the same read as the Torrents screen, so it costs no extra request.
 
+Under the counts, **Speed over the last minutes** draws two lines of what the app read while the page
+was open, up to the last 10 minutes: download as a solid line in purple with a down arrow, upload as a
+dashed line in green with an up arrow. The words under the title give the speed now and the highest in
+the window for each line, and **Show as table** gives the same numbers. Until two readings exist the
+page says it is collecting them. When qBittorrent cannot be read, the lines stop and say so: a missing
+reading is a gap, never a zero. qBittorrent keeps no history of speeds, so the graph is kept in memory
+only, starts again when you reopen the page and is never saved to the device.
+
 ## The board
 
 Each torrent is a tinted row with its state in words and an icon, a progress bar with the percent,

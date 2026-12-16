@@ -3513,6 +3513,10 @@ services** and **A long list**.
   and password of qBittorrent) and accepted certificates are kept.
 - [ ] **Light, dark and true black, and 300%.** The board, the torrent screen's three tabs, the page and the tile in each theme and at the largest text
   size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
+- [ ] **Speed graph.** Open the qBittorrent service page while a torrent downloads and another seeds: after two readings a solid purple line (download) and
+  a dashed green line (upload) appear with the speed now and the highest as text, a down and an up arrow in the legend, and **Show as table** gives the same
+  numbers. Pause the network: the lines stop with a message, no zero is drawn; reopen the page and the graph starts again. No request beyond the board's own,
+  nothing saved. Themes: [ ], [ ], [ ]. TalkBack: [ ] (reads the download and upload sentences). 200%: [ ]. 300%: [ ].
 - [ ] **A torrent with an error.** Make a torrent fail (a read-only folder): record the reason qBittorrent gives (5.x with Web API 2.17.0 or later) and
   whether the app shows it cut short and with addresses and paths hidden. No version of the round sent an error text.
 - [ ] **No writes.** Look for any button that pauses, removes, adds, sets a limit, a category or a tag, or opens qBittorrent's settings: there must be
