@@ -100,6 +100,10 @@ class _AlbumTypesRead
   bool offers(LibraryProvider provider) => provider is AlbumTypeStatistics;
 
   @override
+  Future<void> reload({String? instanceId, bool retry = false}) =>
+      retry ? super.reload(instanceId: instanceId) : Future.value();
+
+  @override
   ServiceResult<List<AlbumTypeCount>> read(LibraryProvider provider) =>
       (provider as AlbumTypeStatistics).albumTypeCounts();
 }

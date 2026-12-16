@@ -2085,7 +2085,7 @@ against these servers.
 
 `GET /api/v1/album` with no parameter answers every album of the library in one request on both versions, an empty
 list on an empty library, each album with `albumType`. 30 albums were 291 KB sanitised (about 10 KB each, the releases
-are embedded), so a library of several thousand albums is tens of MB; the app refuses an answer over 64 MB and says so
+are embedded), so a library of several thousand albums is tens of MB (a synthetic body of 6,000 albums, compact, is 35 MB; unmeasured on a real library); the app refuses an answer over 64 MiB and says so
 on that card only. Counts on both versions: Single 16, EP 12, Album 2.
 
 Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5079`, sanitised with
@@ -2360,7 +2360,7 @@ rename**, **Preview retag** and **Delete a track file**.
 ### Statistics, status, import
 
 - [ ] **Statistics.** Totals, tracks on disk against missing, artists by quality profile, type and tag, the
-  largest artists, **Albums by type** (its own progress and Retry; the figures add up to the albums of the library), **Show as table**, and a figure opens the library filtered to it. Themes: [ ], [ ], [ ].
+  largest artists, **All albums by type** (its own progress and Retry; the figures add up to the albums of the library, monitored or not; a library over the limit reads "too large" on this card only), **Show as table**, and a figure opens the library filtered to it. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
 - [ ] **Status, scheduled tasks, updates, events.** Each block reads on its own, events filter by level,
   and no control changes the server. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,6 +78,79 @@ void main() {
       harness.server.albums.clear();
 
       expect(await ok(_statistics(harness).albumTypeCounts()), isEmpty);
+    });
+
+    test('counts the monitored and the unmonitored albums alike', () async {
+      final harness = _library();
+      final raw = records('album_library');
+      harness.server.albums
+        ..clear()
+        ..addAll([
+          for (final (index, record) in raw.indexed)
+            {...record, 'monitored': index.isEven},
+        ]);
+
+      final counts = await ok(_statistics(harness).albumTypeCounts());
+
+      expect(
+        counts.fold<int>(0, (sum, count) => sum + count.count),
+        raw.length,
+      );
+      expect(
+        harness.server.albums.where((album) => album['monitored'] == true),
+        isNotEmpty,
+      );
+      expect(
+        harness.server.albums.where((album) => album['monitored'] == false),
+        isNotEmpty,
+      );
+    });
+
+    test(
+      'an answer over the size the app accepts is said as too large',
+      () async {
+        final harness = _library();
+        harness.server.overrides['album'] = const Err(
+          HttpError(MalformedResponse(tooLarge: true)),
+        );
+
+        final failure = await failureOf(_statistics(harness).albumTypeCounts());
+
+        expect(failure, isA<MalformedResponse>());
+        expect((failure as MalformedResponse).tooLarge, isTrue);
+        expect(harness.server.requests, hasLength(1));
+      },
+    );
+
+    test('an answer that is not a list of albums is malformed', () async {
+      for (final body in ['{"albums":[]}', '[1,2]', 'not json']) {
+        final harness = _library();
+        harness.server.overrides['album'] = FakeLidarr.body(body);
+
+        final failure = await failureOf(_statistics(harness).albumTypeCounts());
+
+        expect(failure, isA<MalformedResponse>(), reason: body);
+        expect((failure as MalformedResponse).tooLarge, isFalse);
+      }
+    });
+
+    test('counts a synthetic library of 6000 albums', () async {
+      final harness = _library();
+      final raw = records('album_library');
+      final synthetic = [
+        for (var i = 0; i < 6000; i++) {...raw[i % raw.length], 'id': i + 1},
+      ];
+      final body = jsonEncode(synthetic);
+      harness.server.overrides['album'] = FakeLidarr.body(body);
+
+      final watch = Stopwatch()..start();
+      final counts = await ok(_statistics(harness).albumTypeCounts());
+      watch.stop();
+
+      expect(counts.fold<int>(0, (sum, count) => sum + count.count), 6000);
+      expect(body.length, greaterThan(20 * 1024 * 1024));
+      expect(watch.elapsed, lessThan(const Duration(minutes: 1)));
+      printOnFailure('${body.length} bytes in ${watch.elapsedMilliseconds} ms');
     });
 
     test('says why when the server cannot be read', () async {

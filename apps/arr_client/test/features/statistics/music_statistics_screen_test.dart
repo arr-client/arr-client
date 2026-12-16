@@ -1,5 +1,8 @@
 library;
 
+import 'dart:async';
+
+import 'package:arr_client/features/statistics/music_composition_block.dart';
 import 'package:arr_client/features/statistics/music_statistics_screen.dart';
 import 'package:arr_client/features/statistics/statistics_screen.dart';
 import 'package:core/core.dart';
@@ -338,7 +341,7 @@ void main() {
       final harness = await start(tester);
       await harness.pump(tester);
 
-      expect(find.text('Albums by type'), findsOneWidget);
+      expect(find.text('All albums by type'), findsOneWidget);
       final order = [
         for (final name in ['Single', 'EP', 'Album', 'Broadcast', 'Soundtrack'])
           tester.getTopLeft(find.text(name).last).dy,
@@ -374,7 +377,7 @@ void main() {
       final harness = await start(tester, given: const []);
       await harness.pump(tester);
 
-      expect(find.text('Albums by type'), findsNothing);
+      expect(find.text('All albums by type'), findsNothing);
       expect(find.text('Artists by type'), findsOneWidget);
       await harness.stop(tester);
     });
@@ -386,7 +389,7 @@ void main() {
       _seed(harness);
       await harness.pump(tester);
 
-      expect(find.text('Albums by type'), findsNothing);
+      expect(find.text('All albums by type'), findsNothing);
       expect(find.text('Artists by type'), findsOneWidget);
       expect(find.text('Retry'), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
@@ -401,14 +404,14 @@ void main() {
       await harness.pump(tester);
 
       expect(find.text('Retry'), findsOneWidget);
-      expect(find.text('Albums by type'), findsNothing);
+      expect(find.text('All albums by type'), findsNothing);
       expect(find.text('Tracks on disk and missing'), findsOneWidget);
       expect(find.text('Artists by type'), findsOneWidget);
       library.countsFailure = null;
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(find.text('Retry'), findsNothing);
-      expect(find.text('Albums by type'), findsOneWidget);
+      expect(find.text('All albums by type'), findsOneWidget);
       expect(library.countsRead, 2);
       await harness.stop(tester);
     });
@@ -423,6 +426,129 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(library.countsRead, 2);
+      await harness.stop(tester);
+    });
+
+    testWidgets('says plainly that a library is too large, with Retry only', (
+      tester,
+    ) async {
+      final library = AlbumTypeLibrary()
+        ..countsFailure = const MalformedResponse(tooLarge: true);
+      final harness = await start(tester, library: library);
+      await harness.pump(tester);
+
+      expect(
+        find.textContaining('too large to count its album types'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('other figures are fine'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlbumTypesFailure),
+          matching: find.byIcon(Icons.error_outline),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('All albums by type'), findsNothing);
+      expect(find.text('Tracks on disk and missing'), findsOneWidget);
+      expect(find.textContaining('reply could not be read'), findsNothing);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(minutes: 5));
+      await tester.pumpAndSettle();
+      expect(library.countsRead, 1);
+
+      library.countsFailure = null;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(library.countsRead, 2);
+      expect(find.text('All albums by type'), findsOneWidget);
+      expect(find.textContaining('too large'), findsNothing);
+      await harness.stop(tester);
+    });
+
+    testWidgets('another failure does not claim the library is too large', (
+      tester,
+    ) async {
+      final library = AlbumTypeLibrary()..countsFailure = const Unreachable();
+      final harness = await start(tester, library: library);
+      await harness.pump(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(AlbumTypesFailure),
+          matching: find.byIcon(Icons.error_outline),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('too large'), findsNothing);
+      expect(find.text('Retry'), findsOneWidget);
+      await harness.stop(tester);
+    });
+
+    testWidgets('has its own progress bar while the albums are read', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final library = AlbumTypeLibrary()..countsGate = Completer<void>();
+      final harness = await start(tester, library: library);
+      await harness.pump(tester, settled: false);
+
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading from Tunes'), findsOneWidget);
+      expect(find.text('Tracks on disk and missing'), findsOneWidget);
+      expect(find.text('All albums by type'), findsNothing);
+      expect(library.countsRead, 1);
+
+      library.countsGate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text('All albums by type'), findsOneWidget);
+      expect(library.countsRead, 1);
+      semantics.dispose();
+      await harness.stop(tester);
+    });
+
+    testWidgets(
+      'keeps the figures it had, marked as saved, when a read fails',
+      (tester) async {
+        final library = AlbumTypeLibrary();
+        final harness = await start(tester, library: library);
+        await harness.pump(tester);
+        expect(find.textContaining('Saved data'), findsNothing);
+
+        library.countsFailure = const Unreachable();
+        await tester.tap(find.byTooltip('Refresh'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('All albums by type'), findsOneWidget);
+        expect(find.text('Single'), findsWidgets);
+        expect(find.textContaining('Saved data'), findsWidgets);
+        expect(find.text('Retry'), findsWidgets);
+        expect(library.countsRead, 2);
+        await harness.stop(tester);
+      },
+    );
+
+    testWidgets('is not read again by a rebuild or by coming back to the app', (
+      tester,
+    ) async {
+      final library = AlbumTypeLibrary();
+      final harness = await start(tester, library: library);
+      await harness.pump(tester);
+
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await tester.pumpAndSettle();
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await tester.pumpAndSettle();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(library.countsRead, 1);
+      tester.platformDispatcher.clearPlatformBrightnessTestValue();
       await harness.stop(tester);
     });
 
@@ -452,7 +578,7 @@ void main() {
         );
         await harness.pump(tester, textScale: scale);
 
-        expect(find.text('Albums by type'), findsWidgets);
+        expect(find.text('All albums by type'), findsWidgets);
         expect(tester.takeException(), isNull);
         await expectAccessibleThroughout(tester, pages: 200);
         semantics.dispose();

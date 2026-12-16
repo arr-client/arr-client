@@ -284,6 +284,7 @@ class StatsHarness {
     WidgetTester tester, {
     double textScale = 1,
     bool trueBlack = false,
+    bool settled = true,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -307,7 +308,7 @@ class StatsHarness {
       ),
     );
     await settle(tester);
-    await tester.pumpAndSettle();
+    if (settled) await tester.pumpAndSettle();
   }
 
   Future<void> stop(WidgetTester tester) => app.stop(tester);

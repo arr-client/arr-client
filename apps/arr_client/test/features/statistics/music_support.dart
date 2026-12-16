@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 
 import 'support.dart';
@@ -74,11 +76,14 @@ class AlbumTypeLibrary extends OrderedLibrary implements AlbumTypeStatistics {
 
   ServiceFailure? countsFailure;
 
+  Completer<void>? countsGate;
+
   var countsRead = 0;
 
   @override
   ServiceResult<List<AlbumTypeCount>> albumTypeCounts() async {
     countsRead++;
+    await countsGate?.future;
     final failure = countsFailure;
     return failure == null ? Ok(counts) : Err(failure);
   }

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../calendar/service_answer.dart';
 import '../home/home_section.dart';
 import 'collection_statistics_screen.dart';
 import 'music_composition_block.dart';
@@ -23,10 +24,16 @@ class MusicStatisticsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final albumTypes = ref.watch(statisticsAlbumTypesProvider(instanceId));
+    void retry() => unawaited(
+      ref
+          .read(statisticsAlbumTypesProvider(instanceId).notifier)
+          .reload(retry: true),
+    );
     return CollectionStatisticsScreen(
       instanceId: instanceId,
-      alsoRefresh: (ref) =>
-          ref.read(statisticsAlbumTypesProvider(instanceId).notifier).reload(),
+      alsoRefresh: (ref) => ref
+          .read(statisticsAlbumTypesProvider(instanceId).notifier)
+          .reload(retry: true),
       kind: MediaKind.artist,
       empty: strings.statsEmptyLibraryMusic,
       content: (library, links, named) {
@@ -42,15 +49,21 @@ class MusicStatisticsScreen extends ConsumerWidget {
             profiles: named(ServerOptionKind.qualityProfile),
             tags: named(ServerOptionKind.tag),
             albumTypes: albumTypes?.firstOrNull?.value ?? const [],
-            albumTypesState: homeServiceStates(
-              context,
-              albumTypes ?? const [],
-              onRetry: (_) => unawaited(
-                ref
-                    .read(statisticsAlbumTypesProvider(instanceId).notifier)
-                    .reload(),
-              ),
-            ),
+            albumTypesState: [
+              for (final answer
+                  in albumTypes ?? const <ServiceAnswer<AlbumTypeCount>>[])
+                if (answer.failure != null && answer.value == null)
+                  AlbumTypesFailure(
+                    key: ValueKey(answer.instanceId),
+                    name: answer.name,
+                    failure: answer.failure!,
+                    onRetry: retry,
+                  )
+                else
+                  ...homeServiceStates(context, [
+                    answer,
+                  ], onRetry: (_) => retry()),
+            ],
           ),
         ];
       },

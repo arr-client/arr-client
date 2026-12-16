@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:core/core.dart';
 import 'package:servarr/servarr.dart';
@@ -70,8 +71,18 @@ final class LidarrApi {
   ServiceResult<List<JsonObject>> albums(int artistId) =>
       shared.read('album', asObjects, query: _ofArtist(artistId));
 
-  ServiceResult<List<JsonObject>> allAlbums() =>
-      shared.read('album', asObjects);
+  ServiceResult<Map<String, int>> albumTypeCounts() async {
+    switch (await _http.send(
+      ServiceRequest(HttpMethod.get, '$_apiPath/album'),
+    )) {
+      case Err(:final error):
+        return Err(error.failure);
+      case Ok(:final value):
+        final bytes = value.bytes;
+        final counts = await Isolate.run(() => countAlbumTypes(bytes));
+        return counts == null ? const Err(MalformedResponse()) : Ok(counts);
+    }
+  }
 
   ServiceResult<JsonObject> album(int id) => shared.read('album/$id', asObject);
 
@@ -501,4 +512,23 @@ ServarrRefs _refs(String instanceId, JsonObject record) {
     item: ref(MediaKind.album, albumId),
     parent: ref(MediaKind.artist, record['artistId']),
   );
+}
+
+Map<String, int>? countAlbumTypes(List<int> bytes) {
+  try {
+    final json = jsonDecode(utf8.decode(bytes, allowMalformed: true));
+    if (json is! List<Object?>) return null;
+    final counts = <String, int>{};
+    for (final record in json) {
+      if (record is! Map<String, Object?>) return null;
+      final type = switch (record['albumType']) {
+        final String value when value.isNotEmpty => value,
+        _ => 'Other',
+      };
+      counts[type] = (counts[type] ?? 0) + 1;
+    }
+    return counts;
+  } on FormatException {
+    return null;
+  }
 }

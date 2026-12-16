@@ -49,24 +49,14 @@ final class LidarrLibraryAdapter
   List<MonitorOption> get monitorOptions => lidarrMonitorOptions;
 
   @override
-  ServiceResult<List<AlbumTypeCount>> albumTypeCounts() async {
-    final List<JsonObject> records;
-    switch (await _api.allAlbums()) {
-      case Ok(:final value):
-        records = value;
-      case Err(:final error):
-        return Err(error);
-    }
-    final counts = <String, int>{};
-    for (final record in records) {
-      final type = optionalText(record, 'albumType') ?? 'Other';
-      counts[type] = (counts[type] ?? 0) + 1;
-    }
-    return Ok([
-      for (final MapEntry(:key, :value) in counts.entries)
-        AlbumTypeCount(type: key, count: value),
-    ]);
-  }
+  ServiceResult<List<AlbumTypeCount>> albumTypeCounts() async =>
+      switch (await _api.albumTypeCounts()) {
+        Ok(:final value) => Ok([
+          for (final MapEntry(:key, :value) in value.entries)
+            AlbumTypeCount(type: key, count: value),
+        ]),
+        Err(:final error) => Err(error),
+      };
 
   @override
   ServiceResult<List<LibraryItem>> list() async {

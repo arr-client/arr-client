@@ -183,3 +183,73 @@ class _AlbumTypesCard extends StatelessWidget {
     );
   }
 }
+
+class AlbumTypesFailure extends StatelessWidget {
+  const AlbumTypesFailure({
+    required this.name,
+    required this.failure,
+    required this.onRetry,
+    super.key,
+  });
+
+  final String name;
+  final ServiceFailure failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final tooLarge = switch (failure) {
+      MalformedResponse(:final tooLarge) => tooLarge,
+      _ => false,
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        color: theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ExcludeSemantics(
+                      child: Icon(
+                        Icons.error_outline,
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        tooLarge
+                            ? strings.statsAlbumTypesTooLarge
+                            : failureMessage(context, failure),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: onRetry,
+                  child: Text(
+                    UiLocalizations.of(context).retry,
+                    semanticsLabel: strings.calendarRetryService(name),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

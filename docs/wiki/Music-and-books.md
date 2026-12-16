@@ -150,12 +150,14 @@ against one.
   disk, missing tracks and downloading), then the shortcuts. Missing is red, downloading purple,
   downloaded green and needs attention orange, each with an icon and a word.
 - **Statistics** (from the Lidarr page) shows the totals, tracks on disk against missing tracks, artists by
-  quality profile, the ten artists that take the most room, artists by type and by tag, and albums by type
-  (album, EP, single, broadcast, other). Each figure except the size bars and the albums opens
-  the library filtered to it, and each chart can be shown as a table. Everything but albums by type is worked
-  out from the artist list the library already reads. Albums by type asks Lidarr once for all its albums when you
-  open Statistics (and on refresh); it has its own progress bar and its own Retry, and a very large library
-  can be too big to read, which the card says
+  quality profile, the ten artists that take the most room, artists by type and by tag, and **all albums
+  by type** (album, EP, single, broadcast, other; monitored or not). Each figure except the size bars and the
+  albums opens the library filtered to it, and each chart can be shown as a table. Everything but the albums is
+  worked out from the artist list the library already reads. The albums card asks Lidarr once for all its albums
+  when you open Statistics, and again only when you refresh or press Retry; it has its own progress bar. If the
+  answer is over the 64 MiB the app accepts, the card says the library is too large to count its album types
+  and offers Retry. The other figures are not affected either way. How large a library has to be to hit
+  that limit is not measured on a real big library (a synthetic estimate is in the decision record)
   ([#420](https://github.com/arr-client/arr-client/issues/420)).
 
 Lidarr 2.0.7 lists no images for the artists in its library, although it holds their posters. For an artist
