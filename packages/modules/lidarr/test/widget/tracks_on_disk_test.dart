@@ -94,6 +94,28 @@ void main() {
       });
     }
 
+    for (final isArtist in [true, false]) {
+      final page = isArtist ? 'artist' : 'album';
+      testWidgets('the $page page of Lidarr $version has no bar when the '
+          'server sends no statistics', (tester) async {
+        useScreenSize(tester, narrowWidth, 4000);
+        final server = _server(version, 5, 12);
+        byId(server.artists, 1).remove('statistics');
+        byId(server.albums, 1).remove('statistics');
+        final screens = Screens(server: server);
+
+        await screens.open(
+          tester,
+          screens.harness.library.detailRoute(_ref(isArtist)),
+        );
+
+        expect(find.textContaining('tracks on disk'), findsNothing);
+        expect(find.textContaining('0 of 0'), findsNothing);
+        expect(_bars(tester), isEmpty);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     for (final scale in [largestTextScale, 3.0]) {
       for (final isArtist in [true, false]) {
         for (final trueBlack in [false, true]) {

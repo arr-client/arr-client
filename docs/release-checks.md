@@ -2237,7 +2237,7 @@ rename**, **Preview retag** and **Delete a track file**.
 
 ### Artist and album
 
-- [ ] **Artist page.** Open an artist. Expect the header, the monitored switch, **Search automatically**,
+- [ ] **Artist page.** Open an artist. Expect the header with a bar and "N of M tracks on disk" (green when every track has a file, orange otherwise, hidden without tracks), the monitored switch, **Search automatically**,
   **Interactive search**, the overview, type, status, genres, rating, next and last album where the server
   sends them, quality profile, metadata profile, tags, path, the links, the discography grouped by type
   with each album's secondary types, date, track count, state, monitor switch and search button, and the
@@ -2245,7 +2245,7 @@ rename**, **Preview retag** and **Delete a track file**.
   artist, Refresh metadata, Rescan files, Preview rename, Preview retag and Delete artist. A part that
   cannot be read says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Album page.** Open an album. Expect a link to its artist, the monitored switch, the search and
-  interactive search, Details (genres, rating, total length, tracks on disk, edition in use, disambiguation
+  interactive search, "N of M tracks on disk" with a bar under the header (green when complete, orange otherwise, hidden without tracks), Details (genres, rating, total length, edition in use, disambiguation
   and secondary types, where the server sends them), the links, **Change edition** when there is more than
   one edition, the tracks by disc with number, length and state, and the history of the album. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
