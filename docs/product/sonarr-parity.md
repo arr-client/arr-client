@@ -15,11 +15,11 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 82 |
+| Done | 83 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 12 |
-| Total | 94 |
+| Total | 95 |
 
 All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
 
@@ -117,6 +117,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | iCal feed link | Feed URL with API key. | Out of scope | Owner decision 2026-12-05 on #271: the app does not show or copy the iCal address, because it contains the API key. #271 closed as won't do. | #271 (closed) | |
 | RSS sync, search for missing | Toolbar. | Done | `features/server_commands/`; #321; #262 | #262 | On the commands screen, from the library toolbar (series and movies), the calendar top bar and the service page. |
 | Several services in one calendar | Not in Sonarr. | Done | `features/calendar/*` | none | Beyond Sonarr. |
+| Search a missing episode from a calendar row | Search from the episode modal of the calendar. | Done | `calendar/calendar_search.dart` (`ReleaseSearch`), `calendar_tiles.dart`, `week_grid.dart`; `apps/arr_client/test/features/calendar/calendar_search_test.dart`; `docs/decisions/2026-12-16-calendar-row-search.md` | #714 | A long press on a missing episode (agenda, month, Home Upcoming, week guide) opens Search and Interactive search, and a screen reader gets both as actions; the same for a missing movie, album or book of a service that can search. There is no swipe: the calendar tabs change by swipe. |
 
 ### Activity
 

@@ -69,6 +69,10 @@ In the Week view a daily show with episodes on several days is one wide cell, "D
 a bar of the statuses. Tap the cell or the name of the show to open it into a cell for each day, and tap
 the name again to close it.
 
+## Search from a row
+
+Press and hold a missing episode, in the agenda, the month list, the week guide or Upcoming on Home, to open a menu with **Search** and **Interactive search**. **Search** is the automatic search of the series page: it starts at once, without asking, and a message says that the service accepted it or why it did not. **Interactive search** opens the release page of the episode. While a search is being sent to a service, its rows offer neither. Only an episode that has aired, is monitored and has no file offers the menu; a downloaded, downloading, unaired or not monitored episode does not, and a press and hold on it opens it as a tap does. A movie, album or book that reads Missing offers the same when its service can search. A screen reader lists both as actions of the row, named with the title, and says that the row has a menu. The calendar has no swipe on a row, because swiping changes the view.
+
 ## Server commands
 
 The sync button in the top bar of the calendar opens **Server commands** for each service the calendar shows: Update all, RSS sync and Search all missing. Each asks first, says how many it covers when the server tells it, and is refused while the same command is already running on that server. With several services, each has its own heading. The button is missing when no service in the profile can run them. See the Sonarr and Radarr pages for what each command does.
