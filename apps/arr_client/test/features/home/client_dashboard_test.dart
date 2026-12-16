@@ -3,6 +3,7 @@ library;
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/home/dashboard/speed_graph.dart';
 import 'package:arr_client/features/home/service_page.dart';
 import 'package:arr_client/features/home/service_tiles.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
@@ -80,11 +81,13 @@ class _Module extends FakeModule {
 
   final _Server server;
   final _Health health;
+  final others = <String, _Server>{};
 
   @override
   T? capability<T extends Capability>(InstanceContext context) {
     final Capability? found = switch (T) {
-      const (DownloadProgressProvider) => server,
+      const (DownloadProgressProvider) =>
+        others[context.instance.name] ?? server,
       const (HealthProvider) => health,
       _ => null,
     };
@@ -93,7 +96,17 @@ class _Module extends FakeModule {
 }
 
 class _Harness {
-  _Harness._(this.app, this.server, this.health, this.id, this.tiles);
+  _Harness._(
+    this.app,
+    this.server,
+    this.health,
+    this.id,
+    this.tiles,
+    this.module,
+  );
+
+  final _Module module;
+  var now = _noon;
 
   final TestApp app;
   final _Server server;
@@ -115,7 +128,7 @@ class _Harness {
     final module = _Module(server, health);
     final app = await TestApp.start(tester, modules: [module]);
     final id = await app.add(module, 'Seedbox');
-    return _Harness._(app, server, health, id, tiles);
+    return _Harness._(app, server, health, id, tiles, module);
   }
 
   Future<void> pump(
@@ -124,6 +137,7 @@ class _Harness {
     bool trueBlack = false,
     ThemeMode mode = ThemeMode.system,
     void Function(String location)? onOpen,
+    String? pageId,
   }) async {
     final router = GoRouter(
       routes: [
@@ -142,7 +156,7 @@ class _Harness {
                     ),
                   ),
                 )
-              : ServicePage(instanceId: id),
+              : ServicePage(instanceId: pageId ?? id),
         ),
         GoRoute(
           path: '/instances/:id/:path(.*)',
@@ -157,7 +171,7 @@ class _Harness {
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(app.services),
-          clockProvider.overrideWithValue(() => _noon),
+          clockProvider.overrideWithValue(() => now),
         ],
         retry: (_, _) => null,
         child: MaterialApp.router(
@@ -209,6 +223,46 @@ ClientSummary _with({
   freeSpace: freeSpace,
   ratio: ratio,
 );
+
+ClientSummary _speeds(int down, int up) => ClientSummary(
+  downloading: 2,
+  completed: 5,
+  stalled: 0,
+  paused: 0,
+  errored: 0,
+  total: 7,
+  downSpeed: down,
+  upSpeed: up,
+  connection: ClientConnection.connected,
+);
+
+Future<void> _read(
+  WidgetTester tester,
+  _Harness harness, {
+  int seconds = 5,
+}) async {
+  harness.now = harness.now.add(Duration(seconds: seconds));
+  await _pull(tester);
+}
+
+Future<void> _pull(WidgetTester tester) async {
+  await tester.dragFrom(const Offset(200, 120), const Offset(0, 400));
+  await tester.pumpAndSettle();
+}
+
+SpeedPainter _painter(WidgetTester tester) =>
+    tester
+            .widget<CustomPaint>(
+              find.descendant(
+                of: find.byKey(const ValueKey('client-speed-chart')),
+                matching: find.byWidgetPredicate(
+                  (widget) =>
+                      widget is CustomPaint && widget.painter is SpeedPainter,
+                ),
+              ),
+            )
+            .painter!
+        as SpeedPainter;
 
 void main() {
   testWidgets('the page counts the torrents by state, in words and icons', (
@@ -394,8 +448,7 @@ void main() {
     final harness = await _Harness.start(tester, size: const Size(400, 2400));
     await harness.pump(tester);
     harness.server.failure = const Unreachable();
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
-    await tester.pumpAndSettle();
+    await _pull(tester);
 
     expect(find.text('Completed or seeding'), findsOneWidget);
     expect(find.textContaining('Saved data from'), findsWidgets);
@@ -555,6 +608,177 @@ void main() {
     await harness.stop(tester);
   });
 
+  testWidgets('says it collects readings until two exist, with no axes', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    await harness.pump(tester);
+
+    expect(find.textContaining('Collecting speed readings'), findsOneWidget);
+    expect(find.byKey(const ValueKey('client-speed-chart')), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('draws download and upload from the readings with words', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _speeds(1048576, 262144);
+    await harness.pump(tester);
+    harness.server.summaryValue = _speeds(3145728, 524288);
+    await _read(tester, harness);
+    harness.server.summaryValue = _speeds(2097152, 131072);
+    await _read(tester, harness);
+
+    expect(find.byKey(const ValueKey('client-speed-chart')), findsOneWidget);
+    expect(find.text('Speed over the last minutes'), findsOneWidget);
+    expect(
+      find.text(
+        'Download speed over the last minute, now 2.0 MiB/s, highest 3.0 MiB/s'
+        '\nUpload speed over the last minute, now 128.0 KiB/s, '
+        'highest 512.0 KiB/s',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Scale from 0 to 3.0 MiB/s'), findsOneWidget);
+    expect(find.text('Download, solid line'), findsOneWidget);
+    expect(find.text('Upload, dashed line'), findsOneWidget);
+    expect(find.text('Now'), findsOneWidget);
+    expect(find.text('1 minute ago'), findsOneWidget);
+    final painter = _painter(tester);
+    final colors = ItemStateColors.ofContext(
+      tester.element(find.byKey(const ValueKey('client-speed-chart'))),
+    );
+    expect(painter.down, colors.downloading.accent);
+    expect(painter.up, colors.downloaded.accent);
+    expect(
+      [for (final s in painter.samples) s.down],
+      [1048576, 3145728, 2097152],
+    );
+    expect([for (final s in painter.samples) s.up], [262144, 524288, 131072]);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('client-speed-legend-down')),
+        matching: find.byIcon(Icons.arrow_downward),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('client-speed-legend-up')),
+        matching: find.byIcon(Icons.arrow_upward),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('the graph makes no extra read and no write', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    await harness.pump(tester);
+    await _read(tester, harness);
+    await _read(tester, harness);
+
+    expect(harness.server.reads, 3);
+    await harness.stop(tester);
+  });
+
+  testWidgets('shows the table of the graph in the same words', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _speeds(1048576, 262144);
+    await harness.pump(tester);
+    harness.server.summaryValue = _speeds(3145728, 524288);
+    await _read(tester, harness);
+    await tester.ensureVisible(find.text('Show as table'));
+    await tester.tap(find.text('Show as table'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('client-speed-chart')), findsNothing);
+    expect(find.text('Highest'), findsOneWidget);
+    expect(find.text('3.0 MiB/s'), findsWidgets);
+    expect(find.text('512.0 KiB/s'), findsWidgets);
+    await harness.stop(tester);
+  });
+
+  testWidgets('a failed read is a gap in the lines, not a zero', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _speeds(1048576, 262144);
+    await harness.pump(tester);
+    harness.server.summaryValue = _speeds(2097152, 262144);
+    await _read(tester, harness);
+    harness.server.failure = const Unreachable();
+    await _read(tester, harness);
+
+    expect(
+      find.textContaining('could not be read at the last try'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('client-speed-chart')), findsOneWidget);
+    expect(
+      [for (final s in _painter(tester).samples) s.isGap],
+      [false, false, true],
+    );
+    expect(find.textContaining('last reading 2.0 MiB/s'), findsNWidgets(1));
+    expect(find.textContaining('now 2.0 MiB/s'), findsNothing);
+    expect(find.text('Last reading'), findsOneWidget);
+    expect(find.text('Now'), findsNothing);
+
+    harness.server.failure = null;
+    harness.server.summaryValue = _speeds(524288, 0);
+    await _read(tester, harness);
+
+    expect(
+      find.textContaining('could not be read at the last try'),
+      findsNothing,
+    );
+    expect(
+      [for (final s in _painter(tester).samples) s.isGap],
+      [false, false, true, false],
+    );
+    expect(find.textContaining('now 512.0 KiB/s'), findsOneWidget);
+    expect(find.text('Now'), findsOneWidget);
+    expect(find.textContaining('last reading'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('keeps only the last ten minutes of readings', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _speeds(1000, 0);
+    await harness.pump(tester);
+    for (var step = 1; step <= 14; step++) {
+      harness.server.summaryValue = _speeds(1000 * (step + 1), 0);
+      await _read(tester, harness, seconds: 60);
+    }
+
+    final samples = _painter(tester).samples;
+    expect(samples.last.at.difference(samples.first.at).inMinutes, 10);
+    expect(samples.first.down, 5000);
+    expect(find.textContaining('last 10 minutes'), findsWidgets);
+    await harness.stop(tester);
+  });
+
+  testWidgets('another instance has its own readings', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    final other = _Server();
+    harness.module.others['Archive'] = other;
+    final otherId = await harness.app.add(harness.module, 'Archive');
+    harness.server.summaryValue = _speeds(1048576, 262144);
+    other.summaryValue = _speeds(9437184, 7340032);
+    await harness.pump(tester, pageId: otherId);
+    other.summaryValue = _speeds(8388608, 6291456);
+    await _read(tester, harness);
+
+    final samples = _painter(tester).samples;
+    expect([for (final s in samples) s.down], [9437184, 8388608]);
+    expect([for (final s in samples) s.up], [7340032, 6291456]);
+    expect(find.textContaining('highest 9.0 MiB/s'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
   testWidgets('wraps long text on a small phone at 300% text', (tester) async {
     final harness = await _Harness.start(tester, size: const Size(320, 2400));
     harness.server.summaryValue = _with(
@@ -622,6 +846,55 @@ void main() {
       (server) => server.failure = const Unreachable(),
     ),
   ];
+  for (final (label, failing) in [
+    ('speed graph', false),
+    ('speed graph after a failed read', true),
+  ]) {
+    for (final scale in [1.0, 2.0, 3.0]) {
+      for (final (theme, dark, trueBlack) in [
+        ('light', false, false),
+        ('dark', true, false),
+        ('true black', true, true),
+      ]) {
+        testWidgets('is accessible at 320 dp and ${(scale * 100).round()}% '
+            'text, $label, $theme theme', (tester) async {
+          tester.platformDispatcher.platformBrightnessTestValue = dark
+              ? Brightness.dark
+              : Brightness.light;
+          addTearDown(
+            tester.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
+          final semantics = tester.ensureSemantics();
+          final harness = await _Harness.start(
+            tester,
+            size: const Size(320, 640),
+          );
+          harness.server.summaryValue = _speeds(1048576, 262144);
+          await harness.pump(tester, textScale: scale, trueBlack: trueBlack);
+          harness.server.summaryValue = _speeds(3145728, 524288);
+          await _read(tester, harness);
+          if (failing) {
+            harness.server.failure = const Unreachable();
+            await _read(tester, harness);
+          }
+
+          await tester.scrollUntilVisible(
+            find.byKey(const ValueKey('client-speed-chart')),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          expect(tester.takeException(), isNull);
+          await expectAccessibleThroughout(
+            tester,
+            pages: 200,
+            bothThemes: false,
+          );
+          semantics.dispose();
+          await harness.stop(tester);
+        });
+      }
+    }
+  }
   for (final (label, tiles, setup) in cases) {
     for (final scale in [1.0, 2.0, 3.0]) {
       for (final (theme, dark, trueBlack) in [

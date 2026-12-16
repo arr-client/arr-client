@@ -3543,6 +3543,10 @@ services** and **A long list**.
   and password of qBittorrent) and accepted certificates are kept.
 - [ ] **Light, dark and true black, and 300%.** The board, the torrent screen's three tabs, the page and the tile in each theme and at the largest text
   size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
+- [ ] **Speed graph.** Open the qBittorrent service page while a torrent downloads and another seeds: after two readings a solid purple line (download) and
+  a dashed green line (upload) appear with the speed now and the highest as text, a down and an up arrow in the legend, and **Show as table** gives the same
+  numbers. Pause the network: the lines stop with a message, no zero is drawn; reopen the page and the graph starts again. No request beyond the board's own,
+  nothing saved. Themes: [ ], [ ], [ ]. TalkBack: [ ] (reads the download and upload sentences). 200%: [ ]. 300%: [ ].
 - [ ] **Sort and Seeding chip.** With a downloading, a seeding, an idle seeding and a paused finished torrent: **Time left** puts the downloading one
   first and the finished ones last; **Ratio** puts the highest first; **Seeds** the most first; the **Seeding** chip counts and shows only the seeding
   ones (idle and forced included), with its icon and word in green, and the count it says to TalkBack matches the list. Themes: [ ], [ ], [ ]. TalkBack: [ ].
