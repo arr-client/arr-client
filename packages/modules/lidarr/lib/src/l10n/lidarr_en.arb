@@ -88,6 +88,32 @@
   "@albums": {
     "description": "Heading of an artist's albums before they are listed, or where there are none."
   },
+  "previousArtist": "Previous artist",
+  "@previousArtist": {
+    "description": "Button that opens the artist before this one in the library, in sort name order."
+  },
+  "nextArtist": "Next artist",
+  "@nextArtist": {
+    "description": "Button that opens the artist after this one in the library, in sort name order."
+  },
+  "previousArtistTo": "Previous artist: {artist}",
+  "@previousArtistTo": {
+    "description": "Spoken name of the button that opens the artist before this one.",
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "nextArtistTo": "Next artist: {artist}",
+  "@nextArtistTo": {
+    "description": "Spoken name of the button that opens the artist after this one.",
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
   "noAlbums": "No albums",
   "@noAlbums": {
     "description": "Shown for an artist without albums."
@@ -470,13 +496,9 @@
   "@totalLengthFact": {
     "description": "Name of the fact that gives the playing time of an album."
   },
-  "tracksOnDiskFact": "Tracks on disk",
-  "@tracksOnDiskFact": {
-    "description": "Name of the fact that says how many tracks of an album have a file."
-  },
-  "tracksOnDisk": "{tracks, plural, one{{files} of 1 track} other{{files} of {tracks} tracks}}",
-  "@tracksOnDisk": {
-    "description": "How many tracks of an album have a file, of how many it has.",
+  "tracksOnDiskSentence": "{tracks, plural, one{{files} of 1 track on disk} other{{files} of {tracks} tracks on disk}}",
+  "@tracksOnDiskSentence": {
+    "description": "Under the bar on an artist or album page: how many tracks have a file, of how many.",
     "placeholders": {
       "files": {
         "type": "int",

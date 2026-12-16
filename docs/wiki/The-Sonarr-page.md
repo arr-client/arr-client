@@ -1,6 +1,6 @@
 # The Sonarr page
 
-Open a Sonarr service from its tile on Home. Its page shows, from the top:
+Open a Sonarr service from its tile on Home. While episodes are missing, the tile shows a red "N missing" with an icon; with none, or when the service cannot be read, it shows nothing. Pulling Home down reads it again. Its page shows, from the top:
 
 - **Now and next**: a row of cards for what is on air at this moment and what airs next, soonest
   first. An episode is on air from its air time until its runtime is over (an hour when Sonarr does

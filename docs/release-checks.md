@@ -1559,6 +1559,9 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
 - [ ] **Wanted dates and calendar posters.** A movie row on Wanted shows its release date; a movie on the
   calendar shows its poster (a placeholder when third-party artwork is off). Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **Week guide posters.** Each row of the week guide starts with the poster of its show, movie, artist or
+  book, above the title (initials when there is none or third-party artwork is off); the daily-show row still
+  expands from its 48 dp header. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Calendar options.** **Show unmonitored** and a tag filter change the grid at once and are kept;
   a movie with three dates is on three days. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
@@ -1633,6 +1636,15 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   does nothing. Delete that movie in Radarr, reopen **Collections** without refreshing and tap it: expect
   "This movie is not in the library any more." and the screen unchanged. Themes: [ ], [ ], [ ]. TalkBack
   reads it as a button with "Opens the movie page": [ ]. 200%: [ ].
+- [ ] **The collection on a movie page.** Open the page of a movie that belongs to a collection with at
+  least one movie you lack. Expect a **Collection** section with the collection name and a strip of
+  posters: each with title, year and a state chip with icon and word (**Downloaded** green,
+  **Downloading** purple, **Missing** red, **Unreleased**, **On the exclusion list**), the movie of the
+  page marked **This movie**, and **Open collection**. Tap a movie you have: its page opens. A movie you
+  lack says **Not in your library** and does nothing. Stop the server and refresh: the strip stays with
+  its age, the reason and **Retry**; the rest of the page stays. Turn third-party artwork off: placeholders
+  and no picture request. Themes: [ ], [ ], [ ]. TalkBack reads each poster as one stop with title, year,
+  state and whether it opens: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Monitor a collection.** Turn the switch on and off. Expect one change in Radarr each time and the
   card to show what Radarr now holds; refused or lost answers say so and the switch shows the server's
   state after a re-read. Nothing is added by monitoring alone. Themes: [ ], [ ], [ ]. TalkBack: [ ].
@@ -2195,11 +2207,11 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 36 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 37 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **Album page**, **Track file card**.
+   **Artist page**, **Previous and next artist**, **Album page**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
@@ -2237,15 +2249,19 @@ rename**, **Preview retag** and **Delete a track file**.
 
 ### Artist and album
 
-- [ ] **Artist page.** Open an artist. Expect the header, the monitored switch, **Search automatically**,
+- [ ] **Artist page.** Open an artist. Expect the header with a bar and "N of M tracks on disk" (green when every track has a file, orange otherwise, hidden without tracks), the monitored switch, **Search automatically**,
   **Interactive search**, the overview, type, status, genres, rating, next and last album where the server
   sends them, quality profile, metadata profile, tags, path, the links, the discography grouped by type
   with each album's secondary types, date, track count, state, monitor switch and search button, and the
   history. More than six links are behind **Show N links**. The three-dot **More actions** button has Edit
   artist, Refresh metadata, Rescan files, Preview rename, Preview retag and Delete artist. A part that
   cannot be read says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Previous and next artist.** Open the Music tab once, then an artist in the middle, the first and
+  the last. Expect **Previous artist** and **Next artist** under the header, in sort name order, left out
+  at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
+  opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the artist: [ ]. 200%: [ ].
 - [ ] **Album page.** Open an album. Expect a link to its artist, the monitored switch, the search and
-  interactive search, Details (genres, rating, total length, tracks on disk, edition in use, disambiguation
+  interactive search, "N of M tracks on disk" with a bar under the header (green when complete, orange otherwise, hidden without tracks), Details (genres, rating, total length, edition in use, disambiguation
   and secondary types, where the server sends them), the links, **Change edition** when there is more than
   one edition, the tracks by disc with number, length and state, and the history of the album. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -2559,9 +2575,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 31 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 32 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Book page**.
+1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Previous and next author**, **Book page**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2593,6 +2609,10 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   **By release date** and **By series** (the series are asked only then; a failure offers **Retry series**
   and keeps the date list), each book with its switch and a search that asks first. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **Previous and next author.** Open the Authors tab once, then an author in the middle, the first and
+  the last. Expect **Previous author** and **Next author** under the header, in sort name order, left out
+  at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
+  opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the author: [ ]. 200%: [ ].
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
@@ -2824,6 +2844,10 @@ The steps that only a real server can answer are **Grab one** to **An expired re
   shown. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Summary, sort and find.** Tap All, Turned on, Paused and Turned off; sort by Name, Priority and State; type part of a name with a capital
   or an accent. The sort and state are kept after leaving; the typed name is not. TalkBack: [ ]. 200%: [ ].
+- [ ] **An indexer's figures and Search this indexer.** Each row shows **Last 30 days** with Queries, Grabs, Failed and Average response; an
+  indexer with failures or a slow average shows it in the warning colour with the word; one that was not asked says **No activity in this
+  period**. With Prowlarr's statistics failing, the rows still list under one warning with **Read the figures again**. **Search this indexer**
+  opens Search with only that indexer in Filters and sends nothing until Search is pressed. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **A paused indexer.** Make an indexer fail (stop its address), search, and reopen the board: it reads Paused with a time, not Turned on.
   After the time it reads Turned on again. TalkBack: [ ].
 - [ ] **The list when Prowlarr cannot be read.** Stop Prowlarr, open the Indexers tab: the last list shows with how old it is and why. TalkBack: [ ].
@@ -3513,6 +3537,10 @@ services** and **A long list**.
   and password of qBittorrent) and accepted certificates are kept.
 - [ ] **Light, dark and true black, and 300%.** The board, the torrent screen's three tabs, the page and the tile in each theme and at the largest text
   size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
+- [ ] **Sort and Seeding chip.** With a downloading, a seeding, an idle seeding and a paused finished torrent: **Time left** puts the downloading one
+  first and the finished ones last; **Ratio** puts the highest first; **Seeds** the most first; the **Seeding** chip counts and shows only the seeding
+  ones (idle and forced included), with its icon and word in green, and the count it says to TalkBack matches the list. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ]. 300%: [ ].
 - [ ] **A torrent with an error.** Make a torrent fail (a read-only folder): record the reason qBittorrent gives (5.x with Web API 2.17.0 or later) and
   whether the app shows it cut short and with addresses and paths hidden. No version of the round sent an error text.
 - [ ] **No writes.** Look for any button that pauses, removes, adds, sets a limit, a category or a tag, or opens qBittorrent's settings: there must be
@@ -3595,17 +3623,17 @@ Writes the app does not make (users, settings, servers, notification agents).
 | Manage | Deleting a request twice; approving a request that does not exist | S, J | Pass: `NotFound` |
 | Issues | Report an issue on a title, a report with an empty message, a member without the right, comment as a member and an administrator, resolve as the owner and as an administrator, reopen, the list for each kind of account, an issue that does not exist | S, J | Pass: the report came back `open`, type video, with the comment; an empty message is `Validation`; an account with no issue right was `Forbidden` and its list `Forbidden`; resolve and reopen answered; the member saw the issue; an issue that does not exist answered `500` and the app says the server failed, as the app maps any `500`. The server's wording for a missing issue is `Issue not found.` with `500` (recorded) |
 | Failure | The engine's first check, then two requests by a member, the same check again, an approval and a decline by the administrator, then the same again | S, J | Pass: nothing on the first check; two `pendingRequest` notices; nothing on the repeat; one `ownRequestUpdate` for the approval and one for the decline; nothing on the repeat. The engine offered `pendingRequest`, `ownRequestUpdate` and `failedRequest` to the administrator |
-| Failure | Stop Radarr, make an approved request, wait 3 s, read the failed list, the board and the health | S, J | Pass: the request became `failed` (status 4) in about 3 s and the list, the request itself and the board counted it (`failed=1` on S, `failed=2` on J, where the member's earlier approved request failed with it). **The servers did not report Radarr as unreachable**: `unreachable` stayed empty and the health read gave nothing on both servers (the `serviceErrors` of the failed-requests list come from a quality-profile call that the server caches for 3,600 s). The app's "servers Seerr cannot reach" warning was therefore **not proven by a real server**; only by the recorded fixture |
+| Failure | Stop Radarr, make an approved request, wait 3 s, read the failed list, the board and the health | S, J | Pass: the request became `failed` (status 4) in about 3 s and the list, the request itself and the board counted it (`failed=1` on S, `failed=2` on J, where the member's earlier approved request failed with it). **The servers did not report Radarr as unreachable**: `unreachable` stayed empty and the health read gave nothing on both servers, because the `serviceErrors` of the failed-requests list come from a quality-profile call that Seerr caches in memory for 3,600 s and Jellyseerr never sends them. A later recording on Seerr 3.5.2 with Radarr stopped settled it: after a restart of Seerr the first read named Radarr (`requests_failed_cold_cache.json`), with a warm cache it named none (`requests_failed_warm_cache.json`) ([#639](https://github.com/arr-client/arr-client/issues/639), decision of 2026-12-15). **A device check of the warning must restart Seerr after Radarr or Sonarr is stopped and before the app reads** |
 | Failure | The engine after the request failed, and again | S, J | Pass: one `failedRequest` notice per failed request (two on J), then nothing on the repeat |
 | Failure | Start Radarr and retry | S, J | Pass: `retry` answered `approved`, the failed list and the board were read again (`failed=0` on S; on J the member's other failed request stayed failed, as it was not retried), and the movie was in Radarr |
-| Failure | Stop the 4K Radarr and Sonarr, read the board and the health | S, J | Pass as above: nothing unreachable reported (not proven either way, for the same reason) |
+| Failure | Stop the 4K Radarr and Sonarr, read the board and the health | S, J | Pass as above: nothing unreachable reported, with a warm cache (see the cold cache recording above) |
 
 ### What the round settled and what it did not
 
 - Settled by real servers: the sign-in kinds and their refusals; the CSRF and cookie handling over the real `connect.sid` and `XSRF-TOKEN`; the form's plan and the server's answer agree for a member, for an
   administrator, for the 4K right and for an existing request; the destinations; request, list, board, approve, decline, retry, delete and issues on Seerr 3.5.2 and Jellyseerr 2.7.3, including the refusals in
   the servers' own words; Quick Connect on Seerr 3.5.2 and its absence on Jellyseerr 2.7.3; the three notice kinds of the engine on both.
-- Not settled: whether a stopped Radarr is shown as unreachable (the real servers did not say so within the run; [#639](https://github.com/arr-client/arr-client/issues/639)); why Sonarr held no series on Seerr 3.5.2 ([#640](https://github.com/arr-client/arr-client/issues/640)); why the form's block over quota differs ([#641](https://github.com/arr-client/arr-client/issues/641)); any notice on a device; any screen; Overseerr. The wire-level waits of a server with no
+- Not settled: why Sonarr held no series on Seerr 3.5.2 ([#640](https://github.com/arr-client/arr-client/issues/640)); why the form's block over quota differs ([#641](https://github.com/arr-client/arr-client/issues/641)); any notice on a device; any screen; Overseerr. The wire-level waits of a server with no
   network were not reproduced.
 - Found and not an app defect: Jellyseerr 2.7.3 does not refuse a repeated decision, a retry of a request that has not failed, or a member's delete of another member's request. The app
   makes none of those calls for such accounts.
@@ -3642,7 +3670,7 @@ New recordings, made from the containers above on 2026-12-12 and 13 (UTC), sanit
   the request list and the shelves; on Seerr, the `409` of a retry and the refusals.
 
 Not recorded and not claimed: Overseerr 1.35.0 (no writes, no sign-in), Quick Connect on Seerr (it was recorded before), the Account page's answers beyond `auth/me`, any real `downloadStatus`, a
-`serviceErrors` answer of a server that cannot reach Radarr (the real servers sent none), and anything from a phone.
+a cold-cache `serviceErrors` answer made in this round for a Sonarr that was stopped (the earlier recording `requests_failed.json`, #610, holds a Radarr and a Sonarr entry of servers that never answered, and the round's own recordings name Radarr only), and anything from a phone.
 
 ## Seerr screens: device checklist
 
@@ -3654,12 +3682,13 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Approve, decline, retry and delete.** Each asks first and names the status the server returned. TalkBack: [ ].
 - [ ] **A request whose answer is lost.** Request a movie, cut the connection as the answer would arrive, then refresh: the screen says the request arrived and shows the status; a request of another account is not called yours. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **A failed request.** Stop Radarr, request as an administrator, and see the failed request and the notice. TalkBack: [ ].
-- [ ] **Seerr page and Home tile.** The request counts, and whether a stopped Radarr or Sonarr shows as a server Seerr cannot reach (#639; the round did not see it). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Seerr page and Home tile.** The request counts, and, on Seerr only, whether a stopped Radarr or Sonarr shows as a server Seerr cannot reach (stop it, restart Seerr, then open the page: a warm cache shows nothing; Jellyseerr and Overseerr never show it; #639). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Requests list.** Colour, word and icon of each state, the filters by state, type and owner, and the sort. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Title page.** The state of each season, its episodes and the requests of the title; as a member, other accounts' requesters are not shown. TalkBack: [ ]. 200%: [ ].
 - [ ] **Server and quality profile.** As an account with the advanced request right, choose them by name in the form; as a member, no choice is offered. TalkBack: [ ].
 - [ ] **Quality profile of a request.** As an account with the advanced request right, request a movie with a chosen profile, then as an administrator open the request list: the row says "Quality profile: ..." and so does the question before Approve; a request made with the defaults says none. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Issues.** Open, Resolved and All with counts, a report on a series with a season and an episode, resolve and reopen. As a member the counts are the account's own and a line says so. TalkBack: [ ]. 200%: [ ].
+- [ ] **Home rows with poster and state colour (#679).** Overview with a waiting and an own request and an active download of a movie, an episode, an album and a book: each row shows its poster or cover, the request's standing as a chip with colour, icon and word, and the download's state badge; third-party artwork off gives the placeholder. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Account page.** Who is signed in and what the account may do; with an API key the page says it is the first administrator. TalkBack: [ ].
 - [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 
@@ -3667,6 +3696,11 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 - [ ] **Add service.** With a new profile, Home shows a card for each service (its coloured mark, its name and its category) under the sentence and the **Add service** button. **Add service** opens the picker: cards under Library, Downloads, Requests, Subtitles and Indexers, each with the mark, the name, the category, what the service is for and what the form asks for. Tap one: the form of that service opens (title "Add" and its name). Themes: [ ], [ ], [ ]. TalkBack: [ ] (each card is one button read as name, category, what it is for, what it asks for). 200%: [ ], 300%: [ ] (one column, nothing cut off).
 - [ ] **Services list.** Each service shows its coloured mark beside its name; a service whose type this build lacks shows the grey mark and "Not supported by this version". Themes: [ ], [ ], [ ]. TalkBack: [ ].
+
+## Missing count on the Home tile (#678): device checklist
+
+- [ ] **Missing on a Sonarr, Radarr, Lidarr and Readarr tile.** Expect a red "N missing" chip with an icon while the service has missing items, none when it has none, and the number the Wanted screen shows. Pull down on Home and the number is read again. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("12 missing" is in the tile's sentence). 200%: [ ]. 300%: [ ].
+- [ ] **A service that is down.** Its tile shows no missing count and no error of its own; the other tiles still show theirs. TalkBack: [ ].
 
 ## How to run them
 

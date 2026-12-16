@@ -44,6 +44,7 @@ best-effort basis; add them as Seerr (see
   that request (the Waiting filter a manager starts with, another state, Movies or Series, or Mine),
   they are switched to All, Movies and Series, and Everyone's, and a notice that stays until you close
   it says so. The choices are not put back afterwards; choose again if you want them.
+- Home's **Requests to approve** and **Your requests** rows show the title's poster (its initials, or an icon for a movie, when there is none or third-party artwork is off), and each request's standing as a chip with the same colour, icon and word as the Requests list: waiting (orange), approved or being fetched (purple), available (green), declined and failed (red).
 - A request quota screen shows how much of your account's limit is used, where the server has one.
 - An Account screen (the person icon on Discover) says who is signed in, what kind of account it is
   (local, Jellyfin, Emby or Plex), how the app signed in (email and password, media server account,
@@ -118,8 +119,8 @@ account that sees every issue that is the number on the whole server, and for an
 issues it reported the page and the tile say "your issues" and count only those. An account that may not
 see issues sees no such count, and if the count cannot be read the rest of the page stays as it is. The page
 also shows your request quota and opens Requests, Issues and Discover. If Seerr cannot reach one of its
-Radarr or Sonarr servers, the page and the tile show a warning with the server's name (newer Seerr
-versions report this; Overseerr and Jellyseerr 2.7 do not). No notification is offered for it.
+Radarr or Sonarr servers, the page and the tile show a warning with the server's name (only Seerr
+reports this, and only when its own list of quality profiles has just been emptied, for example right after Seerr restarts; Overseerr and Jellyseerr never do). No notification is offered for it.
 
 Seerr can also notify you; see [Notifications](Notifications).
 

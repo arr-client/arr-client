@@ -134,6 +134,64 @@ void main() {
       );
     });
 
+    test('names the server of a cold cache read by its name only', () async {
+      final http = _Server(
+        lists: {'failed': fixture('requests_failed_cold_cache')},
+      );
+
+      final board = valueOf(await _overview(http).board());
+      final issues = valueOf(await _health(http).health());
+
+      expect(
+        [for (final server in board.unreachable) (server.service, server.name)],
+        [('Radarr', 'redacted-3')],
+      );
+      expect(
+        [for (final issue in issues) issue.message],
+        ['Seerr cannot reach Radarr redacted-3'],
+      );
+      expect(issues.single.level, HealthLevel.warning);
+    });
+
+    test('warns about nothing on a warm cache read', () async {
+      final http = _Server(
+        lists: {'failed': fixture('requests_failed_warm_cache')},
+      );
+
+      final board = valueOf(await _overview(http).board());
+      final issues = valueOf(await _health(http).health());
+
+      expect(board.unreachable, isEmpty);
+      expect(board.counts.failed, 1);
+      expect(issues, isEmpty);
+    });
+
+    test('warns about nothing from a Jellyseerr 2.7.3 recording', () async {
+      final http = _Server(
+        product: Product.jellyseerr,
+        lists: {'failed': fixture('requests_failed', Product.jellyseerr)},
+      );
+
+      final board = valueOf(await _overview(http).board());
+      final issues = valueOf(await _health(http).health());
+
+      expect(board.unreachable, isEmpty);
+      expect(issues, isEmpty);
+    });
+
+    test('warns about nothing from an Overseerr 1.35.0 recording', () async {
+      final http = _Server(
+        product: Product.overseerr,
+        lists: {'failed': fixture('requests', Product.overseerr)},
+      );
+
+      final board = valueOf(await _overview(http).board());
+      final issues = valueOf(await _health(http).health());
+
+      expect(board.unreachable, isEmpty);
+      expect(issues, isEmpty);
+    });
+
     test('reads no unreachable server from an answer without any', () async {
       final http = _Server(
         product: Product.jellyseerr,

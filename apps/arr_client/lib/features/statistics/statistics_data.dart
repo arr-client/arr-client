@@ -61,11 +61,13 @@ class _IndexersRead
   bool offers(IndexerSearchProvider provider) => provider is IndexerStatistics;
 
   @override
-  ServiceResult<List<IndexerStat>> read(IndexerSearchProvider provider) =>
-      (provider as IndexerStatistics).indexerStatistics(
-        from: addDays(key.today, -key.days),
-        to: addDays(key.today, 1),
-      );
+  ServiceResult<List<IndexerStat>> read(IndexerSearchProvider provider) {
+    final window = indexerStatisticsWindow(key.today, key.days);
+    return (provider as IndexerStatistics).indexerStatistics(
+      from: window.from,
+      to: window.to,
+    );
+  }
 }
 
 class _SeriesRead extends ServiceReadNotifier<LibraryProvider, LibraryItem> {

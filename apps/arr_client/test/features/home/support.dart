@@ -9,6 +9,7 @@ import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -16,6 +17,73 @@ import 'package:ui/ui.dart';
 import '../../app/fake_library.dart';
 import '../../app/support.dart';
 import '../activity/queue/support.dart' show FakeQueue, step;
+
+class ArtworkSpy {
+  final asked = <Uri>[];
+  final served = <Uri>[];
+
+  Override get override => scopeProvider.overrideWith(() => _SpyScope(this));
+}
+
+class _SpyLoader implements ArtworkLoader {
+  _SpyLoader(this.spy, this.inner);
+
+  final ArtworkSpy spy;
+  final ArtworkLoader inner;
+
+  @override
+  ImageProvider<Object>? image(MediaImage image) {
+    final url = image.remoteUrl;
+    if (url != null) spy.asked.add(url);
+    final provider = inner.image(image);
+    if (url != null && provider != null) spy.served.add(url);
+    return provider;
+  }
+}
+
+class _SpyScope extends ScopeNotifier {
+  _SpyScope(this.spy);
+
+  final ArtworkSpy spy;
+
+  @override
+  ProfileScope? build() {
+    final services = ref.watch(appServicesProvider);
+    final changes = services.registry.changes.listen(
+      (scope) => state = _spied(scope, services.log),
+    );
+    ref.onDispose(changes.cancel);
+    return _spied(services.registry.scope, services.log);
+  }
+
+  ProfileScope? _spied(ProfileScope? scope, Logger log) => scope == null
+      ? null
+      : ProfileScope(
+          profileId: scope.profileId,
+          isCurrent: () => scope.isCurrent,
+          log: log,
+          instances: [
+            for (final active in scope.instances)
+              ActiveInstance(
+                module: active.module,
+                isCurrent: () => active.isCurrent,
+                connection: active.connection,
+                context: InstanceContext(
+                  instance: active.context.instance,
+                  http: active.context.http,
+                  artwork: _SpyLoader(spy, active.context.artwork),
+                  navigator: active.context.navigator,
+                  cache: active.context.cache,
+                  logger: active.context.logger,
+                  session: active.context.session,
+                  seen: active.context.seen,
+                  episodeColumns: active.context.episodeColumns,
+                  files: active.context.files,
+                ),
+              ),
+          ],
+        );
+}
 
 class FakeServer {
   final releases = <CalendarEvent>[];
@@ -371,6 +439,7 @@ class HomeHarness {
     bool overview = true,
     bool trueBlack = false,
     DisplayPreferences display = const DisplayPreferences(),
+    List<Override> overrides = const [],
   }) async {
     final router = createRouter(app.services.modules);
     addTearDown(router.dispose);
@@ -379,6 +448,7 @@ class HomeHarness {
         overrides: [
           appServicesProvider.overrideWithValue(app.services),
           clockProvider.overrideWithValue(() => now),
+          ...overrides,
         ],
         retry: (_, _) => null,
         child: MaterialApp.router(

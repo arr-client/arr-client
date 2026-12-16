@@ -28,6 +28,7 @@ against one.
 
 ## Music (Lidarr)
 
+- **Home**: the tile of a Lidarr or Readarr service shows a red "N missing" with an icon while albums or books are missing, and nothing when none are or it cannot be read.
 - **Library** has a **Music** tab with one tile for each artist: its state (Downloaded, Partly
   downloaded, Missing, Unmonitored, Unreleased, Downloading), each with an icon and a word as well as a
   colour, whether the artist is Continuing or Ended, and a progress bar with the tracks you have of the
@@ -37,16 +38,16 @@ against one.
   tags (an empty value last), has quick filters for Monitored, Missing, Continuing and Ended, and
   filters by artist type, genre, metadata profile, quality profile and tag. With more than one server, the
   profiles and tags are listed under each server.
-- **An artist** shows its header, the monitored switch, **Search automatically** and **Interactive
+- **An artist** shows its header with a bar and "N of M tracks on disk" (green when every track has a file, orange otherwise, left out when there are no tracks), the monitored switch, **Search automatically** and **Interactive
   search**, the overview, its type, status, genres, rating, next and last album (what the server does not
   send is left out), the quality profile, metadata profile, tags and path, a button for each link to
   another site (more than six are behind **Show N links**, N being how many there are; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
-  first), and the history of the artist. Each album in the discography shows its secondary types (Live,
+  first), and the history of the artist. **Previous artist** and **Next artist** under the header open the artist before and after this one in your library, in sort name order (the order of the library's sort by name), and are left out at the ends. They read the library the app saved on the phone and ask the server for nothing; until the Music tab has been opened once on this phone they are not shown. They replace the page, so **Back** returns to where you came from. Each album in the discography shows its secondary types (Live,
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
   own switch monitors that album, and its search button asks first and then searches for that album. The three-dot **More actions** button has **Edit artist**, **Refresh
   metadata**, **Rescan files**, **Preview rename**, **Preview retag** and **Delete artist**.
-- **An album** shows its artist, the monitored switch, the same two searches, its genres, rating, total
-  length, how many of its tracks are on disk, the edition in use and a button for each link to another
+- **An album** shows its artist, a bar and "N of M tracks on disk" like the artist's, the monitored switch, the same two searches, its genres, rating, total
+  length, the edition in use and a button for each link to another
   site (what the server does not send is left out), its tracks by disc with number, length and state, and
   its history.
 - **A track's file** has its own card: whether the quality cutoff is met (an icon and words), the quality,
@@ -205,7 +206,11 @@ and no Calibre library was tried. Both are listed as partly verified in
   a wide picture above the poster when the server has one. Missing values are left out. Its books can be
   ordered **By release date** or **By series**; the series come from one request, made only when you choose
   By series, and if it fails the app says so, offers Retry series and keeps the date list. Each book shows its
-  cover, release date, state, a monitor switch and a search button that asks first.
+  cover, release date, state, a monitor switch and a search button that asks first. **Previous author** and
+  **Next author** under the header open the author before and after this one in your library, in sort name
+  order (the order of the library's sort by name), and are left out at the ends. They read the library the
+  app saved on the phone and ask the server for nothing; until the Authors tab has been opened once on this
+  phone they are not shown. They replace the page, so **Back** returns to where you came from.
 - The **book page** shows the release date, rating, pages, genres, series, disambiguation and links, and the
   description of the monitored edition when the book has none. Each file shows its quality with whether the
   cutoff is met, the date added, the size and the audio facts the server sends.

@@ -193,12 +193,7 @@ void main() {
     await app.waitFor(find.text(strings.homeNothingPending));
 
     await app.switchProfile('Default');
-    await app.waitFor(
-      homeRequest(
-        comet.name,
-        '${strings.homeRequestApproved} · ${strings.homeRequestProcessing}',
-      ),
-    );
+    await app.waitFor(homeRequest(comet.name, strings.homeRequestApproved));
     expect(homeRequest(valley.name), findsNothing);
     expect(seerr.writes, hasLength(8));
   });

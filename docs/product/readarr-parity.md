@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 71 |
+| Done | 72 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 79 |
+| Total | 80 |
 
 Left, in one place:
 
@@ -62,6 +62,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Quick and facet filters | Monitored, Missing, Continuing, Ended, genre, metadata profile, quality profile, tag. | Done | `adapters/library_ordering.dart`; `shelf_test.dart` | none | The custom filter builder's date, count, size, path and rating rules are not offered. |
 | Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
 | Update all, RSS sync, Search all missing | Each confirmed in book words, with progress and outcome. | Done | `adapters/manage.dart` `ReadarrCommandAdapter`; `test/contract/library_commands_test.dart`; `apps/arr_client/test/features/server_commands/server_commands_books_test.dart` | #484 | |
+| Missing count on the Home tile | A red "N missing" chip with an icon on the tile of this service while any books are missing, nothing while there are none or it could not be read; one `wanted/missing` read of one row per instance (`LibraryCommands.missingCount`), refreshed by the pull-down. | Done | `apps/arr_client/lib/features/home/dashboard/missing_board_data.dart`; `service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/missing_tile_test.dart`; `docs/decisions/2026-12-16-service-tiles-missing-count.md` | #678 | |
 | Select mode: edit authors | Monitored, quality profile, metadata profile, Monitor new books and tags (`PUT author/editor`). | Done | `adapters/manage.dart` `bulkEdit`; `shelf_test.dart`; `books_library_test.dart` | none | No root folder (out of scope). |
 | Select mode: Monitoring (Bookshelf page), Rename, Delete | `POST bookshelf`, `RenameAuthor` and `DELETE author/{id}` for each; files and exclusion off by default. | Done | `adapters/manage.dart` `bulkMonitoring`, `bulkRename`, `bulkDelete`; `shelf_test.dart`; `books_library_test.dart` | none | `DELETE author/editor` is not used: it keeps files when asked to delete them. Rename is not sent while the server has renaming off, or its naming setting cannot be read. |
 | Search a Missing author or a selection | Confirmed `AuthorSearch`. | Done | `adapters/manage.dart` `ReadarrCommandAdapter.search`; `test/contract/command_test.dart`; `manage/selection_actions.dart` | none | Shared selection. |
@@ -74,6 +75,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 |---|---|---|---|---|---|
 | Poster, overview, state, size, profiles, tags, path | Read only sections. | Done | `lib/src/screens/author_detail.dart`; `test/widget/author_screens_test.dart` | none | |
 | Header facts: status, rating, genres, links, fanart, next and last book | Shown; missing values are left out; links are web addresses only; next and last book are worked out from the book list because the server's last book is unreliable. | Done | `author_detail.dart`; `screens/page_facts.dart` `authorFacts`; `test/widget/author_pages_test.dart`; `test/contract/page_test.dart` | #482 | |
+| Previous and next author arrows | Header. | Done | `lib/src/screens/author_steps.dart`, `author_detail.dart`; `test/widget/author_steps_test.dart`, `test/contract/author_steps_test.dart`; #672 | #672 (open) | Previous author and Next author under the header step through the saved library in sort name order (lower case, ties as the library list breaks them), replace the page and ask the server for nothing; they are left out at the ends, for one author and when no library is saved. |
 | Books of the author | A list with cover, series text, year and state, newest first. | Done | `author_detail.dart` `_BookRow`; `author_screens_test.dart` | none | |
 | Series tab | Books grouped by series in series order, or by release date; read once, only when chosen; a failure says so and keeps the list. | Done | `screens/author_books.dart`; `adapters/series.dart`; `test/widget/author_pages_test.dart`; `test/contract/page_test.dart` | #482 | |
 | Monitor switch and search on each book; edit several books | Each row has cover, release date, state, a monitor switch and a search that asks first; no request per row. Several books are edited from the Books shelf. | Done | `screens/book_row.dart`; `test/widget/author_pages_test.dart` | #482 | |

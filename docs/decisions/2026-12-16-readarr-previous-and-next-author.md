@@ -1,0 +1,13 @@
+---
+date: 2026-12-16
+title: "The author page has Previous author and Next author, stepping through the saved library in sort name order, with no new request (#672)"
+---
+
+The Readarr author page gets the two buttons Sonarr's series page got in #650 and Lidarr's artist page in #671, built the same way.
+
+- **Order.** The library the app saved on the phone (`LibraryProvider.cachedList`), by the author's sort name compared in lower case, which is the key of the library screen's sort by name. A tie is broken as the library list breaks it: by the place in the saved list, which the saved list keeps in id order as a number. It is not broken by comparing ids as text, which would put author 10 before author 9. The library screen's sort and filters are not used, and unmonitored authors count: the buttons do not depend on what the user last looked at.
+- **No request.** The buttons read the saved library only. Nothing is read from the server, no write is made, no fixture was recorded and no allow-list entry was added. A phone that has never opened the library, an author that is not in the saved list and a library of one author show no button; a neighbour deleted on the server since the library was saved opens the existing "no longer exists" page.
+- **Navigation.** A button replaces the page (`pushReplacement`), so Back returns to where the user came from and not through every author stepped over. A library reordered while the page is open changes the neighbours of the next page, not the buttons already shown.
+- **Place.** Under the header and the action buttons (the issue's wording), as on the Lidarr page. The Readarr module has its own private copy of the small button widget (48 dp, icon and word, the spoken name carries the author name), since modules do not share screens.
+- **Versions.** The recorded `author.json` of Readarr 0.4.18.2805 and Bookshelf 0.4.21.182 were used: the saved library of each steps through every author in sort name order. The wording and the order do not depend on the version.
+- **Tests.** Unit tests of the neighbours (ties of ids 9 and 10 in both list orders, mixed case, ends, one author, an author not held, unmonitored authors, non authors), widget tests of the page (both ends, a tie, nothing saved, one author, a library reordered on the server, no list read on a step, 48 dp targets, spoken names) and of 320 dp at 200% and 300% text in the light, dark and true black themes. A wrong neighbour, swapped neighbours, a wrap-around, a key without lower case, ids compared as text, a reversed tie-break and a push in place of a replacement each made tests fail. The screens were not run against a server and nothing ran on a device.

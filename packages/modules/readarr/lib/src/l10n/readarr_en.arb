@@ -1,5 +1,31 @@
 {
   "@@locale": "en",
+  "previousAuthor": "Previous author",
+  "@previousAuthor": {
+    "description": "Button that opens the author before this one in the library, in sort name order."
+  },
+  "nextAuthor": "Next author",
+  "@nextAuthor": {
+    "description": "Button that opens the author after this one in the library, in sort name order."
+  },
+  "previousAuthorTo": "Previous author: {author}",
+  "@previousAuthorTo": {
+    "description": "Spoken name of the button that opens the author before this one.",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "nextAuthorTo": "Next author: {author}",
+  "@nextAuthorTo": {
+    "description": "Spoken name of the button that opens the author after this one.",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
   "monitorAll": "All books",
   "@monitorAll": {
     "description": "Choice of what to monitor of an author, being added or already there: every book."

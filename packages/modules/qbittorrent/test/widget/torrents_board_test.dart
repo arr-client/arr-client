@@ -594,7 +594,7 @@ void main() {
       );
       await _open(tester, server);
 
-      expect(find.textContaining('left'), findsNothing);
+      expect(_inRow('All done', find.textContaining(' left')), findsNothing);
       expect(_inRow('All done', find.text('100%')), findsOneWidget);
     });
 
@@ -964,6 +964,272 @@ void main() {
       await _open(tester, _Server((_) => json(_full([]))));
 
       expect(find.text('Torrents: Downloads'), findsOneWidget);
+    });
+  });
+
+  group('sort by time left, ratio and seeds, and the Seeding chip', () {
+    final torrents = [
+      _torrent(
+        'Alpha show',
+        'downloading',
+        more: {'eta': 600, 'ratio': 0.2, 'num_seeds': 3},
+      ),
+      _torrent(
+        'Bravo film',
+        'uploading',
+        progress: 1,
+        more: {'ratio': 2.5, 'num_seeds': 40, 'upspeed': 900, 'eta': 5},
+      ),
+      _torrent(
+        'Charlie',
+        'stalledUP',
+        progress: 1,
+        more: {'ratio': 1.1, 'num_seeds': 7, 'eta': 300},
+      ),
+      _torrent(
+        'Delta',
+        'downloading',
+        more: {'eta': 60, 'ratio': -1, 'num_seeds': 12},
+      ),
+      _torrent('Echo', 'pausedUP', progress: 1, more: {'ratio': 9}),
+    ];
+    const names = ['Alpha show', 'Bravo film', 'Charlie', 'Delta', 'Echo'];
+
+    Future<_Server> open(
+      WidgetTester tester, {
+      Size size = const Size(400, 3000),
+      double textScale = 1,
+      ThemeData? theme,
+      FakeCache? cache,
+    }) async {
+      final server = _Server((_) => json(_full(torrents)));
+      await _open(
+        tester,
+        server,
+        size: size,
+        textScale: textScale,
+        theme: theme,
+        cache: cache,
+      );
+      return server;
+    }
+
+    testWidgets('orders by time left, ratio and seeds', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Time left'));
+      await tester.pumpAndSettle();
+      expect(_order(tester, names), [
+        'Delta',
+        'Alpha show',
+        'Bravo film',
+        'Charlie',
+        'Echo',
+      ]);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Ratio'));
+      await tester.pumpAndSettle();
+      expect(_order(tester, names), [
+        'Echo',
+        'Bravo film',
+        'Charlie',
+        'Alpha show',
+        'Delta',
+      ]);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Seeds'));
+      await tester.pumpAndSettle();
+      expect(_order(tester, names), [
+        'Bravo film',
+        'Delta',
+        'Charlie',
+        'Alpha show',
+        'Echo',
+      ]);
+    });
+
+    testWidgets('keeps the new sort and the Seeding chip in the cache', (
+      tester,
+    ) async {
+      final cache = FakeCache();
+      await open(tester, cache: cache);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Time left'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Seeding 2'));
+      await tester.pumpAndSettle();
+
+      expect(jsonDecode(cache.documents['qbittorrent.torrents.view']!.value), {
+        'sort': 'timeLeft',
+        'group': 'seeding',
+        'category': null,
+        'tag': null,
+      });
+    });
+
+    testWidgets('opens on a saved time left sort and Seeding chip', (
+      tester,
+    ) async {
+      final cache = FakeCache();
+      cache.documents['qbittorrent.torrents.view'] = Cached(
+        jsonEncode({'sort': 'timeLeft', 'group': 'seeding'}),
+        fetchedAt: DateTime.utc(2026),
+      );
+      await open(tester, cache: cache);
+
+      expect(_order(tester, names), ['Bravo film', 'Charlie']);
+      expect(find.text('Showing 2 of 5 torrents'), findsOneWidget);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Time left'))
+            .selected,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'Seeding 2'))
+            .selected,
+        isTrue,
+      );
+    });
+
+    testWidgets('falls back to name for a sort that is not known', (
+      tester,
+    ) async {
+      final cache = FakeCache();
+      cache.documents['qbittorrent.torrents.view'] = Cached(
+        jsonEncode({'sort': 'leechers'}),
+        fetchedAt: DateTime.utc(2026),
+      );
+      await open(tester, cache: cache);
+
+      expect(_order(tester, names), names);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Name'))
+            .selected,
+        isTrue,
+      );
+    });
+
+    testWidgets('the Seeding chip counts and shows only seeding torrents', (
+      tester,
+    ) async {
+      await open(tester);
+
+      expect(find.widgetWithText(FilterChip, 'Seeding 2'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Completed 3'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Downloading 2'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Seeding 2'));
+      await tester.pumpAndSettle();
+
+      expect(_order(tester, names), ['Bravo film', 'Charlie']);
+      expect(find.text('Showing 2 of 5 torrents'), findsOneWidget);
+      expect(find.byType(StateAccent), findsNWidgets(2));
+    });
+
+    testWidgets('the Seeding chip has its icon and word', (tester) async {
+      await open(tester);
+      final chip = find.widgetWithText(FilterChip, 'Seeding 2');
+
+      expect(
+        find.descendant(of: chip, matching: find.byIcon(Icons.upload)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the Seeding chip says its word and count', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester);
+
+      expect(find.bySemanticsLabel('Seeding: 2'), findsOneWidget);
+      final size = tester.getSize(find.widgetWithText(FilterChip, 'Seeding 2'));
+      expect(size.height, greaterThanOrEqualTo(48));
+      semantics.dispose();
+    });
+
+    testWidgets('says nothing matches when no torrent is seeding', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _Server((_) => json(_full([_torrent('Only', 'downloading')]))),
+      );
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Seeding 0'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No torrent matches the filters or the name.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Show every torrent'));
+      await tester.pumpAndSettle();
+      expect(find.text('Only'), findsOneWidget);
+    });
+
+    testWidgets('reads nothing more when the sort or the chip changes', (
+      tester,
+    ) async {
+      final server = await open(tester);
+      final reads = server.rids.length;
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Ratio'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Seeding 2'));
+      await tester.pumpAndSettle();
+
+      expect(server.rids.length, reads);
+    });
+
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        testWidgets('fits 320 dp at $scale x text in the $name theme', (
+          tester,
+        ) async {
+          final semantics = tester.ensureSemantics();
+          await open(
+            tester,
+            size: const Size(320, 640),
+            textScale: scale,
+            theme: theme,
+          );
+
+          await tester.tap(find.widgetWithText(FilterChip, 'Seeding 2'));
+          await tester.pumpAndSettle();
+
+          final scaffold = Theme.of(tester.element(find.byType(Scaffold)));
+          expect(scaffold.brightness, theme.brightness);
+          expect(
+            scaffold.scaffoldBackgroundColor,
+            theme.scaffoldBackgroundColor,
+          );
+          if (name == 'true black') {
+            expect(scaffold.scaffoldBackgroundColor, const Color(0xFF000000));
+          }
+          if (name == 'light') {
+            expect(scaffold.brightness, Brightness.light);
+          } else {
+            expect(scaffold.brightness, Brightness.dark);
+          }
+
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          expect(tester.takeException(), isNull);
+          semantics.dispose();
+        });
+      }
+    }
+
+    testWidgets('chip labels fit at 320 dp and 300% text', (tester) async {
+      await open(tester, size: const Size(320, 20000), textScale: 3);
+
+      expectChipLabelsFit(['Time left', 'Ratio', 'Seeds', 'Seeding 2']);
+      expect(tester.takeException(), isNull);
     });
   });
 }

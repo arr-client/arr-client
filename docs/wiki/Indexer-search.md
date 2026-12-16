@@ -82,6 +82,14 @@ under a notice that says how old it is and why it could not be refreshed.
 
 **History of this indexer** under an indexer opens the History tab for that one.
 
+Each indexer also shows its own figures for the last 30 days: Queries, Grabs, Failed and Average
+response. Failures and a slow average (two seconds or more) are shown in the warning colour with the
+word. An indexer that was not asked at all says "No activity in this period". If Prowlarr's figures
+cannot be read, the indexers are still listed under a warning with a button to read them again.
+
+**Search this indexer** opens the Search tab with only that indexer chosen in the Filters. It does not
+search: type a term and press Search, which costs a query at that indexer.
+
 ## Statistics
 
 The Prowlarr page has a **Statistics** entry. Choose 7, 30 or 90 days; the app asks Prowlarr for that
