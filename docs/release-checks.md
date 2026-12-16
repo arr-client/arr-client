@@ -1633,6 +1633,15 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   does nothing. Delete that movie in Radarr, reopen **Collections** without refreshing and tap it: expect
   "This movie is not in the library any more." and the screen unchanged. Themes: [ ], [ ], [ ]. TalkBack
   reads it as a button with "Opens the movie page": [ ]. 200%: [ ].
+- [ ] **The collection on a movie page.** Open the page of a movie that belongs to a collection with at
+  least one movie you lack. Expect a **Collection** section with the collection name and a strip of
+  posters: each with title, year and a state chip with icon and word (**Downloaded** green,
+  **Downloading** purple, **Missing** red, **Unreleased**, **On the exclusion list**), the movie of the
+  page marked **This movie**, and **Open collection**. Tap a movie you have: its page opens. A movie you
+  lack says **Not in your library** and does nothing. Stop the server and refresh: the strip stays with
+  its age, the reason and **Retry**; the rest of the page stays. Turn third-party artwork off: placeholders
+  and no picture request. Themes: [ ], [ ], [ ]. TalkBack reads each poster as one stop with title, year,
+  state and whether it opens: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Monitor a collection.** Turn the switch on and off. Expect one change in Radarr each time and the
   card to show what Radarr now holds; refused or lost answers say so and the switch shows the server's
   state after a re-read. Nothing is added by monitoring alone. Themes: [ ], [ ], [ ]. TalkBack: [ ].

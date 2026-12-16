@@ -55,6 +55,8 @@ movie with its year, runtime, release status and whether it is in the library. A
   sends the request a second time by itself. On a collection that is not monitored there is no button,
   because Radarr adds nothing for it; turn **Monitored** on first.
 
+On the page of a movie that belongs to a collection, a **Collection** section shows the other movies of it as a strip of posters. Each has its title, its year and a state with an icon and a word: **Downloaded**, **Downloading** or another state of a movie that your library has, **Missing** for a released movie that you lack, **Unreleased**, or **On the exclusion list**. The movie of the page is marked **This movie**. Tap a movie that your library has to open its page; a movie that you lack says **Not in your library** and does not open. **Open collection** opens the Collections screen. The strip is one read of the collections and writes nothing; if it fails, the section says why and offers **Retry** and the rest of the page stays. With third-party artwork off the posters are placeholders.
+
 The app does not change the root folder, quality profile, tags or path of a collection, and nothing is
 moved.
 
