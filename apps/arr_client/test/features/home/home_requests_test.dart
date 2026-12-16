@@ -179,6 +179,7 @@ Future<TestApp> _pump(
   List<_Module> also = const [],
   List<Override> overrides = const [],
   bool artwork = true,
+  bool trueBlack = false,
 }) async {
   tester.view
     ..physicalSize = size
@@ -211,7 +212,7 @@ Future<TestApp> _pump(
       retry: (_, _) => null,
       child: MaterialApp.router(
         theme: ArrTheme.light(),
-        darkTheme: ArrTheme.dark(),
+        darkTheme: ArrTheme.dark(trueBlack: trueBlack),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -739,6 +740,7 @@ void main() {
       Size size = const Size(400, 3000),
       double textScale = 1,
       List<Override> overrides = const [],
+      bool trueBlack = false,
     }) {
       final module = _Module('wishes', _requester);
       module.server('Wishes')
@@ -785,6 +787,7 @@ void main() {
         size: size,
         textScale: textScale,
         overrides: overrides,
+        trueBlack: trueBlack,
       );
     }
 
@@ -914,8 +917,35 @@ void main() {
 
         semantics.dispose();
         await tester.pump(const Duration(seconds: 11));
-      await app.stop(tester);
+        await app.stop(tester);
       });
     }
+
+    testWidgets('are accessible in true black at 320 dp and 300% text', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final app = await seeded(
+        tester,
+        size: const Size(320, 3000),
+        textScale: 3,
+        trueBlack: true,
+      );
+
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first))
+            .colorScheme
+            .surface,
+        const Color(0xFF000000),
+      );
+      expect(chipIn('Severance'), findsOneWidget);
+      await expectAccessibleThroughout(tester, bothThemes: false);
+
+      semantics.dispose();
+      await tester.pump(const Duration(seconds: 11));
+      await app.stop(tester);
+    });
   });
 }

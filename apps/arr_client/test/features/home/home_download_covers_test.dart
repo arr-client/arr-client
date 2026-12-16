@@ -82,13 +82,19 @@ Future<HomeHarness> _open(
   double textScale = 1,
   ArtworkSpy? spy,
   bool artwork = true,
+  bool trueBlack = false,
 }) async {
   final home = await HomeHarness.start(tester, now: _noon, size: size);
   _seed(home);
   if (!artwork) {
     await home.app.services.preferences.setLoadThirdPartyArtwork(false);
   }
-  await home.pump(tester, textScale: textScale, overrides: [?spy?.override]);
+  await home.pump(
+    tester,
+    textScale: textScale,
+    trueBlack: trueBlack,
+    overrides: [?spy?.override],
+  );
   await tester.pump(const Duration(milliseconds: 100));
   return home;
 }
@@ -181,4 +187,27 @@ void main() {
       await _finish(tester, home);
     });
   }
+
+  testWidgets('are accessible in true black at 320 dp and 300% text', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final home = await _open(
+      tester,
+      size: const Size(320, 4000),
+      textScale: 3,
+      trueBlack: true,
+    );
+
+    expect(
+      Theme.of(tester.element(find.byType(Scaffold).first)).colorScheme.surface,
+      const Color(0xFF000000),
+    );
+    expect(_in(_filmName, StateBadge), findsOneWidget);
+    await expectAccessibleThroughout(tester, bothThemes: false, pages: 90);
+    semantics.dispose();
+    await _finish(tester, home);
+  });
 }
