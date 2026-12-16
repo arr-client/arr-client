@@ -1,6 +1,7 @@
 library;
 
 import 'package:core/core.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -38,6 +39,39 @@ String titleFacts(SeerrLocalizations strings, DiscoveryTitle title) => [
   mediaTypeLabel(strings, title.mediaType),
   if (title.year case final year?) '$year',
 ].join(' · ');
+
+String? releaseLine(
+  BuildContext context,
+  SeerrLocalizations strings,
+  DateTime? date, {
+  required DateTime now,
+  required bool upcoming,
+}) {
+  if (date == null) return null;
+  final day = DateFormat.yMMMd(Localizations.localeOf(context).toString())
+      .format(date);
+  if (!upcoming || !showRelativeDates(context)) return day;
+  final days = DateTime.utc(
+    date.year,
+    date.month,
+    date.day,
+  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+  if (days < 0) return day;
+  final when = switch (days) {
+    0 => strings.releaseToday,
+    1 => strings.releaseTomorrow,
+    < 90 => strings.releaseInDays(days),
+    < 730 => strings.releaseInMonths(days ~/ 30),
+    _ => strings.releaseInYears(days ~/ 365),
+  };
+  return strings.releaseDateWhen(day, when);
+}
+
+String? genreLine(DiscoveryTitle title, Map<int, String>? names) {
+  if (names == null) return null;
+  final named = [for (final id in title.genreIds) ?names[id]].take(2);
+  return named.isEmpty ? null : named.join(', ');
+}
 
 class IconLine extends StatelessWidget {
   const IconLine(this.icon, this.text, {super.key});

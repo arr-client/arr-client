@@ -7,6 +7,10 @@ best-effort basis; add them as Seerr (see
 ## Ask for a title
 
 - **Discover**, **Browse** lists Trending, Popular and Upcoming titles and has a search.
+- Each row shows the release date (the first air date of a series) with a calendar icon, up to two lines of
+  the synopsis and the first two genres. On Upcoming the date also says "today", "tomorrow" or "in 12 days".
+  A title that has no date or synopsis shows no empty line, and a row is still shown when the genres could
+  not be read. The state of the request is shown as before, with a word and an icon.
 - If the server's own settings hide available, requested or blocklisted titles, Discover has a switch
   **Hide what is available or requested**. It starts on, says what the server hides and how many titles
   of the list it leaves out, and turns off to show everything with its state. It does not change a search.
