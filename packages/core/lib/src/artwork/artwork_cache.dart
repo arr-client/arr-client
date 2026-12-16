@@ -121,7 +121,7 @@ final class _Loader implements ArtworkLoader {
   ImageProvider<Object>? image(MediaImage image) {
     final path = image.instancePath;
     if (path != null) {
-      if (_instanceRequest(path) case final request?) {
+      if (_instanceRequest(path, image.refusalIsLocal) case final request?) {
         return _provider('instance\n$path', () => _fromInstance(request));
       }
     }
@@ -157,6 +157,7 @@ final class _Loader implements ArtworkLoader {
         Err(:final error) => throw ArtworkException(
           '${error.failure.runtimeType}',
           gone: error.failure is NotFound,
+          refused: error.failure is AuthFailed || error.failure is Forbidden,
         ),
       };
 
@@ -206,7 +207,7 @@ bool _isPicture(Uint8List bytes) {
 
 String _digest(String text) => sha256.convert(utf8.encode(text)).toString();
 
-ServiceRequest? _instanceRequest(String instancePath) {
+ServiceRequest? _instanceRequest(String instancePath, bool refusalIsLocal) {
   final reference = instancePath.split('#').first;
   final mark = reference.indexOf('?');
   final path = (mark < 0 ? reference : reference.substring(0, mark))
@@ -233,6 +234,7 @@ ServiceRequest? _instanceRequest(String instancePath) {
       segments.join('/'),
       query: query,
       maxBytes: ResponseLimit.artwork,
+      refusalIsLocal: refusalIsLocal,
     );
   } on ArgumentError {
     return null;

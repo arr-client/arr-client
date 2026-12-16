@@ -9,10 +9,12 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/bazarr_localizations.dart';
 import '../models/language_profile.dart';
+import 'bazarr_source.dart';
 import 'browse_view.dart';
 import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
+import 'poster_thumb.dart';
 import 'profile_label.dart';
 import 'read_controllers.dart';
 
@@ -113,6 +115,7 @@ class _BrowseBoardState extends ConsumerState<BrowseBoard> {
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return _Header(
+                    source: key.source,
                     pages: pages,
                     view: view,
                     series: series,
@@ -132,6 +135,7 @@ class _BrowseBoardState extends ConsumerState<BrowseBoard> {
                 if (index <= titles.length) {
                   return _Row(
                     titles[index - 1],
+                    source: key.source,
                     profiles: profiles,
                     onOpen: widget.onOpen,
                   );
@@ -153,6 +157,7 @@ class _BrowseBoardState extends ConsumerState<BrowseBoard> {
 
 class _Header extends StatelessWidget {
   const _Header({
+    required this.source,
     required this.pages,
     required this.view,
     required this.series,
@@ -164,6 +169,8 @@ class _Header extends StatelessWidget {
     required this.onRefresh,
     required this.onClear,
   });
+
+  final BazarrSource source;
 
   final Pages<SubtitleTitle> pages;
 
@@ -201,6 +208,7 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        PosterHint(source: source),
         _Summary(
           titles: pages.items,
           total: total,
@@ -436,9 +444,16 @@ class _NameBox extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.title, {required this.profiles, required this.onOpen});
+  const _Row(
+    this.title, {
+    required this.source,
+    required this.profiles,
+    required this.onOpen,
+  });
 
   final SubtitleTitle title;
+
+  final BazarrSource source;
 
   final ViewState<List<LanguageProfile>> profiles;
 
@@ -499,13 +514,14 @@ class _Row extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: StateAccent.toned(
         tone: tone,
-        child: InkWell(
+        child: Semantics(
+          container: true,
+          button: true,
+          label: label,
           onTap: () => onOpen(title.media),
-          child: Semantics(
-            container: true,
-            button: true,
-            label: label,
-            child: ExcludeSemantics(
+          child: ExcludeSemantics(
+            child: InkWell(
+              onTap: () => onOpen(title.media),
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(
                   start: StateAccent.barWidth + 12,
@@ -513,68 +529,83 @@ class _Row extends StatelessWidget {
                   top: 12,
                   bottom: 12,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        StateBadge(
-                          tone: tone,
-                          icon: look.icon,
-                          word: look.word,
-                          announce: false,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
+                    PosterThumb(
+                      source: source,
+                      image: title.poster,
+                      title: base,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                name,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  color: tone.onContainer,
+                              StateBadge(
+                                tone: tone,
+                                icon: look.icon,
+                                word: look.word,
+                                announce: false,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      name,
+                                      style: theme.textTheme.titleMedium
+                                          ?.copyWith(color: tone.onContainer),
+                                    ),
+                                    Text(
+                                      look.word,
+                                      style: onTone?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              Text(
-                                look.word,
-                                style: onTone?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              Icon(
+                                Icons.chevron_right,
+                                color: tone.onContainer,
                               ),
                             ],
                           ),
-                        ),
-                        Icon(Icons.chevron_right, color: tone.onContainer),
-                      ],
+                          if (series && files != null && files > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: LinearProgressIndicator(
+                                value: covered! / files,
+                                minHeight: 8,
+                                borderRadius: BorderRadius.circular(4),
+                                color: ItemStateColors.ofContext(context)
+                                    .downloaded
+                                    .accent,
+                                backgroundColor: tone.onContainer.withValues(
+                                  alpha: 0.25,
+                                ),
+                              ),
+                            ),
+                          if (facts.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Wrap(
+                                spacing: 12,
+                                runSpacing: 4,
+                                children: [
+                                  for (final (icon, text) in facts)
+                                    _Fact(icon: icon, text: text, tone: tone),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                    if (series && files != null && files > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: LinearProgressIndicator(
-                          value: covered! / files,
-                          minHeight: 8,
-                          borderRadius: BorderRadius.circular(4),
-                          color: ItemStateColors.ofContext(context)
-                              .downloaded
-                              .accent,
-                          backgroundColor: tone.onContainer.withValues(
-                            alpha: 0.25,
-                          ),
-                        ),
-                      ),
-                    if (facts.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Wrap(
-                          spacing: 12,
-                          runSpacing: 4,
-                          children: [
-                            for (final (icon, text) in facts)
-                              _Fact(icon: icon, text: text, tone: tone),
-                          ],
-                        ),
-                      ),
                   ],
                 ),
               ),

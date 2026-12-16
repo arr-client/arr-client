@@ -282,6 +282,8 @@
   "@browseLoadedNote": {"description": "Says what the summary covers while more pages remain."},
   "browseNotMonitored": "Not monitored",
   "@browseNotMonitored": {"description": "Fact: Sonarr or Radarr does not monitor the title."},
+  "postersRefused": "Posters are not shown: Bazarr gives pictures only to a signed-in web page, so they need Bazarr's web login to be off.",
+  "@postersRefused": {"description": "One line on the Browse and Wanted boards once Bazarr has refused a poster."},
   "browseNoProfileFact": "Bazarr never searches a title with no language profile.",
   "@browseNoProfileFact": {"description": "Fact of a title with no language profile."},
   "browseEpisodesCovered": "{covered} of {files} episodes have every subtitle",

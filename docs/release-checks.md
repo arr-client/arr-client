@@ -3095,10 +3095,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 41 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 42 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
-2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **A title with no language profile**.
+2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
 4. **History**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
@@ -3132,6 +3132,10 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Browse board.** Movies and series as coloured rows (Complete, Missing N, No language profile, No episode files), the summary chips that filter,
   the sort by name, most missing and last aired, the name box with a capital and an accent. The sort and filter are kept after leaving. When Bazarr
   cannot be read the last board shows with its age. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Posters on Browse and Wanted.** With Bazarr's web login off (1.6.2) or on Bazarr 1.5.0, each Browse and Wanted row shows the title's poster
+  at its start, and a title with none shows its initials. Switch Bazarr's web login on (Settings, General, Security, Authentication) and reopen the board:
+  the posters go, the rows keep their colours, words and icons, no error banner shows, and one line says posters need Bazarr's web login to be off.
+  Bazarr stays connected on the service page (its key is not marked rejected). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **A title with no language profile.** Orange, "No language profile: Bazarr does not search this title", with an icon, counted by the summary chip
   and absent from the Wanted tab. TalkBack: [ ]. 200%: [ ].
 - [ ] **A series and its episodes.** The bar "3 of 4 episodes have every subtitle", the episodes with their missing languages and file counts, and an

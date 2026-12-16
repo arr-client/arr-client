@@ -11,6 +11,7 @@ final class ServiceRequest {
     this.body,
     this.timeout,
     this.maxBytes = ResponseLimit.api,
+    this.refusalIsLocal = false,
   }) {
     if (!_staysUnderAddress(path)) {
       throw ArgumentError('Not a relative path', 'path');
@@ -30,6 +31,8 @@ final class ServiceRequest {
   final Duration? timeout;
 
   final int maxBytes;
+
+  final bool refusalIsLocal;
 
   static bool _staysUnderAddress(String path) {
     final segments = path.split('/');

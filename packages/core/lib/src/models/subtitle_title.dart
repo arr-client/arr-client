@@ -1,3 +1,4 @@
+import 'media_image.dart';
 import 'subtitle_file.dart';
 import 'subtitle_language.dart';
 import 'subtitle_media.dart';
@@ -15,6 +16,7 @@ final class SubtitleTitle {
     this.profileId,
     this.monitored,
     this.lastAired,
+    this.poster,
   });
 
   final SubtitleMedia media;
@@ -38,4 +40,6 @@ final class SubtitleTitle {
   final bool? monitored;
 
   final String? lastAired;
+
+  final MediaImage? poster;
 }
