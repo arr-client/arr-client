@@ -2567,9 +2567,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 31 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 32 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Book page**.
+1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Previous and next author**, **Book page**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2601,6 +2601,10 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   **By release date** and **By series** (the series are asked only then; a failure offers **Retry series**
   and keeps the date list), each book with its switch and a search that asks first. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **Previous and next author.** Open the Authors tab once, then an author in the middle, the first and
+  the last. Expect **Previous author** and **Next author** under the header, in sort name order, left out
+  at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
+  opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the author: [ ]. 200%: [ ].
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
