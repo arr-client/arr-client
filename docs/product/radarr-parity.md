@@ -14,11 +14,11 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 57 |
+| Done | 58 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 4 |
-| Total | 61 |
+| Total | 62 |
 
 Left, in one place:
 
@@ -62,6 +62,7 @@ Left, in one place:
 |---|---|---|---|---|---|
 | Detail: overview, year, runtime, genres, certification, ratings, studio, release dates, cast, crew, profile, path, file, history | Read only sections. | Done | `packages/modules/radarr/lib/src/screens/movie_detail*.dart`; `test/widget/movie_detail_test.dart`; `test/contract/options_credits_test.dart`, `item_history_test.dart` | none | |
 | Header facts: status chip, original language, collection name, minimum availability, tags, alternate titles, trailer, Missing line | Only what the server sends; nothing is invented from dates. | Done | `movie_detail_header.dart`, `movie_header_parts.dart`; `test/widget/movie_header_test.dart`; #360 | #350 (closed) | Leftover test gaps: #361. |
+| Previous and next movie buttons | Under the actions. | Done | `lib/src/screens/movie_steps.dart`, `movie_detail.dart`; `test/widget/movie_steps_test.dart`, `test/contract/movie_steps_test.dart`; #691 | #691 (open) | Previous movie and Next movie step through the saved library in sort title order (lower case, ties as the library list breaks them), replace the page and ask the server for nothing; they are left out at the ends, for one movie and when no library is saved. |
 | External links | TMDb, IMDb, Trakt, trailer (YouTube id checked). | Done | `movie_links.dart`; `movie_header_test.dart` | #350 (closed) | The `website` field is not linked. |
 | Monitored switch, search automatically, refresh, rescan | Each names its movie; reverts with the reason on refusal. | Done | `manage.dart`, `movie_actions_controller.dart`; `test/widget/movie_actions_test.dart`, `test/contract/command_test.dart`, `edit_test.dart` | none | |
 | Edit quality profile, tags, minimum availability | Whole record read again, only the changed fields sent. | Done | `manage.dart` `edit`; `apps/arr_client/lib/features/library/manage/edit_sheet.dart`; `edit_test.dart` ("keeps every other field", "applies to the movie as the server has it now") | none | No path field. |

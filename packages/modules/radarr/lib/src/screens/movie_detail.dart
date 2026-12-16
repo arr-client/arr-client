@@ -15,6 +15,7 @@ import 'movie_extras.dart';
 import 'movie_file_card.dart';
 import 'movie_header_parts.dart';
 import 'movie_links.dart';
+import 'movie_steps.dart';
 
 class MovieDetailScreen extends ConsumerWidget {
   const MovieDetailScreen({required this.source, super.key});
@@ -143,6 +144,7 @@ class _Content extends ConsumerWidget {
                 ),
               ),
             ),
+            inset(MovieSteps(source: source)),
             inset(DetailSlot(DetailSlotName.downloadProgress, item: movie.ref)),
             inset(
               DetailSlot(
