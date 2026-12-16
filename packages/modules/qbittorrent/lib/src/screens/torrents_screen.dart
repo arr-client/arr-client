@@ -204,6 +204,9 @@ class _Header extends StatelessWidget {
                   TorrentSort.progress => strings.torrentsSortProgress,
                   TorrentSort.speed => strings.torrentsSortSpeed,
                   TorrentSort.size => strings.torrentsSortSize,
+                  TorrentSort.timeLeft => strings.torrentsSortTimeLeft,
+                  TorrentSort.ratio => strings.torrentsSortRatio,
+                  TorrentSort.seeds => strings.torrentsSortSeeds,
                 },
                 selected: view.sort == sort,
                 onSelected: (_) => viewController.sortBy(sort),
@@ -339,7 +342,9 @@ class _Summary extends StatelessWidget {
       );
     }
 
-    int count(TorrentGroup group) => snapshot.counts[group] ?? 0;
+    int count(TorrentGroup group) => group == TorrentGroup.seeding
+        ? snapshot.seedingCount
+        : snapshot.counts[group] ?? 0;
     final total = snapshot.items.length;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -374,6 +379,14 @@ class _Summary extends StatelessWidget {
             ),
             word: strings.torrentsWordCompleted,
             count: count(TorrentGroup.completed),
+          ),
+          chip(
+            group: TorrentGroup.seeding,
+            icon: Icons.upload,
+            tone: colors.downloaded,
+            label: strings.torrentsGroupSeeding(count(TorrentGroup.seeding)),
+            word: strings.torrentsWordSeeding,
+            count: count(TorrentGroup.seeding),
           ),
           chip(
             group: TorrentGroup.paused,
