@@ -8,6 +8,7 @@ import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/onboarding/certificate_review.dart';
 import 'package:arr_client/features/onboarding/failure_text.dart';
 import 'package:arr_client/features/onboarding/instance_form_screen.dart';
+import 'package:arr_client/features/onboarding/service_choices.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,7 +116,13 @@ Future<void> enter(WidgetTester tester, String name, String text) async {
 
 Future<void> openForm(WidgetTester tester) async {
   await press(tester, button('Add service'));
-  await press(tester, find.widgetWithText(ListTile, 'Films'));
+  await press(
+    tester,
+    find.descendant(
+      of: find.widgetWithText(ServiceChoiceCard, 'Films'),
+      matching: find.text('Films'),
+    ),
+  );
 }
 
 Future<void> fill(WidgetTester tester) async {

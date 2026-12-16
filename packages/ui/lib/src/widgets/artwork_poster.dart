@@ -15,6 +15,7 @@ class ArtworkPoster extends StatelessWidget {
     required this.width,
     this.title,
     this.full = false,
+    this.icon,
     super.key,
   });
 
@@ -30,6 +31,8 @@ class ArtworkPoster extends StatelessWidget {
 
   final bool full;
 
+  final IconData? icon;
+
   static const _step = 64;
 
   @override
@@ -43,15 +46,20 @@ class ArtworkPoster extends StatelessWidget {
             color: colors.surfaceContainerHighest,
             child: ExcludeSemantics(
               child: Center(
-                child: Icon(switch (kind) {
-                  MediaKind.series ||
-                  MediaKind.episode => Icons.theaters_outlined,
-                  MediaKind.artist ||
-                  MediaKind.album ||
-                  MediaKind.track => Icons.album_outlined,
-                  MediaKind.author || MediaKind.book => Icons.book_outlined,
-                  MediaKind.movie => Icons.movie_outlined,
-                }, color: colors.onSurfaceVariant),
+                child: Icon(
+                  icon ??
+                      switch (kind) {
+                        MediaKind.series ||
+                        MediaKind.episode => Icons.theaters_outlined,
+                        MediaKind.artist ||
+                        MediaKind.album ||
+                        MediaKind.track => Icons.album_outlined,
+                        MediaKind.author ||
+                        MediaKind.book => Icons.book_outlined,
+                        MediaKind.movie => Icons.movie_outlined,
+                      },
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ),
           );
@@ -59,7 +67,12 @@ class ArtworkPoster extends StatelessWidget {
         images
             .where((image) => image.type == MediaImageType.poster)
             .firstOrNull ??
-        images.where((image) => image.type == MediaImageType.cover).firstOrNull;
+        images
+            .where((image) => image.type == MediaImageType.cover)
+            .firstOrNull ??
+        images
+            .where((image) => image.type == MediaImageType.headshot)
+            .firstOrNull;
     final loader = artwork;
     final pixels = width * MediaQuery.devicePixelRatioOf(context);
     final sized = full || picture == null || loader == null

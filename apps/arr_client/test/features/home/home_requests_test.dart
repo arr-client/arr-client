@@ -5,17 +5,21 @@ import 'dart:async';
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/navigation/router.dart';
 import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/features/artwork/row_thumbnail.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
 import '../activity/queue/support.dart' show step;
+import 'support.dart' show ArtworkSpy;
 
 const _requester = {ServicePermission.requestMovies};
 const _approver = {ServicePermission.manageRequests};
@@ -24,6 +28,8 @@ class _Server {
   var requests = <MediaRequest>[];
 
   final titles = <int, String>{};
+
+  final posters = <int, MediaImage>{};
 
   ServiceFailure? failure;
 
@@ -86,6 +92,7 @@ class _Discovery implements DiscoveryProvider {
         mediaType: ref.mediaType,
         title: name,
         year: 2024,
+        poster: server.posters[ref.tmdbId],
         availability: Availability.unknown,
         availability4k: Availability.unknown,
       ),
@@ -151,6 +158,7 @@ MediaRequest _request(
   DiscoveryMediaType type = DiscoveryMediaType.movie,
   List<int> seasons = const [],
   bool is4k = false,
+  List<RequestFetch> fetches = const [],
 }) => MediaRequest(
   id: id,
   titleRef: DiscoveryRef(mediaType: type, tmdbId: 100 + id),
@@ -159,6 +167,7 @@ MediaRequest _request(
   availability: availability,
   seasons: seasons,
   is4k: is4k,
+  fetches: fetches,
 );
 
 Future<TestApp> _pump(
@@ -168,6 +177,9 @@ Future<TestApp> _pump(
   double textScale = 1,
   DateTime Function()? clock,
   List<_Module> also = const [],
+  List<Override> overrides = const [],
+  bool artwork = true,
+  bool trueBlack = false,
 }) async {
   tester.view
     ..physicalSize = size
@@ -185,6 +197,9 @@ Future<TestApp> _pump(
   for (final (module, name) in instances) {
     await app.add(module, name);
   }
+  if (!artwork) {
+    await app.services.preferences.setLoadThirdPartyArtwork(false);
+  }
   final router = createRouter(app.services.modules);
   addTearDown(router.dispose);
   await tester.pumpWidget(
@@ -192,10 +207,12 @@ Future<TestApp> _pump(
       overrides: [
         appServicesProvider.overrideWithValue(app.services),
         if (clock != null) clockProvider.overrideWithValue(clock),
+        ...overrides,
       ],
       retry: (_, _) => null,
       child: MaterialApp.router(
         theme: ArrTheme.light(),
+        darkTheme: ArrTheme.dark(trueBlack: trueBlack),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -276,10 +293,7 @@ void main() {
     expect(find.text('Requests to approve'), findsNothing);
     expect(server.reads, [(pendingOnly: false, ownOnly: true)]);
     expect(
-      find.descendant(
-        of: _tile('Arrival'),
-        matching: find.text('Approved · Processing'),
-      ),
+      find.descendant(of: _tile('Arrival'), matching: find.text('Approved')),
       findsOneWidget,
     );
     expect(find.text('2024 · 4K · Seasons Specials, 1, 2'), findsOneWidget);
@@ -699,5 +713,239 @@ void main() {
 
     semantics.dispose();
     await app.stop(tester);
+  });
+
+  group('request rows carry the poster and the standing', () {
+    MediaImage poster(String name) => MediaImage(
+      type: MediaImageType.poster,
+      remoteUrl: Uri.parse('https://images.invalid/$name.jpg'),
+    );
+
+    String posterOf(WidgetTester tester, String title) => tester
+        .widget<PosterThumbnail>(
+          find.descendant(
+            of: _tile(title),
+            matching: find.byType(PosterThumbnail),
+          ),
+        )
+        .images
+        .map((image) => '${image.remoteUrl}')
+        .join(' ');
+
+    Finder chipIn(String title) =>
+        find.descendant(of: _tile(title), matching: find.byType(StateChip));
+
+    Future<TestApp> seeded(
+      WidgetTester tester, {
+      Size size = const Size(400, 3000),
+      double textScale = 1,
+      List<Override> overrides = const [],
+      bool trueBlack = false,
+    }) {
+      final module = _Module('wishes', _requester);
+      module.server('Wishes')
+        ..requests = [
+          _request(1),
+          _request(
+            2,
+            status: RequestStatus.approved,
+            availability: Availability.processing,
+            fetches: const [RequestFetch(fraction: 0.5)],
+          ),
+          _request(
+            3,
+            status: RequestStatus.approved,
+            availability: Availability.available,
+          ),
+          _request(
+            4,
+            status: RequestStatus.declined,
+            type: DiscoveryMediaType.series,
+          ),
+          _request(
+            5,
+            status: RequestStatus.failed,
+            type: DiscoveryMediaType.series,
+          ),
+        ]
+        ..titles.addAll({
+          101: 'Arrival',
+          102: 'Severance',
+          103: 'Heat',
+          104: 'Lost Lights',
+          105: 'Dark Matter',
+        })
+        ..posters.addAll({
+          101: poster('arrival'),
+          102: poster('severance'),
+          103: poster('heat'),
+          105: poster('matter'),
+        });
+      return _pump(
+        tester,
+        [(module, 'Wishes')],
+        size: size,
+        textScale: textScale,
+        overrides: overrides,
+        trueBlack: trueBlack,
+      );
+    }
+
+    testWidgets('each row shows its own poster, and a placeholder without', (
+      tester,
+    ) async {
+      final app = await seeded(tester);
+
+      expect(posterOf(tester, 'Arrival'), 'https://images.invalid/arrival.jpg');
+      expect(
+        posterOf(tester, 'Severance'),
+        'https://images.invalid/severance.jpg',
+      );
+      expect(posterOf(tester, 'Heat'), 'https://images.invalid/heat.jpg');
+      expect(posterOf(tester, 'Lost Lights'), isEmpty);
+      expect(
+        find.descendant(of: _tile('Lost Lights'), matching: find.text('LL')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.pump(const Duration(seconds: 11));
+      await app.stop(tester);
+    });
+
+    testWidgets('each standing is a chip with its colour, icon and word', (
+      tester,
+    ) async {
+      final app = await seeded(tester);
+      final context = tester.element(find.byType(Scaffold).first);
+      final expected = {
+        'Arrival': (
+          ItemState.needsAttention,
+          Icons.schedule,
+          'Waiting for approval',
+        ),
+        'Severance': (
+          ItemState.downloading,
+          Icons.downloading,
+          'Approved, being fetched',
+        ),
+        'Heat': (ItemState.downloaded, Icons.check_circle, 'Available'),
+        'Lost Lights': (ItemState.missing, Icons.block, 'Declined'),
+        'Dark Matter': (ItemState.missing, Icons.error_outline, 'Failed'),
+      };
+      for (final MapEntry(:key, value: (state, icon, word))
+          in expected.entries) {
+        final chip = tester.widget<StateChip>(chipIn(key));
+        expect(chip.text, word, reason: key);
+        expect(chip.icon, icon, reason: key);
+        expect(chip.tone.container, state.tone(context).container, reason: key);
+        expect(chip.tone.accent, state.tone(context).accent, reason: key);
+        expect(
+          find.descendant(of: chipIn(key), matching: find.byIcon(icon)),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+
+      await tester.pump(const Duration(seconds: 11));
+      await app.stop(tester);
+    });
+
+    testWidgets('third-party artwork on is asked for', (tester) async {
+      final spy = ArtworkSpy();
+      final app = await seeded(tester, overrides: [spy.override]);
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(
+        spy.served,
+        contains(Uri.parse('https://images.invalid/heat.jpg')),
+      );
+      expect(find.byType(Image), findsWidgets);
+
+      await tester.pump(const Duration(seconds: 11));
+      await app.stop(tester);
+    });
+
+    testWidgets('third-party artwork off shows the placeholder and asks for '
+        'no image', (tester) async {
+      final spy = ArtworkSpy();
+      final off = _Module('wishes', _requester);
+      off.server('Wishes')
+        ..requests = [_request(2, type: DiscoveryMediaType.series)]
+        ..titles[102] = 'Severance'
+        ..posters[102] = poster('severance');
+      final shown = await _pump(
+        tester,
+        [(off, 'Wishes')],
+        overrides: [spy.override],
+        artwork: false,
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(spy.asked, isNotEmpty);
+      expect(spy.served, isEmpty);
+      expect(find.byType(Image), findsNothing);
+      expect(
+        find.descendant(of: _tile('Severance'), matching: find.text('S')),
+        findsOneWidget,
+      );
+
+      await tester.pump(const Duration(seconds: 11));
+      await shown.stop(tester);
+    });
+
+    for (final scale in [2.0, 3.0]) {
+      testWidgets('fit 320 dp at ${(scale * 100).round()}% text and are '
+          'spoken with title and standing', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final app = await seeded(
+          tester,
+          size: const Size(320, 3000),
+          textScale: scale,
+        );
+
+        expect(tester.takeException(), isNull);
+        final label = tester.getSemantics(_tile('Severance')).label;
+        expect(label, contains('Severance'));
+        expect(label, contains('Approved, being fetched'));
+        expect(
+          tester.getSize(_tile('Severance')).height,
+          greaterThanOrEqualTo(48),
+        );
+        await expectAccessibleThroughout(tester);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+        semantics.dispose();
+        await tester.pump(const Duration(seconds: 11));
+        await app.stop(tester);
+      });
+    }
+
+    testWidgets('are accessible in true black at 320 dp and 300% text', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final app = await seeded(
+        tester,
+        size: const Size(320, 3000),
+        textScale: 3,
+        trueBlack: true,
+      );
+
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first))
+            .colorScheme
+            .surface,
+        const Color(0xFF000000),
+      );
+      expect(chipIn('Severance'), findsOneWidget);
+      await expectAccessibleThroughout(tester, bothThemes: false);
+
+      semantics.dispose();
+      await tester.pump(const Duration(seconds: 11));
+      await app.stop(tester);
+    });
   });
 }

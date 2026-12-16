@@ -1,5 +1,6 @@
 library;
 
+import 'package:arr_client/features/onboarding/service_choices.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +11,12 @@ import 'harness.dart';
 extension Flows on AppHarness {
   Future<void> openAddForm(String service) async {
     await tap(find.text(strings.addService));
-    await tap(find.widgetWithText(ListTile, service));
+    final card = find.descendant(
+      of: find.widgetWithText(ServiceChoiceCard, service).last,
+      matching: find.text(service),
+    );
+    await waitFor(card);
+    await tap(card);
     await waitFor(find.byKey(const ValueKey('address')));
   }
 

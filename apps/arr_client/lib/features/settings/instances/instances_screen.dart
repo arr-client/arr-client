@@ -11,6 +11,7 @@ import 'package:ui/ui.dart';
 import '../../../app/navigation/locations.dart';
 import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../home/service_mark.dart';
 import 'change_instance.dart';
 import 'rename_instance_dialog.dart';
 import 'status.dart';
@@ -130,7 +131,7 @@ class _InstanceListState extends ConsumerState<_InstanceList> {
     final strings = AppLocalizations.of(context);
     final instance = instances[index];
     final row = ListTile(
-      leading: Icon(module?.descriptor.icon ?? Icons.help_outline),
+      leading: ServiceMark(descriptor: module?.descriptor, size: 40),
       title: Text(instance.name),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

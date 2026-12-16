@@ -150,7 +150,10 @@ against one.
   This week (what came out, how much is downloaded, unmonitored albums included) and Your music (artists, monitored, albums, tracks on
   disk, missing tracks and downloading), then the shortcuts. Missing is red, downloading purple,
   downloaded green and needs attention orange, each with an icon and a word.
-- **Statistics** (from the Lidarr page) shows the totals, tracks on disk against missing tracks, artists by
+- **Statistics** (from the Lidarr page) shows the totals, tracks on disk against missing tracks, **Most
+  missing** (the ten monitored artists with the most missing tracks, each with its count in red with the missing
+  icon and the words and a bar of how much of its music is missing; a row opens the artist, and the line under
+  the card says unmonitored artists are left out and how many tracks they are missing), artists by
   quality profile, the ten artists that take the most room, artists by type and by tag, and **all albums
   by type** (album, EP, single, broadcast, other; monitored or not). Each figure except the size bars and the
   albums opens the library filtered to it, and each chart can be shown as a table. Everything but the albums is

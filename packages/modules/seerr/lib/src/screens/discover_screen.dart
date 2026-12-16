@@ -245,6 +245,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     source: widget.source,
                     title: titles[index],
                     read: state.reads[_refOf(titles[index])],
+                    genres: state.genres[titles[index].mediaType],
+                    upcoming: state.upcoming,
                   ),
           );
         },
@@ -294,6 +296,8 @@ class _TitleRow extends ConsumerStatefulWidget {
     required this.source,
     required this.title,
     required this.read,
+    required this.genres,
+    required this.upcoming,
   });
 
   final SeerrSource source;
@@ -301,6 +305,10 @@ class _TitleRow extends ConsumerStatefulWidget {
   final DiscoveryTitle title;
 
   final TitleRead? read;
+
+  final Map<int, String>? genres;
+
+  final bool upcoming;
 
   @override
   ConsumerState<_TitleRow> createState() => _TitleRowState();
@@ -370,6 +378,34 @@ class _TitleRowState extends ConsumerState<_TitleRow> {
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
+                        if (releaseLine(
+                              context,
+                              strings,
+                              title.releaseDate,
+                              now: ref.read(discoverClockProvider)(),
+                              upcoming: widget.upcoming,
+                            )
+                            case final release?)
+                          IconLine(Icons.calendar_today_outlined, release),
+                        if (title.overview case final overview?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              overview,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        if (genreLine(title, widget.genres) case final line?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              line,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                         if (requestLook(
                               strings,
                               title.requestStatus,

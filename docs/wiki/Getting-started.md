@@ -8,7 +8,10 @@ active profile can fill them.
 
 1. Open **More**, then **Services**, then **Add service** (Home offers it too while there are no
    services).
-2. Choose the service, enter its address, its sign-in and a name.
+2. Choose the service. Each one is a card with its coloured mark, its name, its kind, what it is for
+   and what its form asks for, grouped as Library, Downloads, Requests, Subtitles and Indexers (Home
+   shows the same marks while there are no services, and the Services list shows them beside each
+   service). Then enter its address, its sign-in and a name.
 3. Press **Test connection**, then **Add service**. If the test fails you can still use
    **Save anyway**.
 
