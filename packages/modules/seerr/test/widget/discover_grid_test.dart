@@ -290,7 +290,7 @@ void main() {
     testWidgets('the poster fits the tile and the badge sits on the poster', (
       tester,
     ) async {
-      await _open(tester, _server(), size: const Size(320, 3000));
+      await _open(tester, _server(), size: const Size(400, 3000));
       for (final look in _looks) {
         final tile = _tile(look.title);
         final cell = tester.getRect(tile);
@@ -509,6 +509,61 @@ void main() {
       );
     }
 
+    for (final width in [320.0, 360.0]) {
+      for (final scale in [1.0, 1.05, 1.1, 1.15, 1.2, 1.3, 1.5, 2.0, 3.0]) {
+        testWidgets('overflows nowhere at ${width.round()} dp and '
+            '${(scale * 100).round()}% text with 4K, a failed read and the '
+            'longest word', (tester) async {
+          final server = thin();
+          for (final index in [0, 1, 4]) {
+            final full = _page()['results']! as List<Object?>;
+            server.set(
+              'GET api/v1/movie/${5000 + index}',
+              json({
+                ...(full[index]! as Map<String, Object?>),
+                'mediaInfo': {
+                  'id': 11 + index,
+                  'status': 2,
+                  'status4k': 2,
+                  'requests': [
+                    {'id': 1, 'status': 1, 'is4k': false},
+                    {'id': 2, 'status': 1, 'is4k': true},
+                  ],
+                },
+              }),
+            );
+          }
+          server.set('GET api/v1/movie/5002', answered(500, '{}'));
+          await _open(
+            tester,
+            server,
+            size: Size(width, 12000),
+            textScale: scale,
+          );
+          expect(tester.takeException(), isNull);
+          for (final look in _looks) {
+            final tile = _tile(look.title);
+            final box = tester.getRect(tile);
+            final chips = _chipsIn(tile);
+            expect(chips, findsWidgets, reason: look.title);
+            for (final chip in chips.evaluate()) {
+              final rect = tester.getRect(find.byWidget(chip.widget));
+              expect(rect.left, greaterThanOrEqualTo(box.left - 0.5));
+              expect(rect.right, lessThanOrEqualTo(box.right + 0.5));
+              expect(rect.bottom, lessThanOrEqualTo(box.bottom + 0.5));
+            }
+            expectTextFits(
+              find.descendant(of: tile, matching: find.byType(StateChip)),
+            );
+          }
+          expect(
+            _wordIn(_tile(_looks[2].title), 'Status not read'),
+            findsOneWidget,
+          );
+        });
+      }
+    }
+
     testWidgets('has the same height whether the list or the read gives it', (
       tester,
     ) async {
@@ -616,20 +671,14 @@ void main() {
         final cell = tester.getRect(_tile(_longTitle));
         expect(tester.getRect(name).bottom, lessThanOrEqualTo(cell.bottom));
         expectTextFits(find.byType(StateChip).first.hitTestable());
-        if (scale > 1.15) {
-          for (final look in _looks.skip(1)) {
-            final tile = _tile(look.title);
-            final poster = tester.getRect(
-              find.descendant(of: tile, matching: find.byType(ClipRRect)).first,
+        for (final look in _looks.skip(1)) {
+          final tile = _tile(look.title);
+          for (final chip in _chipsIn(tile).evaluate()) {
+            final box = tester.getRect(find.byWidget(chip.widget));
+            expect(
+              box.bottom,
+              lessThanOrEqualTo(tester.getRect(tile).bottom + 0.5),
             );
-            for (final chip in _chipsIn(tile).evaluate()) {
-              final box = tester.getRect(find.byWidget(chip.widget));
-              expect(box.top, greaterThanOrEqualTo(poster.bottom - 0.5));
-              expect(
-                box.bottom,
-                lessThanOrEqualTo(tester.getRect(tile).bottom),
-              );
-            }
           }
         }
         for (final look in _looks.skip(1)) {
@@ -664,7 +713,7 @@ void main() {
         await _open(
           tester,
           _server(),
-          size: const Size(320, 640),
+          size: const Size(320, 3000),
           brightness: Brightness.dark,
           trueBlack: black,
         );

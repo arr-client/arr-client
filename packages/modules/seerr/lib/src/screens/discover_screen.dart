@@ -332,6 +332,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 title: title,
                 artwork: widget.source.artwork,
                 posterWidth: shape.poster,
+                below: shape.below,
                 reading: read?.reading ?? false,
                 sending: read?.sending ?? false,
                 unread: read?.failure != null,

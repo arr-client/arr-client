@@ -19,7 +19,6 @@ const _wideTile = 272.0;
 const _largestPoster = 260.0;
 const _captionGap = 6.0;
 const _largeText = 1.3;
-const _badgesBelow = 1.15;
 
 double _textScale(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -30,6 +29,7 @@ class DiscoverGridShape {
     required this.tile,
     required this.poster,
     required this.extent,
+    required this.below,
   });
 
   factory DiscoverGridShape.of(
@@ -44,14 +44,19 @@ class DiscoverGridShape {
     );
     final tile = (available - (columns - 1) * discoverGridGap) / columns;
     final poster = math.min(tile, _largestPoster);
+    final below = _badgeStack(context, poster - 8) + 8 > poster * 1.5;
+    print(
+      "DBG poster $poster stack ${_badgeStack(context, poster - 8)} below $below",
+    );
     return DiscoverGridShape._(
       columns: columns,
       tile: tile,
       poster: poster,
+      below: below,
       extent:
           poster * 1.5 +
           _captionGap +
-          _captionHeight(context, titles, poster) +
+          _captionHeight(context, titles, poster, below: below) +
           discoverGridGap,
     );
   }
@@ -63,6 +68,8 @@ class DiscoverGridShape {
   final double poster;
 
   final double extent;
+
+  final bool below;
 }
 
 class _Badge {
@@ -74,8 +81,6 @@ class _Badge {
 
   final String text;
 }
-
-bool _below(BuildContext context) => _textScale(context) > _badgesBelow;
 
 List<_Badge> _badges(
   BuildContext context,
@@ -111,11 +116,50 @@ List<_Badge> _badges(
   ];
 }
 
+List<String> _stateWords(SeerrLocalizations strings) => [
+  strings.stateWaiting,
+  strings.stateApproved,
+  strings.stateFetching,
+  strings.stateAvailable,
+  strings.stateCompleted,
+  strings.statePartly,
+  strings.stateDeclined,
+  strings.stateFailed,
+  strings.stateRemoved,
+  strings.stateBlocklisted,
+  strings.stateUnknown,
+  availabilityLabel(strings, Availability.unknown),
+];
+
+double _chipHeight(BuildContext context, String word, double within) {
+  final scaler = MediaQuery.textScalerOf(context);
+  final icon = scaler.scale(16);
+  final painter = TextPainter(
+    text: TextSpan(text: word, style: Theme.of(context).textTheme.bodyMedium),
+    textDirection: Directionality.of(context),
+    textScaler: scaler,
+  )..layout(maxWidth: math.max(1, within - 12 - icon - 4));
+  final height = math.max(painter.height, icon) + 12;
+  painter.dispose();
+  return height;
+}
+
+double _badgeStack(BuildContext context, double within) {
+  final strings = SeerrLocalizations.of(context);
+  final words = _stateWords(strings);
+  double tallest(Iterable<String> some) =>
+      some.map((word) => _chipHeight(context, word, within)).reduce(math.max);
+  return tallest(words) +
+      tallest([for (final word in words) strings.in4k(word)]) +
+      _chipHeight(context, strings.statusUnreadShort, within);
+}
+
 double _captionHeight(
   BuildContext context,
   List<(DiscoveryTitle, bool)> titles,
-  double width,
-) {
+  double width, {
+  required bool below,
+}) {
   final strings = SeerrLocalizations.of(context);
   final text = Theme.of(context).textTheme;
   final scaler = MediaQuery.textScalerOf(context);
@@ -131,26 +175,8 @@ double _captionHeight(
     return height;
   }
 
-  final below = _below(context);
-  final icon = scaler.scale(16);
-  double chip(String word) =>
-      math.max(measure(word, text.bodyMedium, width - 12 - icon - 4), icon) +
-      12;
-  final words = [
-    strings.stateWaiting,
-    strings.stateApproved,
-    strings.stateFetching,
-    strings.stateAvailable,
-    strings.stateCompleted,
-    strings.statePartly,
-    strings.stateDeclined,
-    strings.stateFailed,
-    strings.stateRemoved,
-    strings.stateBlocklisted,
-    strings.stateUnknown,
-    for (final availability in Availability.values)
-      availabilityLabel(strings, availability),
-  ];
+  final words = _stateWords(strings);
+  double chip(String word) => _chipHeight(context, word, width);
   final reserved = below
       ? words.map(chip).reduce(math.max) +
             words.map((word) => chip(strings.in4k(word))).reduce(math.max)
@@ -175,6 +201,7 @@ class DiscoverTile extends StatefulWidget {
     required this.posterWidth,
     required this.onTap,
     required this.onShown,
+    required this.below,
     this.reading = false,
     this.sending = false,
     this.unread = false,
@@ -190,6 +217,8 @@ class DiscoverTile extends StatefulWidget {
   final VoidCallback onTap;
 
   final VoidCallback onShown;
+
+  final bool below;
 
   final bool reading;
 
@@ -224,7 +253,7 @@ class _DiscoverTileState extends State<DiscoverTile> {
     final theme = Theme.of(context);
     final title = widget.title;
     final badges = _badges(context, title, unread: widget.unread);
-    final below = _below(context);
+    final below = widget.below;
     final look4k = requestLook(
       strings,
       title.requestStatus4k,

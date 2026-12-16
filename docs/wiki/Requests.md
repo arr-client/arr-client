@@ -14,7 +14,7 @@ best-effort basis; add them as Seerr (see
 - The grid button in the top bar shows Discover as a grid of posters instead of a list, and the list button
   brings the list back. The list is what you get until you choose, and the choice is kept. Each poster has
   the request state on it as a coloured badge with an icon and a word (and a second badge for 4K), the
-  name and the year under it; at large text the badges sit under the poster and there are fewer columns.
+  name and the year under it; at large text the badges may sit under the poster and there are fewer columns.
   With artwork turned off a poster shows the initials of the title. Tap a poster for the title page.
 - If the server's own settings hide available, requested or blocklisted titles, Discover has a switch
   **Hide what is available or requested**. It starts on, says what the server hides and how many titles
