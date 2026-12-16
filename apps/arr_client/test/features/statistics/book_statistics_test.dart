@@ -389,9 +389,10 @@ void main() {
   });
 
   for (final scale in [2.0, 3.0]) {
-    for (final trueBlack in [false, true]) {
+    for (final theme in ['light', 'dark', 'true black']) {
+      final trueBlack = theme == 'true black';
       testWidgets('is accessible at 320 dp and ${(scale * 100).round()}% text'
-          '${trueBlack ? ', in true black' : ''}', (tester) async {
+          ', in $theme', (tester) async {
         final semantics = tester.ensureSemantics();
         final harness = await StatsHarness.start(
           tester,
@@ -411,7 +412,7 @@ void main() {
             ),
           ],
         );
-        if (trueBlack) {
+        if (theme != 'light') {
           tester.platformDispatcher.platformBrightnessTestValue =
               Brightness.dark;
           addTearDown(
@@ -422,10 +423,13 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Most missing'), findsOneWidget);
-        if (trueBlack) {
+        if (theme != 'light') {
           final page = tester.element(find.byType(Scaffold).first);
           expect(Theme.of(page).brightness, Brightness.dark);
-          expect(Theme.of(page).colorScheme.surface, const Color(0xFF000000));
+          expect(
+            Theme.of(page).colorScheme.surface == const Color(0xFF000000),
+            trueBlack,
+          );
         }
         expectTextFits(
           find.textContaining('Long Named Collective', skipOffstage: false),

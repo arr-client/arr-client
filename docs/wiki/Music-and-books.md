@@ -292,8 +292,9 @@ and no Calibre library was tried. Both are listed as partly verified in
 - **Statistics** (from the Readarr page) shows the totals, books on disk against missing, **Most missing**
   (the ten monitored authors with the most missing books, biggest gap first, each with its count, a red
   bar and a row that opens the author; the counts add up to the missing books figure and the card is left
-  out when nothing is missing), authors by quality profile, the ten authors that take the most room and authors by tag. Each figure except the size
-  bars opens the library filtered to it, and each chart can be shown as a table.
+  out when nothing is missing), authors by quality profile, the ten authors that take the most room and
+  authors by tag. Each figure except the size bars opens the library filtered to it, and each chart can
+  be shown as a table.
 - **Server commands** "Update all" (refreshes every author), "RSS sync" and "Search all missing" (every
   monitored missing book, with the count) are on the service page and the library. Each asks first, shows
   its progress and outcome, and shows as running when the server already runs it.
