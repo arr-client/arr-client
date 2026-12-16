@@ -7,11 +7,13 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/lidarr_localizations.dart';
 import 'album_row.dart';
+import 'artist_steps.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
 import 'lidarr_actions.dart';
 import 'lidarr_controllers.dart';
 import 'lidarr_sources.dart';
+import 'tracks_on_disk.dart';
 
 class ArtistScreen extends ConsumerWidget {
   const ArtistScreen({
@@ -126,6 +128,7 @@ class _ArtistBody extends ConsumerWidget {
               monitored: artist.monitored,
               isStale: isStale,
             ),
+            ArtistSteps(sourcesKey: key),
             DetailSlot(DetailSlotName.downloadProgress, item: artist.ref),
             if (overview != null && overview.isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -334,6 +337,13 @@ class _Header extends StatelessWidget {
               ),
               child: title,
             ),
+            if (artist.trackCount > 0) ...[
+              const SizedBox(height: 12),
+              TracksOnDisk(
+                files: artist.trackFileCount,
+                tracks: artist.trackCount,
+              ),
+            ],
           ],
         );
       },

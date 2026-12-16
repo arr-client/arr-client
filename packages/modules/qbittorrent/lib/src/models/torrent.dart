@@ -28,7 +28,7 @@ enum TorrentState {
   unknown,
 }
 
-enum TorrentGroup { downloading, stalled, paused, completed, error }
+enum TorrentGroup { downloading, stalled, paused, completed, error, seeding }
 
 TorrentState stateOfWire(Object? wire) => switch (wire) {
   'downloading' || 'forcedDL' => TorrentState.downloading,
@@ -146,6 +146,17 @@ final class Torrent {
   late final String lowerName = name.toLowerCase();
 
   TorrentGroup? get group => groupOfState(state);
+
+  Duration? get timeLeft => progress >= 1 ? null : eta;
+
+  bool get seeding =>
+      switch (state) {
+        TorrentState.seeding ||
+        TorrentState.seedingIdle ||
+        TorrentState.completedQueued => true,
+        _ => false,
+      } ||
+      wireState == 'checkingUP';
 
   Torrent apply(Map<String, Object?> fields) {
     final wire = fields['state'];

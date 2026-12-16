@@ -1,7 +1,7 @@
 # The queue and downloads
 
 **Activity** shows the **Queue** of every service that has one, with **History** beside it (see
-[History and blocklist](History-and-blocklist)). Home shows active downloads too, and a title's
+[History and blocklist](History-and-blocklist)). Home shows active downloads too, each with the same cover and state badge as its row in the Queue (a placeholder when the entry has no picture or third-party artwork is off), and a title's
 detail screen shows its queue entries.
 
 ## The queue

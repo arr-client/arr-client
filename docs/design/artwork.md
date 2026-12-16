@@ -55,6 +55,12 @@ Series rows show the poster (`ArtworkPoster`); the series page has a fanart or
 banner header with the poster beside the title. Movies, albums and books keep
 their poster or cover. No placeholder is an icon of a screen.
 
+Home's Overview uses the same thumbnails: an active download draws the queue row's cover
+(`queueLeading`: episode, movie, album, book) with its state badge, and a request row draws the poster of its
+title (`DiscoveryTitle.poster`, read for the row already) as `PosterThumbnail`, with the initials of a series or
+the movie icon as the placeholder. Both take the instance's loader, so third-party artwork off gives the
+placeholder and no request.
+
 ## Accessibility
 
 Thumbnails and placeholders are decoration (`ExcludeSemantics`): the row's text

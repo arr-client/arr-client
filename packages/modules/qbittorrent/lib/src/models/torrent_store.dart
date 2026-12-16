@@ -16,6 +16,7 @@ final class TorrentSnapshot {
     required this.version,
     required this.fetchedAt,
     required this.counts,
+    required this.seedingCount,
     required this.categories,
     required this.tags,
     required this.server,
@@ -28,6 +29,8 @@ final class TorrentSnapshot {
   final DateTime fetchedAt;
 
   final Map<TorrentGroup, int> counts;
+
+  final int seedingCount;
 
   final List<String> categories;
 
@@ -116,10 +119,15 @@ final class TorrentStore {
   }
 
   TorrentSnapshot _summarise(DateTime at) {
-    final counts = {for (final group in TorrentGroup.values) group: 0};
+    final counts = {
+      for (final group in TorrentGroup.values)
+        if (group != TorrentGroup.seeding) group: 0,
+    };
+    var seedingCount = 0;
     final categories = <String>{};
     final tags = <String>{};
     for (final torrent in _byHash.values) {
+      if (torrent.seeding) seedingCount++;
       if (torrent.group case final group?) counts[group] = counts[group]! + 1;
       if (torrent.category.isNotEmpty) categories.add(torrent.category);
       tags.addAll(torrent.tags);
@@ -129,6 +137,7 @@ final class TorrentStore {
       version: _version,
       fetchedAt: at,
       counts: counts,
+      seedingCount: seedingCount,
       categories: (categories.toList()..sort()),
       tags: (tags.toList()..sort()),
       server: ServerState.of(_server),

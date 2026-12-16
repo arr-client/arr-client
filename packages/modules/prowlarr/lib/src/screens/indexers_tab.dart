@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/prowlarr_localizations.dart';
+import 'indexer_figures.dart';
 import 'indexers_view.dart';
 import 'prowlarr_source.dart';
 import 'search_controller.dart';
@@ -15,6 +16,7 @@ class IndexersTab extends ConsumerStatefulWidget {
   const IndexersTab({
     required this.source,
     required this.onHistory,
+    required this.onSearch,
     this.only,
     super.key,
   });
@@ -22,6 +24,8 @@ class IndexersTab extends ConsumerStatefulWidget {
   final ProwlarrSource source;
 
   final ValueChanged<Indexer> onHistory;
+
+  final ValueChanged<Indexer> onSearch;
 
   final int? only;
 
@@ -52,7 +56,20 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
     final strings = ProwlarrLocalizations.of(context);
     final provider = indexersProvider(source);
     final view = ref.watch(indexersViewProvider(source));
-    Future<void> refresh() => ref.read(provider.notifier).refresh();
+    final figuresProvider = indexerFiguresProvider(source);
+    final read = ref.watch(figuresProvider);
+    final answer = read.value;
+    final figures = switch (answer) {
+      Ok(:final value) => value,
+      _ => null,
+    };
+    final figuresUnread = answer is Err;
+    void readFigures() => ref.invalidate(figuresProvider);
+    Future<void> refresh() {
+      readFigures();
+      return ref.read(provider.notifier).refresh();
+    }
+
     final tagLabels = <int, List<String>>{};
     if (ref.watch(tagsProvider(widget.source)) case ViewData(:final value)) {
       for (final tag in value) {
@@ -106,6 +123,7 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
                           ),
                         if (all.any((indexer) => !indexer.failuresRead))
                           _StatusUnread(onRetry: () => unawaited(refresh())),
+                        if (figuresUnread) FiguresUnread(onRetry: readFigures),
                         if (!single) ...[
                           _Summary(
                             all: all,
@@ -149,6 +167,8 @@ class _IndexersTabState extends ConsumerState<IndexersTab> {
                       now: now,
                       tags: tagLabels[indexers[index - 1].id] ?? const [],
                       onHistory: onHistory,
+                      onSearch: widget.onSearch,
+                      figures: figures,
                     ),
             ),
           );
@@ -386,6 +406,8 @@ class _IndexerRow extends StatelessWidget {
     required this.now,
     required this.tags,
     required this.onHistory,
+    required this.onSearch,
+    required this.figures,
   });
 
   final Indexer indexer;
@@ -395,6 +417,10 @@ class _IndexerRow extends StatelessWidget {
   final List<String> tags;
 
   final ValueChanged<Indexer> onHistory;
+
+  final ValueChanged<Indexer> onSearch;
+
+  final IndexerFigures? figures;
 
   @override
   Widget build(BuildContext context) {
@@ -459,10 +485,21 @@ class _IndexerRow extends StatelessWidget {
             formatDay(context, failed),
             formatTime(context, failed),
           );
+    final known = figures;
+    final stat = known?[indexer.id];
+    final spoken = known == null
+        ? const <String>[]
+        : [
+            strings.indexerFiguresPeriod(figuresDays),
+            if (stat == null)
+              strings.indexerFiguresNone
+            else
+              for (final line in figureLines(strings, stat)) line.text,
+          ];
     final label = strings.indexerRowLabel(
       word,
       name ?? '',
-      [for (final fact in facts) fact.$2, ?failure].join(', '),
+      [for (final fact in facts) fact.$2, ?failure, ...spoken].join(', '),
     );
     final onTone = theme.textTheme.bodyMedium?.copyWith(
       color: tone.onContainer,
@@ -538,16 +575,30 @@ class _IndexerRow extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(failure, style: onTone),
                         ),
+                      if (known != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: IndexerFiguresView(stat: stat, tone: tone),
+                        ),
                     ],
                   ),
                 ),
               ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () => onHistory(indexer),
-                  icon: const Icon(Icons.history),
-                  label: Text(strings.indexerHistory),
+                child: Wrap(
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => onSearch(indexer),
+                      icon: const Icon(Icons.search),
+                      label: Text(strings.indexerSearchThis),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => onHistory(indexer),
+                      icon: const Icon(Icons.history),
+                      label: Text(strings.indexerHistory),
+                    ),
+                  ],
                 ),
               ),
             ],

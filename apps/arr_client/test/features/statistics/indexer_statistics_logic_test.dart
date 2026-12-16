@@ -1,5 +1,6 @@
 library;
 
+import 'package:arr_client/features/calendar/today.dart' show addDays;
 import 'package:arr_client/features/statistics/indexer_statistics_logic.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,25 @@ IndexerStat _stat(
 );
 
 void main() {
+  test(
+    'the shared window is the one the statistics screen has always asked',
+    () {
+      for (final today in [DateTime(2026, 12, 16), DateTime(2027, 1, 1)]) {
+        for (final period in StatisticsPeriod.values) {
+          final window = indexerStatisticsWindow(today, period.days);
+          expect(window.from, addDays(today, -period.days));
+          expect(window.to, addDays(today, 1));
+        }
+      }
+    },
+  );
+
+  test('a row is slow by the shared rule', () {
+    expect(slowResponseMs, 2000);
+    expect(IndexerRow(_stat(1, queries: 1, average: 2000)).slow, isTrue);
+    expect(IndexerRow(_stat(1, queries: 1, average: 1999)).slow, isFalse);
+  });
+
   test('leaves out an indexer that was not used', () {
     final summary = IndexerStatsSummary.of([_stat(1), _stat(2, queries: 1)]);
 
