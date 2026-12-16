@@ -85,6 +85,15 @@ void main() {
     }
   });
 
+  test('a wanted page says how many episodes are missing in all', () async {
+    final server = FakeOverview();
+
+    final page = await ok(Harness(server: server).wanted.missing());
+
+    expect(page.total, server.missing.length);
+    expect(page.items.length, lessThanOrEqualTo(page.total!));
+  });
+
   test('a history event embeds the artwork of its series', () async {
     final events = (await ok(
       Harness(server: FakeOverview()).history.history(withEpisodes: true),

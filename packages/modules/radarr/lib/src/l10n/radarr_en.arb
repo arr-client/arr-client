@@ -1,5 +1,31 @@
 {
   "@@locale": "en",
+  "previousMovie": "Previous movie",
+  "@previousMovie": {
+    "description": "Button that opens the movie before this one in the library, in sort title order."
+  },
+  "nextMovie": "Next movie",
+  "@nextMovie": {
+    "description": "Button that opens the movie after this one in the library, in sort title order."
+  },
+  "previousMovieTo": "Previous movie: {movie}",
+  "@previousMovieTo": {
+    "description": "Spoken name of the button that opens the movie before this one.",
+    "placeholders": {
+      "movie": {
+        "type": "String"
+      }
+    }
+  },
+  "nextMovieTo": "Next movie: {movie}",
+  "@nextMovieTo": {
+    "description": "Spoken name of the button that opens the movie after this one.",
+    "placeholders": {
+      "movie": {
+        "type": "String"
+      }
+    }
+  },
   "monitorMovieOnly": "Movie only",
   "@monitorMovieOnly": {
     "description": "Monitoring option when adding a movie: monitor the movie alone."
