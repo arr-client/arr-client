@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../artwork/row_thumbnail.dart';
 import '../library/state_appearance.dart';
 import 'calendar_look.dart';
 import 'calendar_tiles.dart';
@@ -14,10 +15,17 @@ import 'merge.dart';
 import 'today.dart';
 
 class GuideRow {
-  GuideRow(this.name, this.service);
+  GuideRow(this.name, this.service, this.instanceId);
 
   final String name;
   final String service;
+  final String instanceId;
+  List<MediaImage> images = const [];
+
+  bool get hasPicture => images.any(isPicture);
+
+  static bool isPicture(MediaImage image) =>
+      image.type == MediaImageType.poster || image.type == MediaImageType.cover;
 
   final days = <int, List<DatedRelease>>{};
 
@@ -44,8 +52,15 @@ List<GuideRow> guideRows(
       final key = (event.itemRef.instanceId, event.groupTitle ?? event.title);
       final row = rows.putIfAbsent(
         key,
-        () => GuideRow(event.groupTitle ?? event.title, release.service),
+        () => GuideRow(
+          event.groupTitle ?? event.title,
+          release.service,
+          event.itemRef.instanceId,
+        ),
       );
+      if (!row.hasPicture && event.images.any(GuideRow.isPicture)) {
+        row.images = event.images;
+      }
       (row.days[i] ??= []).add(release);
     }
   }
@@ -328,11 +343,22 @@ class _GuideRowViewState extends State<_GuideRowView> {
     final strings = AppLocalizations.of(context);
     final daily = row.isDaily;
     final together = daily && !_expanded;
-    Widget name() {
+    Widget name({bool sizing = false}) {
       final label = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: sizing
+                  ? const SizedBox(
+                      width: GuidePoster.width,
+                      height: GuidePoster.width * 1.5,
+                    )
+                  : GuidePoster(row: row),
+            ),
+          ),
           Text(row.name, style: theme.textTheme.titleSmall),
           if (widget.showService)
             Text(row.service, style: theme.textTheme.labelSmall),
@@ -381,7 +407,7 @@ class _GuideRowViewState extends State<_GuideRowView> {
                   maintainSize: true,
                   maintainState: true,
                   maintainAnimation: true,
-                  child: ExcludeSemantics(child: name()),
+                  child: ExcludeSemantics(child: name(sizing: true)),
                 ),
                 if (together)
                   SizedBox(
@@ -423,6 +449,23 @@ class _GuideRowViewState extends State<_GuideRowView> {
       ),
     );
   }
+}
+
+class GuidePoster extends StatelessWidget {
+  const GuidePoster({required this.row, super.key});
+
+  final GuideRow row;
+
+  static const width = 32.0;
+
+  @override
+  Widget build(BuildContext context) => PosterThumbnail(
+    instanceId: row.instanceId,
+    kind: MediaKind.series,
+    images: row.images,
+    title: row.name,
+    width: width,
+  );
 }
 
 class GuideCell extends ConsumerWidget {
