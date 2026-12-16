@@ -1,6 +1,10 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
+
+import 'support.dart';
 
 const gib = 1024 * 1024 * 1024;
 
@@ -64,3 +68,23 @@ List<Artist> collection() => [
     state: ItemState.unmonitored,
   ),
 ];
+
+class AlbumTypeLibrary extends OrderedLibrary implements AlbumTypeStatistics {
+  AlbumTypeLibrary() : super(itemKind: MediaKind.artist);
+
+  List<AlbumTypeCount> counts = const [];
+
+  ServiceFailure? countsFailure;
+
+  Completer<void>? countsGate;
+
+  var countsRead = 0;
+
+  @override
+  ServiceResult<List<AlbumTypeCount>> albumTypeCounts() async {
+    countsRead++;
+    await countsGate?.future;
+    final failure = countsFailure;
+    return failure == null ? Ok(counts) : Err(failure);
+  }
+}

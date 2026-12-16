@@ -17,6 +17,11 @@ StatisticsKey statisticsKeyOf(DateTime today, String instanceId) =>
 final statisticsSeriesProvider = NotifierProvider.autoDispose
     .family<_SeriesRead, ServiceAnswers<LibraryItem>?, String>(_SeriesRead.new);
 
+final statisticsAlbumTypesProvider = NotifierProvider.autoDispose
+    .family<_AlbumTypesRead, ServiceAnswers<AlbumTypeCount>?, String>(
+      _AlbumTypesRead.new,
+    );
+
 final statisticsOptionsProvider = NotifierProvider.autoDispose
     .family<_OptionsRead, ServiceAnswers<ServerOption>?, String>(
       _OptionsRead.new,
@@ -77,6 +82,30 @@ class _SeriesRead extends ServiceReadNotifier<LibraryProvider, LibraryItem> {
   @override
   ServiceResult<List<LibraryItem>> read(LibraryProvider provider) =>
       provider.list();
+}
+
+class _AlbumTypesRead
+    extends ServiceReadNotifier<LibraryProvider, AlbumTypeCount> {
+  _AlbumTypesRead(this.instanceId);
+
+  final String instanceId;
+
+  @override
+  CapabilityKind<LibraryProvider> get kind => CapabilityKind.library;
+
+  @override
+  bool asks(ActiveInstance active) => active.instance.id == instanceId;
+
+  @override
+  bool offers(LibraryProvider provider) => provider is AlbumTypeStatistics;
+
+  @override
+  Future<void> reload({String? instanceId, bool retry = false}) =>
+      retry ? super.reload(instanceId: instanceId) : Future.value();
+
+  @override
+  ServiceResult<List<AlbumTypeCount>> read(LibraryProvider provider) =>
+      (provider as AlbumTypeStatistics).albumTypeCounts();
 }
 
 class _OptionsRead extends ServiceReadNotifier<LibraryProvider, ServerOption> {

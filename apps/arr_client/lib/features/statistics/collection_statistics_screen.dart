@@ -25,6 +25,7 @@ class CollectionStatisticsScreen extends ConsumerWidget {
     required this.kind,
     required this.empty,
     required this.content,
+    this.alsoRefresh,
     super.key,
   });
 
@@ -32,10 +33,12 @@ class CollectionStatisticsScreen extends ConsumerWidget {
   final MediaKind kind;
   final String empty;
   final CollectionContent content;
+  final Future<void> Function(WidgetRef ref)? alsoRefresh;
 
   Future<void> _refresh(WidgetRef ref) => Future.wait([
     ref.read(statisticsSeriesProvider(instanceId).notifier).reload(),
     ref.read(statisticsOptionsProvider(instanceId).notifier).reload(),
+    if (alsoRefresh case final also?) also(ref),
   ]);
 
   @override
