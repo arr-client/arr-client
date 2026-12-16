@@ -149,7 +149,11 @@ class _Title extends ConsumerWidget {
               ),
             ],
           ),
-          TitleFactsBlock(facts: page.facts, type: title.mediaType),
+          TitleFactsBlock(
+            facts: page.facts,
+            type: title.mediaType,
+            today: ref.watch(titleClockProvider)(),
+          ),
           if (page.userFailure case final failure?) ...[
             const SizedBox(height: 16),
             Text(strings.permissionsUnread),

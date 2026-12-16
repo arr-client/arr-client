@@ -86,6 +86,7 @@ Future<void> _open(
   Brightness brightness = Brightness.light,
   bool trueBlack = false,
   RecordingArtwork? artwork,
+  DateTime? now,
 }) async {
   await openSeerr(
     tester,
@@ -96,6 +97,9 @@ Future<void> _open(
     brightness: brightness,
     trueBlack: trueBlack,
     artwork: artwork,
+    overrides: [
+      if (now != null) titleClockProvider.overrideWithValue(() => now),
+    ],
   );
 }
 
@@ -143,20 +147,23 @@ void main() {
       },
     );
 
-    testWidgets('a series with an episode length says so', (tester) async {
-      await _open(
-        tester,
-        _server(
-          show: (wire) => {
-            ...wire,
-            'episodeRunTime': [47],
-          },
-        ),
-        at: _show,
-      );
+    testWidgets(
+      'on an edited copy of the recorded answer, a series with an episode length says so',
+      (tester) async {
+        await _open(
+          tester,
+          _server(
+            show: (wire) => {
+              ...wire,
+              'episodeRunTime': [47],
+            },
+          ),
+          at: _show,
+        );
 
-      expect(find.text('47 min an episode'), findsOneWidget);
-    });
+        expect(find.text('47 min an episode'), findsOneWidget);
+      },
+    );
 
     testWidgets('Jellyseerr shows the facts of its recorded movie and series', (
       tester,
@@ -189,34 +196,35 @@ void main() {
       expect(find.textContaining('null'), findsNothing);
     });
 
-    testWidgets('a title with none of the fields shows none of the lines', (
-      tester,
-    ) async {
-      await _open(
-        tester,
-        _server(
-          movie: (wire) => {
-            ...wire,
-            'overview': null,
-            'tagline': null,
-            'genres': null,
-            'runtime': null,
-            'status': null,
-            'releaseDate': null,
-            'backdropPath': null,
-            'relatedVideos': null,
-          },
-        ),
-      );
+    testWidgets(
+      'on an edited copy of the recorded answer, a title with none of the fields shows none of the lines',
+      (tester) async {
+        await _open(
+          tester,
+          _server(
+            movie: (wire) => {
+              ...wire,
+              'overview': null,
+              'tagline': null,
+              'genres': null,
+              'runtime': null,
+              'status': null,
+              'releaseDate': null,
+              'backdropPath': null,
+              'relatedVideos': null,
+            },
+          ),
+        );
 
-      expect(find.text('Synopsis'), findsNothing);
-      expect(find.byType(Chip), findsNothing);
-      expect(find.textContaining(' min'), findsNothing);
-      expect(find.byIcon(Icons.event_available), findsNothing);
-      expect(find.byIcon(Icons.event), findsNothing);
-      expect(find.textContaining('null'), findsNothing);
-      expect(find.byIcon(Icons.play_circle_outline), findsNothing);
-    });
+        expect(find.text('Synopsis'), findsNothing);
+        expect(find.byType(Chip), findsNothing);
+        expect(find.textContaining(' min'), findsNothing);
+        expect(find.byIcon(Icons.event_available), findsNothing);
+        expect(find.byIcon(Icons.event), findsNothing);
+        expect(find.textContaining('null'), findsNothing);
+        expect(find.byIcon(Icons.play_circle_outline), findsNothing);
+      },
+    );
 
     testWidgets('each page shows the synopsis of its own title', (
       tester,
@@ -239,8 +247,8 @@ void main() {
     });
   });
 
-  group('the release line', () {
-    final today = DateTime.now();
+  group('the release line, on an edited copy of the recorded answer', () {
+    final today = DateTime(2026, 3, 28);
 
     Future<void> release(
       WidgetTester tester,
@@ -265,12 +273,13 @@ void main() {
               },
             ),
       at: series ? _show : _movie,
+      now: today,
     );
 
     testWidgets('says a title that is to come, with the days left', (
       tester,
     ) async {
-      final day = today.add(const Duration(days: 29));
+      final day = DateTime(2026, 3, 28 + 29);
       await release(tester, 'Planned', day);
 
       expect(
@@ -280,19 +289,65 @@ void main() {
       expect(find.byIcon(Icons.event), findsOneWidget);
     });
 
-    testWidgets('says tomorrow and today in words', (tester) async {
-      await release(tester, 'Planned', today.add(const Duration(days: 1)));
+    testWidgets('counts calendar days across a spring-forward day', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _server(
+          movie: (wire) => {
+            ...wire,
+            'status': 'Planned',
+            'releaseDate': '2026-04-26',
+          },
+        ),
+        now: DateTime(2026, 3, 28, 13, 30),
+      );
+
+      expect(find.textContaining('(in 29 days)'), findsOneWidget);
+    });
+
+    testWidgets('says tomorrow across a spring-forward day', (tester) async {
+      await _open(
+        tester,
+        _server(
+          movie: (wire) => {
+            ...wire,
+            'status': 'Planned',
+            'releaseDate': '2026-03-30',
+          },
+        ),
+        now: DateTime(2026, 3, 29, 23, 30),
+      );
+
+      expect(find.textContaining('(tomorrow)'), findsOneWidget);
+    });
+
+    testWidgets('counts calendar days across a fall-back day', (tester) async {
+      await _open(
+        tester,
+        _server(
+          movie: (wire) => {
+            ...wire,
+            'status': 'Planned',
+            'releaseDate': '2026-11-22',
+          },
+        ),
+        now: DateTime(2026, 10, 24, 22),
+      );
+
+      expect(find.textContaining('(in 29 days)'), findsOneWidget);
+    });
+
+    testWidgets('says tomorrow in words', (tester) async {
+      await release(tester, 'Planned', DateTime(2026, 3, 28 + 1));
       expect(find.textContaining('(tomorrow)'), findsOneWidget);
     });
 
     testWidgets('says a title in production, whatever its date', (
       tester,
     ) async {
-      await release(
-        tester,
-        'Post Production',
-        today.add(const Duration(days: 90)),
-      );
+      await release(tester, 'Post Production', DateTime(2026, 3, 28 + 90));
 
       expect(find.text('In production'), findsOneWidget);
       expect(find.byIcon(Icons.construction), findsOneWidget);
@@ -334,7 +389,7 @@ void main() {
     });
   });
 
-  group('a long synopsis', () {
+  group('a long synopsis, on an edited copy of the recorded answer', () {
     for (final (brightness, trueBlack) in [
       (Brightness.light, false),
       (Brightness.dark, false),
@@ -451,42 +506,46 @@ void main() {
       expect(find.text('Synopsis'), findsOneWidget);
     });
 
-    testWidgets('a title with no backdrop never asks for one', (tester) async {
-      final artwork = RecordingArtwork(on: true);
-      await _open(
-        tester,
-        _server(movie: (wire) => {...wire, 'backdropPath': null}),
-        artwork: artwork,
-      );
+    testWidgets(
+      'on an edited copy of the recorded answer, a title with no backdrop never asks for one',
+      (tester) async {
+        final artwork = RecordingArtwork(on: true);
+        await _open(
+          tester,
+          _server(movie: (wire) => {...wire, 'backdropPath': null}),
+          artwork: artwork,
+        );
 
-      expect(find.byType(TitleBackdrop), findsNothing);
-      expect(
-        artwork.asked.where((image) => image.type == MediaImageType.fanart),
-        isEmpty,
-      );
-    });
+        expect(find.byType(TitleBackdrop), findsNothing);
+        expect(
+          artwork.asked.where((image) => image.type == MediaImageType.fanart),
+          isEmpty,
+        );
+      },
+    );
 
-    testWidgets('a backdrop path that is no path is not asked for', (
-      tester,
-    ) async {
-      final artwork = RecordingArtwork(on: true);
-      await _open(
-        tester,
-        _server(
-          movie: (wire) => {
-            ...wire,
-            'backdropPath': 'https://evil.example/x.jpg',
-          },
-        ),
-        artwork: artwork,
-      );
+    testWidgets(
+      'on an edited copy of the recorded answer, a backdrop path that is no path is not asked for',
+      (tester) async {
+        final artwork = RecordingArtwork(on: true);
+        await _open(
+          tester,
+          _server(
+            movie: (wire) => {
+              ...wire,
+              'backdropPath': 'https://evil.example/x.jpg',
+            },
+          ),
+          artwork: artwork,
+        );
 
-      expect(find.byType(TitleBackdrop), findsNothing);
-      expect(
-        artwork.asked.where((image) => image.type == MediaImageType.fanart),
-        isEmpty,
-      );
-    });
+        expect(find.byType(TitleBackdrop), findsNothing);
+        expect(
+          artwork.asked.where((image) => image.type == MediaImageType.fanart),
+          isEmpty,
+        );
+      },
+    );
 
     for (final scale in [1.0, 2.0, 3.0]) {
       testWidgets('banner and poster fit 320 dp at $scale', (tester) async {
@@ -517,6 +576,19 @@ void main() {
         expect(banner.height, lessThanOrEqualTo(200));
       });
     }
+
+    testWidgets('keeps the banner at 200 dp on a wide screen', (tester) async {
+      await _open(
+        tester,
+        _server(),
+        size: const Size(900, 3000),
+        artwork: RecordingArtwork(on: true),
+      );
+
+      final banner = tester.getRect(find.byType(TitleBackdrop));
+      expect(banner.width, greaterThan(800));
+      expect(banner.height, 200);
+    });
 
     testWidgets('is decorative: no image in the screen reader tree', (
       tester,
@@ -579,70 +651,74 @@ void main() {
       expect(find.byIcon(Icons.play_circle_outline), findsNothing);
     });
 
-    testWidgets('is not offered for another site', (tester) async {
-      await _open(
-        tester,
-        _server(
-          movie: (wire) => {
-            ...wire,
-            'relatedVideos': [video('Trailer', 'abcDEF_123', site: 'Vimeo')],
-          },
-        ),
-      );
+    testWidgets(
+      'on an edited copy of the recorded answer, a video on another site is not offered',
+      (tester) async {
+        await _open(
+          tester,
+          _server(
+            movie: (wire) => {
+              ...wire,
+              'relatedVideos': [video('Trailer', 'abcDEF_123', site: 'Vimeo')],
+            },
+          ),
+        );
 
-      expect(find.byIcon(Icons.play_circle_outline), findsNothing);
-    });
+        expect(find.byIcon(Icons.play_circle_outline), findsNothing);
+      },
+    );
 
-    testWidgets('asks first and then opens a YouTube trailer outside the app', (
-      tester,
-    ) async {
-      final browser = _browser();
-      await _open(
-        tester,
-        _server(
-          movie: (wire) => {
-            ...wire,
-            'relatedVideos': [
-              video('Teaser', 'abcDEF_123'),
-              video('Trailer', 'zyxWVU-987'),
-            ],
-          },
-        ),
-      );
-      expect(find.text('Watch the trailer on YouTube'), findsOneWidget);
-      expect(find.text('Watch the teaser on YouTube'), findsOneWidget);
-      expect(
-        tester
-            .getSize(
-              find.widgetWithText(
-                OutlinedButton,
-                'Watch the trailer on YouTube',
-              ),
-            )
-            .height,
-        greaterThanOrEqualTo(48),
-      );
+    testWidgets(
+      'on an edited copy of the recorded answer, asks first and then opens a YouTube trailer outside the app',
+      (tester) async {
+        final browser = _browser();
+        await _open(
+          tester,
+          _server(
+            movie: (wire) => {
+              ...wire,
+              'relatedVideos': [
+                video('Teaser', 'abcDEF_123'),
+                video('Trailer', 'zyxWVU-987'),
+              ],
+            },
+          ),
+        );
+        expect(find.text('Watch the trailer on YouTube'), findsOneWidget);
+        expect(find.text('Watch the teaser on YouTube'), findsOneWidget);
+        expect(
+          tester
+              .getSize(
+                find.widgetWithText(
+                  OutlinedButton,
+                  'Watch the trailer on YouTube',
+                ),
+              )
+              .height,
+          greaterThanOrEqualTo(48),
+        );
 
-      await tapOn(tester, find.text('Watch the trailer on YouTube'));
-      expect(find.text('Open YouTube?'), findsOneWidget);
-      expect(browser.opened, isEmpty);
+        await tapOn(tester, find.text('Watch the trailer on YouTube'));
+        expect(find.text('Open YouTube?'), findsOneWidget);
+        expect(browser.opened, isEmpty);
 
-      await tapOn(tester, find.text('Cancel'));
-      expect(browser.opened, isEmpty);
+        await tapOn(tester, find.text('Cancel'));
+        expect(browser.opened, isEmpty);
 
-      await tapOn(tester, find.text('Watch the trailer on YouTube'));
-      await tapOn(tester, find.widgetWithText(FilledButton, 'Open'));
+        await tapOn(tester, find.text('Watch the trailer on YouTube'));
+        await tapOn(tester, find.widgetWithText(FilledButton, 'Open'));
 
-      expect(browser.opened, [
-        (
-          'https://www.youtube.com/watch?v=zyxWVU-987',
-          PreferredLaunchMode.externalApplication,
-        ),
-      ]);
-    });
+        expect(browser.opened, [
+          (
+            'https://www.youtube.com/watch?v=zyxWVU-987',
+            PreferredLaunchMode.externalApplication,
+          ),
+        ]);
+      },
+    );
   });
 
-  group('on a narrow screen with large text', () {
+  group('on a narrow screen with large text, on an edited copy of the recorded answer', () {
     for (final (brightness, trueBlack) in [
       (Brightness.light, false),
       (Brightness.dark, false),

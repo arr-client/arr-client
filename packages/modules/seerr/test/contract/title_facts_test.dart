@@ -108,7 +108,7 @@ void main() {
         expect(facts.videos, isEmpty);
       });
 
-      test('treats null and blank fields as missing', () async {
+      test('on an edited copy of the recorded answer, treats null and blank fields as missing', () async {
         final facts = await _read(
           product,
           _requested,
@@ -138,7 +138,7 @@ void main() {
     });
   }
 
-  group('videos', () {
+  group('videos, on an edited copy of the recorded answer', () {
     Map<String, Object?> video(Map<String, Object?> changes) => {
       ...((recorded('movie_credits')['relatedVideos']! as List<Object?>).first!
           as Map<String, Object?>),
@@ -184,7 +184,7 @@ void main() {
     });
   });
 
-  group('status words', () {
+  group('status words, on an edited copy of the recorded answer', () {
     Future<TitleStatus> statusOf(String status) async => (await _read(
       Product.seerr,
       _film,
@@ -205,19 +205,22 @@ void main() {
     });
   });
 
-  test('a long synopsis is kept whole', () async {
-    final long = List.filled(400, 'word').join(' ');
-    final facts = await _read(
-      Product.seerr,
-      _film,
-      'movie_credits',
-      change: (wire) => {...wire, 'overview': long},
-    );
+  test(
+    'on an edited copy of the recorded answer, a long synopsis is kept whole',
+    () async {
+      final long = List.filled(400, 'word').join(' ');
+      final facts = await _read(
+        Product.seerr,
+        _film,
+        'movie_credits',
+        change: (wire) => {...wire, 'overview': long},
+      );
 
-    expect(facts.overview, long);
-  });
+      expect(facts.overview, long);
+    },
+  );
 
-  test('control characters are replaced and line breaks kept', () async {
+  test('on an edited copy of the recorded answer, control characters are replaced and line breaks kept', () async {
     final facts = await _read(
       Product.seerr,
       _film,

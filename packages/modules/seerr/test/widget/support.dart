@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,6 +93,7 @@ Future<GoRouter> openSeerr(
   Set<ServicePermission> permissions = const {ServicePermission.requestMovies},
   AuthKind authKind = AuthKind.userPassword,
   ArtworkLoader? artwork,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -123,6 +125,7 @@ Future<GoRouter> openSeerr(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
+      overrides: overrides,
       child: MaterialApp.router(
         routerConfig: router,
         theme: brightness == Brightness.light

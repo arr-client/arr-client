@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -16,6 +17,14 @@ const _target = 48.0;
 const _collapsedLines = 4;
 
 const bannerLift = 40.0;
+
+final titleClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
 class TitleBackdrop extends StatelessWidget {
   const TitleBackdrop({required this.source, super.key});
@@ -208,7 +217,7 @@ String? _runtime(
     Icons.event,
     strings.releaseUpcoming(
       formatShortDay(context, day),
-      strings.releaseInDays(day.difference(today).inDays),
+      strings.releaseInDays(_daysBetween(today, day)),
     ),
   );
   switch (facts.status) {
