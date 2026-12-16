@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
@@ -26,6 +27,24 @@ class HeldServer extends FakeSeerr {
 class _NoArtwork implements ArtworkLoader {
   @override
   ImageProvider<Object>? image(MediaImage image) => null;
+}
+
+final _pixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
+
+class RecordingArtwork implements ArtworkLoader {
+  RecordingArtwork({required this.on});
+
+  final bool on;
+
+  final asked = <MediaImage>[];
+
+  @override
+  ImageProvider<Object>? image(MediaImage image) {
+    asked.add(image);
+    return on ? MemoryImage(_pixel) : null;
+  }
 }
 
 class _Navigator extends Fake implements AppNavigator {}
@@ -72,6 +91,7 @@ Future<GoRouter> openSeerr(
   bool trueBlack = false,
   Set<ServicePermission> permissions = const {ServicePermission.requestMovies},
   AuthKind authKind = AuthKind.userPassword,
+  ArtworkLoader? artwork,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -80,7 +100,7 @@ Future<GoRouter> openSeerr(
   final instanceContext = InstanceContext(
     instance: _instance(permissions, authKind),
     http: AllowListClient(allowList, server),
-    artwork: _NoArtwork(),
+    artwork: artwork ?? _NoArtwork(),
     navigator: _Navigator(),
     cache: _Cache(),
     logger: _Logger(),
