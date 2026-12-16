@@ -30,6 +30,9 @@ final class DiscoveryTitle {
     this.mediaId,
     this.tvdbId,
     this.year,
+    this.releaseDate,
+    this.overview,
+    this.genreIds = const [],
     this.poster,
     this.requestStatus,
     this.requestStatus4k,
@@ -48,6 +51,12 @@ final class DiscoveryTitle {
   final int? tvdbId;
 
   final int? year;
+
+  final DateTime? releaseDate;
+
+  final String? overview;
+
+  final List<int> genreIds;
 
   final MediaImage? poster;
 

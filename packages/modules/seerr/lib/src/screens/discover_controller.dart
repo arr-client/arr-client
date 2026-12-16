@@ -43,6 +43,7 @@ final class DiscoverState {
     this.reads = const {},
     this.rules,
     this.hide,
+    this.genres = const {},
   });
 
   final DiscoverQuery query;
@@ -71,6 +72,13 @@ final class DiscoverState {
 
   final bool? hide;
 
+  final Map<DiscoveryMediaType, Map<int, String>> genres;
+
+  bool get upcoming =>
+      query.term.isEmpty &&
+      (query.category == DiscoveryCategory.upcomingMovies ||
+          query.category == DiscoveryCategory.upcomingSeries);
+
   bool get hiding => hide ?? rules?.any ?? false;
 
   bool get filters => hiding && rules != null && query.term.isEmpty;
@@ -97,6 +105,7 @@ final class DiscoverState {
     Map<DiscoveryRef, TitleRead>? reads,
     HideRules? rules,
     bool? hide,
+    Map<DiscoveryMediaType, Map<int, String>>? genres,
   }) => DiscoverState(
     query: query,
     listing: listing,
@@ -111,8 +120,13 @@ final class DiscoverState {
     reads: reads ?? this.reads,
     rules: rules ?? this.rules,
     hide: hide ?? this.hide,
+    genres: genres ?? this.genres,
   );
 }
+
+final discoverClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
 
 final discoverProvider = NotifierProvider.autoDispose
     .family<DiscoverController, DiscoverState, SeerrSource>(
@@ -128,6 +142,8 @@ final class DiscoverController extends Notifier<DiscoverState> {
 
   final _newest = <DiscoveryRef, int>{};
   var _reads = 0;
+
+  final _genresAsked = <DiscoveryMediaType>{};
 
   final _sending = <DiscoveryRef, Set<bool>>{};
 
@@ -155,6 +171,7 @@ final class DiscoverController extends Notifier<DiscoverState> {
       reads: _dropReads(),
       rules: state.rules,
       hide: state.hide,
+      genres: state.genres,
     );
     await refresh();
   }
@@ -191,6 +208,38 @@ final class DiscoverController extends Notifier<DiscoverState> {
       ),
       Err(:final error) => state._with(failure: error, rules: known),
     };
+    if (answer case Ok()) {
+      unawaited(_nameGenres());
+    }
+  }
+
+  Future<void> _nameGenres() async {
+    final wanted = {
+      for (final title in state.items ?? const <DiscoveryTitle>[])
+        title.mediaType,
+    }.difference(_genresAsked);
+    _genresAsked.addAll(wanted);
+    await Future.wait([
+      for (final type in wanted)
+        source.guard(() => source.titles.genres(type)).then((answer) {
+          if (!ref.mounted) return;
+          switch (answer) {
+            case Ok(:final value):
+              state = state._with(
+                genres: {
+                  ...state.genres,
+                  type: {for (final genre in value) genre.id: genre.name},
+                },
+                failure: state.failure,
+                loading: state.loading,
+                loadingMore: state.loadingMore,
+                moreFailure: state.moreFailure,
+              );
+            case Err():
+              _genresAsked.remove(type);
+          }
+        }),
+    ]);
   }
 
   Future<void> more() async {
@@ -219,6 +268,7 @@ final class DiscoverController extends Notifier<DiscoverState> {
           hasMore: value.hasMore,
           failure: state.failure,
         );
+        unawaited(_nameGenres());
       case Err(:final error):
         state = state._with(failure: state.failure, moreFailure: error);
     }

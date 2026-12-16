@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 
+import 'package:arr_client/features/statistics/chart_card.dart';
 import 'package:arr_client/features/statistics/music_composition_block.dart';
 import 'package:arr_client/features/statistics/music_statistics_screen.dart';
 import 'package:arr_client/features/statistics/statistics_screen.dart';
@@ -9,6 +10,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
 import 'music_support.dart';
@@ -121,7 +123,7 @@ void main() {
       artists: [
         for (var id = 1; id <= 12; id++)
           singer(id, albums: 1, files: id, tracks: id, size: id * gib),
-        singer(13, albums: 1, tracks: 5),
+        singer(13, albums: 1, files: 5, tracks: 5),
       ],
     );
     await harness.pump(tester);
@@ -180,7 +182,7 @@ void main() {
     _seed(harness);
     await harness.pump(tester);
 
-    final toggle = find.text('Show as table').at(2);
+    final toggle = find.text('Show as table').at(3);
     await tester.ensureVisible(toggle);
     await tester.pumpAndSettle();
     await tester.tap(toggle);
@@ -354,7 +356,7 @@ void main() {
       final harness = await start(tester);
       await harness.pump(tester);
 
-      final toggle = find.text('Show as table').at(4);
+      final toggle = find.text('Show as table').at(5);
       await tester.ensureVisible(toggle);
       await tester.pumpAndSettle();
       await tester.tap(toggle);
@@ -584,6 +586,200 @@ void main() {
         semantics.dispose();
         await harness.stop(tester);
       });
+    }
+  });
+
+  group('most missing', () {
+    List<Artist> gaps() => [
+      ...collection(),
+      singer(5, title: 'Wide', tracks: 40, files: 10),
+      singer(6, title: 'Gone', tracks: 30, monitored: false),
+    ];
+
+    Future<StatsHarness> start(
+      WidgetTester tester, {
+      List<Artist>? artists,
+      Size size = const Size(400, 4000),
+      double textScale = 1,
+      bool trueBlack = false,
+    }) async {
+      final harness = await StatsHarness.start(tester, size: size, music: true);
+      harness.server.library.route = (ref) => ModuleRoute(
+        instanceId: ref.instanceId,
+        path: 'artist/${ref.remoteId}',
+      );
+      _seed(harness, artists: artists ?? gaps());
+      await harness.pump(tester, textScale: textScale, trueBlack: trueBlack);
+      return harness;
+    }
+
+    testWidgets('lists the artists by missing tracks, worst first', (
+      tester,
+    ) async {
+      final harness = await start(tester);
+
+      expect(find.text('Most missing'), findsOneWidget);
+      final wide = tester.getTopLeft(find.text('Wide 5')).dy;
+      final three = tester.getTopLeft(find.text('Artist 3').first).dy;
+      final two = tester.getTopLeft(find.text('Artist 2').first).dy;
+      expect(wide, lessThan(three));
+      expect(three, lessThan(two));
+      expect(find.text('30 tracks missing'), findsOneWidget);
+      expect(find.text('12 tracks missing'), findsOneWidget);
+      expect(find.text('10 tracks missing'), findsOneWidget);
+      expect(find.text('75% of its tracks'), findsOneWidget);
+      expect(find.text('Gone 6'), findsNothing);
+      expect(find.byIcon(ItemState.missing.stateIcon), findsWidgets);
+      expect(
+        find.text(
+          'Only monitored artists are listed. 30 missing tracks belong to '
+          'unmonitored artists.',
+        ),
+        findsOneWidget,
+      );
+      await harness.stop(tester);
+    });
+
+    testWidgets('names each row for a screen reader and opens the artist', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await start(tester);
+
+      expect(
+        find.bySemanticsLabel('Wide 5, 30 tracks missing, opens the artist'),
+        findsOneWidget,
+      );
+      await _tap(
+        tester,
+        find.bySemanticsLabel('Artist 3, 12 tracks missing, opens the artist'),
+      );
+      expect(
+        harness.router.routerDelegate.currentConfiguration.last.matchedLocation,
+        '/instances/x/artist/3',
+      );
+      semantics.dispose();
+      await harness.stop(tester);
+    });
+
+    testWidgets('shows the same figures as a table', (tester) async {
+      final harness = await start(tester);
+
+      final card = find.ancestor(
+        of: find.text('Most missing'),
+        matching: find.byType(ChartCard),
+      );
+      final toggle = find.descendant(
+        of: card,
+        matching: find.text('Show as table'),
+      );
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(of: card, matching: find.text('Missing tracks')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('Wide 5')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('75%')),
+        findsOneWidget,
+      );
+      await harness.stop(tester);
+    });
+
+    testWidgets('keeps ten rows and a footer without unmonitored gaps', (
+      tester,
+    ) async {
+      final harness = await start(
+        tester,
+        artists: [for (var id = 1; id <= 13; id++) singer(id, tracks: id + 20)],
+      );
+
+      expect(find.textContaining('tracks missing'), findsNWidgets(10));
+      expect(find.text('Only monitored artists are listed.'), findsOneWidget);
+      await harness.stop(tester);
+    });
+
+    testWidgets('has no card when no monitored artist has a gap', (
+      tester,
+    ) async {
+      final harness = await start(
+        tester,
+        artists: [
+          singer(1, tracks: 5, files: 5),
+          singer(2, tracks: 9, monitored: false),
+        ],
+      );
+
+      expect(find.text('Most missing'), findsNothing);
+      await harness.stop(tester);
+    });
+
+    for (final (width, scale) in [(320.0, 2.0), (320.0, 3.0), (400.0, 1.0)]) {
+      testWidgets('is accessible in three themes at ${width.round()} dp and '
+          '${(scale * 100).round()}% text', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final harness = await start(
+          tester,
+          size: Size(width, width == 400 ? 4000 : 640),
+          textScale: scale,
+        );
+
+        expect(find.text('Most missing'), findsWidgets);
+        expect(tester.takeException(), isNull);
+        expectColourNotAlone(tester);
+        await expectAccessibleThroughout(tester, pages: 200);
+        semantics.dispose();
+        await harness.stop(tester);
+      });
+    }
+
+    testWidgets('keeps a long artist name inside its row at 300% text', (
+      tester,
+    ) async {
+      final harness = await start(
+        tester,
+        size: const Size(320, 640),
+        textScale: 3,
+        artists: [
+          singer(
+            1,
+            title: 'The Extraordinarily Long Philharmonic Orchestra Name',
+            tracks: 30,
+          ),
+        ],
+      );
+
+      expectTextFits(find.textContaining('Philharmonic'));
+      expect(tester.takeException(), isNull);
+      await harness.stop(tester);
+    });
+
+    for (final trueBlack in [false, true]) {
+      testWidgets(
+        'is dark in the dark theme${trueBlack ? ', true black' : ''}',
+        (tester) async {
+          tester.platformDispatcher.platformBrightnessTestValue =
+              Brightness.dark;
+          addTearDown(
+            tester.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
+          final harness = await start(tester, trueBlack: trueBlack);
+
+          final theme = Theme.of(tester.element(find.text('Most missing')));
+          expect(theme.brightness, Brightness.dark);
+          final background = theme.scaffoldBackgroundColor;
+          expect(background.computeLuminance(), lessThan(0.05));
+          if (trueBlack) expect(background, const Color(0xFF000000));
+          await harness.stop(tester);
+        },
+      );
     }
   });
 }

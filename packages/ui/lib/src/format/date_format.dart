@@ -39,6 +39,10 @@ String formatMonthDay(BuildContext context, DateTime date) =>
     DateFormat.MMMd(Localizations.localeOf(context).toString())
         .format(date.toLocal());
 
+String formatYearMonthDay(BuildContext context, DateTime date) =>
+    DateFormat.yMMMd(Localizations.localeOf(context).toString())
+        .format(date.toLocal());
+
 String formatNumericMonthDay(BuildContext context, DateTime date) =>
     DateFormat.Md(Localizations.localeOf(context).toString())
         .format(date.toLocal());

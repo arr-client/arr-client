@@ -9,6 +9,7 @@ import '../home/dashboard/dashboard_logic.dart' show percentOf;
 import 'chart_card.dart';
 import 'chart_cards.dart';
 import 'group_chart.dart';
+import 'music_missing_card.dart';
 import 'music_statistics_logic.dart';
 import 'stat_links.dart';
 import 'statistics_logic.dart';
@@ -22,6 +23,7 @@ class MusicCompositionBlock extends StatelessWidget {
     this.albumTypes = const [],
     this.albumTypesState = const [],
     this.links,
+    this.openArtist,
     super.key,
   });
 
@@ -31,6 +33,7 @@ class MusicCompositionBlock extends StatelessWidget {
   final List<AlbumTypeCount> albumTypes;
   final List<Widget> albumTypesState;
   final StatLinks? links;
+  final ValueChanged<ArtistGap>? openArtist;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +81,7 @@ class MusicCompositionBlock extends StatelessWidget {
             openLabel: strings.statsOpenTracksMissing(stats.missingTracks),
           ),
         ], countHeading: strings.statsColTracks),
+        MostMissingCard(stats: stats, open: openArtist),
         ranked(
           strings.statsChartArtistProfiles,
           stats.byProfile,
