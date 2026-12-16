@@ -174,6 +174,100 @@ void main() {
     }
   });
 
+  group('colour in a chip or a field needs a real label', () {
+    const red = Icon(Icons.error_outline, color: Colors.red);
+
+    for (final (name, bare, labelled) in <(String, Widget, Widget)>[
+      (
+        'a filter chip',
+        FilterChip(label: red, onSelected: (_) {}),
+        FilterChip(
+          avatar: red,
+          label: const Text('Missing'),
+          onSelected: (_) {},
+        ),
+      ),
+      (
+        'a filter chip with an icon as its label',
+        FilterChip(avatar: red, label: red, onSelected: (_) {}),
+        FilterChip(
+          avatar: red,
+          label: const Text('Missing'),
+          onSelected: (_) {},
+        ),
+      ),
+      (
+        'a choice chip',
+        ChoiceChip(label: red, selected: false, onSelected: (_) {}),
+        ChoiceChip(
+          avatar: red,
+          label: const Text('Missing'),
+          selected: false,
+          onSelected: (_) {},
+        ),
+      ),
+      (
+        'an action chip',
+        ActionChip(label: red, onPressed: () {}),
+        ActionChip(avatar: red, label: const Text('Missing'), onPressed: () {}),
+      ),
+      (
+        'a chip',
+        Chip(label: red),
+        const Chip(avatar: red, label: Text('Missing')),
+      ),
+      (
+        'a text field',
+        const TextField(decoration: InputDecoration(suffixIcon: red)),
+        const TextField(
+          decoration: InputDecoration(suffixIcon: red, labelText: 'Missing'),
+        ),
+      ),
+      (
+        'a text field with only entered text',
+        TextField(
+          controller: TextEditingController(text: 'typed'),
+          decoration: const InputDecoration(prefixIcon: red),
+        ),
+        const TextField(
+          decoration: InputDecoration(prefixIcon: red, hintText: 'Search'),
+        ),
+      ),
+    ]) {
+      testWidgets('$name with no label fails', (tester) async {
+        await _pump(tester, Center(child: bare));
+
+        _expectAlone(tester);
+      });
+
+      testWidgets('$name with a label passes', (tester) async {
+        await _pump(tester, Center(child: labelled));
+
+        expectColourNotAlone(tester);
+      });
+    }
+
+    testWidgets('an icon-only chip beside a labelled one fails', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        Wrap(
+          children: [
+            FilterChip(
+              avatar: red,
+              label: const Text('Missing'),
+              onSelected: (_) {},
+            ),
+            FilterChip(avatar: red, label: red, onSelected: (_) {}),
+          ],
+        ),
+      );
+
+      _expectAlone(tester);
+    });
+  });
+
   group('what is out of sight', () {
     Widget list() => ListView(
       children: [
