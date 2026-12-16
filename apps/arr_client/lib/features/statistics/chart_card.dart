@@ -12,12 +12,14 @@ class ChartCard extends StatefulWidget {
     required this.rows,
     this.note,
     this.summary,
+    this.footer,
     super.key,
   });
 
   final String title;
   final String? note;
   final String? summary;
+  final String? footer;
   final Widget chart;
   final List<String> columns;
   final List<List<String>> rows;
@@ -60,6 +62,19 @@ class _ChartCardState extends State<ChartCard> {
             ExcludeSemantics(child: widget.chart)
           else
             widget.chart,
+          if (widget.footer case final footer?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Semantics(
+                container: true,
+                child: Text(
+                  footer,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(

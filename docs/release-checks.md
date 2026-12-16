@@ -2370,7 +2370,7 @@ rename**, **Preview retag** and **Delete a track file**.
 
 ### Statistics, status, import
 
-- [ ] **Statistics.** Totals, tracks on disk against missing, artists by quality profile, type and tag, the
+- [ ] **Statistics.** Totals, tracks on disk against missing, **Most missing** (ten monitored artists, count in the Missing tone with icon and words, a bar, a row opens the artist, the footer counts what unmonitored artists miss; no card when nothing is missing), artists by quality profile, type and tag, the
   largest artists, **All albums by type** (its own progress and Retry; the figures add up to the albums of the library, monitored or not; a library over the limit reads "too large" on this card only), **Show as table**, and a figure opens the library filtered to it. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
 - [ ] **Status, scheduled tasks, updates, events.** Each block reads on its own, events filter by level,
