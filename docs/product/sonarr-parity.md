@@ -15,11 +15,11 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 82 |
+| Done | 84 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 12 |
-| Total | 94 |
+| Total | 96 |
 
 All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
 
@@ -52,6 +52,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Header search | Fuzzy search over title, alternate titles and ids from every page. | Out of scope | Owner decision 2026-12-15: the library's own search is enough (`docs/decisions/2026-12-15-sonarr-header-search-and-date-patterns-out-of-scope.md`). The library text field finds alternate titles, TVDB, TMDB and IMDb ids and the year (`apps/arr_client/lib/features/library/library_entry.dart`, `library_toolbar.dart`). | #259 (closed) | A search from every page is not built and will not be. |
 | Update all, RSS sync | Toolbar commands. | Done | `apps/arr_client/lib/features/server_commands/`; #321 | #262 | Update all, RSS sync and Search all missing, each confirmed, with progress. |
 | Missing count on the Home tile | A red "N missing" chip with an icon on the tile of this service while any episodes are missing, nothing while there are none or it could not be read; one `wanted/missing` read of one row per instance (`LibraryCommands.missingCount`), refreshed by the pull-down. | Done | `apps/arr_client/lib/features/home/dashboard/missing_board_data.dart`; `service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/missing_tile_test.dart`; `docs/decisions/2026-12-16-service-tiles-missing-count.md` | #678 | |
+| Missing shelf on the service page | A red "Missing" shelf after Downloading: up to 8 monitored episodes that have aired, newest first, each card with the series artwork (the placeholder while third-party artwork is off), series, SxEy, how long ago it aired, the word Missing with its icon, and a Search button that sends the existing episode search (one episode, as Wanted does, no confirmation for one); a header with the total and **See all missing** to Wanted; hidden while nothing is missing; a failed read shows Retry. One `wanted/missing` read per instance (the Wanted read, page 1), refreshed by the pull-down. | Done | `apps/arr_client/lib/features/home/dashboard/missing_block.dart`, `missing_shelf_data.dart`, `dashboard_logic.dart` (`missingShelf`); `apps/arr_client/test/features/home/missing_shelf_test.dart`; `docs/decisions/2026-12-16-sonarr-missing-shelf.md` | #713 | The shelf and the Home tile counter (#678) read `wanted/missing` separately (the tile reads one row for the count, the shelf one page for the cards). |
 | Select mode: edit (monitored, profile, tags) | Select footer with count. | Done | `apps/arr_client/lib/features/library/manage/bulk_edit_sheet.dart`, `selection_bar.dart`; #323 (series type, season folders, monitor new seasons), #94 | #261 (closed) | Root folder is out of scope (owner decision: no file moving). |
 | Season pass / update monitoring in bulk | Apply a monitoring option to selected series (old /seasonpass page). | Done | `library/manage/selection_actions.dart`, `bulk_series_sheets.dart`; #339 | #261 (closed) | One `POST seasonpass` with every selected id. |
 | Mass editor: rename, delete, tags, root folder | Bulk organise and delete. | Done | `library/manage/bulk_dispatch.dart`, `bulk_series_sheets.dart`; #339 (rename, delete), #323 (tags) | #261 (closed) | Root folder change and file moving are out of scope (decision 2026-12-05, #261). Mixed selections: #295, #337 (closed). |

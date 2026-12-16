@@ -11,6 +11,15 @@ Open a Sonarr service from its tile on Home. While episodes are missing, the til
   The colour key sheet lists every state. Tap a card for the episode. **Open calendar** leads to the calendar.
 - **Downloading now**: what is in the queue of this Sonarr, with a bar and the percentage. Tap a
   card for the queue entry.
+- **Missing**: the episodes that have aired, are monitored and are not on disk, newest first, up to
+  8 cards, with a line that says how many are missing in all and **See all missing**, which opens
+  the Wanted list. Each card has the series picture (a plain placeholder when third-party artwork
+  is off in Settings), the series, the season and episode, how long ago it aired, and a red card,
+  icon and the word Missing. Tap a card for the episode. **Search** under a card asks Sonarr to
+  search for that one episode, as the search button of a Wanted row does, and says so; while it is
+  being sent the button reads Searching and cannot be tapped again. An episode that is already in
+  the queue is not here (it is under Downloading now). The block is not on the page while nothing is
+  missing; if it cannot be read it says so with **Retry**.
 - **New for you**: the episodes that arrived in the last 7 days, newest first. The app does not know
   what you have watched, so this is what was downloaded lately, not what is unseen.
 - **This week**: how many episodes aired this week, how many of them are downloaded and how many are

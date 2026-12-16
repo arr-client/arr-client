@@ -103,6 +103,15 @@ class FakeServer {
   var eventReads = 0;
   var healthReads = 0;
 
+  var missing = <LibraryItem>[];
+  int? missingTotal;
+  var missingReads = 0;
+  ServiceFailure? missingFailure;
+  Completer<void>? missingHeld;
+  final searches = <List<int>>[];
+  Completer<void>? searching;
+  Result<Command, ServiceFailure>? searchAnswer;
+
   Future<Result<List<T>, ServiceFailure>> answer<T>(List<T> value) async {
     await held?.future;
     final failure = this.failure;
@@ -221,6 +230,52 @@ class _Reports extends _Health implements SystemReports {
   }) async => const Err(_down);
 }
 
+class _Wanted implements WantedProvider {
+  _Wanted(this.server);
+
+  final FakeServer server;
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> missing({int page = 1}) async {
+    server.missingReads++;
+    await server.missingHeld?.future;
+    final failure = server.missingFailure;
+    if (failure != null) return Err(failure);
+    return Ok(
+      ResultPage(
+        items: server.missing,
+        page: page,
+        hasMore: false,
+        total: server.missingTotal,
+      ),
+    );
+  }
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1}) async =>
+      Ok(ResultPage(items: const [], page: page, hasMore: false));
+}
+
+class _Commands implements CommandProvider {
+  _Commands(this.server);
+
+  final FakeServer server;
+
+  @override
+  bool supports(CommandAction action, MediaTarget target) => true;
+
+  @override
+  ServiceResult<Command> search(List<MediaTarget> targets) async {
+    server.searches.add([for (final target in targets) target.item.remoteId]);
+    await server.searching?.future;
+    return server.searchAnswer ??
+        const Ok(Command(id: 1, name: 'Search', status: CommandStatus.queued));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _HomeModule extends FakeModule {
   _HomeModule(Set<CapabilityKind> offers, ModuleCategory category)
     : super('home', offers: offers, category: category);
@@ -236,6 +291,8 @@ class _HomeModule extends FakeModule {
         server.systemReports ? _Reports(server) : _Health(server),
       const (QueueProvider) => server.queue,
       const (LibraryProvider) => server.library,
+      const (WantedProvider) => _Wanted(server),
+      const (CommandProvider) => _Commands(server),
       _ => null,
     };
     return found as T?;

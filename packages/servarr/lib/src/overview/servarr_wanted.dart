@@ -36,6 +36,7 @@ final class ServarrWanted implements WantedProvider {
         items: answer.records,
         page: page,
         hasMore: page * answer.pageSize < answer.totalRecords,
+        total: answer.totalRecords,
       );
     },
     query: {

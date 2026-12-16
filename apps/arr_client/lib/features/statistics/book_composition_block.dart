@@ -6,6 +6,7 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import '../home/dashboard/dashboard_logic.dart' show percentOf;
+import 'book_missing_card.dart';
 import 'book_statistics_logic.dart';
 import 'book_totals_block.dart';
 import 'chart_card.dart';
@@ -75,6 +76,7 @@ class BookCompositionBlock extends StatelessWidget {
             openLabel: strings.statsOpenBooksMissing(stats.missingBooks),
           ),
         ], countHeading: strings.statsColBooks),
+        MostMissingCard(stats: stats, links: links),
         ranked(
           strings.statsChartAuthorProfiles,
           stats.byProfile,
