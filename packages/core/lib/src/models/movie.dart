@@ -30,6 +30,7 @@ final class Movie extends LibraryItem {
     this.status = MovieStatus.unknown,
     this.originalLanguage,
     this.collection,
+    this.collectionTmdbId,
     this.ids = const MovieIds(),
     this.alternateTitles = const [],
     this.hasFile = false,
@@ -62,6 +63,8 @@ final class Movie extends LibraryItem {
   final String? originalLanguage;
 
   final String? collection;
+
+  final int? collectionTmdbId;
 
   final MovieIds ids;
 
