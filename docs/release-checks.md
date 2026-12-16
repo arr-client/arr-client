@@ -1169,6 +1169,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **History and blocklist filters.** History chips and **Filters** (quality, language, series);
   the detail sheet of an event; the blocklist filters by series and protocol and **Remove selected**
   asking first. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **History and blocklist day headings.** Activity, History and More, Blocklist: Today, Yesterday and
+  dated headings, the time alone on each row, an event around midnight under the right day, **Show
+  older events** without a repeated heading, relative dates off showing full dates only. Themes: [ ],
+  [ ], [ ]. TalkBack: [ ] (heading navigation). 200%: [ ].
 
 ### Add, import, discover
 
