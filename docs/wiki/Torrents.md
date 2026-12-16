@@ -35,9 +35,12 @@ give a reason; it is shown cut short and with addresses and paths hidden.
 
 ## Find, filter and sort
 
-- The chips at the top count the torrents (All, Downloading, Completed, Paused or stopped, Stalled,
-  Error) and filter by one of them.
-- **Sort by** name, added (newest first), progress, speed and size (largest first).
+- The chips at the top count the torrents (All, Downloading, Completed, Seeding, Paused or stopped,
+  Stalled, Error) and filter by one of them. Seeding is what qBittorrent calls uploading: seeding,
+  idle seeding, forced seeding, waiting to seed and checking before seeding; it overlaps Completed.
+- **Sort by** name, added (newest first), progress, speed and size (largest first), time left
+  (soonest first, torrents with no estimate last), ratio (highest first, unknown last) and seeds
+  (most first). Equal torrents are put in name order.
 - The name box ignores case and accents.
 - Category and tag choices appear when qBittorrent has any.
 - The sort and the filters are kept for the next visit. The text in the name box is not.
