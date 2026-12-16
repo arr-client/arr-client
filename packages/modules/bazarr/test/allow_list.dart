@@ -73,6 +73,12 @@ final allowList = AllowList([
     query: {..._page, 'episodeid': _id},
   ),
   AllowedRequest.read('api/movies/history', query: {..._page, 'radarrid': _id}),
+  AllowedRequest.read(
+    'api/history/stats',
+    query: {
+      'timeFrame': ParamRule.only({'week', 'month'}),
+    },
+  ),
   AllowedRequest.read('api/providers'),
   AllowedRequest.read('api/system/languages/profiles'),
   AllowedRequest.read('api/system/languages'),

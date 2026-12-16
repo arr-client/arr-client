@@ -56,7 +56,8 @@ ServiceResult<T> readRecord<T>(
   String path,
   T Function(JsonObject object) read, {
   Map<String, List<String>> query = const {},
-}) async => switch (await api.read(path, query: query)) {
+  Duration? timeout,
+}) async => switch (await api.read(path, query: query, timeout: timeout)) {
   Err(:final error) => Err(error.failure),
   Ok(:final value) => decode(value, read),
 };
@@ -126,6 +127,20 @@ DiscoveryTitle discoveryTitle(
     availability4k: server.availability(media?['status4k']),
     requestStatus: _newestStatus(requests, is4k: false),
     requestStatus4k: _newestStatus(requests, is4k: true),
+    hasActiveRequest: media?['hasActiveRequest'] == true,
+    requests: [
+      for (final request in requests)
+        if (request['id'] case final int id)
+          ExistingRequest(
+            id: id,
+            status: requestStatusOf(request['status']),
+            is4k: request['is4k'] == true,
+            requestedById: switch (request['requestedBy']) {
+              {'id': final int user} => user,
+              _ => null,
+            },
+          ),
+    ],
   );
 }
 

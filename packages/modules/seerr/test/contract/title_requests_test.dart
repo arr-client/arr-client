@@ -74,6 +74,18 @@ void main() {
       expect(http.writes, isEmpty);
     });
 
+    test('asks with the short timeout of the lookup', () async {
+      final http = server();
+
+      await _lookup(http).requestsOf(_series);
+
+      expect(RequestLookup.readTimeout, const Duration(seconds: 8));
+      expect([
+        for (final request in http.requests) request.timeout,
+      ], everyElement(RequestLookup.readTimeout));
+      expect(http.requests, hasLength(2));
+    });
+
     test('shows an account its own request', () async {
       final found = valueOf(
         await _lookup(server(me: 'auth_me_member')).requestsOf(_series),

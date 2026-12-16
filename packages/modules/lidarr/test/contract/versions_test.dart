@@ -1312,7 +1312,7 @@ void main() {
               ]);
               expect(sentBody(server.writes.single), {
                 'artist': [
-                  {'id': 1},
+                  {'id': 1, if (option != 'none') 'monitored': true},
                 ],
                 'monitoringOptions': {'monitor': option},
               });
@@ -1339,8 +1339,8 @@ void main() {
           ]);
           expect(sentBody(server.writes.first), {
             'artist': [
-              {'id': 1},
-              {'id': 2},
+              {'id': 1, 'monitored': true},
+              {'id': 2, 'monitored': true},
             ],
             'monitoringOptions': {'monitor': 'all'},
           });

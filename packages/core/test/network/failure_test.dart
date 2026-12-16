@@ -491,7 +491,10 @@ void main() {
       });
       final client = clientFor(settingsFor(server.url()));
 
-      expectFailure<MalformedResponse>(await client.send(get()));
+      expect(
+        expectFailure<MalformedResponse>(await client.send(get())).tooLarge,
+        isFalse,
+      );
     });
   }
 

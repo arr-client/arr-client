@@ -1,0 +1,200 @@
+{
+  "artistMetadataId": 1,
+  "status": "continuing",
+  "ended": false,
+  "artistName": "redacted-1",
+  "foreignArtistId": "redacted-2",
+  "tadbId": 0,
+  "discogsId": 0,
+  "artistType": "Group",
+  "disambiguation": "",
+  "links": [
+    {
+      "url": "http://redacted.invalid/3",
+      "name": "redacted-4"
+    },
+    {
+      "url": "http://redacted.invalid/5",
+      "name": "redacted-6"
+    },
+    {
+      "url": "https://redacted.invalid/7",
+      "name": "redacted-8"
+    },
+    {
+      "url": "https://redacted.invalid/9",
+      "name": "redacted-10"
+    },
+    {
+      "url": "https://redacted.invalid/11",
+      "name": "redacted-12"
+    },
+    {
+      "url": "https://redacted.invalid/13",
+      "name": "imdb"
+    },
+    {
+      "url": "https://redacted.invalid/14",
+      "name": "redacted-15"
+    },
+    {
+      "url": "https://redacted.invalid/16",
+      "name": "redacted-17"
+    },
+    {
+      "url": "https://redacted.invalid/18",
+      "name": "redacted-19"
+    },
+    {
+      "url": "https://redacted.invalid/20",
+      "name": "redacted-21"
+    },
+    {
+      "url": "https://redacted.invalid/22",
+      "name": "redacted-23"
+    },
+    {
+      "url": "http://redacted.invalid/24",
+      "name": "redacted-25"
+    },
+    {
+      "url": "https://redacted.invalid/26",
+      "name": "redacted-27"
+    },
+    {
+      "url": "https://redacted.invalid/28",
+      "name": "redacted-29"
+    },
+    {
+      "url": "https://redacted.invalid/30",
+      "name": "redacted-31"
+    },
+    {
+      "url": "https://redacted.invalid/32",
+      "name": "redacted-33"
+    },
+    {
+      "url": "https://redacted.invalid/34",
+      "name": "redacted-35"
+    },
+    {
+      "url": "https://redacted.invalid/36",
+      "name": "redacted-37"
+    },
+    {
+      "url": "https://redacted.invalid/38",
+      "name": "redacted-39"
+    },
+    {
+      "url": "https://redacted.invalid/40",
+      "name": "redacted-41"
+    },
+    {
+      "url": "https://redacted.invalid/42",
+      "name": "redacted-43"
+    },
+    {
+      "url": "https://redacted.invalid/44",
+      "name": "redacted-45"
+    },
+    {
+      "url": "https://redacted.invalid/46",
+      "name": "redacted-47"
+    },
+    {
+      "url": "https://redacted.invalid/48",
+      "name": "redacted-49"
+    },
+    {
+      "url": "https://redacted.invalid/50",
+      "name": "redacted-51"
+    },
+    {
+      "url": "https://redacted.invalid/52",
+      "name": "redacted-53"
+    },
+    {
+      "url": "https://redacted.invalid/54",
+      "name": "redacted-55"
+    },
+    {
+      "url": "https://redacted.invalid/56",
+      "name": "redacted-12"
+    },
+    {
+      "url": "https://redacted.invalid/57",
+      "name": "redacted-58"
+    },
+    {
+      "url": "https://redacted.invalid/59",
+      "name": "redacted-60"
+    },
+    {
+      "url": "http://redacted.invalid/61",
+      "name": "redacted-62"
+    },
+    {
+      "url": "https://redacted.invalid/63",
+      "name": "redacted-64"
+    },
+    {
+      "url": "https://redacted.invalid/65",
+      "name": "redacted-66"
+    },
+    {
+      "url": "https://redacted.invalid/67",
+      "name": "redacted-68"
+    },
+    {
+      "url": "https://redacted.invalid/69",
+      "name": "redacted-70"
+    },
+    {
+      "url": "https://redacted.invalid/71",
+      "name": "redacted-70"
+    },
+    {
+      "url": "https://redacted.invalid/72.jpg",
+      "name": "redacted-73"
+    },
+    {
+      "url": "https://redacted.invalid/74",
+      "name": "redacted-75"
+    },
+    {
+      "url": "https://redacted.invalid/74",
+      "name": "redacted-75"
+    }
+  ],
+  "images": [],
+  "path": "/redacted/76",
+  "qualityProfileId": 1,
+  "metadataProfileId": 1,
+  "monitored": false,
+  "monitorNewItems": "all",
+  "rootFolderPath": "/redacted/77",
+  "genres": [
+    "redacted-78",
+    "redacted-79",
+    "redacted-80",
+    "redacted-81",
+    "redacted-82"
+  ],
+  "cleanName": "redacted-4",
+  "sortName": "redacted-4",
+  "tags": [],
+  "added": "2026-12-13T22:57:21Z",
+  "ratings": {
+    "votes": 22,
+    "value": 9.1
+  },
+  "statistics": {
+    "albumCount": 3,
+    "trackFileCount": 0,
+    "trackCount": 46,
+    "totalTrackCount": 46,
+    "sizeOnDisk": 0,
+    "percentOfTracks": 0
+  },
+  "id": 1
+}

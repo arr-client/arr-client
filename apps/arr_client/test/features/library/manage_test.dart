@@ -255,6 +255,41 @@ Future<void> openSelection(WidgetTester tester) async {
   await open(tester, 'Library');
 }
 
+const monitorsArtist =
+    'Applying this option also monitors the artist, '
+    'which is unmonitored now.';
+
+Future<String> addArtistServer({required bool monitored}) async {
+  final library = libraries['Music'] = ManagedLibrary(
+    itemKind: MediaKind.artist,
+    serverOptions: options,
+  );
+  commandsOf['Music'] = FakeCommands();
+  final id = await app.add(module, 'Music');
+  library
+    ..items = [
+      Artist(
+        ref: ItemRef(instanceId: id, kind: MediaKind.artist, remoteId: 1),
+        title: 'Portishead',
+        sortTitle: 'portishead',
+        monitored: monitored,
+        state: ItemState.downloaded,
+      ),
+    ]
+    ..monitorOptions = [
+      MonitorOption(
+        id: 'all',
+        label: (_) => 'All albums',
+        alsoMonitorsItem: true,
+      ),
+      MonitorOption(id: 'none', label: (_) => 'None'),
+    ];
+  return id;
+}
+
+ItemRef artistOf(String instanceId) =>
+    ItemRef(instanceId: instanceId, kind: MediaKind.artist, remoteId: 1);
+
 void main() {
   group('dimming behind', () {
     testWidgets('the edit sheet is that of every dialog', (tester) async {
@@ -445,6 +480,79 @@ void main() {
         findsOneWidget,
       );
       await app.stop(tester);
+    });
+
+    group('says that a monitoring option monitors an unmonitored artist', () {
+      testWidgets('before it is applied, and sends the option', (tester) async {
+        await start(tester);
+        final id = await addArtistServer(monitored: false);
+        await app.pump(tester);
+        navigatorOf(id).openEdit(artistOf(id)).ignore();
+        await tester.pumpAndSettle();
+
+        expect(find.text(monitorsArtist), findsNothing);
+        await choose(tester, 'Monitoring option', 'All albums');
+        expect(find.text(monitorsArtist), findsOneWidget);
+        expect(libraries['Music']!.applied, isEmpty);
+
+        await choose(tester, 'Monitoring option', 'None');
+        expect(find.text(monitorsArtist), findsNothing);
+
+        await choose(tester, 'Monitoring option', 'All albums');
+        await tap(tester, button('Apply monitoring option'));
+        expect(libraries['Music']!.applied, [(artistOf(id), 'all')]);
+        await app.stop(tester);
+      });
+
+      testWidgets('not for a monitored artist', (tester) async {
+        await start(tester);
+        final id = await addArtistServer(monitored: true);
+        await app.pump(tester);
+        navigatorOf(id).openEdit(artistOf(id)).ignore();
+        await tester.pumpAndSettle();
+
+        await choose(tester, 'Monitoring option', 'All albums');
+
+        expect(find.text(monitorsArtist), findsNothing);
+        await app.stop(tester);
+      });
+
+      testWidgets('not for an option that leaves it alone', (tester) async {
+        await start(tester);
+        final id = await addArtistServer(monitored: false);
+        await app.pump(tester);
+        navigatorOf(id).openEdit(artistOf(id)).ignore();
+        await tester.pumpAndSettle();
+
+        await choose(tester, 'Monitoring option', 'None');
+
+        expect(find.text(monitorsArtist), findsNothing);
+        await app.stop(tester);
+      });
+
+      for (final scale in [2.0, 3.0]) {
+        testWidgets('fits 320 dp at ${(scale * 100).round()}% text', (
+          tester,
+        ) async {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          await start(tester, const Size(320, 640));
+          final id = await addArtistServer(monitored: false);
+          await app.pump(tester);
+          final semantics = tester.ensureSemantics();
+          navigatorOf(id).openEdit(artistOf(id)).ignore();
+          await tester.pumpAndSettle();
+
+          await choose(tester, 'Monitoring option', 'All albums');
+          await tester.ensureVisible(find.text(monitorsArtist));
+
+          expect(find.text(monitorsArtist), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await expectAccessibleThroughout(tester);
+          semantics.dispose();
+          await app.stop(tester);
+        });
+      }
     });
 
     testWidgets('does not offer what is not an item of the library', (

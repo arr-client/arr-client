@@ -16,6 +16,10 @@
   "@signInRefusedHint": {
     "description": "Possible cause shown with a failed sign-in when qBittorrent answered 403."
   },
+  "listTooLarge": "This list is too large to read. qBittorrent sends all torrents in one answer, and this one is over the 64 MiB the app accepts. The list is not read again by itself: use Retry to try once more.",
+  "@listTooLarge": {
+    "description": "Error shown instead of the torrent list when the first answer of qBittorrent is over the size the app reads. Shown with an error icon and a Retry button."
+  },
   "torrentsTitle": "Torrents",
   "@torrentsTitle": {
     "description": "Title of the screen listing the torrents of qBittorrent."

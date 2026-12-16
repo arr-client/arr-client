@@ -117,6 +117,19 @@ class _Counts extends StatelessWidget {
             ),
           ],
         ),
+        if (board.issues case final issues?)
+          CountGrid(
+            tiles: [
+              _Line(
+                key: const ValueKey('request-open-issues'),
+                state: issues.open > 0 ? ItemState.needsAttention : null,
+                icon: Icons.error_outline,
+                text: issues.scope == RequestScope.everyone
+                    ? strings.requestBoardOpenIssues(issues.open)
+                    : strings.requestBoardOwnOpenIssues(issues.open),
+              ),
+            ],
+          ),
         if (quota?.movies != null || quota?.series != null)
           CountGrid(
             tiles: [

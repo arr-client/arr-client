@@ -13,6 +13,7 @@ sealed class BodyRule {
   const factory BodyRule.jsonObject(
     Map<String, ParamRule> fields, {
     bool closed,
+    Map<String, BodyRule> items,
   }) = _JsonObject;
 
   const factory BodyRule.jsonObjects(
@@ -46,10 +47,11 @@ final class _AnyJson extends BodyRule {
 }
 
 final class _JsonObject extends BodyRule {
-  const _JsonObject(this.fields, {this.closed = false});
+  const _JsonObject(this.fields, {this.closed = false, this.items = const {}});
 
   final Map<String, ParamRule> fields;
   final bool closed;
+  final Map<String, BodyRule> items;
 
   @override
   bool permits(RequestBody? body) {
@@ -67,6 +69,9 @@ final class _JsonObject extends BodyRule {
           !fields.containsKey(name) && lowerCased.contains(name.toLowerCase()),
     );
     return !disguised &&
+        items.entries.every(
+          (item) => _itemsPermitted(sent[item.key], item.value),
+        ) &&
         fields.entries.every((field) {
           if (!sent.containsKey(field.key)) return !field.value.required;
           return switch (sent[field.key]) {
@@ -80,6 +85,12 @@ final class _JsonObject extends BodyRule {
           };
         });
   }
+
+  static bool _itemsPermitted(Object? sent, BodyRule rule) =>
+      sent == null ||
+      (rule is _JsonObject &&
+          sent is List<Object?> &&
+          sent.every(rule.permitsSent));
 
   static bool _holdsSomething(Object? value) => switch (value) {
     final List<Object?> list =>

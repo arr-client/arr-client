@@ -7,8 +7,16 @@ best-effort basis; add them as Seerr (see
 ## Ask for a title
 
 - **Discover**, **Browse** lists Trending, Popular and Upcoming titles and has a search.
+- If the server's own settings hide available, requested or blocklisted titles, Discover has a switch
+  **Hide what is available or requested**. It starts on, says what the server hides and how many titles
+  of the list it leaves out, and turns off to show everything with its state. It does not change a search.
 - The app-wide search also shows Seerr results, with their status (waiting for approval, processing,
   partly available, available, and so on).
+- A title page names the director (or the creators of a series) and the cast. A name opens a person page
+  with what that person did, marked by state; no photo of a person is shown. A movie in a collection links
+  to the collection, with each part marked by state. **Similar titles** and **Recommended titles** open on
+  the page and read the server only when you open them. A server that is too old to have one of these says
+  so; the rest of the page stays.
 - Open a title and press **Request** (or **Request in 4K**). For a series you choose seasons; some
   servers take only all remaining seasons together. The app checks what your account may do, and says
   when it may not request, or when the title is already available or requested.
@@ -51,7 +59,11 @@ best-effort basis; add them as Seerr (see
   and changes no rights.
 
 If the connection breaks while a request is sent, the app says it does not know whether it arrived
-and does not send it again by itself. Check the status first.
+and does not send it again by itself. The app reads the title again: if a request that was not there before now shows and is yours, the screen
+says it arrived and what the server says about it (waiting, approved, declined, failed or completed), with a check
+icon. If the server does not say whose it is, the screen says only that a request now shows. A request of someone
+else, or one that already existed, is never called yours, and the warning stays with a confirm before sending
+again.
 
 ## Manage requests and issues
 
@@ -100,7 +112,11 @@ requests**.
 The Seerr page and its tile on Home count the requests in words with icons: waiting for approval (orange),
 approved or processing (purple), available (green), declined and failed (red). An account that may see
 every request gets the numbers of the whole server; any other account gets the numbers of its own
-requests, and the page says which. An account that approves requests is warned while some wait. The page
+requests, and the page says which. An account that approves requests is warned while some wait. An
+account that may view issues also sees how many issues are open (orange, with an alert icon): for an
+account that sees every issue that is the number on the whole server, and for an account that sees only the
+issues it reported the page and the tile say "your issues" and count only those. An account that may not
+see issues sees no such count, and if the count cannot be read the rest of the page stays as it is. The page
 also shows your request quota and opens Requests, Issues and Discover. If Seerr cannot reach one of its
 Radarr or Sonarr servers, the page and the tile show a warning with the server's name (newer Seerr
 versions report this; Overseerr and Jellyseerr 2.7 do not). No notification is offered for it.

@@ -33,6 +33,20 @@ final class _Unread extends _Read {
   const _Unread();
 }
 
+sealed class _Answer {
+  const _Answer();
+}
+
+final class _Has extends _Answer {
+  const _Has(this.found);
+
+  final TitleRequests? found;
+}
+
+final class _Failed extends _Answer {
+  const _Failed();
+}
+
 class RequestedInSeerrSlot extends ConsumerStatefulWidget {
   const RequestedInSeerrSlot({
     required this.item,
@@ -76,39 +90,69 @@ class _SlotState extends ConsumerState<RequestedInSeerrSlot> {
 
   Future<void> _ask() async {
     final number = ++_reads;
-    final answer = await _find();
-    if (!mounted || number != _reads) return;
-    setState(() => _read = answer);
-  }
-
-  Future<_Read> _find() async {
     final title = _ref;
     final scope = ref.read(scopeProvider);
-    if (title == null || scope == null) return const _Nothing();
+    if (title == null || scope == null) {
+      setState(() => _read = const _Nothing());
+      return;
+    }
     final services = [
       for (final (active, provider) in scope.providers(CapabilityKind.request))
         if (provider is RequestLookup) (active, provider),
     ];
+    final answers = List<_Answer?>.filled(services.length, null);
+    void settle() {
+      if (!mounted || number != _reads) return;
+      setState(() => _read = _combine(services, answers));
+    }
+
+    settle();
+    await Future.wait([
+      for (final (index, (_, lookup)) in services.indexed)
+        _answer(lookup, title).then((answer) {
+          answers[index] = answer;
+          settle();
+        }),
+    ]);
+  }
+
+  Future<_Answer> _answer(RequestLookup lookup, DiscoveryRef title) async {
+    try {
+      return switch (await lookup
+          .requestsOf(title)
+          .timeout(RequestLookup.readTimeout)) {
+        Ok(:final value) when !value.isEmpty => _Has(value),
+        Ok() || Err(error: NotFound()) => const _Has(null),
+        Err() => const _Failed(),
+      };
+    } on Object {
+      return const _Failed();
+    }
+  }
+
+  _Read _combine(
+    List<(ActiveInstance, RequestLookup)> services,
+    List<_Answer?> answers,
+  ) {
     var unread = false;
-    for (final (active, lookup) in services) {
-      try {
-        switch (await lookup.requestsOf(title)) {
-          case Ok(:final value) when !value.isEmpty:
-            return _Found(
-              value,
-              lookup,
-              services.length > 1 ? active.instance.name : null,
-            );
-          case Ok() || Err(error: NotFound()):
-            break;
-          case Err():
-            unread = true;
-        }
-      } on Object {
-        unread = true;
+    var waiting = false;
+    for (final (index, (active, lookup)) in services.indexed) {
+      switch (answers[index]) {
+        case _Has(:final found?):
+          return _Found(
+            found,
+            lookup,
+            services.length > 1 ? active.instance.name : null,
+          );
+        case _Failed():
+          unread = true;
+        case null:
+          waiting = true;
+        case _Has():
+          break;
       }
     }
-    return unread ? const _Unread() : const _Nothing();
+    return unread && !waiting ? const _Unread() : const _Nothing();
   }
 
   @override

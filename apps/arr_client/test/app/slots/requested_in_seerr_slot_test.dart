@@ -314,8 +314,8 @@ void main() {
     await app.stop(tester);
   });
 
-  testWidgets('shows the first Seerr that knows the title, named, and asks '
-      'no further', (tester) async {
+  testWidgets('shows the first Seerr that knows the title, named, asking all '
+      'at once', (tester) async {
     await start(tester, seerrs: const ['First', 'Second', 'Third']);
     seerr.of('Second').known[_movie] = _requested(_movie, by: 'Second one');
     seerr.of('Third').known[_movie] = _requested(_movie, by: 'Third one');
@@ -326,7 +326,63 @@ void main() {
     expect(find.textContaining('Third one'), findsNothing);
     expect(seerr.of('First').reads, [_movie]);
     expect(seerr.of('Second').reads, [_movie]);
-    expect(seerr.of('Third').reads, isEmpty);
+    expect(seerr.of('Third').reads, [_movie]);
+    await app.stop(tester);
+  });
+
+  testWidgets('a slow Seerr does not delay a fast one, and the earlier one '
+      'wins when it answers', (tester) async {
+    await start(tester, seerrs: const ['First', 'Second']);
+    seerr.of('First')
+      ..gate = Completer<void>()
+      ..known[_movie] = _requested(_movie, by: 'First one');
+    seerr.of('Second').known[_movie] = _requested(_movie, by: 'Second one');
+
+    await open(tester, MediaKind.movie, 7, tmdb: 603);
+
+    expect(find.text('Line Second one pending on Second'), findsOneWidget);
+    expect(find.text(unread), findsNothing);
+
+    seerr.of('First').gate!.complete();
+    await step(tester);
+
+    expect(find.text('Line First one pending on First'), findsOneWidget);
+    expect(find.textContaining('Second one'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('shows nothing while a Seerr is still being asked, and the '
+      'unread line when it times out', (tester) async {
+    await start(tester, seerrs: const ['First', 'Second']);
+    seerr.of('First').gate = Completer<void>();
+
+    await open(tester, MediaKind.movie, 7, tmdb: 603);
+    await tester.pump(RequestLookup.readTimeout - const Duration(seconds: 1));
+
+    expect(find.text(unread), findsNothing);
+    expect(find.text('The end'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await step(tester);
+
+    expect(find.text(unread), findsOneWidget);
+    expect(find.text('The end'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('a timed out Seerr does not hide what another knows', (
+    tester,
+  ) async {
+    await start(tester, seerrs: const ['First', 'Second']);
+    seerr.of('First').gate = Completer<void>();
+    seerr.of('Second').known[_movie] = _requested(_movie);
+
+    await open(tester, MediaKind.movie, 7, tmdb: 603);
+    await tester.pump(RequestLookup.readTimeout + const Duration(seconds: 1));
+    await step(tester);
+
+    expect(find.text('Line Ada pending on Second'), findsOneWidget);
+    expect(find.text(unread), findsNothing);
     await app.stop(tester);
   });
 

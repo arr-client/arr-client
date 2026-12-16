@@ -5,6 +5,7 @@ final class MonitorOption {
     required this.id,
     required this.label,
     this.description,
+    this.alsoMonitorsItem = false,
   });
 
   final String id;
@@ -12,4 +13,6 @@ final class MonitorOption {
   final LocalizedText label;
 
   final LocalizedText? description;
+
+  final bool alsoMonitorsItem;
 }

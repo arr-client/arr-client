@@ -1,0 +1,1 @@
+Seerr, checked as requests on real servers (Seerr 3.5.2, Jellyseerr 2.7.3; Overseerr unverified): service page and Home tile, request states and filters, title page, server and profile choice, Approve and Retry ask first, issues with counts, account page, Quick Connect, failed-request notice. No screen run on a phone. Beta, one user.

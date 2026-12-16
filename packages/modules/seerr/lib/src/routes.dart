@@ -10,6 +10,10 @@ const requestPattern = 'seerr/titles/:mediaType/:tmdbId/request';
 
 const seasonPattern = 'seerr/titles/:mediaType/:tmdbId/seasons/:season';
 
+const personPattern = 'seerr/people/:personId';
+
+const collectionPattern = 'seerr/collections/:collectionId';
+
 const quotaPattern = 'seerr/quota';
 
 const accountPattern = 'seerr/account';
@@ -33,3 +37,8 @@ String titleRefPath(String pattern, DiscoveryRef ref) => pattern
 
 String seasonPath(DiscoveryRef ref, int season) =>
     titleRefPath(seasonPattern, ref).replaceFirst(':season', '$season');
+
+String personPath(int id) => personPattern.replaceFirst(':personId', '$id');
+
+String collectionPath(int id) =>
+    collectionPattern.replaceFirst(':collectionId', '$id');

@@ -13,6 +13,7 @@ class _Server extends FakeSeerr {
     Map<String, Object?>? count,
     Map<String?, String>? lists,
     this.quota,
+    this.issueCount = 'issue_count',
   }) : count = count ?? recorded('request_count'),
        lists = lists ?? {'failed': fixture('requests_failed')};
 
@@ -24,11 +25,15 @@ class _Server extends FakeSeerr {
 
   final String? quota;
 
+  final String issueCount;
+
   @override
   Answer decide(ServiceRequest request) => switch (request.path) {
     _ when on['GET ${request.path}'] != null => on['GET ${request.path}']!,
     'api/v1/auth/me' => ok(fixture(me, product)),
     'api/v1/request/count' => json(count),
+    'api/v1/issue/count' => ok(fixture(issueCount, product)),
+    'api/v1/issue' => ok(fixture('issues_member_open_one', product)),
     'api/v1/user/1/quota' ||
     'api/v1/user/2/quota' => quota == null ? answered(404, '{}') : ok(quota!),
     'api/v1/request' => switch (lists[request.query['filter']?.single]) {
@@ -274,6 +279,115 @@ void main() {
 
       expect(board.unreachable, isEmpty);
       expect(issues, isEmpty);
+    });
+  });
+
+  group('the open issues', () {
+    test('an account that sees every issue gets the server count', () async {
+      final http = _Server();
+
+      final board = valueOf(await _overview(http).board());
+
+      expect(board.issues?.open, recorded('issue_count')['open']);
+      expect(board.issues?.scope, RequestScope.everyone);
+      expect(http.reads('issue/count'), hasLength(1));
+      expect(http.reads('issue'), isEmpty);
+    });
+
+    test('an account that views issues gets the server count', () async {
+      final http = _Server(me: 'auth_me_member', lists: _memberLists());
+      http.set(
+        'GET api/v1/auth/me',
+        ok(
+          jsonEncode({
+            ...recorded('auth_me_member'),
+            'permissions': Bits.viewIssues,
+          }),
+        ),
+      );
+
+      final board = valueOf(await _overview(http).board());
+
+      expect(board.issues?.scope, RequestScope.everyone);
+      expect(http.reads('issue/count'), hasLength(1));
+    });
+
+    test('a member gets the own count, never the server count', () async {
+      final http = _Server(
+        me: 'auth_me_member',
+        lists: _memberLists(),
+        issueCount: 'issue_count_member',
+      );
+
+      final board = valueOf(await _overview(http).board());
+
+      final own = recorded('issues_member_open_one')['pageInfo']! as Map;
+      expect(board.issues?.open, own['results']);
+      expect(board.issues?.open, isNot(recorded('issue_count_member')['open']));
+      expect(board.issues?.scope, RequestScope.own);
+      expect(http.reads('issue/count'), isEmpty);
+      final reads = http.reads('issue');
+      expect(reads, hasLength(1));
+      expect(reads.single.query, {
+        'take': ['1'],
+        'skip': ['0'],
+        'filter': ['open'],
+      });
+    });
+
+    test(
+      'an account that may not see issues reads none and shows none',
+      () async {
+        final http = _Server(me: 'auth_me_member', lists: _memberLists());
+        http.set(
+          'GET api/v1/auth/me',
+          ok(
+            jsonEncode({
+              ...recorded('auth_me_member'),
+              'permissions': Bits.request,
+            }),
+          ),
+        );
+
+        final board = valueOf(await _overview(http).board());
+
+        expect(board.issues, isNull);
+        expect(http.reads('issue/count'), isEmpty);
+        expect(http.reads('issue'), isEmpty);
+      },
+    );
+
+    test('a count that fails leaves the rest of the board', () async {
+      final http = _Server();
+      http.set('GET api/v1/issue/count', answered(500, '{}'));
+
+      final board = valueOf(await _overview(http).board());
+
+      expect(board.issues, isNull);
+      expect(board.counts.pending, 1);
+    });
+
+    test('a member count that fails leaves the rest of the board', () async {
+      final http = _Server(me: 'auth_me_member', lists: _memberLists());
+      http.set('GET api/v1/issue', answered(500, '{}'));
+
+      final board = valueOf(await _overview(http).board());
+
+      expect(board.issues, isNull);
+      expect(board.counts.pending, 1);
+    });
+
+    test('shares the one read between the board and the health', () async {
+      final http = _Server();
+      final module = SeerrModule();
+      final context = contextOf(http);
+      final overview =
+          module.capability<RequestProvider>(context)! as RequestOverview;
+      final health = module.capability<HealthProvider>(context)!;
+
+      await Future.wait([overview.board(), health.health()]);
+
+      expect(http.reads('issue/count'), hasLength(1));
     });
   });
 

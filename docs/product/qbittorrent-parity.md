@@ -16,15 +16,15 @@ Status: product owner reading of `main` at bfd5df28 (2026-12-10), with the Real-
 |---|---|
 | Done | 26 |
 | Partial | 2 |
-| Missing | 1 |
-| Out of scope | 29 |
+| Missing | 0 |
+| Out of scope | 30 |
 | Total | 58 |
 
 Left, in order of priority:
 
 - Left (P1): none. The real-server round (#575, read only, 4.4.3.1 to 5.3.1), the matrix, the wiki and the device checklist (every box empty) are done; the release notes are written with the release, not here.
 - Left (P2): none. The torrent list board (#576, with `sync/maindata` and `rid`), the torrent screen (#577: details, files, trackers; read only, redacted) and the service page and Home tile with speeds, counts and health (#578) are done.
-- Left (P3): #587 notification for a finished or errored torrent (read only; owner may still decline).
+- Closed by the owner: #587 notification for a finished or errored torrent (decision 2026-12-11: no qBittorrent notifications).
 - Decided out: every write (decision of 2026-12-11; stories #572, #573, #574, #579 to #586 and #589 closed).
 - Already there: the Status page (versions, build, redacted log), the torrent list board (read only, coloured by state, with search, filters, sort and an incremental `sync/maindata` read), connection with user name and password or an API key, the version check (4.4 up to newer than tested), the failure classes (wrong password, ban, host name refused, proxy page), the session cookie under any name, the progress, speed, time left and state of a torrent in a Sonarr or Radarr queue row, hashes of version 1 and 2, and an allow-list of exactly the reads and the login.
 
@@ -64,7 +64,7 @@ Left, in order of priority:
 | Progress, speed, time left and state of a matching torrent | The queue row and detail of Sonarr, Radarr, Lidarr and Readarr show "qBittorrent: 56% - Downloading, 138 KiB/s, under 1 min"; one read of every torrent. | Done | `lib/src/adapters/progress.dart:21-69`; `apps/arr_client/lib/app/slots/download_progress_slot.dart`; `features/activity/queue/client_progress_lines.dart`; `test/contract/progress_test.dart:164-210`; `docs/wiki/Queue-and-downloads.md:10-12` | none | Run on 4.4.5. |
 | Torrent states mapped | Downloading and metadata, stalled, queued, paused and stopped, completed (queued, paused or stopped after finishing: "Completed, queued", "Completed, paused", "Completed, stopped"), seeding (uploading and forced; stalled reads "Seeding, idle"), checking, allocating and moving, error and missing files; names of 4.4 and 5.x both; a state the app does not know is shown by name. | Done | `lib/src/models/torrent.dart`; `progress.dart`; `test/widget/torrents_board_test.dart`; `progress_test.dart`; W5 lines 1296-1316 | none | The queue rows keep their coarser words (`pausedUP` and `stoppedUP` read as Completed there). |
 | Hashes of version 1 and 2 | The version 2 and the version 1 hash of a hybrid are both kept to match a queue entry. | Done | `progress.dart:42-55`; `progress_test.dart:131-162` | none | |
-| Cheap read for the queue | One `sync/maindata` read with a kept `rid` serves the torrent board and the queue rows of the library services: one request per poll, and only what changed after the first answer. | Done | `lib/src/adapters/torrent_feed.dart`; `lib/src/adapters/progress.dart`; `test/contract/maindata_test.dart`; `test/contract/progress_test.dart` | none | Recorded answers of 4.4.5 and 5.3.1 (`maindata_full.json`, `maindata_partial.json`, `maindata_wrong_rid.json`). Measured on 5.3.1: 20,009 short torrents are 32 MB and read in 4.8 s, 41,009 are 62.3 MiB and read in 13.7 s, 42,609 pass 64 MiB and the read fails as unreadable and repeats (#622); 4.4.5 needs 2.2 to 3.3 s for a read of 20,009 torrents with nothing changed. |
+| Cheap read for the queue | One `sync/maindata` read with a kept `rid` serves the torrent board and the queue rows of the library services: one request per poll, and only what changed after the first answer. | Done | `lib/src/adapters/torrent_feed.dart`; `lib/src/adapters/progress.dart`; `test/contract/maindata_test.dart`; `test/contract/progress_test.dart` | none | Recorded answers of 4.4.5 and 5.3.1 (`maindata_full.json`, `maindata_partial.json`, `maindata_wrong_rid.json`). Measured on 5.3.1: 20,009 short torrents are 32 MB and read in 4.8 s, 41,009 are 62.3 MiB and read in 13.7 s, 42,609 pass 64 MiB and the read fails; since #622 the screen says the list is too large to read and the feed does not read again until Retry (see the decision of 2026-12-14); 4.4.5 needs 2.2 to 3.3 s for a read of 20,009 torrents with nothing changed. |
 | Error reason of a torrent | `error` and `missingFiles` read as Error and Missing files; the reason text (WebAPI 2.17.0) is shown when the server sends it, cut to 160 characters and redacted of addresses and paths. | Done | `lib/src/models/torrent.dart`; `lib/src/models/torrent_error_text.dart`; `test/widget/torrents_board_test.dart` | none | None of 4.4.3.1, 4.4.5, 5.0.4, 5.1.4, 5.2.0 and 5.3.1 sent an `error` text for a torrent in the error or missing-files state (Web API 2.17.0 is newer than 5.3.1's 2.16.2); the redaction is tested with a made-up reason. |
 
 ### Reading qBittorrent
@@ -103,7 +103,7 @@ Left, in order of priority:
 | Add, edit and remove trackers; reannounce | Not offered. | Out of scope | `torrents/addTrackers` W5 lines 1929-1992; `reannounce` line 1784 | none | Owner decision 2026-12-11: qBittorrent stays read only (FR-031 stays); API evidence kept. |
 | Recheck, force start, queue position, sequential, first and last piece | Not offered. | Out of scope | W5 lines 1760, 2012-2110, 2588-2658 | none | The toggles repeat as a cancel: read, send once, read. Owner decision 2026-12-11: qBittorrent stays read only (FR-031 stays); API evidence kept. |
 | Share limits of a torrent | Not offered. | Out of scope | `torrents/setShareLimits` W5 lines 2192-2222 | none | `RemoveWithContent` is the server's own action; the app would not offer it. Owner decision 2026-12-11: qBittorrent stays read only (FR-031 stays); API evidence kept. |
-| Notifications for a finished or errored torrent | None from qBittorrent. | Missing | `docs/user/notifications.md` | #587 | A read (`sync/maindata` or `torrents/info`), so kept, re-scoped read only; owner may still decline. Depends on `docs/decisions/2026-12-11-qbittorrent-read-only-screens.md`. |
+| Notifications for a finished or errored torrent | None from qBittorrent. | Out of scope | `docs/user/notifications.md` | #587 (closed) | Owner decision 2026-12-11 on #587: no qBittorrent notifications (`docs/release-notes/v0.9.0-beta.1.md`). |
 | Open a magnet link or .torrent file from other apps | Not offered. | Out of scope | spec "Out of Scope for 1.0" | none | Owner decision. Owner decision 2026-12-11: qBittorrent stays read only (FR-031 stays); API evidence kept. |
 
 ### Out of scope
@@ -135,7 +135,7 @@ Left, in order of priority:
 
 - P1: none.
 - P2: none.
-- P3: #587 (read only), #622 (a list over about 42,000 torrents cannot be read).
+- P3: #622 (a list over about 42,000 torrents cannot be read).
 
 ## 6. Owner decisions
 

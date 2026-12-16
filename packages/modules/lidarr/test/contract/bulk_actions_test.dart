@@ -60,10 +60,13 @@ void main() {
         expect(request.method, HttpMethod.post);
         expect(request.path, 'api/v1/albumstudio');
         expect(request.query, isEmpty);
+        final monitored = option == 'none'
+            ? <String, Object>{}
+            : {'monitored': true};
         expect(sentBody(request), {
           'artist': [
-            {'id': 1},
-            {'id': 2},
+            {'id': 1, ...monitored},
+            {'id': 2, ...monitored},
           ],
           'monitoringOptions': {'monitor': option},
         });

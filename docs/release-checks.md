@@ -1624,6 +1624,11 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   chip (icon, word and colour), Monitored or Not monitored with an icon, and the list of its movies, each
   with In the library or Not in the library. Themes: [ ], [ ], [ ]. TalkBack reads each card as one block:
   [ ]. 200%: [ ].
+- [ ] **Open a movie of a collection.** In the list of a collection, tap a movie that is In the library.
+  Expect its movie page. A movie that is Not in the library or On the exclusion list has no chevron and
+  does nothing. Delete that movie in Radarr, reopen **Collections** without refreshing and tap it: expect
+  "This movie is not in the library any more." and the screen unchanged. Themes: [ ], [ ], [ ]. TalkBack
+  reads it as a button with "Opens the movie page": [ ]. 200%: [ ].
 - [ ] **Monitor a collection.** Turn the switch on and off. Expect one change in Radarr each time and the
   card to show what Radarr now holds; refused or lost answers say so and the switch shows the server's
   state after a re-read. Nothing is added by monitoring alone. Themes: [ ], [ ], [ ]. TalkBack: [ ].
@@ -1994,6 +1999,80 @@ Seen and not filed: Lidarr 2.0.7.3849 lists the folders of `/` for `filesystem?p
 - **Real audio**: bit depth, lossless files and the quality cutoff flag of a file, a release group and a scene name.
 - **Notifications and Home** use the same adapters as the history, queue and health reads above and were not run as features.
 
+## Lidarr: a monitor option monitors the artist (#594)
+
+The fix is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-13 (UTC) for [#594](https://github.com/arr-client/arr-client/issues/594), over plain HTTP
+(`X-Api-Key`, no app code) against two throwaway containers: Lidarr **2.0.7.3849**
+(`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079** (`3.1.6.5079-ls50`), each with one artist
+added from Lidarr's own metadata service (Portishead, three albums, monitor All). The containers, volumes and
+the 2.0.7 image were removed afterwards. Not run: any other version, an artist with files, and the app on a
+screen.
+
+What Lidarr's source says (read, not run; `v2.0.7.3849` and the current default branch, the controller
+`AlbumStudioController.UpdateAll` and `AlbumMonitoredService.SetAlbumMonitoredStatus` are the same in both):
+the body is `{"artist": [{"id": n, "monitored": bool?}], "monitoringOptions": {"monitor": ...}, "monitorNewItems": ...}`.
+A `monitored` in an artist element sets that artist's monitored flag; then, whatever it said, the option `none`
+sets the artist to unmonitored; the albums follow the option; the artist is saved. Lidarr's own page sends
+`monitored` only when its toggle is changed.
+
+Raw requests and what the server read back (identical on both versions):
+
+| Request body (`POST /api/v1/albumstudio`, answer 202 `{}`) | Artist read | Albums monitored |
+|---|---|---|
+| artist monitored at the start | `monitored: true` | 3 of 3 |
+| `{"artist":[{"id":1}],"monitoringOptions":{"monitor":"none"}}` | `monitored: false` | 0 of 3 |
+| then `{"artist":[{"id":1}],"monitoringOptions":{"monitor":"all"}}` (what the app sent: the defect) | `monitored: false` | 3 of 3 |
+| then `{"artist":[{"id":1,"monitored":true}],"monitoringOptions":{"monitor":"all"}}` | `monitored: true` | 3 of 3 |
+| after None again, with `monitored: true`: existing / missing / latest / first / future / all | `true` each | 0 / 3 / 1 / 1 / 0 / 3 of 3 |
+| `none` with `monitored: true` | `monitored: false` | 0 of 3 |
+| `all` with `monitored: false` | `monitored: false` | 3 of 3 |
+| `all` with `monitored: true` on an already monitored artist | `monitored: true` | 3 of 3 |
+| `monitored: "yes"` | 400 problem details | not changed |
+| an artist id that does not exist, `monitored: true` | 500 | not changed |
+
+So `monitored: true` per artist in `artist[]` is accepted by both versions, every option but None leaves the
+artist monitored with it, and None unmonitors the artist whatever else is sent. Owner decision: the app sends
+`monitored: true` with every option but None (the monitor option of an artist in the edit sheet), and the
+sheet says, under the chosen option and before Apply, that the option also monitors the artist when the artist
+is unmonitored ([decision](decisions/2026-12-13-lidarr-monitor-option-monitors-the-artist.md)). The app's
+bulk monitoring of a selection follows the same rule from #648 ([record](#lidarr-bulk-monitoring-monitors-the-artists-648)).
+
+Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5079`, sanitised with
+`tool/sanitize_fixture.dart` (closed allow-list): `artist_after_none.json`, `artist_after_none_then_all.json`
+(the defect), `artist_after_monitoring_all.json` and `albumstudio_refused_monitored.json`.
+`test/contract/monitor_artist_test.dart` replays them for both versions: after None and then All the artist
+reads `monitored: true`.
+
+## Lidarr: bulk monitoring monitors the artists (#648)
+
+The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-14 (UTC) for
+[#648](https://github.com/arr-client/arr-client/issues/648), over plain HTTP (`X-Api-Key`, no app code)
+against two throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and
+**3.1.6.5079** (`3.1.6.5079-ls50`), each with three artists added from Lidarr's own metadata service
+(Portishead, Massive Attack, Tricky; 3, 5 and 14 albums; monitor All). The containers, config folders and
+the 2.0.7 image were removed afterwards. Not run: any other version, an artist with files, and the app on a
+screen against these servers.
+
+Artist 1 stayed monitored; artists 2 and 3 were set to None (so unmonitored). Then one request for all three
+(`POST /api/v1/albumstudio`, answer 202 `{}`), identical on both versions:
+
+| Request body, artists 1, 2, 3 | Artists read (monitored) | Albums monitored (1, 2, 3) |
+|---|---|---|
+| `monitored` absent, option `all` (what the app sent: the defect) | true, false, false | 3, 5, 14 of 3, 5, 14 |
+| `monitored: true` on each, option `all` | true, true, true | 3, 5, 14 |
+| `monitored: true` on each, after None for 2 and 3: existing / missing / latest / first / future | true, true, true | 0 / all / 1 / 1 / 0 for each artist |
+| `monitored: true` on each, option `none` | false, false, false | 0 |
+| `monitored: true` on each, option `all`, after that None (all three unmonitored) | true, true, true | 3, 5, 14 |
+
+So an artist that was already monitored is not harmed, and every selected artist reads monitored after any option
+but None. Owner decision: bulk monitoring follows the rule of the artist's edit sheet
+([decision](decisions/2026-12-14-lidarr-bulk-monitoring-monitors-the-artists.md)).
+
+Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5079`, sanitised with
+`tool/sanitize_fixture.dart` (closed allow-list): `artist_monitored_before_bulk.json`,
+`artist_unmonitored_before_bulk.json`, `artist_monitored_after_bulk.json` and
+`artist_unmonitored_after_bulk.json`. `test/contract/monitor_bulk_test.dart` replays them for both versions.
+
 ## Lidarr 2.0.7.3849 contract fixtures
 
 Recorded on 2026-12-07 (UTC) for [#414](https://github.com/arr-client/arr-client/issues/414), from a
@@ -2087,13 +2166,13 @@ commit beside a box when you tick it; leave the box empty if you did not run the
 Do not read a box here as a result. A step that fails is a new issue, not an edit of this list. Known
 problems that a step can meet: a manual import that replaces files whose names are already taken in the artist folder can delete the old files and import
 nothing, on 2.0.7 and 3.1.6.5079 ([#593](https://github.com/arr-client/arr-client/issues/593)), a monitor option applied after None leaves the artist unmonitored
-([#594](https://github.com/arr-client/arr-client/issues/594)), monitoring an album from the artist or album page while Lidarr does the first
+([#594](https://github.com/arr-client/arr-client/issues/594), fixed in the app afterwards, [the record](#lidarr-a-monitor-option-monitors-the-artist-594)), monitoring an album from the artist or album page while Lidarr does the first
 scan of a new artist is undone by Lidarr when the scan ends, and
 [#420](https://github.com/arr-client/arr-client/issues/420) (Statistics has no albums by type).
 
 ### Lidarr: what is left to run
 
-All 35 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 36 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
@@ -2179,7 +2258,10 @@ rename**, **Preview retag** and **Delete a track file**.
 - [ ] **Monitoring.** Switch an artist and an album off and on, from the artist page's rows and from the
   album page; each says what it did and the server holds it. Choose a monitor option for an artist and
   expect the albums to be monitored as the option says (All, Future, Missing, Existing, First, Latest,
-  None). Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  None). On an unmonitored artist, every option but None shows "also monitors the artist" before Apply
+  and the artist reads monitored afterwards. Select two artists, one unmonitored, open Monitoring and choose
+  All albums: the sheet and the confirmation say "also monitors 1 unmonitored artist", and after Set monitoring both artists read
+  monitored. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Search automatically and interactive search.** Search for an album; one search is sent. In the
   interactive search of an album and of an artist, expect each release with its quality, size, seeders,
   age and rejections ("Wrong album", "Release in queue already meets cutoff"); a rejected release asks again
@@ -2189,6 +2271,10 @@ rename**, **Preview retag** and **Delete a track file**.
   metadata profile asks first and says that Lidarr removes albums; do not confirm it on an artist you
   cannot lose. Check on the server that nothing else of the artist changed. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **No change while Lidarr refreshes the artist (#495).** Start **Refresh metadata** on an artist and, while it is queued or running, switch
+  the artist or an album off, choose a monitor option, edit the artist and change an edition. Expect each to send nothing, to say that Lidarr is
+  refreshing and to ask you to try again, and a selection of artists that includes the refreshing one to be refused whole. After the refresh has
+  ended the same changes are sent. Not tried on 2.0.7.3849 by the builder. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Delete.** **Delete artist** and **Delete album** name the item, have Delete files and the import
   exclusion off until chosen, and cancelling sends nothing; the item leaves the library and, with Delete
   files, the folder is gone. Use an artist you can lose. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -2450,7 +2536,7 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 30 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 31 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Book page**.
 2. **Monitoring**, **Search and interactive search**.
@@ -2502,6 +2588,10 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
 - [ ] **Search for it now.** The same with **Search for it now** on. Expect one search for that book.
 - [ ] **Edit author.** Change the quality profile, metadata profile, **Monitor new books** and tags. A new
   metadata profile asks first. No path field. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **No change while Readarr refreshes the author (#599).** Start a refresh of an author and, while it is queued or running, switch the author
+  off, edit the author and edit a selection that includes it. Expect each to send nothing and to say that Readarr is refreshing, and the selection
+  to be refused whole. Book monitoring is not refused. After the refresh has ended the same changes are sent. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ].
 - [ ] **Delete.** Delete an author and a book you can lose. Expect the folder, the number of files and their
   size named, Delete files off at first, and the exclusion off. TalkBack: [ ]. 200%: [ ].
 - [ ] **Selection.** Select several authors; set monitoring, profile, tags; **Rename files**; delete; search.
@@ -3066,6 +3156,9 @@ The steps that only a real server and a working provider can answer are **Search
 
 ### History, blacklist, providers, profiles
 
+- [ ] **Download figures on History.** Above the events, "Downloads and upgrades" with "Today and the 6 days before" and "Today and the 30 days before", each with a number of movies and
+  of episodes in words. Download a subtitle in Bazarr, pull to refresh: the number rises. With Bazarr stopped the line reads "The download figures could
+  not be read." with a refresh button and the events still list. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **History.** Newest first, each event a badge with an icon and words (Deleted, Downloaded, Downloaded by hand, Upgraded, Uploaded, Synchronized,
   Translated; an unknown one reads Other with Bazarr's own description), the language, provider, score and Bazarr's time text. Blacklisted and Can be
   upgraded tags. Filters by action, language and provider narrow the loaded events. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
@@ -3242,7 +3335,9 @@ DHT is disabled") when qBittorrent's DHT is off; the releases of the queue test 
 Defects of this round, ranked (data loss, wrong data, crash, missing feature, cosmetic): **none in the app's requests.** One limit was filed:
 
 1. **A very long list cannot be read** ([#622](https://github.com/arr-client/arr-client/issues/622), P3): over about 42,000 torrents (fewer with real names)
-   the first answer is over 64 MiB, the app shows "unexpected answer", and every read repeats the download. Nothing is wrong or lost; the list is not shown.
+   the first answer is over 64 MiB. The app now says "This list is too large to read" and stops repeating the download until you tap Retry
+   (decision [2026-12-14-qbittorrent-list-too-large](decisions/2026-12-14-qbittorrent-list-too-large.md), #622). Nothing is wrong or lost; the list is not shown.
+   The slowness of 4.4.x (2.2 to 3.3 s for each read of 20,009 torrents, felt from a few thousand) is the server's and is unchanged.
 2. A reported claim was withdrawn: it looked as if the torrent's error reason ("error" text) were never read, but the reason exists from Web API 2.17.0,
    newer than the 2.16.2 of qBittorrent 5.3.1, as the [parity document](product/qbittorrent-parity.md) says; no tested version sends it
    ([#621](https://github.com/arr-client/arr-client/issues/621), closed).
@@ -3310,7 +3405,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### qBittorrent: what is left to run
 
-All 22 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 25 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Add qBittorrent**, **qBittorrent tile on Home**, **qBittorrent service page**.
 2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**.
@@ -3386,6 +3481,17 @@ services** and **A long list**.
   and password of qBittorrent) and accepted certificates are kept.
 - [ ] **Light, dark and true black, and 300%.** The board, the torrent screen's three tabs, the page and the tile in each theme and at the largest text
   size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
+- [ ] **A torrent with an error.** Make a torrent fail (a read-only folder): record the reason qBittorrent gives (5.x with Web API 2.17.0 or later) and
+  whether the app shows it cut short and with addresses and paths hidden. No version of the round sent an error text.
+- [ ] **No writes.** Look for any button that pauses, removes, adds, sets a limit, a category or a tag, or opens qBittorrent's settings: there must be
+  none, and qBittorrent must show no change after a whole session.
+
+### System pages
+
+- [ ] **Status and Events.** Open Status from the qBittorrent service: versions, Web API version and, where qBittorrent gives them, platform, Qt,
+  libtorrent, Boost, OpenSSL and zlib. Events lists qBittorrent's log newest first, paged and filtered by level, with torrent names, folders, trackers and
+  addresses hidden (an unquoted torrent name can still show: record it). On 5.3.1 the time reads right (seconds), on 4.4 too (milliseconds). There is no
+  Tasks or Updates section and no notification for qBittorrent. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 
 ## Seerr against real servers
 
@@ -3513,7 +3619,15 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Add Seerr, Overseerr or Jellyseerr.** With an API key, a local account, a Jellyfin account and, on Seerr 3.x with Jellyfin, Quick Connect: **Test connection** names the product and version. Themes: [ ]. TalkBack: [ ].
 - [ ] **Request from Discover.** A movie and a series (with seasons) as a member and as an administrator: the form says whether it is approved at once or waits, and the request is shown in the list. TalkBack: [ ]. 200%: [ ].
 - [ ] **Approve, decline, retry and delete.** Each asks first and names the status the server returned. TalkBack: [ ].
+- [ ] **A request whose answer is lost.** Request a movie, cut the connection as the answer would arrive, then refresh: the screen says the request arrived and shows the status; a request of another account is not called yours. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **A failed request.** Stop Radarr, request as an administrator, and see the failed request and the notice. TalkBack: [ ].
+- [ ] **Seerr page and Home tile.** The request counts, and whether a stopped Radarr or Sonarr shows as a server Seerr cannot reach (#639; the round did not see it). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Requests list.** Colour, word and icon of each state, the filters by state, type and owner, and the sort. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Title page.** The state of each season, its episodes and the requests of the title; as a member, other accounts' requesters are not shown. TalkBack: [ ]. 200%: [ ].
+- [ ] **Server and quality profile.** As an account with the advanced request right, choose them by name in the form; as a member, no choice is offered. TalkBack: [ ].
+- [ ] **Issues.** Open, Resolved and All with counts, a report on a series with a season and an episode, resolve and reopen. As a member the counts are the account's own and a line says so. TalkBack: [ ]. 200%: [ ].
+- [ ] **Account page.** Who is signed in and what the account may do; with an API key the page says it is the first administrator. TalkBack: [ ].
+- [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 
 ## How to run them
 
