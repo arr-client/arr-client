@@ -2604,9 +2604,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 32 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 33 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Previous and next author**, **Book page**.
+1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Previous and next author**, **Book page**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2642,6 +2642,15 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   the last. Expect **Previous author** and **Next author** under the header, in sort name order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
   opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the author: [ ]. 200%: [ ].
+- [ ] **Books as covers.** On an author with a few books, tap **Covers** beside the order choice. Expect
+  the same books, in the same order (**By release date** or **By series**, with the series name above
+  its covers and the position in the series on each cover), as a shelf of portrait covers (two columns on a
+  narrow phone, more on a tablet, one at large text), each with its title in full, the year and the state as
+  an icon, a word and a colour (Missing red, Downloading purple, Downloaded green); a tap opens that book,
+  and the three-dot button on a cover has the monitored switch and the search for that book. **List** goes
+  back, and the choice is still there after the app is closed and an author opened again. With artwork
+  switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads the book, author, year
+  and state as one button: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].

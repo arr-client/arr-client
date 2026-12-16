@@ -16,6 +16,7 @@ final class ReadarrSources {
     required this.files,
     required this.series,
     this.removals = const Stream.empty(),
+    this.booksLayout,
   });
 
   final String instanceId;
@@ -37,6 +38,8 @@ final class ReadarrSources {
   final ServiceResult<List<AuthorSeries>> Function(ItemRef author) series;
 
   final Stream<ItemRef> removals;
+
+  final CoversLayoutScope? booksLayout;
 
   ItemRef author(int id) =>
       ItemRef(instanceId: instanceId, kind: MediaKind.author, remoteId: id);

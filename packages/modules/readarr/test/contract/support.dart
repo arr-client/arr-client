@@ -780,6 +780,7 @@ class Harness {
     FakeReadarr? server,
     ArtworkLoader? artwork,
     AppNavigator? navigator,
+    CoversLayoutScope? booksLayout,
   }) : server = server ?? FakeReadarr() {
     context = InstanceContext(
       instance: Instance(
@@ -797,6 +798,7 @@ class Harness {
       navigator: navigator ?? _FakeNavigator(),
       cache: cache,
       logger: _FakeLogger(),
+      booksLayout: booksLayout,
     );
   }
 

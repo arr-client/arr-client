@@ -34,7 +34,7 @@ final class LidarrSources {
 
   final Stream<ItemRef> removals;
 
-  final AlbumsLayoutScope? albumsLayout;
+  final CoversLayoutScope? albumsLayout;
 
   ItemRef artist(int id) =>
       ItemRef(instanceId: instanceId, kind: MediaKind.artist, remoteId: id);
