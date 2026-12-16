@@ -1,6 +1,9 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../network/certificates.dart';
@@ -10,11 +13,14 @@ import 'support.dart';
 final class _Recording implements ServiceHttpClient {
   final requests = <ServiceRequest>[];
 
+  ServiceFailure? refuses;
+
   @override
   Future<Result<ServiceResponse, HttpError>> send(
     ServiceRequest request,
   ) async {
     requests.add(request);
+    if (refuses case final failure?) return Err(HttpError(failure));
     return Ok(ServiceResponse(statusCode: 200, bytes: onePixel));
   }
 }
@@ -32,6 +38,74 @@ void main() {
     await widthOf(loader.image(instanceImage('/api/v3/mediacover/1/p.jpg')));
 
     expect(client.requests.single.maxBytes, ResponseLimit.artwork);
+  });
+
+  test('carries the local refusal of its image to the request', () async {
+    final client = _Recording();
+    final loader = cacheIn(temporaryDirectory()).loaderFor('bazarr-1', client);
+
+    await widthOf(loader.image(instanceImage('images/a.jpg')));
+    await widthOf(
+      loader.image(
+        const MediaImage(
+          type: MediaImageType.poster,
+          instancePath: 'images/b.jpg',
+          refusalIsLocal: true,
+        ),
+      ),
+    );
+
+    expect(client.requests.map((r) => r.refusalIsLocal), [false, true]);
+  });
+
+  for (final failure in <ServiceFailure>[
+    const AuthFailed(),
+    const Forbidden(),
+  ]) {
+    test('says a ${failure.runtimeType} answer was a refusal', () async {
+      final client = _Recording()..refuses = failure;
+      final loader = cacheIn(temporaryDirectory())
+          .loaderFor('bazarr-1', client);
+      final stream = loader
+          .image(instanceImage('images/a.jpg'))!
+          .resolve(ImageConfiguration.empty);
+      final error = Completer<Object>();
+      stream.addListener(
+        ImageStreamListener(
+          (_, _) {},
+          onError: (Object caught, StackTrace? _) => error.complete(caught),
+        ),
+      );
+
+      final caught = await error.future;
+
+      expect(
+        caught,
+        isA<ArtworkException>().having((e) => e.refused, 'refused', isTrue),
+      );
+    });
+  }
+
+  test('does not call another failure a refusal', () async {
+    final client = _Recording()..refuses = const NotFound();
+    final loader = cacheIn(temporaryDirectory()).loaderFor('bazarr-1', client);
+    final stream = loader
+        .image(instanceImage('images/a.jpg'))!
+        .resolve(ImageConfiguration.empty);
+    final error = Completer<Object>();
+    stream.addListener(
+      ImageStreamListener(
+        (_, _) {},
+        onError: (Object caught, StackTrace? _) => error.complete(caught),
+      ),
+    );
+
+    final caught = await error.future;
+
+    expect(
+      caught,
+      isA<ArtworkException>().having((e) => e.refused, 'refused', isFalse),
+    );
   });
 
   test('is read under the address with the credential and query', () async {

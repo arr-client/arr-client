@@ -67,6 +67,7 @@ final class BazarrModule implements ServiceModule {
         logger: context.logger,
         cache: context.cache,
         files: context.files,
+        artwork: context.artwork,
       );
 
   BazarrSubtitleProvider _provider(InstanceContext context) =>

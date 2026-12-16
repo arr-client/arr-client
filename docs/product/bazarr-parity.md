@@ -14,15 +14,15 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 35 |
-| Partial | 3 |
+| Done | 36 |
+| Partial | 2 |
 | Missing | 1 |
 | Out of scope | 11 |
 | Total | 50 |
 
 Left, in order of priority:
 
-- Left (owner): the device checklist of the Bazarr round (41 steps, no box ticked), a real provider's search, download and synchronization with their seconds, and the history actions Upgraded and Translated.
+- Left (owner): the device checklist of the Bazarr round (42 steps, no box ticked), a real provider's search, download and synchronization with their seconds, and the history actions Upgraded and Translated.
 - Left (P2): #569 a search or download that Bazarr 1.6 accepts and then fails is never shown.
 - Left (P2): #546 history statistics strip (optional).
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History, Blacklist (with adding one and removing one) and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
@@ -110,7 +110,7 @@ Left, in order of priority:
 
 | Bazarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Graphic, colourful state | Browse and Wanted are coloured boards (state tint, edge, badge, icon and words from the shared palette); History rows carry a coloured action badge; no artwork. | Partial | `browse_board.dart`; `wanted_board.dart`; `docs/design/state-colours.md` | #546 | Owner direction. |
+| Graphic, colourful state | Browse and Wanted are coloured boards (state tint, edge, badge, icon and words from the shared palette); History rows carry a coloured action badge; each Browse and Wanted row draws the title's poster through the instance's artwork path, or a placeholder. | Done | `browse_board.dart`; `wanted_board.dart`; `poster_thumb.dart`; `poster_image.dart`; `docs/design/state-colours.md`; `test/contract/artwork_test.dart`; `test/widget/artwork_test.dart`; decision 2026-12-15-bazarr-artwork | [#663](https://github.com/arr-client/arr-client/issues/663) | Owner direction. Bazarr serves posters on its web route, which does not take the API key: they show when Bazarr's web login is off (1.6.2), or on 1.5.0; with the login on Bazarr answers 401, the first answer ends the requests for the session, the placeholder stays and a line says why. No fanart. Run on throwaway Bazarr 1.6.2 and 1.5.0 behind a stub of Sonarr and Radarr, not on a phone. |
 | Accessibility of the Subtitles screens | Labelled buttons naming the file or language; headings; live regions for the request note; tested at 320 dp and 200% text, tab and chip labels whole to 300%. | Partial | `subtitle_screens_test.dart` (lines 387-420) | none | TalkBack on a device was not tried; three themes are not each tested. The device checklist holds the steps; every box is empty. |
 
 ## 5. Open issues

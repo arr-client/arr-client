@@ -1,0 +1,31 @@
+{
+  "data": [
+    {
+      "alternativeTitles": [],
+      "audio_language": {
+        "name": null,
+        "code2": null,
+        "code3": null
+      },
+      "created_at_timestamp": null,
+      "episodeFileCount": 1,
+      "ended": null,
+      "episodeMissingCount": 1,
+      "fanart": "/images/series/MediaCover/7/fanart.jpg",
+      "imdbId": null,
+      "lastAired": null,
+      "monitored": true,
+      "overview": null,
+      "path": "/redacted/1",
+      "poster": "/images/series/MediaCover/7/poster-250.jpg",
+      "profileId": null,
+      "seriesType": "standard",
+      "sonarrSeriesId": 7,
+      "tags": [],
+      "title": "redacted-2",
+      "tvdbId": null,
+      "year": "2019"
+    }
+  ],
+  "total": 1
+}

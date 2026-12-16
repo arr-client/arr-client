@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:bazarr/bazarr_module.dart';
 import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../allow_list.dart';
@@ -148,7 +149,17 @@ class _SilentLogger implements Logger {
   }) {}
 }
 
-class _FakeArtwork extends Fake implements ArtworkLoader {}
+class FakeArtwork implements ArtworkLoader {
+  ImageProvider<Object>? Function(MediaImage image)? pictures;
+
+  final asked = <MediaImage>[];
+
+  @override
+  ImageProvider<Object>? image(MediaImage image) {
+    asked.add(image);
+    return pictures?.call(image);
+  }
+}
 
 class _FakeNavigator extends Fake implements AppNavigator {}
 
@@ -194,7 +205,7 @@ class Harness {
         updatedAt: DateTime.utc(2026),
       ),
       http: AllowListClient(allowList, this.server),
-      artwork: _FakeArtwork(),
+      artwork: artwork,
       navigator: _FakeNavigator(),
       cache: this.cache,
       files: files,
@@ -204,6 +215,7 @@ class Harness {
 
   final FakeBazarr server;
   final FakeCache cache;
+  final artwork = FakeArtwork();
   late final InstanceContext context;
 
   SubtitleProvider get subtitles =>

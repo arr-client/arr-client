@@ -125,6 +125,7 @@ Future<Harness> _open(
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
@@ -142,7 +143,7 @@ Future<void> _showMore(WidgetTester tester) async {
 }
 
 Future<void> _toTop(WidgetTester tester) async {
-  for (var step = 0; step < 60; step++) {
+  for (var step = 0; step < 200; step++) {
     await tester.drag(find.byType(ListView).last, const Offset(0, 600));
     await tester.pump();
   }

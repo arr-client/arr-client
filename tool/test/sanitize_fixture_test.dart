@@ -248,6 +248,28 @@ void main() {
       }
     });
 
+    test('in a Bazarr image path keeps the numbered covers only', () {
+      for (final url in [
+        '/images/series/MediaCover/7/poster-250.jpg',
+        '/images/movies/MediaCover/9/poster-500.jpg?lastWrite=639000000000000000',
+      ]) {
+        expect(FixtureSanitizer().sanitizeJson({'poster': url}), {
+          'poster': url,
+        });
+      }
+      for (final url in [
+        '/images/series/fakeperson/MediaCover/7/poster-250.jpg',
+        '/images/other/MediaCover/7/poster-250.jpg',
+        '/images/series/MediaCover/7/fakeperson.jpg',
+        'http://nas.invalid/images/series/MediaCover/7/poster-250.jpg',
+        '/images/series/MediaCover/7/poster-250.jpg?apikey=fake-cover-key',
+      ]) {
+        final out = _sanitize({'poster': url});
+        expect(out, isNot(contains('fake')), reason: url);
+        expect(out, isNot(contains('nas.invalid')), reason: url);
+      }
+    });
+
     test('in a cover URL whose hash has any other shape', () {
       const hash = '0123456789abcdef0123';
       for (final query in [

@@ -45,7 +45,11 @@ profile needs a movie or series service to link.
   The app checks just before, and again after you confirm, that Bazarr still lists that file and
   that this download is the latest change to it; if not, nothing is sent. The request is sent once;
   if Bazarr does not answer in time the app says so and does not send it again, so refresh to see
-  what happened. The path of the file is never shown.
+  what happened. The path of the file is never shown. A poster is drawn at the start of each Browse and
+  Wanted row, or the title's initials when there is none. Bazarr hands pictures only to a signed-in
+  web page, not to the app's key: they show while Bazarr's web login is off (and on Bazarr 1.5). With
+  the login on, Bazarr answers no and the rows show initials with one line saying posters need
+  Bazarr's web login to be off; the rest of Bazarr keeps working.
 - The subtitle screen of a movie or episode ends with **Recent history**: the last ten events of
   that title. It reads, and offers **Blacklist and delete** on a download, as above.
 - **Wanted** says how many movies or episodes Bazarr lists as missing subtitles ("50 of 120 loaded"

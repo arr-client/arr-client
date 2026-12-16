@@ -73,6 +73,9 @@ final allowList = AllowList([
     query: {..._page, 'episodeid': _id},
   ),
   AllowedRequest.read('api/movies/history', query: {..._page, 'radarrid': _id}),
+  AllowedRequest.read(
+    'images/{series|movies}/MediaCover/{id}/{poster.jpg|poster-250.jpg|poster-500.jpg}',
+  ),
   AllowedRequest.read('api/providers'),
   AllowedRequest.read('api/system/languages/profiles'),
   AllowedRequest.read('api/system/languages'),
