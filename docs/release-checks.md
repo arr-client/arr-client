@@ -1559,6 +1559,9 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
 - [ ] **Wanted dates and calendar posters.** A movie row on Wanted shows its release date; a movie on the
   calendar shows its poster (a placeholder when third-party artwork is off). Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **Week guide posters.** Each row of the week guide starts with the poster of its show, movie, artist or
+  book, above the title (initials when there is none or third-party artwork is off); the daily-show row still
+  expands from its 48 dp header. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Calendar options.** **Show unmonitored** and a tag filter change the grid at once and are kept;
   a movie with three dates is on three days. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
