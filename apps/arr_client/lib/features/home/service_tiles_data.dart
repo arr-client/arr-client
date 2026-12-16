@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../activity/queue/queue_controller.dart';
+import '../activity/queue/seen_alerts_controller.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
@@ -28,6 +29,10 @@ enum TileStatus {
 
 enum TileCounterKind {
   downloading,
+  queueWaiting,
+  queueAttentionWarning,
+  queueAttentionError,
+  queueSeen,
   newToday,
   upcoming,
   pendingRequests,
@@ -77,6 +82,7 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
   final modules = ref.watch(appServicesProvider).modules;
   final today = ref.watch(todayProvider);
   final queues = ref.watch(queueProvider);
+  final seenAlerts = ref.watch(seenAlertsProvider);
   final upcoming = ref.watch(calendarEventsProvider(upcomingRange(today)));
   final imports = ref.watch(importedOnProvider(today));
   final health = ref.watch(healthProvider);
@@ -255,8 +261,7 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
                     failure: failures.firstOrNull,
                   ),
             counters: <TileCounter>[
-              if (queue != null)
-                (kind: TileCounterKind.downloading, count: queue.items?.length),
+              if (queue != null) ...queueCounters(queue.items, id, seenAlerts),
               if (torrents != null) ...[
                 (kind: TileCounterKind.downloading, count: client?.downloading),
                 if (client == null || client.completed > 0)
@@ -377,4 +382,29 @@ TileStatus _status(
     ConnectionOnline() when hasWarning => TileStatus.warning,
     ConnectionOnline() => TileStatus.connected,
   };
+}
+
+List<TileCounter> queueCounters(
+  List<QueueItem>? items,
+  String instanceId,
+  Set<AlertMark> seen,
+) {
+  if (items == null) {
+    return const [(kind: TileCounterKind.downloading, count: null)];
+  }
+  final tally = QueueTally.of(items, instanceId: instanceId, seen: seen);
+  return [
+    if (tally.downloading > 0)
+      (kind: TileCounterKind.downloading, count: tally.downloading),
+    if (tally.attention > 0)
+      (
+        kind: tally.errors > 0
+            ? TileCounterKind.queueAttentionError
+            : TileCounterKind.queueAttentionWarning,
+        count: tally.attention,
+      ),
+    if (tally.waiting > 0)
+      (kind: TileCounterKind.queueWaiting, count: tally.waiting),
+    if (tally.seen > 0) (kind: TileCounterKind.queueSeen, count: tally.seen),
+  ];
 }

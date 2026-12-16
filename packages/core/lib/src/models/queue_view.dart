@@ -124,6 +124,74 @@ final class QueueAlerts {
   int get hashCode => Object.hash(warnings, errors, seen);
 }
 
+final class QueueTally {
+  const QueueTally({
+    this.downloading = 0,
+    this.waiting = 0,
+    this.warnings = 0,
+    this.errors = 0,
+    this.seen = 0,
+  });
+
+  factory QueueTally.of(
+    Iterable<QueueItem> items, {
+    String instanceId = '',
+    Set<AlertMark> seen = const {},
+  }) {
+    var downloading = 0;
+    var waiting = 0;
+    for (final item in items) {
+      switch (QueueEffect.of(item)) {
+        case QueueEffect.needsAttention:
+          break;
+        case QueueEffect.downloading:
+          switch (item.status) {
+            case QueueStatus.queued ||
+                QueueStatus.paused ||
+                QueueStatus.delayed:
+              waiting++;
+            default:
+              downloading++;
+          }
+        case QueueEffect.none:
+          if (item.trackedState == TrackedState.importPending) waiting++;
+      }
+    }
+    final alerts = QueueAlerts.of(items, instanceId: instanceId, seen: seen);
+    return QueueTally(
+      downloading: downloading,
+      waiting: waiting,
+      warnings: alerts.warnings,
+      errors: alerts.errors,
+      seen: alerts.seen,
+    );
+  }
+
+  final int downloading;
+
+  final int waiting;
+
+  final int warnings;
+
+  final int errors;
+
+  final int seen;
+
+  int get attention => warnings + errors;
+
+  @override
+  bool operator ==(Object other) =>
+      other is QueueTally &&
+      other.downloading == downloading &&
+      other.waiting == waiting &&
+      other.warnings == warnings &&
+      other.errors == errors &&
+      other.seen == seen;
+
+  @override
+  int get hashCode => Object.hash(downloading, waiting, warnings, errors, seen);
+}
+
 final class QueueFilter {
   const QueueFilter({
     this.series = const {},

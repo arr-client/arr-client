@@ -3741,6 +3741,11 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Missing on a Sonarr, Radarr, Lidarr and Readarr tile.** Expect a red "N missing" chip with an icon while the service has missing items, none when it has none, and the number the Wanted screen shows. Pull down on Home and the number is read again. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("12 missing" is in the tile's sentence). 200%: [ ]. 300%: [ ].
 - [ ] **A service that is down.** Its tile shows no missing count and no error of its own; the other tiles still show theirs. TalkBack: [ ].
 
+## Queue split on the Home tile (#724): device checklist
+
+- [ ] **Downloading, needs attention and waiting.** With a queue holding a moving download, a paused one, a failed one and an import blocked one, the tile of Sonarr, Radarr, Lidarr and Readarr says "N downloading" (purple, downloading icon), "N need attention" (red with an error icon, orange with a warning icon when none failed) and "N waiting" (clock icon); five failed entries never read "downloading". The numbers match the Activity badge. TalkBack: [ ].
+- [ ] **Marked as seen and the tap.** After Mark all as seen on Activity the tile leaves the attention count out and says "N marked as seen"; a tap on the attention count opens Activity with the Warning filter on, a tap elsewhere opens the service. Themes: [ ], [ ], [ ]. At 320 dp and 300% text nothing is cut off. TalkBack: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import 'package:ui/ui.dart';
 import '../../app/navigation/locations.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../activity/queue/queue_controller.dart';
+import '../activity/queue/queue_view_controller.dart';
 import '../activity/queue/queue_watch.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
@@ -78,6 +80,16 @@ class ServiceTiles extends ConsumerWidget {
                             width: width,
                             child: ServiceTile(
                               info: tile,
+                              onAttention: () {
+                                ref
+                                    .read(queueViewProvider.notifier)
+                                    .filter(
+                                      const QueueFilter(
+                                        statuses: {QueueStatusFilter.warning},
+                                      ),
+                                    );
+                                context.go(activityLocation('queue'));
+                              },
                               onTap: () => context.go(
                                 tile.module == null
                                     ? editInstanceLocation(tile.instance.id)
@@ -98,10 +110,16 @@ class ServiceTiles extends ConsumerWidget {
 }
 
 class ServiceTile extends StatelessWidget {
-  const ServiceTile({required this.info, required this.onTap, super.key});
+  const ServiceTile({
+    required this.info,
+    required this.onTap,
+    this.onAttention,
+    super.key,
+  });
 
   final ServiceTileInfo info;
   final VoidCallback onTap;
+  final VoidCallback? onAttention;
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +179,13 @@ class ServiceTile extends StatelessWidget {
       }
       return switch (counter.kind) {
         TileCounterKind.downloading => strings.tileDownloading(count),
+        TileCounterKind.queueWaiting => strings.tileQueueWaiting(count),
+        TileCounterKind.queueAttentionWarning =>
+          strings.tileQueueAttentionWarning(count),
+        TileCounterKind.queueAttentionError => strings.tileQueueAttentionError(
+          count,
+        ),
+        TileCounterKind.queueSeen => strings.tileQueueSeen(count),
         TileCounterKind.newToday => strings.tileNewToday(count),
         TileCounterKind.upcoming => strings.tileUpcoming(count),
         TileCounterKind.pendingRequests => strings.tilePendingRequests(count),
@@ -236,10 +261,16 @@ class ServiceTile extends StatelessWidget {
       ),
       TileCounterKind.downSpeed => (states.downloading, Icons.arrow_downward),
       TileCounterKind.upSpeed => (states.downloaded, Icons.arrow_upward),
-      TileCounterKind.downloading
-          when info.module?.descriptor.category ==
-              ModuleCategory.downloadClient =>
-        (states.downloading, Icons.downloading),
+      TileCounterKind.downloading => (states.downloading, Icons.downloading),
+      TileCounterKind.queueAttentionError => (
+        states.missing,
+        Icons.error_outline,
+      ),
+      TileCounterKind.queueAttentionWarning => (
+        states.needsAttention,
+        Icons.warning_amber_outlined,
+      ),
+      TileCounterKind.queueWaiting => (palette.neutral, Icons.schedule),
       TileCounterKind.indexersOn => (
         palette.connected,
         Icons.check_circle_outline,
@@ -260,6 +291,19 @@ class ServiceTile extends StatelessWidget {
       _ => null,
     };
 
+    bool isAttention(TileCounter counter) =>
+        counter.kind == TileCounterKind.queueAttentionError ||
+        counter.kind == TileCounterKind.queueAttentionWarning;
+
+    Widget tappable(TileCounter counter, Widget child) =>
+        isAttention(counter) && onAttention != null
+        ? InkWell(
+            onTap: onAttention,
+            borderRadius: BorderRadius.circular(8),
+            child: child,
+          )
+        : child;
+
     final label = [
       strings.tileLabel(serviceName, info.instance.name, statusText),
       for (final counter in info.counters)
@@ -271,6 +315,16 @@ class ServiceTile extends StatelessWidget {
       label: label,
       hint: strings.tileHint(info.instance.name),
       onTap: onTap,
+      customSemanticsActions: {
+        if (onAttention != null &&
+            info.counters.any(
+              (counter) =>
+                  counter.kind == TileCounterKind.queueAttentionError ||
+                  counter.kind == TileCounterKind.queueAttentionWarning,
+            ))
+          CustomSemanticsAction(label: strings.tileAttentionOpens):
+              onAttention!,
+      },
       excludeSemantics: true,
       child: Material(
         color: background,
@@ -338,7 +392,7 @@ class ServiceTile extends StatelessWidget {
                     for (final counter in info.counters)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
-                        child: switch (pillOf(counter)) {
+                        child: tappable(counter, switch (pillOf(counter)) {
                           (final pillTone, final pillIcon) => DecoratedBox(
                             decoration: BoxDecoration(
                               color: pillTone.container,
@@ -347,7 +401,8 @@ class ServiceTile extends StatelessWidget {
                             child: ConstrainedBox(
                               constraints: BoxConstraints(
                                 minHeight:
-                                    counter.kind == TileCounterKind.missing
+                                    counter.kind == TileCounterKind.missing ||
+                                        isAttention(counter)
                                     ? 48
                                     : 0,
                               ),
@@ -391,7 +446,7 @@ class ServiceTile extends StatelessWidget {
                               color: onTile,
                             ),
                           ),
-                        },
+                        }),
                       ),
                   ],
                 ],

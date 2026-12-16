@@ -14,11 +14,11 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 71 |
+| Done | 72 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 79 |
+| Total | 80 |
 
 Left, in one place:
 
@@ -51,6 +51,7 @@ Left, in one place:
 | Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
 | Update library, RSS sync, Search all missing | `LidarrCommandAdapter` is `LibraryCommands`: `RefreshArtist`, `RssSync` and `MissingAlbumSearch` (monitored), each confirmed in music words, with the missing album count, progress, and a command already running shown as running. | Done | `adapters/manage.dart` `startLibraryCommand`; `test/contract/library_commands_test.dart`; `apps/arr_client/lib/features/server_commands/server_commands_page.dart`; `apps/arr_client/test/features/server_commands/server_commands_music_test.dart` | none | |
 | Missing count on the Home tile | A red "N missing" chip with an icon on the tile of this service while any albums are missing, nothing while there are none or it could not be read; one `wanted/missing` read of one row per instance (`LibraryCommands.missingCount`), refreshed by the pull-down. | Done | `apps/arr_client/lib/features/home/dashboard/missing_board_data.dart`; `service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/missing_tile_test.dart`; `docs/decisions/2026-12-16-service-tiles-missing-count.md` | #678 | |
+| Queue split on the Home tile | The tile counts the queue as downloading (purple, downloading icon), needs attention (red with an error icon when any entry failed or is in error, otherwise orange with a warning icon) and waiting (neutral, clock icon), and says how many were marked as seen; a count of zero is left out and a failed, blocked or stuck entry is never counted as downloading. A tap on the attention pill opens Activity with the Warning filter on. The classification is `QueueEffect` through `QueueTally`, the same as the Activity badge and the Warning filter. | Done | `packages/core/lib/src/models/queue_view.dart` (`QueueTally`); `apps/arr_client/lib/features/home/service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/queue_tile_test.dart`; `docs/decisions/2026-12-16-service-tile-queue-split.md` | #724 | |
 | Select mode: edit quality profile, metadata profile, tags | `PUT artist/editor` with `artistIds`. | Done | `adapters/manage.dart` `bulkEdit`; `test/contract/edit_test.dart` group several artists; `apps/arr_client/lib/features/library/manage/bulk_edit_sheet.dart` | none | No root folder change (out of scope). |
 | Select mode: Monitoring, Rename, Delete on artists | `LidarrLibraryAdapter` is `LibraryBulk`: Monitoring with the Lidarr monitor options (`POST albumstudio` for the selection; any option but None also sends `monitored: true` per artist, and the sheet and the confirmation say "also monitors N unmonitored artists" first, #648), Rename files (`RenameArtist`, after a confirmation) and Delete (`DELETE artist/editor`, files and import list exclusion off by default, titles, files and size named). | Done | `adapters/manage.dart` `bulkMonitoring`, `bulkRename`, `bulkDelete`; `test/contract/bulk_actions_test.dart`, `monitor_bulk_test.dart`; `apps/arr_client/test/features/library/manage_artists_actions_test.dart` | none | The selection rename has no preview (a selection can span many artists); a single artist or album previews its rename from its own menu. |
 | Search button on a Missing artist, search a selection | The confirmed selection search (`ArtistSearch` for one artist, `AlbumSearch` for albums). | Done | `adapters/manage.dart` `LidarrCommandAdapter.search`; `test/contract/command_test.dart` | none | One artist at a time; several artists are refused by the adapter. |

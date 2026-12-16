@@ -14,11 +14,11 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 61 |
+| Done | 62 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 4 |
-| Total | 65 |
+| Total | 66 |
 
 Left, in one place:
 
@@ -52,6 +52,7 @@ Left, in one place:
 | Header search over alternate titles and ids | The text field finds a title, an alternate title and a TMDb or IMDb id. | Done | `library_toolbar.dart`; #390 | #259, #354 | |
 | Update all, RSS sync, Search all missing | Three confirmed buttons with progress; Radarr names are `RefreshMovie`, `RssSync`, `MissingMoviesSearch`. | Done | `apps/arr_client/lib/features/server_commands/`; `packages/modules/radarr/lib/src/adapters/manage.dart` (`LibraryCommands`); `test/contract/library_commands_test.dart`; `apps/arr_client/test/features/server_commands/server_commands_movies_test.dart`; #372 | #354 item 15 | |
 | Missing count on the Home tile | A red "N missing" chip with an icon on the tile of this service while any movies are missing, nothing while there are none or it could not be read; one `wanted/missing` read of one row per instance (`LibraryCommands.missingCount`), refreshed by the pull-down. | Done | `apps/arr_client/lib/features/home/dashboard/missing_board_data.dart`; `service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/missing_tile_test.dart`; `docs/decisions/2026-12-16-service-tiles-missing-count.md` | #678 | |
+| Queue split on the Home tile | The tile counts the queue as downloading (purple, downloading icon), needs attention (red with an error icon when any entry failed or is in error, otherwise orange with a warning icon) and waiting (neutral, clock icon), and says how many were marked as seen; a count of zero is left out and a failed, blocked or stuck entry is never counted as downloading. A tap on the attention pill opens Activity with the Warning filter on. The classification is `QueueEffect` through `QueueTally`, the same as the Activity badge and the Warning filter. | Done | `packages/core/lib/src/models/queue_view.dart` (`QueueTally`); `apps/arr_client/lib/features/home/service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/queue_tile_test.dart`; `docs/decisions/2026-12-16-service-tile-queue-split.md` | #724 | |
 | Select mode: edit monitoring, quality profile, tags | `PUT movie/editor` with `movieIds`. | Done | `manage.dart` `bulkEdit`; `test/contract/edit_test.dart` (bulk); `apps/arr_client/test/features/library/manage_movie_test.dart`; `bulk_edit_sheet.dart` | none | Root folder change is out of scope. |
 | Select mode: Monitoring, Rename, Delete as selection actions (`LibraryBulk`) | The movie library offers Edit, Monitoring (monitored or not monitored), Rename files and Delete beside Search; Rename is `RenameMovie`, Delete is `DELETE movie/editor` with the same acknowledgement as a series. Quality profile and tags stay in Edit. No root folder, path or move. | Done | `packages/modules/radarr/lib/src/adapters/manage.dart` (`bulkMonitoring`, `bulkRename`, `bulkDelete`); `packages/modules/radarr/test/contract/bulk_actions_test.dart`; `apps/arr_client/test/features/library/manage_movies_actions_test.dart` | #354 item 17 | Verified on Radarr 5.6.0.8846 and 7.0.3.10918 (decisions.md, 2026-12-07). |
 | Library read | One unpaged `GET movie`. | Done | `packages/modules/radarr/lib/src/api/radarr_api.dart` `movies`; `apps/arr_client/integration_test/browse_test.dart` (2,000 and 10,000 movies on a fake server) | #229 (closed) | The core client stops reading an answer over its size limit (#391). |
