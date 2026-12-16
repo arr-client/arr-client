@@ -158,11 +158,15 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     final source = widget.source;
     final series = request.titleRef.mediaType == DiscoveryMediaType.series;
     final requester = serverText(request.requestedBy.name);
+    final profile = serverText(request.profileName);
     final target = [
       name,
       if (request.is4k) strings.variant4k,
       ?_seasonsOf(strings, request),
       if (requester != null) strings.requestedBy(requester),
+      if (profile != null &&
+          (change == _Change.approve || change == _Change.retry))
+        strings.requestProfile(profile),
     ].join(' · ');
     final String title;
     final String consequence;
@@ -474,6 +478,7 @@ class _RequestRow extends ConsumerWidget {
     ];
 
     final requester = serverText(request.requestedBy.name);
+    final profile = serverText(request.profileName);
     final look = requestLook(
       strings,
       request.status,
@@ -561,6 +566,8 @@ class _RequestRow extends ConsumerWidget {
                           Text(seasons),
                         if (requester != null)
                           Text(strings.requestedBy(requester)),
+                        if (profile != null)
+                          Text(strings.requestProfile(profile)),
                         if (created != null)
                           Text(
                             strings.requestedOn(formatDay(context, created)),
