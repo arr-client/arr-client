@@ -1064,6 +1064,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   to read again. Switch off the network: the part that fails says so and offers **Retry**, the others
   stay. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 
+- [ ] **Missing shelf.** With a Sonarr that has aired episodes it does not have, open its page.
+  Expect a Missing block after Downloading now with up to 8 red cards (series picture, series,
+  SxEy, age, the word Missing), the total, and **See all missing** opening Wanted. Tap **Search**
+  under a card: expect a message that Sonarr accepted a search for that episode and the button to
+  read Searching meanwhile. Turn third-party artwork off in Settings: expect placeholders. With
+  nothing missing the block is not there. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+
 ### Library
 
 - [ ] **Sort and quick filters.** In Series, open the sort menu: every Sonarr key (title, monitored
