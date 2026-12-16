@@ -838,25 +838,34 @@ void main() {
       expect(find.text('Small now'), findsOneWidget);
     });
 
-    for (final scale in [1.0, 2.0, 3.0]) {
-      testWidgets('shows the too large message at 320 dp and $scale x text', (
-        tester,
-      ) async {
-        final semantics = tester.ensureSemantics();
-        await _open(
-          tester,
-          _Server((_) => error(const MalformedResponse(tooLarge: true))),
-          size: const Size(320, 640),
-          textScale: scale,
-        );
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        testWidgets('shows the too large message at 320 dp and $scale x text, '
+            '$name theme', (tester) async {
+          final semantics = tester.ensureSemantics();
+          await _open(
+            tester,
+            _Server((_) => error(const MalformedResponse(tooLarge: true))),
+            size: const Size(320, 640),
+            textScale: scale,
+            theme: theme,
+          );
 
-        expect(find.textContaining('This list is too large to read'), findsOne);
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        expect(tester.takeException(), isNull);
-        semantics.dispose();
-      });
+          expect(
+            find.textContaining('This list is too large to read'),
+            findsOne,
+          );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          expect(tester.takeException(), isNull);
+          semantics.dispose();
+        });
+      }
     }
 
     testWidgets('shows a login page as a failure', (tester) async {
