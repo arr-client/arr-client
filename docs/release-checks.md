@@ -2824,6 +2824,10 @@ The steps that only a real server can answer are **Grab one** to **An expired re
   shown. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Summary, sort and find.** Tap All, Turned on, Paused and Turned off; sort by Name, Priority and State; type part of a name with a capital
   or an accent. The sort and state are kept after leaving; the typed name is not. TalkBack: [ ]. 200%: [ ].
+- [ ] **An indexer's figures and Search this indexer.** Each row shows **Last 30 days** with Queries, Grabs, Failed and Average response; an
+  indexer with failures or a slow average shows it in the warning colour with the word; one that was not asked says **No activity in this
+  period**. With Prowlarr's statistics failing, the rows still list under one warning with **Read the figures again**. **Search this indexer**
+  opens Search with only that indexer in Filters and sends nothing until Search is pressed. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **A paused indexer.** Make an indexer fail (stop its address), search, and reopen the board: it reads Paused with a time, not Turned on.
   After the time it reads Turned on again. TalkBack: [ ].
 - [ ] **The list when Prowlarr cannot be read.** Stop Prowlarr, open the Indexers tab: the last list shows with how old it is and why. TalkBack: [ ].
