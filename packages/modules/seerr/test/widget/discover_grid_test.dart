@@ -407,7 +407,10 @@ void main() {
       await _open(tester, _server(page: many), size: const Size(400, 640));
       expect(find.text('Title number 0'), findsOneWidget);
       expect(find.text('Title number 59'), findsNothing);
-      expect(find.byType(DiscoverTile).evaluate().length, lessThan(20));
+      expect(
+        find.byType(DiscoverTile, skipOffstage: false).evaluate().length,
+        lessThan(20),
+      );
       await tester.drag(find.byType(Scrollable).last, const Offset(0, -60000));
       await settle(tester);
       expect(find.text('Title number 59'), findsOneWidget);
@@ -447,6 +450,77 @@ void main() {
         find.byType(Scrollable).last,
       );
       expect(scrollable.position.pixels, greaterThan(0));
+    });
+  });
+
+  group('Discover grid with a state that only the read of the title gives', () {
+    HeldServer thin() {
+      final full = _page();
+      final entries = [
+        for (final entry in full['results']! as List<Object?>)
+          {
+            ...(entry! as Map<String, Object?>),
+            if ((entry as Map<String, Object?>)['mediaInfo']
+                case final Map<String, Object?> info)
+              'mediaInfo': {'id': info['id']},
+          },
+      ];
+      final server = _server(page: {...full, 'results': entries});
+      final detail = {
+        ...(full['results']! as List<Object?>)[1]! as Map<String, Object?>,
+        'mediaInfo': {
+          'id': 12,
+          'status': 2,
+          'status4k': 2,
+          'requests': [
+            {'id': 1, 'status': 1, 'is4k': false},
+            {'id': 2, 'status': 1, 'is4k': true},
+          ],
+        },
+      };
+      server.set('GET api/v1/movie/5001', json(detail));
+      return server;
+    }
+
+    for (final scale in [1.2, 2.0, 3.0]) {
+      testWidgets(
+        'keeps every badge inside its tile at ${(scale * 100).round()}% text',
+        (tester) async {
+          await _open(
+            tester,
+            thin(),
+            size: const Size(320, 12000),
+            textScale: scale,
+          );
+          expect(tester.takeException(), isNull);
+          final tile = _tile(_looks[1].title);
+          expect(_wordIn(tile, 'Waiting for approval'), findsOneWidget);
+          expect(_wordIn(tile, '4K: Waiting for approval'), findsOneWidget);
+          final cell = tester.getRect(tile);
+          for (final look in _looks) {
+            final box = tester.getRect(_tile(look.title));
+            for (final chip in _chipsIn(_tile(look.title)).evaluate()) {
+              final rect = tester.getRect(find.byWidget(chip.widget));
+              expect(rect.bottom, lessThanOrEqualTo(box.bottom + 0.5));
+            }
+          }
+          expect(cell.height, greaterThan(0));
+        },
+      );
+    }
+
+    testWidgets('has the same height whether the list or the read gives it', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _server(),
+        size: const Size(320, 12000),
+        textScale: 2,
+      );
+      final listed = tester.getSize(_tile(_looks[1].title)).height;
+      await _open(tester, thin(), size: const Size(320, 12000), textScale: 2);
+      expect(tester.getSize(_tile(_looks[1].title)).height, listed);
     });
   });
 

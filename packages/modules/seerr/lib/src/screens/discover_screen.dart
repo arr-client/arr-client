@@ -302,7 +302,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       available: constraints.maxWidth - 2 * margin,
       titles: [
         for (final title in titles)
-          (title, state.reads[_refOf(title)]?.failure != null),
+          (
+            state.reads[_refOf(title)]?.title ?? title,
+            state.reads[_refOf(title)]?.failure != null,
+          ),
       ],
     );
     return CustomScrollView(

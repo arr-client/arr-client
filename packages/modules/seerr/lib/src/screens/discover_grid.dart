@@ -133,20 +133,35 @@ double _captionHeight(
 
   final below = _below(context);
   final icon = scaler.scale(16);
+  double chip(String word) =>
+      math.max(measure(word, text.bodyMedium, width - 12 - icon - 4), icon) +
+      12;
+  final words = [
+    strings.stateWaiting,
+    strings.stateApproved,
+    strings.stateFetching,
+    strings.stateAvailable,
+    strings.stateCompleted,
+    strings.statePartly,
+    strings.stateDeclined,
+    strings.stateFailed,
+    strings.stateRemoved,
+    strings.stateBlocklisted,
+    strings.stateUnknown,
+    for (final availability in Availability.values)
+      availabilityLabel(strings, availability),
+  ];
+  final reserved = below
+      ? words.map(chip).reduce(math.max) +
+            words.map((word) => chip(strings.in4k(word))).reduce(math.max)
+      : 0.0;
   var tallest = 0.0;
   for (final (title, unread) in titles) {
     var height =
         measure(title.title, text.titleSmall) +
         measure(titleFacts(strings, title), text.bodySmall);
     if (below) {
-      for (final badge in _badges(context, title, unread: unread)) {
-        final words = measure(
-          badge.text,
-          text.bodyMedium,
-          width - 12 - icon - 4,
-        );
-        height += math.max(words, icon) + 4 + 4 + 4;
-      }
+      height += reserved + (unread ? chip(strings.statusUnreadShort) : 0);
     }
     if (height > tallest) tallest = height;
   }
