@@ -148,6 +148,7 @@ Widget _movieDetail(
       history: RadarrHistoryAdapter(api),
       commands: RadarrCommandAdapter(api, instance.instance.id),
       files: RadarrFiles(api, instance.instance.id),
+      collections: RadarrCollections(api),
     ),
   );
 }

@@ -8,8 +8,10 @@ import 'package:ui/ui.dart';
 
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../artwork/row_thumbnail.dart';
 import 'home_freshness.dart';
 import 'home_section.dart';
+import 'request_standing.dart';
 import 'requests_data.dart';
 
 class RequestsSection extends ConsumerWidget {
@@ -62,6 +64,7 @@ class RequestsSection extends ConsumerWidget {
           _RequestTile(
             key: ValueKey((answer.instanceId, request.id)),
             which: which,
+            instanceId: answer.instanceId,
             request: request,
             title: title,
             service: answers.length > 1 ? answer.name : null,
@@ -108,6 +111,7 @@ class RequestsSection extends ConsumerWidget {
 class _RequestTile extends StatelessWidget {
   const _RequestTile({
     required this.which,
+    required this.instanceId,
     required this.request,
     required this.title,
     required this.service,
@@ -116,6 +120,7 @@ class _RequestTile extends StatelessWidget {
   });
 
   final HomeRequests which;
+  final String instanceId;
   final MediaRequest request;
 
   final DiscoveryTitle? title;
@@ -146,49 +151,41 @@ class _RequestTile extends StatelessWidget {
         strings.homeRequestedBy(requester),
       ?service,
     ].join(' · ');
-    final standing = which == HomeRequests.own
-        ? _standing(strings, request)
-        : null;
+    final standing = requestStanding(strings, request);
+    final name =
+        serverText(title?.title) ??
+        (isMovie
+            ? strings.homeRequestUnnamedMovie('${titleRef.tmdbId}')
+            : strings.homeRequestUnnamedSeries('${titleRef.tmdbId}'));
 
     return ListTile(
-      leading: Icon(isMovie ? Icons.movie_outlined : Icons.tv_outlined),
-      title: Text(
-        serverText(title?.title) ??
-            (isMovie
-                ? strings.homeRequestUnnamedMovie('${titleRef.tmdbId}')
-                : strings.homeRequestUnnamedSeries('${titleRef.tmdbId}')),
+      leading: ExcludeSemantics(
+        child: PosterThumbnail(
+          instanceId: instanceId,
+          kind: isMovie ? MediaKind.movie : MediaKind.series,
+          images: [?title?.poster],
+          title: serverText(title?.title),
+        ),
       ),
+      title: Text(name),
       subtitle: details.isEmpty && standing == null
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (details.isNotEmpty) Text(details),
-                if (standing != null) Text(standing),
+                if (standing != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: StateChip(
+                      tone: standing.state.tone(context),
+                      icon: standing.icon,
+                      text: standing.word,
+                    ),
+                  ),
               ],
             ),
       onTap: onTap,
     );
   }
-}
-
-String? _standing(AppLocalizations strings, MediaRequest request) {
-  final status = switch (request.status) {
-    RequestStatus.pending => strings.homeRequestPending,
-    RequestStatus.approved => strings.homeRequestApproved,
-    RequestStatus.declined => strings.homeRequestDeclined,
-    RequestStatus.failed => strings.homeRequestFailed,
-    RequestStatus.completed => strings.homeRequestCompleted,
-    RequestStatus.unknown => null,
-  };
-  final availability = switch ((request.status, request.availability)) {
-    (RequestStatus.pending || RequestStatus.declined, _) => null,
-    (_, Availability.processing) => strings.homeRequestProcessing,
-    (_, Availability.partial) => strings.homeRequestPartial,
-    (_, Availability.available) => strings.homeRequestAvailable,
-    (_, Availability.deleted) => strings.homeRequestRemoved,
-    _ => null,
-  };
-  final both = [?status, ?availability].join(' · ');
-  return both.isEmpty ? null : both;
 }

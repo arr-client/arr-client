@@ -82,6 +82,10 @@ Movie readMovie(
       final JsonObject collection => optionalText(collection, 'title'),
       _ => null,
     },
+    collectionTmdbId: switch (record['collection']) {
+      final JsonObject collection => _positive(collection['tmdbId']),
+      _ => null,
+    },
     ids: MovieIds(
       tmdb: _positive(record['tmdbId']),
       imdb: MovieIds.imdbOf(record['imdbId']),

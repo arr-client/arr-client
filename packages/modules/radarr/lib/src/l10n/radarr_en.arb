@@ -581,6 +581,20 @@
       }
     }
   },
+  "movieCollectionThisMovie": "This movie",
+  "@movieCollectionThisMovie": {"description": "Marks the movie whose page it is in the strip of its collection."},
+  "movieCollectionNotInLibrary": "Not in your library",
+  "@movieCollectionNotInLibrary": {"description": "Said of a movie of the collection strip that the library lacks; it cannot be opened."},
+  "movieCollectionInLibrary": "In your library",
+  "@movieCollectionInLibrary": {"description": "State of a movie of the collection strip that the library has when its own state is not saved on this device."},
+  "movieCollectionOpen": "Open collection",
+  "@movieCollectionOpen": {"description": "Button that opens the Collections screen from the strip on a movie page."},
+  "movieCollectionUnlisted": "Radarr does not list this collection.",
+  "@movieCollectionUnlisted": {"description": "Said when the collection of a movie is not among the collections Radarr returns."},
+  "movieCollectionMore": "{count, plural, one{1 more movie in the collection} other{{count} more movies in the collection}}",
+  "@movieCollectionMore": {"description": "Said under a strip that shows only its first movies.", "placeholders": {"count": {"type": "int"}}},
+  "movieCollectionStripLabel": "Movies of the collection {name}",
+  "@movieCollectionStripLabel": {"description": "Spoken name of the strip of the movies of a collection.", "placeholders": {"name": {"type": "String"}}},
   "movieMinimumAvailability": "Minimum availability",
   "@movieMinimumAvailability": {
     "description": "Label of when Radarr treats a movie as available."

@@ -465,6 +465,18 @@
   "@torrentsSortSize": {
     "description": "Sort by size, largest first."
   },
+  "torrentsSortTimeLeft": "Time left",
+  "@torrentsSortTimeLeft": {
+    "description": "Sort by the time left to finish, soonest first, torrents with no estimate last."
+  },
+  "torrentsSortRatio": "Ratio",
+  "@torrentsSortRatio": {
+    "description": "Sort by share ratio, highest first, unknown ratio last."
+  },
+  "torrentsSortSeeds": "Seeds",
+  "@torrentsSortSeeds": {
+    "description": "Sort by the number of seeds, most first."
+  },
   "torrentsCategoryTitle": "Category",
   "@torrentsCategoryTitle": {
     "description": "Heading of the category choices."
@@ -531,6 +543,16 @@
       }
     }
   },
+  "torrentsGroupSeeding": "Seeding {count}",
+  "@torrentsGroupSeeding": {
+    "description": "Summary chip: torrents that are seeding, idle seeding and forced seeding included.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "torrentsGroupError": "Error {count}",
   "@torrentsGroupError": {
     "description": "Summary chip: torrents with an error or missing files.",
@@ -560,6 +582,10 @@
   "torrentsWordCompleted": "Completed",
   "@torrentsWordCompleted": {
     "description": "Word for the completed group."
+  },
+  "torrentsWordSeeding": "Seeding",
+  "@torrentsWordSeeding": {
+    "description": "Word for the seeding filter."
   },
   "torrentsWordError": "Error",
   "@torrentsWordError": {
