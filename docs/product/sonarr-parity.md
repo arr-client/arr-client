@@ -109,7 +109,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Month view | Grid with events. | Done | `apps/arr_client/lib/features/calendar/month_view.dart`, `month_grid.dart`; #252 | none | |
-| Week view | Columns per day. | Done | `calendar/week_view.dart`, `week_grid.dart`; #252, #332 | none | TV guide grid; a collapsed cell opens the series (#301, closed). |
+| Week view | Columns per day. | Done | `calendar/week_view.dart`, `week_grid.dart`; #252, #332 | none | TV guide grid; a collapsed cell opens the series (#301, closed); each row header carries the poster (#680). |
 | Day, forecast and agenda views | List of days. | Done | `calendar/agenda_view.dart` | none | |
 | Status colours and legend (downloaded, downloading, unmonitored, on air, missing, unaired) | Event colours and legend. | Done | `calendar/marker_state.dart` (`CalendarStatus.onAir`), `calendar_look.dart`; #300 | #270 (closed) | Six statuses in Sonarr's order (decision 2026-12-05). |
 | Premiere, finale, special, cutoff-not-met markers | Icons. | Done | `calendar/calendar_tiles.dart`; #300 | #270 (closed) | |
