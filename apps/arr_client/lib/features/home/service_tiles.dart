@@ -172,6 +172,7 @@ class ServiceTile extends StatelessWidget {
         TileCounterKind.grabs => strings.tileGrabs(count),
         TileCounterKind.wantedMovies => strings.tileWantedMovies(count),
         TileCounterKind.wantedEpisodes => strings.tileWantedEpisodes(count),
+        TileCounterKind.missing => strings.tileMissing(count),
         TileCounterKind.requestsProcessing => strings.tileRequestsProcessing(
           count,
         ),
@@ -255,6 +256,7 @@ class ServiceTile extends StatelessWidget {
         (counter.count ?? 0) > 0
             ? (palette.warning, Icons.subtitles_off_outlined)
             : (palette.connected, Icons.check_circle_outline),
+      TileCounterKind.missing => (states.missing, ItemState.missing.stateIcon),
       _ => null,
     };
 
@@ -342,31 +344,44 @@ class ServiceTile extends StatelessWidget {
                               color: pillTone.container,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight:
+                                    counter.kind == TileCounterKind.missing
+                                    ? 48
+                                    : 0,
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Icon(
-                                    pillIcon,
-                                    size: 16,
-                                    color: pillTone.accent,
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                widthFactor: 1,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
                                   ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      counterText(counter),
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            color: pillTone.onContainer,
-                                          ),
-                                    ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(
+                                        pillIcon,
+                                        size: 16,
+                                        color: pillTone.accent,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          counterText(counter),
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                color: pillTone.onContainer,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),

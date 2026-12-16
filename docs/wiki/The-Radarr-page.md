@@ -1,6 +1,6 @@
 # The Radarr page
 
-Open a Radarr service from its tile on Home. Its page shows, from the top:
+Open a Radarr service from its tile on Home. While movies are missing, the tile shows a red "N missing" with an icon; with none, or when the service cannot be read, it shows nothing. Pulling Home down reads it again. Its page shows, from the top:
 
 - **Needs attention**: shown only when there is something. Each download that will not import or has
   failed is a row with its title, what is wrong, and the state Needs attention (icon, word and

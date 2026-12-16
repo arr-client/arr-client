@@ -28,6 +28,7 @@ against one.
 
 ## Music (Lidarr)
 
+- **Home**: the tile of a Lidarr or Readarr service shows a red "N missing" with an icon while albums or books are missing, and nothing when none are or it cannot be read.
 - **Library** has a **Music** tab with one tile for each artist: its state (Downloaded, Partly
   downloaded, Missing, Unmonitored, Unreleased, Downloading), each with an icon and a word as well as a
   colour, whether the artist is Continuing or Ended, and a progress bar with the tracks you have of the
