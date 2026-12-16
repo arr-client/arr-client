@@ -74,6 +74,7 @@ Future<GoRouter> openSeerr(
   Brightness brightness = Brightness.light,
   bool trueBlack = false,
   bool followsPlatform = false,
+  DisplayPreferences? display,
   List<Override> overrides = const [],
   Set<ServicePermission> permissions = const {ServicePermission.requestMovies},
   AuthKind authKind = AuthKind.userPassword,
@@ -122,7 +123,9 @@ Future<GoRouter> openSeerr(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+          child: display == null
+              ? child!
+              : DisplayFormatsScope(preferences: display, child: child!),
         ),
       ),
     ),

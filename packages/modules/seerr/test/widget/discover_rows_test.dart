@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +61,7 @@ Future<void> _open(
   Brightness brightness = Brightness.light,
   bool trueBlack = false,
   bool followsPlatform = false,
+  DisplayPreferences? display,
 }) async {
   await openSeerr(
     tester,
@@ -69,6 +71,7 @@ Future<void> _open(
     brightness: brightness,
     trueBlack: trueBlack,
     followsPlatform: followsPlatform,
+    display: display,
     overrides: [_on(now ?? DateTime(2026, 12, 10, 15))],
   );
   await tester.ensureVisible(find.text(chip));
@@ -326,6 +329,79 @@ void main() {
         overrides: [_on(DateTime(2026, 12, 10))],
       );
       expect(find.text(_day(_text(first, 'firstAirDate'))), findsOneWidget);
+    });
+  });
+
+  group('how far away', () {
+    final first = _entry(recorded('discover_movies_upcoming'), 0);
+    final release = DateTime.parse(_text(first, 'releaseDate'));
+
+    for (final (days, words) in [
+      (0, 'today'),
+      (1, 'tomorrow'),
+      (2, 'in 2 days'),
+      (89, 'in 89 days'),
+      (90, 'in 3 months'),
+      (729, 'in 24 months'),
+      (730, 'in 2 years'),
+    ]) {
+      testWidgets('says "$words" $days days before the release', (
+        tester,
+      ) async {
+        final now = DateTime(
+          release.year,
+          release.month,
+          release.day - days,
+          9,
+        );
+        await _open(tester, _upcoming(), now: now);
+        expect(
+          find.text('${_day(_text(first, 'releaseDate'))}, $words'),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('shows the date alone when relative dates are off', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _upcoming(),
+        display: const DisplayPreferences(relativeDates: false),
+      );
+      expect(find.text(_day(_text(first, 'releaseDate'))), findsOneWidget);
+      expect(find.textContaining(', in '), findsNothing);
+      expect(find.textContaining('today'), findsNothing);
+      expect(find.textContaining('tomorrow'), findsNothing);
+    });
+  });
+
+  group('genres after a failed read', () {
+    final page = recorded('discover_movies_upcoming');
+    final first = _entry(page, 0);
+    final names = _genreNames('genres_movie');
+    final ids = first['genreIds']! as List<Object?>;
+
+    testWidgets('are read again on the next refresh', (tester) async {
+      final server = _upcoming(
+        answer: _with(page, 0, {
+          'genreIds': [999999, ids[0], ids[1]],
+        }),
+      )..set('GET api/v1/genres/movie', answered(500, '{}'));
+      await _open(tester, server);
+      expect(server.reads('genres/movie'), hasLength(1));
+      expect(find.textContaining(names[ids[0]]!), findsNothing);
+
+      server.set('GET api/v1/genres/movie', ok(fixture('genres_movie')));
+      await tester.tap(find.byTooltip('Refresh'));
+      await settle(tester);
+      expect(server.reads('genres/movie'), hasLength(2));
+      expect(find.text('${names[ids[0]]}, ${names[ids[1]]}'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Refresh'));
+      await settle(tester);
+      expect(server.reads('genres/movie'), hasLength(2));
     });
   });
 
