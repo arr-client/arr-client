@@ -45,9 +45,6 @@ class DiscoverGridShape {
     final tile = (available - (columns - 1) * discoverGridGap) / columns;
     final poster = math.min(tile, _largestPoster);
     final below = _badgeStack(context, poster - 8) + 8 > poster * 1.5;
-    print(
-      "DBG poster $poster stack ${_badgeStack(context, poster - 8)} below $below",
-    );
     return DiscoverGridShape._(
       columns: columns,
       tile: tile,
