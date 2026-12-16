@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 74 |
+| Done | 75 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 82 |
+| Total | 83 |
 
 Left, in one place:
 
