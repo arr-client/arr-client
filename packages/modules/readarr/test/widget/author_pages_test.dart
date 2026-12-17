@@ -278,11 +278,11 @@ void main() {
         'Rating',
         'Pages',
         'Genres',
-        'Series',
         'Links',
       ]) {
         expect(find.text(name), findsOneWidget);
       }
+      expect(find.text('Series'), findsNWidgets(2));
       expect(find.text('Disambiguation'), findsNothing);
       expect(find.text('386'), findsOneWidget);
       expect(find.text('4.0 out of 5 from 99,006 votes'), findsOneWidget);
