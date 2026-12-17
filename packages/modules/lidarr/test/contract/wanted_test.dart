@@ -62,6 +62,19 @@ void main() {
     });
   }
 
+  test('a missing page says how many albums are missing in all', () async {
+    final harness = Harness();
+
+    final page = await ok(harness.wanted.missing());
+
+    final request = harness.server.requests.singleWhere(
+      (request) => request.path == 'api/v1/wanted/missing',
+    );
+    expect(request.query['pageSize'], ['50']);
+    expect(page.total, pageRecords('overview_wanted_missing').length);
+    expect(page.items.length, lessThanOrEqualTo(page.total!));
+  });
+
   test('the states of missing and cutoff albums', () async {
     final harness = Harness()..server.queue.clear();
 

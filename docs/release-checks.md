@@ -2230,7 +2230,7 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 38 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 39 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
@@ -2258,6 +2258,13 @@ rename**, **Preview retag** and **Delete a track file**.
   Upcoming releases with album covers, Downloading now with live progress, Recently added, This week, Your
   music and the shortcuts. Pull to read again; a part that fails says so and offers **Retry**. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Missing shelf.** With a Lidarr that has released albums it does not have, open its page on a
+  320 dp phone. Expect a Missing block after Downloading now with up to 8 red cards (square cover,
+  "Artist - Album", the year, "N of M tracks on disk", the word Missing), the total, and **See all
+  missing** opening Wanted. Tap **Search** under a card: expect a message that Lidarr accepted a search
+  for that album and the button to read Searching meanwhile. Turn third-party artwork off in Settings:
+  expect placeholders. With nothing missing the block is not there. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ]. 300%: [ ].
 - [ ] **Music library.** Open the Library and its Music tab. Expect one tile for each artist with its
   state in an icon, a word and a colour (Downloaded, Partly downloaded, Missing, Unmonitored, Unreleased,
   Downloading, Needs attention), Continuing or Ended, and the tracks you have of the tracks wanted. An
