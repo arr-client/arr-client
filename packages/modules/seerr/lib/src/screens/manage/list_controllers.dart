@@ -127,6 +127,12 @@ final class IssueListController extends ListingController<Issue> {
   }
 
   @override
+  Future<bool> poll() {
+    if (ref.mounted) ref.invalidate(issueCountsProvider(source));
+    return super.poll();
+  }
+
+  @override
   bool? mayList(SessionUser? user) => user == null ? null : maySeeIssues(user);
 
   @override
