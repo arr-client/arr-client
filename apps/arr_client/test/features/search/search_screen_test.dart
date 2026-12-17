@@ -354,9 +354,10 @@ void main() {
     expect(tab('Movies (2)'), findsOneWidget);
     expect(tab('Series (1)'), findsOneWidget);
     expect(find.text('Alien'), findsOneWidget);
-    expect(find.text('In Films, Films 4K'), findsOneWidget);
+    expect(find.text('In Films'), findsOneWidget);
+    expect(find.text('In Films 4K'), findsOneWidget);
     expect(find.text('Aliens'), findsOneWidget);
-    expect(find.textContaining('In Films'), findsOneWidget);
+    expect(find.textContaining('In Films'), findsNWidgets(2));
     expect(find.text('1979'), findsNWidgets(2));
     expect(find.text('Alien: Earth'), findsNothing);
     expect(find.bySemanticsLabel('3 results'), findsOneWidget);
