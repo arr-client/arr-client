@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 
+import 'package:core/core.dart' show TorrentLibrary, TorrentLibraryHost;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +59,10 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
   TorrentView? _arrangedView;
   String? _arrangedName;
   List<Torrent> _arranged = const [];
+  LibraryChoice? _choice;
+  int? _countedSnapshot;
+  TorrentLibrary? _countedLibrary;
+  (int, int) _counts = (0, 0);
 
   @override
   void dispose() {
@@ -77,13 +82,36 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
     return _arranged;
   }
 
+  (int, int) _countsOf(TorrentSnapshot snapshot, TorrentLibrary library) {
+    if (_countedSnapshot != snapshot.version ||
+        !identical(_countedLibrary, library)) {
+      var inQueue = 0;
+      var other = 0;
+      if (library.complete) {
+        for (final torrent in snapshot.items) {
+          if (library.inQueue(torrent.hashes) ?? false) {
+            inQueue++;
+          } else {
+            other++;
+          }
+        }
+      }
+      _counts = (inQueue, other);
+      _countedSnapshot = snapshot.version;
+      _countedLibrary = library;
+    }
+    return _counts;
+  }
+
   @override
-  Widget build(BuildContext context) => VisiblePoller(
-    poll: ref.read(torrentListProvider(widget.feed).notifier).poll,
-    child: Builder(builder: _board),
+  Widget build(BuildContext context) => TorrentLibraryHost(
+    builder: (context, library) => VisiblePoller(
+      poll: ref.read(torrentListProvider(widget.feed).notifier).poll,
+      child: Builder(builder: (context) => _board(context, library)),
+    ),
   );
 
-  Widget _board(BuildContext context) {
+  Widget _board(BuildContext context, TorrentLibrary library) {
     final strings = QbittorrentLocalizations.of(context);
     final feed = widget.feed;
     final controller = ref.read(torrentListProvider(feed).notifier);
@@ -103,7 +131,17 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
         isEmpty: (snapshot) => snapshot.items.isEmpty,
         emptyMessage: strings.torrentsEmpty,
         builder: (context, snapshot, {required isStale}) {
-          final torrents = _arrange(snapshot, view);
+          final choice = library.complete ? _choice : null;
+          final arranged = _arrange(snapshot, view);
+          final torrents = choice == null
+              ? arranged
+              : [
+                  for (final torrent in arranged)
+                    if ((library.inQueue(torrent.hashes) ?? false) ==
+                        (choice == LibraryChoice.inQueue))
+                      torrent,
+                ];
+          final (inQueue, notInQueue) = _countsOf(snapshot, library);
           return LayoutBuilder(
             builder: (context, constraints) => ListView.builder(
               key: const PageStorageKey('torrents'),
@@ -121,12 +159,17 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
                     controller: _name,
                     shown: torrents.length,
                     viewController: viewController,
+                    library: library,
+                    choice: choice,
+                    inQueue: inQueue,
+                    notInQueue: notInQueue,
+                    onChoice: (next) => setState(() => _choice = next),
                     onName: () => setState(() {}),
                     onRefresh: refresh,
                     onClear: () {
                       _name.clear();
                       viewController.clearFilters();
-                      setState(() {});
+                      setState(() => _choice = null);
                     },
                   );
                 }
@@ -135,6 +178,7 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
                   child: TorrentRow(
                     torrents[index - 1],
                     key: ValueKey(torrents[index - 1].hash),
+                    forLine: library.line(context, torrents[index - 1].hashes),
                     onTap: () => unawaited(
                       context.push<void>(
                         torrentRoute(
@@ -161,10 +205,25 @@ class _Header extends StatelessWidget {
     required this.controller,
     required this.shown,
     required this.viewController,
+    required this.library,
+    required this.choice,
+    required this.inQueue,
+    required this.notInQueue,
+    required this.onChoice,
     required this.onName,
     required this.onRefresh,
     required this.onClear,
   });
+
+  final TorrentLibrary library;
+
+  final LibraryChoice? choice;
+
+  final int inQueue;
+
+  final int notInQueue;
+
+  final ValueChanged<LibraryChoice?> onChoice;
 
   final TorrentSnapshot snapshot;
 
@@ -186,7 +245,8 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = QbittorrentLocalizations.of(context);
     final total = snapshot.items.length;
-    final narrowed = view.filtered || controller.text.isNotEmpty;
+    final narrowed =
+        view.filtered || controller.text.isNotEmpty || choice != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -195,6 +255,15 @@ class _Header extends StatelessWidget {
           selected: view.group,
           onSelected: viewController.showGroup,
         ),
+        if (library.configured)
+          _LibraryChoices(
+            failed: library.failed,
+            complete: library.complete,
+            choice: choice,
+            inQueue: inQueue,
+            notInQueue: notInQueue,
+            onChoice: onChoice,
+          ),
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Text(
@@ -275,6 +344,89 @@ class _Header extends StatelessWidget {
             ],
           ),
       ],
+    );
+  }
+}
+
+enum LibraryChoice { inQueue, notInQueue }
+
+class _LibraryChoices extends StatelessWidget {
+  const _LibraryChoices({
+    required this.failed,
+    required this.complete,
+    required this.choice,
+    required this.inQueue,
+    required this.notInQueue,
+    required this.onChoice,
+  });
+
+  final bool failed;
+
+  final bool complete;
+
+  final LibraryChoice? choice;
+
+  final int inQueue;
+
+  final int notInQueue;
+
+  final ValueChanged<LibraryChoice?> onChoice;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = QbittorrentLocalizations.of(context);
+    Widget chip({
+      required LibraryChoice value,
+      required IconData icon,
+      required String label,
+      required String word,
+      required int count,
+    }) {
+      final isSelected = choice == value;
+      return WrappingChip.filter(
+        label: label,
+        semanticsLabel: strings.torrentsSummaryLabel(word, count),
+        selected: isSelected,
+        avatar: Icon(icon),
+        onSelected: (_) => onChoice(isSelected ? null : value),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (complete)
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  strings.torrentsLibraryTitle,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                chip(
+                  value: LibraryChoice.inQueue,
+                  icon: Icons.video_library_outlined,
+                  label: strings.torrentsGroupInQueue(inQueue),
+                  word: strings.torrentsWordInQueue,
+                  count: inQueue,
+                ),
+                chip(
+                  value: LibraryChoice.notInQueue,
+                  icon: Icons.link_off,
+                  label: strings.torrentsGroupNotInQueue(notInQueue),
+                  word: strings.torrentsWordNotInQueue,
+                  count: notInQueue,
+                ),
+              ],
+            ),
+          Text(strings.torrentsLibraryNote),
+          if (failed) Text(strings.torrentsLibraryUnread),
+        ],
+      ),
     );
   }
 }
