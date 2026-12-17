@@ -100,7 +100,8 @@ void main() {
       await app.showSeries(3);
       await app.waitFor(tile(watch.name));
       expect(inTile(watch.name, inLibrary('Shows')), findsOneWidget);
-      expect(inTile(patrol.name, inLibrary('Shows, Anime')), findsOneWidget);
+      expect(inTile(patrol.name, inLibrary('Shows')), findsOneWidget);
+      expect(inTile(patrol.name, inLibrary('Anime')), findsOneWidget);
       expect(tile(lights.name), findsNothing);
 
       await app.openResult(patrol);
