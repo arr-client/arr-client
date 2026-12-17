@@ -593,6 +593,144 @@ void main() {
     }
   }
 
+  for (final scenario in [
+    'profile failed',
+    'profile loading',
+    'not monitored',
+  ]) {
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        testWidgets(
+          'fits 320 dp at $scale x text in the $name theme: $scenario',
+          (tester) async {
+            final semantics = tester.ensureSemantics();
+            final show = [
+              _episode(1),
+              _episode(2),
+              _episode(3),
+              _episode(4, season: 2),
+            ];
+            show[0]['title'] = 'A very long episode title that goes on and on';
+            if (scenario == 'not monitored') {
+              show[2]['monitored'] = false;
+              show[3]['monitored'] = false;
+              show[3]['path'] = null;
+            }
+            final gate = Completer<void>();
+            addTearDown(() {
+              if (!gate.isCompleted) gate.complete();
+            });
+            await _open(
+              tester,
+              show,
+              size: const Size(320, 640),
+              textScale: scale,
+              theme: theme,
+              seriesFails: scenario == 'profile failed',
+              gate: scenario == 'profile loading' ? gate : null,
+            );
+            if (scenario != 'not monitored') {
+              expect(find.text('Language profile not read'), findsWidgets);
+            } else if (scale == 1) {
+              expect(find.text('1 episode not monitored'), findsOneWidget);
+            }
+            final surface = Theme.of(
+              tester.element(find.byType(Scaffold).first),
+            ).colorScheme.surface;
+            switch (name) {
+              case 'light':
+                expect(surface.computeLuminance(), greaterThan(0.5));
+              case 'dark':
+                expect(surface.computeLuminance(), lessThan(0.05));
+              default:
+                expect(surface.computeLuminance(), 0);
+            }
+
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+            expect(tester.takeException(), isNull);
+            semantics.dispose();
+          },
+        );
+      }
+    }
+  }
+
+  testWidgets('wraps the unread-profile note and the not-monitored line', (
+    tester,
+  ) async {
+    final show = [_episode(1), _episode(2), _episode(3)];
+    show[2]['monitored'] = false;
+    await _open(
+      tester,
+      show,
+      size: const Size(320, 3000),
+      textScale: 3,
+      seriesFails: true,
+    );
+    expectTextFits(find.byType(Text));
+    expect(tester.takeException(), isNull);
+    expect(find.text('1 episode not monitored'), findsOneWidget);
+  });
+
+  testWidgets('refresh reads the profile again after a failed read', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await _open(tester, [
+      _episode(1),
+      _episode(2, season: 2),
+    ], seriesFails: true);
+    int reads() => harness.server.sent.where((r) => r == 'GET series').length;
+    expect(find.text('Language profile not read'), findsWidgets);
+    expect(find.text('Complete'), findsNothing);
+    final before = reads();
+
+    harness.server.routes['GET series'] = jsonAnswer(fixture('series'));
+    await _tap(tester, find.byTooltip('Refresh'));
+
+    expect(reads(), before + 1);
+    expect(find.text('Language profile not read'), findsNothing);
+    expect(find.text('Complete'), findsWidgets);
+    semantics.dispose();
+  });
+
+  testWidgets('refresh reads the profile again while it is loading', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final gate = Completer<void>();
+    final harness = await _open(tester, [
+      _episode(1),
+      _episode(2, season: 2),
+    ], gate: gate);
+    int reads() => harness.server.sent.where((r) => r == 'GET series').length;
+    expect(find.text('Language profile not read'), findsWidgets);
+    final before = reads();
+
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pump();
+    expect(reads(), before + 1);
+    expect(find.text('Language profile not read'), findsWidgets);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Language profile not read'), findsNothing);
+    expect(find.text('Complete'), findsWidgets);
+    semantics.dispose();
+  });
+
   testWidgets('wraps headings, badges and the chip at 320 dp and 300%', (
     tester,
   ) async {
