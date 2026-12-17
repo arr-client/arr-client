@@ -3836,6 +3836,12 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **A long synopsis.** The synopsis folds to four lines with **Show more**, opens in full and folds again with **Show less**; at 300% text on a narrow phone nothing is cut off. TalkBack: [ ].
 - [ ] **Trailer and teaser.** On a title whose server lists a YouTube trailer, **Watch the trailer on YouTube** asks first, **Cancel** opens nothing and **Open** opens YouTube or the browser outside the app. A title with no YouTube video shows no button. TalkBack: [ ].
 
+## State of a search result in the library (#766): device checklist
+
+- [ ] **A result in the library says its state.** Search for a series and a movie a Sonarr and a Radarr hold, one downloaded, one missing, one downloading and one not monitored: under each name the line "In <service>" is followed by a coloured chip with an icon and a word (Downloaded green, Missing red, Downloading purple, Unmonitored, Unreleased, Needs attention orange), and a series says "34 of 40 episodes" when it has them. A title held by two instances says each service with its own state. Tap a result: it opens as before. Themes: [ ], [ ], [ ]. TalkBack reads the title, the service, then the state: [ ]. 200%: [ ]. 300% at 320 dp (the chip wraps under the name): [ ].
+- [ ] **A state that is not known is not guessed.** After the saved library of a service is more than a day old (device clock moved on, no refresh) or was never read, the result says "In <service>" and "State not read", with no chip and never Downloaded. Open the library once, search again: the chip returns. Traffic: no request per result: [ ].
+- [ ] **Third-party artwork off.** The results show the poster placeholder, keep their state chip, and no image is requested. Traffic: [ ].
+
 ## Needs attention band on Home (#725): device checklist
 
 - [ ] **The band with a service down, one signed out and one with a health error.** On Home, above the tiles, a band says Needs attention with the number of rows; each row has an icon, words and the service's name, red before orange, then by name. Cannot be reached has Try again; Signed out says Fix sign-in and opens that service's settings; a health row opens the service page, where the same number of errors is listed. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the heading is announced when the number of rows changes, not on every refresh; a row is read as what is wrong, then the service). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
