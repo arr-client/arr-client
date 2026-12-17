@@ -604,6 +604,46 @@
       }
     }
   },
+  "torrentsLibraryTitle": "Library",
+  "@torrentsLibraryTitle": {
+    "description": "Label before the choices that show only torrents that are in the queue of a library service, or only the others."
+  },
+  "torrentsGroupInQueue": "In a library queue {count}",
+  "@torrentsGroupInQueue": {
+    "description": "Chip: torrents that are in the queue of a Sonarr, Radarr, Lidarr or Readarr.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsGroupNotInQueue": "Not in a queue {count}",
+  "@torrentsGroupNotInQueue": {
+    "description": "Chip: torrents that no library queue lists.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsWordInQueue": "In a library queue",
+  "@torrentsWordInQueue": {
+    "description": "Spoken word of the chip for torrents that are in a library queue."
+  },
+  "torrentsWordNotInQueue": "Not in a queue",
+  "@torrentsWordNotInQueue": {
+    "description": "Spoken word of the chip for torrents that no library queue lists."
+  },
+  "torrentsLibraryNote": "Only torrents that are in the queue of a Sonarr, Radarr, Lidarr or Readarr you have added are matched to a series, movie, album or book.",
+  "@torrentsLibraryNote": {
+    "description": "Footnote on the torrent list: which torrents can be matched to a library item."
+  },
+  "torrentsLibraryUnread": "A library queue could not be read just now, so a torrent that shows nothing extra may still be in it.",
+  "@torrentsLibraryUnread": {
+    "description": "Footnote on the torrent list when a queue of a library service could not be read."
+  },
   "torrentStateDownloading": "Downloading",
   "@torrentStateDownloading": {
     "description": "State of a torrent that downloads."

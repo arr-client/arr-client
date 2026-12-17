@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 
+import 'package:core/core.dart' show TorrentLibraryHost;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -168,7 +169,8 @@ class TorrentHeader extends ConsumerWidget {
     final percent = strings.torrentPercent((torrent.progress * 100).floor());
     final theme = Theme.of(context);
     final reason = serverText(torrent.error);
-    return ToneCard(
+    final hashes = torrent.hashes;
+    final card = ToneCard(
       tone: tone,
       spoken: strings.torrentRowLabel(
         look.word,
@@ -248,6 +250,19 @@ class TorrentHeader extends ConsumerWidget {
             ),
         ],
       ),
+    );
+    return TorrentLibraryHost(
+      builder: (context, library) {
+        final line = library.line(context, hashes);
+        if (line == null) return card;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            card,
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: line),
+          ],
+        );
+      },
     );
   }
 }

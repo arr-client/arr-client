@@ -9,7 +9,7 @@ import 'package:ui/testing/accessibility.dart';
 
 import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry;
-import 'service_tiles_test.dart' show location, noon, tile;
+import 'service_tiles_test.dart' show location, noon;
 import 'support.dart';
 
 const _offers = {
@@ -50,7 +50,7 @@ Future<HomeHarness> _open(
     trueBlack: trueBlack,
   );
   home.server('Music').held = hold;
-  await tester.tap(tile('Music').first);
+  await tester.tap(find.text('Music').first);
   if (settled) {
     await tester.pumpAndSettle();
   } else {
