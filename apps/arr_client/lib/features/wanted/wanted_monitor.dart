@@ -42,7 +42,11 @@ List<SearchBatch> notMonitorable(List<SearchBatch> batches) => [
       (instance: instance, items: left),
 ];
 
-String _noun(AppLocalizations strings, Iterable<LibraryItem> items, int count) {
+String wantedNoun(
+  AppLocalizations strings,
+  Iterable<LibraryItem> items,
+  int count,
+) {
   final kinds = {for (final item in items) item.ref.kind};
   return switch (kinds.singleOrNull) {
     MediaKind.episode => strings.wantedNounEpisode(count),
@@ -74,8 +78,8 @@ Future<void> monitorWanted(
       strings.wantedNotSupportedBy(items.length, instance.instance.name),
   ];
   final everything = [for (final batch in asked) ...batch.items];
-  final noun = _noun(strings, everything, count);
-  final nouns = _noun(strings, everything, 2);
+  final noun = wantedNoun(strings, everything, count);
+  final nouns = wantedNoun(strings, everything, 2);
   if (count == 0) {
     if (unsupported.isEmpty || !context.mounted) return;
     await showDialog<void>(
@@ -118,7 +122,7 @@ Future<void> monitorWanted(
   String done(SearchBatch batch) {
     final name = batch.instance.instance.name;
     final size = batch.items.length;
-    final kind = _noun(strings, batch.items, size);
+    final kind = wantedNoun(strings, batch.items, size);
     return monitored
         ? strings.wantedMonitorDone(name, size, kind)
         : strings.wantedUnmonitorDone(name, size, kind);

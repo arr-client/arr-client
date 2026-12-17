@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ import 'wanted_monitor.dart';
 import 'wanted_query.dart';
 import 'wanted_search.dart';
 import 'wanted_tile.dart';
+import 'wanted_totals.dart';
 
 class WantedView extends ConsumerStatefulWidget {
   const WantedView({required this.kind, super.key});
@@ -171,6 +173,10 @@ class _WantedViewState extends ConsumerState<WantedView>
       if (offered.isNotEmpty)
         _SelectionBar(
           count: selected?.length,
+          total: switch (wantedTotalOfAll(lists)) {
+            final all? when !all.saved => all.count,
+            _ => null,
+          },
           monitored: query.monitored,
           canMonitor: controlled,
           onMonitor: chosen.isEmpty || _changing
@@ -199,9 +205,22 @@ class _WantedViewState extends ConsumerState<WantedView>
       final read = list.read;
       final failure = list.failure;
       final fetchedAt = list.fetchedAt;
+      final total = wantedTotalOf(list);
       rows.add(
         _ServiceHeader(
           name: list.name,
+          state: switch (widget.kind) {
+            WantedKind.missing => ItemState.missing,
+            WantedKind.cutoffUnmet => ItemState.partial,
+          },
+          total: total == null || (total.count == 0 && failure == null)
+              ? null
+              : wantedTotalLine(
+                  strings,
+                  widget.kind,
+                  total,
+                  read?.items ?? const [],
+                ),
           showSearchAll:
               selected == null &&
               instance?.capability(CapabilityKind.command) != null &&
@@ -299,12 +318,30 @@ class _WantedViewState extends ConsumerState<WantedView>
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Center(
-              child: OutlinedButton(
-                onPressed: () => unawaited(controller.loadMore(id)),
-                child: Text(
-                  strings.wantedShowMore,
-                  semanticsLabel: strings.wantedShowMoreOf(list.name),
-                ),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    total == null
+                        ? strings.wantedShowingLoaded(read.items.length)
+                        : strings.wantedShowing(read.items.length, total.count),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => unawaited(controller.loadMore(id)),
+                    child: Text(
+                      strings.wantedShowMore,
+                      semanticsLabel: total == null
+                          ? strings.wantedShowMoreOf(list.name)
+                          : strings.wantedShowMoreRemain(
+                              list.name,
+                              max(0, total.count - read.items.length),
+                            ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -457,6 +494,7 @@ class _Choice extends StatelessWidget {
 class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
     required this.count,
+    required this.total,
     required this.monitored,
     required this.canMonitor,
     required this.onMonitor,
@@ -466,6 +504,8 @@ class _SelectionBar extends StatelessWidget {
   });
 
   final int? count;
+
+  final int? total;
 
   final bool monitored;
 
@@ -498,7 +538,13 @@ class _SelectionBar extends StatelessWidget {
             : [
                 Semantics(
                   liveRegion: true,
-                  child: Text(strings.wantedSelectedCount(count)),
+                  child: Text(switch (total) {
+                    final total? => strings.wantedSelectedOf(
+                      count,
+                      max(total, count),
+                    ),
+                    null => strings.wantedSelectedCount(count),
+                  }),
                 ),
                 TextButton(
                   onPressed: onCancel,
@@ -526,11 +572,15 @@ class _SelectionBar extends StatelessWidget {
 class _ServiceHeader extends StatelessWidget {
   const _ServiceHeader({
     required this.name,
+    required this.state,
+    required this.total,
     required this.showSearchAll,
     required this.onSearchAll,
   });
 
   final String name;
+  final ItemState state;
+  final String? total;
   final bool showSearchAll;
   final VoidCallback? onSearchAll;
 
@@ -542,21 +592,38 @@ class _ServiceHeader extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(margin, 16, margin, 4),
       child: SizedBox(
         width: double.infinity,
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(
-              header: true,
-              child: Text(name, style: Theme.of(context).textTheme.titleMedium),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                if (showSearchAll)
+                  OutlinedButton(
+                    onPressed: onSearchAll,
+                    child: Text(
+                      strings.wantedSearchAll,
+                      semanticsLabel: strings.wantedSearchAllOf(name),
+                    ),
+                  ),
+              ],
             ),
-            if (showSearchAll)
-              OutlinedButton(
-                onPressed: onSearchAll,
-                child: Text(
-                  strings.wantedSearchAll,
-                  semanticsLabel: strings.wantedSearchAllOf(name),
+            if (total case final total?)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: StateChip(
+                  tone: state.tone(context),
+                  icon: state.stateIcon,
+                  text: total,
                 ),
               ),
           ],

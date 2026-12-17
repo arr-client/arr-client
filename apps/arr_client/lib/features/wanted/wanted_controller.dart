@@ -13,9 +13,19 @@ import 'wanted_query.dart';
 
 enum WantedKind { missing, cutoffUnmet }
 
-typedef WantedPages = ({List<LibraryItem> items, int pages, bool hasMore});
+typedef WantedPages = ({
+  List<LibraryItem> items,
+  int pages,
+  bool hasMore,
+  int? total,
+});
 
-const WantedPages _nothingRead = (items: [], pages: 0, hasMore: true);
+const WantedPages _nothingRead = (
+  items: [],
+  pages: 0,
+  hasMore: true,
+  total: null,
+);
 
 bool isGone(LibraryItem item, Set<ItemRef> gone) =>
     gone.contains(item.ref) || gone.contains(item.parent);
@@ -41,6 +51,7 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   final items = {for (final item in from.items) item.ref: item};
   var pages = from.pages;
   var hasMore = from.hasMore;
+  var total = from.total;
   while (hasMore && (upTo == null || pages < upTo)) {
     if (!proceed()) return null;
     Result<ResultPage<LibraryItem>, ServiceFailure> result;
@@ -68,6 +79,7 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
           items.putIfAbsent(item.ref, () => item);
         }
         pages++;
+        total = value.total;
         hasMore = value.hasMore && items.length > before;
         onPage?.call(items.length);
     }
@@ -76,6 +88,7 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
     items: List.unmodifiable(items.values),
     pages: pages,
     hasMore: hasMore,
+    total: total,
   ));
 }
 
@@ -214,14 +227,21 @@ class WantedController extends Notifier<List<WantedList>?> {
     );
   }
 
-  static WantedPages _without(WantedPages read, Set<ItemRef> gone) => (
-    items: List.unmodifiable([
+  static WantedPages _without(WantedPages read, Set<ItemRef> gone) {
+    final kept = [
       for (final item in read.items)
         if (!isGone(item, gone)) item,
-    ]),
-    pages: read.pages,
-    hasMore: read.hasMore,
-  );
+    ];
+    final total = read.total;
+    return (
+      items: List.unmodifiable(kept),
+      pages: read.pages,
+      hasMore: read.hasMore,
+      total: total == null
+          ? null
+          : max(0, total - (read.items.length - kept.length)),
+    );
+  }
 
   Future<void> _load(String instanceId, {bool more = false}) async {
     final number = _latest[instanceId] = ++_reads;
