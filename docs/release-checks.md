@@ -2928,10 +2928,13 @@ The steps that only a real server can answer are **Grab one** to **An expired re
 ### Statistics, history, setup, status
 
 - [ ] **Statistics.** 7, 30 and 90 days; the totals, the indexers worth a look (Failing often, Slow, each with colour, icon and words), the charts, and
-  **Show as table**. Tap a figure to open the Indexers tab for that indexer. With no figures the screen says so. Themes: [ ], [ ], [ ]. TalkBack: [ ].
-  200%: [ ]. 300%: [ ].
+  **Show as table**. Tap a figure to open the Indexers tab for that indexer. With no figures the screen says so. **Queries and grabs by app** (#727): each app
+  by name without its version, queries and grabs in words, the ten biggest in the chart and all in the table; with no app the screen says "No app asked in this
+  period"; no host or address shows. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **History.** Newest first; the kind chips, **Failures only**, **Indexers**, **Show older**; a row's kind, indexer, query, release, results,
-  client, time and Succeeded or Failed in words. **History of this indexer** from an indexer. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+  client, time and Succeeded or Failed in words. **History of this indexer** from an indexer. **Asked by** the app, the kind of search and **Took** the time
+  (#727); a time of 2 seconds or more says **Slow** with a warning icon; the **Asked by** chips filter the loaded rows and say "N of M loaded". Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Setup.** Applications (kind, sync level, on, tags, a problem in orange or red), Download clients (protocol, on, priority) and Tags (what uses
   each). No key, password or address shows. A section that fails offers a retry and the rest stays. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Status.** From the Prowlarr page: version, database, health, scheduled tasks, updates and events with a level filter. No root folders and no disk

@@ -133,6 +133,37 @@ List<IndexerStat> indexerStatRecords(Object? json) {
   ];
 }
 
+IndexerReport indexerReportRecords(Object? json) {
+  final indexers = indexerStatRecords(json);
+  final agents = (json as JsonObject)['userAgents'];
+  return IndexerReport(
+    indexers: indexers,
+    apps: [
+      if (agents is List<Object?>)
+        for (final record in agents)
+          if (record is JsonObject)
+            if (_lenientCount(record['numberOfQueries']) case final queries)
+              if (_lenientCount(record['numberOfGrabs']) case final grabs)
+                if (queries + grabs > 0)
+                  IndexerAppStat(
+                    app: indexerAppName(
+                      record['userAgent'] is String
+                          ? record['userAgent'] as String
+                          : null,
+                    ),
+                    queries: queries,
+                    grabs: grabs,
+                  ),
+    ],
+  );
+}
+
+int _lenientCount(Object? value) => switch (value) {
+  final int count when count > 0 => count,
+  final double count when count > 0 && count.isFinite => count.round(),
+  _ => 0,
+};
+
 int _count(JsonObject record, String field) => switch (record[field]) {
   final int value when value >= 0 => value,
   final double value when value >= 0 && value.isFinite => value.round(),

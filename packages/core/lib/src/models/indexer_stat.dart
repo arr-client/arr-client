@@ -39,3 +39,41 @@ final class IndexerStat {
 
   bool get slow => queries > 0 && averageResponseMs >= slowResponseMs;
 }
+
+const appNameLongest = 40;
+
+final _productToken = RegExp(r'^([^\s/]+)/\S');
+
+final _whitespace = RegExp(r'\s+');
+
+String? indexerAppName(String? agent) {
+  final text = (agent ?? '').replaceAll(_whitespace, ' ').trim();
+  if (text.isEmpty) return null;
+  final name = _productToken.firstMatch(text)?.group(1) ?? text;
+  final runes = name.runes;
+  return runes.length > appNameLongest
+      ? String.fromCharCodes(runes.take(appNameLongest))
+      : name;
+}
+
+final class IndexerAppStat {
+  const IndexerAppStat({
+    required this.app,
+    required this.queries,
+    required this.grabs,
+  });
+
+  final String? app;
+
+  final int queries;
+
+  final int grabs;
+}
+
+final class IndexerReport {
+  const IndexerReport({required this.indexers, required this.apps});
+
+  final List<IndexerStat> indexers;
+
+  final List<IndexerAppStat> apps;
+}

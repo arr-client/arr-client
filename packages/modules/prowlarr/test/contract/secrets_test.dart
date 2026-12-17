@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prowlarr/src/models/history_records.dart';
 import 'package:prowlarr/src/models/indexer_cache.dart';
 
 import 'support.dart';
@@ -175,6 +176,81 @@ void main() {
 
     _expectKept(harness, printed);
   });
+
+  test(
+    'the app, the search kind and the time keep no address or key',
+    () async {
+      final wire = <String, Object?>{
+        ...(fixture('history')! as Map<String, Object?>),
+        'records': [
+          for (final record in records((fixture('history')! as Map)['records']))
+            {
+              ...record,
+              'data': {
+                ...(record['data']! as Map<String, Object?>),
+                'source': 'Sonarr/4.0 $_user',
+                'queryType': 'tv-search',
+                'elapsedTime': '2500',
+                'url': '$_address?apikey=$_apiKey',
+                'host': 'stub-host.invalid',
+                'categories': _passkey,
+              },
+            },
+        ],
+      };
+      final harness = Harness()
+        ..server.routes['GET history'] = jsonAnswer(wire);
+      final stats = fixture('indexerstats')! as Map<String, Object?>;
+      harness.server.routes['GET indexerstats'] = jsonAnswer({
+        ...stats,
+        'userAgents': [
+          {
+            'userAgent': 'Radarr/5 $_user',
+            'numberOfQueries': 3,
+            'numberOfGrabs': 1,
+          },
+        ],
+        'hosts': [
+          {
+            'host': 'stub-host.invalid',
+            'numberOfQueries': 3,
+            'numberOfGrabs': 1,
+          },
+        ],
+      });
+
+      final printed = await _printed(() async {
+        final page = await succeed(
+          harness.history.page(const IndexerHistoryFilter()),
+        );
+        final report = await succeed(
+          (harness.indexers as IndexerStatistics).indexerReport(
+            from: DateTime.utc(2026, 11),
+            to: DateTime.utc(2026, 12),
+          ),
+        );
+        final shown = [
+          for (final event in page.items)
+            [
+              event.app,
+              event.queryType,
+              event.elapsedMs,
+              event.query,
+              event.title,
+              event.client,
+              event.indexerId,
+              event.rawKind,
+            ],
+          for (final app in report.apps) [app.app, app.queries, app.grabs],
+        ].join(' ');
+        expect(page.items.first.app, 'Sonarr');
+        expect(shown, isNot(matches(_secret)));
+        expect(shown, isNot(contains('stub-host')));
+      });
+
+      _expectKept(harness, printed);
+    },
+  );
 
   test('the kept copy of the indexers carries no setting', () async {
     final wire = records(fixture('indexer'));

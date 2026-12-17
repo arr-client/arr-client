@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prowlarr/prowlarr_module.dart';
+import 'package:ui/testing/accessibility.dart';
 import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
 
@@ -50,11 +51,12 @@ Map<String, Object?> _page(
   'records': rows,
 };
 
-Widget _app(Harness harness, {double textScale = 1}) {
+Widget _app(Harness harness, {double textScale = 1, bool trueBlack = false}) {
   final screen = ProwlarrModule().routes().single;
   return ProviderScope(
     child: MaterialApp(
       theme: ArrTheme.light(),
+      darkTheme: ArrTheme.dark(trueBlack: trueBlack),
       localizationsDelegates: const [
         ProwlarrLocalizations.delegate,
         ...uiLocalizationsDelegates,
@@ -77,12 +79,15 @@ Future<Harness> _open(
   _Server? server,
   Size size = const Size(400, 3000),
   double textScale = 1,
+  bool trueBlack = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final harness = Harness(server: server ?? _Server());
-  await tester.pumpWidget(_app(harness, textScale: textScale));
+  await tester.pumpWidget(
+    _app(harness, textScale: textScale, trueBlack: trueBlack),
+  );
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.widgetWithText(Tab, 'History'));
   await tester.pumpAndSettle();
@@ -440,5 +445,220 @@ void main() {
     expect(tester.takeException(), isNull);
     final box = tester.renderObject<RenderBox>(find.byType(ListView).last);
     expect(box.size.height, greaterThan(100));
+  });
+
+  List<Map<String, Object?>> asked() {
+    final rows = _rows();
+    Map<String, Object?> data(int index) =>
+        rows[index]['data']! as Map<String, Object?>;
+    rows[0]['data'] = {
+      ...data(0),
+      'source': 'Sonarr/4.0.9.2244 (ubuntu 22.04)',
+      'queryType': 'tv-search',
+      'elapsedTime': '12000',
+    };
+    rows[1]['data'] = {
+      ...data(1),
+      'source': 'Lidarr/2.1.0',
+      'queryType': 'music',
+      'elapsedTime': '1500',
+    };
+    rows[2]['data'] = {...data(2), 'source': 'sonarr/3.0.0'};
+    rows[3]['data'] = {
+      ...data(3)
+        ..remove('source')
+        ..remove('queryType'),
+      'elapsedTime': 'soon',
+    };
+    return rows;
+  }
+
+  testWidgets(
+    'says who asked, what kind of search it was and how long it took',
+    (tester) async {
+      final server = _Server()..pages['1'] = _page(asked(), total: 4);
+      await _open(tester, server: server);
+
+      final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+      String lines(int index) {
+        final subtitle = tiles[index].subtitle! as Column;
+        return [
+          for (final child in subtitle.children)
+            if (child case Text(:final data?)) data,
+        ].join('|');
+      }
+
+      expect(lines(0), contains('Asked by Sonarr'));
+      expect(lines(0), contains('TV search'));
+      expect(lines(1), contains('Asked by Lidarr'));
+      expect(lines(1), contains('Music search'));
+      expect(lines(2), contains('Asked by sonarr'));
+      expect(lines(3), isNot(contains('Asked by')));
+      expect(lines(3), isNot(contains('search')));
+      expect(find.text('Slow: took 12 s'), findsOneWidget);
+      expect(find.text('Took 1.5 s'), findsOneWidget);
+      expect(find.textContaining('Took 0'), findsNothing);
+      expect(find.textContaining('soon'), findsNothing);
+      expect(find.byIcon(Icons.warning_amber), findsOneWidget);
+      expect(find.byIcon(Icons.timer_outlined), findsOneWidget);
+      expect(find.textContaining('4.0.9'), findsNothing);
+    },
+  );
+
+  testWidgets('leaves a field out where the server did not send it', (
+    tester,
+  ) async {
+    final rows = _rows();
+    for (final row in rows) {
+      row['data'] = {
+        for (final entry in (row['data']! as Map<String, Object?>).entries)
+          if (!const {'source', 'queryType', 'elapsedTime'}.contains(entry.key))
+            entry.key: entry.value,
+      };
+    }
+    final server = _Server()..pages['1'] = _page(rows, total: 4);
+    await _open(tester, server: server);
+
+    expect(find.textContaining('Asked by'), findsNothing);
+    expect(find.textContaining('search'), findsNothing);
+    expect(find.textContaining('Took'), findsNothing);
+    expect(find.text('Asked by'), findsNothing);
+  });
+
+  testWidgets('filters the loaded events by the app that asked', (
+    tester,
+  ) async {
+    final server = _Server()..pages['1'] = _page(asked(), total: 50);
+    await _open(tester, server: server);
+    final reads = server.historyRequests.length;
+
+    expect(find.text('Asked by'), findsOneWidget);
+    expect(find.text('4 of 4 loaded'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Sonarr'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Lidarr'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'sonarr'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Lidarr'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsOneWidget);
+    expect(find.text('Asked by Lidarr'), findsOneWidget);
+    expect(find.text('1 of 4 loaded'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Sonarr'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNWidgets(3));
+    expect(find.text('3 of 4 loaded'), findsOneWidget);
+    expect(server.historyRequests, hasLength(reads));
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Lidarr'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNWidgets(2));
+    expect(find.text('2 of 4 loaded'), findsOneWidget);
+
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNWidgets(4));
+    expect(find.text('4 of 4 loaded'), findsOneWidget);
+    expect(server.historyRequests, hasLength(reads));
+  });
+
+  testWidgets('offers no app filter where no event names an app', (
+    tester,
+  ) async {
+    final rows = _rows();
+    for (final row in rows) {
+      (row['data']! as Map<String, Object?>).remove('source');
+    }
+    final server = _Server()..pages['1'] = _page(rows, total: 4);
+    await _open(tester, server: server);
+
+    expect(find.text('Asked by'), findsNothing);
+    expect(find.textContaining('loaded'), findsNothing);
+  });
+
+  for (final (name, trueBlack) in [('dark', false), ('true black', true)]) {
+    testWidgets(
+      'is really $name with the app filter at 320 dp and 300 percent',
+      (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        final semantics = tester.ensureSemantics();
+        final rows = asked();
+        rows[0]['data'] = {
+          ...(rows[0]['data']! as Map<String, Object?>),
+          'source':
+              'A-Very-Long-Application-Name-Without-Spaces/1.0 and more text',
+        };
+        final server = _Server()
+          ..pages['1'] = _page(rows, total: 8, pageSize: 4);
+        await _open(
+          tester,
+          server: server,
+          size: const Size(320, 640),
+          textScale: 3,
+          trueBlack: trueBlack,
+        );
+
+        final theme = Theme.of(tester.element(find.byType(ListTile).first));
+        expect(theme.brightness, Brightness.dark);
+        expect(
+          theme.scaffoldBackgroundColor.computeLuminance(),
+          lessThan(0.05),
+        );
+        if (trueBlack) {
+          expect(theme.scaffoldBackgroundColor, const Color(0xFF000000));
+        }
+        expectTextFits(
+          find.descendant(
+            of: find.byType(ListTile),
+            matching: find.byType(RichText),
+          ),
+        );
+        expectTextFits(
+          find.descendant(
+            of: find.byType(FilterChip),
+            matching: find.byType(RichText),
+          ),
+        );
+        await expectAccessibleThroughout(
+          tester,
+          scrollable: find
+              .descendant(
+                of: find.byType(RefreshIndicator),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+          bothThemes: false,
+        );
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      },
+    );
+  }
+
+  testWidgets('keeps a slow time readable at 320 dp and 300 percent text', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final server = _Server()..pages['1'] = _page(asked(), total: 4);
+    await _open(
+      tester,
+      server: server,
+      size: const Size(320, 640),
+      textScale: 3,
+    );
+
+    expect(find.text('Slow: took 12 s'), findsOneWidget);
+    expectTextFits(find.text('Slow: took 12 s'));
+    await expectAccessibleThroughout(
+      tester,
+      scrollable: find
+          .descendant(
+            of: find.byType(RefreshIndicator),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    semantics.dispose();
   });
 }
