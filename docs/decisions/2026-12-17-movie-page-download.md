@@ -9,7 +9,7 @@ The movie page already carried the download progress slot, but the slot showed n
 
 **What is shown.** One card for each group of alike entries of the movie (or of its series, for a season pack), through `QueueEntrySummary`: the release title, the state with its icon and word, the first message of the server only when the shown severity is not ok (the existing queue path, two lines), the bar, percent, size left, time left, quality, client and indexer. The border is the state colour: purple for downloading, orange for a warning, red for an error (`QueueEffect.severityOf`). **Open in queue** opens the existing queue entry screen. There is no remove or blocklist here.
 
-**Honest states.** A queue that is loading shows a loading bar. A queue that failed before it was ever read shows its failure with Retry. A queue shown from an earlier read says how old it is, with Retry, also when no entry is left. Only a queue read without a failure and not out of date says nothing for a movie that has no entry. Artwork is not involved.
+**Honest states.** A queue that failed before it was ever read shows its failure with Retry. A queue shown from an earlier read that now fails says how old it is, with Retry, also when no entry is left. While the first read is still under way, and while the page is covered and the queue is not polled, nothing is added or changed on the page, so that the page does not shift under a route change. Only a queue that has no failure says nothing for a movie that has no entry. Artwork is not involved.
 
 The card is shared, so the series, episode, artist, album, author and book pages gain the same card without a download client.
 

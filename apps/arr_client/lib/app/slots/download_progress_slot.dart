@@ -57,7 +57,7 @@ class _Downloads extends ConsumerWidget {
         if (entry.itemRef == item || entry.parent == item) entry,
     ];
     if (queue == null) return const SizedBox.shrink();
-    if (entries.isEmpty && queue.items != null && !queue.isStale) {
+    if (entries.isEmpty && queue.failure == null) {
       return const SizedBox.shrink();
     }
     final content = _Entries(queue: queue, entries: entries);
@@ -158,7 +158,7 @@ class _Entries extends ConsumerWidget {
             style: theme.textTheme.titleMedium,
           ),
         ),
-        if (queue.isStale)
+        if (queue.failure != null || queue.items == null)
           QueueInstanceNotice(
             queue: queue,
             onRetry: () =>
