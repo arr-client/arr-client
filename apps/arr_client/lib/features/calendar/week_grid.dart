@@ -9,6 +9,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../artwork/row_thumbnail.dart';
 import '../library/state_appearance.dart';
 import 'calendar_look.dart';
+import 'calendar_search.dart';
 import 'calendar_tiles.dart';
 import 'marker_state.dart';
 import 'merge.dart';
@@ -521,8 +522,14 @@ class GuideCell extends ConsumerWidget {
             ),
             event.groupTitle ?? event.title,
           );
+    final search = collapsed
+        ? ReleaseSearch.none
+        : ReleaseSearch.of(context, ref, event, now);
     return Semantics(
       button: open != null,
+      customSemanticsActions: search.actions,
+      onLongPressHint: search.offered ? strings.calendarSearchMenuHint : null,
+      onLongPress: search.onLongPress,
       label: [
         '$title, $detail',
         if (markerWords.isNotEmpty)
@@ -532,6 +539,7 @@ class GuideCell extends ConsumerWidget {
       onTap: open,
       child: InkWell(
         onTap: open,
+        onLongPress: search.onLongPress,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: DecoratedBox(

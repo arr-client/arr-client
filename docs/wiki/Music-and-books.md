@@ -42,7 +42,7 @@ against one.
   search**, the overview, its type, status, genres, rating, next and last album (what the server does not
   send is left out), the quality profile, metadata profile, tags and path, a button for each link to
   another site (more than six are behind **Show N links**, N being how many there are; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
-  first), and the history of the artist. **Previous artist** and **Next artist** under the header open the artist before and after this one in your library, in sort name order (the order of the library's sort by name), and are left out at the ends. They read the library the app saved on the phone and ask the server for nothing; until the Music tab has been opened once on this phone they are not shown. They replace the page, so **Back** returns to where you came from. Each album in the discography shows its secondary types (Live,
+  first), and the history of the artist. **Previous artist** and **Next artist** under the header open the artist before and after this one in your library, in sort name order (the order of the library's sort by name), and are left out at the ends. They read the library the app saved on the phone and ask the server for nothing; until the Music tab has been opened once on this phone they are not shown. They replace the page, so **Back** returns to where you came from. The **Covers** button above the first group (and **List** to go back) shows the albums as a wall of large covers instead of rows, in the same groups, and the app remembers the choice: each cover shows the title, the year, the state in a word, an icon and its colour, and a thin bar of the tracks you have; tapping it opens the album, and the three-dot button on the cover has the monitored switch and the search. Each album in the discography shows its secondary types (Live,
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
   own switch monitors that album, and its search button asks first and then searches for that album. The three-dot **More actions** button has **Edit artist**, **Refresh
   metadata**, **Rescan files**, **Preview rename**, **Preview retag** and **Delete artist**.
@@ -209,7 +209,7 @@ and no Calibre library was tried. Both are listed as partly verified in
   a wide picture above the poster when the server has one. Missing values are left out. Its books can be
   ordered **By release date** or **By series**; the series come from one request, made only when you choose
   By series, and if it fails the app says so, offers Retry series and keeps the date list. Each book shows its
-  cover, release date, state, a monitor switch and a search button that asks first. **Previous author** and
+  cover, release date, state, a monitor switch and a search button that asks first. The **Covers** button beside the order choice (and **List** to go back) shows the books as a shelf of portrait covers in the same order and series groups, and the app remembers the choice: each cover shows the title, the year (and the place in the series), and the state in a word, an icon and its colour; tapping it opens the book, and the three-dot button on the cover has the monitored switch and the search. **Previous author** and
   **Next author** under the header open the author before and after this one in your library, in sort name
   order (the order of the library's sort by name), and are left out at the ends. They read the library the
   app saved on the phone and ask the server for nothing; until the Authors tab has been opened once on this
@@ -292,9 +292,12 @@ and no Calibre library was tried. Both are listed as partly verified in
   shortcuts. Missing is red, downloading purple, downloaded green and needs attention orange, each with an
   icon and a word. Missing books counts the monitored authors, from the figures in the author list, so it
   may differ from the Wanted list.
-- **Statistics** (from the Readarr page) shows the totals, books on disk against missing, authors by
-  quality profile, the ten authors that take the most room and authors by tag. Each figure except the size
-  bars opens the library filtered to it, and each chart can be shown as a table.
+- **Statistics** (from the Readarr page) shows the totals, books on disk against missing, **Most missing**
+  (the ten monitored authors with the most missing books, biggest gap first, each with its count, a red
+  bar and a row that opens the author; the counts add up to the missing books figure and the card is left
+  out when nothing is missing), authors by quality profile, the ten authors that take the most room and
+  authors by tag. Each figure except the size bars opens the library filtered to it, and each chart can
+  be shown as a table.
 - **Server commands** "Update all" (refreshes every author), "RSS sync" and "Search all missing" (every
   monitored missing book, with the count) are on the service page and the library. Each asks first, shows
   its progress and outcome, and shows as running when the server already runs it.

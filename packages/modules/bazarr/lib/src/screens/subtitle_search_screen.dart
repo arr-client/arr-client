@@ -12,6 +12,7 @@ import 'labels.dart';
 import 'read_controllers.dart';
 import 'request_note.dart';
 import 'requests.dart';
+import 'subtitle_match.dart';
 import 'title_actions.dart';
 
 class SubtitleSearchScreen extends ConsumerStatefulWidget {
@@ -32,6 +33,7 @@ class SubtitleSearchScreen extends ConsumerStatefulWidget {
 
 class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
   final _asked = <SubtitleCandidate>{};
+  var _bestFirst = true;
 
   Future<void> _download(SubtitleCandidate candidate) async {
     setState(() => _asked.add(candidate));
@@ -63,7 +65,10 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
     final strings = BazarrLocalizations.of(context);
     final target = widget.target;
     final state = ref.watch(candidatesProvider(target));
-    ref.watch(titleProvider(target));
+    final video = switch (ref.watch(titleProvider(target))) {
+      ViewData(:final value) => videoFileName(value.videoPath),
+      _ => null,
+    };
     final request = ref.watch(
       requestsProvider,
     )[(instanceId: target.source.instanceId, media: target.media)];
@@ -103,8 +108,9 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
                 isEmpty: (candidates) => candidates.isEmpty,
                 emptyMessage: strings.searchNone,
                 builder: (_, candidates, {required isStale}) => _results(
-                  candidates,
+                  _bestFirst ? bestMatchFirst(candidates) : candidates,
                   request,
+                  video: video,
                   enabled: !isStale && request?.isBusy != true,
                 ),
               ),
@@ -115,6 +121,7 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
   Widget _results(
     List<SubtitleCandidate> candidates,
     RequestState? request, {
+    required String? video,
     required bool enabled,
   }) {
     final strings = BazarrLocalizations.of(context);
@@ -124,9 +131,9 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
           horizontal: screenMargin(constraints.maxWidth),
           vertical: 8,
         ),
-        itemCount: candidates.length + 1,
+        itemCount: candidates.length + 2,
         separatorBuilder: (context, index) =>
-            index == 0 ? const SizedBox.shrink() : const Divider(height: 1),
+            index <= 1 ? const SizedBox.shrink() : const Divider(height: 1),
         itemBuilder: (context, index) {
           if (index == 0) {
             return request == null
@@ -144,13 +151,45 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
                     ),
                   );
           }
-          final candidate = candidates[index - 1];
+          if (index == 1) return _header(video);
+          final candidate = candidates[index - 2];
           return _Candidate(
             candidate: candidate,
             asked: _asked.contains(candidate),
             onDownload: enabled ? () => unawaited(_download(candidate)) : null,
           );
         },
+      ),
+    );
+  }
+
+  Widget _header(String? video) {
+    final strings = BazarrLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (video != null) Text(strings.yourVideo(video)),
+          Text(
+            strings.matchBands(goodMatchMin, fairMatchMin, goodMatchMin - 1),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: Text(strings.sortBestMatch),
+                selected: _bestFirst,
+                onSelected: (_) => setState(() => _bestFirst = true),
+              ),
+              ChoiceChip(
+                label: Text(strings.sortServerOrder),
+                selected: !_bestFirst,
+                onSelected: (_) => setState(() => _bestFirst = false),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -170,24 +209,65 @@ class _Candidate extends StatelessWidget {
   static String? _properties(List<String> properties) =>
       serverText(properties.join(', ').replaceAll('_', ' '));
 
+  Widget _score(BuildContext context, BazarrLocalizations strings) {
+    final band = matchBandOf(candidate.score);
+    final percent = matchPercent(candidate.score);
+    if (band == null || percent == null) {
+      return Text(strings.candidateScore(candidate.score));
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          StateChip(
+            tone: band.tone(context),
+            icon: band.icon,
+            text: band.word(strings),
+          ),
+          Text(strings.matchPercent(percent)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = BazarrLocalizations.of(context);
     final theme = Theme.of(context);
     final provider = serverText(candidate.provider) ?? strings.untitled;
     final language = languageLabel(strings, candidate.language);
+    final releases = [
+      for (final release in candidate.releases) ?serverText(release),
+    ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(provider, style: theme.textTheme.titleSmall),
-          Text(strings.historyLanguage(language)),
-          Text(strings.candidateScore(candidate.score)),
-          if (_properties(candidate.matches) case final matches?)
-            Text(strings.matches(matches)),
-          if (_properties(candidate.dontMatches) case final others?)
-            Text(strings.doesNotMatch(others)),
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _score(context, strings),
+                Text(provider, style: theme.textTheme.titleSmall),
+                Text(strings.historyLanguage(language)),
+                for (final (index, release) in releases.indexed)
+                  Text(
+                    index == 0
+                        ? strings.releaseName(release)
+                        : strings.alsoRelease(release),
+                  ),
+                if (serverText(candidate.uploader) case final uploader?)
+                  Text(strings.uploadedBy(uploader)),
+                if (_properties(candidate.matches) case final matches?)
+                  Text(strings.matches(matches)),
+                if (_properties(candidate.dontMatches) case final others?)
+                  Text(strings.doesNotMatch(others)),
+              ],
+            ),
+          ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: asked

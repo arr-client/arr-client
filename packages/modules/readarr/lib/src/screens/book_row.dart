@@ -109,8 +109,16 @@ class BookRow extends ConsumerWidget {
                         saving: state.saving,
                         onChanged: isStale
                             ? null
-                            : (value) =>
-                                  unawaited(_setMonitored(context, ref, value)),
+                            : (value) => unawaited(
+                                setBookMonitored(
+                                  context,
+                                  ref,
+                                  sources,
+                                  book,
+                                  author,
+                                  monitored: value,
+                                ),
+                              ),
                       ),
                     ),
                     if (canSearch)
@@ -123,7 +131,16 @@ class BookRow extends ConsumerWidget {
                         icon: const Icon(Icons.search),
                         onPressed: isStale || state.searching
                             ? null
-                            : () => unawaited(_search(context, ref)),
+                            : () => unawaited(
+                                searchBook(
+                                  context,
+                                  ref,
+                                  sources,
+                                  book,
+                                  author,
+                                  authorName,
+                                ),
+                              ),
                       ),
                   ],
                 ),
@@ -134,54 +151,64 @@ class BookRow extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Future<void> _setMonitored(
-    BuildContext context,
-    WidgetRef ref,
-    bool monitored,
-  ) {
-    final strings = ReadarrLocalizations.of(context);
-    final provider = bookRowProvider((sources, book.ref, author));
-    if (ref.read(provider).saving) return Future.value();
-    final controller = ref.read(provider.notifier);
-    return runAction<void>(
-      context,
-      action: () => controller.setMonitored(monitored),
-      acceptedMessage: monitored
-          ? strings.bookMonitorOnAccepted
-          : strings.bookMonitorOffAccepted,
-      onRefresh: () {},
-      onGone: () {},
-    );
-  }
+Future<void> setBookMonitored(
+  BuildContext context,
+  WidgetRef ref,
+  ReadarrSources sources,
+  Book book,
+  ItemRef author, {
+  required bool monitored,
+}) {
+  final strings = ReadarrLocalizations.of(context);
+  final provider = bookRowProvider((sources, book.ref, author));
+  if (ref.read(provider).saving) return Future.value();
+  final controller = ref.read(provider.notifier);
+  return runAction<void>(
+    context,
+    action: () => controller.setMonitored(monitored),
+    acceptedMessage: monitored
+        ? strings.bookMonitorOnAccepted
+        : strings.bookMonitorOffAccepted,
+    onRefresh: () {},
+    onGone: () {},
+  );
+}
 
-  Future<void> _search(BuildContext context, WidgetRef ref) async {
-    final strings = ReadarrLocalizations.of(context);
-    final controller = ref.read(
-      bookRowProvider((sources, book.ref, author)).notifier,
-    );
-    if (!controller.beginSearch()) return;
-    final confirmed = await showConfirmDialog(
-      context,
-      title: strings.searchBookTitle(book.title),
-      target: strings.searchBookTarget(authorName, book.title),
-      consequence: strings.searchBookConsequence,
-      confirmLabel: strings.searchBookConfirm,
-      destructive: false,
-    );
-    if (!confirmed || !context.mounted) {
-      controller.endSearch();
-      return;
-    }
-    await runAction<Command>(
-      context,
-      action: controller.search,
-      acceptedMessage: commandAcceptedMessage(
-        UiLocalizations.of(context),
-        CommandAction.search,
-      ),
-      onRefresh: () {},
-      onGone: () {},
-    );
+Future<void> searchBook(
+  BuildContext context,
+  WidgetRef ref,
+  ReadarrSources sources,
+  Book book,
+  ItemRef author,
+  String authorName,
+) async {
+  final strings = ReadarrLocalizations.of(context);
+  final controller = ref.read(
+    bookRowProvider((sources, book.ref, author)).notifier,
+  );
+  if (!controller.beginSearch()) return;
+  final confirmed = await showConfirmDialog(
+    context,
+    title: strings.searchBookTitle(book.title),
+    target: strings.searchBookTarget(authorName, book.title),
+    consequence: strings.searchBookConsequence,
+    confirmLabel: strings.searchBookConfirm,
+    destructive: false,
+  );
+  if (!confirmed || !context.mounted) {
+    controller.endSearch();
+    return;
   }
+  await runAction<Command>(
+    context,
+    action: controller.search,
+    acceptedMessage: commandAcceptedMessage(
+      UiLocalizations.of(context),
+      CommandAction.search,
+    ),
+    onRefresh: () {},
+    onGone: () {},
+  );
 }

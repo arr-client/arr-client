@@ -40,11 +40,12 @@ final class PartController<T> extends Notifier<ViewState<T>> {
     return const ViewLoading();
   }
 
-  Future<void> reload() async {
-    if (state is ViewError<T>) state = const ViewLoading();
+  Future<bool> reload({bool quiet = false}) async {
+    if (!quiet && state is ViewError<T>) state = const ViewLoading();
     final number = ++_reads;
     final answer = await _read();
-    if (!ref.mounted || number != _reads) return;
+    if (!ref.mounted) return false;
+    if (number != _reads) return answer is Ok<T, ServiceFailure>;
     switch (answer) {
       case Ok(:final value):
         _fetchedAt = DateTime.now();
@@ -61,6 +62,7 @@ final class PartController<T> extends Notifier<ViewState<T>> {
           ViewLoading() || ViewError() => ViewError(error),
         };
     }
+    return answer is Ok<T, ServiceFailure>;
   }
 }
 

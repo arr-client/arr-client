@@ -267,6 +267,11 @@ class StatsHarness {
         builder: (context, state) => const Text('library page'),
       ),
       GoRoute(
+        path: '/instances/:instance/author/:author',
+        builder: (context, state) =>
+            Text('author page ${state.pathParameters['author']}'),
+      ),
+      GoRoute(
         path: '/more/wanted',
         builder: (context, state) => const Text('wanted page'),
       ),

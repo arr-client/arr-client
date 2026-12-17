@@ -14,6 +14,7 @@ final class LidarrSources {
     required this.artwork,
     required this.navigator,
     this.removals = const Stream.empty(),
+    this.albumsLayout,
   });
 
   final String instanceId;
@@ -32,6 +33,8 @@ final class LidarrSources {
   final AppNavigator navigator;
 
   final Stream<ItemRef> removals;
+
+  final CoversLayoutScope? albumsLayout;
 
   ItemRef artist(int id) =>
       ItemRef(instanceId: instanceId, kind: MediaKind.artist, remoteId: id);

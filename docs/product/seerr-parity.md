@@ -15,11 +15,11 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 
 | Status | Rows |
 |---|---|
-| Done | 54 |
+| Done | 55 |
 | Partial | 5 |
 | Missing | 0 |
 | Out of scope | 15 |
-| Total | 74 |
+| Total | 75 |
 
 Left, in order of priority:
 
@@ -78,6 +78,7 @@ Left, in order of priority:
 | Seerr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Movie detail with the state of the standard and the 4K version | A title page with the availability and the request status of each variant, buttons that follow the rights. | Done | `seerr/lib/src/screens/title_screen.dart:72-219`; `adapters/records.dart:80-102`; `S movie.ts` 16; `S server/constants/media.ts` | none | |
+| Title facts: backdrop, tagline, genres, running time, release line, synopsis, trailer | The title page opens with the backdrop as a banner with the poster raised over it (through the artwork loader, so the third-party artwork setting decides; with artwork off, or no backdrop, the old layout shows and no picture is asked for), the name as a heading, the tagline, genres as chips, the running time (a series: per episode), a release line with an icon and words (Released, Releases with the days left, In production, Airing, Ended, Cancelled, Planned) from `status` and the release or first air date, and the synopsis in full: it folds to four lines with a 48 dp Show more or Show less only where it is longer, and wraps at 320 dp and 300% text. A trailer and a teaser from `relatedVideos` are offered only when the site is YouTube and the key is a plain video id: the button asks first, then opens `youtube.com/watch` outside the app (the address is built by the app, the `url` field is never used). A missing, null or blank field hides its line. Colour only as before: the facts are neutral. No new read. | Done | `seerr/lib/src/adapters/facts.dart`; `seerr/lib/src/screens/title_facts.dart`; `screens/title_screen.dart`; `seerr/test/contract/title_facts_test.dart`; `seerr/test/widget/title_facts_test.dart`; `S movie.ts` 16; `S tv.ts` 17; `docs/decisions/2026-12-16-seerr-title-facts-and-trailer-link.md` | #702 | Recorded: `movie_credits` and `tv_credits` of 3.5.2, `movie_credits` and `tv` of 2.7.3 carry every field; the three versions' `movie_requested` carry only `overview`, `backdropPath` and `releaseDate`, and the tests show Overseerr 1.35.0 hides the rest. No `tv` of 1.35.0 is recorded. The recorded `episodeRunTime` of both series is empty, so a series running time and a YouTube video are tested on labelled edited copies of recorded answers (the recorded video sites are redacted). No ratings, watch providers or keywords (out of scope above). Not run on a device or with TalkBack. |
 | Series detail with the state of each season | The title page lists every season that has episodes, with its episode count and, for the standard and (where 4K is on) the 4K version, a state with word, icon and colour: available (green), partly available (amber), processing (purple), waiting (orange), request failed (red), not requested (grey); "requested by" where a request the account may see covers the season; it says Seerr tracks availability by season. | Done | `seerr/lib/src/adapters/standing.dart`; `screens/title_standing.dart`; `screens/standing_look.dart`; `seerr/test/contract/standing_test.dart`; `seerr/test/widget/standing_test.dart`; `S tv.ts` 17; `S Media.ts` 146 | none | Recorded: the 3.5.2 `tv.json` (one waiting request, no season record). The available, partly available, processing, failed and 4K states are tested on labelled edited copies of it. No 2.7.3 or 1.35.0 `tv` recording exists; their shape is read from source (same fields), and the removed state (status 7) is tested for both products on an edited copy. |
 | Season list with episodes | A season row opens its episodes (number, name, air date, overview) from `tv/{id}/season/{n}`, with no availability claimed. | Done | `seerr/lib/src/screens/season_screen.dart`; `adapters/seasons.dart`; `seerr/test/contract/standing_test.dart`; `S tv.ts` 69 | none | TMDB data only. Recorded: the 3.5.2 `tv_season.json`; none for 2.7.3 or 1.35.0. |
 | Episode status | Seerr has none; availability is by season. | Out of scope | `S tv.ts` 69-100; `S downloadtracker.ts` 14-25 (an episode is named only while it downloads) | none | Not in the API. |

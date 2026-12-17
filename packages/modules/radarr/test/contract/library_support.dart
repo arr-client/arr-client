@@ -139,6 +139,8 @@ class FakeRadarr implements ServiceHttpClient {
 class FakeCache implements CacheScope {
   static final listFetchedAt = DateTime.utc(2026, 1, 2, 3, 4, 5);
 
+  DateTime? snapshotFetchedAt;
+
   final entries = <(MediaKind, int), CacheEntry>{};
   final _fetched = <(MediaKind, int?)>{};
 
@@ -151,7 +153,10 @@ class FakeCache implements CacheScope {
             (parentRemoteId == null || entry.parentRemoteId == parentRemoteId))
           entry,
     ]..sort((a, b) => a.sortTitle.compareTo(b.sortTitle));
-    return CacheSnapshot(entries: found, fetchedAt: listFetchedAt);
+    return CacheSnapshot(
+      entries: found,
+      fetchedAt: snapshotFetchedAt ?? listFetchedAt,
+    );
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:core/core.dart';
 import '../api/seerr_api.dart';
 import '../routes.dart';
 import 'extras.dart';
+import 'facts.dart';
 import 'records.dart';
 import 'server.dart';
 import 'standing.dart';
@@ -292,7 +293,7 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
       case Err(:final error):
         return Err(error);
       case Ok(:final value):
-        final cacheImages = await _cacheImages([value]);
+        final cacheImages = await _cacheImages([value], backdrop: true);
         return reading(
           () => TitleDetail(
             title: discoveryTitle(
@@ -302,6 +303,12 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
               cacheImages: cacheImages,
             ),
             extras: titleExtras(value, ref.mediaType),
+            facts: titleFactsOf(
+              value,
+              ref.mediaType,
+              server: _server,
+              cacheImages: cacheImages,
+            ),
             standing: withViewer
                 ? titleStanding(
                     value,
@@ -329,8 +336,17 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
         Err() => null,
       };
 
-  Future<bool?> _cacheImages(List<JsonObject> titles) async {
-    if (titles.every((title) => title['posterPath'] == null)) return null;
+  Future<bool?> _cacheImages(
+    List<JsonObject> titles, {
+    bool backdrop = false,
+  }) async {
+    if (titles.every(
+      (title) =>
+          title['posterPath'] == null &&
+          (!backdrop || title['backdropPath'] == null),
+    )) {
+      return null;
+    }
     return switch (await _api.readObject('settings/public')) {
       Ok(:final value) => value['cacheImages'] == true,
       Err() => null,

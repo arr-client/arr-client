@@ -40,6 +40,19 @@ profile needs a movie or series service to link.
   title on a movie's screen and a series' screen, and an episode's screen shows its series' poster; at
   large text it moves above the title. A title with none, or a poster Bazarr refuses, shows its initials
   and the same single line.
+- A series' episodes are grouped under a heading per season, newest first as in Sonarr: **Season 2**,
+  **Season 1**, **Specials** (season 0), and **Other** last for an episode for which Bazarr names no season.
+  Each heading says how the season stands, in words, an icon and a colour, with a bar and "2 of 10
+  episodes have every subtitle": **Complete** (green), **Missing N** (red, N episodes),
+  **Only forced or hearing impaired missing** (orange), **Not monitored** or **No episode files** (grey), or, for a series with no language profile, **No language profile** (orange; Bazarr never searches it, so nothing is called complete). A season that
+  is complete is collapsed; tap a heading to open or close it (TalkBack reads, for example,
+  "Complete, Season 3, 10 of 10 episodes have every subtitle, collapsed"). The choice is kept only
+  while the screen is open. Each episode is tinted and badged the same way, with "Missing: en, fr"
+  and its number of subtitle files (a heading also says how many episodes have no file or are not monitored, and while Bazarr's language profile for the series has not been read nothing is called complete); an episode whose video file Bazarr does not list reads **No
+  file** in grey, because nothing can be searched for it. **Missing only** hides what is complete,
+  and says how many episodes it hides; when nothing is missing it says "Every episode has every
+  subtitle" and offers **Show all episodes**. Tapping an episode opens it as before. The counts are
+  those of the episodes Bazarr lists for the series, with no extra request.
 - **History** shows each event with a coloured badge, in words and with an icon: Downloaded,
   Downloaded by hand, Upgraded, Uploaded, Synchronized, Translated or Deleted (an action number the
   app does not know reads Other, with the description Bazarr gave). A **Blacklisted** or **Can be
@@ -94,6 +107,14 @@ profile needs a movie or series service to link.
   and **Check Tasks** afterwards. If Bazarr refuses (for example it cannot find the video: "Path mapping issue?"), the app
   shows Bazarr's own words. Translating and extracting subtitles are not offered: translation sends the text to an outside
   service chosen in Bazarr.
+- **Search providers** lists each candidate with a coloured word, an icon and a percentage: **Good match** (80% and over,
+  green), **Fair match** (60% to 79%, orange) or **Weak match** (under 60%, red). The line above the list says so. Below it comes
+  the provider, the language (with Forced and Hearing impaired), the release the subtitle was made for (the first one Bazarr
+  lists, then the others on lines beginning "Also"), who uploaded it when Bazarr says, and what matches and does not. "Your video"
+  names the file of the movie or episode, as Bazarr already told the app, so you can compare it with the release name: the
+  closer they are, the likelier the subtitle is in sync. Candidates come best match first; **Server order** shows them as Bazarr
+  sent them, until you leave the screen. A score outside 0 to 100 is shown as "Score: N" with no colour. The colour is a hint,
+  not a promise: nothing is downloaded for you, and the provider addresses Bazarr sends are not shown or kept.
 - **Download** asks first when a file for that language (with the same forced and hearing-impaired
   setting) is already listed, or when the list of files could not be read, because it may replace that file. Bazarr names files by language and flags and has a single-language setting, so a download with no question can still replace a file: the word is "may".
 - **Search and download** and **Search providers** ask every provider Bazarr has. Some providers

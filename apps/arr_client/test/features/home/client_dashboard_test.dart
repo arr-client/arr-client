@@ -1,8 +1,11 @@
 library;
 
+import 'dart:async';
+
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/home/dashboard/client_board_data.dart';
 import 'package:arr_client/features/home/dashboard/speed_graph.dart';
 import 'package:arr_client/features/home/service_page.dart';
 import 'package:arr_client/features/home/service_tiles.dart';
@@ -42,10 +45,18 @@ class _Server implements TorrentClientOverview {
   var summaryValue = _busy;
   ServiceFailure? failure;
   var reads = 0;
+  Completer<void>? hold;
+  var running = 0;
+  var widest = 0;
 
   @override
   ServiceResult<ClientSummary> summary() async {
     reads++;
+    running++;
+    if (running > widest) widest = running;
+    final gate = hold;
+    if (gate != null) await gate.future;
+    running--;
     final failed = failure;
     return failed == null ? Ok(summaryValue) : Err(failed);
   }
@@ -761,6 +772,32 @@ void main() {
     await harness.stop(tester);
   });
 
+  testWidgets('a rebuilt board starts the readings over', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.summaryValue = _speeds(1048576, 262144);
+    await harness.pump(tester);
+    harness.server.summaryValue = _speeds(3145728, 524288);
+    await _read(tester, harness);
+    expect(find.byKey(const ValueKey('client-speed-chart')), findsOneWidget);
+
+    harness.now = harness.now.add(const Duration(seconds: 5));
+    harness.server.summaryValue = _speeds(2097152, 131072);
+    ProviderScope.containerOf(tester.element(find.byType(ServicePage)))
+        .invalidate(clientBoardProvider(harness.id));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Collecting speed readings'), findsOneWidget);
+    expect(find.byKey(const ValueKey('client-speed-chart')), findsNothing);
+    harness.now = harness.now.add(const Duration(seconds: 5));
+    harness.server.summaryValue = _speeds(524288, 0);
+    await _pull(tester);
+    expect(
+      [for (final s in _painter(tester).samples) s.down],
+      [2097152, 524288],
+    );
+    await harness.stop(tester);
+  });
+
   testWidgets('another instance has its own readings', (tester) async {
     final harness = await _Harness.start(tester, size: const Size(400, 2400));
     final other = _Server();
@@ -777,6 +814,158 @@ void main() {
     expect([for (final s in samples) s.up], [7340032, 6291456]);
     expect(find.textContaining('highest 9.0 MiB/s'), findsOneWidget);
     await harness.stop(tester);
+  });
+
+  group('while the page is on screen', () {
+    Future<void> wait(
+      WidgetTester tester,
+      _Harness harness,
+      int seconds,
+    ) async {
+      harness.now = harness.now.add(Duration(seconds: seconds));
+      await tester.pump(Duration(seconds: seconds));
+      await tester.pump();
+    }
+
+    testWidgets('reads again about every four seconds and draws each', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      harness.server.summaryValue = _speeds(1048576, 262144);
+      await harness.pump(tester);
+      expect(harness.server.reads, 1);
+      harness.server.summaryValue = _speeds(3145728, 524288);
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, 2);
+      harness.server.summaryValue = _speeds(2097152, 131072);
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, 3);
+      expect(
+        [for (final s in _painter(tester).samples) s.down],
+        [1048576, 3145728, 2097152],
+      );
+      await harness.stop(tester);
+    });
+
+    testWidgets('a failed read is a gap, the wait grows, then recovers', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      harness.server.summaryValue = _speeds(1048576, 262144);
+      await harness.pump(tester);
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, 2);
+      harness.server.failure = const Unreachable();
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, 3);
+      await wait(tester, harness, 7);
+      expect(harness.server.reads, 3);
+      await wait(tester, harness, 1);
+      expect(harness.server.reads, 4);
+      expect(
+        [for (final s in _painter(tester).samples) s.isGap],
+        [false, false, true],
+      );
+      harness.server.failure = null;
+      await wait(tester, harness, 16);
+      expect(harness.server.reads, 5);
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, 6);
+      await harness.stop(tester);
+    });
+
+    testWidgets('does not read in the background and reads on return', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      await harness.pump(tester);
+      for (final step in const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(step);
+      }
+      await wait(tester, harness, 120);
+      expect(harness.server.reads, 1);
+      for (final step in const [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(step);
+      }
+      await wait(tester, harness, 1);
+      expect(harness.server.reads, greaterThan(1));
+      await harness.stop(tester);
+    });
+
+    testWidgets('stops reading when the page is left', (tester) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      await harness.pump(tester);
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, 2);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await wait(tester, harness, 120);
+      expect(harness.server.reads, 2);
+      await harness.stop(tester);
+    });
+
+    testWidgets('a pull on top of a running read joins it, one point', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      harness.server.summaryValue = _speeds(1048576, 262144);
+      await harness.pump(tester);
+      final gate = Completer<void>();
+      harness.server.hold = gate;
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, 2);
+      harness.now = harness.now.add(const Duration(seconds: 1));
+      await tester.dragFrom(const Offset(200, 120), const Offset(0, 400));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(harness.server.reads, 2);
+      expect(harness.server.widest, 1);
+      harness.server.hold = null;
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(harness.server.reads, 2);
+      expect(_painter(tester).samples, hasLength(2));
+      await wait(tester, harness, 3);
+      expect(harness.server.reads, 2);
+      await wait(tester, harness, 1);
+      expect(harness.server.reads, 3);
+      await harness.stop(tester);
+    });
+
+    testWidgets('only the instance on screen is read', (tester) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      final other = _Server();
+      harness.module.others['Archive'] = other;
+      await harness.app.add(harness.module, 'Archive');
+      await harness.pump(tester);
+      await wait(tester, harness, 4);
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, 3);
+      expect(other.reads, 0);
+      await harness.stop(tester);
+    });
+
+    testWidgets('the Home tile reads on its own too', (tester) async {
+      final harness = await _Harness.start(
+        tester,
+        size: const Size(400, 2400),
+        tiles: true,
+      );
+      await harness.pump(tester);
+      final first = harness.server.reads;
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, first + 1);
+      await wait(tester, harness, 4);
+      expect(harness.server.reads, first + 2);
+      await harness.stop(tester);
+    });
   });
 
   testWidgets('wraps long text on a small phone at 300% text', (tester) async {

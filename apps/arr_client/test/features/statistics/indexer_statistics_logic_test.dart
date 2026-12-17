@@ -136,6 +136,64 @@ void main() {
     expect(summary.mostGrabbed!.id, 2);
   });
 
+  group('the apps that asked', () {
+    IndexerAppStat app(String? name, int queries, [int grabs = 0]) =>
+        IndexerAppStat(app: name, queries: queries, grabs: grabs);
+
+    List<(String?, int, int)> shown(List<IndexerAppStat> stats) => [
+      for (final row in appRows(stats)) (row.name, row.queries, row.grabs),
+    ];
+
+    test('are ordered by queries, then grabs, then name', () {
+      expect(
+        shown([
+          app('Radarr', 5),
+          app('Sonarr', 9),
+          app('Lidarr', 5, 2),
+          app('Bookworm', 5),
+        ]),
+        [
+          ('Sonarr', 9, 0),
+          ('Lidarr', 5, 2),
+          ('Bookworm', 5, 0),
+          ('Radarr', 5, 0),
+        ],
+      );
+    });
+
+    test('add up the versions of one app, whatever the case', () {
+      expect(
+        shown([app('Sonarr', 4, 1), app('sonarr', 6), app('SONARR', 1, 1)]),
+        [('sonarr', 11, 2)],
+      );
+    });
+
+    test('name a group by its biggest entry, the same in any order', () {
+      final stats = [app('sonarr', 2), app('Sonarr', 2), app('SONARR', 1)];
+      expect(shown(stats), shown(stats.reversed.toList()));
+      expect(shown(stats).single.$1, 'Sonarr');
+    });
+
+    test('leave out an app with no query and no grab', () {
+      expect(shown([app('Idle', 0), app('Busy', 0, 1)]), [('Busy', 0, 1)]);
+      expect(shown([]), isEmpty);
+    });
+
+    test('keep an unnamed app, last among equals, once', () {
+      expect(shown([app(null, 3), app('', 2), app('Zed', 5)]), [
+        ('Zed', 5, 0),
+        (null, 5, 0),
+      ]);
+    });
+
+    test('tie-break deterministically for more than ten apps', () {
+      final stats = [for (var i = 0; i < 12; i++) app('App ${i % 4}', 3)];
+      final rows = appRows(stats);
+      expect(rows.map((row) => row.name), ['App 0', 'App 1', 'App 2', 'App 3']);
+      expect(rows.map((row) => row.queries), [9, 9, 9, 9]);
+    });
+  });
+
   test('offers the periods of seven, thirty and ninety days', () {
     expect(StatisticsPeriod.values.map((period) => period.days), [7, 30, 90]);
   });

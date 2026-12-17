@@ -39,3 +39,25 @@ final class IndexerStat {
 
   bool get slow => queries > 0 && averageResponseMs >= slowResponseMs;
 }
+
+final class IndexerAppStat {
+  const IndexerAppStat({
+    required this.app,
+    required this.queries,
+    required this.grabs,
+  });
+
+  final String? app;
+
+  final int queries;
+
+  final int grabs;
+}
+
+final class IndexerReport {
+  const IndexerReport({required this.indexers, required this.apps});
+
+  final List<IndexerStat> indexers;
+
+  final List<IndexerAppStat> apps;
+}

@@ -12,7 +12,7 @@ import '../../text_fits.dart';
 import 'calendar_screen_test.dart' show noon;
 import 'support.dart';
 
-EpisodeSlot _slot({
+EpisodeSlot slotOf({
   bool hasFile = false,
   bool downloading = false,
   bool monitored = true,
@@ -57,7 +57,7 @@ void _everyStatus(CalendarHarness calendar) {
     'Done',
     'S01E01',
     now.subtract(const Duration(hours: 5)),
-    _slot(hasFile: true),
+    slotOf(hasFile: true),
     id: 1,
   );
   _episode(
@@ -65,7 +65,7 @@ void _everyStatus(CalendarHarness calendar) {
     'Coming',
     'S01E02',
     now.subtract(const Duration(hours: 4)),
-    _slot(downloading: true),
+    slotOf(downloading: true),
     id: 2,
   );
   _episode(
@@ -73,7 +73,7 @@ void _everyStatus(CalendarHarness calendar) {
     'Ignored',
     'S01E03',
     now.subtract(const Duration(hours: 3)),
-    _slot(monitored: false),
+    slotOf(monitored: false),
     id: 3,
   );
   _episode(
@@ -81,7 +81,7 @@ void _everyStatus(CalendarHarness calendar) {
     'Airing',
     'S01E04',
     now.subtract(const Duration(minutes: 10)),
-    _slot(),
+    slotOf(),
     id: 4,
   );
   _episode(
@@ -89,7 +89,7 @@ void _everyStatus(CalendarHarness calendar) {
     'Absent',
     'S01E05',
     now.subtract(const Duration(hours: 2)),
-    _slot(),
+    slotOf(),
     id: 5,
   );
   _episode(
@@ -97,7 +97,7 @@ void _everyStatus(CalendarHarness calendar) {
     'Later',
     'S01E06',
     now.add(const Duration(hours: 3)),
-    _slot(),
+    slotOf(),
     id: 6,
   );
 }
@@ -180,7 +180,7 @@ void main() {
         'Airing',
         'S01E04',
         noon.subtract(const Duration(minutes: 59)),
-        _slot(),
+        slotOf(),
         id: 4,
       );
       _episode(
@@ -188,7 +188,7 @@ void main() {
         'Over',
         'S01E05',
         noon.subtract(const Duration(minutes: 61)),
-        _slot(),
+        slotOf(),
         id: 5,
       );
 
@@ -263,7 +263,7 @@ void main() {
         'Finale',
         'S02E10',
         noon.add(const Duration(hours: 2)),
-        _slot(
+        slotOf(
           markers: {
             CalendarMarker.seasonFinale,
             CalendarMarker.cutoffNotMet,
@@ -298,7 +298,7 @@ void main() {
         'Pilot',
         'S01E01',
         noon.add(const Duration(hours: 2)),
-        _slot(markers: {CalendarMarker.seriesPremiere}),
+        slotOf(markers: {CalendarMarker.seriesPremiere}),
         id: 1,
       );
 
@@ -350,7 +350,7 @@ void main() {
           'Binge',
           number,
           noon.add(Duration(hours: id)),
-          _slot(series: 7),
+          slotOf(series: 7),
           id: id,
         );
       }
@@ -359,7 +359,7 @@ void main() {
         'Other',
         'S05E01',
         noon.add(const Duration(hours: 4)),
-        _slot(series: 8),
+        slotOf(series: 8),
         id: 4,
       );
       await calendar.pump(tester);
@@ -383,7 +383,7 @@ void main() {
 
     testWidgets('episode information can be left out', (tester) async {
       final calendar = await CalendarHarness.start(tester, now: noon);
-      _episode(calendar, 'Show', 'S01E01', noon, _slot(), id: 1);
+      _episode(calendar, 'Show', 'S01E01', noon, slotOf(), id: 1);
       await calendar.pump(tester);
       expect(find.text('Show - S01E01 - Title'), findsOneWidget);
 
@@ -405,7 +405,7 @@ void main() {
         'First',
         'S01E01',
         noon,
-        _slot(markers: {CalendarMarker.seriesPremiere}),
+        slotOf(markers: {CalendarMarker.seriesPremiere}),
         id: 1,
       );
       _episode(
@@ -413,10 +413,10 @@ void main() {
         'First',
         'S02E01',
         noon.add(const Duration(hours: 1)),
-        _slot(markers: {CalendarMarker.seasonPremiere}),
+        slotOf(markers: {CalendarMarker.seasonPremiere}),
         id: 2,
       );
-      _episode(calendar, 'Second', 'S01E02', noon, _slot(), id: 3);
+      _episode(calendar, 'Second', 'S01E02', noon, slotOf(), id: 3);
 
       await calendar.pump(tester);
       await _open(tester, 'Calendar options');
@@ -440,9 +440,9 @@ void main() {
           ServerOption(kind: ServerOptionKind.tag, id: 2, label: 'kids'),
         ]);
       expect(server.options, hasLength(2));
-      _episode(calendar, 'Cartoon', 'S01E01', noon, _slot(tags: {1}), id: 1);
-      _episode(calendar, 'Drama', 'S01E01', noon, _slot(tags: {2}), id: 2);
-      _episode(calendar, 'Plain', 'S01E01', noon, _slot(), id: 3);
+      _episode(calendar, 'Cartoon', 'S01E01', noon, slotOf(tags: {1}), id: 1);
+      _episode(calendar, 'Drama', 'S01E01', noon, slotOf(tags: {2}), id: 2);
+      _episode(calendar, 'Plain', 'S01E01', noon, slotOf(), id: 3);
       await calendar.pump(tester);
       expect(find.textContaining('Plain'), findsOneWidget);
 
@@ -551,7 +551,7 @@ void main() {
           'Late Night',
           '2026-11-2$day',
           DateTime(2026, 11, 23 + day, 22),
-          _slot(daily: true, hasFile: day < 3, series: 9),
+          slotOf(daily: true, hasFile: day < 3, series: 9),
           id: day + 1,
         );
       }
@@ -586,7 +586,7 @@ void main() {
           'Twice',
           'S01E0$i',
           DateTime(2026, 11, 24, 20 + i),
-          _slot(series: 9),
+          slotOf(series: 9),
           id: i + 1,
         );
       }
@@ -621,7 +621,7 @@ void main() {
           'Twice',
           'S01E0$i',
           DateTime(2026, 11, 24, 20 + i),
-          _slot(),
+          slotOf(),
           id: i + 1,
         );
       }
@@ -650,7 +650,7 @@ void main() {
           'Weekly',
           'S01E0$day',
           DateTime(2026, 11, 23 + day, 22),
-          _slot(series: 9),
+          slotOf(series: 9),
           id: day + 1,
         );
       }
@@ -686,7 +686,7 @@ void main() {
             'Marked',
             'S01E01',
             noon.add(const Duration(hours: 5)),
-            _slot(markers: Set.of(CalendarMarker.values)),
+            slotOf(markers: Set.of(CalendarMarker.values)),
             id: 20,
           );
 

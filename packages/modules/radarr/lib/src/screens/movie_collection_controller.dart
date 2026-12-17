@@ -9,6 +9,8 @@ import 'movie_detail_controller.dart';
 
 const collectionStripLimit = 40;
 
+const libraryStatesMaxAge = Duration(hours: 24);
+
 final class CollectionEntry {
   const CollectionEntry({
     required this.movie,
@@ -32,6 +34,7 @@ final class CollectionStrip {
     required this.title,
     required this.entries,
     required this.total,
+    this.statesOld = false,
   });
 
   final bool listed;
@@ -41,6 +44,8 @@ final class CollectionStrip {
   final List<CollectionEntry> entries;
 
   final int total;
+
+  final bool statesOld;
 }
 
 final class MovieCollectionKey {
@@ -128,10 +133,10 @@ class MovieCollectionController extends Notifier<ViewState<CollectionStrip>> {
     if (!ref.mounted || load != _load) return;
     switch (read) {
       case Ok(:final value):
-        final library = await _library();
+        final (library, old) = await _library();
         if (!ref.mounted || load != _load) return;
         _fetchedAt = DateTime.now().toUtc();
-        state = ViewData(_strip(value, library));
+        state = ViewData(_strip(value, library, old));
       case Err(:final error):
         state = switch (state) {
           ViewData(:final value) => ViewData(
@@ -146,20 +151,24 @@ class MovieCollectionController extends Notifier<ViewState<CollectionStrip>> {
     }
   }
 
-  Future<Map<int, Movie>> _library() async {
+  Future<(Map<int, Movie>, bool)> _library() async {
     final cached = await key.source.library.cachedList();
     return switch (cached) {
-      Ok(value: Cached(:final value)) => {
-        for (final item in value)
-          if (item is Movie && item.ids.tmdb != null) item.ids.tmdb!: item,
-      },
-      _ => const {},
+      Ok(value: Cached(:final value, :final fetchedAt)) => (
+        <int, Movie>{
+          for (final item in value)
+            if (item is Movie && item.ids.tmdb != null) item.ids.tmdb!: item,
+        },
+        DateTime.now().toUtc().difference(fetchedAt) > libraryStatesMaxAge,
+      ),
+      _ => (const <int, Movie>{}, false),
     };
   }
 
   CollectionStrip _strip(
     List<MovieCollection> collections,
     Map<int, Movie> library,
+    bool old,
   ) {
     final collection = collections
         .where((entry) => entry.tmdbId == key.collectionTmdbId)
@@ -176,19 +185,33 @@ class MovieCollectionController extends Notifier<ViewState<CollectionStrip>> {
       listed: true,
       title: collection.title,
       total: collection.movies.length,
+      statesOld: old,
       entries: [
-        for (final movie in collection.movies.take(collectionStripLimit))
-          _entry(movie, library[movie.tmdbId]),
+        for (final movie in _shown(collection.movies))
+          _entry(movie, old ? null : library[movie.tmdbId], library),
       ],
     );
   }
 
-  CollectionEntry _entry(CollectionMovie movie, Movie? known) {
+  List<CollectionMovie> _shown(List<CollectionMovie> movies) {
+    final first = movies.take(collectionStripLimit).toList();
+    final at = movies.indexWhere((movie) => movie.tmdbId == key.movieTmdbId);
+    if (at < collectionStripLimit) return first;
+    return [...first.take(collectionStripLimit - 1), movies[at]];
+  }
+
+  CollectionEntry _entry(
+    CollectionMovie movie,
+    Movie? known,
+    Map<int, Movie> library,
+  ) {
     final current = movie.tmdbId == key.movieTmdbId;
     return CollectionEntry(
       movie: movie,
       current: current,
-      movieId: current ? key.source.movieId : known?.ref.remoteId,
+      movieId: current
+          ? key.source.movieId
+          : library[movie.tmdbId]?.ref.remoteId,
       state: current ? null : known?.state,
     );
   }

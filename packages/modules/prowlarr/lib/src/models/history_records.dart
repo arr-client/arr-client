@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
+import 'app_names.dart';
 import 'indexer_records.dart';
 
 enum IndexerEventKind {
@@ -40,6 +41,9 @@ final class IndexerEvent {
     this.title,
     this.results,
     this.client,
+    this.app,
+    this.queryType,
+    this.elapsedMs,
   });
 
   final int id;
@@ -61,7 +65,25 @@ final class IndexerEvent {
   final int? results;
 
   final String? client;
+
+  final String? app;
+
+  final String? queryType;
+
+  final int? elapsedMs;
+
+  bool get slow => elapsedMs != null && elapsedMs! >= slowResponseMs;
 }
+
+int? wholeMilliseconds(Object? value) => switch (value) {
+  final int ms when ms >= 0 => ms,
+  final String text when _digits.hasMatch(text.trim()) => int.tryParse(
+    text.trim(),
+  ),
+  _ => null,
+};
+
+final _digits = RegExp(r'^\d+$');
 
 @immutable
 final class IndexerHistoryFilter {
@@ -143,5 +165,19 @@ IndexerEvent _event(JsonObject record) {
     title: text('grabTitle'),
     results: int.tryParse(text('queryResults') ?? ''),
     client: text('downloadClientName') ?? text('downloadClient'),
+    app: indexerAppName(text('source')),
+    queryType: _queryType(text('queryType')),
+    elapsedMs: data is JsonObject
+        ? wholeMilliseconds(data['elapsedTime'])
+        : null,
   );
 }
+
+String? _queryType(String? type) => switch (type?.trim().toLowerCase()) {
+  'search' => 'search',
+  'tv-search' || 'tvsearch' => 'tv',
+  'movie' || 'movie-search' || 'moviesearch' => 'movie',
+  'music' || 'music-search' || 'audio' => 'music',
+  'book' || 'book-search' => 'book',
+  _ => null,
+};

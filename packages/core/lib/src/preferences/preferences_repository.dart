@@ -10,6 +10,7 @@ import '../module/capabilities/wanted_provider.dart';
 import '../storage/database.dart';
 import 'app_lock.dart';
 import 'app_theme_mode.dart';
+import 'covers_layout.dart';
 import 'display_preferences.dart';
 import 'episode_columns.dart';
 import 'instance_option_id.dart';
@@ -28,6 +29,10 @@ class PreferencesRepository {
   static const _queueLibrary = 'queue';
   static const _episodeColumnsLibrary = 'episode-columns';
   static const _discoverLibrary = 'discover';
+
+  static const _albumsLayoutLibrary = 'albums-layout';
+
+  static const _booksLayoutLibrary = 'books-layout';
 
   static const _calendarOptionsLibrary = 'calendar-options';
 
@@ -328,6 +333,49 @@ class PreferencesRepository {
 
   DiscoverLayoutScope discoverLayoutScope(String profileId) =>
       _ProfileDiscoverLayout(this, profileId);
+
+  Future<CoversLayout> albumsLayout(String profileId) =>
+      _coversLayout(profileId, _albumsLayoutLibrary);
+
+  Future<void> saveAlbumsLayout(String profileId, CoversLayout layout) =>
+      _saveCoversLayout(profileId, _albumsLayoutLibrary, layout);
+
+  CoversLayoutScope albumsLayoutScope(String profileId) =>
+      _ProfileCoversLayout(this, profileId, _albumsLayoutLibrary);
+
+  Future<CoversLayout> booksLayout(String profileId) =>
+      _coversLayout(profileId, _booksLayoutLibrary);
+
+  Future<void> saveBooksLayout(String profileId, CoversLayout layout) =>
+      _saveCoversLayout(profileId, _booksLayoutLibrary, layout);
+
+  CoversLayoutScope booksLayoutScope(String profileId) =>
+      _ProfileCoversLayout(this, profileId, _booksLayoutLibrary);
+
+  Future<CoversLayout> _coversLayout(String profileId, String library) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) & row.library.equals(library),
+            ))
+            .getSingleOrNull();
+    if (row == null) return CoversLayout.list;
+    return CoversLayout.decode(_view(row).sort.field);
+  }
+
+  Future<void> _saveCoversLayout(
+    String profileId,
+    String library,
+    CoversLayout layout,
+  ) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        _row(
+          profileId,
+          library,
+          LibraryView(sort: LibrarySort(field: layout.name)),
+        ),
+      );
 
   Future<String?> calendarView(String profileId) async {
     final row = await (_database.select(
@@ -701,4 +749,20 @@ final class _ProfileDiscoverLayout implements DiscoverLayoutScope {
   @override
   Future<void> save(LibraryLayout layout) =>
       _repository.saveDiscoverLayout(_profileId, layout);
+}
+
+final class _ProfileCoversLayout implements CoversLayoutScope {
+  _ProfileCoversLayout(this._repository, this._profileId, this._library);
+
+  final PreferencesRepository _repository;
+  final String _profileId;
+  final String _library;
+
+  @override
+  Future<CoversLayout> read() =>
+      _repository._coversLayout(_profileId, _library);
+
+  @override
+  Future<void> save(CoversLayout layout) =>
+      _repository._saveCoversLayout(_profileId, _library, layout);
 }

@@ -4,6 +4,7 @@ import '../instances/instance.dart';
 import '../logging/logger.dart';
 import '../network/service_http_client.dart';
 import '../platform/file_chooser.dart';
+import '../preferences/covers_layout.dart';
 import '../preferences/episode_columns.dart';
 import '../preferences/library_layout.dart';
 import '../seen/seen_repository.dart';
@@ -22,6 +23,8 @@ final class InstanceContext {
     this.seen,
     this.episodeColumns,
     this.discoverLayout,
+    this.albumsLayout,
+    this.booksLayout,
     this.files,
   });
 
@@ -44,6 +47,10 @@ final class InstanceContext {
   final EpisodeColumnsScope? episodeColumns;
 
   final DiscoverLayoutScope? discoverLayout;
+
+  final CoversLayoutScope? albumsLayout;
+
+  final CoversLayoutScope? booksLayout;
 
   final FileChooser? files;
 }

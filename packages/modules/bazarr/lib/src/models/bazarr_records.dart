@@ -129,6 +129,7 @@ SubtitleTitle movieTitle(JsonObject record) {
     missing: missing,
     missingCount: missing.length,
     files: _files(record, SubtitleMediaType.movie, id),
+    videoPath: _text(record['path']),
     hasProfile: _hasProfile(record),
     profileId: _profileId(record),
     monitored: _flag(record['monitored']),
@@ -162,7 +163,10 @@ SubtitleTitle episodeTitle(JsonObject record) {
   return SubtitleTitle(
     media: SubtitleMedia.episode(seriesId: seriesId, episodeId: episodeId),
     title:
-        '${_requireInt(record, 'season')}x${_requireInt(record, 'episode')}'
+        '${switch (_count(record['season'])) {
+          final season? => '${season}x',
+          null => '',
+        }}${_requireInt(record, 'episode')}'
         ' - ${_requireString(record, 'title')}',
     missing: missing,
     missingCount: missing.length,
@@ -172,6 +176,12 @@ SubtitleTitle episodeTitle(JsonObject record) {
       episodeId,
       seriesId: seriesId,
     ),
+    season: _count(record['season']),
+    monitored: _flag(record['monitored']),
+    hasVideoFile: record.containsKey('path')
+        ? _text(record['path']) != null
+        : null,
+    videoPath: _text(record['path']),
   );
 }
 
@@ -291,6 +301,8 @@ SubtitleCandidate candidateRecord(JsonObject record) => SubtitleCandidate(
   },
   matches: _texts(record['matches']),
   dontMatches: _texts(record['dont_matches']),
+  releases: _texts(record['release_info']),
+  uploader: _text(record['uploader']),
   originalFormat: switch (record['original_format']) {
     null => 'False',
     _ => _requireString(record, 'original_format'),

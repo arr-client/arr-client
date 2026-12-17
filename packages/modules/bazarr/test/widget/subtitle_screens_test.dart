@@ -202,7 +202,8 @@ void main() {
     await _tap(tester, find.text('Browse'));
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Series'));
     await _tap(tester, find.textContaining(series['title']! as String));
-    expect(find.byType(ListTile), findsNWidgets(4));
+    expect(find.text('Season 1'), findsOneWidget);
+    expect(find.byType(StateBadge), findsNWidgets(5));
 
     await _tap(tester, find.textContaining(episode['title']! as String));
     expect(find.text('Subtitle files'), findsOneWidget);
@@ -685,7 +686,8 @@ void main() {
 
     await _tap(tester, find.text('Search providers'));
 
-    expect(find.text('Score: 100'), findsNWidgets(candidates.length));
+    expect(find.text('100%'), findsNWidgets(candidates.length));
+    expect(find.text('Good match'), findsNWidgets(candidates.length));
     expect(
       find.text('Matches: hash, hearing impaired'),
       findsNWidgets(candidates.length),

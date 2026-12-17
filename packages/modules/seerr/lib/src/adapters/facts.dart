@@ -1,0 +1,169 @@
+library;
+
+import 'package:core/core.dart';
+
+import 'records.dart';
+import 'server.dart';
+
+const _backdropSize = 'w780';
+
+enum TitleStatus {
+  released,
+  inProduction,
+  planned,
+  airing,
+  ended,
+  cancelled,
+  unknown,
+}
+
+enum VideoKind { trailer, teaser }
+
+final class TitleVideo {
+  const TitleVideo({required this.kind, required this.key});
+
+  final VideoKind kind;
+
+  final String key;
+
+  Uri get url => Uri.https('www.youtube.com', 'watch', {'v': key});
+}
+
+final class TitleFacts {
+  const TitleFacts({
+    this.tagline,
+    this.overview,
+    this.genres = const [],
+    this.runtimeMinutes,
+    this.status = TitleStatus.unknown,
+    this.releaseDate,
+    this.backdrop,
+    this.videos = const [],
+  });
+
+  final String? tagline;
+
+  final String? overview;
+
+  final List<String> genres;
+
+  final int? runtimeMinutes;
+
+  final TitleStatus status;
+
+  final DateTime? releaseDate;
+
+  final MediaImage? backdrop;
+
+  final List<TitleVideo> videos;
+}
+
+final _lineEnds = RegExp(r'\r\n?|\u0085| | ');
+
+final _tabs = RegExp(r'[\t\v\f]');
+
+final _unprintable = RegExp(r'[\p{Cc}\p{Cf}\p{Co}\p{Cn}]', unicode: true);
+
+final _blankLines = RegExp(r'\n{3,}');
+
+final _videoKey = RegExp(r'^[A-Za-z0-9_-]{6,20}$');
+
+String? _text(Object? value, {int? longest}) {
+  if (value is! String) return null;
+  var clean = value
+      .replaceAll(_lineEnds, '\n')
+      .replaceAll(_tabs, ' ')
+      .replaceAllMapped(
+        _unprintable,
+        (match) => match[0] == '\n' ? '\n' : '\u{fffd}',
+      )
+      .replaceAll(_blankLines, '\n\n')
+      .trim();
+  if (longest != null && clean.runes.length > longest) {
+    clean = '${String.fromCharCodes(clean.runes.take(longest))}…';
+  }
+  return clean.isEmpty ? null : clean;
+}
+
+int? _minutes(Object? value) => switch (value) {
+  final int minutes when minutes > 0 => minutes,
+  final double minutes when minutes >= 1 => minutes.round(),
+  _ => null,
+};
+
+TitleStatus _status(Object? value) => switch (value) {
+  final String text => switch (text.trim().toLowerCase()) {
+    'released' => TitleStatus.released,
+    'in production' || 'post production' || 'pilot' => TitleStatus.inProduction,
+    'planned' || 'rumored' => TitleStatus.planned,
+    'returning series' => TitleStatus.airing,
+    'ended' => TitleStatus.ended,
+    'canceled' || 'cancelled' => TitleStatus.cancelled,
+    _ => TitleStatus.unknown,
+  },
+  _ => TitleStatus.unknown,
+};
+
+DateTime? _day(Object? value) {
+  if (value is! String || value.length < 10) return null;
+  final parsed = DateTime.tryParse(value.substring(0, 10));
+  return parsed == null
+      ? null
+      : DateTime(parsed.year, parsed.month, parsed.day);
+}
+
+List<TitleVideo> _videos(Object? value) {
+  if (value is! List<Object?>) return const [];
+  final found = <VideoKind, TitleVideo>{};
+  for (final entry in value) {
+    if (entry is! JsonObject) continue;
+    final site = entry['site'];
+    final key = entry['key'];
+    if (site is! String || site.trim().toLowerCase() != 'youtube') continue;
+    if (key is! String || !_videoKey.hasMatch(key)) continue;
+    final kind = switch (entry['type']) {
+      'Trailer' => VideoKind.trailer,
+      'Teaser' => VideoKind.teaser,
+      _ => null,
+    };
+    if (kind != null) {
+      found.putIfAbsent(kind, () => TitleVideo(kind: kind, key: key));
+    }
+  }
+  return [for (final kind in VideoKind.values) ?found[kind]];
+}
+
+TitleFacts titleFactsOf(
+  JsonObject object,
+  DiscoveryMediaType type, {
+  required SeerrServer server,
+  required bool? cacheImages,
+}) {
+  final movie = type == DiscoveryMediaType.movie;
+  final runtimes = object['episodeRunTime'];
+  final genres = object['genres'];
+  return TitleFacts(
+    tagline: _text(object['tagline'], longest: 300),
+    overview: _text(object['overview']),
+    genres: [
+      if (genres is List<Object?>)
+        for (final genre in genres)
+          if (genre is JsonObject) ?_text(genre['name'], longest: 60),
+    ],
+    runtimeMinutes: movie
+        ? _minutes(object['runtime'])
+        : runtimes is List<Object?> && runtimes.isNotEmpty
+        ? _minutes(runtimes.first)
+        : null,
+    status: _status(object['status']),
+    releaseDate: _day(object[movie ? 'releaseDate' : 'firstAirDate']),
+    backdrop: tmdbPicture(
+      MediaImageType.fanart,
+      object['backdropPath'],
+      _backdropSize,
+      server,
+      cacheImages,
+    ),
+    videos: _videos(object['relatedVideos']),
+  );
+}

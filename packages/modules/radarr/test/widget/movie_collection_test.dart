@@ -97,11 +97,15 @@ void main() {
     ThemeData? theme,
     ArtworkLoader? artwork,
     bool cached = true,
+    Duration libraryAge = Duration.zero,
     bool settle = true,
   }) async {
     tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    harness.cache.snapshotFetchedAt = DateTime.now().toUtc().subtract(
+      libraryAge,
+    );
     if (cached) await succeed(harness.library.list());
     final context = harness.context;
     final instance = InstanceContext(
@@ -341,6 +345,64 @@ void main() {
 
       expect(find.text('6 more movies in the collection'), findsOneWidget);
       expect(find.text('Film 44'), findsNothing);
+    });
+
+    testWidgets('keeps the current movie when it sits past the limit', (
+      tester,
+    ) async {
+      final films = [
+        for (var index = 0; index < 45; index++)
+          _film(3, 500000 + index, 'Film $index'),
+        _film(0, 862, 'Current Film', existing: true),
+      ];
+      final server = _server()
+        ..answers[_collectionPath] = jsonAnswer(_collections(films));
+      await pump(tester, Harness(server));
+      await tester.scrollUntilVisible(
+        find.text('Current Film'),
+        200,
+        scrollable: find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is Scrollable && widget.axis == Axis.horizontal,
+            )
+            .first,
+      );
+
+      expect(find.text('Current Film'), findsOneWidget);
+      expect(find.text('This movie'), findsOneWidget);
+      expect(find.text('6 more movies in the collection'), findsOneWidget);
+    });
+
+    testWidgets('a saved library older than a day leaves the states out', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        Harness(_server()),
+        libraryAge: const Duration(hours: 25),
+      );
+
+      expect(find.text('Downloading'), findsNothing);
+      expect(find.text('In your library'), findsNWidgets(3));
+      expect(find.textContaining('more than a day old'), findsOneWidget);
+      expect(find.text('Missing'), findsOneWidget);
+      await tester.tap(find.text('Downloaded Film'));
+      await tester.pumpAndSettle();
+      expect(find.text('movie page 1'), findsOneWidget);
+    });
+
+    testWidgets('a saved library of today keeps the states and no note', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        Harness(_server()),
+        libraryAge: const Duration(hours: 23),
+      );
+
+      expect(find.text('Downloaded'), findsWidgets);
+      expect(find.textContaining('more than a day old'), findsNothing);
     });
 
     testWidgets('builds only the tiles that are on screen', (tester) async {
@@ -625,6 +687,68 @@ void main() {
           semantics.dispose();
         });
       }
+
+      for (final title in [
+        'Short',
+        'A Very Long Film Title That Keeps Going On',
+      ]) {
+        testWidgets(
+          'with the title $title and a library saved over a day ago in light, '
+          'dark and true black',
+          (tester) async {
+            final semantics = tester.ensureSemantics();
+            final films = _films();
+            films[0]['title'] = title;
+            final server = _server()
+              ..answers[_collectionPath] = jsonAnswer(_collections(films));
+            await pump(
+              tester,
+              Harness(server),
+              width: width,
+              height: 640,
+              textScale: scale,
+              libraryAge: const Duration(hours: 25),
+            );
+            await scrollToStrip(tester);
+
+            expect(find.textContaining('more than a day old'), findsOneWidget);
+            await expectAccessibleThroughout(
+              tester,
+              scrollable: find.byType(Scrollable).first,
+              pages: 80,
+            );
+            expect(tester.takeException(), isNull);
+            semantics.dispose();
+          },
+        );
+      }
+
+      testWidgets('a collection of one movie and a library saved over a day '
+          'ago', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final server = _server()
+          ..answers[_collectionPath] = jsonAnswer(
+            _collections([_film(0, 862, 'Current Film', existing: true)]),
+          );
+        await pump(
+          tester,
+          Harness(server),
+          width: width,
+          height: 640,
+          textScale: scale,
+          libraryAge: const Duration(hours: 25),
+        );
+        await scrollToStrip(tester);
+
+        expect(find.textContaining('more than a day old'), findsOneWidget);
+        await expectAccessibleThroughout(
+          tester,
+          scrollable: find.byType(Scrollable).first,
+          pages: 80,
+        );
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      });
 
       testWidgets('a collection of one movie', (tester) async {
         final semantics = tester.ensureSemantics();
