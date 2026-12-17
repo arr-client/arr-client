@@ -3162,11 +3162,11 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 42 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 45 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
-3. **A title and its files**, **Search and download**, **Manual search**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
+3. **A title and its files**, **Search and download**, **Manual search**, **Match words, release names and the order**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
 4. **History**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
 5. **The Subtitles block on a series, an episode and a film**, **A server that is down**, **Bazarr 1.5**, **A wrong key and a wrong address**,
@@ -3221,6 +3221,12 @@ The steps that only a real server and a working provider can answer are **Search
   file: [ ]. TalkBack: [ ].
 - [ ] **Manual search.** Open it: one request that asks every provider (note the seconds: [ ]), each candidate with provider, language, score, what
   matches and what does not. An empty answer is worded and offers **Providers**. **Search again** asks again. TalkBack: [ ]. 200%: [ ].
+- [ ] **Match words, release names and the order (#722).** In the manual search each candidate starts with a coloured chip and a percentage: Good match
+  (80% and over, green, check icon), Fair match (60% to 79%, orange, warning icon) or Weak match (under 60%, red, error icon), then the provider, the
+  language, the release name (further releases on lines beginning "Also"), the uploader when Bazarr sent one, and what matches. The line above the list
+  writes the bands, and "Your video" names the file of the title, to compare with the release names; with no path from Bazarr it is left out. Best match
+  first is the default; **Server order** restores Bazarr's order. A score outside 0 to 100 shows "Score: N" with no colour. A long release name wraps.
+  Download still names its language and provider. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one item per row, starting with the match word). 200%: [ ]. 300%: [ ].
 - [ ] **Download one candidate.** Choose one for a language that has no file: it is sent at once, with no question, and reads "requested" for that candidate, once. A refused one can be tried again; one with no answer
   cannot be sent again. Seconds from the tap to the file: [ ]. TalkBack: [ ].
 - [ ] **Replace a file.** Download a candidate for a language that already has a file: the confirmation says the file may be replaced; after it the
