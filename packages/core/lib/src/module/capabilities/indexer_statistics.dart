@@ -9,5 +9,10 @@ abstract interface class IndexerStatistics implements IndexerSearchProvider {
     required DateTime to,
   });
 
+  ServiceResult<IndexerReport> indexerReport({
+    required DateTime from,
+    required DateTime to,
+  });
+
   ModuleRoute indexerRoute(int indexerId);
 }

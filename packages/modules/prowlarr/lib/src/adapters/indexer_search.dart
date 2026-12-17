@@ -68,9 +68,18 @@ final class ProwlarrIndexerSearchAdapter implements IndexerStatistics {
   ServiceResult<List<IndexerStat>> indexerStatistics({
     required DateTime from,
     required DateTime to,
+  }) async => switch (await indexerReport(from: from, to: to)) {
+    Ok(:final value) => Ok(value.indexers),
+    Err(:final error) => Err(error),
+  };
+
+  @override
+  ServiceResult<IndexerReport> indexerReport({
+    required DateTime from,
+    required DateTime to,
   }) => _client.read(
     'indexerstats',
-    indexerStatRecords,
+    indexerReportRecords,
     query: {
       'startDate': [from.toUtc().toIso8601String()],
       'endDate': [to.toUtc().toIso8601String()],

@@ -40,12 +40,14 @@ final statisticsHistoryProvider = NotifierProvider.autoDispose
 typedef IndexerStatisticsKey = ({String instanceId, DateTime today, int days});
 
 final statisticsIndexersProvider = NotifierProvider.autoDispose
-    .family<_IndexersRead, ServiceAnswers<IndexerStat>?, IndexerStatisticsKey>(
-      _IndexersRead.new,
-    );
+    .family<
+      _IndexersRead,
+      ServiceAnswers<IndexerReport>?,
+      IndexerStatisticsKey
+    >(_IndexersRead.new);
 
 class _IndexersRead
-    extends ServiceReadNotifier<IndexerSearchProvider, IndexerStat> {
+    extends ServiceReadNotifier<IndexerSearchProvider, IndexerReport> {
   _IndexersRead(this.key);
 
   final IndexerStatisticsKey key;
@@ -61,12 +63,17 @@ class _IndexersRead
   bool offers(IndexerSearchProvider provider) => provider is IndexerStatistics;
 
   @override
-  ServiceResult<List<IndexerStat>> read(IndexerSearchProvider provider) {
+  ServiceResult<List<IndexerReport>> read(
+    IndexerSearchProvider provider,
+  ) async {
     final window = indexerStatisticsWindow(key.today, key.days);
-    return (provider as IndexerStatistics).indexerStatistics(
+    return switch (await (provider as IndexerStatistics).indexerReport(
       from: window.from,
       to: window.to,
-    );
+    )) {
+      Ok(:final value) => Ok([value]),
+      Err(:final error) => Err(error),
+    };
   }
 }
 

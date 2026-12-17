@@ -112,6 +112,51 @@ final class IndexerStatsSummary {
   }
 }
 
+final class AppRow {
+  const AppRow({
+    required this.name,
+    required this.queries,
+    required this.grabs,
+  });
+
+  final String? name;
+
+  final int queries;
+
+  final int grabs;
+}
+
+List<AppRow> appRows(List<IndexerAppStat> stats) {
+  final groups = <String, List<IndexerAppStat>>{};
+  for (final stat in stats) {
+    if (stat.queries + stat.grabs <= 0) continue;
+    groups.putIfAbsent((stat.app ?? '').toLowerCase(), () => []).add(stat);
+  }
+  final rows = [
+    for (final group in groups.values)
+      AppRow(
+        name: (group.toList()..sort(_biggestFirst)).first.app,
+        queries: group.fold(0, (sum, stat) => sum + stat.queries),
+        grabs: group.fold(0, (sum, stat) => sum + stat.grabs),
+      ),
+  ];
+  rows.sort((a, b) {
+    if (a.queries != b.queries) return b.queries.compareTo(a.queries);
+    if (a.grabs != b.grabs) return b.grabs.compareTo(a.grabs);
+    if ((a.name == null) != (b.name == null)) return a.name == null ? 1 : -1;
+    final named = (a.name ?? '').toLowerCase().compareTo(
+      (b.name ?? '').toLowerCase(),
+    );
+    return named != 0 ? named : (a.name ?? '').compareTo(b.name ?? '');
+  });
+  return rows;
+}
+
+int _biggestFirst(IndexerAppStat a, IndexerAppStat b) {
+  final size = (b.queries + b.grabs).compareTo(a.queries + a.grabs);
+  return size != 0 ? size : (a.app ?? '').compareTo(b.app ?? '');
+}
+
 List<IndexerRow> _sorted(
   List<IndexerRow> rows,
   int Function(IndexerRow a, IndexerRow b) order,
