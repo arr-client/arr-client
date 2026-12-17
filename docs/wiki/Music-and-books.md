@@ -17,8 +17,8 @@ Of the 2.0 line only 2.0.7.3849 was run, so the minimum is Lidarr 2.0.7 and the 
 Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1 (4.4.5 worked). One finding stands: a manual import over files whose names are already taken in the
 artist folder deleted the old files and imported nothing on 2.0.7 and on 3.1.6.5079; the app warns before sending and
 reports afterwards but does not prevent it
-([#593](https://github.com/arr-client/arr-client/issues/593), closed by that warning). In v0.9.0-beta.1, after the monitor option None a later option
-left the artist unmonitored; that is fixed on `main` after that release, not in it ([#594](https://github.com/arr-client/arr-client/issues/594)). The device
+([#593](https://github.com/arr-client/arr-client/issues/593), closed by that warning). Before v0.9.0-beta.1, after the monitor option None a later option
+left the artist unmonitored; that is fixed in that release ([#594](https://github.com/arr-client/arr-client/issues/594)). The device
 checklist, with every box empty, is in the
 [release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-screens-device-checklist).
 For Readarr and Bookshelf, only what the servers do with an added author or book, an edition change, a file
@@ -66,8 +66,7 @@ against one.
   unmonitors the artist itself, so any other option applied afterwards also monitors the artist again; the edit
   sheet says so under the chosen option when the artist is unmonitored. The same holds for a selection of
   artists: any option but None also monitors the unmonitored artists in it, and the sheet and the confirmation say
-  "also monitors N unmonitored artists" before you apply (on `main` after v0.9.0-beta.1; that release does not
-  do this).
+  "also monitors N unmonitored artists" before you apply (from v0.9.0-beta.1).
 - **While Lidarr is still doing the first scan of an artist**, the scan may undo changes, so for that artist
   and its albums the app sends no monitoring change (the switches, a monitor option, a wanted list), no
   **Edit artist**, no **Change edition**, and no monitoring, quality profile or tag change from a selection.
