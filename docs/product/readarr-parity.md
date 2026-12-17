@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 75 |
+| Done | 76 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 83 |
+| Total | 84 |
 
 Left, in one place:
 
@@ -63,6 +63,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Fast scroll handle, saved filters | Shared. | Done | `library_fast_scroll.dart`, `saved_filters_data.dart` | none | Shared. |
 | Update all, RSS sync, Search all missing | Each confirmed in book words, with progress and outcome. | Done | `adapters/manage.dart` `ReadarrCommandAdapter`; `test/contract/library_commands_test.dart`; `apps/arr_client/test/features/server_commands/server_commands_books_test.dart` | #484 | |
 | Missing count on the Home tile | A red "N missing" chip with an icon on the tile of this service while any books are missing, nothing while there are none or it could not be read; one `wanted/missing` read of one row per instance (`LibraryCommands.missingCount`), refreshed by the pull-down. | Done | `apps/arr_client/lib/features/home/dashboard/missing_board_data.dart`; `service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/missing_tile_test.dart`; `docs/decisions/2026-12-16-service-tiles-missing-count.md` | #678 | |
+| Queue split on the Home tile | The tile counts the queue as downloading (purple, downloading icon), needs attention (red with an error icon when any entry failed or is in error, otherwise orange with a warning icon) and waiting (neutral, clock icon), and says how many were marked as seen; a count of zero is left out and a failed, blocked or stuck entry is not counted as downloading, except an entry with status failed or downloadClientUnavailable and tracked state importing, which `QueueEffect` still counts as downloading. A tap on the attention pill opens Activity with the Warning filter on. The classification is `QueueEffect` through `QueueTally`, the same as the Activity badge and the Warning filter. | Done | `packages/core/lib/src/models/queue_view.dart` (`QueueTally`); `apps/arr_client/lib/features/home/service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/queue_tile_test.dart`; `docs/decisions/2026-12-16-service-tile-queue-split.md` | #724 | |
 | Select mode: edit authors | Monitored, quality profile, metadata profile, Monitor new books and tags (`PUT author/editor`). | Done | `adapters/manage.dart` `bulkEdit`; `shelf_test.dart`; `books_library_test.dart` | none | No root folder (out of scope). |
 | Select mode: Monitoring (Bookshelf page), Rename, Delete | `POST bookshelf`, `RenameAuthor` and `DELETE author/{id}` for each; files and exclusion off by default. | Done | `adapters/manage.dart` `bulkMonitoring`, `bulkRename`, `bulkDelete`; `shelf_test.dart`; `books_library_test.dart` | none | `DELETE author/editor` is not used: it keeps files when asked to delete them. Rename is not sent while the server has renaming off, or its naming setting cannot be read. |
 | Search a Missing author or a selection | Confirmed `AuthorSearch`. | Done | `adapters/manage.dart` `ReadarrCommandAdapter.search`; `test/contract/command_test.dart`; `manage/selection_actions.dart` | none | Shared selection. |
