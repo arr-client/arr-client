@@ -116,7 +116,7 @@ and no write.
   any read has not answered it says "Checking your services" and never claims
   that all is well. A disabled service, or one this version does not support, is
   not part of it, and with no such service the band is not there.
-- While a read is under way the band keeps its last settled answer, and says "Checking your services" (not announced) only before the first one; downloads marked as seen in Activity are not counted. A screen reader reads the heading as a live region ("Needs attention: 3
+- While a read is under way the band keeps its last settled answer for at most 8 seconds, and only against a report with no row (a new row is shown at once; a queue that is outdated counts as not yet read), and says "Checking your services" (not announced) only before the first one; downloads marked as seen in Activity are not counted. A screen reader reads the heading as a live region ("Needs attention: 3
   things") that changes only when the number of rows changes, so a refresh that
   changes nothing says nothing. Each row is one button, read as what is wrong,
   then the service, 48 dp high at the least. At 200% and 300% text the rows wrap.

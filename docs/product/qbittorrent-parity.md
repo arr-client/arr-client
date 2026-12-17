@@ -14,11 +14,11 @@ Status: product owner reading of `main` at bfd5df28 (2026-12-10), with the Real-
 
 | Status | Rows |
 |---|---|
-| Done | 29 |
+| Done | 30 |
 | Partial | 2 |
 | Missing | 0 |
 | Out of scope | 30 |
-| Total | 61 |
+| Total | 62 |
 
 Left, in order of priority:
 

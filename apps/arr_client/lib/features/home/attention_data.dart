@@ -281,7 +281,9 @@ List<AttentionInput> attentionInputs(WidgetRef ref, List<Instance> instances) {
           final queue = queues.queue(id);
           if (queue != null) {
             if (queue.failure case final failure?) failures.add(failure);
-            if (unread(queue.items, queue.failure)) loading = true;
+            if (unread(queue.items, queue.failure) || queue.outdated) {
+              loading = true;
+            }
           }
 
           final overview =

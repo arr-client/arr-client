@@ -2,6 +2,8 @@ library;
 
 import 'dart:async';
 
+import 'package:arr_client/features/activity/queue/queue_controller.dart'
+    show queuePollInterval;
 import 'package:arr_client/features/activity/queue/queue_view_controller.dart';
 import 'package:arr_client/features/activity/queue/seen_alerts_controller.dart';
 import 'package:arr_client/features/home/attention_band.dart';
@@ -676,6 +678,111 @@ void main() {
       semantics.dispose();
       await app.stop(tester);
     });
+  });
+
+  group('when what is shown may be old', () {
+    testWidgets('a failed queue read is not read, whatever it held', (
+      tester,
+    ) async {
+      usePhone(tester);
+      final app = await start(tester);
+      await app.add(films, 'Films');
+      films.spec('Films').queue.items = [_failed()];
+      await _show(app, tester);
+      expect(find.text('1 download needs attention'), findsOneWidget);
+
+      films.spec('Films').queue.failure = const ServerError(statusCode: 500);
+      await tester.pump(queuePollInterval);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Could not be read'), findsOneWidget);
+      expect(find.textContaining('download'), findsNothing);
+      expect(find.textContaining(_clear), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('a queue that stopped being watched is not clear while it is '
+        'read again', (tester) async {
+      usePhone(tester);
+      final app = await start(tester);
+      await app.add(films, 'Films');
+      films.spec('Films').queue.items = [_failed()];
+      await _show(app, tester);
+      expect(find.text('1 download needs attention'), findsOneWidget);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      films.spec('Films').queue.items = [];
+      films.spec('Films').queue.readGate = Completer<void>();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(attentionHoldFor + const Duration(seconds: 1));
+
+      expect(find.textContaining(_clear), findsNothing);
+      expect(find.text('1 download needs attention'), findsNothing);
+      expect(find.text('Checking your services'), findsOneWidget);
+
+      films.spec('Films').queue.readGate!.complete();
+      await settle(tester);
+      await tester.pumpAndSettle();
+      expect(find.textContaining(_clear), findsOneWidget);
+      await app.stop(tester);
+    });
+
+    testWidgets('a clear answer is not held against a failure that is new', (
+      tester,
+    ) async {
+      usePhone(tester);
+      final app = await start(tester);
+      await app.add(films, 'Films');
+      await app.add(films, 'Shows');
+      await _show(app, tester);
+      expect(find.textContaining(_clear), findsOneWidget);
+
+      films.spec('Films').gate = Completer<void>();
+      films.spec('Shows').queue.failure = const ServerError(statusCode: 500);
+      unawaited(_container(tester).read(healthProvider.notifier).reload());
+      await tester.pump(queuePollInterval);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Could not be read'), findsOneWidget);
+      expect(find.textContaining(_clear), findsNothing);
+      films.spec('Films').gate!.complete();
+      await settle(tester);
+      await app.stop(tester);
+    });
+
+    testWidgets(
+      'a clear answer is held for a while, then says it is checking',
+      (tester) async {
+        usePhone(tester);
+        final app = await start(tester);
+        await app.add(films, 'Films');
+        await _show(app, tester);
+
+        films.spec('Films').gate = Completer<void>();
+        unawaited(_container(tester).read(healthProvider.notifier).reload());
+        await tester.pump();
+        await tester.pump();
+        expect(find.textContaining(_clear), findsOneWidget);
+
+        await tester.pump(attentionHoldFor + const Duration(seconds: 1));
+        expect(find.textContaining(_clear), findsNothing);
+        expect(find.text('Checking your services'), findsOneWidget);
+
+        films.spec('Films').gate!.complete();
+        await settle(tester);
+        await tester.pumpAndSettle();
+        expect(find.textContaining(_clear), findsOneWidget);
+        await app.stop(tester);
+      },
+    );
   });
 
   testWidgets(

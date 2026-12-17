@@ -17,6 +17,7 @@ import 'home_body.dart';
 
 const attentionRowLimit = 5;
 const attentionCompactLimit = 2;
+const attentionHoldFor = Duration(seconds: 8);
 
 class AttentionBand extends ConsumerStatefulWidget {
   const AttentionBand({required this.instances, super.key});
@@ -31,6 +32,20 @@ class _AttentionBandState extends ConsumerState<AttentionBand> {
   var _all = false;
   AttentionReport? _shown;
   var _ids = <String>{};
+  Timer? _hold;
+  var _expired = false;
+
+  @override
+  void dispose() {
+    _hold?.cancel();
+    super.dispose();
+  }
+
+  void _release() {
+    _hold?.cancel();
+    _hold = null;
+    _expired = false;
+  }
 
   void _open(AttentionRow row) {
     final id = row.instanceId;
@@ -85,11 +100,22 @@ class _AttentionBandState extends ConsumerState<AttentionBand> {
     final fresh = attentionReport(inputs);
     final ids = {for (final input in inputs) input.instanceId};
     final held = _shown;
-    if (fresh.settled ||
-        held == null ||
-        !held.settled ||
-        fresh.hidden ||
-        !setEquals(ids, _ids)) {
+    final holding =
+        held != null &&
+        held.settled &&
+        !fresh.settled &&
+        !fresh.hidden &&
+        fresh.rows.isEmpty &&
+        !_expired &&
+        setEquals(ids, _ids);
+    if (holding) {
+      _hold ??= Timer(attentionHoldFor, () {
+        _hold = null;
+        if (!mounted) return;
+        setState(() => _expired = true);
+      });
+    } else {
+      _release();
       _shown = fresh;
       _ids = ids;
     }
