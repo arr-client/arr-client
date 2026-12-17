@@ -2230,11 +2230,11 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 38 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 39 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **Previous and next artist**, **Album page**, **Track file card**.
+   **Artist page**, **Previous and next artist**, **Filter the albums**, **Album page**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
@@ -2291,6 +2291,14 @@ rename**, **Preview retag** and **Delete a track file**.
   album. **List** goes back, and the choice is still there after the app is closed and the artist opened
   again. With artwork switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads
   the album, type, year, state and tracks as one button: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Filter the albums.** On an artist with many albums of mixed state, look at the chips above the
+  discography. Expect All, Missing, Monitored and Unmonitored, each with its count ("Missing 4"), at least
+  48 dp high and wrapping at large text with no word cut off. Tap **Missing**: the chip turns red with an
+  icon and the word, only the released, monitored albums that lack tracks stay, a group with none is left
+  out, and a line says "N of M albums". The same in the wall of covers. A filter that matches nothing says
+  "No missing albums" with **Show all**; with the server stopped and the page showing saved data it says
+  the albums may be out of date instead. Open another artist: it starts on All. Themes: [ ], [ ], [ ].
+  TalkBack reads each chip with its count and whether it is selected: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Album page.** Open an album. Expect a link to its artist, the monitored switch, the search and
   interactive search, "N of M tracks on disk" with a bar under the header (green when complete, orange otherwise, hidden without tracks), Details (genres, rating, total length, edition in use, disambiguation
   and secondary types, where the server sends them), the links, **Change edition** when there is more than
