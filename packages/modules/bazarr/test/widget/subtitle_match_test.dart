@@ -393,6 +393,46 @@ void main() {
       });
     }
 
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      for (final scale in const [1.0, 1.5, 2.0, 2.5, 3.0]) {
+        testWidgets('lays out 40 long releases in $name at $scale text, '
+            'closed and open', (tester) async {
+          final releases = [for (var i = 0; i < 40; i++) 'R$i.${'x' * 600}'];
+          await _open(
+            tester,
+            width: 320,
+            scale: scale,
+            theme: theme,
+            candidates: [
+              _candidate('provA', 'en', 90, 'tok-a', releases: releases),
+            ],
+          );
+
+          expect(tester.takeException(), isNull);
+          expect(find.textContaining('Also:'), findsNWidgets(alsoLinesShown));
+
+          await tester.ensureVisible(find.text('Show 37 more releases'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Show 37 more releases'));
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          expect(
+            find.text('Show fewer releases', skipOffstage: false),
+            findsOneWidget,
+          );
+          expect(
+            find.textContaining('Also:', skipOffstage: false),
+            findsNWidgets(39),
+          );
+        });
+      }
+    }
+
     testWidgets('shows no button for a few releases', (tester) async {
       await _open(
         tester,
