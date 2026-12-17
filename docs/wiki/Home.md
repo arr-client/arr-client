@@ -12,6 +12,18 @@ These guides describe `main`, which is ahead of the pre-release. The
 say what it holds and what was checked. You can also
 [build the app from source](https://github.com/arr-client/arr-client#build-from-source).
 
+## The Home screen
+
+Home opens on a band, **Needs attention**, above the service tiles and above the Overview. It is there only when something needs you, with one row for each cause, red or orange, each with an icon and words:
+
+- a service that cannot be reached (with **Try again**) or that is signed out (**Fix sign-in** opens its settings), which is shown as one or the other and never as a service with errors;
+- the health errors and the health warnings of a service, which open its page;
+- downloads that failed or are stuck, counted as the Activity queue counts them, for all services in one row that opens the queue with the Warning filter on;
+- requests waiting for approval, for an account that may approve them, which open the requests of that service;
+- torrents a client reports with an error, which open the client's page.
+
+Rows are ordered red before orange, then by name. The band shows five rows and a button, "N more", that opens the Overview, where it shows the rest. A service the app could not read is a row that says so; it is never counted as all clear. When nothing needs you the band is one green line, "Everything is working", with the time of the last read, and only once every service has answered; while the first read runs it says "Checking your services". A service that is turned off is left out. The band reads only what the tiles already read and changes nothing on any server.
+
 ## Guides
 
 - [Getting started](Getting-started): add a service, profiles, HTTP and HTTPS, certificates

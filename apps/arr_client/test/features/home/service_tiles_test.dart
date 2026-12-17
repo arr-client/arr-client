@@ -1,5 +1,6 @@
 library;
 
+import 'package:arr_client/features/home/service_tiles.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,8 +13,24 @@ import 'support.dart';
 
 final noon = DateTime(2026, 11, 26, 12);
 
-Finder tile(String name) =>
-    find.ancestor(of: find.text(name), matching: find.byType(InkWell));
+Finder tile(String name) => find.ancestor(
+  of: find.descendant(of: find.byType(ServiceTile), matching: find.text(name)),
+  matching: find.byType(InkWell),
+);
+
+Future<void> tapTile(WidgetTester tester, String name) async {
+  await tester.scrollUntilVisible(
+    inTiles(name),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(inTiles(name).first);
+  await tester.pump();
+  await tester.tap(inTiles(name).first);
+}
+
+Finder inTiles(String text) =>
+    find.descendant(of: find.byType(ServiceTile), matching: find.text(text));
 
 String location(WidgetTester tester) {
   final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
@@ -53,8 +70,8 @@ void main() {
     await home.pump(tester, overview: false);
 
     expect(find.text('Services'), findsOneWidget);
-    expect(find.text('Films'), findsOneWidget);
-    expect(find.text('Shows'), findsOneWidget);
+    expect(inTiles('Films'), findsOneWidget);
+    expect(inTiles('Shows'), findsOneWidget);
     expect(find.text('2 downloading'), findsOneWidget);
     expect(find.text('1 new today'), findsOneWidget);
     expect(find.text('1 coming up'), findsOneWidget);
