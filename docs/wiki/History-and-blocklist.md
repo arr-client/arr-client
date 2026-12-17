@@ -24,6 +24,10 @@ score, indexer, download client, release group, the server's message or reason, 
 imported to or came from. For a movie, the details show the movie; the list shows it above the
 release name.
 
+A Radarr history row shows the poster of its movie beside the event word and icon, and a Sonarr
+history row keeps its episode still. With third-party artwork switched off, or when the server
+sent no picture, a plain placeholder shows and the app asks for no image.
+
 **Mark as failed** on a grab asks first. The server records the download as failed and adds the
 release to its blocklist; its own settings decide whether it then looks for another release. Items in
 the same download, such as the other episodes of a season pack, are marked with it.
@@ -35,7 +39,9 @@ asks first, and removing an entry means the server may grab that release again.
 
 For Sonarr, **Filters** narrows the list by series and by protocol (torrent or Usenet); for Radarr,
 by protocol, and so for Lidarr, which cannot filter the blocklist itself, so the choice is applied to each
-page that is read. A Radarr entry names its movie.
+page that is read. A Radarr entry names its movie. A Sonarr or Radarr row shows the poster of its series or
+movie, and in select mode the poster stays beside the checkbox; the same placeholder rule applies as in
+History.
 
 The list is read 50 entries at a time. **Select**, then **Select all 120** (the number is how many the
 server has, after the filter) reads the rest first, showing how far it is ("Reading 50 of 120") with a

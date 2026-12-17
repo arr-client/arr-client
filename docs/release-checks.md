@@ -1176,6 +1176,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **History and blocklist filters.** History chips and **Filters** (quality, language, series);
   the detail sheet of an event; the blocklist filters by series and protocol and **Remove selected**
   asking first. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Blocklist posters (#767).** More, Blocklist: each row shows its series' poster (a placeholder when the
+  server sent none); **Select** keeps the poster beside the checkbox and every checkbox stays 48 dp; with
+  third-party artwork off only placeholders show. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the poster is not
+  read). 200%: [ ].
 - [ ] **History and blocklist day headings.** Activity, History and More, Blocklist: Today, Yesterday and
   dated headings, the time alone on each row, an event around midnight under the right day, **Show
   older events** without a repeated heading, relative dates off showing full dates only. Themes: [ ],
@@ -1486,7 +1490,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 34 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 35 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
 1. **Dashboard** and **Shortcuts**, then **Needs attention** (one movie whose download Radarr will not
@@ -1495,7 +1499,8 @@ and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is
    Search**.
 3. **Header and facts**, **Previous and next movie**, **Movie file card**, **Rename files**.
 4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
-5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **Calendar
+5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **History and
+   blocklist posters**, **Calendar
    options** (on 5.6 and on 7.0.3, for the Wanted sort keys).
 6. **Statistics**, **Status, scheduled tasks, updates, events**, **Server commands**.
 7. **Import existing movies**, **Import lists**, **Discover movies** (with a Seerr), **Facts on a movie
@@ -1570,6 +1575,12 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   deleted, File renamed, Download ignored), quality and language; the blocklist by protocol; the detail
   sheet of a history row names the movie and only fields the server sent. Expect paging to stay honest.
   There is no date range. TalkBack: [ ]. 200%: [ ].
+- [ ] **History and blocklist posters (#767).** Activity, History: each movie event shows the movie's
+  poster beside the event word and its icon in the state colour (Download failed in the error colour);
+  a movie without a poster shows the placeholder. More, Blocklist: each row shows its movie's poster; **Select**
+  keeps the poster beside the checkbox and every checkbox stays 48 dp. Switch third-party artwork off:
+  placeholders only, and the server log shows no picture request. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the
+  poster is not read). 200%: [ ].
 - [ ] **Needs attention.** A download Radarr will not import (import blocked, failed, stalled client)
   reads Needs attention on the tile, the dashboard and the Activity badge, never Downloading.
 - [ ] **Movie queue.** With a Radarr download in the queue, the queue row, the Downloading block on the

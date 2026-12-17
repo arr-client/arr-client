@@ -135,7 +135,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | History filters (event type, series, quality, language) | Filter menu. | Done | `history/history_controls.dart`, `history_filter_controller.dart`, `history_kinds.dart`; #308 | #273 (closed) | Asked of the server, so paging stays honest. |
 | History event details | Details modal. | Done | `history/history_details.dart`, `history_event_tile.dart`; #308 | #273 (closed) | |
 | Mark as failed | Row action. | Done | `activity/history/mark_failed.dart` | none | |
-| Blocklist list, remove, bulk remove | Table. | Done | `activity/history/blocklist_screen.dart`, `blocklist_removal.dart` | none | |
+| Blocklist list, remove, bulk remove | Table. | Done | `activity/history/blocklist_screen.dart`, `blocklist_removal.dart`; `history_posters_test.dart` | none | Each row shows its series' poster from the embedded `series` (no extra request), also beside the checkbox in select mode; with third-party artwork off a placeholder shows (#767). |
 | Blocklist filters, clear all | Filter. | Done | `blocklist_screen.dart` (select all, then remove), `history_controls.dart`; #308 | #273 (closed) | Clear all is select all of the filtered list, then remove. |
 
 ### Wanted

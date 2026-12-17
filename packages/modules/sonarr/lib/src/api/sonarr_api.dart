@@ -249,6 +249,7 @@ final class SonarrApi {
     if (_excludes(filter.series)) return Ok(_nothing(page));
     final result = await _shared.blocklist(
       page: page,
+      images: (record) => embeddedSeriesImages(record['series']),
       filter: {
         if (_seriesIds(filter.series, instanceId) case final ids
             when ids.isNotEmpty)
