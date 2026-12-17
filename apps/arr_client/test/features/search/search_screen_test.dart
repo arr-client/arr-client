@@ -143,11 +143,17 @@ class SearchModule extends FakeModule {
     this.itemKinds,
     this.explained = false,
     bool discovery = false,
+    this.libraries = const {},
   }) : super(
-         offers: {discovery ? CapabilityKind.discovery : CapabilityKind.lookup},
+         offers: {
+           discovery ? CapabilityKind.discovery : CapabilityKind.lookup,
+           if (libraries.isNotEmpty) CapabilityKind.library,
+         },
        );
 
   final Map<String, Server> servers;
+
+  final Map<String, LibraryProvider> libraries;
 
   final Set<MediaKind>? itemKinds;
 
@@ -162,6 +168,7 @@ class SearchModule extends FakeModule {
             ? _ExplainedLookup(server, itemKinds ?? {itemKind})
             : _Lookup(server, itemKinds ?? {itemKind}),
       const (DiscoveryProvider) => _Discovery(server, context.instance.id),
+      const (LibraryProvider) => libraries[context.instance.name],
       _ => null,
     };
     return found as T?;
@@ -192,12 +199,19 @@ class Search {
       'Shows': 'shows',
     },
     Size size = const Size(400, 800),
+    Map<String, LibraryProvider> movieLibraries = const {},
+    Map<String, LibraryProvider> showLibraries = const {},
   }) async {
     usePhone(tester, size);
     final servers = <String, Server>{};
     final modules = {
-      'movies': SearchModule('movies', servers),
-      'shows': SearchModule('shows', servers, itemKind: MediaKind.series),
+      'movies': SearchModule('movies', servers, libraries: movieLibraries),
+      'shows': SearchModule(
+        'shows',
+        servers,
+        itemKind: MediaKind.series,
+        libraries: showLibraries,
+      ),
       'requests': SearchModule('requests', servers, discovery: true),
       for (final kind in _musicAndBooks)
         kind.name: SearchModule(kind.name, servers, itemKind: kind),
