@@ -45,14 +45,21 @@ List<SubtitleCandidate> bestMatchFirst(List<SubtitleCandidate> candidates) {
   return [for (final (_, candidate) in indexed) candidate];
 }
 
+const videoNameLongest = 120;
+
+const alsoLinesShown = 2;
+
 String? videoFileName(String? path) {
   if (path == null) return null;
-  final parts = path
-      .split(RegExp(r'[/\\]'))
-      .map(serverText)
-      .whereType<String>()
-      .toList();
-  return parts.isEmpty ? null : parts.last;
+  final name = path.split(RegExp(r'[/\\]')).last.trim();
+  final runes = name.runes.toList();
+  if (runes.length <= videoNameLongest) return serverText(name);
+  final tail = (videoNameLongest - 1) ~/ 2;
+  final head = videoNameLongest - 1 - tail;
+  return serverText(
+    '${String.fromCharCodes(runes.take(head))}…'
+    '${String.fromCharCodes(runes.skip(runes.length - tail))}',
+  );
 }
 
 extension MatchLook on MatchBand {

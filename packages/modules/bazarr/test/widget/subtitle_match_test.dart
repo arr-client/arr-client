@@ -195,9 +195,27 @@ void main() {
     test('is the end of the path', () {
       expect(videoFileName('/media/films/A.Film.mkv'), 'A.Film.mkv');
       expect(videoFileName(r'C:\films\A.Film.mkv'), 'A.Film.mkv');
-      expect(videoFileName('/media/films/'), 'films');
+      expect(videoFileName('/media/films/'), isNull);
+      expect(videoFileName(r'C:\films\'), isNull);
       expect(videoFileName(null), isNull);
       expect(videoFileName('/'), isNull);
+    });
+
+    test('keeps the start and the extension of a very long name', () {
+      final long = '${'A' * 300}.Middle.${'B' * 300}.2160p-GRP.mkv';
+
+      final shown = videoFileName('/media/$long')!;
+
+      expect(shown.runes.length, videoNameLongest);
+      expect(shown, startsWith('AAAA'));
+      expect(shown, endsWith('2160p-GRP.mkv'));
+      expect(shown, contains('…'));
+    });
+
+    test('leaves a name at the limit whole', () {
+      final name = '${'a' * (videoNameLongest - 4)}.mkv';
+
+      expect(videoFileName('/m/$name'), name);
     });
   });
 
@@ -301,6 +319,136 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('/media'), findsNothing);
+    });
+
+    testWidgets('names nothing when the path ends in a slash', (tester) async {
+      await _open(tester, videoPath: '/media/films/');
+
+      expect(find.textContaining('Your video'), findsNothing);
+    });
+
+    testWidgets('shows a few further releases and counts the rest', (
+      tester,
+    ) async {
+      final releases = [for (var i = 0; i < 40; i++) 'Show.Release.$i-GRP'];
+      await _open(
+        tester,
+        width: 320,
+        scale: 3,
+        candidates: [
+          _candidate('provA', 'en', 90, 'tok-a', releases: releases),
+        ],
+      );
+
+      expect(find.text('Release: Show.Release.0-GRP'), findsOneWidget);
+      expect(find.textContaining('Also:'), findsNWidgets(alsoLinesShown));
+      expect(find.text('Also: Show.Release.2-GRP'), findsOneWidget);
+      expect(find.text('Also: Show.Release.3-GRP'), findsNothing);
+      expect(find.text('Show 37 more releases'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Show 37 more releases'));
+      await tester.tap(find.text('Show 37 more releases'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Show 37 more releases'), findsNothing);
+      expect(find.text('Show fewer releases'), findsOneWidget);
+      expect(
+        find.textContaining('Also:', skipOffstage: false),
+        findsNWidgets(39),
+      );
+      expect(
+        find.text('Also: Show.Release.39-GRP', skipOffstage: false),
+        findsOneWidget,
+      );
+
+      await tester.drag(find.byType(ListView), const Offset(0, -20000));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show fewer releases'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Also:', skipOffstage: false),
+        findsNWidgets(alsoLinesShown),
+      );
+    });
+
+    for (final scale in const [1.0, 1.5, 2.0, 2.5, 3.0]) {
+      testWidgets('lays out 40 releases at 320 dp and $scale text', (
+        tester,
+      ) async {
+        final releases = [for (var i = 0; i < 40; i++) 'Show.Release.$i-GRP'];
+        await _open(
+          tester,
+          width: 320,
+          scale: scale,
+          candidates: [
+            _candidate('provA', 'en', 90, 'tok-a', releases: releases),
+          ],
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.textContaining('Also:'), findsNWidgets(alsoLinesShown));
+        expect(find.textContaining('Show 37 more'), findsOneWidget);
+        final size = tester.getSize(find.textContaining('Show 37 more'));
+        expect(size.height, greaterThan(0));
+      });
+    }
+
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      for (final scale in const [1.0, 1.5, 2.0, 2.5, 3.0]) {
+        testWidgets('lays out 40 long releases in $name at $scale text, '
+            'closed and open', (tester) async {
+          final releases = [for (var i = 0; i < 40; i++) 'R$i.${'x' * 600}'];
+          await _open(
+            tester,
+            width: 320,
+            scale: scale,
+            theme: theme,
+            candidates: [
+              _candidate('provA', 'en', 90, 'tok-a', releases: releases),
+            ],
+          );
+
+          expect(tester.takeException(), isNull);
+          expect(find.textContaining('Also:'), findsNWidgets(alsoLinesShown));
+
+          await tester.ensureVisible(find.text('Show 37 more releases'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Show 37 more releases'));
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          expect(
+            find.text('Show fewer releases', skipOffstage: false),
+            findsOneWidget,
+          );
+          expect(
+            find.textContaining('Also:', skipOffstage: false),
+            findsNWidgets(39),
+          );
+        });
+      }
+    }
+
+    testWidgets('shows no button for a few releases', (tester) async {
+      await _open(
+        tester,
+        candidates: [
+          _candidate(
+            'provA',
+            'en',
+            90,
+            'tok-a',
+            releases: ['a.one', 'b.two', 'c.three'],
+          ),
+        ],
+      );
+
+      expect(find.textContaining('Also:'), findsNWidgets(2));
+      expect(find.textContaining('more release'), findsNothing);
     });
 
     testWidgets('names nothing when the server sent no path', (tester) async {

@@ -3233,8 +3233,8 @@ The steps that only a real server and a working provider can answer are **Search
   matches and what does not. An empty answer is worded and offers **Providers**. **Search again** asks again. TalkBack: [ ]. 200%: [ ].
 - [ ] **Match words, release names and the order (#722).** In the manual search each candidate starts with a coloured chip and a percentage: Good match
   (80% and over, green, check icon), Fair match (60% to 79%, orange, warning icon) or Weak match (under 60%, red, error icon), then the provider, the
-  language, the release name (further releases on lines beginning "Also"), the uploader when Bazarr sent one, and what matches. The line above the list
-  writes the bands, and "Your video" names the file of the title, to compare with the release names; with no path from Bazarr it is left out. Best match
+  language, the release name (up to two further releases on lines beginning "Also", then **Show N more releases** and **Show fewer releases**), the uploader when Bazarr sent one, and what matches. The line above the list
+  writes the bands, and "Your video" names the file of the title, to compare with the release names (a very long name is cut in the middle and keeps its extension); with no path from Bazarr, or a path ending in a slash, it is left out. Best match
   first is the default; **Server order** restores Bazarr's order. A score outside 0 to 100 shows "Score: N" with no colour. A long release name wraps.
   Download still names its language and provider. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one item per row, starting with the match word). 200%: [ ]. 300%: [ ].
 - [ ] **Download one candidate.** Choose one for a language that has no file: it is sent at once, with no question, and reads "requested" for that candidate, once. A refused one can be tried again; one with no answer
