@@ -48,7 +48,7 @@ profile needs a movie or series service to link.
   is complete is collapsed; tap a heading to open or close it (TalkBack reads, for example,
   "Complete, Season 3, 10 of 10 episodes have every subtitle, collapsed"). The choice is kept only
   while the screen is open. Each episode is tinted and badged the same way, with "Missing: en, fr"
-  and its number of subtitle files; an episode whose video file Bazarr does not list reads **No
+  and its number of subtitle files (a heading also says how many episodes have no file or are not monitored, and while Bazarr's language profile for the series has not been read nothing is called complete); an episode whose video file Bazarr does not list reads **No
   file** in grey, because nothing can be searched for it. **Missing only** hides what is complete,
   and says how many episodes it hides; when nothing is missing it says "Every episode has every
   subtitle" and offers **Show all episodes**. Tapping an episode opens it as before. The counts are

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bazarr/bazarr_module.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,11 +59,31 @@ List<Map<String, Object?>> _show() => [
   _episode(7, season: null, missing: [_plain]),
 ];
 
+class _Held extends FakeBazarr {
+  _Held(this.gate);
+
+  final Completer<void> gate;
+
+  @override
+  Future<Result<ServiceResponse, HttpError>> send(
+    ServiceRequest request,
+  ) async {
+    final answer = await super.send(request);
+    if (asked(request) == 'GET series') await gate.future;
+    return answer;
+  }
+}
+
 FakeBazarr _server(
   List<Map<String, Object?>> episodes, {
   bool noProfile = false,
+  bool seriesFails = false,
+  Completer<void>? gate,
 }) {
-  final server = FakeBazarr();
+  final server = gate == null ? FakeBazarr() : _Held(gate);
+  if (seriesFails) {
+    server.routes['GET series'] = failedAnswer(const Unreachable());
+  }
   if (noProfile) {
     server.routes['GET series'] = jsonAnswer(fixture('series_no_profile'));
   }
@@ -76,11 +98,21 @@ Future<Harness> _open(
   double textScale = 1,
   ThemeData? theme,
   bool noProfile = false,
+  bool seriesFails = false,
+  Completer<void>? gate,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final harness = Harness(latest, _server(episodes, noProfile: noProfile));
+  final harness = Harness(
+    latest,
+    _server(
+      episodes,
+      noProfile: noProfile,
+      seriesFails: seriesFails,
+      gate: gate,
+    ),
+  );
   final module = BazarrModule();
   final router = GoRouter(
     initialLocation: _series,
@@ -341,6 +373,75 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Every episode has every subtitle'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('does not call episodes complete while the profile is loading', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final gate = Completer<void>();
+    await _open(
+      tester,
+      [_episode(1), _episode(2, season: 2)],
+      noProfile: true,
+      gate: gate,
+    );
+
+    expect(find.text('Complete'), findsNothing);
+    expect(find.text('Language profile not read'), findsWidgets);
+    expect(find.textContaining('Ep 1'), findsOneWidget);
+    expect(find.textContaining('have every subtitle'), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Language profile not read'), findsNothing);
+    expect(find.text('No language profile'), findsWidgets);
+    expect(find.text('Complete'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('does not call episodes complete when the profile read fails', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, [
+      _episode(1),
+      _episode(2, season: 2),
+    ], seriesFails: true);
+
+    expect(find.text('Complete'), findsNothing);
+    expect(find.text('Language profile not read'), findsWidgets);
+    expect(
+      find.text(
+        'Complete cannot be told until the language profile is read. '
+        'Refresh to try again.',
+      ),
+      findsWidgets,
+    );
+    expect(find.textContaining('Ep 1'), findsOneWidget);
+    expect(find.textContaining('Ep 2'), findsOneWidget);
+
+    await _tap(tester, find.widgetWithText(FilterChip, 'Missing only'));
+    expect(find.text('Every episode has every subtitle'), findsNothing);
+    expect(find.textContaining('has not been read'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('says how many episodes of a season are not monitored', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final show = [_episode(1), _episode(2), _episode(3)];
+    show[2]['monitored'] = false;
+    await _open(tester, show);
+
+    expect(find.text('1 episode not monitored'), findsOneWidget);
+    expect(find.text('2 of 3 episodes have every subtitle'), findsOneWidget);
+    expect(
+      _heading('^Complete, Season 1, .*, 1 episode not monitored, '),
+      findsOneWidget,
+    );
     semantics.dispose();
   });
 

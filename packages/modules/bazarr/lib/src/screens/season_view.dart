@@ -15,14 +15,16 @@ enum EpisodeState {
   noFile,
   unmonitored,
   noProfile,
+  profileUnknown,
 }
 
-EpisodeState episodeStateOf(SubtitleTitle episode, {bool hasProfile = true}) {
-  if (!hasProfile) return EpisodeState.noProfile;
+EpisodeState episodeStateOf(SubtitleTitle episode, {bool? hasProfile = true}) {
+  if (hasProfile == false) return EpisodeState.noProfile;
   if (episode.hasVideoFile == false) return EpisodeState.noFile;
   if (episode.monitored == false) return EpisodeState.unmonitored;
   return switch (missingKindOf(episode.missing)) {
-    WantedKind.none => EpisodeState.complete,
+    WantedKind.none =>
+      hasProfile == null ? EpisodeState.profileUnknown : EpisodeState.complete,
     WantedKind.missing => EpisodeState.missing,
     WantedKind.extrasOnly => EpisodeState.extrasOnly,
   };
@@ -32,7 +34,7 @@ bool needsSubtitles(EpisodeState state) =>
     state == EpisodeState.missing || state == EpisodeState.extrasOnly;
 
 final class SeasonGroup {
-  SeasonGroup(this.season, this.episodes, {bool hasProfile = true})
+  SeasonGroup(this.season, this.episodes, {bool? hasProfile = true})
     : states = [
         for (final episode in episodes)
           episodeStateOf(episode, hasProfile: hasProfile),
@@ -61,10 +63,13 @@ final class SeasonGroup {
 
   int get noProfile => count(EpisodeState.noProfile);
 
+  int get profileUnknown => count(EpisodeState.profileUnknown);
+
   EpisodeState get state {
     if (missing > 0) return EpisodeState.missing;
     if (extrasOnly > 0) return EpisodeState.extrasOnly;
     if (noProfile > 0) return EpisodeState.noProfile;
+    if (profileUnknown > 0) return EpisodeState.profileUnknown;
     if (complete > 0) return EpisodeState.complete;
     return unmonitored > 0 ? EpisodeState.unmonitored : EpisodeState.noFile;
   }
@@ -76,7 +81,7 @@ List<SeasonGroup> groupBySeason(
   List<SubtitleTitle> episodes, {
   SeasonOrder order = seasonOrder,
   bool missingOnly = false,
-  bool hasProfile = true,
+  bool? hasProfile = true,
 }) {
   final bySeason = <int?, List<SubtitleTitle>>{};
   for (final episode in episodes) {
@@ -99,7 +104,7 @@ List<SeasonGroup> groupBySeason(
   ];
 }
 
-int hiddenByFilter(List<SubtitleTitle> episodes, {bool hasProfile = true}) =>
+int hiddenByFilter(List<SubtitleTitle> episodes, {bool? hasProfile = true}) =>
     episodes
         .where(
           (episode) =>

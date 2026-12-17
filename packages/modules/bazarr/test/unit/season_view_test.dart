@@ -175,6 +175,25 @@ void main() {
     expect(hiddenByFilter(episodes, hasProfile: false), 2);
   });
 
+  test('an unread profile is not complete and does not collapse', () {
+    final episodes = [_episode(1, missing: const [])];
+    final group = groupBySeason(episodes, hasProfile: null).single;
+    expect(group.state, EpisodeState.profileUnknown);
+    expect(group.complete, 0);
+    expect(group.collapsedByDefault, isFalse);
+    expect(
+      groupBySeason(episodes, missingOnly: true, hasProfile: null),
+      isEmpty,
+    );
+    final lacking = [
+      _episode(2, missing: [_plain]),
+    ];
+    expect(
+      groupBySeason(lacking, hasProfile: null).single.state,
+      EpisodeState.missing,
+    );
+  });
+
   test('reads monitored from the episode and keeps unmonitored apart', () {
     final record = records('episodes_series_1').first;
     expect(episodeTitle(record).monitored, isTrue);

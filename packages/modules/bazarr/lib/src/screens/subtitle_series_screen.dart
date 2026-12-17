@@ -49,6 +49,11 @@ _Look _episodeLook(
       tone: colors.unmonitored,
       word: strings.browseNotMonitored,
     ),
+    EpisodeState.profileUnknown => (
+      icon: Icons.help_outline,
+      tone: colors.unmonitored,
+      word: strings.profileUnknownWord,
+    ),
     EpisodeState.noProfile => (
       icon: Icons.block,
       tone: colors.needsAttention,
@@ -93,11 +98,17 @@ final class _Controls extends _Item {
 }
 
 final class _Nothing extends _Item {
-  const _Nothing({required this.skipped, required this.noProfile});
+  const _Nothing({
+    required this.skipped,
+    required this.noProfile,
+    required this.profileUnknown,
+  });
 
   final int skipped;
 
   final bool noProfile;
+
+  final bool profileUnknown;
 }
 
 final class _Season extends _Item {
@@ -132,7 +143,7 @@ class _SubtitleSeriesScreenState extends ConsumerState<SubtitleSeriesScreen> {
 
   MediaKey get target => widget.target;
 
-  List<_Item> _items(List<SubtitleTitle> episodes, {required bool profile}) {
+  List<_Item> _items(List<SubtitleTitle> episodes, {required bool? profile}) {
     final groups = groupBySeason(
       episodes,
       missingOnly: _missingOnly,
@@ -154,7 +165,8 @@ class _SubtitleSeriesScreenState extends ConsumerState<SubtitleSeriesScreen> {
                     episodeStateOf(episode) == EpisodeState.unmonitored,
               )
               .length,
-          noProfile: !profile,
+          noProfile: profile == false,
+          profileUnknown: profile == null,
         ),
       );
     }
@@ -199,9 +211,10 @@ class _SubtitleSeriesScreenState extends ConsumerState<SubtitleSeriesScreen> {
             onRetry: () => unawaited(refresh()),
             itemId: target.media,
             builder: (context, episodes, {required isStale}) {
-              final profile =
-                  ref.watch(seriesTitleProvider(target)).value?.hasProfile !=
-                  false;
+              final profile = ref
+                  .watch(seriesTitleProvider(target))
+                  .value
+                  ?.hasProfile;
               final items = _items(episodes, profile: profile);
               return LayoutBuilder(
                 builder: (context, constraints) => ListView.builder(
@@ -225,10 +238,15 @@ class _SubtitleSeriesScreenState extends ConsumerState<SubtitleSeriesScreen> {
                         onChanged: (value) =>
                             setState(() => _missingOnly = value),
                       ),
-                      _Nothing(:final skipped, :final noProfile) =>
+                      _Nothing(
+                        :final skipped,
+                        :final noProfile,
+                        :final profileUnknown,
+                      ) =>
                         _NothingMissing(
                           skipped: skipped,
                           noProfile: noProfile,
+                          profileUnknown: profileUnknown,
                           onShowAll: () => setState(() => _missingOnly = false),
                         ),
                       _Season(:final group, :final open) => _SeasonHeading(
@@ -330,12 +348,15 @@ class _NothingMissing extends StatelessWidget {
   const _NothingMissing({
     required this.skipped,
     required this.noProfile,
+    required this.profileUnknown,
     required this.onShowAll,
   });
 
   final int skipped;
 
   final bool noProfile;
+
+  final bool profileUnknown;
 
   final VoidCallback onShowAll;
 
@@ -352,6 +373,8 @@ class _NothingMissing extends StatelessWidget {
             child: Text(
               noProfile
                   ? strings.missingOnlyNoProfile
+                  : profileUnknown
+                  ? strings.missingOnlyProfileUnknown
                   : skipped == 0
                   ? strings.missingOnlyNone
                   : strings.missingOnlyNoneSkipped(skipped),
@@ -387,9 +410,15 @@ class _SeasonHeading extends StatelessWidget {
     final look = _seasonLook(context, strings, group);
     final tone = look.tone;
     final name = _seasonName(strings, group.season);
-    final coverage = strings.browseEpisodesCovered(group.complete, group.total);
+    final coverage = group.state == EpisodeState.profileUnknown
+        ? strings.profileUnknownNote
+        : strings.browseEpisodesCovered(group.complete, group.total);
     final withoutFile = group.noFile > 0 && group.noFile < group.total
         ? strings.seasonWithoutFile(group.noFile)
+        : null;
+    final notMonitored =
+        group.unmonitored > 0 && group.unmonitored < group.total
+        ? strings.seasonNotMonitored(group.unmonitored)
         : null;
     final onTone = theme.textTheme.bodyMedium?.copyWith(
       color: tone.onContainer,
@@ -397,7 +426,7 @@ class _SeasonHeading extends StatelessWidget {
     final spoken = strings.seasonHeadingLabel(
       look.word,
       name,
-      [coverage, ?withoutFile].join(', '),
+      [coverage, ?withoutFile, ?notMonitored].join(', '),
       open ? strings.seasonExpanded : strings.seasonCollapsed,
     );
     return Padding(
@@ -455,6 +484,8 @@ class _SeasonHeading extends StatelessWidget {
                                   Text(coverage, style: onTone),
                                   if (withoutFile != null)
                                     Text(withoutFile, style: onTone),
+                                  if (notMonitored != null)
+                                    Text(notMonitored, style: onTone),
                                 ],
                               ),
                             ),
