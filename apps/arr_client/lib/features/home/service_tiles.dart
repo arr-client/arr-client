@@ -14,6 +14,7 @@ import '../activity/queue/queue_view_controller.dart';
 import '../activity/queue/queue_watch.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
+import 'attention_band.dart';
 import 'dashboard/client_board_poll.dart';
 import 'home_data.dart';
 import 'home_freshness.dart';
@@ -70,6 +71,7 @@ class ServiceTiles extends ConsumerWidget {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(margin, 8, margin, 24),
                     children: [
+                      AttentionBand(instances: instances),
                       if (tiles.isEmpty)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 24),

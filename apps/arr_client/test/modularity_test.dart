@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:arr_client/app/app.dart';
 import 'package:arr_client/app/composition.dart';
 import 'package:arr_client/app/modules.dart';
+import 'package:arr_client/features/home/service_tiles.dart';
 import 'package:arr_client/features/search/search_notifier.dart';
 import 'package:core/core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -340,8 +341,12 @@ void main() {
       await open(tester, 'Library');
       expect(tabs(tester), ['Movies']);
       await open(tester, 'Home');
-      expect(find.text('Samples'), findsOneWidget);
-      expect(find.text('Warning'), findsOneWidget);
+      Finder inTile(String text) => find.descendant(
+        of: find.byType(ServiceTile),
+        matching: find.text(text),
+      );
+      expect(inTile('Samples'), findsOneWidget);
+      expect(inTile('Warning'), findsOneWidget);
       await tester.tap(find.text('Overview'));
       await tester.pumpAndSettle();
       expect(find.text(_unwell), findsOneWidget);

@@ -3811,6 +3811,14 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **A long synopsis.** The synopsis folds to four lines with **Show more**, opens in full and folds again with **Show less**; at 300% text on a narrow phone nothing is cut off. TalkBack: [ ].
 - [ ] **Trailer and teaser.** On a title whose server lists a YouTube trailer, **Watch the trailer on YouTube** asks first, **Cancel** opens nothing and **Open** opens YouTube or the browser outside the app. A title with no YouTube video shows no button. TalkBack: [ ].
 
+## Needs attention band on Home (#725): device checklist
+
+- [ ] **The band with a service down, one signed out and one with a health error.** On Home, above the tiles, a band says Needs attention with the number of rows; each row has an icon, words and the service's name, red before orange, then by name. Cannot be reached has Try again; Signed out says Fix sign-in and opens that service's settings; a health row opens the service page, where the same number of errors is listed. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the heading is announced when the number of rows changes, not on every refresh; a row is read as what is wrong, then the service). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Downloads, requests and torrents.** With a failed download in Sonarr and another in Radarr, one row says "2 downloads need attention" with both names and opens Activity with the Warning filter on, listing exactly those two. With Seerr as an account that approves requests, "N requests waiting for approval" opens its request list; with an errored torrent in qBittorrent, "N torrents with an error" opens its page. TalkBack: [ ].
+- [ ] **More than five rows.** With six causes, five rows show and "1 more" opens the Overview, where it shows the sixth and Show fewer; at 150% text and more only two rows show, with the button for the rest. TalkBack: [ ].
+- [ ] **All clear, and not before.** With every service healthy the band is one green line with a check icon, "Everything is working, read at" the time. While the app starts it says "Checking your services" and never the green line; with one service switched off it is left out; with every service switched off there is no band. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+- [ ] **Profile switching.** Switch to a profile whose services are all well: the band changes to the green line, and back. TalkBack: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
