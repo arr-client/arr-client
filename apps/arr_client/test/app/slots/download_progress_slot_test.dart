@@ -379,37 +379,39 @@ void main() {
     await app.stop(tester);
   });
 
-  for (final brightness in Brightness.values)
-    for (final scale in [1.0, 2.0, 3.0]) {
-      testWidgets('fits large text at $scale in $brightness', (tester) async {
-        tester.platformDispatcher.textScaleFactorTestValue = scale;
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        tester.platformDispatcher.platformBrightnessTestValue = brightness;
-        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-        final semantics = tester.ensureSemantics();
-        await start(tester, size: const Size(320, 640));
-        films.items = [
-          movie(1, 7, downloadId: 'abc'),
-          movie(2, 7, downloadId: 'abc'),
-          entry(
-            3,
-            'Stuck release',
-            status: QueueStatus.failed,
-            trackedState: TrackedState.failed,
-            severity: QueueSeverity.error,
-            messages: ['The download failed with a long reason'],
-            itemRef: refTo(MediaKind.movie, 7),
-          ),
-        ];
-        client.torrents = [torrent('abc', eta: const Duration(days: 3))];
+  for (final (brightness, scale) in [
+    for (final brightness in Brightness.values)
+      for (final scale in [1.0, 2.0, 3.0]) (brightness, scale),
+  ]) {
+    testWidgets('fits large text at $scale in $brightness', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final semantics = tester.ensureSemantics();
+      await start(tester, size: const Size(320, 640));
+      films.items = [
+        movie(1, 7, downloadId: 'abc'),
+        movie(2, 7, downloadId: 'abc'),
+        entry(
+          3,
+          'Stuck release',
+          status: QueueStatus.failed,
+          trackedState: TrackedState.failed,
+          severity: QueueSeverity.error,
+          messages: ['The download failed with a long reason'],
+          itemRef: refTo(MediaKind.movie, 7),
+        ),
+      ];
+      client.torrents = [torrent('abc', eta: const Duration(days: 3))];
 
-        await badgeReads(tester);
-        await open(tester, MediaKind.movie, 7);
+      await badgeReads(tester);
+      await open(tester, MediaKind.movie, 7);
 
-        expect(find.text(title), findsOneWidget);
-        await expectAccessibleThroughout(tester);
-        semantics.dispose();
-        await app.stop(tester);
-      });
-    }
+      expect(find.text(title), findsOneWidget);
+      await expectAccessibleThroughout(tester);
+      semantics.dispose();
+      await app.stop(tester);
+    });
+  }
 }

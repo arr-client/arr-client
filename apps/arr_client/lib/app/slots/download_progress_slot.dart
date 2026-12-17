@@ -36,9 +36,7 @@ class DownloadProgressSlot extends ConsumerWidget {
       watch: (ref) => ref.read(queueProvider.notifier).watch(item.instanceId),
       child: _Downloads(
         item,
-        hasClients: scope
-            .providers(CapabilityKind.downloadProgress)
-            .isNotEmpty,
+        hasClients: scope.providers(CapabilityKind.downloadProgress).isNotEmpty,
       ),
     );
   }
