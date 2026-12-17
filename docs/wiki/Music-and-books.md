@@ -219,8 +219,8 @@ and no Calibre library was tried. Both are listed as partly verified in
   cutoff is met, the date added, the size and the audio facts the server sends.
 - A book that belongs to a series shows a **Series** section on its page: the series name, **Book N of M**
   and a strip of portrait covers in series order, each with its place, title and state in a word, an icon and
-  its colour, the open book marked **This book** in its place. A tap on a book of the library opens that
-  book; a book this phone has not saved reads **Not in your library** and does not open. The series is one
+  its colour, the open book marked **This book** in its place. A tap on a book opens it; a book this
+  phone has not saved shows its place and **State not read** and still opens. The series is one
   request, made when the page opens (the author's series list); the books come from what the phone saved,
   so books saved more than a day ago show no state, with a line saying so. If the request fails the
   section says why and offers **Retry**, and the rest of the page is unchanged. A series of more than 40

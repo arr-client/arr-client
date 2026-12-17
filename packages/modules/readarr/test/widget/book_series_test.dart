@@ -243,19 +243,72 @@ void main() {
       expect(server.requests, isEmpty);
     });
 
-    testWidgets('a book the device has not saved says so and is not a link', (
-      tester,
-    ) async {
+    testWidgets('a book the phone has not saved shows its place and a state '
+        'not read, and opens', (tester) async {
       _view(tester);
       final server = _held();
       server.series.single['links'] = _links([..._order, 90]);
       await _open(tester, server);
-      server.requests.clear();
 
-      expect(find.text('Not in your library'), findsOneWidget);
-      await tester.tap(find.text('Not in your library'));
+      expect(find.text('State not read'), findsOneWidget);
+      expect(find.textContaining('library'), findsNothing);
+      await tester.tap(find.text('State not read'));
       await tester.pumpAndSettle();
-      expect(server.requests, isEmpty);
+      expect(
+        server.requests.map((request) => request.path),
+        contains('api/v1/book/90'),
+      );
+    });
+
+    testWidgets('a book opened with nothing saved shows every place, opens '
+        'its siblings and asks for no book of its own', (tester) async {
+      _view(tester);
+      final server = _held();
+      await _open(tester, server, cached: false);
+
+      expect(find.text('Book 3 of 8'), findsOneWidget);
+      expect(find.text('State not read'), findsNWidgets(7));
+      expect(find.text('This book'), findsOneWidget);
+      expect(find.textContaining('library'), findsNothing);
+      expect(_reads(server, 'series'), 1);
+      expect(_reads(server, 'book'), 0);
+      final single = {
+        for (final request in server.requests)
+          if (RegExp(r'^api/v1/book/\d+$').hasMatch(request.path)) request.path,
+      };
+      expect(single, {'api/v1/book/1'});
+
+      await tester.tap(find.text('Book 0.6'));
+      await tester.pumpAndSettle();
+      expect(
+        server.requests.map((request) => request.path),
+        contains('api/v1/book/5'),
+      );
+      expect(server.writes, isEmpty);
+    });
+
+    testWidgets('a book listed twice is one tile and one place', (
+      tester,
+    ) async {
+      _view(tester);
+      final server = _held();
+      server.series.single['links'] = _links([3, 5, 1, 5, 2, 1]);
+      await _open(tester, server);
+
+      expect(find.text('Book 3 of 4'), findsOneWidget);
+      expect(find.text('This book'), findsOneWidget);
+      expect(_title(5), findsOneWidget);
+      expect(_title(1), findsOneWidget);
+    });
+
+    testWidgets('the open book listed first is that book', (tester) async {
+      _view(tester);
+      final server = _held();
+      server.series.single['links'] = _links([1, 3, 1]);
+      await _open(tester, server);
+
+      expect(find.text('Book 1 of 2'), findsOneWidget);
+      expect(find.text('This book'), findsOneWidget);
     });
 
     testWidgets('a series of several authors keeps the books of others in '
@@ -266,7 +319,7 @@ void main() {
       await _open(tester, server);
 
       expect(find.text('Book 2 of 3'), findsOneWidget);
-      expect(find.text('Not in your library'), findsNWidgets(2));
+      expect(find.text('State not read'), findsNWidgets(2));
       expect(_title(1), findsOneWidget);
     });
 
@@ -357,7 +410,7 @@ void main() {
       final server = _held();
       server.series.single['links'] = _links([
         1,
-        for (var index = 0; index < 60; index++) 5000 + index,
+        for (var index = 0; index < 200; index++) 5000 + index,
       ]);
       await _open(tester, server);
       await _toStrip(tester);
@@ -556,7 +609,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('a book that is not in the library says so aloud', (
+    testWidgets('a book the phone has not saved says its state is not read', (
       tester,
     ) async {
       _view(tester);
@@ -566,8 +619,14 @@ void main() {
       await _open(tester, server);
 
       expect(
-        find.bySemanticsLabel(RegExp(r'^Book 2, Not in your library$')),
+        find.bySemanticsLabel(RegExp(r'^Book 2, State not read$')),
         findsOneWidget,
+      );
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel(RegExp(r'^Book 2, State not read$')),
+        ),
+        isSemantics(isButton: true, hasTapAction: true),
       );
       semantics.dispose();
     });
@@ -609,6 +668,30 @@ void main() {
             semantics.dispose();
           });
         }
+
+        testWidgets('with nothing saved', (tester) async {
+          _view(tester, narrowWidth, 640);
+          final semantics = tester.ensureSemantics();
+          await _open(
+            tester,
+            _held(),
+            textScale: scale,
+            trueBlack: trueBlack,
+            dark: dark,
+            cached: false,
+          );
+          await _toStrip(tester);
+
+          expect(find.text('Book 3 of 8'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await expectAccessibleThroughout(
+            tester,
+            scrollable: _vertical,
+            bothThemes: false,
+            pages: 120,
+          );
+          semantics.dispose();
+        });
 
         testWidgets('with saved books over a day old and a book not saved', (
           tester,

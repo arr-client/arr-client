@@ -176,7 +176,7 @@ class _Strip extends StatelessWidget {
               separatorBuilder: (context, index) => const SizedBox(width: _gap),
               itemBuilder: (context, index) {
                 final entry = entries[index];
-                final opens = !entry.current && entry.book != null;
+                final opens = !entry.current;
                 return _Tile(
                   entry: entry,
                   look: looks[index],
@@ -184,8 +184,9 @@ class _Strip extends StatelessWidget {
                   artwork: sources.artwork,
                   onOpen: opens
                       ? () => unawaited(
-                          GoRouter.of(context)
-                              .push<void>(itemRoute(entry.book!.ref).location),
+                          GoRouter.of(context).push<void>(
+                            itemRoute(sources.book(entry.bookId)).location,
+                          ),
                         )
                       : null,
                 );
@@ -235,8 +236,8 @@ class _Look {
       final state? => (colors.of(state), state.stateIcon, state.stateLabel(ui)),
       null when entry.book == null && !entry.current => (
         null,
-        Icons.link_off,
-        strings.bookSeriesNotInLibrary,
+        Icons.help_outline,
+        strings.bookSeriesStateUnknown,
       ),
       null => (null, Icons.menu_book_outlined, strings.bookSeriesInLibrary),
     };

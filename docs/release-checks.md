@@ -2660,8 +2660,9 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   library and some not, then a book of no series. Expect a **Series** section with the series name and
   **Book N of M**, a strip of portrait covers in series order, each with its place, title and state as an
   icon, a word and a colour (Downloaded green, Missing red, Downloading purple), the open book marked
-  **This book** and in its place; a tap on a book of the library opens that book, a book the device has
-  not saved says **Not in your library** and does nothing, and a book of no series shows no section. A
+  **This book** and in its place; a tap on any other book opens it, a book the phone has not saved
+  (open a book from the Calendar before its author) shows its place and **State not read** and still opens,
+  and a book of no series shows no section. A
   series of more than 40 books shows 39 and the open book, with how many more there are. Switch the
   network off and pull to refresh: the strip stays with its age and **Retry**. With artwork switched off
   the covers show the position number. Themes: [ ], [ ], [ ]. TalkBack reads place, title and state as one

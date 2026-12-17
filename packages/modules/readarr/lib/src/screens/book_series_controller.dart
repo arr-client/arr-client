@@ -179,10 +179,13 @@ class BookSeriesController extends Notifier<ViewState<SeriesStrip>> {
         currentNumber: 0,
       );
     }
-    final total = series.entries.length;
-    final at = series.entries.indexWhere(
-      (entry) => entry.bookId == key.book.remoteId,
-    );
+    final seen = <int>{};
+    final listed = [
+      for (final entry in series.entries)
+        if (seen.add(entry.bookId)) entry,
+    ];
+    final total = listed.length;
+    final at = listed.indexWhere((entry) => entry.bookId == key.book.remoteId);
     final shown = <int>[
       for (var index = 0; index < total; index++)
         if (index < seriesStripLimit - (at >= seriesStripLimit ? 1 : 0) ||
@@ -193,7 +196,7 @@ class BookSeriesController extends Notifier<ViewState<SeriesStrip>> {
     final entries = <SeriesStripEntry>[];
     var anyOld = old;
     for (final index in shown) {
-      final entry = series.entries[index];
+      final entry = listed[index];
       final current = index == at;
       final (book, bookOld) = current
           ? (null, false)
