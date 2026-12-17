@@ -18,6 +18,53 @@ String issueTypeLabel(SeerrLocalizations strings, IssueType type) =>
       IssueType.other => strings.issueTypeOther,
     };
 
+IconData issueTypeIcon(IssueType type) => switch (type) {
+  IssueType.video => Icons.videocam_outlined,
+  IssueType.audio => Icons.volume_up_outlined,
+  IssueType.subtitles => Icons.subtitles_outlined,
+  IssueType.other => Icons.report_problem_outlined,
+};
+
+class IssueTypeChip extends StatelessWidget {
+  const IssueTypeChip(this.type, {super.key});
+
+  final IssueType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.outline),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                issueTypeIcon(type),
+                size: MediaQuery.textScalerOf(context).scale(16),
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  issueTypeLabel(SeerrLocalizations.of(context), type),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 String? issueStatusLabel(SeerrLocalizations strings, IssueStatus status) =>
     switch (status) {
       IssueStatus.open => strings.issueOpen,

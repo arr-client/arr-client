@@ -22,6 +22,7 @@ final class Listing<T> {
     this.loadingMore = false,
     this.moreFailure,
     this.titles = const {},
+    this.unread = const {},
   });
 
   final SessionUser? user;
@@ -41,6 +42,8 @@ final class Listing<T> {
   final ServiceFailure? moreFailure;
 
   final Map<DiscoveryRef, DiscoveryTitle> titles;
+
+  final Set<DiscoveryRef> unread;
 
   Listing<T> firstOf(bool Function(T item) wanted) {
     final at = items.indexWhere(wanted);
@@ -63,6 +66,7 @@ final class Listing<T> {
     required bool loadingMore,
     required ServiceFailure? moreFailure,
     Map<DiscoveryRef, DiscoveryTitle>? titles,
+    Set<DiscoveryRef>? unread,
   }) => Listing(
     user: user,
     userFailure: userFailure,
@@ -73,6 +77,7 @@ final class Listing<T> {
     loadingMore: loadingMore,
     moreFailure: moreFailure,
     titles: titles ?? this.titles,
+    unread: unread ?? this.unread,
   );
 }
 
@@ -101,6 +106,11 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
   var _reads = 0;
   final _titles = <DiscoveryRef, DiscoveryTitle>{};
   final _reading = <DiscoveryRef>{};
+  final _waiting = <DiscoveryRef>[];
+  final _unread = <DiscoveryRef>{};
+  var _active = 0;
+
+  static const titleReadLimit = 4;
 
   @override
   ViewState<Listing<T>> build() {
@@ -139,6 +149,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
   Future<void> _read(int upTo) async {
     if (!ref.mounted) return;
     final number = ++_reads;
+    _unread.clear();
     final session = await source.guard(source.requests.session);
     if (!ref.mounted || number != _reads) return;
     final user = switch (session) {
@@ -224,6 +235,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     loadingMore: listing.loadingMore,
     moreFailure: listing.moreFailure,
     titles: Map.unmodifiable(_titles),
+    unread: Set.unmodifiable(_unread),
   );
 
   void _readTitles(List<T> items) {
@@ -237,15 +249,41 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     }
   }
 
+  void wantTitle(DiscoveryRef wanted) {
+    if (_titles.containsKey(wanted) ||
+        _unread.contains(wanted) ||
+        !_reading.add(wanted)) {
+      return;
+    }
+    _waiting.add(wanted);
+    scheduleMicrotask(_readWaiting);
+  }
+
+  void _readWaiting() {
+    if (!ref.mounted) return;
+    while (_active < titleReadLimit && _waiting.isNotEmpty) {
+      _active++;
+      unawaited(
+        _readTitle(_waiting.removeAt(0)).whenComplete(() {
+          _active--;
+          _readWaiting();
+        }),
+      );
+    }
+  }
+
   Future<void> _readTitle(DiscoveryRef wanted) async {
     final answer = await source.guard(() => source.discovery.detail(wanted));
     if (!ref.mounted) return;
     _reading.remove(wanted);
-    if (answer case Ok(:final value)) {
-      _titles[wanted] = value;
-      if (state case ViewData(value: final listing, :final staleness)) {
-        state = ViewData(_named(listing), staleness: staleness);
-      }
+    switch (answer) {
+      case Ok(:final value):
+        _titles[wanted] = value;
+      case Err():
+        _unread.add(wanted);
+    }
+    if (state case ViewData(value: final listing, :final staleness)) {
+      state = ViewData(_named(listing), staleness: staleness);
     }
   }
 }

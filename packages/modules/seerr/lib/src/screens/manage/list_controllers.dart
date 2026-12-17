@@ -141,6 +141,18 @@ final class IssueListController extends ListingController<Issue> {
   int identify(Issue item) => item.id;
 }
 
+typedef IssueTitleKey = (SeerrSource, DiscoveryRef);
+
+final issueTitleProvider = FutureProvider.autoDispose
+    .family<DiscoveryTitle?, IssueTitleKey>((ref, key) async {
+      final (source, wanted) = key;
+      final answer = await source.guard(() => source.discovery.detail(wanted));
+      return switch (answer) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+    });
+
 typedef IssueKey = (SeerrSource, int);
 
 final class IssuePage {

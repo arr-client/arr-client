@@ -393,16 +393,10 @@ base class SeerrRequestAdapter implements RequestProvider {
       case Err(:final error):
         return Err(error);
       case Ok(value: (:final results, :final hasMore)):
-        final refs = {for (final issue in results) issue.ref}.toList();
-        final names = Map.fromIterables(
-          refs,
-          await Future.wait(refs.map(_titleOf)),
-        );
         return reading(
           () => ResultPage(
             items: [
-              for (final issue in results)
-                issueRecord(issue.record, title: names[issue.ref]!),
+              for (final issue in results) issueRecord(issue.record, title: ''),
             ],
             page: page,
             hasMore: hasMore,

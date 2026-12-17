@@ -171,13 +171,39 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
       IssueStatus.resolved => (IssueStatus.open, strings.reopenIssue),
       IssueStatus.unknown => null,
     };
+    final read = ref
+        .watch(issueTitleProvider((widget.source, issue.mediaRef)))
+        .value;
     return [
-      Text(issueTitle(strings, issue), style: theme.textTheme.titleLarge),
-      Text(issueTypeLabel(strings, issue.type)),
-      if (issueScope(strings, issue) case final scope?) Text(scope),
-      if (reporter != null) Text(strings.reportedBy(reporter)),
-      Text(formatMoment(context, issue.createdAt)),
-      IssueStatusLine(issue.status),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IssuePoster(
+            source: widget.source,
+            mediaRef: issue.mediaRef,
+            title: read,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  serverText(issue.title) ??
+                      read?.title ??
+                      issueTitle(strings, issue),
+                  style: theme.textTheme.titleLarge,
+                ),
+                IssueTypeChip(issue.type),
+                if (issueScope(strings, issue) case final scope?) Text(scope),
+                if (reporter != null) Text(strings.reportedBy(reporter)),
+                Text(formatMoment(context, issue.createdAt)),
+                IssueStatusLine(issue.status),
+              ],
+            ),
+          ),
+        ],
+      ),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton(

@@ -34,7 +34,7 @@ void _expectMatches(Issue issue, Map<String, Object?> wire) {
 void main() {
   group('issues', () {
     for (final product in Product.values) {
-      test('lists those of ${product.label} with their titles', () async {
+      test('lists those of ${product.label} without reading titles', () async {
         final http = _server(product);
 
         final page = valueOf(await requests(http).issues());
@@ -46,7 +46,8 @@ void main() {
         final wire = results('issues', product);
         expect(page.items, hasLength(wire.length));
         _expectMatches(page.items.single, wire.single);
-        expect(page.items.single.title, _movieTitle(product));
+        expect(page.items.single.title, isEmpty);
+        expect(http.reads('movie/10331'), isEmpty);
         expect(page.hasMore, isFalse);
         expect(http.writes, isEmpty);
       });
@@ -77,13 +78,17 @@ void main() {
       });
     }
 
-    test('keeps the list when a title cannot be read', () async {
+    test('keeps the detail when its title cannot be read', () async {
       final http = _server()
         ..set('GET api/v1/movie/10331', answered(500, '{"message":"x"}'));
+      final wire = recorded('issue');
 
-      final page = valueOf(await requests(http).issues());
+      final issue = valueOf(
+        await requests(http).issueDetail(wire['id']! as int),
+      );
 
-      expect(page.items.single.mediaRef, _film);
+      expect(issue.mediaRef, _film);
+      expect(issue.title, isEmpty);
     });
 
     test('reads every type and status', () async {
