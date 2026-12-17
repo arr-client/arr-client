@@ -39,11 +39,11 @@ class MissingBlock extends ConsumerWidget {
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
     final now = ref.read(clockProvider)();
     final shelves = [for (final answer in answers) ...?answer.value];
-    final cards = missingShelf([
+    final items = missingShelf([
       for (final shelf in shelves) ...shelf.items,
     ], now);
     final failed = answers.any((answer) => answer.failure != null);
-    if (cards.isEmpty && !failed) return const SliverToBoxAdapter();
+    if (items.isEmpty && !failed) return const SliverToBoxAdapter();
     final total = shelves.fold(0, (sum, shelf) => sum + shelf.total);
 
     return HomeSection(
@@ -55,15 +55,15 @@ class MissingBlock extends ConsumerWidget {
           onRetry: (id) =>
               unawaited(ref.read(provider.notifier).reload(instanceId: id)),
         ),
-        if (cards.isNotEmpty) ...[
+        if (items.isNotEmpty) ...[
           HomeNote(
             strings.dashboardMissingCount(
-              total < cards.length ? cards.length : total,
+              total < items.length ? items.length : total,
             ),
           ),
           DashboardRail(
             children: [
-              for (final item in cards)
+              for (final item in items)
                 _MissingCell(
                   key: ValueKey(item.ref),
                   instanceId: instanceId,
@@ -81,82 +81,6 @@ class MissingBlock extends ConsumerWidget {
   }
 }
 
-class _Face {
-  const _Face({
-    required this.title,
-    required this.label,
-    required this.thumbnail,
-    this.subtitle,
-    this.when,
-    this.spoken,
-  });
-
-  final String title;
-  final String label;
-  final Widget thumbnail;
-  final String? subtitle;
-  final String? when;
-  final String? spoken;
-}
-
-_Face _episodeFace(
-  BuildContext context,
-  AppLocalizations strings,
-  Episode episode,
-  DateTime now,
-  String instanceId,
-  double art,
-) {
-  final aired = episode.airDateUtc!;
-  final series = episode.parentTitle ?? episode.title;
-  final number = episodeNumbering(
-    context,
-    episode,
-    strings.wantedEpisodeNumber(
-      '${episode.seasonNumber}'.padLeft(2, '0'),
-      '${episode.episodeNumber}'.padLeft(2, '0'),
-    ),
-  );
-  return _Face(
-    title: series,
-    label: '$series, $number',
-    subtitle: number,
-    when: strings.dashboardMissingAired(
-      formatCompactWhen(context, aired, now: now, withTime: false),
-    ),
-    spoken: strings.dashboardMissingAired(formatDay(context, aired)),
-    thumbnail: EpisodeThumbnail(
-      instanceId: instanceId,
-      images: episode.images,
-      title: series,
-      width: art,
-    ),
-  );
-}
-
-_Face _bookFace(
-  AppLocalizations strings,
-  Book book,
-  String name,
-  String instanceId,
-  double art,
-) {
-  final year = book.releaseDate?.year ?? book.year;
-  return _Face(
-    title: name,
-    label: name,
-    subtitle: book.seriesTitle,
-    when: year == null ? null : strings.dashboardMissingReleased('$year'),
-    thumbnail: PosterThumbnail(
-      instanceId: instanceId,
-      kind: MediaKind.book,
-      images: book.images,
-      title: name,
-      width: art,
-    ),
-  );
-}
-
 class _MissingCell extends ConsumerWidget {
   const _MissingCell({required this.instanceId, required this.item, super.key});
 
@@ -171,26 +95,63 @@ class _MissingCell extends ConsumerWidget {
     const state = ItemState.missing;
     final name = wantedItemName(context, strings, item);
     final width = item is Book ? _bookCellWidth : _cellWidth;
-    final art = width - StateAccent.barWidth;
-    final face = switch (item) {
-      final Book book => _bookFace(strings, book, name, instanceId, art),
-      final Episode episode => _episodeFace(
-        context,
-        strings,
-        episode,
-        now,
-        instanceId,
-        art,
-      ),
-      _ => _Face(title: name, label: name, thumbnail: const SizedBox.shrink()),
-    };
-    final label = face.when == null
-        ? '${face.label}, ${state.stateLabel(ui)}'
-        : strings.dashboardCardLabel(
-            face.label,
-            face.spoken ?? face.when!,
-            state.stateLabel(ui),
-          );
+    final String title;
+    final String? subtitle;
+    final String? when;
+    final String spoken;
+    final Widget thumbnail;
+    switch (item) {
+      case final Episode episode:
+        final aired = episode.airDateUtc!;
+        title = episode.parentTitle ?? episode.title;
+        subtitle = episodeNumbering(
+          context,
+          episode,
+          strings.wantedEpisodeNumber(
+            '${episode.seasonNumber}'.padLeft(2, '0'),
+            '${episode.episodeNumber}'.padLeft(2, '0'),
+          ),
+        );
+        when = strings.dashboardMissingAired(
+          formatCompactWhen(context, aired, now: now, withTime: false),
+        );
+        spoken = strings.dashboardMissingAired(formatDay(context, aired));
+        thumbnail = EpisodeThumbnail(
+          instanceId: instanceId,
+          images: item.images,
+          title: title,
+          width: _cellWidth - StateAccent.barWidth,
+        );
+      case final Album album:
+        final year = album.releaseDate?.year ?? album.year;
+        title = name;
+        subtitle = strings.dashboardMissingTracks(
+          album.trackFileCount,
+          album.trackCount,
+        );
+        when = year == null ? null : strings.dashboardMissingReleased(year);
+        spoken = [?when, subtitle].join(', ');
+        thumbnail = CoverThumbnail(
+          instanceId: instanceId,
+          images: item.images,
+          width: _cellWidth - StateAccent.barWidth,
+        );
+      case final Book book:
+        final year = book.releaseDate?.year ?? book.year;
+        title = name;
+        subtitle = book.seriesTitle;
+        when = year == null ? null : strings.dashboardMissingReleased(year);
+        spoken = [?when, ?subtitle].join(', ');
+        thumbnail = PosterThumbnail(
+          instanceId: instanceId,
+          kind: MediaKind.book,
+          images: item.images,
+          title: name,
+          width: width - StateAccent.barWidth,
+        );
+      default:
+        throw StateError('Not a missing shelf item');
+    }
     final instance = ref.watch(
       scopeProvider.select((scope) => scope?.instance(instanceId)),
     );
@@ -223,12 +184,18 @@ class _MissingCell extends ConsumerWidget {
           StateCard(
             tone: state.tone(context),
             width: width,
-            label: label,
-            onTap: () => openItem(context, ref, item.ref, face.title),
-            title: face.title,
-            subtitle: face.subtitle,
-            when: face.when,
-            thumbnail: face.thumbnail,
+            label: spoken.isEmpty
+                ? '$title, ${state.stateLabel(ui)}'
+                : strings.dashboardCardLabel(
+                    item is Episode ? '$title, $subtitle' : title,
+                    spoken,
+                    state.stateLabel(ui),
+                  ),
+            onTap: () => openItem(context, ref, item.ref, title),
+            title: title,
+            subtitle: subtitle,
+            when: when,
+            thumbnail: thumbnail,
             badge: StateBadge.item(context, state, announce: false),
             word: const ItemStateLine(state),
           ),

@@ -632,10 +632,13 @@ class FakeCache implements CacheScope {
 
   static const _children = {MediaKind.author: MediaKind.book};
 
+  Duration age = Duration.zero;
+
   @override
   Future<CacheSnapshot?> read(MediaKind kind, {int? parentRemoteId}) async {
-    final fetchedAt = _fetches[(kind, parentRemoteId)];
-    if (fetchedAt == null) return null;
+    final recorded = _fetches[(kind, parentRemoteId)];
+    if (recorded == null) return null;
+    final fetchedAt = recorded.subtract(age);
     final entries =
         [
           for (final entry in _entries.values)
@@ -651,8 +654,24 @@ class FakeCache implements CacheScope {
   }
 
   @override
-  Future<CacheEntry?> entry(MediaKind kind, int remoteId) async =>
-      _entries[(kind, remoteId)];
+  Future<CacheEntry?> entry(MediaKind kind, int remoteId) async {
+    final held = _entries[(kind, remoteId)];
+    if (held == null || age == Duration.zero) return held;
+    return CacheEntry(
+      instanceId: held.instanceId,
+      kind: held.kind,
+      remoteId: held.remoteId,
+      parentRemoteId: held.parentRemoteId,
+      sortTitle: held.sortTitle,
+      state: held.state,
+      monitored: held.monitored,
+      qualityProfileId: held.qualityProfileId,
+      tagIds: held.tagIds,
+      addedAt: held.addedAt,
+      rawJson: held.rawJson,
+      fetchedAt: held.fetchedAt.subtract(age),
+    );
+  }
 
   @override
   Future<void> replace(

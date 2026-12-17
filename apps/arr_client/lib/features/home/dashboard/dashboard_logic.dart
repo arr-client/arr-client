@@ -10,8 +10,21 @@ const dashboardCardLimit = 10;
 
 const missingShelfLimit = 8;
 
-DateTime? missingShelfDate(LibraryItem item) => switch (item) {
+bool _onTheShelf(LibraryItem item, DateTime now) => switch (item) {
+  Episode(:final airDateUtc?) =>
+    item.monitored &&
+        item.state == ItemState.missing &&
+        !airDateUtc.isAfter(now),
+  Album() =>
+    item.monitored &&
+        (item.state == ItemState.missing || item.state == ItemState.partial),
+  Book() => item.monitored && item.state == ItemState.missing,
+  _ => false,
+};
+
+DateTime? _shelfDate(LibraryItem item) => switch (item) {
   Episode(:final airDateUtc) => airDateUtc,
+  Album(:final releaseDate) => releaseDate,
   Book(:final releaseDate) => releaseDate,
   _ => null,
 };
@@ -21,19 +34,13 @@ List<LibraryItem> missingShelf(
   DateTime now, {
   int limit = missingShelfLimit,
 }) {
-  final shown = <(int, LibraryItem)>[
+  final listed = <(int, LibraryItem)>[
     for (final (index, item) in items.indexed)
-      if ((item is Episode || item is Book) &&
-          item.monitored &&
-          item.state == ItemState.missing &&
-          (item is Book ||
-              (missingShelfDate(item) != null &&
-                  !missingShelfDate(item)!.isAfter(now))))
-        (index, item),
+      if (_onTheShelf(item, now)) (index, item),
   ];
-  shown.sort((a, b) {
-    final first = missingShelfDate(a.$2);
-    final second = missingShelfDate(b.$2);
+  listed.sort((a, b) {
+    final first = _shelfDate(a.$2);
+    final second = _shelfDate(b.$2);
     final byDate = switch ((first, second)) {
       (null, null) => 0,
       (null, _) => 1,
@@ -42,7 +49,7 @@ List<LibraryItem> missingShelf(
     };
     return byDate != 0 ? byDate : a.$1.compareTo(b.$1);
   });
-  return [for (final (_, item) in shown.take(limit)) item];
+  return [for (final (_, item) in listed.take(limit)) item];
 }
 
 int percentOf(int part, int whole) {

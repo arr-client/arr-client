@@ -2230,11 +2230,11 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 38 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 40 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **Previous and next artist**, **Album page**, **Track file card**.
+   **Artist page**, **Previous and next artist**, **Filter the albums**, **Album page**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
@@ -2258,6 +2258,13 @@ rename**, **Preview retag** and **Delete a track file**.
   Upcoming releases with album covers, Downloading now with live progress, Recently added, This week, Your
   music and the shortcuts. Pull to read again; a part that fails says so and offers **Retry**. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Missing shelf.** With a Lidarr that has released albums it does not have, open its page on a
+  320 dp phone. Expect a Missing block after Downloading now with up to 8 red cards (square cover,
+  "Artist - Album", the year, "N of M tracks on disk", the word Missing), the total, and **See all
+  missing** opening Wanted. Tap **Search** under a card: expect a message that Lidarr accepted a search
+  for that album and the button to read Searching meanwhile. Turn third-party artwork off in Settings:
+  expect placeholders. With nothing missing the block is not there. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ]. 300%: [ ].
 - [ ] **Music library.** Open the Library and its Music tab. Expect one tile for each artist with its
   state in an icon, a word and a colour (Downloaded, Partly downloaded, Missing, Unmonitored, Unreleased,
   Downloading, Needs attention), Continuing or Ended, and the tracks you have of the tracks wanted. An
@@ -2291,6 +2298,14 @@ rename**, **Preview retag** and **Delete a track file**.
   album. **List** goes back, and the choice is still there after the app is closed and the artist opened
   again. With artwork switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads
   the album, type, year, state and tracks as one button: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Filter the albums.** On an artist with many albums of mixed state, look at the chips above the
+  discography. Expect All, Missing, Monitored and Unmonitored, each with its count ("Missing 4"), at least
+  48 dp high and wrapping at large text with no word cut off. Tap **Missing**: the chip turns red with an
+  icon and the word, only the released, monitored albums that lack tracks stay, a group with none is left
+  out, and a line says "N of M albums". Missing also lists partly downloaded and downloading albums (orange and purple rows, not red), so it can hold more than the server's Wanted list for that artist. The same in the wall of covers. A filter that matches nothing says
+  "No missing albums" with **Show all**; with the server stopped and the page showing saved data it says
+  the albums may be out of date instead. Open another artist: it starts on All. Themes: [ ], [ ], [ ].
+  TalkBack reads each chip with its count and whether it is selected: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Album page.** Open an album. Expect a link to its artist, the monitored switch, the search and
   interactive search, "N of M tracks on disk" with a bar under the header (green when complete, orange otherwise, hidden without tracks), Details (genres, rating, total length, edition in use, disambiguation
   and secondary types, where the server sends them), the links, **Change edition** when there is more than
@@ -2606,9 +2621,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 34 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 36 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Previous and next author**, **Book page**.
+1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2659,9 +2674,29 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   back, and the choice is still there after the app is closed and an author opened again. With artwork
   switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads the book, author, year
   and state as one button: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Filter the books.** On an author with many books of mixed state, look at the chips above the books.
+  Expect All, Missing, Monitored and Unmonitored, each with its count ("Missing 4"), at least 48 dp high and
+  wrapping at large text with no word cut off. Tap **Missing**: the chip turns red with an icon and the
+  word, only the released, monitored books without a file stay, and a line says "N of M books". The same
+  with **By series** (a series heading with no matching book is left out) and with **Covers**. A filter that
+  matches nothing says "No missing books" with **Show all**; with the server stopped and the page showing
+  saved data it says the books may be out of date instead. Leave the author and come back: the filter is
+  still there until the app is closed. Themes: [ ], [ ], [ ]. TalkBack reads each chip with its count and
+  whether it is selected: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
+- [ ] **Series of a book.** Open a book that belongs to a series of several books, with some of them in the
+  library and some not, then a book of no series. Expect a **Series** section with the series name and
+  **Book N of M**, a strip of portrait covers in series order, each with its place, title and state as an
+  icon, a word and a colour (Downloaded green, Missing red, Downloading purple), the open book marked
+  **This book** and in its place; a tap on any other book opens it, a book the phone has not saved
+  (open a book from the Calendar before its author) shows its place and **State not read** and still opens,
+  and a book of no series shows no section. A
+  series of more than 40 books shows 39 and the open book, with how many more there are. Switch the
+  network off and pull to refresh: the strip stays with its age and **Retry**. With artwork switched off
+  the covers show the position number. Themes: [ ], [ ], [ ]. TalkBack reads place, title and state as one
+  button: [ ]. 200%: [ ]. 300%: [ ].
 
 ### Actions
 
@@ -3239,8 +3274,8 @@ The steps that only a real server and a working provider can answer are **Search
   matches and what does not. An empty answer is worded and offers **Providers**. **Search again** asks again. TalkBack: [ ]. 200%: [ ].
 - [ ] **Match words, release names and the order (#722).** In the manual search each candidate starts with a coloured chip and a percentage: Good match
   (80% and over, green, check icon), Fair match (60% to 79%, orange, warning icon) or Weak match (under 60%, red, error icon), then the provider, the
-  language, the release name (further releases on lines beginning "Also"), the uploader when Bazarr sent one, and what matches. The line above the list
-  writes the bands, and "Your video" names the file of the title, to compare with the release names; with no path from Bazarr it is left out. Best match
+  language, the release name (up to two further releases on lines beginning "Also", then **Show N more releases** and **Show fewer releases**), the uploader when Bazarr sent one, and what matches. The line above the list
+  writes the bands, and "Your video" names the file of the title, to compare with the release names (a very long name is cut in the middle and keeps its extension); with no path from Bazarr, or a path ending in a slash, it is left out. Best match
   first is the default; **Server order** restores Bazarr's order. A score outside 0 to 100 shows "Score: N" with no colour. A long release name wraps.
   Download still names its language and provider. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one item per row, starting with the match word). 200%: [ ]. 300%: [ ].
 - [ ] **Download one candidate.** Choose one for a language that has no file: it is sent at once, with no question, and reads "requested" for that candidate, once. A refused one can be tried again; one with no answer
@@ -3805,12 +3840,31 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Downloading, needs attention and waiting.** With a queue holding a moving download, a paused one, a failed one and an import blocked one, the tile of Sonarr, Radarr, Lidarr and Readarr says "N downloading" (purple, downloading icon), "N need attention" (red with an error icon, orange with a warning icon when none failed) and "N waiting" (clock icon); five failed entries never read "downloading". The numbers match the Activity badge. TalkBack: [ ].
 - [ ] **Marked as seen and the tap.** After Mark all as seen on Activity the tile leaves the attention count out and says "N marked as seen"; a tap on the attention count opens Activity with the Warning filter on, a tap elsewhere opens the service. Themes: [ ], [ ], [ ]. At 320 dp and 300% text nothing is cut off. TalkBack: [ ].
 
+## Home remembers its view (#730): device checklist
+
+- [ ] **Services or Overview, kept.** On Home choose Overview, close the app from the recents list and open it again: Home opens on Overview with Overview selected, and never shows Services first. Choose Services, close and open again: Services. A new profile opens on Services. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the selected view is announced as selected). 200%: [ ]. 300%: [ ].
+- [ ] **Each profile has its own.** With two profiles, choose Overview on one and leave the other on Services; switch with the profile button: each shows its own view. A profile made as a copy starts on the view of the one it was copied from. TalkBack: [ ].
+
 ## Seerr title facts (#702): device checklist
 
 - [ ] **Backdrop, name, tagline, genres, running time and release line.** Open a movie and a series from Discover on a Seerr and a Jellyseerr: the backdrop is a banner with the poster raised over it, the name is read as a heading, and the tagline, genre chips, running time and a release line with an icon and words (Released, Releases with the days left, In production, Airing, Ended, Cancelled) follow. A title the server gives no backdrop or no genres shows no empty space or the word "null". Themes: [ ], [ ], [ ]. TalkBack: [ ] (the banner is not read; Synopsis is a heading). 200%: [ ]. 300%: [ ].
 - [ ] **Third-party artwork off.** With third-party artwork turned off, the title page shows no banner and nothing is fetched from image.tmdb.org for it. Traffic: [ ].
 - [ ] **A long synopsis.** The synopsis folds to four lines with **Show more**, opens in full and folds again with **Show less**; at 300% text on a narrow phone nothing is cut off. TalkBack: [ ].
 - [ ] **Trailer and teaser.** On a title whose server lists a YouTube trailer, **Watch the trailer on YouTube** asks first, **Cancel** opens nothing and **Open** opens YouTube or the browser outside the app. A title with no YouTube video shows no button. TalkBack: [ ].
+
+## State of a search result in the library (#766): device checklist
+
+- [ ] **A result in the library says its state.** Search for a series and a movie a Sonarr and a Radarr hold, one downloaded, one missing, one downloading and one not monitored: under each name the line "In <service>" is followed by a coloured chip with an icon and a word (Downloaded green, Missing red, Downloading purple, Unmonitored, Unreleased, Needs attention orange), and a series says "34 of 40 episodes" when it has them. A title held by two instances says each service with its own state. Tap a result: it opens as before. Themes: [ ], [ ], [ ]. TalkBack reads the title, the service, then the state: [ ]. 200%: [ ]. 300% at 320 dp (the chip wraps under the name): [ ].
+- [ ] **A state that is not known is not guessed.** After the saved library of a service is more than a day old (device clock moved on, no refresh) or was never read, the result says "In <service>" and "State not read", with no chip and never Downloaded. Open the library once, search again: the chip returns. Traffic: no request per result: [ ].
+- [ ] **Third-party artwork off.** The results show the poster placeholder, keep their state chip, and no image is requested. Traffic: [ ].
+
+## Needs attention band on Home (#725): device checklist
+
+- [ ] **The band with a service down, one signed out and one with a health error.** On Home, above the tiles, a band says Needs attention with the number of rows; each row has an icon, words and the service's name, red before orange, then by name. Cannot be reached has Try again; Signed out says Fix sign-in and opens that service's settings; a health row opens the service page, where the same number of errors is listed. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the heading is announced when the number of rows changes, not on every refresh; a row is read as what is wrong, then the service). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Downloads, requests and torrents.** With a failed download in Sonarr and another in Radarr, one row says "2 downloads need attention" with both names and opens Activity with the Warning filter on, listing exactly those two. With Seerr as an account that approves requests, "N requests waiting for approval" opens its request list; with an errored torrent in qBittorrent, "N torrents with an error" opens its page. TalkBack: [ ].
+- [ ] **More than five rows.** With six causes, five rows show and "1 more" opens the Overview, where it shows the sixth and Show fewer; at 150% text and more only two rows show, with the button for the rest. TalkBack: [ ].
+- [ ] **All clear, and not before.** With every service healthy the band is one green line with a check icon, "Everything is working, read at" the time. While the app starts it says "Checking your services" and never the green line; with one service switched off it is left out; with every service switched off there is no band. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+- [ ] **Profile switching.** Switch to a profile whose services are all well: the band changes to the green line, and back. TalkBack: [ ].
 
 ## How to run them
 

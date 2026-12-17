@@ -33,11 +33,19 @@ ItemState bookState(
     allWantedPresent: hasFile,
     anyPresent: hasFile,
     monitored: record['monitored'] == true,
-    released: released == null
-        ? (optionalNumber(statistics, 'bookCount') ?? 0) > 0
-        : !released.isAfter(now),
+    released: bookIsReleased(
+      released,
+      bookCount: optionalNumber(statistics, 'bookCount') ?? 0,
+      now: now,
+    ),
   );
 }
+
+bool bookIsReleased(
+  DateTime? released, {
+  required num bookCount,
+  required DateTime now,
+}) => released == null ? bookCount > 0 : !released.isAfter(now);
 
 String? embeddedAuthorName(JsonObject book) =>
     optionalText(objectIn(book, 'author'), 'authorName');
@@ -149,6 +157,7 @@ Book readBook(
     genres: _genres(record['genres']),
     ratings: _ratings(record),
     hasFile: _count(objectIn(record, 'statistics'), 'bookFileCount') > 0,
+    bookCount: _count(objectIn(record, 'statistics'), 'bookCount'),
     seriesTitle: optionalText(record, 'seriesTitle'),
     lastSearchTime: optionalTime(record, 'lastSearchTime'),
     pageCount: optionalPositive(record, 'pageCount'),

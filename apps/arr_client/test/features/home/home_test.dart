@@ -183,6 +183,7 @@ void main() {
     await _pump(tester, app);
     expect(find.text('Shows'), findsNothing);
 
+    await app.services.preferences.saveHomeView(away, HomeView.overview);
     await app.services.registry.switchTo(away);
     await tester.pumpAndSettle();
     await settle(tester);

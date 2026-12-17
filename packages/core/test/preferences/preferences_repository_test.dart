@@ -727,6 +727,79 @@ void main() {
     });
   });
 
+  group('home view', () {
+    openInMemory();
+
+    test('is the services until chosen, then kept for each profile', () async {
+      await addProfile('home');
+      await addProfile('work');
+      expect(await repository.homeView('home'), HomeView.services);
+
+      await repository.saveHomeView('home', HomeView.overview);
+
+      expect(await repository.homeView('home'), HomeView.overview);
+      expect(await repository.homeView('work'), HomeView.services);
+      await repository.saveHomeView('home', HomeView.services);
+      expect(await repository.homeView('home'), HomeView.services);
+    });
+
+    test('survives the repository being made again on the same data', () async {
+      await addProfile('home');
+      await repository.saveHomeView('home', HomeView.overview);
+
+      final reopened = PreferencesRepository(database);
+
+      expect(await reopened.homeView('home'), HomeView.overview);
+    });
+
+    test('is copied with the views and goes with its profile', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveHomeView('home', HomeView.overview);
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {},
+      );
+
+      expect(await repository.homeView('copy'), HomeView.overview);
+      await (database.delete(
+        database.profiles,
+      )..where((row) => row.id.equals('home'))).go();
+      expect(await repository.homeView('home'), HomeView.services);
+    });
+
+    test(
+      'falls back to the services for a stored value that is unusable',
+      () async {
+        await addProfile('home');
+        await repository.saveHomeView('home', HomeView.overview);
+        await database.customStatement(
+          "UPDATE view_preferences SET sort = '{\"field\":\"bogus\"}' "
+          "WHERE library = 'home-view'",
+        );
+        expect(await repository.homeView('home'), HomeView.services);
+
+        await database.customStatement(
+          "UPDATE view_preferences SET sort = 'not json' "
+          "WHERE library = 'home-view'",
+        );
+        expect(await repository.homeView('home'), HomeView.services);
+        expect(HomeView.decode('bogus'), HomeView.services);
+      },
+    );
+
+    test('is kept apart from the other choices of a profile', () async {
+      await addProfile('home');
+      await repository.saveBooksLayout('home', CoversLayout.covers);
+      await repository.saveHomeView('home', HomeView.overview);
+
+      expect(await repository.booksLayout('home'), CoversLayout.covers);
+      expect(await repository.homeView('home'), HomeView.overview);
+    });
+  });
+
   group('calendar options', () {
     openInMemory();
 

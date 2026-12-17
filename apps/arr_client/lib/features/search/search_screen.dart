@@ -14,6 +14,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../home/open_link.dart';
 import 'add_request.dart';
 import 'search_failures.dart';
+import 'search_held.dart';
 import 'search_hit.dart';
 import 'search_notifier.dart';
 import 'search_request_status.dart';
@@ -290,19 +291,15 @@ class _Results extends ConsumerWidget {
       itemCount: hits.length,
       itemBuilder: (context, index) {
         final hit = hits[index];
-        final holding = {for (final ref in hit.existingRefs) ref.instanceId};
         final found = [
           for (final (active, discovery) in services)
             if (hit.discovered[active.instance.id] case final title?)
               (active, discovery, title),
         ];
-        return SearchTile(
+        return _HitTile(
           hit: hit,
+          scope: scope,
           margin: margin,
-          libraries: [
-            for (final active in scope.instances)
-              if (holding.contains(active.instance.id)) active.instance.name,
-          ],
           onTap: _open(context, requests, hit, found.firstOrNull),
           requests: [
             for (final (at, (active, discovery, title)) in found.indexed)
@@ -366,6 +363,41 @@ class _Results extends ConsumerWidget {
           DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId),
         ),
       ),
+    );
+  }
+}
+
+class _HitTile extends ConsumerWidget {
+  const _HitTile({
+    required this.hit,
+    required this.scope,
+    required this.margin,
+    required this.onTap,
+    required this.requests,
+  });
+
+  final SearchHit hit;
+  final ProfileScope scope;
+  final double margin;
+  final VoidCallback? onTap;
+  final List<Widget> requests;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final held = {for (final item in hit.existingRefs) item.instanceId: item};
+    return SearchTile(
+      hit: hit,
+      margin: margin,
+      libraries: [
+        for (final active in scope.instances)
+          if (held[active.instance.id] case final item?)
+            HeldLine(
+              name: active.instance.name,
+              held: heldOf(ref.watch(heldStateProvider(item))),
+            ),
+      ],
+      onTap: onTap,
+      requests: requests,
     );
   }
 }

@@ -33,6 +33,7 @@ class SubtitleSearchScreen extends ConsumerStatefulWidget {
 
 class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
   final _asked = <SubtitleCandidate>{};
+  final _expanded = <SubtitleCandidate>{};
   var _bestFirst = true;
 
   Future<void> _download(SubtitleCandidate candidate) async {
@@ -157,6 +158,10 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
             candidate: candidate,
             asked: _asked.contains(candidate),
             onDownload: enabled ? () => unawaited(_download(candidate)) : null,
+            expanded: _expanded.contains(candidate),
+            onToggle: () => setState(() {
+              if (!_expanded.remove(candidate)) _expanded.add(candidate);
+            }),
           );
         },
       ),
@@ -200,11 +205,15 @@ class _Candidate extends StatelessWidget {
     required this.candidate,
     required this.asked,
     required this.onDownload,
+    required this.expanded,
+    required this.onToggle,
   });
 
   final SubtitleCandidate candidate;
   final bool asked;
   final VoidCallback? onDownload;
+  final bool expanded;
+  final VoidCallback onToggle;
 
   static String? _properties(List<String> properties) =>
       serverText(properties.join(', ').replaceAll('_', ' '));
@@ -241,6 +250,10 @@ class _Candidate extends StatelessWidget {
     final releases = [
       for (final release in candidate.releases) ?serverText(release),
     ];
+    final shownCount = expanded
+        ? releases.length
+        : releases.length.clamp(0, alsoLinesShown + 1);
+    final hidden = releases.length - shownCount;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -253,7 +266,8 @@ class _Candidate extends StatelessWidget {
                 _score(context, strings),
                 Text(provider, style: theme.textTheme.titleSmall),
                 Text(strings.historyLanguage(language)),
-                for (final (index, release) in releases.indexed)
+                for (final (index, release)
+                    in releases.take(shownCount).indexed)
                   Text(
                     index == 0
                         ? strings.releaseName(release)
@@ -268,6 +282,19 @@ class _Candidate extends StatelessWidget {
               ],
             ),
           ),
+          if (hidden > 0 || expanded)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: onToggle,
+                icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
+                label: Text(
+                  expanded
+                      ? strings.alsoShowFewer
+                      : strings.alsoShowMore(hidden),
+                ),
+              ),
+            ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: asked
