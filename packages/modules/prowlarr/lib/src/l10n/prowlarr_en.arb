@@ -336,6 +336,8 @@
   "@swarmHealthy": {"description": "Badge of a torrent result with many seeders."},
   "swarmBands": "No seeders is {dead}, Few seeders is {fewFrom} to {fewTo}, Well seeded is {well} and over. Usenet results have no seeders and carry no badge.",
   "@swarmBands": {"description": "Says what the seeder badges mean.", "placeholders": {"dead": {"type": "int"}, "fewFrom": {"type": "int"}, "fewTo": {"type": "int"}, "well": {"type": "int"}}},
+  "swarmBandsToggle": "What the seeder badges mean",
+  "@swarmBandsToggle": {"description": "Button that shows or hides the sentence saying what the seeder badges mean."},
   "resultHideDead": "Hide dead",
   "@resultHideDead": {"description": "Chip that hides results nobody is seeding."},
   "resultDeadHidden": "{count, plural, one{{count} result with no seeders hidden} other{{count} results with no seeders hidden}}",
