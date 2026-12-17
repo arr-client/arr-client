@@ -23,8 +23,8 @@ Flutter, GPL-3.0.
 > with a local subtitle provider only: no real provider was reached, so no search on a provider's site
 > was seen. qBittorrent 4.4.3.1 to 5.3.1 (six versions) were run the same way (the app's code without a screen, against throwaway servers, with no
 > download from a peer). Radarr, Lidarr, Readarr, Bookshelf,
-> Prowlarr, Bazarr and qBittorrent are partly verified on `main`. Seerr 3.5.2 and Jellyseerr 2.7.3 are also partly verified on `main` (Overseerr is not), but that Seerr work is **not part of
-> v0.9.0-beta.1**: it is in the next release. In v0.9.0-beta.1 Seerr is in the app and unverified.
+> Prowlarr, Bazarr and qBittorrent are partly verified. Seerr 3.5.2 and Jellyseerr 2.7.3 are also partly verified, from one round of the app's
+> requests against real servers (Overseerr is not: it was only probed), with no Seerr screen run on a phone or an emulator.
 >
 > **In v0.9.0-beta.1**, beyond the Lidarr checks above (minimum Lidarr 2.0.7): the app sends no change to a Lidarr artist or a Readarr author
 > while the server refreshes it, and a manual import warns before it is sent and reports after when files were lost, but Lidarr and
@@ -32,7 +32,8 @@ Flutter, GPL-3.0.
 > 1.6.2 and 1.5.0 with `curl`, no real subtitle provider, not run on a device). A dialog offers the app's settings when the local network
 > permission stays denied (not tested on a device). qBittorrent is read only and has a Torrents board, a torrent screen, a service page and Home
 > tile, and a Status page with versions and a redacted log; its requests were run through the app's adapters on the six versions, but no qBittorrent
-> screen was run on a phone or an emulator. No new screen of this release was run on a phone. Try anything that deletes,
+> screen was run on a phone or an emulator. The release also has Seerr work (a title page, request states, Quick Connect), a graphic service picker, a Needs
+> attention band on Home and covers and Missing shelves on several services. No new screen of this release was run on a phone. Try anything that deletes,
 > renames, retags, changes an edition or imports on a library you can lose first. The
 > [release notes](docs/release-notes/v0.9.0-beta.1.md) and the
 > [verification matrix](docs/verification-matrix.md) have the details.
@@ -58,7 +59,7 @@ and token, test it, and go. It needs Android 8.0 or later.
 | Libraries | Radarr | Partly verified (5.6 to 7.0) |
 | Libraries | Lidarr | Partly verified (2.0.7 to 3.1) |
 | Libraries | Readarr (and Bookshelf) | Partly verified (0.4.18 and Bookshelf 0.4.21) |
-| Requests | Seerr (Overseerr and Jellyseerr best effort) | Partly verified on `main`, in the next release and not in v0.9.0-beta.1 (Seerr 3.5.2 and Jellyseerr 2.7.3; Overseerr unverified) |
+| Requests | Seerr (Overseerr and Jellyseerr best effort) | Partly verified (Seerr 3.5.2 and Jellyseerr 2.7.3; Overseerr unverified) |
 | Search | Prowlarr | Partly verified (1.17 to 3.1) |
 | Subtitles | Bazarr | Partly verified (1.5 to 1.6) |
 | Real download progress (read only) | qBittorrent | Partly verified (4.4 to 5.3) |

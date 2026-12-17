@@ -2051,7 +2051,7 @@ Seen and not filed: Lidarr 2.0.7.3849 lists the folders of `/` for `filesystem?p
 
 ## Lidarr: a monitor option monitors the artist (#594)
 
-The fix is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-13 (UTC) for [#594](https://github.com/arr-client/arr-client/issues/594), over plain HTTP
+The fix is in v0.9.0-beta.1. Recorded on 2026-12-13 (UTC) for [#594](https://github.com/arr-client/arr-client/issues/594), over plain HTTP
 (`X-Api-Key`, no app code) against two throwaway containers: Lidarr **2.0.7.3849**
 (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079** (`3.1.6.5079-ls50`), each with one artist
 added from Lidarr's own metadata service (Portishead, three albums, monitor All). The containers, volumes and
@@ -2095,7 +2095,7 @@ reads `monitored: true`.
 
 ## Lidarr: bulk monitoring monitors the artists (#648)
 
-The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-14 (UTC) for
+The change is in v0.9.0-beta.1. Recorded on 2026-12-14 (UTC) for
 [#648](https://github.com/arr-client/arr-client/issues/648), over plain HTTP (`X-Api-Key`, no app code)
 against two throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and
 **3.1.6.5079** (`3.1.6.5079-ls50`), each with three artists added from Lidarr's own metadata service
@@ -2125,7 +2125,7 @@ Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5
 
 ## Lidarr: albums by type in Statistics (#660)
 
-The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-15 (UTC) for
+The change is in v0.9.0-beta.1. Recorded on 2026-12-15 (UTC) for
 [#660](https://github.com/arr-client/arr-client/issues/660), over plain HTTP (`X-Api-Key`, no app code) against two
 throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079**
 (`3.1.6.5079-ls50`), each with one artist added from Lidarr's own metadata service (30 albums; metadata profile
