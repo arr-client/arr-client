@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,24 +52,33 @@ Map<String, Object?> _page(
   'records': rows,
 };
 
-Widget _app(Harness harness, {double textScale = 1, bool trueBlack = false}) {
+Widget _app(
+  Harness harness, {
+  double textScale = 1,
+  bool trueBlack = false,
+  ThemeMode mode = ThemeMode.system,
+}) {
   final screen = ProwlarrModule().routes().single;
-  return ProviderScope(
-    child: MaterialApp(
-      theme: ArrTheme.light(),
-      darkTheme: ArrTheme.dark(trueBlack: trueBlack),
-      localizationsDelegates: const [
-        ProwlarrLocalizations.delegate,
-        ...uiLocalizationsDelegates,
-      ],
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
-      ),
-      home: Builder(
-        builder: (context) =>
-            screen.builder(context, harness.context, const {}),
+  return DayClockScope(
+    now: () => DateTime(2026, 12, 17, 12),
+    child: ProviderScope(
+      child: MaterialApp(
+        theme: ArrTheme.light(),
+        darkTheme: ArrTheme.dark(trueBlack: trueBlack),
+        localizationsDelegates: const [
+          ProwlarrLocalizations.delegate,
+          ...uiLocalizationsDelegates,
+        ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: Builder(
+          builder: (context) =>
+              screen.builder(context, harness.context, const {}),
+        ),
+        themeMode: mode,
       ),
     ),
   );
@@ -80,13 +90,14 @@ Future<Harness> _open(
   Size size = const Size(400, 3000),
   double textScale = 1,
   bool trueBlack = false,
+  ThemeMode mode = ThemeMode.system,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final harness = Harness(server: server ?? _Server());
   await tester.pumpWidget(
-    _app(harness, textScale: textScale, trueBlack: trueBlack),
+    _app(harness, textScale: textScale, trueBlack: trueBlack, mode: mode),
   );
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.widgetWithText(Tab, 'History'));
@@ -94,6 +105,23 @@ Future<Harness> _open(
   await tester.tap(find.widgetWithText(Tab, 'History'));
   await tester.pumpAndSettle();
   return harness;
+}
+
+Future<void> _toRows(WidgetTester tester) async {
+  final list = find
+      .descendant(
+        of: find.byType(RefreshIndicator),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  for (
+    var step = 0;
+    step < 40 && find.byType(ListTile).evaluate().isEmpty;
+    step++
+  ) {
+    await tester.drag(list, const Offset(0, -100));
+    await tester.pumpAndSettle();
+  }
 }
 
 String _shown(WidgetTester tester) => [
@@ -400,6 +428,7 @@ void main() {
       size: const Size(320, 640),
       textScale: 3,
     );
+    await _toRows(tester);
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -438,6 +467,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, size: const Size(320, 640), textScale: 3);
+    await _toRows(tester);
 
     final chips = tester.getRect(find.widgetWithText(ChoiceChip, 'All'));
     expect(chips.top, lessThan(320 + 120));
@@ -662,6 +692,7 @@ void main() {
           textScale: 3,
           trueBlack: trueBlack,
         );
+        await _toRows(tester);
 
         final theme = Theme.of(tester.element(find.byType(ListTile).first));
         expect(theme.brightness, Brightness.dark);
@@ -711,6 +742,7 @@ void main() {
       size: const Size(320, 640),
       textScale: 3,
     );
+    await _toRows(tester);
 
     expect(find.text('Slow: took 12 s'), findsOneWidget);
     expectTextFits(find.text('Slow: took 12 s'));
@@ -724,5 +756,310 @@ void main() {
           .first,
     );
     semantics.dispose();
+  });
+
+  group('day headings', () {
+    String iso(DateTime local) => local.toUtc().toIso8601String();
+
+    List<Map<String, Object?>> dated(
+      List<(DateTime, {bool ok, String? app})> events, {
+      int firstId = 100,
+    }) {
+      final template = _rows().first;
+      return [
+        for (final (index, event) in events.indexed)
+          {
+            ...template,
+            'id': firstId + index,
+            'date': iso(event.$1),
+            'successful': event.ok,
+            'data': {
+              ...(template['data']! as Map<String, Object?>),
+              'source': ?event.app,
+            },
+          },
+      ];
+    }
+
+    final week = [
+      (DateTime(2026, 12, 17, 0, 1), ok: false, app: 'Sonarr/4.0'),
+      (DateTime(2026, 12, 16, 23, 59), ok: true, app: 'Sonarr/4.0'),
+      (DateTime(2026, 12, 16, 10), ok: false, app: 'Lidarr/2.1'),
+      (DateTime(2026, 12, 16, 9), ok: true, app: 'Sonarr/4.0'),
+      (DateTime(2026, 12, 15, 8), ok: true, app: 'Sonarr/4.0'),
+    ];
+
+    Finder heading(String text) => find.byWidgetPredicate(
+      (widget) => widget is DayHeading && widget.text.contains(text),
+    );
+
+    testWidgets('puts each local day under its own heading with its counts', (
+      tester,
+    ) async {
+      final server = _Server()..pages['1'] = _page(dated(week));
+      await _open(tester, server: server);
+
+      expect(find.byType(DayHeading), findsNWidgets(3));
+      expect(heading('Today, Thursday, December 17, 2026'), findsOneWidget);
+      expect(
+        heading('Yesterday, Wednesday, December 16, 2026'),
+        findsOneWidget,
+      );
+      expect(heading('Tuesday, December 15, 2026'), findsOneWidget);
+      expect(find.text('1 event'), findsNWidgets(2));
+      expect(find.text('3 events'), findsOneWidget);
+      expect(find.text('1 failed'), findsNWidgets(2));
+      expect(find.byIcon(Icons.error_outline), findsNWidgets(2));
+      expect(find.textContaining('loaded so far'), findsNothing);
+      expect(find.byType(ListTile), findsNWidgets(5));
+    });
+
+    testWidgets('an event a minute after midnight is not under yesterday', (
+      tester,
+    ) async {
+      final server = _Server()..pages['1'] = _page(dated(week));
+      await _open(tester, server: server);
+
+      final today = tester.getTopLeft(heading('Today')).dy;
+      final yesterday = tester.getTopLeft(heading('Yesterday')).dy;
+      final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+      final first = tester.getTopLeft(find.byWidget(tiles.first)).dy;
+      expect(today, lessThan(first));
+      expect(first, lessThan(yesterday));
+      expect(find.text('12:01 AM'), findsOneWidget);
+      expect(find.text('11:59 PM'), findsOneWidget);
+    });
+
+    testWidgets('rows show the time only and are read with the full date', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final server = _Server()..pages['1'] = _page(dated(week));
+      await _open(tester, server: server);
+
+      expect(find.text('12:01 AM'), findsOneWidget);
+      expect(find.textContaining('2026'), findsNWidgets(3));
+      final spoken = tester.widget<Text>(find.text('12:01 AM')).semanticsLabel;
+      expect(spoken, contains('Thursday, December 17, 2026'));
+      expect(spoken, contains('12:01 AM'));
+      semantics.dispose();
+    });
+
+    testWidgets('says the dates in full when relative dates are off', (
+      tester,
+    ) async {
+      final server = _Server()..pages['1'] = _page(dated(week));
+      tester.view.physicalSize = const Size(400, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        DisplayFormatsScope(
+          preferences: const DisplayPreferences(relativeDates: false),
+          child: _app(Harness(server: server)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(Tab, 'History'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Today'), findsNothing);
+      expect(find.textContaining('Yesterday'), findsNothing);
+      expect(heading('Thursday, December 17, 2026'), findsOneWidget);
+    });
+
+    testWidgets('a heading is a header and not a control', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final server = _Server()..pages['1'] = _page(dated(week));
+      await _open(tester, server: server);
+
+      final node = tester.getSemantics(heading('Yesterday'));
+      final data = node.getSemanticsData();
+      expect(data.flagsCollection.isHeader, isTrue);
+      expect(data.hasAction(SemanticsAction.tap), isFalse);
+      expect(node.label, contains('Yesterday, Wednesday, December 16, 2026'));
+      expect(node.label, contains('3 events'));
+      expect(node.label, contains('1 failed'));
+      semantics.dispose();
+    });
+
+    testWidgets('counts are of the loaded events while older ones wait', (
+      tester,
+    ) async {
+      final server = _Server()
+        ..pages['1'] = _page(dated(week.sublist(0, 3)), pageSize: 3, total: 5);
+      await _open(tester, server: server);
+
+      expect(find.text('1 event loaded so far'), findsOneWidget);
+      expect(find.text('2 events loaded so far'), findsOneWidget);
+      expect(find.text('1 event'), findsNothing);
+      expect(find.text('2 events'), findsNothing);
+      expect(find.text('Show older'), findsOneWidget);
+
+      server.pages['2'] = _page(
+        dated(week.sublist(3), firstId: 200),
+        pageSize: 3,
+        total: 5,
+      );
+      await tester.tap(find.text('Show older'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DayHeading), findsNWidgets(3));
+      expect(find.text('3 events'), findsOneWidget);
+      expect(find.textContaining('loaded so far'), findsNothing);
+      expect(find.byType(ListTile), findsNWidgets(5));
+    });
+
+    testWidgets('a day split by a page joins under one heading', (
+      tester,
+    ) async {
+      final server = _Server()
+        ..pages['1'] = _page(dated(week.sublist(0, 3)), pageSize: 3, total: 5);
+      await _open(tester, server: server);
+      expect(find.text('Show older'), findsOneWidget);
+      expect(find.text('1 failed'), findsNWidgets(2));
+
+      server.pages['2'] = _page(
+        dated(week.sublist(3), firstId: 200),
+        pageSize: 3,
+        total: 5,
+      );
+      await tester.tap(find.text('Show older'));
+      await tester.pumpAndSettle();
+
+      expect(heading('Yesterday'), findsOneWidget);
+      expect(find.text('3 events'), findsOneWidget);
+      expect(find.text('1 failed'), findsNWidgets(2));
+    });
+
+    testWidgets('the counts follow the app filter', (tester) async {
+      final server = _Server()..pages['1'] = _page(dated(week));
+      await _open(tester, server: server);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Lidarr'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DayHeading), findsOneWidget);
+      expect(heading('Yesterday'), findsOneWidget);
+      expect(find.text('1 event'), findsOneWidget);
+      expect(find.text('1 failed'), findsOneWidget);
+      expect(find.byType(ListTile), findsOneWidget);
+
+      await tester.tap(find.text('Clear filters'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DayHeading), findsNWidgets(3));
+    });
+
+    testWidgets('a refresh keeps the headings in order', (tester) async {
+      final server = _Server()..pages['1'] = _page(dated(week));
+      await _open(tester, server: server);
+
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+
+      final tops = [
+        for (final text in ['Today', 'Yesterday', 'Tuesday'])
+          tester.getTopLeft(heading(text)).dy,
+      ];
+      expect(tops, [...tops]..sort());
+      expect(find.byType(DayHeading), findsNWidgets(3));
+    });
+
+    testWidgets('builds only the rows and headings near the screen', (
+      tester,
+    ) async {
+      final many = [
+        for (var day = 0; day < 40; day++)
+          for (var event = 0; event < 5; event++)
+            (
+              DateTime(
+                2026,
+                12,
+                17,
+              ).subtract(Duration(days: day)).add(Duration(hours: 20 - event)),
+              ok: event != 0,
+              app: 'Sonarr/4.0',
+            ),
+      ];
+      final server = _Server()
+        ..pages['1'] = _page(dated(many), pageSize: 200, total: 200);
+      await _open(tester, server: server, size: const Size(400, 800));
+
+      final built = find
+          .byType(ListTile, skipOffstage: false)
+          .evaluate()
+          .length;
+      final headings = find
+          .byType(DayHeading, skipOffstage: false)
+          .evaluate()
+          .length;
+      expect(built, greaterThan(0));
+      expect(built, lessThan(40));
+      expect(headings, lessThan(10));
+      final list = find.descendant(
+        of: find.byType(RefreshIndicator),
+        matching: find.byType(Scrollable),
+      );
+      final far = heading('November 10, 2026');
+      final seen = <String>{};
+      for (var step = 0; step < 400 && far.evaluate().isEmpty; step++) {
+        await tester.drag(list.first, const Offset(0, -100));
+        await tester.pump();
+        seen.addAll([
+          for (final h in tester.widgetList<DayHeading>(
+            find.byType(DayHeading),
+          ))
+            h.text,
+        ]);
+      }
+      expect(seen.length, greaterThan(20));
+      expect(
+        find.byType(ListTile, skipOffstage: false).evaluate().length,
+        lessThan(60),
+      );
+    });
+
+    for (final (name, mode, black) in [
+      ('light', ThemeMode.light, false),
+      ('dark', ThemeMode.dark, false),
+      ('true black', ThemeMode.dark, true),
+    ]) {
+      testWidgets('fits 320 dp from 1.0 to 3.0 times text in $name', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        final server = _Server()
+          ..pages['1'] = _page(dated(week), pageSize: 5, total: 9);
+        for (var scale = 1.0; scale <= 3.0; scale += 0.5) {
+          await _open(
+            tester,
+            server: server,
+            size: const Size(320, 640),
+            textScale: scale,
+            mode: mode,
+            trueBlack: black,
+          );
+          expect(tester.takeException(), isNull, reason: 'scale $scale');
+          expectTextFits(
+            find.descendant(
+              of: find.byType(DayHeading),
+              matching: find.byType(RichText),
+            ),
+          );
+        }
+        await _toRows(tester);
+        await expectAccessibleThroughout(
+          tester,
+          bothThemes: false,
+          pages: 120,
+          scrollable: find
+              .descendant(
+                of: find.byType(RefreshIndicator),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        semantics.dispose();
+      });
+    }
   });
 }

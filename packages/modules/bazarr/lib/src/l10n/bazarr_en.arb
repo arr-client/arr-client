@@ -244,6 +244,8 @@
   "@actionTranslated": {"description": "History action: made by translating another."},
   "actionOther": "Other",
   "@actionOther": {"description": "History action with a number this app does not know."},
+  "historyDayBlacklisted": "{count, plural, one{1 blacklisted} other{{count} blacklisted}}",
+  "@historyDayBlacklisted": {"description": "How many events of a day in the history were subtitles Bazarr will not download again.", "placeholders": {"count": {"type": "int"}}},
   "historyBlacklisted": "Blacklisted",
   "@historyBlacklisted": {"description": "Tag: Bazarr will not download this subtitle again."},
   "historyUpgradable": "Can be upgraded",

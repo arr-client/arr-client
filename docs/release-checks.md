@@ -2868,12 +2868,12 @@ download on.
 
 ### Prowlarr: what is left to run
 
-All 30 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 31 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Prowlarr page and tile**, **Indexers board**, **Summary, sort and find**.
 2. **Search**, **Kinds and filters**, **Result facts**, **Filter the found results**, **Seeder badges**, **Next 100**, **Empty and failing**.
 3. **Grab one**, **Grab with a chosen client**, **Refused grabs**, **Grab again**, **Grab several**, **An expired result**.
-4. **Statistics**, **History**, **Setup**, **Status**.
+4. **Statistics**, **History**, **History by day**, **Setup**, **Status**.
 5. **A server that is down**, **An old Prowlarr**, **Update over v0.6.0-beta.1**, **Notifications**.
 6. **TalkBack** and **300%** on every step that names them, once, on the phone.
 
@@ -2941,6 +2941,12 @@ The steps that only a real server can answer are **Grab one** to **An expired re
   client, time and Succeeded or Failed in words. **History of this indexer** from an indexer. **Asked by** the app, the kind of search and **Took** the time
   (#727); a time of 2 seconds or more says **Slow** with a warning icon; the **Asked by** chips filter the loaded rows and say "N of M loaded". Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **History by day (#732).** A heading for each day, **Today** and **Yesterday** with the date (or the date alone with relative dates off), above rows that
+  show the time only. The heading says how many events of that day are loaded ("14 events loaded so far" while **Show older** is there, "14 events" when
+  every event is loaded) and, where some failed, "2 failed" with an icon. Tap **Show older**: the counts grow and no heading repeats at the seam. Choose a
+  kind, **Failures only** or an **Asked by** app: the counts follow the rows left. Swipe by headings with TalkBack: each heading is read whole, with its
+  counts, and is not a button; a row is read with the full date. Near midnight: an event just after and one just before sit under different headings.
+  Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Setup.** Applications (kind, sync level, on, tags, a problem in orange or red), Download clients (protocol, on, priority) and Tags (what uses
   each). No key, password or address shows. A section that fails offers a retry and the rest stays. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Status.** From the Prowlarr page: version, database, health, scheduled tasks, updates and events with a level filter. No root folders and no disk
@@ -3171,13 +3177,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 45 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 46 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Match words, release names and the order**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
-4. **History**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
+4. **History**, **History by day**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
 5. **The Subtitles block on a series, an episode and a film**, **A server that is down**, **Bazarr 1.5**, **A wrong key and a wrong address**,
    **Update over the previous release**.
 6. **TalkBack** and **300%** on every step that names them, once, on the phone.
@@ -3276,6 +3282,13 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **History.** Newest first, each event a badge with an icon and words (Deleted, Downloaded, Downloaded by hand, Upgraded, Uploaded, Synchronized,
   Translated; an unknown one reads Other with Bazarr's own description), the language, provider, score and Bazarr's time text. Blacklisted and Can be
   upgraded tags. Filters by action, language and provider narrow the loaded events. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **History by day (#732).** A heading for each day, the date only and never **Today** or **Yesterday** (the day is the server's own), above rows
+  that show the time only. The heading says how many events of that day are loaded ("14 events loaded so far" while **Show more** is there, "14 events"
+  when every event is loaded) and, where some are blacklisted, "2 blacklisted" with an icon. Bazarr gives no time zone: the day is the date Bazarr printed,
+  so compare it with Bazarr's own History, ideally with the server in another time zone than the phone: no Today or Yesterday appears. A date more than a day ahead, or with a four-digit year, sits under **Date not given**. An event whose time Bazarr printed in another form sits under **Date not
+  given** and keeps Bazarr's text. Tap **Show more**: the counts grow and no heading repeats at the seam. Choose an action, language or provider: the
+  counts follow the rows left. TalkBack reads each heading whole and not as a button, and a row with the full date. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ]. 300%: [ ].
 - [ ] **Blacklist tab.** Movies and episodes: title, language, provider and time. An episode entry opens its series. TalkBack: [ ]. 200%: [ ].
 - [ ] **Providers.** Each provider as a coloured badge with an icon and a word: Good, Throttled (with Bazarr's reason and when it tries again), Not
   working, Status unknown; throttled first. Nothing resets or edits one. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].

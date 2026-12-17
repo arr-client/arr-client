@@ -57,7 +57,15 @@ profile needs a movie or series service to link.
   Downloaded by hand, Upgraded, Uploaded, Synchronized, Translated or Deleted (an action number the
   app does not know reads Other, with the description Bazarr gave). A **Blacklisted** or **Can be
   upgraded** tag appears where Bazarr says so. Filter chips and menus narrow the events already
-  loaded by action, language and provider; **Show more** loads older ones. Above the events,
+  loaded by action, language and provider; **Show more** loads older ones. The events are grouped
+  under a heading for each day, written as the date only (Bazarr gives no time zone, so the app never
+  says Today or Yesterday here: the day is the server's own), and the rows give the time only. The heading says how
+  many events of that day are loaded and how many are blacklisted ("2 blacklisted", with an icon);
+  while **Show more** is there it says "loaded so far", because older events of the day may still
+  come, and the counts follow the filters. Bazarr gives no time zone, so the day and the time are
+  those Bazarr printed, not converted; an event whose time Bazarr printed in another form is under
+  **Date not given** and keeps Bazarr's own text. The title screen's recent history and the
+  Blacklist tab are not grouped. Above the events,
   **Downloads and upgrades** gives the number of movie and episode subtitles Bazarr downloaded for
   today and the 6 days before, and for today and the 30 days before (downloads, manual downloads
   and upgrades, as Bazarr counts them; the earliest day counts only from the current time of day).
