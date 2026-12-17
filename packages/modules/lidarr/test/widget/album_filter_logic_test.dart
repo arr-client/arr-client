@@ -1,10 +1,11 @@
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lidarr/src/models/library_record.dart';
 import 'package:lidarr/src/screens/album_filter.dart';
 
 import '../contract/support.dart';
 
-final _now = DateTime.utc(2026, 12, 17);
+final _now = DateTime(2026, 12, 17, 12);
 
 Album _album({
   bool monitored = true,
@@ -37,7 +38,63 @@ void main() {
     });
 
     test('is so on the day of release', () {
-      expect(albumIsMissing(_album(released: _now), now: _now), isTrue);
+      expect(
+        albumIsMissing(_album(released: DateTime.utc(2026, 12, 17)), now: _now),
+        isTrue,
+      );
+    });
+
+    test('follows the calendar day of the release, east of UTC', () {
+      final morning = DateTime(2026, 12, 18, 8);
+      expect(
+        albumIsMissing(
+          _album(released: DateTime.utc(2026, 12, 18, 12)),
+          now: morning,
+        ),
+        isTrue,
+      );
+    });
+
+    test('follows the calendar day of the release, west of UTC', () {
+      final evening = DateTime(2026, 12, 17, 23);
+      expect(
+        albumIsMissing(
+          _album(released: DateTime.utc(2026, 12, 18)),
+          now: evening,
+        ),
+        isFalse,
+      );
+    });
+
+    test('turns at midnight of the local day', () {
+      final release = DateTime.utc(2026, 12, 18);
+      final last = DateTime(2026, 12, 17, 23, 59, 59);
+      final first = DateTime(2026, 12, 18);
+      expect(albumIsMissing(_album(released: release), now: last), isFalse);
+      expect(albumIsMissing(_album(released: release), now: first), isTrue);
+    });
+
+    test('agrees with the state of the row for the same album', () {
+      for (final (now, release) in [
+        (DateTime(2026, 12, 18, 8), DateTime.utc(2026, 12, 18, 12)),
+        (DateTime(2026, 12, 17, 23), DateTime.utc(2026, 12, 18)),
+        (DateTime(2026, 12, 18), DateTime.utc(2026, 12, 18)),
+      ]) {
+        final row = albumState(
+          {
+            'monitored': true,
+            'releaseDate': release.toIso8601String(),
+            'statistics': {'trackFileCount': 0, 'trackCount': 10},
+          },
+          queue: QueueEffect.none,
+          now: now,
+        );
+        expect(
+          albumIsMissing(_album(released: release), now: now),
+          row == ItemState.missing,
+          reason: '$now $release',
+        );
+      }
     });
 
     test('is not so when the album is not monitored', () {

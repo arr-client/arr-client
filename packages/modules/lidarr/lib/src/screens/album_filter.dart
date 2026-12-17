@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/lidarr_localizations.dart';
+import '../models/library_record.dart';
 import 'lidarr_sources.dart';
 
 enum AlbumFilter { all, missing, monitored, unmonitored }
@@ -14,7 +15,7 @@ bool albumIsMissing(Album album, {required DateTime now}) {
   if (!album.monitored) return false;
   if (album.trackFileCount >= album.trackCount) return false;
   final released = album.releaseDate;
-  return released == null || !released.isAfter(now);
+  return released == null || !releaseComesLater(released, now);
 }
 
 bool albumMatches(AlbumFilter filter, Album album, {required DateTime now}) =>

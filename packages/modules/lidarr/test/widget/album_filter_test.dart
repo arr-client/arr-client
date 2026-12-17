@@ -333,6 +333,39 @@ void main() {
     });
   });
 
+  group('a long discography as covers', () {
+    testWidgets('builds only the covers near the screen', (tester) async {
+      _screen(tester, 400, 800);
+      final template = byId(server.albums, 1);
+      for (var id = 100; id < 400; id++) {
+        server.albums.add({
+          ...template,
+          'id': id,
+          'title': 'Album $id',
+          'foreignAlbumId': 'f$id',
+        });
+      }
+      await screens.open(tester, _route);
+      await _choose(tester, 'missing');
+      await tester.ensureVisible(_toggle);
+      await tester.tap(_toggle);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('302 of 303 albums', skipOffstage: false),
+        findsOneWidget,
+      );
+      final tiles = find.byWidgetPredicate((widget) {
+        final key = widget.key;
+        return key is ValueKey<String> && key.value.startsWith('album-cover-');
+      }, skipOffstage: false);
+      final built = tiles.evaluate().length;
+      expect(built, greaterThan(0));
+      expect(built, lessThan(30));
+      expect(_cover(2), findsNothing);
+    });
+  });
+
   group('at 320 dp and large text', () {
     for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
       testWidgets('the chips wrap, are 48 dp and show every word at '

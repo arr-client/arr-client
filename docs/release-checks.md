@@ -2295,7 +2295,7 @@ rename**, **Preview retag** and **Delete a track file**.
   discography. Expect All, Missing, Monitored and Unmonitored, each with its count ("Missing 4"), at least
   48 dp high and wrapping at large text with no word cut off. Tap **Missing**: the chip turns red with an
   icon and the word, only the released, monitored albums that lack tracks stay, a group with none is left
-  out, and a line says "N of M albums". The same in the wall of covers. A filter that matches nothing says
+  out, and a line says "N of M albums". Missing also lists partly downloaded and downloading albums (orange and purple rows, not red), so it can hold more than the server's Wanted list for that artist. The same in the wall of covers. A filter that matches nothing says
   "No missing albums" with **Show all**; with the server stopped and the page showing saved data it says
   the albums may be out of date instead. Open another artist: it starts on All. Themes: [ ], [ ], [ ].
   TalkBack reads each chip with its count and whether it is selected: [ ]. 200%: [ ]. 300%: [ ].
