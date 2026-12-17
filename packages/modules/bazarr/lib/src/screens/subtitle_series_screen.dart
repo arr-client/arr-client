@@ -44,6 +44,16 @@ _Look _episodeLook(
       tone: colors.unmonitored,
       word: strings.episodeNoFile,
     ),
+    EpisodeState.unmonitored => (
+      icon: Icons.visibility_off_outlined,
+      tone: colors.unmonitored,
+      word: strings.browseNotMonitored,
+    ),
+    EpisodeState.noProfile => (
+      icon: Icons.block,
+      tone: colors.needsAttention,
+      word: strings.browseCoverageNoProfile,
+    ),
   };
 }
 
@@ -83,9 +93,11 @@ final class _Controls extends _Item {
 }
 
 final class _Nothing extends _Item {
-  const _Nothing(this.withoutFile);
+  const _Nothing({required this.skipped, required this.noProfile});
 
-  final int withoutFile;
+  final int skipped;
+
+  final bool noProfile;
 }
 
 final class _Season extends _Item {
@@ -120,20 +132,29 @@ class _SubtitleSeriesScreenState extends ConsumerState<SubtitleSeriesScreen> {
 
   MediaKey get target => widget.target;
 
-  List<_Item> _items(List<SubtitleTitle> episodes) {
-    final groups = groupBySeason(episodes, missingOnly: _missingOnly);
-    final hidden = _missingOnly ? hiddenByFilter(episodes) : 0;
+  List<_Item> _items(List<SubtitleTitle> episodes, {required bool profile}) {
+    final groups = groupBySeason(
+      episodes,
+      missingOnly: _missingOnly,
+      hasProfile: profile,
+    );
+    final hidden = _missingOnly
+        ? hiddenByFilter(episodes, hasProfile: profile)
+        : 0;
     final items = <_Item>[const _Head()];
     if (episodes.isEmpty) return items;
     items.add(_Controls(hidden));
     if (groups.isEmpty) {
       items.add(
         _Nothing(
-          episodes
+          skipped: episodes
               .where(
-                (episode) => episodeStateOf(episode) == EpisodeState.noFile,
+                (episode) =>
+                    episodeStateOf(episode) == EpisodeState.noFile ||
+                    episodeStateOf(episode) == EpisodeState.unmonitored,
               )
               .length,
+          noProfile: !profile,
         ),
       );
     }
@@ -178,7 +199,10 @@ class _SubtitleSeriesScreenState extends ConsumerState<SubtitleSeriesScreen> {
             onRetry: () => unawaited(refresh()),
             itemId: target.media,
             builder: (context, episodes, {required isStale}) {
-              final items = _items(episodes);
+              final profile =
+                  ref.watch(seriesTitleProvider(target)).value?.hasProfile !=
+                  false;
+              final items = _items(episodes, profile: profile);
               return LayoutBuilder(
                 builder: (context, constraints) => ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -201,10 +225,12 @@ class _SubtitleSeriesScreenState extends ConsumerState<SubtitleSeriesScreen> {
                         onChanged: (value) =>
                             setState(() => _missingOnly = value),
                       ),
-                      _Nothing(:final withoutFile) => _NothingMissing(
-                        withoutFile: withoutFile,
-                        onShowAll: () => setState(() => _missingOnly = false),
-                      ),
+                      _Nothing(:final skipped, :final noProfile) =>
+                        _NothingMissing(
+                          skipped: skipped,
+                          noProfile: noProfile,
+                          onShowAll: () => setState(() => _missingOnly = false),
+                        ),
                       _Season(:final group, :final open) => _SeasonHeading(
                         group: group,
                         open: open,
@@ -301,9 +327,15 @@ class _Filter extends StatelessWidget {
 }
 
 class _NothingMissing extends StatelessWidget {
-  const _NothingMissing({required this.withoutFile, required this.onShowAll});
+  const _NothingMissing({
+    required this.skipped,
+    required this.noProfile,
+    required this.onShowAll,
+  });
 
-  final int withoutFile;
+  final int skipped;
+
+  final bool noProfile;
 
   final VoidCallback onShowAll;
 
@@ -318,9 +350,11 @@ class _NothingMissing extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              withoutFile == 0
+              noProfile
+                  ? strings.missingOnlyNoProfile
+                  : skipped == 0
                   ? strings.missingOnlyNone
-                  : strings.missingOnlyNoneNoFile(withoutFile),
+                  : strings.missingOnlyNoneSkipped(skipped),
             ),
           ),
           TextButton(
@@ -478,7 +512,7 @@ class _EpisodeRow extends StatelessWidget {
     final look = _episodeLook(context, strings, state, episode.missing.length);
     final tone = look.tone;
     final title = serverText(episode.title) ?? strings.untitled;
-    final languages = episode.missing.isEmpty || state == EpisodeState.noFile
+    final languages = !needsSubtitles(state)
         ? null
         : strings.missingLanguages(languageList(strings, episode.missing));
     final files = strings.fileCount(episode.files.length);

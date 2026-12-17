@@ -57,8 +57,14 @@ List<Map<String, Object?>> _show() => [
   _episode(7, season: null, missing: [_plain]),
 ];
 
-FakeBazarr _server(List<Map<String, Object?>> episodes) {
+FakeBazarr _server(
+  List<Map<String, Object?>> episodes, {
+  bool noProfile = false,
+}) {
   final server = FakeBazarr();
+  if (noProfile) {
+    server.routes['GET series'] = jsonAnswer(fixture('series_no_profile'));
+  }
   server.routes['GET episodes'] = jsonAnswer({'data': episodes});
   return server;
 }
@@ -69,11 +75,12 @@ Future<Harness> _open(
   Size size = const Size(400, 3000),
   double textScale = 1,
   ThemeData? theme,
+  bool noProfile = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final harness = Harness(latest, _server(episodes));
+  final harness = Harness(latest, _server(episodes, noProfile: noProfile));
   final module = BazarrModule();
   final router = GoRouter(
     initialLocation: _series,
@@ -128,7 +135,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _open(tester, _show());
 
-    final names = ['Specials', 'Season 1', 'Season 2', 'Season 4', 'Other'];
+    final names = ['Season 4', 'Season 2', 'Season 1', 'Specials', 'Other'];
     for (final name in names) {
       expect(find.text(name), findsOneWidget);
     }
@@ -297,9 +304,70 @@ void main() {
 
     expect(find.text('Every episode has every subtitle'), findsNothing);
     expect(
-      find.text('Nothing is missing. 1 episode has no file.'),
+      find.text('Nothing is missing. 1 episode is not searched.'),
       findsOneWidget,
     );
+    semantics.dispose();
+  });
+
+  testWidgets('never calls an episode of a series with no profile complete', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, [
+      _episode(1),
+      _episode(2),
+      _episode(3, season: 2),
+    ], noProfile: true);
+
+    expect(find.text('Complete'), findsNothing);
+    expect(find.textContaining('have every subtitle'), findsNWidgets(2));
+    expect(find.text('No language profile'), findsWidgets);
+    expect(find.byIcon(Icons.block), findsWidgets);
+    expect(find.textContaining('Ep 1'), findsOneWidget);
+    expect(find.textContaining('Ep 3'), findsOneWidget);
+    expect(_heading('^No language profile: 1x1 - Ep 1[.]'), findsOneWidget);
+    expect(
+      _heading('^No language profile, Season 1, .*expanded'),
+      findsOneWidget,
+    );
+
+    await _tap(tester, find.widgetWithText(FilterChip, 'Missing only'));
+    expect(
+      find.text(
+        'Nothing to judge: Bazarr never searches a series with no language '
+        'profile.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Every episode has every subtitle'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('says Not monitored for an unmonitored season, not Missing', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final show = [
+      _episode(1, missing: [_plain]),
+      _episode(2, missing: [_plain]),
+      _episode(3, season: 2, missing: [_plain]),
+    ];
+    show[0]['monitored'] = false;
+    show[1]['monitored'] = false;
+    await _open(tester, show);
+
+    expect(find.text('Not monitored'), findsNWidgets(3));
+    expect(find.text('Missing 1'), findsWidgets);
+    expect(_heading('^Not monitored, Season 1, '), findsOneWidget);
+    expect(_heading('^Missing 1, Season 2, '), findsOneWidget);
+    expect(_heading('^Not monitored: 1x1 - Ep 1[.]'), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_off_outlined), findsWidgets);
+
+    await _tap(tester, find.widgetWithText(FilterChip, 'Missing only'));
+    expect(find.text('Season 1'), findsNothing);
+    expect(find.text('Season 2'), findsOneWidget);
+    expect(find.text('2 episodes hidden'), findsOneWidget);
     semantics.dispose();
   });
 

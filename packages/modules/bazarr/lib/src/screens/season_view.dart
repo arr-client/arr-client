@@ -6,12 +6,21 @@ import 'wanted_view.dart';
 
 enum SeasonOrder { lowestFirst, newestFirst }
 
-const seasonOrder = SeasonOrder.lowestFirst;
+const seasonOrder = SeasonOrder.newestFirst;
 
-enum EpisodeState { complete, missing, extrasOnly, noFile }
+enum EpisodeState {
+  complete,
+  missing,
+  extrasOnly,
+  noFile,
+  unmonitored,
+  noProfile,
+}
 
-EpisodeState episodeStateOf(SubtitleTitle episode) {
+EpisodeState episodeStateOf(SubtitleTitle episode, {bool hasProfile = true}) {
+  if (!hasProfile) return EpisodeState.noProfile;
   if (episode.hasVideoFile == false) return EpisodeState.noFile;
+  if (episode.monitored == false) return EpisodeState.unmonitored;
   return switch (missingKindOf(episode.missing)) {
     WantedKind.none => EpisodeState.complete,
     WantedKind.missing => EpisodeState.missing,
@@ -23,8 +32,11 @@ bool needsSubtitles(EpisodeState state) =>
     state == EpisodeState.missing || state == EpisodeState.extrasOnly;
 
 final class SeasonGroup {
-  SeasonGroup(this.season, this.episodes)
-    : states = [for (final episode in episodes) episodeStateOf(episode)];
+  SeasonGroup(this.season, this.episodes, {bool hasProfile = true})
+    : states = [
+        for (final episode in episodes)
+          episodeStateOf(episode, hasProfile: hasProfile),
+      ];
 
   final int? season;
 
@@ -45,10 +57,16 @@ final class SeasonGroup {
 
   int get noFile => count(EpisodeState.noFile);
 
+  int get unmonitored => count(EpisodeState.unmonitored);
+
+  int get noProfile => count(EpisodeState.noProfile);
+
   EpisodeState get state {
     if (missing > 0) return EpisodeState.missing;
     if (extrasOnly > 0) return EpisodeState.extrasOnly;
-    return complete > 0 ? EpisodeState.complete : EpisodeState.noFile;
+    if (noProfile > 0) return EpisodeState.noProfile;
+    if (complete > 0) return EpisodeState.complete;
+    return unmonitored > 0 ? EpisodeState.unmonitored : EpisodeState.noFile;
   }
 
   bool get collapsedByDefault => state == EpisodeState.complete;
@@ -58,10 +76,14 @@ List<SeasonGroup> groupBySeason(
   List<SubtitleTitle> episodes, {
   SeasonOrder order = seasonOrder,
   bool missingOnly = false,
+  bool hasProfile = true,
 }) {
   final bySeason = <int?, List<SubtitleTitle>>{};
   for (final episode in episodes) {
-    if (missingOnly && !needsSubtitles(episodeStateOf(episode))) continue;
+    if (missingOnly &&
+        !needsSubtitles(episodeStateOf(episode, hasProfile: hasProfile))) {
+      continue;
+    }
     bySeason.putIfAbsent(episode.season, () => []).add(episode);
   }
   final numbers = bySeason.keys.whereType<int>().toList()..sort();
@@ -70,11 +92,17 @@ List<SeasonGroup> groupBySeason(
     SeasonOrder.newestFirst => numbers.reversed.toList(),
   };
   return [
-    for (final number in ordered) SeasonGroup(number, bySeason[number]!),
-    if (bySeason[null] case final other?) SeasonGroup(null, other),
+    for (final number in ordered)
+      SeasonGroup(number, bySeason[number]!, hasProfile: hasProfile),
+    if (bySeason[null] case final other?)
+      SeasonGroup(null, other, hasProfile: hasProfile),
   ];
 }
 
-int hiddenByFilter(List<SubtitleTitle> episodes) => episodes
-    .where((episode) => !needsSubtitles(episodeStateOf(episode)))
-    .length;
+int hiddenByFilter(List<SubtitleTitle> episodes, {bool hasProfile = true}) =>
+    episodes
+        .where(
+          (episode) =>
+              !needsSubtitles(episodeStateOf(episode, hasProfile: hasProfile)),
+        )
+        .length;

@@ -45,14 +45,14 @@ List<int?> _seasons(List<SeasonGroup> groups) => [
 ];
 
 void main() {
-  test('orders seasons lowest first, with the specials first', () {
-    expect(seasonOrder, SeasonOrder.lowestFirst);
+  test('orders seasons newest first, as the Sonarr series screen does', () {
+    expect(seasonOrder, SeasonOrder.newestFirst);
     final groups = groupBySeason([
       _episode(1, season: 3),
       _episode(2, season: 0),
       _episode(3, season: 1),
     ]);
-    expect(_seasons(groups), [0, 1, 3]);
+    expect(_seasons(groups), [3, 1, 0]);
   });
 
   test('keeps a gap between seasons as no group at all', () {
@@ -61,17 +61,17 @@ void main() {
       _episode(2, season: 1),
       _episode(3, season: 5),
     ]);
-    expect(_seasons(groups), [1, 5]);
-    expect(groups.last.episodes.map((e) => e.media.episodeId), [1, 3]);
+    expect(_seasons(groups), [5, 1]);
+    expect(groups.first.episodes.map((e) => e.media.episodeId), [1, 3]);
   });
 
-  test('can put the newest season first', () {
+  test('can put the lowest season first', () {
     final groups = groupBySeason([
       _episode(1, season: 0),
       _episode(2, season: 2),
       _episode(3, season: 1),
-    ], order: SeasonOrder.newestFirst);
-    expect(_seasons(groups), [2, 1, 0]);
+    ], order: SeasonOrder.lowestFirst);
+    expect(_seasons(groups), [0, 1, 2]);
   });
 
   test('puts episodes with no season in a last group of their own', () {
@@ -153,9 +153,40 @@ void main() {
       _episode(4, season: 3, missing: [_forced]),
     ];
     final groups = groupBySeason(episodes, missingOnly: true);
-    expect(_seasons(groups), [2, 3]);
+    expect(_seasons(groups), [3, 2]);
     expect(groups.first.total, 1);
     expect(hiddenByFilter(episodes), 2);
+  });
+
+  test('a series with no profile has no complete season and no need', () {
+    final episodes = [
+      _episode(1, missing: const []),
+      _episode(2, missing: [_plain]),
+    ];
+    final group = groupBySeason(episodes, hasProfile: false).single;
+    expect(group.state, EpisodeState.noProfile);
+    expect(group.noProfile, 2);
+    expect(group.complete, 0);
+    expect(group.collapsedByDefault, isFalse);
+    expect(
+      groupBySeason(episodes, missingOnly: true, hasProfile: false),
+      isEmpty,
+    );
+    expect(hiddenByFilter(episodes, hasProfile: false), 2);
+  });
+
+  test('reads monitored from the episode and keeps unmonitored apart', () {
+    final record = records('episodes_series_1').first;
+    expect(episodeTitle(record).monitored, isTrue);
+    record['monitored'] = false;
+    record['missing_subtitles'] = [_plain];
+    final title = episodeTitle(record);
+    expect(episodeStateOf(title), EpisodeState.unmonitored);
+    final group = SeasonGroup(1, [title]);
+    expect(group.state, EpisodeState.unmonitored);
+    expect(group.missing, 0);
+    expect(group.collapsedByDefault, isFalse);
+    expect(groupBySeason([title], missingOnly: true), isEmpty);
   });
 
   test('missing only with nothing missing leaves no group', () {

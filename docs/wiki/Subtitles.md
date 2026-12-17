@@ -40,11 +40,11 @@ profile needs a movie or series service to link.
   title on a movie's screen and a series' screen, and an episode's screen shows its series' poster; at
   large text it moves above the title. A title with none, or a poster Bazarr refuses, shows its initials
   and the same single line.
-- A series' episodes are grouped under a heading per season, lowest first: **Specials** (season 0),
-  **Season 1**, **Season 2**, and **Other** last for an episode for which Bazarr names no season.
+- A series' episodes are grouped under a heading per season, newest first as in Sonarr: **Season 2**,
+  **Season 1**, **Specials** (season 0), and **Other** last for an episode for which Bazarr names no season.
   Each heading says how the season stands, in words, an icon and a colour, with a bar and "2 of 10
   episodes have every subtitle": **Complete** (green), **Missing N** (red, N episodes),
-  **Only forced or hearing impaired missing** (orange) or **No episode files** (grey). A season that
+  **Only forced or hearing impaired missing** (orange), **Not monitored** or **No episode files** (grey), or, for a series with no language profile, **No language profile** (orange; Bazarr never searches it, so nothing is called complete). A season that
   is complete is collapsed; tap a heading to open or close it (TalkBack reads, for example,
   "Complete, Season 3, 10 of 10 episodes have every subtitle, collapsed"). The choice is kept only
   while the screen is open. Each episode is tinted and badged the same way, with "Missing: en, fr"
