@@ -145,6 +145,8 @@ final class Torrent {
 
   late final String lowerName = name.toLowerCase();
 
+  List<String> get hashes => [hash, ?infohashV1];
+
   TorrentGroup? get group => groupOfState(state);
 
   Duration? get timeLeft => progress >= 1 ? null : eta;
