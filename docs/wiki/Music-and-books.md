@@ -217,6 +217,15 @@ and no Calibre library was tried. Both are listed as partly verified in
 - The **book page** shows the release date, rating, pages, genres, series, disambiguation and links, and the
   description of the monitored edition when the book has none. Each file shows its quality with whether the
   cutoff is met, the date added, the size and the audio facts the server sends.
+- A book that belongs to a series shows a **Series** section on its page: the series name, **Book N of M**
+  and a strip of portrait covers in series order, each with its place, title and state in a word, an icon and
+  its colour, the open book marked **This book** in its place. A tap on a book of the library opens that
+  book; a book this phone has not saved reads **Not in your library** and does not open. The series is one
+  request, made when the page opens (the author's series list); the books come from what the phone saved,
+  so books saved more than a day ago show no state, with a line saying so. If the request fails the
+  section says why and offers **Retry**, and the rest of the page is unchanged. A series of more than 40
+  books shows 39 and the open book, with how many more there are. With artwork switched off the covers show
+  the position number and no picture is asked for.
 - Deleting an author names its folder, the number of book files and their size.
 - **Select** several authors to set their monitoring (all, future, missing, existing, first or latest book,
   none), change their quality profile, metadata profile, **Monitor new books** and tags, rename their files,
