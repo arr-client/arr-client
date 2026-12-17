@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -273,6 +275,117 @@ void main() {
       await tester.tap(find.text('Select'));
       await tester.pump();
       expect(find.text('0 selected'), findsOneWidget);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('is marked as last read after a removal outside the loaded '
+        'rows, until a read confirms it', (tester) async {
+      final wanted = await WantedHarness.start(tester, names: ['Shows']);
+      final server = wanted.server('Shows')
+        ..missing = [
+          [wanted.episode('Shows', 1)],
+          [wanted.episode('Shows', 2)],
+        ]
+        ..missingTotal = 412;
+      await wanted.pump(tester);
+      expect(find.text('412 episodes missing'), findsOneWidget);
+
+      await wanted.removed('Shows', MediaKind.episode, 77);
+      await tester.pumpAndSettle();
+      expect(find.text('412 episodes missing, as last read'), findsOneWidget);
+      expect(find.text('412 episodes missing'), findsNothing);
+
+      server.missingTotal = 411;
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+      expect(find.text('411 episodes missing'), findsOneWidget);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('lowers the count by a removed loaded row and stays fresh', (
+      tester,
+    ) async {
+      final wanted = await WantedHarness.start(tester, names: ['Shows']);
+      wanted.server('Shows')
+        ..missing = [
+          [wanted.episode('Shows', 1), wanted.episode('Shows', 2)],
+          [wanted.episode('Shows', 3)],
+        ]
+        ..missingTotal = 412;
+      await wanted.pump(tester);
+      await wanted.removed('Shows', MediaKind.episode, 1);
+      await tester.pumpAndSettle();
+      expect(find.text('411 episodes missing'), findsOneWidget);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('reads the other tab again when one tab is refreshed', (
+      tester,
+    ) async {
+      final wanted = await WantedHarness.start(tester, names: ['Films']);
+      final server = wanted.server('Films')
+        ..missing = [
+          [wanted.movie('Films', 1)],
+        ]
+        ..missingTotal = 4
+        ..cutoff = [
+          [wanted.movie('Films', 2, state: ItemState.downloaded)],
+        ]
+        ..cutoffTotal = 16;
+      await wanted.pump(tester);
+      expect(_tab('Cutoff unmet 16'), findsOneWidget);
+
+      server
+        ..cutoffTotal = 20
+        ..missingTotal = 5;
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+      expect(_tab('Missing 5'), findsOneWidget);
+      expect(_tab('Cutoff unmet 20'), findsOneWidget);
+      await wanted.stop(tester);
+    });
+
+    testWidgets('stays fresh while Show more is read', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final wanted = await WantedHarness.start(tester, names: ['Shows']);
+      final server = wanted.server('Shows')
+        ..missing = [
+          [wanted.episode('Shows', 1)],
+          [wanted.episode('Shows', 2)],
+        ]
+        ..missingTotal = 412;
+      await wanted.pump(tester);
+
+      server.held = Completer<void>();
+      await tester.tap(find.text('Show more'));
+      await step(tester);
+      expect(find.text('412 episodes missing'), findsOneWidget);
+      expect(find.textContaining('as last read'), findsNothing);
+      expect(find.byIcon(Icons.history), findsNothing);
+      expect(_spoken('Missing, 412'), findsOneWidget);
+
+      server.held!.complete();
+      await tester.pumpAndSettle();
+      semantics.dispose();
+      await wanted.stop(tester);
+    });
+
+    testWidgets('names the kind of a saved zero from the service', (
+      tester,
+    ) async {
+      final wanted = await WantedHarness.start(
+        tester,
+        names: ['Shows'],
+        moduleId: 'sonarr',
+      );
+      final server = wanted.server('Shows')..missingTotal = 0;
+      await wanted.pump(tester);
+
+      server.failure = const Unreachable();
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+      expect(find.text('0 episodes missing, as last read'), findsOneWidget);
+      expect(find.textContaining('items'), findsNothing);
       await wanted.stop(tester);
     });
 

@@ -92,11 +92,22 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   ));
 }
 
+MediaKind? kindOfModule(String moduleId) => switch (moduleId) {
+  'sonarr' => MediaKind.episode,
+  'radarr' => MediaKind.movie,
+  'lidarr' => MediaKind.album,
+  'readarr' => MediaKind.book,
+  _ => null,
+};
+
 final class WantedList {
   const WantedList({
     required this.instanceId,
     required this.name,
     this.loading = true,
+    this.loadingMore = false,
+    this.unconfirmed = false,
+    this.kind,
     this.read,
     this.fetchedAt,
     this.failure,
@@ -107,6 +118,12 @@ final class WantedList {
   final String name;
 
   final bool loading;
+
+  final bool loadingMore;
+
+  final bool unconfirmed;
+
+  final MediaKind? kind;
 
   final WantedPages? read;
 
@@ -156,7 +173,11 @@ class WantedController extends Notifier<List<WantedList>?> {
     if (scope == null) return null;
     _lists = [
       for (final (active, _) in scope.providers(CapabilityKind.wanted))
-        WantedList(instanceId: active.instance.id, name: active.instance.name),
+        WantedList(
+          instanceId: active.instance.id,
+          name: active.instance.name,
+          kind: kindOfModule(active.module.id),
+        ),
     ];
     for (final list in _lists) {
       unawaited(_load(list.instanceId));
@@ -169,6 +190,14 @@ class WantedController extends Notifier<List<WantedList>?> {
       for (final list in _lists)
         if (instanceId == null || list.instanceId == instanceId)
           _load(list.instanceId),
+    ]);
+  }
+
+  Future<void> reloadBoth([String? instanceId]) async {
+    final other = WantedKind.values.firstWhere((other) => other != kind);
+    await Future.wait([
+      reload(instanceId),
+      ref.read(wantedProvider(other).notifier).reload(instanceId),
     ]);
   }
 
@@ -214,12 +243,15 @@ class WantedController extends Notifier<List<WantedList>?> {
     final read = list?.read;
     if (list == null || read == null) return;
     final kept = _without(read, {gone});
-    if (kept.items.length == read.items.length) return;
+    final removedHere = kept.items.length != read.items.length;
     _put(
       WantedList(
         instanceId: list.instanceId,
         name: list.name,
         loading: list.loading,
+        loadingMore: list.loadingMore,
+        unconfirmed: list.unconfirmed || !removedHere,
+        kind: list.kind,
         read: kept,
         fetchedAt: list.fetchedAt,
         failure: list.failure,
@@ -258,6 +290,9 @@ class WantedController extends Notifier<List<WantedList>?> {
       WantedList(
         instanceId: instanceId,
         name: before.name,
+        loadingMore: more,
+        unconfirmed: before.unconfirmed,
+        kind: before.kind,
         read: before.read,
         fetchedAt: before.fetchedAt,
         failure: before.failure,
@@ -283,6 +318,7 @@ class WantedController extends Notifier<List<WantedList>?> {
         instanceId: instanceId,
         name: now.name,
         loading: false,
+        kind: now.kind,
         read: _without(value, gone),
         fetchedAt: DateTime.now(),
       ),
@@ -290,6 +326,8 @@ class WantedController extends Notifier<List<WantedList>?> {
         instanceId: instanceId,
         name: now.name,
         loading: false,
+        unconfirmed: now.unconfirmed,
+        kind: now.kind,
         read: now.read,
         fetchedAt: now.fetchedAt,
         failure: error,

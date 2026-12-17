@@ -48,7 +48,11 @@ String wantedNoun(
   int count,
 ) {
   final kinds = {for (final item in items) item.ref.kind};
-  return switch (kinds.singleOrNull) {
+  return wantedNounOf(strings, kinds.singleOrNull, count);
+}
+
+String wantedNounOf(AppLocalizations strings, MediaKind? kind, int count) {
+  return switch (kind) {
     MediaKind.episode => strings.wantedNounEpisode(count),
     MediaKind.movie => strings.wantedNounMovie(count),
     MediaKind.album => strings.wantedNounAlbum(count),

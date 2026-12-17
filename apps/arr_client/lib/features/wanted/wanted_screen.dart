@@ -34,7 +34,9 @@ class WantedScreen extends ConsumerWidget {
                 onPressed: () {
                   final kind =
                       WantedKind.values[DefaultTabController.of(context).index];
-                  unawaited(ref.read(wantedProvider(kind).notifier).reload());
+                  unawaited(
+                    ref.read(wantedProvider(kind).notifier).reloadBoth(),
+                  );
                 },
               ),
             ),

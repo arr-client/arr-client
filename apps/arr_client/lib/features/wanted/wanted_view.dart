@@ -86,7 +86,7 @@ class _WantedViewState extends ConsumerState<WantedView>
   void _reload(String instanceId) {
     if (mounted) {
       unawaited(
-        ref.read(wantedProvider(widget.kind).notifier).reload(instanceId),
+        ref.read(wantedProvider(widget.kind).notifier).reloadBoth(instanceId),
       );
     }
   }
@@ -215,12 +215,7 @@ class _WantedViewState extends ConsumerState<WantedView>
           },
           total: total == null || (total.count == 0 && failure == null)
               ? null
-              : wantedTotalLine(
-                  strings,
-                  widget.kind,
-                  total,
-                  read?.items ?? const [],
-                ),
+              : wantedTotalLine(strings, widget.kind, total, list),
           showSearchAll:
               selected == null &&
               instance?.capability(CapabilityKind.command) != null &&
@@ -353,7 +348,7 @@ class _WantedViewState extends ConsumerState<WantedView>
       active: selected != null && _shown,
       onBack: () => _select(null),
       child: RefreshIndicator(
-        onRefresh: controller.reload,
+        onRefresh: controller.reloadBoth,
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(

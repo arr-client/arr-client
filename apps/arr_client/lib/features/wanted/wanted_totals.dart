@@ -18,7 +18,10 @@ WantedTotal? wantedTotalOf(WantedList list) {
   if (total == null) return null;
   return (
     count: max(total, loaded),
-    saved: list.failure != null || list.loading,
+    saved:
+        list.failure != null ||
+        list.unconfirmed ||
+        (list.loading && !list.loadingMore),
   );
 }
 
@@ -40,9 +43,12 @@ String wantedTotalLine(
   AppLocalizations strings,
   WantedKind kind,
   WantedTotal total,
-  Iterable<LibraryItem> items,
+  WantedList list,
 ) {
-  final noun = wantedNoun(strings, items, total.count);
+  final items = list.read?.items ?? const <LibraryItem>[];
+  final noun = items.isEmpty
+      ? wantedNounOf(strings, list.kind, total.count)
+      : wantedNoun(strings, items, total.count);
   final line = switch (kind) {
     WantedKind.missing => strings.wantedTotalMissing(total.count, noun),
     WantedKind.cutoffUnmet => strings.wantedTotalCutoff(total.count, noun),

@@ -13,7 +13,9 @@ filter in force. Beside **Show more** the list says "Showing 20 of 412", and the
 many remain. Each tab carries the number, the sum of the services ("Missing 412"), and a screen reader
 reads "Missing, 412". While a list is read again or after a read failed the number says "as last read"
 and the notice above the list gives its age. A service that gave no total
-shows no number rather than 0. In select mode the bar says "2 selected of 412".
+shows no number rather than 0. Refreshing, searching or changing monitoring reads both tabs again, so
+the number on the other tab is not left behind. After an item leaves the library and the list cannot
+tell whether it was on it, the number says "as last read" until the next read. In select mode the bar says "2 selected of 412".
 
 Each row shows the picture with a round state icon on it, the title (for an episode the series, `S02E05` and the episode title; for
 a movie the title and year), when an episode aired in a short form ("Yesterday", "Fri 4", "Tue 24 Nov"), for a movie one release date with its kind in words ("Digital release: 20 Mar 2019"; the date the list is sorted by when it is sorted by In cinemas, Digital release or Physical release, otherwise the Digital release, else the Physical release, else the In cinemas date; "Upcoming Digital release: ..." while it is still to come; nothing when the movie has no known date), the quality against the cutoff on the second tab,
