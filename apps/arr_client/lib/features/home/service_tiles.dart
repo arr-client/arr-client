@@ -12,6 +12,7 @@ import '../activity/queue/queue_controller.dart';
 import '../activity/queue/queue_watch.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
+import 'dashboard/client_board_poll.dart';
 import 'home_data.dart';
 import 'home_freshness.dart';
 import 'refresh_home.dart';
@@ -45,51 +46,58 @@ class ServiceTiles extends ConsumerWidget {
     final tiles = serviceTiles(ref, instances);
     return HomeFreshness(
       child: QueueWatch(
-        child: RefreshIndicator(
-          onRefresh: () => refreshServiceTiles(ref),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final margin = screenMargin(constraints.maxWidth);
-              final available = constraints.maxWidth - 2 * margin;
-              final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
-              final columns = scale >= 1.5
-                  ? 1
-                  : (((available + _gap) / (_minTileWidth * scale + _gap))
-                            .floor())
-                        .clamp(1, 4);
-              final width = (available - _gap * (columns - 1)) / columns;
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(margin, 8, margin, 24),
-                children: [
-                  if (tiles.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Text(strings.allServicesDisabled),
-                    )
-                  else
-                    Wrap(
-                      spacing: _gap,
-                      runSpacing: _gap,
-                      children: [
-                        for (final tile in tiles)
-                          SizedBox(
-                            key: ValueKey(tile.instance.id),
-                            width: width,
-                            child: ServiceTile(
-                              info: tile,
-                              onTap: () => context.go(
-                                tile.module == null
-                                    ? editInstanceLocation(tile.instance.id)
-                                    : serviceLocation(tile.instance.id),
+        child: ClientBoardsPoll(
+          child: Builder(
+            builder: (pollContext) => RefreshIndicator(
+              onRefresh: () async {
+                await refreshServiceTiles(ref);
+                if (pollContext.mounted) VisiblePoller.restart(pollContext);
+              },
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final margin = screenMargin(constraints.maxWidth);
+                  final available = constraints.maxWidth - 2 * margin;
+                  final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+                  final columns = scale >= 1.5
+                      ? 1
+                      : (((available + _gap) / (_minTileWidth * scale + _gap))
+                                .floor())
+                            .clamp(1, 4);
+                  final width = (available - _gap * (columns - 1)) / columns;
+                  return ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(margin, 8, margin, 24),
+                    children: [
+                      if (tiles.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 24),
+                          child: Text(strings.allServicesDisabled),
+                        )
+                      else
+                        Wrap(
+                          spacing: _gap,
+                          runSpacing: _gap,
+                          children: [
+                            for (final tile in tiles)
+                              SizedBox(
+                                key: ValueKey(tile.instance.id),
+                                width: width,
+                                child: ServiceTile(
+                                  info: tile,
+                                  onTap: () => context.go(
+                                    tile.module == null
+                                        ? editInstanceLocation(tile.instance.id)
+                                        : serviceLocation(tile.instance.id),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                      ],
-                    ),
-                ],
-              );
-            },
+                          ],
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ),
