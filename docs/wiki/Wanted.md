@@ -7,6 +7,14 @@ profile's cutoff). Each service answers on its own: if one
 cannot be read it says so and offers **Retry**, and the others stay. **Show more** reads the next
 part of a long list.
 
+Under each service's name a coloured chip with an icon says how many are missing ("412 episodes missing", "7
+movies missing") or, on the second tab, how many are below cutoff, as the server counts them with the
+filter in force. Beside **Show more** the list says "Showing 20 of 412", and the button is read with how
+many remain. Each tab carries the number, the sum of the services ("Missing 412"), and a screen reader
+reads "Missing, 412". While a list is read again or after a read failed the number says "as last read"
+and the notice above the list gives its age. A service that gave no total
+shows no number rather than 0. In select mode the bar says "2 selected of 412".
+
 Each row shows the picture with a round state icon on it, the title (for an episode the series, `S02E05` and the episode title; for
 a movie the title and year), when an episode aired in a short form ("Yesterday", "Fri 4", "Tue 24 Nov"), for a movie one release date with its kind in words ("Digital release: 20 Mar 2019"; the date the list is sorted by when it is sorted by In cinemas, Digital release or Physical release, otherwise the Digital release, else the Physical release, else the In cinemas date; "Upcoming Digital release: ..." while it is still to come; nothing when the movie has no known date), the quality against the cutoff on the second tab,
 and when it was last searched: **Last searched 3 days ago**, or **Never searched**. Sonarr always

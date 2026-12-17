@@ -14,12 +14,12 @@ WantedTotal? wantedTotalOf(WantedList list) {
   final read = list.read;
   if (read == null) return null;
   final loaded = read.items.length;
-  final count = switch (read.total) {
-    final total? => max(total, loaded),
-    null => read.hasMore ? null : loaded,
-  };
-  if (count == null) return null;
-  return (count: count, saved: list.failure != null || list.loading);
+  final total = read.total;
+  if (total == null) return null;
+  return (
+    count: max(total, loaded),
+    saved: list.failure != null || list.loading,
+  );
 }
 
 WantedTotal? wantedTotalOfAll(Iterable<WantedList> lists) {

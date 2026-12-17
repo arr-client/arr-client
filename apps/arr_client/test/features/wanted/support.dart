@@ -54,6 +54,8 @@ class FakeServer {
 
   final queries = <WantedQuery>[];
 
+  final cutoffQueries = <WantedQuery>[];
+
   final monitoring = <String>[];
 
   Result<void, ServiceFailure> monitorAnswer = const Ok(null);
@@ -120,7 +122,7 @@ class _ControlledWanted extends _Wanted implements WantedControls {
     WantedQuery query, {
     int page = 1,
   }) {
-    server.queries.add(query);
+    server.cutoffQueries.add(query);
     return cutoffUnmet(page: page);
   }
 

@@ -142,7 +142,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 
 | Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
-| Missing and Cutoff unmet lists, search selected, search all | Tables with confirmation. | Done | `features/wanted/*` | none | |
+| Missing and Cutoff unmet lists, search selected, search all | Tables with confirmation. Each service header says "N episodes missing" or "N episodes below cutoff" (red with an error icon, or the partial colour with its icon, always with words) from the `totalRecords` of the page already read, "Showing 20 of 412" sits beside Show more and the button is read as "Show more of Name, 392 remain", each tab reads "Missing 412" (spoken "Missing, 412", the sum of the services, left out while any service has no count), and select mode says "N selected of M". | Done | `features/wanted/*`; `wanted_totals.dart`; `apps/arr_client/test/features/wanted/wanted_totals_test.dart` | #765 | No new request: the total comes from the page the list already reads, for both tabs. The count follows the Monitored or Unmonitored filter in force. A server that sends no total gives no count, never 0. While a list is read again or after a failed read the saved number says "as last read" and the stale notice carries its age. Widget tests only; the release check **Wanted counts** is unticked. |
 | Sort, last searched column, monitored filter, monitor or unmonitor selected | Table and toolbar. | Done | `wanted/wanted_query.dart` (`WantedSort.lastSearch`), `wanted_monitor.dart`; #292, #343 | #274 (closed) | A selection across services reports each service (#295, #337). |
 
 ### Interactive search

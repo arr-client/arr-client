@@ -98,13 +98,14 @@ void main() {
       await wanted.stop(tester);
     });
 
-    testWidgets('counts a whole read without a total', (tester) async {
+    testWidgets('is left out for a whole read without a total', (tester) async {
       final wanted = await WantedHarness.start(tester, names: ['Shows']);
       wanted.server('Shows').missing = [
         [wanted.episode('Shows', 1), wanted.episode('Shows', 2)],
       ];
       await wanted.pump(tester);
-      expect(find.text('2 episodes missing'), findsOneWidget);
+      expect(find.textContaining('missing'), findsNothing);
+      expect(_tab('Missing'), findsOneWidget);
       await wanted.stop(tester);
     });
 
