@@ -6,6 +6,7 @@ import 'package:ui/ui.dart';
 import 'active_downloads_section.dart';
 import 'areas_section.dart';
 import 'attention_band.dart';
+import 'dashboard/client_board_poll.dart';
 import 'disk_space_section.dart';
 import 'downloaded_today_section.dart';
 import 'health_section.dart';
@@ -29,40 +30,47 @@ class HomeOverview extends ConsumerWidget {
         horizontal: screenMargin(constraints.maxWidth),
       ),
       child: HomeFreshness(
-        child: RefreshIndicator(
-          onRefresh: () => refreshHome(ref),
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverSafeArea(
-                top: false,
-                sliver: SliverMainAxisGroup(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          screenMargin(constraints.maxWidth),
-                          8,
-                          screenMargin(constraints.maxWidth),
-                          0,
+        child: ClientBoardsPoll(
+          child: Builder(
+            builder: (pollContext) => RefreshIndicator(
+              onRefresh: () async {
+                await refreshHome(ref);
+                if (pollContext.mounted) VisiblePoller.restart(pollContext);
+              },
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverSafeArea(
+                    top: false,
+                    sliver: SliverMainAxisGroup(
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              screenMargin(constraints.maxWidth),
+                              8,
+                              screenMargin(constraints.maxWidth),
+                              0,
+                            ),
+                            child: AttentionBand(instances: instances),
+                          ),
                         ),
-                        child: AttentionBand(instances: instances),
-                      ),
+                        const UpcomingSection(),
+                        const DownloadedTodaySection(),
+                        const RecentlyAddedSection(),
+                        const ActiveDownloadsSection(),
+                        const HealthSection(),
+                        const DiskSpaceSection(),
+                        const RequestsSection(which: HomeRequests.pending),
+                        const RequestsSection(which: HomeRequests.own),
+                        ServicesSection(instances: instances),
+                        const AreasSection(),
+                      ],
                     ),
-                    const UpcomingSection(),
-                    const DownloadedTodaySection(),
-                    const RecentlyAddedSection(),
-                    const ActiveDownloadsSection(),
-                    const HealthSection(),
-                    const DiskSpaceSection(),
-                    const RequestsSection(which: HomeRequests.pending),
-                    const RequestsSection(which: HomeRequests.own),
-                    ServicesSection(instances: instances),
-                    const AreasSection(),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

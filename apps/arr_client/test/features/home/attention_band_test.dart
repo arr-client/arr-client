@@ -579,6 +579,26 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('a failed entry that is still importing is downloading, as on '
+      'the tile, and is not in the row', (tester) async {
+    usePhone(tester);
+    final app = await start(tester);
+    await app.add(films, 'Films');
+    films.spec('Films').queue.items = [
+      entry(
+        1,
+        'Importing',
+        status: QueueStatus.failed,
+        trackedState: TrackedState.importing,
+      ),
+      _failed(2, 'Broken'),
+    ];
+    await _show(app, tester);
+
+    expect(find.text('1 download needs attention'), findsOneWidget);
+    await app.stop(tester);
+  });
+
   group('while it reads again', () {
     Finder clear() => find.textContaining(_clear);
 

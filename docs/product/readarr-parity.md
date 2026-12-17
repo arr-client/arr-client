@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 76 |
+| Done | 77 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 84 |
+| Total | 85 |
 
 Left, in one place:
 
@@ -64,6 +64,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Update all, RSS sync, Search all missing | Each confirmed in book words, with progress and outcome. | Done | `adapters/manage.dart` `ReadarrCommandAdapter`; `test/contract/library_commands_test.dart`; `apps/arr_client/test/features/server_commands/server_commands_books_test.dart` | #484 | |
 | Missing count on the Home tile | A red "N missing" chip with an icon on the tile of this service while any books are missing, nothing while there are none or it could not be read; one `wanted/missing` read of one row per instance (`LibraryCommands.missingCount`), refreshed by the pull-down. | Done | `apps/arr_client/lib/features/home/dashboard/missing_board_data.dart`; `service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/missing_tile_test.dart`; `docs/decisions/2026-12-16-service-tiles-missing-count.md` | #678 | |
 | Needs attention band on Home | A band at the top of both views of Home with one row for each cause across the services (signed out, cannot be reached, health errors and warnings, downloads that failed or are stuck, requests waiting, errored torrents), red or orange with an icon and words, at most five rows then "N more", and a green "Everything is working" line only once every service has answered. Readarr contributes its connection, its health and its queue. The downloads that need attention are one row for all services, counted as the Warning filter of Activity counts them, and open it. | Done | `apps/arr_client/lib/features/home/attention_band.dart`, `attention_data.dart`; `apps/arr_client/test/features/home/attention_band_test.dart`, `attention_data_test.dart` | #725 | Reads only what the tiles read; no write. `docs/decisions/2026-12-16-home-needs-attention-band.md`. |
+| Queue split on the Home tile | The tile counts the queue as downloading (purple, downloading icon), needs attention (red with an error icon when any entry failed or is in error, otherwise orange with a warning icon) and waiting (neutral, clock icon), and says how many were marked as seen; a count of zero is left out and a failed, blocked or stuck entry is not counted as downloading, except an entry with status failed or downloadClientUnavailable and tracked state importing, which `QueueEffect` still counts as downloading. A tap on the attention pill opens Activity with the Warning filter on. The classification is `QueueEffect` through `QueueTally`, the same as the Activity badge and the Warning filter. | Done | `packages/core/lib/src/models/queue_view.dart` (`QueueTally`); `apps/arr_client/lib/features/home/service_tiles_data.dart`; `service_tiles.dart`; `apps/arr_client/test/features/home/queue_tile_test.dart`; `docs/decisions/2026-12-16-service-tile-queue-split.md` | #724 | |
 | Select mode: edit authors | Monitored, quality profile, metadata profile, Monitor new books and tags (`PUT author/editor`). | Done | `adapters/manage.dart` `bulkEdit`; `shelf_test.dart`; `books_library_test.dart` | none | No root folder (out of scope). |
 | Select mode: Monitoring (Bookshelf page), Rename, Delete | `POST bookshelf`, `RenameAuthor` and `DELETE author/{id}` for each; files and exclusion off by default. | Done | `adapters/manage.dart` `bulkMonitoring`, `bulkRename`, `bulkDelete`; `shelf_test.dart`; `books_library_test.dart` | none | `DELETE author/editor` is not used: it keeps files when asked to delete them. Rename is not sent while the server has renaming off, or its naming setting cannot be read. |
 | Search a Missing author or a selection | Confirmed `AuthorSearch`. | Done | `adapters/manage.dart` `ReadarrCommandAdapter.search`; `test/contract/command_test.dart`; `manage/selection_actions.dart` | none | Shared selection. |

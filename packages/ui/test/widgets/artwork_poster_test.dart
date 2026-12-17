@@ -14,7 +14,56 @@ class _Pictures implements ArtworkLoader {
       allowed ? const AssetImage('picture') : null;
 }
 
+class _NoPictures implements ArtworkLoader {
+  @override
+  ImageProvider<Object>? image(MediaImage image) => null;
+}
+
 void main() {
+  Future<void> show(
+    WidgetTester tester,
+    ArtworkLoader loader, {
+    required bool initials,
+    String? title,
+    MediaKind kind = MediaKind.movie,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      home: SizedBox(
+        width: 100,
+        height: 150,
+        child: ArtworkPoster(
+          kind: kind,
+          images: const [MediaImage(type: MediaImageType.poster)],
+          artwork: loader,
+          width: 100,
+          title: title,
+          initials: initials,
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('shows the initials of a movie when asked to', (tester) async {
+    final loader = _NoPictures();
+    await show(tester, loader, initials: true, title: 'Night of the Hunter');
+    expect(find.text('NO'), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+    expect(find.byIcon(Icons.movie_outlined), findsNothing);
+  });
+
+  testWidgets('shows the icon of a movie by default, with a title too', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      _NoPictures(),
+      initials: false,
+      title: 'Night of the Hunter',
+    );
+    expect(find.text('NO'), findsNothing);
+    expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
+  });
+
   testWidgets('drops its picture when it may no longer be shown', (
     tester,
   ) async {

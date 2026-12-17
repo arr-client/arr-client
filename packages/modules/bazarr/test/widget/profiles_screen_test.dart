@@ -354,7 +354,7 @@ void main() {
       'No language profile: Bazarr does not search this title',
     );
     expect(words, findsOneWidget);
-    expect(find.byIcon(Icons.block), findsOneWidget);
+    expect(find.byIcon(Icons.block), findsWidgets);
     expect(find.textContaining('Language profile: '), findsNothing);
     final box = find.ancestor(of: words, matching: find.byType(Material));
     expect(

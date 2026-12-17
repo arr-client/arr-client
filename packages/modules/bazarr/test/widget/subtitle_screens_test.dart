@@ -202,7 +202,8 @@ void main() {
     await _tap(tester, find.text('Browse'));
     await _tap(tester, find.widgetWithText(ChoiceChip, 'Series'));
     await _tap(tester, find.textContaining(series['title']! as String));
-    expect(find.byType(ListTile), findsNWidgets(4));
+    expect(find.text('Season 1'), findsOneWidget);
+    expect(find.byType(StateBadge), findsNWidgets(5));
 
     await _tap(tester, find.textContaining(episode['title']! as String));
     expect(find.text('Subtitle files'), findsOneWidget);

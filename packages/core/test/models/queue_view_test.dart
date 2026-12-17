@@ -78,6 +78,83 @@ void main() {
     );
   });
 
+  group('the tile tally', () {
+    final items = [
+      _entry(1),
+      _entry(2),
+      _entry(3, status: QueueStatus.paused),
+      _entry(4, status: QueueStatus.queued),
+      _entry(5, status: QueueStatus.delayed, tracked: TrackedState.downloading),
+      _entry(6, tracked: TrackedState.failed),
+      _entry(7, status: QueueStatus.failed),
+      _entry(8, severity: QueueSeverity.warning, messages: ['Stalled']),
+      _entry(9, tracked: TrackedState.importBlocked),
+      _entry(10, tracked: TrackedState.importPending),
+      _entry(11, tracked: TrackedState.imported),
+    ];
+
+    test('splits downloading, waiting and attention without overlap', () {
+      final tally = QueueTally.of(items);
+
+      expect(tally.downloading, 2);
+      expect(tally.waiting, 4);
+      expect(tally.errors, 2);
+      expect(tally.warnings, 2);
+      expect(tally.attention, 4);
+    });
+
+    test('attention is what the alerts and the warning filter count', () {
+      final tally = QueueTally.of(items);
+      final alerts = QueueAlerts.of(items);
+      final filtered = items
+          .where(
+            (item) =>
+                QueueFilter(statuses: {QueueStatusFilter.warning})
+                    .matches(item),
+          )
+          .length;
+
+      expect(tally.errors, alerts.errors);
+      expect(tally.warnings, alerts.warnings);
+      expect(tally.attention, filtered);
+    });
+
+    test('a failed, blocked or stuck entry is never downloading', () {
+      for (final item in [
+        _entry(1, tracked: TrackedState.failed),
+        _entry(2, tracked: TrackedState.failedPending),
+        _entry(3, status: QueueStatus.failed),
+        _entry(4, tracked: TrackedState.importBlocked),
+        _entry(5, status: QueueStatus.warning, messages: ['Stuck']),
+        _entry(6, status: QueueStatus.downloadClientUnavailable),
+      ]) {
+        final tally = QueueTally.of([item]);
+        expect(tally.downloading, 0, reason: '${item.id}');
+        expect(tally.attention, 1, reason: '${item.id}');
+      }
+    });
+
+    test('a paused or queued entry is waiting, not downloading', () {
+      final tally = QueueTally.of([
+        _entry(1, status: QueueStatus.paused),
+        _entry(2, status: QueueStatus.queued),
+      ]);
+
+      expect(tally.downloading, 0);
+      expect(tally.waiting, 2);
+    });
+
+    test('entries marked as seen leave the count and are counted apart', () {
+      final marks = QueueAlerts.marksOf({'a': items});
+      final tally = QueueTally.of(items, instanceId: 'a', seen: marks);
+
+      expect(tally.attention, 0);
+      expect(tally.seen, 4);
+      expect(tally.downloading, 2);
+      expect(QueueTally.of(items, instanceId: 'b', seen: marks).attention, 4);
+    });
+  });
+
   group('a filter', () {
     test('with nothing chosen keeps everything', () {
       final items = [_entry(1), _entry(2, series: 1)];

@@ -54,7 +54,7 @@ class _IndexerStatisticsScreenState
       days: _period.days,
     );
     final answers = ref.watch(statisticsIndexersProvider(key));
-    final stats = answers?.firstOrNull?.value;
+    final report = answers?.firstOrNull?.value?.firstOrNull;
     final provider = active?.capability(CapabilityKind.indexerSearch);
     final open = provider is IndexerStatistics
         ? (int indexerId) =>
@@ -127,11 +127,12 @@ class _IndexerStatisticsScreenState
                           ),
                         ),
                       ),
-                      if (stats != null)
+                      if (report != null)
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: margin),
                           child: _Content(
-                            summary: IndexerStatsSummary.of(stats),
+                            summary: IndexerStatsSummary.of(report.indexers),
+                            apps: appRows(report.apps),
                             open: open,
                           ),
                         ),
@@ -147,15 +148,28 @@ class _IndexerStatisticsScreenState
 typedef _Open = VoidCallback Function(int indexerId)?;
 
 class _Content extends StatelessWidget {
-  const _Content({required this.summary, required this.open});
+  const _Content({
+    required this.summary,
+    required this.apps,
+    required this.open,
+  });
 
   final IndexerStatsSummary summary;
+  final List<AppRow> apps;
   final _Open open;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    if (summary.isEmpty) return Text(strings.indexerStatsEmpty);
+    if (summary.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(strings.indexerStatsEmpty),
+          _AppsChart(apps: apps),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -169,6 +183,7 @@ class _Content extends StatelessWidget {
         _Attention(summary: summary, open: open),
         const SizedBox(height: 16),
         _QueriesChart(summary: summary, open: open),
+        _AppsChart(apps: apps),
         _FailuresChart(summary: summary, open: open),
         _ResponseChart(summary: summary, open: open),
       ],
@@ -358,6 +373,60 @@ class _QueriesChart extends StatelessWidget {
             _name(row),
             countText(context, row.attempts),
             countText(context, row.stat.grabs),
+          ],
+      ],
+    );
+  }
+}
+
+class _AppsChart extends StatelessWidget {
+  const _AppsChart({required this.apps});
+
+  final List<AppRow> apps;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final palette = ChartPalette.ofContext(context);
+    if (apps.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Text(strings.indexerStatsNoApps),
+      );
+    }
+    String name(AppRow row) =>
+        serverText(row.name) ?? strings.indexerStatsAppUnknown;
+    return ChartCard(
+      title: strings.indexerStatsChartApps,
+      note: apps.length > indexerChartLimit
+          ? strings.indexerStatsTopNote(indexerChartLimit)
+          : null,
+      chart: GroupBars(
+        slices: [
+          for (final (index, row) in apps.take(indexerChartLimit).indexed)
+            ChartSlice(
+              label: name(row),
+              count: row.queries + row.grabs,
+              share: '',
+              color: palette.at(index),
+              valueText: strings.indexerStatsValueQueries(
+                row.queries,
+                row.grabs,
+              ),
+            ),
+        ],
+      ),
+      columns: [
+        strings.indexerStatsColApp,
+        strings.indexerStatsColQueries,
+        strings.indexerStatsColGrabs,
+      ],
+      rows: [
+        for (final row in apps)
+          [
+            name(row),
+            countText(context, row.queries),
+            countText(context, row.grabs),
           ],
       ],
     );

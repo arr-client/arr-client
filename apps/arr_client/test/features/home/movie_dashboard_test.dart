@@ -10,7 +10,7 @@ import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry, step;
-import 'service_tiles_test.dart' show location, noon, tapTile, tile;
+import 'service_tiles_test.dart' show location, noon, tapTile;
 import 'support.dart';
 
 const _offers = {
@@ -682,7 +682,7 @@ void main() {
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    await tester.tap(tile('4K').first);
+    await tester.tap(find.text('4K').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Fourk Release'), findsOneWidget);

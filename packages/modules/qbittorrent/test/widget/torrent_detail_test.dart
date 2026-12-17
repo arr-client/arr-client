@@ -122,6 +122,18 @@ Future<void> _tab(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
 }
 
+int _reads(_Server server, String name) =>
+    server.paths.where((p) => p == 'api/v2/torrents/$name').length;
+
+int _lists(_Server server) =>
+    server.paths.where((p) => p == 'api/v2/sync/maindata').length;
+
+Future<void> _go(WidgetTester tester, String name) async {
+  await tester.tap(find.widgetWithText(Tab, name));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 350));
+}
+
 String _allText(WidgetTester tester) => [
   for (final text in tester.widgetList<Text>(find.byType(Text)))
     text.data ?? text.textSpan?.toPlainText() ?? '',
@@ -167,21 +179,50 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('reads each tab once however often it is switched to', (
+    testWidgets('a tab is read on first opening and again on each return', (
       tester,
     ) async {
       final server = _recordedServer('5.3.1');
       await _open(tester, server);
 
-      for (final tab in ['Files', 'Details', 'Files', 'Trackers', 'Files']) {
-        await _tab(tester, tab);
+      for (final tab in ['Files', 'Trackers', 'Details', 'Files']) {
+        await _go(tester, tab);
       }
 
-      int reads(String name) =>
-          server.paths.where((p) => p == 'api/v2/torrents/$name').length;
-      expect(reads('properties'), 1);
-      expect(reads('files'), 1);
-      expect(reads('trackers'), 1);
+      expect(_reads(server, 'properties'), 2);
+      expect(_reads(server, 'files'), 2);
+      expect(_reads(server, 'trackers'), 1);
+    });
+
+    testWidgets('a poll reads the list and only the tab on screen', (
+      tester,
+    ) async {
+      final server = _recordedServer('5.3.1');
+      await _open(tester, server);
+      for (final tab in ['Files', 'Trackers']) {
+        await _go(tester, tab);
+      }
+      final before = {
+        for (final name in ['properties', 'files', 'trackers'])
+          name: _reads(server, name),
+        'list': _lists(server),
+      };
+
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+
+      expect(_lists(server), before['list']! + 1);
+      expect(_reads(server, 'trackers'), before['trackers']! + 1);
+      expect(_reads(server, 'files'), before['files']);
+      expect(_reads(server, 'properties'), before['properties']);
+
+      await _go(tester, 'Files');
+      final onFiles = _reads(server, 'files');
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      expect(_reads(server, 'files'), onFiles + 1);
+      expect(_reads(server, 'trackers'), before['trackers']! + 1);
+      expect(_reads(server, 'properties'), before['properties']);
     });
 
     testWidgets('leaving the screen and coming back reads again', (

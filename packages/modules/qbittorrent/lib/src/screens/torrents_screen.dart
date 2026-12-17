@@ -78,15 +78,25 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => VisiblePoller(
+    poll: ref.read(torrentListProvider(widget.feed).notifier).poll,
+    child: Builder(builder: _board),
+  );
+
+  Widget _board(BuildContext context) {
     final strings = QbittorrentLocalizations.of(context);
     final feed = widget.feed;
     final controller = ref.read(torrentListProvider(feed).notifier);
     final view = ref.watch(torrentViewProvider(feed));
     final viewController = ref.read(torrentViewProvider(feed).notifier);
-    void refresh() => unawaited(controller.retry());
+    Future<void> pull() async {
+      final ok = await controller.retry();
+      if (context.mounted) VisiblePoller.restart(context, ok: ok);
+    }
+
+    void refresh() => unawaited(pull());
     return RefreshIndicator(
-      onRefresh: controller.retry,
+      onRefresh: pull,
       child: StateScaffold<TorrentSnapshot>(
         state: ref.watch(torrentListProvider(feed)),
         onRetry: refresh,

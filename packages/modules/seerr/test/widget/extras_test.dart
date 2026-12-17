@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:seerr/src/screens/title_line.dart';
 import 'package:ui/testing/text_fits.dart';
 
 import '../contract/support.dart';
@@ -157,9 +158,12 @@ void main() {
 
       expect(server.reads('movie/155/recommendations'), hasLength(1));
       expect(
-        find.text(
-          results('recommendations_movie').first['title']! as String,
-          skipOffstage: false,
+        find.descendant(
+          of: find.byType(TitleLine, skipOffstage: false),
+          matching: find.text(
+            results('recommendations_movie').first['title']! as String,
+            skipOffstage: false,
+          ),
         ),
         findsOneWidget,
       );

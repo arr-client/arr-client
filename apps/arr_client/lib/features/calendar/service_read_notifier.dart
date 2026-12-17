@@ -58,9 +58,29 @@ abstract class ServiceReadNotifier<P extends Capability, T>
     return List.unmodifiable(_answers);
   }
 
+  Future<bool>? _polling;
+
+  Future<bool> poll() =>
+      _polling ??= _poll().whenComplete(() => _polling = null);
+
+  Future<bool> _poll() async {
+    final scope = ref.read(scopeProvider);
+    if (scope == null) return false;
+    if (_underWay.isEmpty) await _load(scope);
+    return _answers.isNotEmpty &&
+        _answers.every((answer) => answer.failure == null);
+  }
+
   Future<void> reload({String? instanceId}) async {
     final scope = ref.read(scopeProvider);
     if (scope == null) return;
+    if (instanceId == null) {
+      final reading = _polling;
+      if (reading != null) {
+        await reading;
+        return;
+      }
+    }
     _answers = [
       for (final answer in _answers)
         instanceId == null || answer.instanceId == instanceId

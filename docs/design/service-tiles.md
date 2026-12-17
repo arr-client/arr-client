@@ -51,6 +51,19 @@ Until it is read the tile says "Missing: loading" and a screen reader leaves it 
 at the least and wraps at 300% text. The earlier exclusion of this counter is reversed by
 `docs/decisions/2026-12-16-service-tiles-missing-count.md`.
 
+On the tile of a Sonarr, Radarr, Lidarr or Readarr instance the queue is not one count. It is split by
+`QueueTally`, which uses the rule of the Activity badge (`QueueEffect` and `QueueAlerts`), so the tile,
+the badge and the Warning filter of the queue agree: "N downloading" (purple, downloading icon) for
+entries that are moving; "N need attention" for the entries `QueueEffect` calls needs attention (failed,
+import blocked, stuck, with a warning), red with an error icon when any of them failed or is in error and
+otherwise orange with a warning icon; "N waiting" (neutral, clock icon) for entries that are queued,
+paused, delayed or waiting to be imported. An entry marked as seen on this device is left out of the
+attention count, as the badge leaves it out, and the tile says "N marked as seen" in words. A count of
+zero is left out, and a failed, blocked or stuck entry is not counted as downloading. Limit: an entry whose status is failed or downloadClientUnavailable but whose tracked state is importing is still counted as downloading, because `QueueEffect.of` does not treat it as stuck; the Activity badge and the Warning filter agree with the tile. The Warning filter is global (`QueueFilter` has no instance field), so a tap on a pill shows the warnings of every service and the queue can show more rows than the number on the tile. While the queue loads, a library tile shows a purple "Downloading: loading" pill, which was plain text before. A tap on the
+tile opens the service; a tap on the attention pill (48 dp high at the least) opens Activity with the
+Warning filter on, and a screen reader has the same as an action. The spoken label lists the same counts.
+No new read: the queue is the one Home already reads. qBittorrent's tile is unchanged.
+
 qBittorrent's tile counts its torrents from the `server_state` and torrents of the one
 `sync/maindata` read the Torrents screen shares, so it costs no request of its own: downloading
 (purple), completed or seeding (green), stalled, and paused or stopped (orange) and with an error
@@ -87,7 +100,7 @@ and no write.
   a Try again button that tests the connection again); health errors (red) and
   health warnings (orange) of one service (open its page, which lists them);
   downloads that need attention (one row for all services, counted with
-  `QueueAlerts`, the same count the Warning filter of Activity shows, and it
+  `QueueTally`, the same count the Warning filter of Activity shows, and it
   opens Activity with that filter on and every other filter cleared); requests
   waiting for approval (only for an account that manages requests; open the
   service's request list); errored torrents (open the client's page, which

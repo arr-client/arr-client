@@ -24,9 +24,9 @@ Future<void> tapTile(WidgetTester tester, String name) async {
     200,
     scrollable: find.byType(Scrollable).first,
   );
-  await tester.ensureVisible(tile(name).first);
+  await tester.ensureVisible(inTiles(name).first);
   await tester.pump();
-  await tester.tap(tile(name).first);
+  await tester.tap(inTiles(name).first);
 }
 
 Finder inTiles(String text) =>

@@ -163,7 +163,10 @@ SubtitleTitle episodeTitle(JsonObject record) {
   return SubtitleTitle(
     media: SubtitleMedia.episode(seriesId: seriesId, episodeId: episodeId),
     title:
-        '${_requireInt(record, 'season')}x${_requireInt(record, 'episode')}'
+        '${switch (_count(record['season'])) {
+          final season? => '${season}x',
+          null => '',
+        }}${_requireInt(record, 'episode')}'
         ' - ${_requireString(record, 'title')}',
     missing: missing,
     missingCount: missing.length,
@@ -173,6 +176,11 @@ SubtitleTitle episodeTitle(JsonObject record) {
       episodeId,
       seriesId: seriesId,
     ),
+    season: _count(record['season']),
+    monitored: _flag(record['monitored']),
+    hasVideoFile: record.containsKey('path')
+        ? _text(record['path']) != null
+        : null,
     videoPath: _text(record['path']),
   );
 }

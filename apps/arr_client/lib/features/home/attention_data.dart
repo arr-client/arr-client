@@ -316,8 +316,8 @@ List<AttentionInput> attentionInputs(WidgetRef ref, List<Instance> instances) {
           }
 
           final alerts = queue == null || queue.isStale
-              ? const QueueAlerts()
-              : QueueAlerts.of(
+              ? const QueueTally()
+              : QueueTally.of(
                   queue.items ?? const <QueueItem>[],
                   instanceId: id,
                   seen: seen,
