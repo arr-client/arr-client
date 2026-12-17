@@ -10,6 +10,7 @@ Book _book({
   bool monitored = true,
   DateTime? released,
   bool hasFile = false,
+  int bookCount = 1,
   ItemState state = ItemState.missing,
 }) => Book(
   ref: bookRef(1),
@@ -19,6 +20,7 @@ Book _book({
   state: state,
   releaseDate: released,
   hasFile: hasFile,
+  bookCount: bookCount,
 );
 
 void main() {
@@ -72,8 +74,12 @@ void main() {
       );
     });
 
-    test('is so with no release date', () {
+    test('is so with no release date when the server counts the book', () {
       expect(bookIsMissing(_book(), now: _now), isTrue);
+    });
+
+    test('is not so with no release date and no book counted', () {
+      expect(bookIsMissing(_book(bookCount: 0), now: _now), isFalse);
     });
   });
 

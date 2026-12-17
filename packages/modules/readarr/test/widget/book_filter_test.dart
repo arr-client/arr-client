@@ -306,6 +306,13 @@ void main() {
 
       expect(find.text('No missing books'), findsNothing);
       expect(
+        find.text(
+          '0 of 14 books, from the books saved earlier, which may be out of '
+          'date',
+        ),
+        findsOneWidget,
+      );
+      expect(
         find.textContaining('may be out of date'),
         findsAtLeastNWidgets(1),
       );
@@ -352,6 +359,62 @@ void main() {
       final built = find.byType(BookRow, skipOffstage: false).evaluate().length;
       expect(built, greaterThan(0));
       expect(built, lessThan(30));
+    });
+
+    testWidgets('builds only the covers near the screen', (tester) async {
+      _screen(tester, 400, 800);
+      final template = byId(server.books, 3);
+      for (var id = 100; id < 400; id++) {
+        server.books.add({
+          ...template,
+          'id': id,
+          'title': 'Book $id',
+          'foreignBookId': 'f$id',
+        });
+      }
+      await screens.open(tester, _route);
+      await scrollTo(tester, _layoutToggle);
+      await tester.tap(_layoutToggle);
+      await tester.pumpAndSettle();
+      await _choose(tester, 'missing');
+
+      expect(
+        find.text('308 of 314 books', skipOffstage: false),
+        findsOneWidget,
+      );
+      final built = find
+          .byWidgetPredicate((widget) {
+            final key = widget.key;
+            return key is ValueKey<String> &&
+                key.value.startsWith('book-cover-');
+          }, skipOffstage: false)
+          .evaluate()
+          .length;
+      expect(built, greaterThan(0));
+      expect(built, lessThan(40));
+    });
+  });
+
+  group('a book in the queue', () {
+    testWidgets('reads Downloading and is still counted as missing', (
+      tester,
+    ) async {
+      _screen(tester, 400);
+      server.queue.first.addAll({
+        'bookId': 3,
+        'status': 'downloading',
+        'errorMessage': null,
+      });
+      await screens.open(tester, _route);
+
+      expect(find.text('Downloading'), findsAtLeastNWidgets(1));
+      expect(find.text('Missing 8'), findsOneWidget);
+
+      await _choose(tester, 'missing');
+
+      expect(find.text('Downloading'), findsAtLeastNWidgets(1));
+      expect(_toggleOf(3), findsOneWidget);
+      expect(find.text('8 of 14 books'), findsOneWidget);
     });
   });
 

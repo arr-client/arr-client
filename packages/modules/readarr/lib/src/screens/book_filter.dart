@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
+import '../models/library_record.dart';
 import 'readarr_sources.dart';
 
 enum BookFilter { all, missing, monitored, unmonitored }
@@ -13,8 +14,7 @@ enum BookFilter { all, missing, monitored, unmonitored }
 bool bookIsMissing(Book book, {required DateTime now}) {
   if (!book.monitored) return false;
   if (book.hasFile) return false;
-  final released = book.releaseDate;
-  return released == null || !released.isAfter(now);
+  return bookIsReleased(book.releaseDate, bookCount: book.bookCount, now: now);
 }
 
 bool bookMatches(BookFilter filter, Book book, {required DateTime now}) =>
