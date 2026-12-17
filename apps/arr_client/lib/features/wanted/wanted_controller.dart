@@ -92,14 +92,6 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   ));
 }
 
-MediaKind? kindOfModule(String moduleId) => switch (moduleId) {
-  'sonarr' => MediaKind.episode,
-  'radarr' => MediaKind.movie,
-  'lidarr' => MediaKind.album,
-  'readarr' => MediaKind.book,
-  _ => null,
-};
-
 final class WantedList {
   const WantedList({
     required this.instanceId,
@@ -172,11 +164,14 @@ class WantedController extends Notifier<List<WantedList>?> {
     final scope = ref.read(scopeProvider);
     if (scope == null) return null;
     _lists = [
-      for (final (active, _) in scope.providers(CapabilityKind.wanted))
+      for (final (active, provider) in scope.providers(CapabilityKind.wanted))
         WantedList(
           instanceId: active.instance.id,
           name: active.instance.name,
-          kind: kindOfModule(active.module.id),
+          kind: switch (provider) {
+            WantedControls(:final monitorable) => monitorable.singleOrNull,
+            _ => null,
+          },
         ),
     ];
     for (final list in _lists) {

@@ -373,12 +373,10 @@ void main() {
     testWidgets('names the kind of a saved zero from the service', (
       tester,
     ) async {
-      final wanted = await WantedHarness.start(
-        tester,
-        names: ['Shows'],
-        moduleId: 'sonarr',
-      );
-      final server = wanted.server('Shows')..missingTotal = 0;
+      final wanted = await WantedHarness.start(tester, names: ['Shows']);
+      final server = wanted.server('Shows')
+        ..controlled = true
+        ..missingTotal = 0;
       await wanted.pump(tester);
 
       server.failure = const Unreachable();
