@@ -389,7 +389,11 @@ class PreferencesRepository {
             ))
             .getSingleOrNull();
     if (row == null) return HomeView.services;
-    return HomeView.decode(_view(row).sort.field);
+    try {
+      return HomeView.decode(_view(row).sort.field);
+    } on FormatException {
+      return HomeView.services;
+    }
   }
 
   Future<void> saveHomeView(String profileId, HomeView view) => _database
