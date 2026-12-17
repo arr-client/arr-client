@@ -146,10 +146,18 @@ against one.
   itself, what it monitors, whether it searches and its quality and metadata profiles. They are changed in
   Lidarr.
 - **The Lidarr page** is a dashboard like the Radarr page: Needs attention (stuck downloads and server
-  errors), Upcoming releases with the album covers, Downloading now with live progress, Recently added,
+  errors), Upcoming releases with the album covers, Downloading now with live progress, Missing, Recently added,
   This week (what came out, how much is downloaded, unmonitored albums included) and Your music (artists, monitored, albums, tracks on
   disk, missing tracks and downloading), then the shortcuts. Missing is red, downloading purple,
   downloaded green and needs attention orange, each with an icon and a word.
+- **Missing** on the Lidarr page lists the monitored albums that are out and not on disk, newest release
+  first, up to 8 cards, with a line that says how many are missing in all and **See all missing**, which
+  opens the Wanted list. Each card has the square cover (a plain placeholder when third-party artwork is
+  off in Settings), "Artist - Album", the year, "N of M tracks on disk", and a red card, icon and the word
+  Missing. Tap a card for the album. **Search** under a card asks Lidarr to search for that one album, as
+  the search button of a Wanted row does, and says so; while it is being sent the button reads Searching
+  and cannot be tapped again. An album already in the queue is not here (it is under Downloading now). The
+  block is not on the page while nothing qualifies; if it cannot be read it says so with **Retry**.
 - **Statistics** (from the Lidarr page) shows the totals, tracks on disk against missing tracks, **Most
   missing** (the ten monitored artists with the most missing tracks, each with its count in red with the missing
   icon and the words and a bar of how much of its music is missing; a row opens the artist, and the line under
