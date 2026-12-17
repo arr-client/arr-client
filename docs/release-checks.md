@@ -3753,6 +3753,12 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Account page.** Who is signed in and what the account may do; with an API key the page says it is the first administrator. TalkBack: [ ].
 - [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 - [ ] **Discover rows (#703).** On Upcoming movies and Upcoming series, then Trending and a search: each row shows a calendar icon with the release date (the first air date of a series) and, on Upcoming only, "today", "tomorrow" or "in N days"; up to two lines of the synopsis with an ellipsis; the first two genre names; and the request state chip as before. A title already out shows only its date. A title without a synopsis or date shows no empty line, and turning the server off after the list loaded leaves the rows readable without genres. Themes: [ ], [ ], [ ]. TalkBack reads the name, the date and the state: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Seerr Discover as a poster grid.** On Discover tap the grid button: posters with a coloured
+  badge (icon and word, and 4K where it exists), the list button brings the list back, the choice is
+  kept after closing the app, the place in the list stays about the same, **Show more** and the hide
+  switch work, tapping a poster opens its title page. With artwork off: initials, no images. At 200%
+  and 300% text the names wrap and nothing is cut. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one button per
+  poster: name, type, year, state). 200%: [ ].
 
 ## Search from a calendar row (#714): device checklist
 

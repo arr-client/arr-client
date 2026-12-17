@@ -78,6 +78,7 @@ class _SpyScope extends ScopeNotifier {
                   session: active.context.session,
                   seen: active.context.seen,
                   episodeColumns: active.context.episodeColumns,
+                  discoverLayout: active.context.discoverLayout,
                   files: active.context.files,
                 ),
               ),

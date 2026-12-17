@@ -15,6 +15,7 @@ final class SeerrSource {
     required this.destinations,
     required this.artwork,
     required this.logger,
+    this.layout,
   });
 
   final String instanceId;
@@ -32,6 +33,8 @@ final class SeerrSource {
   final ArtworkLoader artwork;
 
   final Logger logger;
+
+  final DiscoverLayoutScope? layout;
 
   ServiceResult<T> guard<T>(
     ServiceResult<T> Function() read, {
