@@ -98,6 +98,13 @@ moves or renames files.
    certification and genres, its release status (To be announced, Announced, In cinemas or Released,
    each with an icon, a word and a colour) and a rating with the site it comes from (IMDb, else TMDb).
    A series shows its network, seasons, status and rating. A fact the server did not send is left out.
+   A title you already have also says what state it is in, next to the service name: a chip with an
+   icon and a word (Downloaded in green, Missing in red, Downloading in purple, Needs
+   attention in orange, Unmonitored, Unreleased), and a series says how many episodes are on disk,
+   such as "34 of 40 episodes". If two services hold it, each says its own state. The state comes
+   from what the app saved the last time it read that service's library, with no new request per
+   result. When that is more than a day old or was never read, the line says "State not read" instead
+   of guessing.
 3. Choose a title you do not have, then **Add**. Pick the service, root folder, quality profile and
    the options of that service (for example monitoring, series type, minimum availability or tags),
    then **Add to** the service. **Search for it now** makes the service look for releases at once.
