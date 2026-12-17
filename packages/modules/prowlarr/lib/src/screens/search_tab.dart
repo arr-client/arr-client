@@ -14,6 +14,7 @@ import 'result_tools.dart';
 import 'search_controller.dart';
 import 'search_filter_sheet.dart';
 import 'setup_controller.dart';
+import 'swarm.dart';
 
 typedef ResultOrder = ({ReleaseSort sort, bool ascending});
 
@@ -311,6 +312,10 @@ class _Results extends ConsumerWidget {
                   shown: shown.length,
                   total: results.length,
                   chosen: chosen.length,
+                  deadHidden: tools.filter.value.deadHidden(results),
+                  hasTorrents: results.any(
+                    (release) => swarmOf(release) != null,
+                  ),
                   onSelectAll: onGrabMany == null
                       ? null
                       : () => tools.selection.value = {
@@ -325,28 +330,33 @@ class _Results extends ConsumerWidget {
               final note = selecting == null ? null : blocked(release);
               final isChosen = selecting?.contains(release.key) ?? false;
               final full = chosen.length >= batchLimit && !isChosen;
-              return ReleaseRow(
-                key: ObjectKey(release),
-                release: release,
-                mark: marks[grabKey(source.instanceId, release)],
-                unknownNote: strings.grabUnknown,
-                showScore: false,
-                extraFacts: resultFacts(context, release),
-                selection: selecting == null
-                    ? null
-                    : ReleaseSelection(
-                        selected: isChosen && note == null,
-                        note:
-                            note ??
-                            (full ? strings.selectLimit(batchLimit) : null),
-                        onChanged: note != null || full || onGrabMany == null
-                            ? null
-                            : (on) => select(release, on: on),
-                      ),
-                onGrab: switch (onGrab) {
-                  final grab? => () => grab(release),
-                  null => null,
-                },
+              final swarm = swarmOf(release);
+              return SwarmRow(
+                swarm: swarm,
+                child: ReleaseRow(
+                  key: ObjectKey(release),
+                  badge: swarm == null ? null : SwarmBadge(swarm),
+                  release: release,
+                  mark: marks[grabKey(source.instanceId, release)],
+                  unknownNote: strings.grabUnknown,
+                  showScore: false,
+                  extraFacts: resultFacts(context, release),
+                  selection: selecting == null
+                      ? null
+                      : ReleaseSelection(
+                          selected: isChosen && note == null,
+                          note:
+                              note ??
+                              (full ? strings.selectLimit(batchLimit) : null),
+                          onChanged: note != null || full || onGrabMany == null
+                              ? null
+                              : (on) => select(release, on: on),
+                        ),
+                  onGrab: switch (onGrab) {
+                    final grab? => () => grab(release),
+                    null => null,
+                  },
+                ),
               );
             },
           ),

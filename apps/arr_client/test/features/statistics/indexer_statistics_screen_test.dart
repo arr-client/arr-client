@@ -4,6 +4,7 @@ import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/home/service_page.dart';
+import 'package:arr_client/features/statistics/chart_card.dart';
 import 'package:arr_client/features/statistics/indexer_statistics_screen.dart';
 import 'package:arr_client/features/statistics/statistics_screen.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
@@ -38,6 +39,9 @@ IndexerStat _stat(
   averageResponseMs: average,
 );
 
+IndexerAppStat _app(String? name, int queries, [int grabs = 0]) =>
+    IndexerAppStat(app: name, queries: queries, grabs: grabs);
+
 List<IndexerStat> _seed() => [
   _stat(1, 'Alpha', queries: 20, grabs: 3, failedQueries: 5, average: 300),
   _stat(2, 'Bravo', queries: 10, average: 3000),
@@ -47,17 +51,20 @@ List<IndexerStat> _seed() => [
 class _Server implements IndexerStatistics {
   var instanceId = '';
   var stats = <IndexerStat>[];
+  var apps = <IndexerAppStat>[];
   ServiceFailure? failure;
   final reads = <({DateTime from, DateTime to})>[];
 
   @override
-  ServiceResult<List<IndexerStat>> indexerStatistics({
+  ServiceResult<IndexerReport> indexerReport({
     required DateTime from,
     required DateTime to,
   }) async {
     reads.add((from: from, to: to));
     final failure = this.failure;
-    return failure == null ? Ok(stats) : Err(failure);
+    return failure == null
+        ? Ok(IndexerReport(indexers: stats, apps: apps))
+        : Err(failure);
   }
 
   @override
@@ -309,6 +316,188 @@ void main() {
     await harness.stop(tester);
   });
 
+  testWidgets('draws a chart by app with queries and grabs in words', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await _Harness.start(tester, size: const Size(400, 6000));
+    harness.server.stats = _seed();
+    harness.server.apps = [
+      _app('Sonarr', 40, 6),
+      _app('Sonarr', 2),
+      _app('Radarr', 12, 1),
+      _app('Lidarr', 1),
+    ];
+    await harness.pump(tester);
+
+    expect(find.text('Queries and grabs by app'), findsOneWidget);
+    expect(find.text('42 queries, 6 grabs'), findsOneWidget);
+    expect(find.text('12 queries, 1 grab'), findsOneWidget);
+    expect(find.text('1 query, 0 grabs'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Sonarr.*42 queries, 6 grabs')),
+      findsWidgets,
+    );
+    final sonarr = tester.getTopLeft(find.text('Sonarr').first).dy;
+    final radarr = tester.getTopLeft(find.text('Radarr').first).dy;
+    final lidarr = tester.getTopLeft(find.text('Lidarr').first).dy;
+    expect(sonarr, lessThan(radarr));
+    expect(radarr, lessThan(lidarr));
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('the chart by app has a table of the same numbers', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 6000));
+    harness.server.stats = _seed();
+    harness.server.apps = [_app('Sonarr', 40, 6), _app('Radarr', 12, 1)];
+    await harness.pump(tester);
+
+    final card = find.ancestor(
+      of: find.text('Queries and grabs by app'),
+      matching: find.byType(ChartCard),
+    );
+    final toggle = find.descendant(
+      of: card,
+      matching: find.text('Show as table'),
+    );
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.descendant(
+          of: card,
+          matching: find.byKey(const ValueKey('table-header')),
+        ),
+        matching: find.text('App'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: card, matching: find.text('40')), findsWidgets);
+    expect(find.descendant(of: card, matching: find.text('6')), findsWidgets);
+    await harness.stop(tester);
+  });
+
+  testWidgets('shows the ten biggest apps in the chart, all in the table', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 9000));
+    harness.server.stats = _seed();
+    harness.server.apps = [
+      for (var i = 1; i <= 12; i++) _app('App $i', i * 10),
+    ];
+    await harness.pump(tester);
+
+    expect(find.text('Queries and grabs by app'), findsOneWidget);
+    expect(find.text('120 queries, 0 grabs'), findsOneWidget);
+    expect(find.text('30 queries, 0 grabs'), findsOneWidget);
+    expect(find.text('20 queries, 0 grabs'), findsNothing);
+    expect(find.text('10 queries, 0 grabs'), findsNWidgets(1));
+    await harness.stop(tester);
+  });
+
+  testWidgets('names an unknown app and wraps a long name', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(320, 4000));
+    harness.server.stats = _seed();
+    harness.server.apps = [
+      _app(null, 5),
+      _app('A very long application name that has to wrap over lines', 9),
+    ];
+    await harness.pump(tester, textScale: 3);
+
+    expect(find.text('Unknown app'), findsOneWidget);
+    expectTextFits(find.textContaining('very long application'));
+    expect(tester.takeException(), isNull);
+    await harness.stop(tester);
+  });
+
+  for (final trueBlack in [false, true]) {
+    testWidgets(
+      'the chart by app is really dark${trueBlack ? ', true black' : ''}',
+      (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        final harness = await _Harness.start(
+          tester,
+          size: const Size(400, 6000),
+        );
+        harness.server.stats = _seed();
+        harness.server.apps = [_app('Sonarr', 40, 6)];
+        await harness.pump(tester, trueBlack: trueBlack);
+
+        final theme = Theme.of(
+          tester.element(find.text('Queries and grabs by app')),
+        );
+        expect(theme.brightness, Brightness.dark);
+        expect(
+          theme.scaffoldBackgroundColor.computeLuminance(),
+          lessThan(0.05),
+        );
+        if (trueBlack) {
+          expect(theme.scaffoldBackgroundColor, const Color(0xFF000000));
+        }
+        await harness.stop(tester);
+      },
+    );
+  }
+
+  testWidgets('shows an agent that is not a plain name as Unknown app', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await _Harness.start(tester, size: const Size(400, 6000));
+    harness.server.stats = _seed();
+    harness.server.apps = [
+      _app(null, 5),
+      _app(null, 4),
+      _app(null, 3),
+      _app(null, 2),
+      _app('Radarr', 1),
+    ];
+    await harness.pump(tester);
+
+    expect(find.text('Unknown app'), findsWidgets);
+    expect(find.text('Radarr'), findsWidgets);
+    expect(find.textContaining('apikey'), findsNothing);
+    expect(find.textContaining('passkey'), findsNothing);
+    expect(find.textContaining('example.com'), findsNothing);
+    expect(find.textContaining('192.168'), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp('apikey|passkey|example|192')),
+      findsNothing,
+    );
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('says so when no app asked in the period', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 6000));
+    harness.server.stats = _seed();
+    harness.server.apps = [_app('Idle', 0), _app('Idle', 0)];
+    await harness.pump(tester);
+
+    expect(find.text('No app asked in this period.'), findsOneWidget);
+    expect(find.text('Queries and grabs by app'), findsNothing);
+    expect(find.text('Idle'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('says so when there is no data at all, apps included', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester);
+    harness.server.stats = [_stat(3, 'Charlie')];
+    await harness.pump(tester);
+
+    expect(find.text('No app asked in this period.'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
   testWidgets('says so when nothing failed', (tester) async {
     final harness = await _Harness.start(tester);
     harness.server.stats = [_stat(1, 'Alpha', queries: 4, average: 100)];
@@ -481,6 +670,11 @@ void main() {
           size: Size(width, width == 400 && scale == 1 ? 4000 : 640),
         );
         harness.server.stats = _seed();
+        harness.server.apps = [
+          _app('Sonarr', 40, 6),
+          _app('Radarr', 12, 1),
+          _app('A very long application name that has to wrap', 3),
+        ];
         await harness.pump(tester, textScale: scale, trueBlack: trueBlack);
 
         expect(tester.takeException(), isNull);

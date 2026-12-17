@@ -35,7 +35,10 @@ class _DetailsTabState extends ConsumerState<DetailsTab>
     final strings = QbittorrentLocalizations.of(context);
     final controller = ref.read(torrentDetailsProvider(partKey).notifier);
     return RefreshIndicator(
-      onRefresh: controller.reload,
+      onRefresh: () async {
+        final ok = await controller.reload();
+        if (context.mounted) VisiblePoller.restart(context, ok: ok);
+      },
       child: StateScaffold<TorrentDetails>(
         state: ref.watch(torrentDetailsProvider(partKey)),
         onRetry: controller.reload,
@@ -252,7 +255,10 @@ class _FilesTabState extends ConsumerState<FilesTab>
     final strings = QbittorrentLocalizations.of(context);
     final controller = ref.read(torrentFilesProvider(partKey).notifier);
     return RefreshIndicator(
-      onRefresh: controller.reload,
+      onRefresh: () async {
+        final ok = await controller.reload();
+        if (context.mounted) VisiblePoller.restart(context, ok: ok);
+      },
       child: StateScaffold<List<TorrentFile>>(
         state: ref.watch(torrentFilesProvider(partKey)),
         onRetry: controller.reload,
@@ -426,7 +432,10 @@ class _TrackersTabState extends ConsumerState<TrackersTab>
     final strings = QbittorrentLocalizations.of(context);
     final controller = ref.read(torrentTrackersProvider(partKey).notifier);
     return RefreshIndicator(
-      onRefresh: controller.reload,
+      onRefresh: () async {
+        final ok = await controller.reload();
+        if (context.mounted) VisiblePoller.restart(context, ok: ok);
+      },
       child: StateScaffold<List<TorrentTracker>>(
         state: ref.watch(torrentTrackersProvider(partKey)),
         onRetry: controller.reload,

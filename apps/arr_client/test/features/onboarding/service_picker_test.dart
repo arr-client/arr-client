@@ -115,10 +115,26 @@ Future<TestApp> _open(
   addTearDown(tester.view.reset);
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  if (trueBlack) {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+  }
   final app = await TestApp.start(tester, modules: modules ?? _all);
   if (trueBlack) await app.services.preferences.setTrueBlack(true);
   await app.pump(tester);
   return app;
+}
+
+void _expectTrueBlack(WidgetTester tester) {
+  final scaffolds = find.byType(Scaffold);
+  expect(scaffolds, findsWidgets);
+  for (final element in scaffolds.evaluate()) {
+    final scaffold = element.widget as Scaffold;
+    expect(
+      scaffold.backgroundColor ?? Theme.of(element).scaffoldBackgroundColor,
+      const Color(0xFF000000),
+    );
+  }
 }
 
 Future<void> _picker(WidgetTester tester) async {
@@ -355,6 +371,7 @@ void main() {
             trueBlack: trueBlack,
           );
 
+          if (trueBlack) _expectTrueBlack(tester);
           await expectAccessibleThroughout(
             tester,
             bothThemes: !trueBlack,
@@ -362,6 +379,7 @@ void main() {
           );
           await _picker(tester);
           expect(find.text('Filmbox'), findsOneWidget);
+          if (trueBlack) _expectTrueBlack(tester);
           await expectAccessibleThroughout(
             tester,
             bothThemes: !trueBlack,

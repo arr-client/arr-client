@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prowlarr/src/models/history_records.dart';
 import 'package:prowlarr/src/models/indexer_cache.dart';
 
 import 'support.dart';
@@ -174,6 +175,191 @@ void main() {
     });
 
     _expectKept(harness, printed);
+  });
+
+  test(
+    'the app, the search kind and the time keep no address or key',
+    () async {
+      final wire = <String, Object?>{
+        ...(fixture('history')! as Map<String, Object?>),
+        'records': [
+          for (final record in records((fixture('history')! as Map)['records']))
+            {
+              ...record,
+              'data': {
+                ...(record['data']! as Map<String, Object?>),
+                'source': 'Sonarr/4.0 $_user',
+                'queryType': 'tv-search',
+                'elapsedTime': '2500',
+                'url': '$_address?apikey=$_apiKey',
+                'host': 'stub-host.invalid',
+                'categories': _passkey,
+              },
+            },
+        ],
+      };
+      final harness = Harness()
+        ..server.routes['GET history'] = jsonAnswer(wire);
+      final stats = fixture('indexerstats')! as Map<String, Object?>;
+      harness.server.routes['GET indexerstats'] = jsonAnswer({
+        ...stats,
+        'userAgents': [
+          {
+            'userAgent': 'Radarr/5 $_user',
+            'numberOfQueries': 3,
+            'numberOfGrabs': 1,
+          },
+        ],
+        'hosts': [
+          {
+            'host': 'stub-host.invalid',
+            'numberOfQueries': 3,
+            'numberOfGrabs': 1,
+          },
+        ],
+      });
+
+      final printed = await _printed(() async {
+        final page = await succeed(
+          harness.history.page(const IndexerHistoryFilter()),
+        );
+        final report = await succeed(
+          (harness.indexers as IndexerStatistics).indexerReport(
+            from: DateTime.utc(2026, 11),
+            to: DateTime.utc(2026, 12),
+          ),
+        );
+        final shown = [
+          for (final event in page.items)
+            [
+              event.app,
+              event.queryType,
+              event.elapsedMs,
+              event.query,
+              event.title,
+              event.client,
+              event.indexerId,
+              event.rawKind,
+            ],
+          for (final app in report.apps) [app.app, app.queries, app.grabs],
+        ].join(' ');
+        expect(page.items.first.app, 'Sonarr');
+        expect(shown, isNot(matches(_secret)));
+        expect(shown, isNot(contains('stub-host')));
+      });
+
+      _expectKept(harness, printed);
+    },
+  );
+
+  group('an agent, a source or a kind that is not a plain name', () {
+    final attacks = <String>[
+      'Sonarr (apikey=abcdef)',
+      'passkey=0123456789abcdef0123456789abcdef',
+      'apikey=0123456789abcdef0123456789abcdef0123',
+      'me@example.com',
+      '192.168.1.5',
+      'user:pass@host/x',
+      '\u202eSonarr\u202c',
+      'Sonarr\u200f',
+      '0123456789abcdef0123456789abcdef0123456789abcdef',
+      'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N',
+      '/home/user/.config/Prowlarr/config.xml',
+      r'C:\Users\someone\AppData\key.txt',
+      '\u0405\u043e\u043d\u0430rr\u0430',
+      'tv-search apikey=abc',
+      'example.com',
+      'nas.example.com',
+      'nas-01.local',
+      'a.b.c.d.e',
+      'example.com/path',
+      'michael',
+      'john.smith',
+      'Michael Dodd',
+      'Michael-Dodds-MacBook-Pro',
+      'mikes-iphone',
+      'my-nas',
+      'jsmith1980',
+      'ab12cd',
+      'abc123def456',
+      'deadbeef',
+      'abcdefghijklmno',
+      'Sonarrr',
+      'x' * 80,
+    ];
+
+    for (final attack in attacks) {
+      test('is shown as no app: ${attacks.indexOf(attack)}', () async {
+        final wire = <String, Object?>{
+          'page': 1,
+          'pageSize': 50,
+          'totalRecords': 1,
+          'records': [
+            {
+              'id': 1,
+              'indexerId': 1,
+              'date': '2026-12-09T11:00:37Z',
+              'successful': true,
+              'eventType': 'indexerQuery',
+              'data': {
+                'source': attack,
+                'queryType': attack,
+                'elapsedTime': '5',
+              },
+            },
+          ],
+        };
+        final harness = Harness()
+          ..server.routes['GET history'] = jsonAnswer(wire)
+          ..server.routes['GET indexerstats'] = jsonAnswer({
+            'indexers': <Object?>[],
+            'userAgents': [
+              {'userAgent': attack, 'numberOfQueries': 2, 'numberOfGrabs': 1},
+            ],
+          });
+
+        final printed = await _printed(() async {
+          final event = (await succeed(
+            harness.history.page(const IndexerHistoryFilter()),
+          )).items.single;
+          final report = await succeed(
+            (harness.indexers as IndexerStatistics).indexerReport(
+              from: DateTime.utc(2026, 11),
+              to: DateTime.utc(2026, 12),
+            ),
+          );
+          expect(event.app, isNull);
+          expect(event.queryType, isNull);
+          expect(report.apps.single.app, isNull);
+          expect(report.apps.single.queries, 2);
+        });
+
+        _expectKept(harness, printed);
+      });
+    }
+  });
+
+  test('a known app is named from the list, whatever the sent case', () async {
+    final harness = Harness()
+      ..server.routes['GET indexerstats'] = jsonAnswer({
+        'indexers': <Object?>[],
+        'userAgents': [
+          for (final agent in ['Sonarr/4.0.9 (x)', 'radarr', 'Mozilla/5.0'])
+            {'userAgent': agent, 'numberOfQueries': 1, 'numberOfGrabs': 0},
+        ],
+      });
+
+    final report = await succeed(
+      (harness.indexers as IndexerStatistics).indexerReport(
+        from: DateTime.utc(2026, 11),
+        to: DateTime.utc(2026, 12),
+      ),
+    );
+
+    expect(
+      [for (final app in report.apps) app.app],
+      ['Sonarr', 'Radarr', 'Mozilla'],
+    );
   });
 
   test('the kept copy of the indexers carries no setting', () async {

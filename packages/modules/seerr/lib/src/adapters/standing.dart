@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 
 import '../api/permissions.dart';
 import 'extras.dart';
+import 'facts.dart';
 import 'records.dart';
 import 'server.dart';
 
@@ -102,6 +103,7 @@ final class TitleDetail {
     required this.title,
     required this.standing,
     this.extras = const TitleExtras(),
+    this.facts = const TitleFacts(),
   });
 
   final DiscoveryTitle title;
@@ -109,6 +111,8 @@ final class TitleDetail {
   final TitleStanding standing;
 
   final TitleExtras extras;
+
+  final TitleFacts facts;
 }
 
 typedef _Raw = ({

@@ -10,16 +10,16 @@ import 'support.dart';
 
 const _route = ModuleRoute(instanceId: instanceId, path: 'lidarr/artists/1');
 
-class _Layout implements AlbumsLayoutScope {
-  AlbumsLayout saved = AlbumsLayout.list;
+class _Layout implements CoversLayoutScope {
+  CoversLayout saved = CoversLayout.list;
 
-  final writes = <AlbumsLayout>[];
-
-  @override
-  Future<AlbumsLayout> read() async => saved;
+  final writes = <CoversLayout>[];
 
   @override
-  Future<void> save(AlbumsLayout layout) async {
+  Future<CoversLayout> read() async => saved;
+
+  @override
+  Future<void> save(CoversLayout layout) async {
     writes.add(layout);
     saved = layout;
   }
@@ -139,12 +139,12 @@ void main() {
       _screen(tester, 400);
       await covers(tester);
 
-      expect(layout.writes, [AlbumsLayout.covers]);
+      expect(layout.writes, [CoversLayout.covers]);
       await tester.tap(_toggle);
       await tester.pumpAndSettle();
-      expect(layout.writes, [AlbumsLayout.covers, AlbumsLayout.list]);
+      expect(layout.writes, [CoversLayout.covers, CoversLayout.list]);
 
-      layout.saved = AlbumsLayout.covers;
+      layout.saved = CoversLayout.covers;
       screens = Screens(server: server, albumsLayout: layout);
       await screens.open(tester, _route);
 
@@ -154,7 +154,7 @@ void main() {
 
     testWidgets('stays the list when nothing is saved', (tester) async {
       _screen(tester, 400);
-      layout.saved = AlbumsLayout.list;
+      layout.saved = CoversLayout.list;
       await screens.open(tester, _route);
 
       expect(_cover(1), findsNothing);

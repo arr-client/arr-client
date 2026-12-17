@@ -172,18 +172,24 @@ DiscoveryTitle discoveryTitle(
   );
 }
 
-MediaImage? _poster(Object? path, SeerrServer server, bool? cacheImages) {
+MediaImage? _poster(Object? path, SeerrServer server, bool? cacheImages) =>
+    tmdbPicture(MediaImageType.poster, path, _posterSize, server, cacheImages);
+
+MediaImage? tmdbPicture(
+  MediaImageType type,
+  Object? path,
+  String size,
+  SeerrServer server,
+  bool? cacheImages,
+) {
   if (cacheImages == null || path is! String || !_posterPath.hasMatch(path)) {
     return null;
   }
   return cacheImages
-      ? MediaImage(
-          type: MediaImageType.poster,
-          instancePath: server.proxiedPoster(_posterSize, path),
-        )
+      ? MediaImage(type: type, instancePath: server.proxiedPoster(size, path))
       : MediaImage(
-          type: MediaImageType.poster,
-          remoteUrl: Uri.https('image.tmdb.org', 't/p/$_posterSize$path'),
+          type: type,
+          remoteUrl: Uri.https('image.tmdb.org', 't/p/$size$path'),
         );
 }
 

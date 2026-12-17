@@ -209,9 +209,7 @@ void main() {
     await app.tap(
       find.text(words.titleWithYear(FakeBazarr.seriesTitle, '2019')),
     );
-    await app.tap(
-      find.widgetWithText(ListTile, '1x3 - ${FakeBazarr.episodeTitle}'),
-    );
+    await app.tap(find.text('1x3 - ${FakeBazarr.episodeTitle}'));
     await app.syncAndDelete(
       words,
       bazarr,
@@ -326,9 +324,7 @@ void main() {
     await app.waitFor(find.text(strings.subtitleSlotMissingCount(2)));
     await app.scrollTo(manage);
     await app.tap(manage);
-    await app.waitFor(
-      find.widgetWithText(ListTile, '1x3 - ${FakeBazarr.episodeTitle}'),
-    );
+    await app.waitFor(find.text('1x3 - ${FakeBazarr.episodeTitle}'));
     await app.back();
 
     await app.scrollTo(app.button('Episodes'));
@@ -391,7 +387,8 @@ extension on AppHarness {
     await waitFor(find.text(FakeBazarr.provider));
     for (final line in [
       words.historyLanguage(language),
-      words.candidateScore(91.5),
+      words.matchGood,
+      words.matchPercent(92),
       words.matches('title, release group'),
       words.doesNotMatch('resolution'),
     ]) {

@@ -209,7 +209,7 @@ and no Calibre library was tried. Both are listed as partly verified in
   a wide picture above the poster when the server has one. Missing values are left out. Its books can be
   ordered **By release date** or **By series**; the series come from one request, made only when you choose
   By series, and if it fails the app says so, offers Retry series and keeps the date list. Each book shows its
-  cover, release date, state, a monitor switch and a search button that asks first. **Previous author** and
+  cover, release date, state, a monitor switch and a search button that asks first. The **Covers** button beside the order choice (and **List** to go back) shows the books as a shelf of portrait covers in the same order and series groups, and the app remembers the choice: each cover shows the title, the year (and the place in the series), and the state in a word, an icon and its colour; tapping it opens the book, and the three-dot button on the cover has the monitored switch and the search. **Previous author** and
   **Next author** under the header open the author before and after this one in your library, in sort name
   order (the order of the library's sort by name), and are left out at the ends. They read the library the
   app saved on the phone and ask the server for nothing; until the Authors tab has been opened once on this
