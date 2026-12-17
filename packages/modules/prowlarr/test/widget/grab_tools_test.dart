@@ -144,20 +144,7 @@ Future<void> _selectMode(WidgetTester tester) async {
   await _settle(tester);
 }
 
-Future<void> _reveal(WidgetTester tester, Finder target) =>
-    tester.scrollUntilVisible(
-      target,
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).first,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-
 Future<void> _tick(WidgetTester tester, String title) async {
-  await _reveal(tester, _boxOf(title));
   await tester.ensureVisible(_boxOf(title));
   await _settle(tester);
   await tester.tap(_boxOf(title));
@@ -971,7 +958,6 @@ void main() {
     testWidgets('shows the choice of a client', (tester) async {
       await _open(tester, size: size, textScale: 3);
 
-      await _reveal(tester, _grabOf('Alpha'));
       await tester.ensureVisible(_grabOf('Alpha'));
       await _settle(tester);
       await tester.tap(_grabOf('Alpha'));
