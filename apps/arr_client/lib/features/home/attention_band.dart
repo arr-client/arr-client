@@ -127,7 +127,7 @@ class _AttentionBandState extends ConsumerState<AttentionBand> {
     final rows = report.rows;
     final shown = _all ? rows : rows.take(limit).toList();
     final left = rows.length - shown.length;
-    final inOverview = ref.watch(homeViewProvider) == HomeView.overview;
+    final inOverview = ref.watch(homeViewProvider).value == HomeView.overview;
 
     final StateTone tone;
     final IconData icon;
@@ -215,9 +215,11 @@ class _AttentionBandState extends ConsumerState<AttentionBand> {
                     if (inOverview) {
                       setState(() => _all = true);
                     } else {
-                      ref
-                          .read(homeViewProvider.notifier)
-                          .choose(HomeView.overview);
+                      unawaited(
+                        ref
+                            .read(homeViewProvider.notifier)
+                            .choose(HomeView.overview),
+                      );
                     }
                   },
                   child: Text(strings.attentionMore(left)),

@@ -13,6 +13,7 @@ import 'app_theme_mode.dart';
 import 'covers_layout.dart';
 import 'display_preferences.dart';
 import 'episode_columns.dart';
+import 'home_view.dart';
 import 'instance_option_id.dart';
 import 'library_display.dart';
 import 'library_filters.dart';
@@ -39,6 +40,8 @@ class PreferencesRepository {
   static const _seenAlertsLibrary = 'alerts-seen';
 
   static const _booksSectionLibrary = 'books-section';
+
+  static const _homeViewLibrary = 'home-view';
 
   PreferencesRepository(this._database);
 
@@ -374,6 +377,32 @@ class PreferencesRepository {
           profileId,
           library,
           LibraryView(sort: LibrarySort(field: layout.name)),
+        ),
+      );
+
+  Future<HomeView> homeView(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_homeViewLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return HomeView.services;
+    try {
+      return HomeView.decode(_view(row).sort.field);
+    } on FormatException {
+      return HomeView.services;
+    }
+  }
+
+  Future<void> saveHomeView(String profileId, HomeView view) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        _row(
+          profileId,
+          _homeViewLibrary,
+          LibraryView(sort: LibrarySort(field: view.name)),
         ),
       );
 

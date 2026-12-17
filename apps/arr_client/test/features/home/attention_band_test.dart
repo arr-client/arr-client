@@ -409,7 +409,10 @@ void main() {
       expect(find.text('3 requests waiting for approval'), findsNothing);
       await tester.tap(find.text('1 more'));
       await tester.pumpAndSettle();
-      expect(_container(tester).read(homeViewProvider), HomeView.overview);
+      expect(
+        _container(tester).read(homeViewProvider).value,
+        HomeView.overview,
+      );
       expect(find.text('3 requests waiting for approval'), findsNothing);
 
       await tester.tap(find.text('1 more'));
