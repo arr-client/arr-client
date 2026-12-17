@@ -16,6 +16,8 @@ final class ResultTools {
 
   final selection = ValueNotifier<Set<ReleaseKey>?>(null);
 
+  final bandsOpen = ValueNotifier(false);
+
   void clearFilter() {
     words.clear();
     filter.value = const ResultFilter();
@@ -25,6 +27,7 @@ final class ResultTools {
     filter.dispose();
     words.dispose();
     selection.dispose();
+    bandsOpen.dispose();
   }
 }
 
@@ -130,12 +133,36 @@ class ResultHeader extends StatelessWidget {
             child: Text(strings.resultDeadHidden(deadHidden)),
           ),
         if (hasTorrents)
-          Text(
-            strings.swarmBands(
-              deadSeeders,
-              deadSeeders + 1,
-              fewSeedersMax,
-              wellSeededMin,
+          ValueListenableBuilder<bool>(
+            valueListenable: tools.bandsOpen,
+            builder: (context, open, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: MergeSemantics(
+                    child: Semantics(
+                      expanded: open,
+                      child: TextButton.icon(
+                        onPressed: () => tools.bandsOpen.value = !open,
+                        icon: Icon(
+                          open ? Icons.expand_less : Icons.expand_more,
+                        ),
+                        label: Text(strings.swarmBandsToggle),
+                      ),
+                    ),
+                  ),
+                ),
+                if (open)
+                  Text(
+                    strings.swarmBands(
+                      deadSeeders,
+                      deadSeeders + 1,
+                      fewSeedersMax,
+                      wellSeededMin,
+                    ),
+                  ),
+              ],
             ),
           ),
         if (total > 0 && shown == 0) ...[
