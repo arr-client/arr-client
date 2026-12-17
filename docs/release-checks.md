@@ -1518,6 +1518,14 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Shortcuts.** Library, Calendar, History, Search and add, **Status**, **Statistics** and **Server
   commands** each open their screen; a service without Seerr offers no Discover.
+- [ ] **Movie page download.** With no qBittorrent in the profile, open a movie that is downloading: an
+  **In the queue** card shows a purple border, the Downloading word and icon, the bar, the percent, size
+  left, time left, quality and client, and **Open in queue** opens that entry. Open a movie whose
+  import is blocked and one that failed: the card is orange with a warning icon or red with an error
+  icon, with the word Warning or Error and the first message the server gives. A movie in no queue shows
+  no card. Switch off the network on a fresh visit: the card says the queue could not be read and offers
+  **Retry**, never that nothing is downloading. Artwork off: no picture is requested. Themes: [ ], [ ], [ ].
+  TalkBack: [ ]. 200%: [ ].
 
 ### Library
 
