@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prowlarr/src/models/app_names.dart';
 import 'package:prowlarr/src/models/history_records.dart';
 import 'package:prowlarr/src/models/indexer_records.dart';
 
@@ -100,22 +101,25 @@ void main() {
       },
     );
 
-    test('a plain unknown name is kept, anything else is no app', () async {
-      expect(
-        (await _read({'source': '  My own script  '})).app,
-        'My own script',
-      );
-      expect((await _read({'source': 'Radarr/5.0'})).app, 'Radarr');
-      for (final odd in [
-        'x' * 500,
-        'Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota',
-        '\u{1F3AC}' * 100,
-        'Sonarr (apikey=abcdef)',
-        'me@example.com',
-      ]) {
-        expect((await _read({'source': odd})).app, isNull, reason: odd);
-      }
-    });
+    test(
+      'a known app is named from the list, anything else is no app',
+      () async {
+        expect((await _read({'source': '  radarr/5.0  '})).app, 'Radarr');
+        expect((await _read({'source': 'qbittorrent'})).app, 'qBittorrent');
+        expect((await _read({'source': 'Other'})).app, 'Other');
+        for (final odd in [
+          'My own script',
+          'x' * 500,
+          '\u{1F3AC}' * 100,
+          'Sonarr (apikey=abcdef)',
+          'me@example.com',
+          'example.com',
+          'michael',
+        ]) {
+          expect((await _read({'source': odd})).app, isNull, reason: odd);
+        }
+      },
+    );
 
     test(
       'a field that is missing or not a number is left out, not zero',
@@ -175,7 +179,11 @@ void main() {
         final agents = records(wire['userAgents']);
         expect(report.apps, hasLength(agents.length), reason: file.path);
         for (final (index, app) in report.apps.indexed) {
-          expect(app.app, agents[index]['userAgent'], reason: file.path);
+          expect(
+            app.app,
+            indexerAppName(agents[index]['userAgent'] as String?),
+            reason: file.path,
+          );
           expect(app.queries, agents[index]['numberOfQueries']);
           expect(app.grabs, agents[index]['numberOfGrabs']);
         }
@@ -269,7 +277,7 @@ void main() {
             {'userAgent': 'None', 'numberOfQueries': 0, 'numberOfGrabs': 0},
             {'userAgent': 'Bad', 'numberOfQueries': 'many'},
             {
-              'userAgent': 'Fraction',
+              'userAgent': 'Lidarr/1',
               'numberOfQueries': 2.4,
               'numberOfGrabs': -1,
             },
@@ -280,7 +288,7 @@ void main() {
 
         expect(
           [for (final app in report.apps) (app.app, app.queries, app.grabs)],
-          [('Fraction', 2, 0), (null, 3, 0), (null, 0, 1)],
+          [('Lidarr', 2, 0), (null, 3, 0), (null, 0, 1)],
         );
       },
     );
@@ -294,21 +302,23 @@ void main() {
       expect(indexerAppName('Lidarr/1'), 'Lidarr');
     });
 
-    test('keeps a plain unknown name and survives odd input', () {
-      expect(indexerAppName('My Custom App'), 'My Custom App');
-      expect(indexerAppName('  A \n B\t'), 'A B');
+    test('names a known app from the list and nothing else', () {
+      expect(indexerAppName('  A \n B\t'), isNull);
       expect(indexerAppName(''), isNull);
       expect(indexerAppName('   '), isNull);
       expect(indexerAppName(null), isNull);
       expect(indexerAppName('/'), isNull);
       expect(indexerAppName('Sonarr/'), 'Sonarr');
-      expect(indexerAppName('\u00e9' * 100), isNull);
-      expect(indexerAppName('A' * 40), isNull);
-      expect(indexerAppName('Word ' * 8 + 'end'), isNull);
-      expect(
-        indexerAppName('Word ' * 7 + 'end'),
-        'Word Word Word Word Word Word Word end',
-      );
+      expect(indexerAppName('SONARR/4.0.9 (x)'), 'Sonarr');
+      expect(indexerAppName('radarr'), 'Radarr');
+      expect(indexerAppName('Mozilla/5.0'), 'Mozilla');
+      expect(indexerAppName('Sonarr 4'), isNull);
+      expect(indexerAppName('Sonarrr'), isNull);
+      expect(indexerAppName('example.com/Sonarr'), isNull);
+      for (final name in knownAppNames) {
+        expect(indexerAppName(name), name);
+        expect(indexerAppName('${name.toUpperCase()}/1.0'), name);
+      }
     });
   });
 }

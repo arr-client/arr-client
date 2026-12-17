@@ -268,11 +268,28 @@ void main() {
       r'C:\Users\someone\AppData\key.txt',
       '\u0405\u043e\u043d\u0430rr\u0430',
       'tv-search apikey=abc',
+      'example.com',
+      'nas.example.com',
+      'nas-01.local',
+      'a.b.c.d.e',
+      'example.com/path',
+      'michael',
+      'john.smith',
+      'Michael Dodd',
+      'Michael-Dodds-MacBook-Pro',
+      'mikes-iphone',
+      'my-nas',
+      'jsmith1980',
+      'ab12cd',
+      'abc123def456',
+      'deadbeef',
+      'abcdefghijklmno',
+      'Sonarrr',
       'x' * 80,
     ];
 
     for (final attack in attacks) {
-      test('is shown as no app: ${attack.length} characters', () async {
+      test('is shown as no app: ${attacks.indexOf(attack)}', () async {
         final wire = <String, Object?>{
           'page': 1,
           'pageSize': 50,
@@ -320,6 +337,29 @@ void main() {
         _expectKept(harness, printed);
       });
     }
+  });
+
+  test('a known app is named from the list, whatever the sent case', () async {
+    final harness = Harness()
+      ..server.routes['GET indexerstats'] = jsonAnswer({
+        'indexers': <Object?>[],
+        'userAgents': [
+          for (final agent in ['Sonarr/4.0.9 (x)', 'radarr', 'Mozilla/5.0'])
+            {'userAgent': agent, 'numberOfQueries': 1, 'numberOfGrabs': 0},
+        ],
+      });
+
+    final report = await succeed(
+      (harness.indexers as IndexerStatistics).indexerReport(
+        from: DateTime.utc(2026, 11),
+        to: DateTime.utc(2026, 12),
+      ),
+    );
+
+    expect(
+      [for (final app in report.apps) app.app],
+      ['Sonarr', 'Radarr', 'Mozilla'],
+    );
   });
 
   test('the kept copy of the indexers carries no setting', () async {

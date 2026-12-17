@@ -463,7 +463,7 @@ void main() {
       'queryType': 'music',
       'elapsedTime': '1500',
     };
-    rows[2]['data'] = {...data(2), 'source': 'sonarr/3.0.0'};
+    rows[2]['data'] = {...data(2), 'source': 'SONARR/3.0.0'};
     rows[3]['data'] = {
       ...data(3)
         ..remove('source')
@@ -492,7 +492,7 @@ void main() {
       expect(lines(0), contains('TV search'));
       expect(lines(1), contains('Asked by Lidarr'));
       expect(lines(1), contains('Music search'));
-      expect(lines(2), contains('Asked by sonarr'));
+      expect(lines(2), contains('Asked by Sonarr'));
       expect(lines(3), isNot(contains('Asked by')));
       expect(lines(3), isNot(contains('search')));
       expect(find.text('Slow: took 12 s'), findsOneWidget);

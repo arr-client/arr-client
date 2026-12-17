@@ -2,6 +2,8 @@ library;
 
 import 'package:core/core.dart';
 
+import 'app_names.dart';
+
 List<JsonObject> objects(Object? json) => [
   for (final entry in _list(json)) _object(entry),
 ];

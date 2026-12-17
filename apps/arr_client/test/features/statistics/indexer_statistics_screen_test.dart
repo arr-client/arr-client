@@ -453,11 +453,11 @@ void main() {
     final harness = await _Harness.start(tester, size: const Size(400, 6000));
     harness.server.stats = _seed();
     harness.server.apps = [
-      _app(indexerAppName('Sonarr (apikey=abcdef)'), 5),
-      _app(indexerAppName('passkey=0123456789abcdef0123456789abcdef'), 4),
-      _app(indexerAppName('me@example.com'), 3),
-      _app(indexerAppName('192.168.1.5'), 2),
-      _app(indexerAppName('Radarr/5.0 apikey=0123456789abcdef'), 1),
+      _app(null, 5),
+      _app(null, 4),
+      _app(null, 3),
+      _app(null, 2),
+      _app('Radarr', 1),
     ];
     await harness.pump(tester);
 

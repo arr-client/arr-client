@@ -3,6 +3,7 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
+import 'app_names.dart';
 import 'indexer_records.dart';
 
 enum IndexerEventKind {
