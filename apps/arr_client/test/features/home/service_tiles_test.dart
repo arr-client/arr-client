@@ -19,13 +19,14 @@ Finder tile(String name) => find.ancestor(
 );
 
 Future<void> tapTile(WidgetTester tester, String name) async {
-  final target = tile(name).first;
   await tester.scrollUntilVisible(
-    target,
+    inTiles(name),
     200,
     scrollable: find.byType(Scrollable).first,
   );
-  await tester.tap(target);
+  await tester.ensureVisible(tile(name).first);
+  await tester.pump();
+  await tester.tap(tile(name).first);
 }
 
 Finder inTiles(String text) =>

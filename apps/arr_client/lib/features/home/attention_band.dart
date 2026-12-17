@@ -107,10 +107,7 @@ class _AttentionBandState extends ConsumerState<AttentionBand> {
       final at = report.readAt;
       title = at == null
           ? strings.attentionClear
-          : strings.attentionClearAt(
-              MaterialLocalizations.of(context)
-                  .formatTimeOfDay(TimeOfDay.fromDateTime(at.toLocal())),
-            );
+          : strings.attentionClearAt(formatTime(context, at));
       live = strings.attentionClear;
     }
 
