@@ -7,7 +7,27 @@ import 'statistics_logic.dart';
 
 const authorSizeLimit = 10;
 
+const mostMissingLimit = 10;
+
 typedef AuthorSize = ({String title, int size, int books});
+
+typedef AuthorGap = ({ItemRef ref, String title, int missing, int books});
+
+List<AuthorGap> authorGaps(Iterable<Author> library) =>
+    [
+      for (final author in library)
+        if (author.monitored &&
+            author.bookCount - author.availableBookCount > 0)
+          (
+            ref: author.ref,
+            title: author.title,
+            missing: author.bookCount - author.availableBookCount,
+            books: author.bookCount,
+          ),
+    ]..sort((a, b) {
+      final byGap = b.missing.compareTo(a.missing);
+      return byGap != 0 ? byGap : a.title.compareTo(b.title);
+    });
 
 final class BookStats {
   const BookStats._({
@@ -20,6 +40,7 @@ final class BookStats {
     required this.byProfile,
     required this.byTag,
     required this.biggest,
+    required this.mostMissing,
   });
 
   factory BookStats.of(Iterable<Author> library) {
@@ -73,6 +94,7 @@ final class BookStats {
       }),
       byTag: groups((author) => author.tagIds),
       biggest: sized.take(authorSizeLimit).toList(),
+      mostMissing: authorGaps(library).take(mostMissingLimit).toList(),
     );
   }
 
@@ -85,6 +107,7 @@ final class BookStats {
   final List<StatGroup> byProfile;
   final List<StatGroup> byTag;
   final List<AuthorSize> biggest;
+  final List<AuthorGap> mostMissing;
 
   int get percentOnDisk => percentOf(booksOnDisk, bookCount);
 

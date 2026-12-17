@@ -34,6 +34,14 @@ Future<BuildContext> _context(
 void main() {
   final evening = DateTime(2026, 12, 5, 15, 30);
 
+  testWidgets('a calendar day keeps its day and carries the year', (
+    tester,
+  ) async {
+    final context = await _context(tester);
+    expect(formatYearMonthDay(context, DateTime(2026, 12, 16)), 'Dec 16, 2026');
+    expect(formatYearMonthDay(context, DateTime(2027, 1, 1)), 'Jan 1, 2027');
+  });
+
   testWidgets('time follows the device unless a format is chosen', (
     tester,
   ) async {

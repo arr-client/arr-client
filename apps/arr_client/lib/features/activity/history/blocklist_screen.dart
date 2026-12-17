@@ -188,6 +188,7 @@ class _BlocklistScreenState extends ConsumerState<BlocklistScreen> {
     final list = FeedList<BlocklistEntry>(
       feed: feed,
       controller: controller,
+      dateOf: (entry) => entry.date,
       emptyMessage: filtered
           ? strings.blocklistFilterNoMatches
           : strings.blocklistEmpty,
@@ -356,7 +357,8 @@ class _EntryTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          strings.historyDateAndTime(
+          formatTime(context, entry.date),
+          semanticsLabel: strings.historyDateAndTime(
             formatDay(context, entry.date),
             formatTime(context, entry.date),
           ),

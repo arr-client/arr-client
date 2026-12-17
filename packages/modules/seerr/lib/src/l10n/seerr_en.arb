@@ -681,5 +681,17 @@
   "requestedInSeerrBy": "Requested in Seerr by {name}",
   "@requestedInSeerrBy": {"description": "Heading of the line on a Sonarr or Radarr page that says who requested the title in Seerr.", "placeholders": {"name": {"type": "String"}}},
   "requestedInSeerrOpens": "Opens the title in Seerr",
-  "@requestedInSeerrOpens": {"description": "Screen reader hint of the line that opens the Seerr title page."}
+  "@requestedInSeerrOpens": {"description": "Screen reader hint of the line that opens the Seerr title page."},
+  "releaseToday": "today",
+  "@releaseToday": {"description": "A title comes out today, shown after its release date on the Upcoming lists."},
+  "releaseTomorrow": "tomorrow",
+  "@releaseTomorrow": {"description": "A title comes out tomorrow, shown after its release date on the Upcoming lists."},
+  "releaseInDays": "in {count, plural, one{{count} day} other{{count} days}}",
+  "@releaseInDays": {"description": "A title comes out in some days.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "releaseInMonths": "in {count, plural, one{{count} month} other{{count} months}}",
+  "@releaseInMonths": {"description": "A title comes out in some months.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "releaseInYears": "in {count, plural, one{{count} year} other{{count} years}}",
+  "@releaseInYears": {"description": "A title comes out in some years.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "releaseDateWhen": "{date}, {when}",
+  "@releaseDateWhen": {"description": "Release date of a title followed by how far away it is.", "placeholders": {"date": {"type": "String"}, "when": {"type": "String"}}}
 }

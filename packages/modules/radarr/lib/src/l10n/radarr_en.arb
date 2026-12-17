@@ -1,5 +1,31 @@
 {
   "@@locale": "en",
+  "previousMovie": "Previous movie",
+  "@previousMovie": {
+    "description": "Button that opens the movie before this one in the library, in sort title order."
+  },
+  "nextMovie": "Next movie",
+  "@nextMovie": {
+    "description": "Button that opens the movie after this one in the library, in sort title order."
+  },
+  "previousMovieTo": "Previous movie: {movie}",
+  "@previousMovieTo": {
+    "description": "Spoken name of the button that opens the movie before this one.",
+    "placeholders": {
+      "movie": {
+        "type": "String"
+      }
+    }
+  },
+  "nextMovieTo": "Next movie: {movie}",
+  "@nextMovieTo": {
+    "description": "Spoken name of the button that opens the movie after this one.",
+    "placeholders": {
+      "movie": {
+        "type": "String"
+      }
+    }
+  },
   "monitorMovieOnly": "Movie only",
   "@monitorMovieOnly": {
     "description": "Monitoring option when adding a movie: monitor the movie alone."
@@ -555,6 +581,22 @@
       }
     }
   },
+  "movieCollectionThisMovie": "This movie",
+  "@movieCollectionThisMovie": {"description": "Marks the movie whose page it is in the strip of its collection."},
+  "movieCollectionNotInLibrary": "Not in your library",
+  "@movieCollectionNotInLibrary": {"description": "Said of a movie of the collection strip that the library lacks; it cannot be opened."},
+  "movieCollectionInLibrary": "In your library",
+  "@movieCollectionInLibrary": {"description": "State of a movie of the collection strip that the library has when its own state is not saved on this device."},
+  "movieCollectionStatesOld": "The library saved on this phone is more than a day old, so the states of its movies are left out. Open the Library to refresh them.",
+  "@movieCollectionStatesOld": {"description": "Said under the strip of a collection when the saved library is too old to colour the movies by state."},
+  "movieCollectionOpen": "Open collection",
+  "@movieCollectionOpen": {"description": "Button that opens the Collections screen from the strip on a movie page."},
+  "movieCollectionUnlisted": "Radarr does not list this collection.",
+  "@movieCollectionUnlisted": {"description": "Said when the collection of a movie is not among the collections Radarr returns."},
+  "movieCollectionMore": "{count, plural, one{1 more movie in the collection} other{{count} more movies in the collection}}",
+  "@movieCollectionMore": {"description": "Said under a strip that shows only its first movies.", "placeholders": {"count": {"type": "int"}}},
+  "movieCollectionStripLabel": "Movies of the collection {name}",
+  "@movieCollectionStripLabel": {"description": "Spoken name of the strip of the movies of a collection.", "placeholders": {"name": {"type": "String"}}},
   "movieMinimumAvailability": "Minimum availability",
   "@movieMinimumAvailability": {
     "description": "Label of when Radarr treats a movie as available."

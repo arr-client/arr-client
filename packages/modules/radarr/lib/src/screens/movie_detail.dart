@@ -8,6 +8,8 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/radarr_localizations.dart';
 import 'movie_actions.dart';
 import 'movie_actions_controller.dart';
+import 'movie_collection.dart';
+import 'movie_collection_controller.dart';
 import 'movie_detail_controller.dart';
 import 'movie_detail_header.dart';
 import 'movie_detail_sections.dart';
@@ -15,6 +17,7 @@ import 'movie_extras.dart';
 import 'movie_file_card.dart';
 import 'movie_header_parts.dart';
 import 'movie_links.dart';
+import 'movie_steps.dart';
 
 class MovieDetailScreen extends ConsumerWidget {
   const MovieDetailScreen({required this.source, super.key});
@@ -30,6 +33,11 @@ class MovieDetailScreen extends ConsumerWidget {
     Future<void> refresh() {
       DetailSlotScope.refresh(context, source.item);
       ref.invalidate(extraFilesProvider(source));
+      if (ref.read(provider).movie case ViewData(:final value)) {
+        if (movieCollectionKeyOf(source, value) case final key?) {
+          unawaited(ref.read(movieCollectionProvider(key).notifier).refresh());
+        }
+      }
       return ref.read(provider.notifier).refresh();
     }
 
@@ -83,7 +91,7 @@ class MovieDetailScreen extends ConsumerWidget {
   }
 }
 
-class _Content extends ConsumerWidget {
+class _Content extends ConsumerStatefulWidget {
   const _Content(
     this.movie,
     this.state, {
@@ -99,7 +107,21 @@ class _Content extends ConsumerWidget {
   final bool isStale;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Content> createState() => _ContentState();
+}
+
+class _ContentState extends ConsumerState<_Content> {
+  var _allCast = false;
+
+  var _allCrew = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final movie = widget.movie;
+    final state = widget.state;
+    final source = widget.source;
+    final controller = widget.controller;
+    final isStale = widget.isStale;
     final strings = RadarrLocalizations.of(context);
     final offline = switch (state.movie) {
       ViewData(:final staleness?) => staleness.failure != null,
@@ -143,6 +165,7 @@ class _Content extends ConsumerWidget {
                 ),
               ),
             ),
+            inset(MovieSteps(source: source)),
             inset(DetailSlot(DetailSlotName.downloadProgress, item: movie.ref)),
             inset(
               DetailSlot(
@@ -163,6 +186,7 @@ class _Content extends ConsumerWidget {
                   ),
                 ),
               ),
+            MovieCollectionSection(source: source, movie: movie),
             inset(SectionHeading(strings.movieDetails)),
             inset(
               MovieFacts(
@@ -192,12 +216,17 @@ class _Content extends ConsumerWidget {
             ),
             inset(DetailSlot(DetailSlotName.subtitles, item: movie.ref)),
             inset(MovieExtras(source: source, offline: offline)),
-            inset(
-              MovieCredits(
-                state: state.credits,
-                offline: offline,
-                onRetry: () => unawaited(controller.retryCredits()),
-              ),
+            ...movieCreditChildren(
+              context,
+              state: state.credits,
+              offline: offline,
+              onRetry: () => unawaited(controller.retryCredits()),
+              artwork: source.instance.artwork,
+              allCast: _allCast,
+              allCrew: _allCrew,
+              onShowAllCast: () => setState(() => _allCast = true),
+              onShowAllCrew: () => setState(() => _allCrew = true),
+              inset: inset,
             ),
             inset(
               MovieHistory(

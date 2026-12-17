@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/lidarr_localizations.dart';
+import 'album_covers.dart';
 import 'album_row.dart';
+import 'albums_layout.dart';
 import 'artist_steps.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
@@ -144,7 +146,7 @@ class _ArtistBody extends ConsumerWidget {
             ],
           ],
         ),
-        ..._albums(context, strings),
+        ..._albums(context, strings, ref.watch(albumsLayoutProvider(sources))),
         SliverToBoxAdapter(
           child: HistorySection(
             history: history.value,
@@ -159,7 +161,11 @@ class _ArtistBody extends ConsumerWidget {
     );
   }
 
-  List<Widget> _albums(BuildContext context, LidarrLocalizations strings) {
+  List<Widget> _albums(
+    BuildContext context,
+    LidarrLocalizations strings,
+    CoversLayout layout,
+  ) {
     Widget part(List<Widget> children) =>
         SliverList.list(children: [SectionTitle(strings.albums), ...children]);
 
@@ -185,11 +191,30 @@ class _ArtistBody extends ConsumerWidget {
           byType.putIfAbsent(albumTypeOf(album), () => []).add(album);
         }
         return [
-          for (final type in byType.keys.toList()..sort(compareAlbumTypes)) ...[
+          for (final (index, type)
+              in (byType.keys.toList()..sort(compareAlbumTypes)).indexed) ...[
             SliverToBoxAdapter(
-              child: SectionTitle(albumTypeLabel(strings, type)),
+              child: index == 0
+                  ? Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      children: [
+                        SectionTitle(albumTypeLabel(strings, type)),
+                        AlbumsLayoutToggle(sources: sources),
+                      ],
+                    )
+                  : SectionTitle(albumTypeLabel(strings, type)),
             ),
-            _rows(byType[type]!..sort(_newestFirst)),
+            switch (layout) {
+              CoversLayout.list => _rows(byType[type]!..sort(_newestFirst)),
+              CoversLayout.covers => AlbumCoverGrid(
+                sources: sources,
+                albums: byType[type]!..sort(_newestFirst),
+                artist: artist.ref,
+                artistTitle: artist.title,
+                isStale: isStale,
+              ),
+            },
           ],
         ];
     }

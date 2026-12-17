@@ -47,12 +47,16 @@ class RecordingNavigator extends Fake implements AppNavigator {
 }
 
 class Screens {
-  Screens({FakeLidarr? server, ArtworkLoader? artwork})
-    : navigator = RecordingNavigator() {
+  Screens({
+    FakeLidarr? server,
+    ArtworkLoader? artwork,
+    CoversLayoutScope? albumsLayout,
+  }) : navigator = RecordingNavigator() {
     harness = Harness(
       server: server,
       artwork: artwork ?? _NoArtwork(),
       navigator: navigator,
+      albumsLayout: albumsLayout,
     );
   }
 

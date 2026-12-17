@@ -9,6 +9,7 @@ import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -16,6 +17,73 @@ import 'package:ui/ui.dart';
 import '../../app/fake_library.dart';
 import '../../app/support.dart';
 import '../activity/queue/support.dart' show FakeQueue, step;
+
+class ArtworkSpy {
+  final asked = <Uri>[];
+  final served = <Uri>[];
+
+  Override get override => scopeProvider.overrideWith(() => _SpyScope(this));
+}
+
+class _SpyLoader implements ArtworkLoader {
+  _SpyLoader(this.spy, this.inner);
+
+  final ArtworkSpy spy;
+  final ArtworkLoader inner;
+
+  @override
+  ImageProvider<Object>? image(MediaImage image) {
+    final url = image.remoteUrl;
+    if (url != null) spy.asked.add(url);
+    final provider = inner.image(image);
+    if (url != null && provider != null) spy.served.add(url);
+    return provider;
+  }
+}
+
+class _SpyScope extends ScopeNotifier {
+  _SpyScope(this.spy);
+
+  final ArtworkSpy spy;
+
+  @override
+  ProfileScope? build() {
+    final services = ref.watch(appServicesProvider);
+    final changes = services.registry.changes.listen(
+      (scope) => state = _spied(scope, services.log),
+    );
+    ref.onDispose(changes.cancel);
+    return _spied(services.registry.scope, services.log);
+  }
+
+  ProfileScope? _spied(ProfileScope? scope, Logger log) => scope == null
+      ? null
+      : ProfileScope(
+          profileId: scope.profileId,
+          isCurrent: () => scope.isCurrent,
+          log: log,
+          instances: [
+            for (final active in scope.instances)
+              ActiveInstance(
+                module: active.module,
+                isCurrent: () => active.isCurrent,
+                connection: active.connection,
+                context: InstanceContext(
+                  instance: active.context.instance,
+                  http: active.context.http,
+                  artwork: _SpyLoader(spy, active.context.artwork),
+                  navigator: active.context.navigator,
+                  cache: active.context.cache,
+                  logger: active.context.logger,
+                  session: active.context.session,
+                  seen: active.context.seen,
+                  episodeColumns: active.context.episodeColumns,
+                  files: active.context.files,
+                ),
+              ),
+          ],
+        );
+}
 
 class FakeServer {
   final releases = <CalendarEvent>[];
@@ -34,6 +102,15 @@ class FakeServer {
   var importReads = 0;
   var eventReads = 0;
   var healthReads = 0;
+
+  var missing = <LibraryItem>[];
+  int? missingTotal;
+  var missingReads = 0;
+  ServiceFailure? missingFailure;
+  Completer<void>? missingHeld;
+  final searches = <List<int>>[];
+  Completer<void>? searching;
+  Result<Command, ServiceFailure>? searchAnswer;
 
   Future<Result<List<T>, ServiceFailure>> answer<T>(List<T> value) async {
     await held?.future;
@@ -153,9 +230,60 @@ class _Reports extends _Health implements SystemReports {
   }) async => const Err(_down);
 }
 
+class _Wanted implements WantedProvider {
+  _Wanted(this.server);
+
+  final FakeServer server;
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> missing({int page = 1}) async {
+    server.missingReads++;
+    await server.missingHeld?.future;
+    final failure = server.missingFailure;
+    if (failure != null) return Err(failure);
+    return Ok(
+      ResultPage(
+        items: server.missing,
+        page: page,
+        hasMore: false,
+        total: server.missingTotal,
+      ),
+    );
+  }
+
+  @override
+  ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1}) async =>
+      Ok(ResultPage(items: const [], page: page, hasMore: false));
+}
+
+class _Commands implements CommandProvider {
+  _Commands(this.server);
+
+  final FakeServer server;
+
+  @override
+  bool supports(CommandAction action, MediaTarget target) => true;
+
+  @override
+  ServiceResult<Command> search(List<MediaTarget> targets) async {
+    server.searches.add([for (final target in targets) target.item.remoteId]);
+    await server.searching?.future;
+    return server.searchAnswer ??
+        const Ok(Command(id: 1, name: 'Search', status: CommandStatus.queued));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _HomeModule extends FakeModule {
-  _HomeModule(Set<CapabilityKind> offers, ModuleCategory category)
-    : super('home', offers: offers, category: category);
+  _HomeModule(
+    Set<CapabilityKind> offers,
+    ModuleCategory category,
+    this.commands,
+  ) : super('home', offers: offers, category: category);
+
+  final CommandProvider? commands;
 
   final servers = <String, FakeServer>{};
 
@@ -168,6 +296,8 @@ class _HomeModule extends FakeModule {
         server.systemReports ? _Reports(server) : _Health(server),
       const (QueueProvider) => server.queue,
       const (LibraryProvider) => server.library,
+      const (WantedProvider) => _Wanted(server),
+      const (CommandProvider) => commands ?? _Commands(server),
       _ => null,
     };
     return found as T?;
@@ -196,6 +326,7 @@ class HomeHarness {
     Size size = const Size(400, 4000),
     ModuleCategory category = ModuleCategory.movies,
     MediaKind itemKind = MediaKind.movie,
+    CommandProvider? commands,
     Set<CapabilityKind> offers = const {
       CapabilityKind.calendar,
       CapabilityKind.health,
@@ -206,7 +337,7 @@ class HomeHarness {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final module = _HomeModule(offers, category);
+    final module = _HomeModule(offers, category, commands);
     final app = await TestApp.start(tester, modules: [module]);
     final ids = {for (final name in names) name: await app.add(module, name)};
     return HomeHarness._(app, module, ids, now, itemKind);
@@ -371,6 +502,7 @@ class HomeHarness {
     bool overview = true,
     bool trueBlack = false,
     DisplayPreferences display = const DisplayPreferences(),
+    List<Override> overrides = const [],
   }) async {
     final router = createRouter(app.services.modules);
     addTearDown(router.dispose);
@@ -379,6 +511,7 @@ class HomeHarness {
         overrides: [
           appServicesProvider.overrideWithValue(app.services),
           clockProvider.overrideWithValue(() => now),
+          ...overrides,
         ],
         retry: (_, _) => null,
         child: MaterialApp.router(

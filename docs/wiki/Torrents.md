@@ -13,7 +13,15 @@ has set (as numbers; the app cannot change them), whether qBittorrent is connect
 disconnected, the free disk space, the totals it has downloaded and uploaded, and the share ratio.
 **Firewalled**, **Disconnected** and free space under 5 GiB are warnings: the tile turns to
 Warning, and they appear under Health and Disk space on Home. No notification is sent for them.
-Everything comes from the same read as the Torrents screen, so it costs no extra request.
+Everything comes from the same read as the Torrents screen, so it costs no extra request. While the page, or the qBittorrent tile and counters on Home, is on screen and the app is in front, that read repeats about every 4 seconds (up to 30 seconds after a failure), so the counts and speeds stay current and the graph below gets a reading each time.
+
+Under the counts, **Speed over the last minutes** draws two lines of what the app read while the page
+was open, up to the last 10 minutes: download as a solid line in purple with a down arrow, upload as a
+dashed line in green with an up arrow. The words under the title give the speed now and the highest in
+the window for each line, and **Show as table** gives the same numbers. Until two readings exist the
+page says it is collecting them. When qBittorrent cannot be read, the lines stop and say so: a missing
+reading is a gap, never a zero. qBittorrent keeps no history of speeds, so the graph is kept in memory
+only, starts again when you reopen the page and is never saved to the device.
 
 ## The board
 
@@ -35,13 +43,18 @@ give a reason; it is shown cut short and with addresses and paths hidden.
 
 ## Find, filter and sort
 
-- The chips at the top count the torrents (All, Downloading, Completed, Paused or stopped, Stalled,
-  Error) and filter by one of them.
-- **Sort by** name, added (newest first), progress, speed and size (largest first).
+- The chips at the top count the torrents (All, Downloading, Completed, Seeding, Paused or stopped,
+  Stalled, Error) and filter by one of them. Seeding is what qBittorrent calls uploading: seeding,
+  idle seeding, forced seeding, waiting to seed and checking before seeding. Most of these are also
+  counted in Completed; a torrent that is checking before it seeds shows as Checking and is in Seeding only.
+- **Sort by** name, added (newest first), progress, speed and size (largest first), time left
+  (soonest first, torrents with no estimate last), ratio (highest first, unknown last) and seeds
+  (most first). Equal torrents are put in name order.
 - The name box ignores case and accents.
 - Category and tag choices appear when qBittorrent has any.
 - The sort and the filters are kept for the next visit. The text in the name box is not.
-- Pull down, or **Refresh**, to read again. After the first read only what changed is fetched. If
+- The list reads again by itself about every 4 seconds while it is on screen and the app is in front, so the progress, speeds and time left move without a pull. It keeps its place, the search text, the filters and the sort. It stops when you open a torrent, leave the screen or switch to another app, and reads again when you come back. If qBittorrent stops answering, the wait grows to 30 seconds and the last list stays with its age; it goes back to 4 seconds when a read works.
+- Pull down, or **Refresh**, to read again at once. After the first read only what changed is fetched. If
   qBittorrent cannot be reached, the last list stays with its age and a **Retry** button.
 
 ## Status
@@ -75,7 +88,7 @@ progress above each.
   contacted, Working, Updating, Not working), the peers, seeds, leeches and downloads it reports, and
   its message. DHT, peer exchange and local peer discovery are listed by name.
 
-Pull down on a tab to read again. If qBittorrent cannot be reached, the last answer stays with its age
+A torrent's screen reads again by itself about every 4 seconds while it is on screen, on the same terms as the list. Pull down on a tab to read again at once. If qBittorrent cannot be reached, the last answer stays with its age
 and a **Retry** button. If the torrent was removed meanwhile, the screen says it no longer exists.
 
 ## What it does not show

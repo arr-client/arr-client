@@ -107,7 +107,16 @@ class AlbumRow extends ConsumerWidget {
                 saving: state.saving,
                 onChanged: isStale
                     ? null
-                    : (value) => unawaited(_setMonitored(context, ref, value)),
+                    : (value) => unawaited(
+                        setAlbumMonitored(
+                          context,
+                          ref,
+                          sources,
+                          album,
+                          artist,
+                          monitored: value,
+                        ),
+                      ),
               ),
             ),
             if (canSearch)
@@ -121,7 +130,16 @@ class AlbumRow extends ConsumerWidget {
                 icon: const Icon(Icons.search),
                 onPressed: isStale || state.searching
                     ? null
-                    : () => unawaited(_search(context, ref)),
+                    : () => unawaited(
+                        searchAlbum(
+                          context,
+                          ref,
+                          sources,
+                          album,
+                          artist,
+                          artistTitle,
+                        ),
+                      ),
               ),
           ],
         ),
@@ -129,54 +147,64 @@ class AlbumRow extends ConsumerWidget {
       ],
     );
   }
+}
 
-  Future<void> _setMonitored(
-    BuildContext context,
-    WidgetRef ref,
-    bool monitored,
-  ) {
-    final strings = LidarrLocalizations.of(context);
-    final provider = albumRowProvider((sources, album.ref, artist));
-    if (ref.read(provider).saving) return Future.value();
-    final controller = ref.read(provider.notifier);
-    return runAction<void>(
-      context,
-      action: () => controller.setMonitored(monitored),
-      acceptedMessage: monitored
-          ? strings.albumMonitorOnAccepted
-          : strings.albumMonitorOffAccepted,
-      onRefresh: () {},
-      onGone: () {},
-    );
-  }
+Future<void> setAlbumMonitored(
+  BuildContext context,
+  WidgetRef ref,
+  LidarrSources sources,
+  Album album,
+  ItemRef artist, {
+  required bool monitored,
+}) {
+  final strings = LidarrLocalizations.of(context);
+  final provider = albumRowProvider((sources, album.ref, artist));
+  if (ref.read(provider).saving) return Future.value();
+  final controller = ref.read(provider.notifier);
+  return runAction<void>(
+    context,
+    action: () => controller.setMonitored(monitored),
+    acceptedMessage: monitored
+        ? strings.albumMonitorOnAccepted
+        : strings.albumMonitorOffAccepted,
+    onRefresh: () {},
+    onGone: () {},
+  );
+}
 
-  Future<void> _search(BuildContext context, WidgetRef ref) async {
-    final strings = LidarrLocalizations.of(context);
-    final controller = ref.read(
-      albumRowProvider((sources, album.ref, artist)).notifier,
-    );
-    if (!controller.beginSearch()) return;
-    final confirmed = await showConfirmDialog(
-      context,
-      title: strings.searchAlbumTitle(album.title),
-      target: strings.searchAlbumTarget(artistTitle, album.title),
-      consequence: strings.searchAlbumConsequence,
-      confirmLabel: strings.searchAlbumConfirm,
-      destructive: false,
-    );
-    if (!confirmed || !context.mounted) {
-      controller.endSearch();
-      return;
-    }
-    await runAction<Command>(
-      context,
-      action: controller.search,
-      acceptedMessage: commandAcceptedMessage(
-        UiLocalizations.of(context),
-        CommandAction.search,
-      ),
-      onRefresh: () {},
-      onGone: () {},
-    );
+Future<void> searchAlbum(
+  BuildContext context,
+  WidgetRef ref,
+  LidarrSources sources,
+  Album album,
+  ItemRef artist,
+  String artistTitle,
+) async {
+  final strings = LidarrLocalizations.of(context);
+  final controller = ref.read(
+    albumRowProvider((sources, album.ref, artist)).notifier,
+  );
+  if (!controller.beginSearch()) return;
+  final confirmed = await showConfirmDialog(
+    context,
+    title: strings.searchAlbumTitle(album.title),
+    target: strings.searchAlbumTarget(artistTitle, album.title),
+    consequence: strings.searchAlbumConsequence,
+    confirmLabel: strings.searchAlbumConfirm,
+    destructive: false,
+  );
+  if (!confirmed || !context.mounted) {
+    controller.endSearch();
+    return;
   }
+  await runAction<Command>(
+    context,
+    action: controller.search,
+    acceptedMessage: commandAcceptedMessage(
+      UiLocalizations.of(context),
+      CommandAction.search,
+    ),
+    onRefresh: () {},
+    onGone: () {},
+  );
 }

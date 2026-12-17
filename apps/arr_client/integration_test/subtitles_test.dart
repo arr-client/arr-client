@@ -391,7 +391,8 @@ extension on AppHarness {
     await waitFor(find.text(FakeBazarr.provider));
     for (final line in [
       words.historyLanguage(language),
-      words.candidateScore(91.5),
+      words.matchGood,
+      words.matchPercent(92),
       words.matches('title, release group'),
       words.doesNotMatch('resolution'),
     ]) {

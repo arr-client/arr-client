@@ -8,7 +8,6 @@ import 'package:ui/ui.dart';
 import '../../../app/navigation/destination_panes.dart';
 import '../../../app/navigation/locations.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
-import '../../artwork/row_thumbnail.dart';
 import 'client_progress_controller.dart';
 import 'client_progress_lines.dart';
 import 'client_progress_notice.dart';
@@ -19,6 +18,7 @@ import 'queue_controls.dart';
 import 'queue_entry_summary.dart';
 import 'queue_instance_notice.dart';
 import 'queue_labels.dart';
+import 'queue_leading.dart';
 import 'queue_view_controller.dart';
 import 'queue_watch.dart';
 import 'seen_alerts_controller.dart';
@@ -451,24 +451,12 @@ class _QueueRow extends StatelessWidget {
     final instanceId = queue.instance.instance.id;
     final thumbnail = images == null
         ? null
-        : StateLeading(
-            thumbnail: switch (item) {
-              QueueItem(album: != null) => CoverThumbnail(
-                instanceId: instanceId,
-                images: images,
-              ),
-              QueueItem(book: != null) => PosterThumbnail(
-                instanceId: instanceId,
-                kind: MediaKind.book,
-                images: images,
-              ),
-              _ => EpisodeThumbnail(
-                instanceId: instanceId,
-                images: images,
-                title: queueName(strings, item),
-              ),
-            },
-            badge: StateBadge.item(context, state, announce: false),
+        : queueLeading(
+            context,
+            instanceId: instanceId,
+            item: item,
+            images: images,
+            name: queueName(strings, item),
           );
     if (selected case final selected?) {
       return StateAccent(

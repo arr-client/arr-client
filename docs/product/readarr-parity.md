@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 72 |
+| Done | 75 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 80 |
+| Total | 83 |
 
 Left, in one place:
 
@@ -79,6 +79,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Books of the author | A list with cover, series text, year and state, newest first. | Done | `author_detail.dart` `_BookRow`; `author_screens_test.dart` | none | |
 | Series tab | Books grouped by series in series order, or by release date; read once, only when chosen; a failure says so and keeps the list. | Done | `screens/author_books.dart`; `adapters/series.dart`; `test/widget/author_pages_test.dart`; `test/contract/page_test.dart` | #482 | |
 | Monitor switch and search on each book; edit several books | Each row has cover, release date, state, a monitor switch and a search that asks first; no request per row. Several books are edited from the Books shelf. | Done | `screens/book_row.dart`; `test/widget/author_pages_test.dart` | #482 | |
+| Books as a shelf of covers | A button beside the order choice switches the books between rows and a shelf of portrait covers (rows by default; the choice is remembered for the profile like the library's list or grid): the same order and series groups, the series name above its covers; each cover with its title in full, the year, the place in the series, the state as an icon, a word and its colour; a tap opens the book and a 48 dp menu button has the monitored switch and the search. Two columns at 320 dp, more when wider, one at large text; a lazy grid for each group. | Done | `packages/modules/readarr/lib/src/screens/book_covers.dart`, `books_layout.dart`, `author_books.dart`; `packages/core/lib/src/preferences/covers_layout.dart`; `packages/modules/readarr/test/widget/book_covers_test.dart`; `packages/core/test/preferences/preferences_repository_test.dart` group albums layout; `docs/decisions/2026-12-16-readarr-book-covers-toggle.md` | #708 | No new read or write: the books and series are the ones the page reads. The rows stay and are the default. |
 | Monitored switch, search automatically, refresh, rescan | Reverts on refusal; commands followed. | Done | `screens/readarr_actions.dart`; `test/widget/author_actions_test.dart`; `test/contract/command_test.dart`, `monitor_test.dart` | none | |
 | Monitor option of an author | `POST bookshelf` from the edit sheet. | Done | `adapters/manage.dart` `applyMonitorOption`; `test/contract/monitor_test.dart` | none | |
 | Edit quality profile, metadata profile, tags | Only the changed fields. | Done | `adapters/manage.dart` `edit`; `test/contract/edit_test.dart` | none | No path field. |
@@ -156,6 +157,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Health and disk space | Read only: health on Home, the service page and Status, disk space on Home and Status. | Done | `adapters/system.dart` (`ServarrHealth`); `test/contract/health_test.dart` | none | |
 | Status, root folders, tasks, updates, events | Read only pages. | Done | `adapters/system.dart`; `test/contract/system_test.dart`; `apps/arr_client/test/features/status/readarr_system_test.dart` | #484 | |
 | Statistics | Totals, on disk against missing, profiles, largest authors and tags; figures open the library. | Done | `features/statistics/book_statistics_screen.dart`; `apps/arr_client/test/features/statistics/book_statistics_test.dart` | #484 | |
+| Statistics: Most missing | A card of the ten monitored authors with the most missing books, biggest gap first, ties by title; each row has the name, "N books missing" with the Missing icon and a bar of missing over monitored books, and opens the author; Show as table; no card when nothing is missing. | Done | `features/statistics/book_missing_card.dart`, `book_statistics_logic.dart` `authorGaps`; `apps/arr_client/test/features/statistics/book_statistics_test.dart`; #706 | #706 (open) | The gaps are those of the totals (monitored books only) and add up to the missing books figure; no new request or fixture. |
 | Notifications: imported, needs attention, health | Shared engine fed by history, queue and health; downloads and imports named "Author - Book". | Done | `packages/core/lib/src/background/notification_engine.dart` | none | |
 | Writes limited to the allow-list | No server configuration written. | Done | `test/allow_list.dart`, `test/contract/allow_list_test.dart` | none | FR-019. |
 | Settings pages | Server configuration. | Out of scope | FR-019 | none | |

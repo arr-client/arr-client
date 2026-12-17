@@ -238,6 +238,15 @@ class CalendarHarness {
           ),
         ),
         GoRoute(
+          path: '/instances/:instanceId/releases',
+          builder: (context, state) => Scaffold(
+            body: Text(
+              'releases of ${state.uri.queryParameters['kind']} ${state.uri.queryParameters['item']}'
+              ' on ${state.pathParameters['instanceId']}',
+            ),
+          ),
+        ),
+        GoRoute(
           path: '/instances/:instanceId/items/:itemId',
           builder: (context, state) => Scaffold(
             body: Text('details of ${state.pathParameters['itemId']}'),

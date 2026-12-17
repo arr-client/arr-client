@@ -78,15 +78,25 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => VisiblePoller(
+    poll: ref.read(torrentListProvider(widget.feed).notifier).poll,
+    child: Builder(builder: _board),
+  );
+
+  Widget _board(BuildContext context) {
     final strings = QbittorrentLocalizations.of(context);
     final feed = widget.feed;
     final controller = ref.read(torrentListProvider(feed).notifier);
     final view = ref.watch(torrentViewProvider(feed));
     final viewController = ref.read(torrentViewProvider(feed).notifier);
-    void refresh() => unawaited(controller.retry());
+    Future<void> pull() async {
+      final ok = await controller.retry();
+      if (context.mounted) VisiblePoller.restart(context, ok: ok);
+    }
+
+    void refresh() => unawaited(pull());
     return RefreshIndicator(
-      onRefresh: controller.retry,
+      onRefresh: pull,
       child: StateScaffold<TorrentSnapshot>(
         state: ref.watch(torrentListProvider(feed)),
         onRetry: refresh,
@@ -204,6 +214,9 @@ class _Header extends StatelessWidget {
                   TorrentSort.progress => strings.torrentsSortProgress,
                   TorrentSort.speed => strings.torrentsSortSpeed,
                   TorrentSort.size => strings.torrentsSortSize,
+                  TorrentSort.timeLeft => strings.torrentsSortTimeLeft,
+                  TorrentSort.ratio => strings.torrentsSortRatio,
+                  TorrentSort.seeds => strings.torrentsSortSeeds,
                 },
                 selected: view.sort == sort,
                 onSelected: (_) => viewController.sortBy(sort),
@@ -339,7 +352,9 @@ class _Summary extends StatelessWidget {
       );
     }
 
-    int count(TorrentGroup group) => snapshot.counts[group] ?? 0;
+    int count(TorrentGroup group) => group == TorrentGroup.seeding
+        ? snapshot.seedingCount
+        : snapshot.counts[group] ?? 0;
     final total = snapshot.items.length;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -374,6 +389,14 @@ class _Summary extends StatelessWidget {
             ),
             word: strings.torrentsWordCompleted,
             count: count(TorrentGroup.completed),
+          ),
+          chip(
+            group: TorrentGroup.seeding,
+            icon: Icons.upload,
+            tone: colors.downloaded,
+            label: strings.torrentsGroupSeeding(count(TorrentGroup.seeding)),
+            word: strings.torrentsWordSeeding,
+            count: count(TorrentGroup.seeding),
           ),
           chip(
             group: TorrentGroup.paused,

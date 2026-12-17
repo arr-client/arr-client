@@ -1,0 +1,13 @@
+---
+date: 2026-12-16
+title: "The movie page has Previous movie and Next movie, stepping through the saved library in sort title order, with no new request (#691)"
+---
+
+The Radarr movie page gets the two buttons Sonarr's series page got in #650, Lidarr's artist page in #671 and Readarr's author page in #672, built the same way.
+
+- **Order.** The library the app saved on the phone (`LibraryProvider.cachedList`), by the movie's sort title compared in lower case, which is the key of the library screen's sort by title. A tie is broken as the library list breaks it: by the place in the saved list. It is not broken by comparing ids as text, which would put movie 10 before movie 9. The library screen's sort and filters are not used, and unmonitored movies count: the buttons do not depend on what the user last looked at.
+- **No request.** The buttons read the saved library only. Nothing is read from the server, no write is made, no fixture was recorded and no allow-list entry was added. A phone that has never opened the library, a movie that is not in the saved list, an empty saved library and a library of one movie show no button; a neighbour deleted on the server since the library was saved opens the existing "no longer exists" page.
+- **Navigation.** A button replaces the page (`pushReplacement`), so Back returns to where the user came from and not through every movie stepped over. A library reordered while the page is open changes the neighbours of the next page, not the buttons already shown.
+- **Place.** Under the action buttons. The Radarr module has its own private copy of the small button widget (48 dp, icon and word, the spoken name carries the movie title), since modules do not share screens.
+- **Versions.** The recorded `movie.json` of Radarr 5.6.0.8846 and 7.0.3.10918 were used: the saved library of each steps through every movie in sort title order. The wording and the order do not depend on the version.
+- **Tests.** Unit tests of the neighbours (ties of ids 9, 10 and 11 in both list orders, mixed case, ends, one movie, a movie not held, unmonitored movies), widget tests of the page (both ends, a tie, nothing saved, an empty saved library, one movie, a neighbour deleted on the server, a library reordered on the server, no list read on a step, 48 dp targets, spoken names) and of 320 dp at 200% and 300% text in the light, dark and true black themes, which also check that the dark themes are dark. A wrong first neighbour for Previous, a key without lower case, a list read on a step, a push in place of a replacement, swapped neighbours and ids compared as text each made tests fail. The screens were not run against a server and nothing ran on a device.

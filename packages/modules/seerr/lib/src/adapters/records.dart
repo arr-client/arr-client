@@ -90,6 +90,27 @@ String wireName(DiscoveryMediaType type) => switch (type) {
   DiscoveryMediaType.series => 'tv',
 };
 
+final _dayPattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})');
+
+DateTime? _day(Object? value) {
+  if (value is! String) return null;
+  final match = _dayPattern.firstMatch(value);
+  if (match == null) return null;
+  final year = int.parse(match[1]!);
+  final month = int.parse(match[2]!);
+  final day = int.parse(match[3]!);
+  final date = DateTime(year, month, day);
+  return date.year == year && date.month == month && date.day == day
+      ? date
+      : null;
+}
+
+String? _text(Object? value) {
+  if (value is! String) return null;
+  final text = value.trim();
+  return text.isEmpty ? null : text;
+}
+
 String titleName(JsonObject object, DiscoveryMediaType type) =>
     requireString(object, type == DiscoveryMediaType.movie ? 'title' : 'name');
 
@@ -122,6 +143,13 @@ DiscoveryTitle discoveryTitle(
     year: date is String && date.length >= 4
         ? int.tryParse(date.substring(0, 4))
         : null,
+    releaseDate: _day(date),
+    overview: _text(object['overview']),
+    genreIds: [
+      if (object['genreIds'] case final List<Object?> ids)
+        for (final id in ids)
+          if (id is int) id,
+    ],
     poster: _poster(object['posterPath'], server, cacheImages),
     availability: server.availability(media?['status']),
     availability4k: server.availability(media?['status4k']),

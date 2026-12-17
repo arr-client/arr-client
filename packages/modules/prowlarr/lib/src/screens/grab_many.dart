@@ -12,6 +12,7 @@ import 'grabs.dart';
 import 'prowlarr_source.dart';
 import 'result_filter.dart';
 import 'setup_controller.dart';
+import 'swarm.dart';
 
 Future<bool> grabSelected(
   BuildContext context,
@@ -31,7 +32,12 @@ Future<bool> grabSelected(
     title: strings.grabManyTitle(releases.length),
     target: [for (final release in releases) releaseTitle(context, release)]
         .join('\n'),
-    consequence: strings.grabManyOnce(name),
+    consequence: [
+      strings.grabManyOnce(name),
+      if (releases.where((one) => swarmOf(one) == Swarm.dead).length
+          case final dead when dead > 0)
+        strings.grabManyDeadNote(dead),
+    ].join('\n'),
     confirmLabel: strings.grabManyConfirm(releases.length),
     destructive: false,
     options: _BatchClients(source: source, releases: releases),

@@ -50,6 +50,7 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
     return FeedList<HistoryEvent>(
       feed: feed,
       controller: controller,
+      dateOf: (event) => event.date,
       emptyMessage: filtered
           ? strings.historyFilterNoMatches
           : strings.historyNone,
@@ -81,6 +82,7 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
           event,
           key: ValueKey((source.id, event.id)),
           instanceName: several ? instance.instance.name : null,
+          showDay: false,
           markable: true,
           onOpen: () => unawaited(
             showHistoryDetails(

@@ -14,6 +14,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../artwork/row_thumbnail.dart';
 import 'calendar_look.dart';
 import 'calendar_options_data.dart';
+import 'calendar_search.dart';
 import 'merge.dart';
 import 'service_answer.dart';
 import 'today.dart';
@@ -78,26 +79,54 @@ class _PlainTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final event = release.event;
     final details = _details(context, event, release.service, showService);
-    return StateAccent(
-      state: event.state,
-      child: ListTile(
-        tileColor: StateAccent.tint(context, event.state),
-        leading: StateLeading(
-          thumbnail: _thumbnail(event.itemRef, event.images, event.title),
-          icon: _mediaIcon(event.itemRef.kind),
-          badge: StateBadge.item(
-            context,
-            event.state,
-            announce: !event.state.needsWord,
+    final search = ReleaseSearch.of(
+      context,
+      ref,
+      event,
+      ref.watch(nowProvider),
+    );
+    return _Searchable(
+      search: search,
+      child: StateAccent(
+        state: event.state,
+        child: ListTile(
+          tileColor: StateAccent.tint(context, event.state),
+          leading: StateLeading(
+            thumbnail: _thumbnail(event.itemRef, event.images, event.title),
+            icon: _mediaIcon(event.itemRef.kind),
+            badge: StateBadge.item(
+              context,
+              event.state,
+              announce: !event.state.needsWord,
+            ),
           ),
+          title: Text(event.title),
+          subtitle: _Subtitle(
+            details: details,
+            chips: [if (event.state.needsWord) ItemStateLine(event.state)],
+          ),
+          onTap: () => openItem(context, ref, event.itemRef, event.title),
+          onLongPress: search.onLongPress,
         ),
-        title: Text(event.title),
-        subtitle: _Subtitle(
-          details: details,
-          chips: [if (event.state.needsWord) ItemStateLine(event.state)],
-        ),
-        onTap: () => openItem(context, ref, event.itemRef, event.title),
       ),
+    );
+  }
+}
+
+class _Searchable extends StatelessWidget {
+  const _Searchable({required this.search, required this.child});
+
+  final ReleaseSearch search;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!search.offered) return child;
+    return Semantics(
+      customSemanticsActions: search.actions,
+      onLongPressHint: AppLocalizations.of(context).calendarSearchMenuHint,
+      child: child,
     );
   }
 }
@@ -146,27 +175,32 @@ class _EpisodeTile extends ConsumerWidget {
     final title = options.showEpisodeInformation
         ? event.title
         : event.groupTitle ?? event.title;
-    return StateAccent.toned(
-      tone: status.tone(context),
-      child: ListTile(
-        tileColor: status.tone(context).container,
-        leading: StateLeading(
-          thumbnail: EpisodeThumbnail(
-            instanceId: event.itemRef.instanceId,
-            images: event.images,
-            title: event.title,
+    final search = ReleaseSearch.of(context, ref, event, now);
+    return _Searchable(
+      search: search,
+      child: StateAccent.toned(
+        tone: status.tone(context),
+        child: ListTile(
+          tileColor: status.tone(context).container,
+          leading: StateLeading(
+            thumbnail: EpisodeThumbnail(
+              instanceId: event.itemRef.instanceId,
+              images: event.images,
+              title: event.title,
+            ),
+            badge: status.badge(context, announce: !status.needsWord),
           ),
-          badge: status.badge(context, announce: !status.needsWord),
+          title: Text(title),
+          subtitle: _Subtitle(
+            details: details,
+            chips: [
+              ?status.tag(context),
+              for (final marker in markers) MarkerChip(marker),
+            ],
+          ),
+          onTap: () => openItem(context, ref, event.itemRef, event.title),
+          onLongPress: search.onLongPress,
         ),
-        title: Text(title),
-        subtitle: _Subtitle(
-          details: details,
-          chips: [
-            ?status.tag(context),
-            for (final marker in markers) MarkerChip(marker),
-          ],
-        ),
-        onTap: () => openItem(context, ref, event.itemRef, event.title),
       ),
     );
   }
