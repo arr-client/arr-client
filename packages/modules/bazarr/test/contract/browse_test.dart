@@ -68,6 +68,7 @@ void _expectEpisode(SubtitleTitle title, Map<String, Object?> record) {
   expect(title.title, contains('${record['season']}x${record['episode']}'));
   expect(title.season, record['season']);
   expect(title.videoPath, record['path']);
+  expect(title.hasVideoFile, record['path'] != null);
   expect(title.title, contains(record['title']! as String));
   final missing = wireTags(record['missing_subtitles']);
   expect(title.missing.map(tag), missing);
@@ -138,6 +139,7 @@ void main() {
 
           expect(episodes.first.season, isNull);
           expect(episodes.first.videoPath, isNull);
+          expect(episodes.first.hasVideoFile, isFalse);
           expect(episodes.last.season, 1);
           expect(episodes.last.videoPath, isNotNull);
         },

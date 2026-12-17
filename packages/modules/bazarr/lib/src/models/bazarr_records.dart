@@ -177,6 +177,9 @@ SubtitleTitle episodeTitle(JsonObject record) {
       seriesId: seriesId,
     ),
     season: _count(record['season']),
+    hasVideoFile: record.containsKey('path')
+        ? _text(record['path']) != null
+        : null,
     videoPath: _text(record['path']),
   );
 }

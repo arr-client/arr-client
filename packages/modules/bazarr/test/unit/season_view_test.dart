@@ -131,7 +131,7 @@ void main() {
     expect(extras.collapsedByDefault, isFalse);
   });
 
-  test('says no file when the server sends no path', () {
+  test('says no file only when the server sends an empty path, not when it sends none', () {
     expect(
       episodeStateOf(_episode(1, missing: [_plain], path: null)),
       EpisodeState.noFile,
@@ -141,8 +141,8 @@ void main() {
       EpisodeState.missing,
     );
     final record = records('episodes_series_1').first..remove('path');
-    expect(episodeTitle(record).videoPath, isNull);
-    expect(episodeStateOf(episodeTitle(record)), EpisodeState.noFile);
+    expect(episodeTitle(record).hasVideoFile, isNull);
+    expect(episodeStateOf(episodeTitle(record)), EpisodeState.missing);
   });
 
   test('missing only drops complete episodes, seasons and no-file ones', () {
