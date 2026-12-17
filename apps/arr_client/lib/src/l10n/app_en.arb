@@ -940,6 +940,8 @@
   "@dashboardMissingSeeAll": {"description": "Button under the shelf of missing episodes that opens the wanted list."},
   "dashboardMissingAired": "Aired {when}",
   "@dashboardMissingAired": {"description": "On a card of a missing episode: when it aired.", "placeholders": {"when": {"type": "String"}}},
+  "dashboardMissingReleased": "Released {year}",
+  "@dashboardMissingReleased": {"description": "On a card of a missing book: the year it was released.", "placeholders": {"year": {"type": "String"}}},
   "dashboardMissingSearch": "Search",
   "@dashboardMissingSearch": {"description": "Button on a card of a missing episode that searches for it."},
   "dashboardMissingSearching": "Searching",

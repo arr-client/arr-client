@@ -10,25 +10,39 @@ const dashboardCardLimit = 10;
 
 const missingShelfLimit = 8;
 
-List<Episode> missingShelf(
+DateTime? missingShelfDate(LibraryItem item) => switch (item) {
+  Episode(:final airDateUtc) => airDateUtc,
+  Book(:final releaseDate) => releaseDate,
+  _ => null,
+};
+
+List<LibraryItem> missingShelf(
   Iterable<LibraryItem> items,
   DateTime now, {
   int limit = missingShelfLimit,
 }) {
-  final aired = <(int, Episode)>[
+  final shown = <(int, LibraryItem)>[
     for (final (index, item) in items.indexed)
-      if (item is Episode &&
+      if ((item is Episode || item is Book) &&
           item.monitored &&
           item.state == ItemState.missing &&
-          item.airDateUtc != null &&
-          !item.airDateUtc!.isAfter(now))
+          (item is Book ||
+              (missingShelfDate(item) != null &&
+                  !missingShelfDate(item)!.isAfter(now))))
         (index, item),
   ];
-  aired.sort((a, b) {
-    final byDate = b.$2.airDateUtc!.compareTo(a.$2.airDateUtc!);
+  shown.sort((a, b) {
+    final first = missingShelfDate(a.$2);
+    final second = missingShelfDate(b.$2);
+    final byDate = switch ((first, second)) {
+      (null, null) => 0,
+      (null, _) => 1,
+      (_, null) => -1,
+      (final first?, final second?) => second.compareTo(first),
+    };
     return byDate != 0 ? byDate : a.$1.compareTo(b.$1);
   });
-  return [for (final (_, item) in aired.take(limit)) item];
+  return [for (final (_, item) in shown.take(limit)) item];
 }
 
 int percentOf(int part, int whole) {

@@ -24,6 +24,8 @@ import 'missing_shelf_data.dart';
 
 const _cellWidth = 220.0;
 
+const _bookCellWidth = 180.0;
+
 class MissingBlock extends ConsumerWidget {
   const MissingBlock({required this.instanceId, super.key});
 
@@ -37,11 +39,11 @@ class MissingBlock extends ConsumerWidget {
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
     final now = ref.read(clockProvider)();
     final shelves = [for (final answer in answers) ...?answer.value];
-    final episodes = missingShelf([
+    final cards = missingShelf([
       for (final shelf in shelves) ...shelf.items,
     ], now);
     final failed = answers.any((answer) => answer.failure != null);
-    if (episodes.isEmpty && !failed) return const SliverToBoxAdapter();
+    if (cards.isEmpty && !failed) return const SliverToBoxAdapter();
     final total = shelves.fold(0, (sum, shelf) => sum + shelf.total);
 
     return HomeSection(
@@ -53,19 +55,19 @@ class MissingBlock extends ConsumerWidget {
           onRetry: (id) =>
               unawaited(ref.read(provider.notifier).reload(instanceId: id)),
         ),
-        if (episodes.isNotEmpty) ...[
+        if (cards.isNotEmpty) ...[
           HomeNote(
             strings.dashboardMissingCount(
-              total < episodes.length ? episodes.length : total,
+              total < cards.length ? cards.length : total,
             ),
           ),
           DashboardRail(
             children: [
-              for (final episode in episodes)
+              for (final item in cards)
                 _MissingCell(
-                  key: ValueKey(episode.ref),
+                  key: ValueKey(item.ref),
                   instanceId: instanceId,
-                  episode: episode,
+                  item: item,
                 ),
             ],
           ),
@@ -79,15 +81,87 @@ class MissingBlock extends ConsumerWidget {
   }
 }
 
-class _MissingCell extends ConsumerWidget {
-  const _MissingCell({
-    required this.instanceId,
-    required this.episode,
-    super.key,
+class _Face {
+  const _Face({
+    required this.title,
+    required this.label,
+    required this.thumbnail,
+    this.subtitle,
+    this.when,
+    this.spoken,
   });
 
+  final String title;
+  final String label;
+  final Widget thumbnail;
+  final String? subtitle;
+  final String? when;
+  final String? spoken;
+}
+
+_Face _episodeFace(
+  BuildContext context,
+  AppLocalizations strings,
+  Episode episode,
+  DateTime now,
+  String instanceId,
+  double art,
+) {
+  final aired = episode.airDateUtc!;
+  final series = episode.parentTitle ?? episode.title;
+  final number = episodeNumbering(
+    context,
+    episode,
+    strings.wantedEpisodeNumber(
+      '${episode.seasonNumber}'.padLeft(2, '0'),
+      '${episode.episodeNumber}'.padLeft(2, '0'),
+    ),
+  );
+  return _Face(
+    title: series,
+    label: '$series, $number',
+    subtitle: number,
+    when: strings.dashboardMissingAired(
+      formatCompactWhen(context, aired, now: now, withTime: false),
+    ),
+    spoken: strings.dashboardMissingAired(formatDay(context, aired)),
+    thumbnail: EpisodeThumbnail(
+      instanceId: instanceId,
+      images: episode.images,
+      title: series,
+      width: art,
+    ),
+  );
+}
+
+_Face _bookFace(
+  AppLocalizations strings,
+  Book book,
+  String name,
+  String instanceId,
+  double art,
+) {
+  final year = book.releaseDate?.year ?? book.year;
+  return _Face(
+    title: name,
+    label: name,
+    subtitle: book.seriesTitle,
+    when: year == null ? null : strings.dashboardMissingReleased('$year'),
+    thumbnail: PosterThumbnail(
+      instanceId: instanceId,
+      kind: MediaKind.book,
+      images: book.images,
+      title: name,
+      width: art,
+    ),
+  );
+}
+
+class _MissingCell extends ConsumerWidget {
+  const _MissingCell({required this.instanceId, required this.item, super.key});
+
   final String instanceId;
-  final Episode episode;
+  final LibraryItem item;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,21 +169,28 @@ class _MissingCell extends ConsumerWidget {
     final ui = UiLocalizations.of(context);
     final now = ref.read(clockProvider)();
     const state = ItemState.missing;
-    final aired = episode.airDateUtc!;
-    final series = episode.parentTitle ?? episode.title;
-    final number = episodeNumbering(
-      context,
-      episode,
-      strings.wantedEpisodeNumber(
-        '${episode.seasonNumber}'.padLeft(2, '0'),
-        '${episode.episodeNumber}'.padLeft(2, '0'),
+    final name = wantedItemName(context, strings, item);
+    final width = item is Book ? _bookCellWidth : _cellWidth;
+    final art = width - StateAccent.barWidth;
+    final face = switch (item) {
+      final Book book => _bookFace(strings, book, name, instanceId, art),
+      final Episode episode => _episodeFace(
+        context,
+        strings,
+        episode,
+        now,
+        instanceId,
+        art,
       ),
-    );
-    final name = wantedItemName(context, strings, episode);
-    final when = strings.dashboardMissingAired(
-      formatCompactWhen(context, aired, now: now, withTime: false),
-    );
-    final spoken = strings.dashboardMissingAired(formatDay(context, aired));
+      _ => _Face(title: name, label: name, thumbnail: const SizedBox.shrink()),
+    };
+    final label = face.when == null
+        ? '${face.label}, ${state.stateLabel(ui)}'
+        : strings.dashboardCardLabel(
+            face.label,
+            face.spoken ?? face.when!,
+            state.stateLabel(ui),
+          );
     final instance = ref.watch(
       scopeProvider.select((scope) => scope?.instance(instanceId)),
     );
@@ -117,7 +198,7 @@ class _MissingCell extends ConsumerWidget {
       wantedSearchesProvider.select((busy) => busy.contains(instanceId)),
     );
     final canSearch =
-        instance != null && searchable(instance, [episode]).isNotEmpty;
+        instance != null && searchable(instance, [item]).isNotEmpty;
     final VoidCallback? onSearch = !canSearch || sending
         ? null
         : () => unawaited(
@@ -125,7 +206,7 @@ class _MissingCell extends ConsumerWidget {
               context,
               ref,
               [
-                (instance: instance, items: [episode]),
+                (instance: instance, items: [item]),
               ],
               onRefresh: (id) => unawaited(
                 ref
@@ -135,28 +216,19 @@ class _MissingCell extends ConsumerWidget {
             ),
           );
     return SizedBox(
-      width: _cellWidth,
+      width: width,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StateCard(
             tone: state.tone(context),
-            width: _cellWidth,
-            label: strings.dashboardCardLabel(
-              '$series, $number',
-              spoken,
-              state.stateLabel(ui),
-            ),
-            onTap: () => openItem(context, ref, episode.ref, series),
-            title: series,
-            subtitle: number,
-            when: when,
-            thumbnail: EpisodeThumbnail(
-              instanceId: instanceId,
-              images: episode.images,
-              title: series,
-              width: _cellWidth - StateAccent.barWidth,
-            ),
+            width: width,
+            label: label,
+            onTap: () => openItem(context, ref, item.ref, face.title),
+            title: face.title,
+            subtitle: face.subtitle,
+            when: face.when,
+            thumbnail: face.thumbnail,
             badge: StateBadge.item(context, state, announce: false),
             word: const ItemStateLine(state),
           ),

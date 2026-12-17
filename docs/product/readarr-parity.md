@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 76 |
+| Done | 77 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 84 |
+| Total | 85 |
 
 Left, in one place:
 
@@ -148,7 +148,8 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Calendar option: Show unmonitored | Sent to `GET calendar`; a book of an unmonitored author reads Unmonitored. | Done | `overview.dart` `events`; `test/contract/calendar_test.dart` | none |  |
 | Covers on the calendar and Home | Book covers with the state badge. | Done | `overview.dart`; `test/contract/calendar_test.dart`; `apps/arr_client/test/features/calendar/calendar_covers_test.dart` | none | Imports use the web address of the cover. |
 | Downloaded today and recently added (titles) | "Author - Book". | Done | `overview.dart` `_importTitle`; `calendar_test.dart` | none | |
-| Service page dashboard | Needs attention, upcoming books, downloading, recently added, this week and book counts. | Done | `features/home/dashboard/book_dashboard.dart`; `apps/arr_client/test/features/home/book_dashboard_test.dart` | #484 | |
+| Service page dashboard | Needs attention, upcoming books, downloading, missing, recently added, this week and book counts. | Done | `features/home/dashboard/book_dashboard.dart`; `apps/arr_client/test/features/home/book_dashboard_test.dart` | #484 | |
+| Missing shelf on the service page | A red "Missing" shelf after Downloading: up to 8 monitored, released books with no file, newest release first, each card with the portrait cover (a placeholder while third-party artwork is off), "Author - Book", the series when known, the release year, the word Missing with its icon, and a Search button that sends the existing book search (one book, as Wanted does, no confirmation for one); a header with the total and **See all missing** to Wanted; hidden while nothing is missing; a failed read shows Retry. One `wanted/missing` read per instance (the Wanted read, page of 50), refreshed by the pull-down. | Done | `apps/arr_client/lib/features/home/dashboard/missing_block.dart`, `missing_shelf_data.dart`, `dashboard_logic.dart` (`missingShelf`); `apps/arr_client/test/features/home/missing_books_shelf_test.dart`; `packages/modules/readarr/test/contract/wanted_test.dart`; `docs/decisions/2026-12-17-readarr-missing-shelf.md` | #754 | Missing and released are the state `bookState` gives the book. The shelf and the Home tile counter (#678) read `wanted/missing` separately. |
 | iCal feed address | Not offered. | Out of scope | owner decision: no iCal address | none | |
 
 ### System, statistics and out of scope
