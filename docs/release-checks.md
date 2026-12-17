@@ -2625,9 +2625,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 33 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 34 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Previous and next author**, **Book page**.
+1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Previous and next author**, **Book page**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2675,6 +2675,17 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
+- [ ] **Series of a book.** Open a book that belongs to a series of several books, with some of them in the
+  library and some not, then a book of no series. Expect a **Series** section with the series name and
+  **Book N of M**, a strip of portrait covers in series order, each with its place, title and state as an
+  icon, a word and a colour (Downloaded green, Missing red, Downloading purple), the open book marked
+  **This book** and in its place; a tap on any other book opens it, a book the phone has not saved
+  (open a book from the Calendar before its author) shows its place and **State not read** and still opens,
+  and a book of no series shows no section. A
+  series of more than 40 books shows 39 and the open book, with how many more there are. Switch the
+  network off and pull to refresh: the strip stays with its age and **Retry**. With artwork switched off
+  the covers show the position number. Themes: [ ], [ ], [ ]. TalkBack reads place, title and state as one
+  button: [ ]. 200%: [ ]. 300%: [ ].
 
 ### Actions
 
