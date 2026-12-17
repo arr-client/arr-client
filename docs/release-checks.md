@@ -1176,6 +1176,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **History and blocklist filters.** History chips and **Filters** (quality, language, series);
   the detail sheet of an event; the blocklist filters by series and protocol and **Remove selected**
   asking first. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Blocklist posters (#767).** More, Blocklist: each row shows its series' poster (a placeholder when the
+  server sent none); **Select** keeps the poster beside the checkbox and every checkbox stays 48 dp; with
+  third-party artwork off only placeholders show. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the poster is not
+  read). 200%: [ ].
 - [ ] **History and blocklist day headings.** Activity, History and More, Blocklist: Today, Yesterday and
   dated headings, the time alone on each row, an event around midnight under the right day, **Show
   older events** without a repeated heading, relative dates off showing full dates only. Themes: [ ],
@@ -1495,7 +1499,8 @@ and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is
    Search**.
 3. **Header and facts**, **Previous and next movie**, **Movie file card**, **Rename files**.
 4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
-5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **Calendar
+5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **History and
+   blocklist posters**, **Calendar
    options** (on 5.6 and on 7.0.3, for the Wanted sort keys).
 6. **Statistics**, **Status, scheduled tasks, updates, events**, **Server commands**.
 7. **Import existing movies**, **Import lists**, **Discover movies** (with a Seerr), **Facts on a movie
@@ -1578,6 +1583,12 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   deleted, File renamed, Download ignored), quality and language; the blocklist by protocol; the detail
   sheet of a history row names the movie and only fields the server sent. Expect paging to stay honest.
   There is no date range. TalkBack: [ ]. 200%: [ ].
+- [ ] **History and blocklist posters (#767).** Activity, History: each movie event shows the movie's
+  poster beside the event word and its icon in the state colour (Download failed in the error colour);
+  a movie the server sent no picture for keeps its event icon. More, Blocklist: each row shows its movie's poster (a placeholder when the server sent none); **Select**
+  keeps the poster beside the checkbox and every checkbox stays 48 dp. Switch third-party artwork off:
+  placeholders only, and the server log shows no picture request. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the
+  poster is not read). 200%: [ ].
 - [ ] **Needs attention.** A download Radarr will not import (import blocked, failed, stalled client)
   reads Needs attention on the tile, the dashboard and the Activity badge, never Downloading.
 - [ ] **Movie queue.** With a Radarr download in the queue, the queue row, the Downloading block on the
@@ -3214,13 +3225,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 46 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 47 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Match words, release names and the order**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
-4. **History**, **History by day**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
+4. **History**, **History by day**, **Blacklist tab**, **Providers**, **Providers read again by themselves**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
 5. **The Subtitles block on a series, an episode and a film**, **A server that is down**, **Bazarr 1.5**, **A wrong key and a wrong address**,
    **Update over the previous release**.
 6. **TalkBack** and **300%** on every step that names them, once, on the phone.
@@ -3329,6 +3340,12 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Blacklist tab.** Movies and episodes: title, language, provider and time. An episode entry opens its series. TalkBack: [ ]. 200%: [ ].
 - [ ] **Providers.** Each provider as a coloured badge with an icon and a word: Good, Throttled (with Bazarr's reason and when it tries again), Not
   working, Status unknown; throttled first. Nothing resets or edits one. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Providers read again by themselves.** Under the note the screen says "Read just now". Leave it open: about every minute it reads again (watch
+  Bazarr's log: one request to `providers`, and no more) and the line returns to "Read just now". Reset a throttled provider in Bazarr's own web page: within a
+  minute the phone shows it as Good with no tap. Wait three minutes with the Bazarr server stopped: the list stays, the line says "Read 3 minutes ago", a
+  throttled provider reads "Tries again in 12 hours, as read 3 minutes ago" (the server's own words, never a clock time) and **Retry** shows; start Bazarr and
+  tap **Retry**: it reads at once. Open another page over it, or press Home, and wait two minutes: Bazarr's log shows no request; come back: one request at
+  once. Themes: [ ], [ ], [ ]. TalkBack: [ ] (reads the age first, once, and does not announce each re-read). 200%: [ ]. 300%: [ ].
 - [ ] **Language profiles.** Each profile with its languages (forced and hearing impaired in words and icons), its cutoff and the titles that use it.
   Read only. A Browse row, a title and a series name their profile. TalkBack: [ ]. 200%: [ ].
 

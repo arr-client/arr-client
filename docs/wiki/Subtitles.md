@@ -134,6 +134,12 @@ profile needs a movie or series service to link.
   **Not working** or **Status unknown**. Throttled providers come first. The manual search offers
   **See the providers** when nothing was found. The list is read only: no account details are read,
   and resetting throttled providers is done in Bazarr.
+- The providers list says when it was read ("Read just now", "Read 3 minutes ago") and reads again about
+  every minute while it is on screen. It reads nothing while another page covers it or the app is in the
+  background, and reads at once when you come back. Bazarr's wait ("in 12 hours") is Bazarr's own words
+  with no time zone, so once the list is a minute old it reads "Tries again in 12 hours, as read 3 minutes
+  ago": the wait counts from that read, and the app never turns it into a clock time. When a read fails the
+  list stays with the age of the last good read and a **Retry** button.
 - The language profiles button on the Subtitles page lists each profile Bazarr has: its languages
   (forced and hearing impaired in words and icons), its cutoff in words, and how many movies and
   series use it. The counts cover the titles loaded (50 at a time) and say so. A Browse row, the
