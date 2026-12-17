@@ -609,6 +609,7 @@ void main() {
     expect(_tile('Arrival'), findsOneWidget);
     expect(other.reads, isEmpty);
 
+    await app.services.preferences.saveHomeView(second, HomeView.overview);
     await app.services.registry.switchTo(second);
     await _answer(tester);
     expect(find.text('Requests to approve'), findsOneWidget);

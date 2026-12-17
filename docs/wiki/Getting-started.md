@@ -69,6 +69,9 @@ or under **More**, **Services**. A new profile can start empty or as a copy of a
 services, sign-in details and notification choices. You switch yourself; the app never changes
 profile on its own. Only the active profile is shown and checked for notifications.
 
+Home has two views, **Services** and **Overview**. The app remembers the one you used last, for each
+profile, and opens on it; a new profile opens on Services. There is no setting for it.
+
 The options of a service let you edit, rename, disable, move or remove it. Removing it deletes its
 saved sign-in details and data on the phone and changes nothing on the server.
 

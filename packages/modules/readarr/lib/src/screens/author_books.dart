@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/readarr_localizations.dart';
 import '../models/series_record.dart';
 import 'book_covers.dart';
+import 'book_filter.dart';
 import 'book_row.dart';
 import 'books_layout.dart';
 import 'detail_parts.dart';
@@ -67,6 +68,15 @@ class AuthorBooks extends ConsumerWidget {
       case ViewData(:final value):
         final order = ref.watch(bookOrderProvider);
         final layout = ref.watch(booksLayoutProvider(sources));
+        final filterKey = (sources, author.ref);
+        final filter = ref.watch(bookFilterProvider(filterKey));
+        final now = DateTime.now();
+        final matching = [
+          for (final book in value)
+            if (bookMatches(filter, book, now: now)) book,
+        ];
+        void choose(BookFilter next) =>
+            ref.read(bookFilterProvider(filterKey).notifier).choose(next);
         final choice = part([
           Wrap(
             spacing: 8,
@@ -86,13 +96,33 @@ class AuthorBooks extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
+          BookFilterBar(
+            selected: filter,
+            counts: bookFilterCounts(value, now: now),
+            shown: matching.length,
+            total: value.length,
+            isStale: isStale,
+            onChoose: choose,
+          ),
+          if (matching.isEmpty)
+            BookFilterEmpty(
+              filter: filter,
+              isStale: isStale,
+              onShowAll: () => choose(BookFilter.all),
+            ),
         ]);
         return SliverMainAxisGroup(
           slivers: [
             choice,
             ...switch (order) {
-              BookOrder.releaseDate => [_rows(layout, _latestFirst(value))],
-              BookOrder.series => _grouped(context, ref, layout, value),
+              BookOrder.releaseDate => [_rows(layout, _latestFirst(matching))],
+              BookOrder.series => _grouped(
+                context,
+                ref,
+                layout,
+                value,
+                matching,
+              ),
             },
           ],
         );
@@ -104,6 +134,7 @@ class AuthorBooks extends ConsumerWidget {
     WidgetRef ref,
     CoversLayout layout,
     List<Book> books,
+    List<Book> matching,
   ) {
     final strings = ReadarrLocalizations.of(context);
     final key = (sources, author.ref);
@@ -112,7 +143,7 @@ class AuthorBooks extends ConsumerWidget {
 
     switch (series.value) {
       case Ok(:final value) when !series.isLoading || value.isNotEmpty:
-        return _groups(strings, layout, value, books);
+        return _groups(strings, layout, value, books, matching);
       case Err(:final error) when !series.isLoading:
         return [
           part([
@@ -124,7 +155,7 @@ class AuthorBooks extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
           ]),
-          _rows(layout, _latestFirst(books)),
+          _rows(layout, _latestFirst(matching)),
         ];
       case _:
         return [
@@ -140,24 +171,33 @@ class AuthorBooks extends ConsumerWidget {
     CoversLayout layout,
     List<AuthorSeries> series,
     List<Book> books,
+    List<Book> matching,
   ) {
     final byId = {for (final book in books) book.ref.remoteId: book};
+    final shown = {for (final book in matching) book.ref.remoteId};
     final listed = <int>{};
     final groups = <Widget>[];
+    var hasSeries = false;
     for (final each in series) {
-      final entries = [
+      final all = [
         for (final entry in each.entries)
           if (byId[entry.bookId] case final book?) (book, entry.position),
       ];
+      if (all.isEmpty) continue;
+      hasSeries = true;
+      listed.addAll([for (final (book, _) in all) book.ref.remoteId]);
+      final entries = [
+        for (final entry in all)
+          if (shown.contains(entry.$1.ref.remoteId)) entry,
+      ];
       if (entries.isEmpty) continue;
-      listed.addAll([for (final (book, _) in entries) book.ref.remoteId]);
       groups
         ..add(
           SliverToBoxAdapter(
             child: _SeriesHeader(
               title: each.title,
-              onDisk: entries.where((entry) => entry.$1.hasFile).length,
-              count: entries.length,
+              onDisk: all.where((entry) => entry.$1.hasFile).length,
+              count: all.length,
             ),
           ),
         )
@@ -173,11 +213,11 @@ class AuthorBooks extends ConsumerWidget {
         });
     }
     final rest = [
-      for (final book in books)
+      for (final book in matching)
         if (!listed.contains(book.ref.remoteId)) book,
     ];
     return [
-      if (groups.isEmpty)
+      if (!hasSeries)
         SliverToBoxAdapter(child: Text(strings.noSeries))
       else ...[
         ...groups,

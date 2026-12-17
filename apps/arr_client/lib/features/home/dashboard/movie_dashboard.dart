@@ -11,6 +11,7 @@ import '../../statistics/statistics_data.dart';
 import '../refresh_home.dart';
 import 'dashboard_data.dart';
 import 'downloading_block.dart';
+import 'missing_shelf_data.dart';
 import 'movie_attention_block.dart';
 import 'movie_links_block.dart';
 import 'movie_stats_block.dart';
@@ -42,8 +43,10 @@ Future<void> refreshMoviePage(
     firstWeekdayIndex(context),
     instanceId,
   );
+  final shelf = missingShelfProvider(instanceId);
   return Future.wait([
     refreshHome(ref),
+    if (ref.read(shelf.exists)) ref.read(shelf.notifier).reload(),
     ref.read(weekEventsProvider(key).notifier).reload(),
     ref.read(statisticsSeriesProvider(instanceId).notifier).reload(),
   ]);
