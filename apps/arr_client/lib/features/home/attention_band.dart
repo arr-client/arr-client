@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ import 'attention_data.dart';
 import 'home_body.dart';
 
 const attentionRowLimit = 5;
+const attentionCompactLimit = 2;
 
 class AttentionBand extends ConsumerStatefulWidget {
   const AttentionBand({required this.instances, super.key});
@@ -27,6 +29,8 @@ class AttentionBand extends ConsumerStatefulWidget {
 
 class _AttentionBandState extends ConsumerState<AttentionBand> {
   var _all = false;
+  AttentionReport? _shown;
+  var _ids = <String>{};
 
   void _open(AttentionRow row) {
     final id = row.instanceId;
@@ -77,11 +81,25 @@ class _AttentionBandState extends ConsumerState<AttentionBand> {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final states = ItemStateColors.ofContext(context);
-    final report = attentionReport(attentionInputs(ref, widget.instances));
+    final inputs = attentionInputs(ref, widget.instances);
+    final fresh = attentionReport(inputs);
+    final ids = {for (final input in inputs) input.instanceId};
+    final held = _shown;
+    if (fresh.settled ||
+        held == null ||
+        !held.settled ||
+        fresh.hidden ||
+        !setEquals(ids, _ids)) {
+      _shown = fresh;
+      _ids = ids;
+    }
+    final report = _shown!;
     if (report.hidden) return const SizedBox.shrink();
 
+    final compact = MediaQuery.textScalerOf(context).scale(10) / 10 >= 1.5;
+    final limit = compact ? attentionCompactLimit : attentionRowLimit;
     final rows = report.rows;
-    final shown = _all ? rows : rows.take(attentionRowLimit).toList();
+    final shown = _all ? rows : rows.take(limit).toList();
     final left = rows.length - shown.length;
     final inOverview = ref.watch(homeViewProvider) == HomeView.overview;
 
@@ -150,7 +168,7 @@ class _AttentionBandState extends ConsumerState<AttentionBand> {
               child: Semantics(
                 container: true,
                 header: true,
-                liveRegion: true,
+                liveRegion: !report.checking,
                 label: live,
                 child: ExcludeSemantics(child: header),
               ),
@@ -179,7 +197,7 @@ class _AttentionBandState extends ConsumerState<AttentionBand> {
                   child: Text(strings.attentionMore(left)),
                 ),
               )
-            else if (_all && rows.length > attentionRowLimit)
+            else if (_all && rows.length > limit)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(

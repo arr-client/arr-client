@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../activity/queue/queue_controller.dart';
+import '../activity/queue/seen_alerts_controller.dart';
 import '../calendar/service_answer.dart';
 import 'dashboard/client_board_data.dart';
 import 'dashboard/request_board_data.dart';
@@ -244,6 +245,7 @@ List<AttentionInput> attentionInputs(WidgetRef ref, List<Instance> instances) {
   final scope = ref.watch(scopeProvider);
   final modules = ref.watch(appServicesProvider).modules;
   final queues = ref.watch(queueProvider);
+  final seen = ref.watch(seenAlertsProvider);
   final health = ref.watch(healthProvider);
   final requests = ref.watch(homeRequestsProvider(HomeRequests.pending));
 
@@ -268,7 +270,9 @@ List<AttentionInput> attentionInputs(WidgetRef ref, List<Instance> instances) {
           void note<T>(ServiceAnswer<T>? answer) {
             if (answer == null) return;
             if (answer.failure case final failure?) failures.add(failure);
-            if (unread(answer.value, answer.failure)) loading = true;
+            if (answer.loading || unread(answer.value, answer.failure)) {
+              loading = true;
+            }
           }
 
           final issues = of(health, id);
@@ -311,10 +315,13 @@ List<AttentionInput> attentionInputs(WidgetRef ref, List<Instance> instances) {
             errored = board?.value?.firstOrNull?.errored ?? 0;
           }
 
-          final alerts = QueueAlerts.of(
-            queue?.items ?? const <QueueItem>[],
-            instanceId: id,
-          );
+          final alerts = queue == null || queue.isStale
+              ? const QueueAlerts()
+              : QueueAlerts.of(
+                  queue.items ?? const <QueueItem>[],
+                  instanceId: id,
+                  seen: seen,
+                );
           final connection = active?.connection;
           final link = switch (connection) {
             _ when instance.authFailed => AttentionLink.signedOut,

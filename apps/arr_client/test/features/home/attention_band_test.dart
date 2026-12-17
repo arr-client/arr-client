@@ -3,6 +3,7 @@ library;
 import 'dart:async';
 
 import 'package:arr_client/features/activity/queue/queue_view_controller.dart';
+import 'package:arr_client/features/activity/queue/seen_alerts_controller.dart';
 import 'package:arr_client/features/home/attention_band.dart';
 import 'package:arr_client/features/home/home_body.dart';
 import 'package:arr_client/features/home/home_data.dart';
@@ -27,6 +28,7 @@ class _Spec {
   var issues = <HealthIssue>[];
   final queue = _ControlledQueue();
   ServiceFailure? failure;
+  Completer<void>? gate;
 }
 
 class _Health implements HealthProvider {
@@ -39,6 +41,7 @@ class _Health implements HealthProvider {
 
   @override
   ServiceResult<List<HealthIssue>> health() async {
+    await spec.gate?.future;
     final failure = spec.failure;
     return failure == null ? Ok(spec.issues) : Err(failure);
   }
@@ -573,6 +576,128 @@ void main() {
     await tester.pumpAndSettle();
     expect(band().label, 'Needs attention: 2 things');
     semantics.dispose();
+    await app.stop(tester);
+  });
+
+  group('while it reads again', () {
+    Finder clear() => find.textContaining(_clear);
+
+    testWidgets('a failed read stays a row during the next read and after it', (
+      tester,
+    ) async {
+      usePhone(tester);
+      final app = await start(tester);
+      await app.add(films, 'Films');
+      films.spec('Films').failure = const ServerError(statusCode: 500);
+      await _show(app, tester);
+      expect(find.text('Could not be read'), findsOneWidget);
+
+      final container = _container(tester);
+      final gate = films.spec('Films').gate = Completer<void>();
+      unawaited(container.read(healthProvider.notifier).reload());
+      await tester.pump();
+      await tester.pump();
+
+      expect(clear(), findsNothing);
+      expect(find.text('Could not be read'), findsOneWidget);
+
+      gate.complete();
+      await settle(tester);
+      await tester.pumpAndSettle();
+      expect(clear(), findsNothing);
+      expect(find.text('Could not be read'), findsOneWidget);
+
+      films.spec('Films').failure = null;
+      films.spec('Films').gate = null;
+      await container.read(healthProvider.notifier).reload();
+      await tester.pumpAndSettle();
+      expect(clear(), findsOneWidget);
+      expect(find.text('Could not be read'), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('a healthy service never reads as checking on a refresh', (
+      tester,
+    ) async {
+      usePhone(tester);
+      final app = await start(tester);
+      await app.add(films, 'Films');
+      await _show(app, tester);
+      expect(clear(), findsOneWidget);
+
+      final gate = films.spec('Films').gate = Completer<void>();
+      unawaited(_container(tester).read(healthProvider.notifier).reload());
+      await tester.pump();
+      await tester.pump();
+
+      expect(clear(), findsOneWidget);
+      expect(find.text('Checking your services'), findsNothing);
+      gate.complete();
+      await settle(tester);
+      await app.stop(tester);
+    });
+
+    testWidgets('the first check does not announce itself', (tester) async {
+      usePhone(tester);
+      final semantics = tester.ensureSemantics();
+      final gate = Completer<void>();
+      films.gate = gate;
+      final app = await start(tester);
+      await app.add(films, 'Films');
+      await app.pump(tester);
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final data = tester
+          .getSemantics(find.text('Checking your services'))
+          .getSemanticsData();
+      expect(data.flagsCollection.isLiveRegion, isFalse);
+      gate.complete();
+      await settle(tester);
+      semantics.dispose();
+      await app.stop(tester);
+    });
+  });
+
+  testWidgets(
+    'entries marked as seen leave the downloads row, as in Activity',
+    (tester) async {
+      usePhone(tester);
+      final app = await start(tester);
+      final id = await app.add(films, 'Films');
+      films.spec('Films').queue.items = [_failed(1), _failed(2, 'Other')];
+      await _show(app, tester);
+      expect(find.text('2 downloads need attention'), findsOneWidget);
+
+      final container = _container(tester);
+      final items = films.spec('Films').queue.items;
+      await container
+          .read(seenAlertsProvider.notifier)
+          .markAll(QueueAlerts.marksOf({id: items}));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('downloads need attention'), findsNothing);
+      expect(find.textContaining('download needs attention'), findsNothing);
+      expect(find.textContaining(_clear), findsOneWidget);
+      await app.stop(tester);
+    },
+  );
+
+  testWidgets('large text shows two rows and a button for the rest', (
+    tester,
+  ) async {
+    useScreenSize(tester, 400, 900);
+    useTextScale(tester, 2);
+    final app = await start(tester);
+    await app.add(attic, 'Attic');
+    await app.add(cellar, 'Cellar');
+    await app.add(films, 'Films');
+    films.spec('Films').issues = _twoErrors;
+    await _show(app, tester);
+
+    expect(_in('Cannot be reached'), findsOneWidget);
+    expect(_in('Signed out'), findsOneWidget);
+    expect(_in('2 health errors'), findsNothing);
+    expect(find.text('1 more'), findsOneWidget);
     await app.stop(tester);
   });
 

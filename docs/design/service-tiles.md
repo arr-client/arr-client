@@ -95,7 +95,7 @@ and no write.
 - A signed-out or unreachable service has the one row and none of the others (its
   other answers are old); a service that answers but failed a read has "Could not
   be read" (orange) and keeps the rows of what it did answer.
-- At most five rows, then "N more": on the services view it opens the Overview,
+- At most five rows (two at 150% text and more), then "N more": on the services view it opens the Overview,
   on the Overview it shows the rest, with "Show fewer".
 - When there is nothing: one green line with a check icon, "Everything is
   working, read at 12:04", only when every enabled supported service is
@@ -103,7 +103,7 @@ and no write.
   any read has not answered it says "Checking your services" and never claims
   that all is well. A disabled service, or one this version does not support, is
   not part of it, and with no such service the band is not there.
-- A screen reader reads the heading as a live region ("Needs attention: 3
+- While a read is under way the band keeps its last settled answer, and says "Checking your services" (not announced) only before the first one; downloads marked as seen in Activity are not counted. A screen reader reads the heading as a live region ("Needs attention: 3
   things") that changes only when the number of rows changes, so a refresh that
   changes nothing says nothing. Each row is one button, read as what is wrong,
   then the service, 48 dp high at the least. At 200% and 300% text the rows wrap.
