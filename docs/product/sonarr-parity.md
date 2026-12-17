@@ -15,11 +15,11 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 86 |
+| Done | 87 |
 | Partial | 1 |
 | Missing | 0 |
 | Out of scope | 12 |
-| Total | 99 |
+| Total | 100 |
 
 All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
 
@@ -67,6 +67,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Search by name (lookup) | Debounced lookup with result cards. | Done | `apps/arr_client/lib/features/search/search_screen.dart` | none | |
 | Lookup by tvdb:, imdb:, tmdb: | Id prefixes in the field. | Done | `search_screen.dart` (start text `searchStartSeriesIds` names the prefixes), `packages/modules/sonarr/lib/src/adapters/lookup.dart`; #293 | #276 (closed) | |
 | Result card facts (year, network, seasons, genres, status, rating, plot, already-in-library) | Informs the pick. | Done | `search_tile.dart`, `search_facts.dart` (network, genres, status, rating, plot); already-in-library (#225); #293 | #276 (closed) | |
+| State of a result already in the library | Not in Sonarr (its add dialog says "Already Exists" without a state). | Done | `apps/arr_client/lib/features/search/search_held.dart` (`heldStateProvider`), `search_tile.dart`, `search_screen.dart`; `apps/arr_client/test/features/search/search_held_test.dart`; `docs/decisions/2026-12-17-search-result-library-state.md` | #766 | A result a library service holds shows that item's state (Downloaded, Missing, Downloading, Unmonitored, Unreleased, Needs attention, Partly downloaded) as the shared state chip with icon and word, and for a series "34 of 40 episodes". The state is read from the saved library item of that service with no server request; a saved item older than a day, absent or unreadable says "State not read". Beyond Sonarr; keep. |
 | Add form (root folder with free space, monitor, quality profile, series type, season folder, tags, search for missing) | Add dialog. | Done | `search/add/add_sheet.dart`, `add_form.dart`, `add_draft.dart` | none | Remembers the last choices. |
 | Monitor new seasons, search for cutoff unmet | Two add options. | Done | `search/add/add_form.dart` (`addMonitorNewSeasons`, `addSearchCutoffUnmet`); #293 | #276 (closed) | |
 | Import existing series (root folder scan) | Scan, match, add many. | Done | `apps/arr_client/lib/features/import_existing/`; #319 | #277 (closed) | Reads the unmapped folders of `GET rootfolder`; no folder browsing; the only place the app sends a path (decision 2026-12-05). |
@@ -135,7 +136,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | History filters (event type, series, quality, language) | Filter menu. | Done | `history/history_controls.dart`, `history_filter_controller.dart`, `history_kinds.dart`; #308 | #273 (closed) | Asked of the server, so paging stays honest. |
 | History event details | Details modal. | Done | `history/history_details.dart`, `history_event_tile.dart`; #308 | #273 (closed) | |
 | Mark as failed | Row action. | Done | `activity/history/mark_failed.dart` | none | |
-| Blocklist list, remove, bulk remove | Table. | Done | `activity/history/blocklist_screen.dart`, `blocklist_removal.dart` | none | |
+| Blocklist list, remove, bulk remove | Table. | Done | `activity/history/blocklist_screen.dart`, `blocklist_removal.dart`; `history_posters_test.dart` | none | Each row shows its series' poster from the embedded `series` (no extra request), also beside the checkbox in select mode; with third-party artwork off a placeholder shows (#767). |
 | Blocklist filters, clear all | Filter. | Done | `blocklist_screen.dart` (select all, then remove), `history_controls.dart`; #308 | #273 (closed) | Clear all is select all of the filtered list, then remove. |
 
 ### Wanted

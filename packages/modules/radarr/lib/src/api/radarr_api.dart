@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:core/core.dart';
 import 'package:servarr/servarr.dart';
 
+import '../models/image_record.dart';
 import '../models/json_fields.dart';
 import '../models/queue_record.dart';
 
@@ -194,6 +195,7 @@ final class RadarrApi {
     HistoryFilter filter = const HistoryFilter(),
   }) => shared.history(
     page: page,
+    images: _embeddedMovieImages,
     filter: {
       'includeMovie': const ['true'],
       ..._historyQuery(filter),
@@ -206,6 +208,7 @@ final class RadarrApi {
   }) async {
     final result = await shared.blocklist(
       page: page,
+      images: _embeddedMovieImages,
       filter: {
         if (filter.protocols.length == 1 &&
             filter.protocols.single != DownloadProtocol.unknown)
@@ -258,6 +261,12 @@ final class RadarrApi {
     HistoryEventType.renamed: 8,
     HistoryEventType.ignored: 9,
   };
+
+  static List<MediaImage> _embeddedMovieImages(JsonObject record) =>
+      switch (record['movie']) {
+        final JsonObject movie => readImages(movie),
+        _ => const [],
+      };
 
   static Map<String, List<String>> _historyQuery(HistoryFilter filter) => {
     if (_eventTypeIds[filter.eventType] case final id?) 'eventType': ['$id'],

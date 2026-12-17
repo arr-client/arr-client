@@ -1176,6 +1176,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **History and blocklist filters.** History chips and **Filters** (quality, language, series);
   the detail sheet of an event; the blocklist filters by series and protocol and **Remove selected**
   asking first. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Blocklist posters (#767).** More, Blocklist: each row shows its series' poster (a placeholder when the
+  server sent none); **Select** keeps the poster beside the checkbox and every checkbox stays 48 dp; with
+  third-party artwork off only placeholders show. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the poster is not
+  read). 200%: [ ].
 - [ ] **History and blocklist day headings.** Activity, History and More, Blocklist: Today, Yesterday and
   dated headings, the time alone on each row, an event around midnight under the right day, **Show
   older events** without a repeated heading, relative dates off showing full dates only. Themes: [ ],
@@ -1486,7 +1490,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 34 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 35 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
 1. **Dashboard** and **Shortcuts**, then **Needs attention** (one movie whose download Radarr will not
@@ -1495,7 +1499,8 @@ and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is
    Search**.
 3. **Header and facts**, **Previous and next movie**, **Movie file card**, **Rename files**.
 4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
-5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **Calendar
+5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **History and
+   blocklist posters**, **Calendar
    options** (on 5.6 and on 7.0.3, for the Wanted sort keys).
 6. **Statistics**, **Status, scheduled tasks, updates, events**, **Server commands**.
 7. **Import existing movies**, **Import lists**, **Discover movies** (with a Seerr), **Facts on a movie
@@ -1570,6 +1575,12 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   deleted, File renamed, Download ignored), quality and language; the blocklist by protocol; the detail
   sheet of a history row names the movie and only fields the server sent. Expect paging to stay honest.
   There is no date range. TalkBack: [ ]. 200%: [ ].
+- [ ] **History and blocklist posters (#767).** Activity, History: each movie event shows the movie's
+  poster beside the event word and its icon in the state colour (Download failed in the error colour);
+  a movie the server sent no picture for keeps its event icon. More, Blocklist: each row shows its movie's poster (a placeholder when the server sent none); **Select**
+  keeps the poster beside the checkbox and every checkbox stays 48 dp. Switch third-party artwork off:
+  placeholders only, and the server log shows no picture request. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the
+  poster is not read). 200%: [ ].
 - [ ] **Needs attention.** A download Radarr will not import (import blocked, failed, stalled client)
   reads Needs attention on the tile, the dashboard and the Activity badge, never Downloading.
 - [ ] **Movie queue.** With a Radarr download in the queue, the queue row, the Downloading block on the
@@ -2230,7 +2241,7 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 39 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 40 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
@@ -2258,6 +2269,13 @@ rename**, **Preview retag** and **Delete a track file**.
   Upcoming releases with album covers, Downloading now with live progress, Recently added, This week, Your
   music and the shortcuts. Pull to read again; a part that fails says so and offers **Retry**. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Missing shelf.** With a Lidarr that has released albums it does not have, open its page on a
+  320 dp phone. Expect a Missing block after Downloading now with up to 8 red cards (square cover,
+  "Artist - Album", the year, "N of M tracks on disk", the word Missing), the total, and **See all
+  missing** opening Wanted. Tap **Search** under a card: expect a message that Lidarr accepted a search
+  for that album and the button to read Searching meanwhile. Turn third-party artwork off in Settings:
+  expect placeholders. With nothing missing the block is not there. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ]. 300%: [ ].
 - [ ] **Music library.** Open the Library and its Music tab. Expect one tile for each artist with its
   state in an icon, a word and a colour (Downloaded, Partly downloaded, Missing, Unmonitored, Unreleased,
   Downloading, Needs attention), Continuing or Ended, and the tracks you have of the tracks wanted. An
@@ -2614,9 +2632,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 34 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 35 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Previous and next author**, **Book page**, **Series of a book**.
+1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2661,6 +2679,15 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   back, and the choice is still there after the app is closed and an author opened again. With artwork
   switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads the book, author, year
   and state as one button: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Filter the books.** On an author with many books of mixed state, look at the chips above the books.
+  Expect All, Missing, Monitored and Unmonitored, each with its count ("Missing 4"), at least 48 dp high and
+  wrapping at large text with no word cut off. Tap **Missing**: the chip turns red with an icon and the
+  word, only the released, monitored books without a file stay, and a line says "N of M books". The same
+  with **By series** (a series heading with no matching book is left out) and with **Covers**. A filter that
+  matches nothing says "No missing books" with **Show all**; with the server stopped and the page showing
+  saved data it says the books may be out of date instead. Leave the author and come back: the filter is
+  still there until the app is closed. Themes: [ ], [ ], [ ]. TalkBack reads each chip with its count and
+  whether it is selected: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
@@ -3829,6 +3856,12 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Third-party artwork off.** With third-party artwork turned off, the title page shows no banner and nothing is fetched from image.tmdb.org for it. Traffic: [ ].
 - [ ] **A long synopsis.** The synopsis folds to four lines with **Show more**, opens in full and folds again with **Show less**; at 300% text on a narrow phone nothing is cut off. TalkBack: [ ].
 - [ ] **Trailer and teaser.** On a title whose server lists a YouTube trailer, **Watch the trailer on YouTube** asks first, **Cancel** opens nothing and **Open** opens YouTube or the browser outside the app. A title with no YouTube video shows no button. TalkBack: [ ].
+
+## State of a search result in the library (#766): device checklist
+
+- [ ] **A result in the library says its state.** Search for a series and a movie a Sonarr and a Radarr hold, one downloaded, one missing, one downloading and one not monitored: under each name the line "In <service>" is followed by a coloured chip with an icon and a word (Downloaded green, Missing red, Downloading purple, Unmonitored, Unreleased, Needs attention orange), and a series says "34 of 40 episodes" when it has them. A title held by two instances says each service with its own state. Tap a result: it opens as before. Themes: [ ], [ ], [ ]. TalkBack reads the title, the service, then the state: [ ]. 200%: [ ]. 300% at 320 dp (the chip wraps under the name): [ ].
+- [ ] **A state that is not known is not guessed.** After the saved library of a service is more than a day old (device clock moved on, no refresh) or was never read, the result says "In <service>" and "State not read", with no chip and never Downloaded. Open the library once, search again: the chip returns. Traffic: no request per result: [ ].
+- [ ] **Third-party artwork off.** The results show the poster placeholder, keep their state chip, and no image is requested. Traffic: [ ].
 
 ## Needs attention band on Home (#725): device checklist
 

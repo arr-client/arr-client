@@ -14,11 +14,11 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 63 |
+| Done | 64 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 4 |
-| Total | 67 |
+| Total | 68 |
 
 Left, in one place:
 
@@ -89,6 +89,7 @@ Left, in one place:
 | Add with root folder, profile, monitor option, tags, search now, minimum availability | Last choices preselected; always sends a minimum availability. | Done | `lookup.dart` `addOptions`, `add`; `test/contract/add_test.dart`; `apps/arr_client/lib/features/search/add/add_form.dart` | none | |
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart`; `add_test.dart` | none | |
 | Richer lookup tile facts | A movie result shows year, studio, runtime, certification, genres, release status chip (To be announced, Announced, In cinemas, Released: icon, word and colour from the shared state tokens), one rating with its site, and where it is already in the library. A field the server omits or sends as zero is left out. | Done | `packages/modules/radarr/lib/src/models/movie_record.dart` (`readCandidate`); `packages/core/lib/src/models/candidate_facts.dart`; `apps/arr_client/lib/features/search/search_facts.dart`; `packages/modules/radarr/test/contract/lookup_test.dart`, `versions_test.dart`; `apps/arr_client/test/features/search/search_screen_test.dart` | #354 item 19 | Read from the lookup answer of both versions; nothing is asked of the server that the lookup did not already return. |
+| State of a result already in the library | A movie result a Radarr instance holds shows that movie's state (Downloaded, Missing, Downloading, Unmonitored, Unreleased, Needs attention) as the shared state chip with icon and word, beside the service name. Two instances holding the same title each say their own state. | Done | `apps/arr_client/lib/features/search/search_held.dart` (`heldStateProvider`), `search_tile.dart`, `search_screen.dart`; `apps/arr_client/test/features/search/search_held_test.dart`; `docs/decisions/2026-12-17-search-result-library-state.md` | #766 | Read from the saved library item of that instance: no server request, none per result. A saved item older than a day, absent or unreadable says "State not read"; never a guess. |
 | Import existing movies | Unmapped folders of a root folder, each looked up by name, matched and added where it is. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart` (`RadarrLookupAdapter implements ExistingImport`); `packages/modules/radarr/test/contract/import_existing_test.dart`; `apps/arr_client/lib/features/import_existing/`; `apps/arr_client/test/features/import_existing/import_movies_test.dart`; #371 | #354 item 9 | Never types or edits the path and moves nothing. |
 | Import lists (read only) | The import lists the server holds, read from `GET importlist` with the quality profile named; no write. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart` (`ImportLists`); `apps/arr_client/lib/features/import_lists/import_lists_screen.dart`; `packages/modules/radarr/test/contract/import_lists_test.dart`; `apps/arr_client/test/features/import_lists/movie_import_lists_test.dart`; #376 | #354 item 16 | |
 | Discover movies (Seerr shelves) | Seerr shelves for movies (trending, upcoming, recommendations), with Request and Add; offered when the profile has a Seerr. | Done | `apps/arr_client/lib/features/discover/discover_page.dart`, `discover_data.dart`; `packages/core/lib/src/discovery/provider_discovery_source.dart`; `apps/arr_client/test/features/discover/discover_movies_test.dart`; `packages/core/test/discovery/discovery_test.dart`; #374 | #354 item 14 | |
@@ -102,9 +103,9 @@ Left, in one place:
 | Needs attention | One rule: import blocked, failed, stalled or erroring client, import pending with a warning. | Done | `QueueEffect` in `packages/core`; `queue_state_test.dart`; #240, #342, #356 | #235 (closed), #336, #344 | |
 | Remove (client copy, blocklist, skip redownload), several, grab now | Confirmed, sent once. | Done | `activity.dart` `remove`, `removeMany`, `grabNow`; `activity_test.dart` | none | |
 | Manual import | Matches, rejections, corrections; warning about what an import may delete. | Done | `activity.dart` `importCandidates`, `reprocess`, `importFiles`; `test/contract/imports_test.dart`, `import_mapping_test.dart`; `apps/arr_client/test/features/activity/manual_import` | #153 (closed) | |
-| History overall and per movie; mark as failed | Newest first, movie names in rows and in the detail sheet. | Done | `activity.dart` `RadarrHistoryAdapter`; `activity_test.dart`, `item_history_test.dart`; `apps/arr_client/test/features/activity/history/history_movies_test.dart` | none | |
+| History overall and per movie; mark as failed | Newest first, movie names in rows and in the detail sheet. | Done | `activity.dart` `RadarrHistoryAdapter`; `activity_test.dart`, `item_history_test.dart`; `apps/arr_client/test/features/activity/history/history_movies_test.dart` | none | Each movie event shows the movie's poster beside the event word and icon, read from the `movie` the page already embeds (no extra request); with third-party artwork off a placeholder shows and no picture is requested (#767, `history_posters_test.dart`, `test/contract/versions_test.dart`). |
 | History and blocklist filters | Event kind, quality, language asked of the server with Radarr's event numbers; protocol on the blocklist. | Done | `adapters/activity.dart`; `test/contract/history_filter_test.dart`; `history_movies_test.dart`; #367 | #354 item 13 | No date range: neither endpoint takes a date (decisions 2026-12-06). |
-| Blocklist, remove one or several | Shared. | Done | `activity.dart` `blocklist`, `unblock`; `activity_test.dart` | none | |
+| Blocklist, remove one or several | Shared. | Done | `activity.dart` `blocklist`, `unblock`; `activity_test.dart`; `apps/arr_client/test/features/activity/history/history_posters_test.dart` | none | Each row shows its movie's poster from the embedded `movie`, also beside the checkbox in select mode (#767). |
 
 ### Wanted, calendar, dashboard
 

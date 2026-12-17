@@ -893,6 +893,10 @@ void main() {
             for (final r in server.pageRows('overview_wanted_missing')) r['id'],
           ]);
           expect(missing.items, everyElement(isA<Album>()));
+          expect(
+            missing.total,
+            server.pageRows('overview_wanted_missing').length,
+          );
           expect((missing.items.first as Album).lastSearchTime, isNull);
           expect(cutoff.items, isEmpty);
         });

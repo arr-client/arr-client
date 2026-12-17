@@ -160,7 +160,7 @@ final class SonarrHistoryAdapter implements HistoryControls {
 
   @override
   ServiceResult<ResultPage<BlocklistEntry>> blocklist({int page = 1}) =>
-      _api.shared.blocklist(page: page);
+      _api.blocklistFiltered(const BlocklistFilter(), page: page);
 
   @override
   ServiceResult<void> unblock(List<int> entryIds) =>

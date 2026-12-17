@@ -389,12 +389,30 @@ class _EntryTile extends StatelessWidget {
       ],
     );
 
+    final subjectKind = entry.subjectKind ?? entry.itemRef?.kind;
+    final poster = switch ((entry.itemRef, subjectKind)) {
+      (final ref?, final kind?)
+          when entry.images.isNotEmpty ||
+              kind == MediaKind.movie ||
+              kind == MediaKind.series =>
+        ExcludeSemantics(
+          child: PosterThumbnail(
+            instanceId: ref.instanceId,
+            kind: kind,
+            images: entry.images,
+            title: serverText(entry.seriesTitle),
+          ),
+        ),
+      _ => null,
+    };
+
     if (selected case final selected?) {
       return CheckboxListTile(
         contentPadding: EdgeInsets.zero,
         controlAffinity: ListTileControlAffinity.leading,
         value: selected,
         onChanged: (_) => onToggle(),
+        secondary: poster,
         title: title,
         subtitle: details,
       );
@@ -406,14 +424,7 @@ class _EntryTile extends StatelessWidget {
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             titleAlignment: ListTileTitleAlignment.top,
-            leading: switch (entry.itemRef) {
-              final ref? when entry.images.isNotEmpty => PosterThumbnail(
-                instanceId: ref.instanceId,
-                kind: MediaKind.book,
-                images: entry.images,
-              ),
-              _ => const Icon(Icons.block_outlined),
-            },
+            leading: poster ?? const Icon(Icons.block_outlined),
             title: title,
             subtitle: details,
             onLongPress: onToggle,
