@@ -686,7 +686,8 @@ void main() {
 
     await _tap(tester, find.text('Search providers'));
 
-    expect(find.text('Score: 100'), findsNWidgets(candidates.length));
+    expect(find.text('100%'), findsNWidgets(candidates.length));
+    expect(find.text('Good match'), findsNWidgets(candidates.length));
     expect(
       find.text('Matches: hash, hearing impaired'),
       findsNWidgets(candidates.length),

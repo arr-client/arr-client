@@ -107,6 +107,14 @@ profile needs a movie or series service to link.
   and **Check Tasks** afterwards. If Bazarr refuses (for example it cannot find the video: "Path mapping issue?"), the app
   shows Bazarr's own words. Translating and extracting subtitles are not offered: translation sends the text to an outside
   service chosen in Bazarr.
+- **Search providers** lists each candidate with a coloured word, an icon and a percentage: **Good match** (80% and over,
+  green), **Fair match** (60% to 79%, orange) or **Weak match** (under 60%, red). The line above the list says so. Below it comes
+  the provider, the language (with Forced and Hearing impaired), the release the subtitle was made for (the first one Bazarr
+  lists, then the others on lines beginning "Also"), who uploaded it when Bazarr says, and what matches and does not. "Your video"
+  names the file of the movie or episode, as Bazarr already told the app, so you can compare it with the release name: the
+  closer they are, the likelier the subtitle is in sync. Candidates come best match first; **Server order** shows them as Bazarr
+  sent them, until you leave the screen. A score outside 0 to 100 is shown as "Score: N" with no colour. The colour is a hint,
+  not a promise: nothing is downloaded for you, and the provider addresses Bazarr sends are not shown or kept.
 - **Download** asks first when a file for that language (with the same forced and hearing-impaired
   setting) is already listed, or when the list of files could not be read, because it may replace that file. Bazarr names files by language and flags and has a single-language setting, so a download with no question can still replace a file: the word is "may".
 - **Search and download** and **Search providers** ask every provider Bazarr has. Some providers

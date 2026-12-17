@@ -16,10 +16,12 @@ final class SubtitleTitle {
     this.profileId,
     this.monitored,
     this.season,
-    this.hasVideoFile,
     this.lastAired,
     this.poster,
+    this.videoPath,
   });
+
+  final String? videoPath;
 
   final SubtitleMedia media;
 
@@ -42,8 +44,6 @@ final class SubtitleTitle {
   final bool? monitored;
 
   final int? season;
-
-  final bool? hasVideoFile;
 
   final String? lastAired;
 

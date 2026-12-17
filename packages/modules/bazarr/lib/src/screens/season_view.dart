@@ -11,7 +11,7 @@ const seasonOrder = SeasonOrder.lowestFirst;
 enum EpisodeState { complete, missing, extrasOnly, noFile }
 
 EpisodeState episodeStateOf(SubtitleTitle episode) {
-  if (episode.hasVideoFile == false) return EpisodeState.noFile;
+  if (episode.videoPath == null) return EpisodeState.noFile;
   return switch (missingKindOf(episode.missing)) {
     WantedKind.none => EpisodeState.complete,
     WantedKind.missing => EpisodeState.missing,
