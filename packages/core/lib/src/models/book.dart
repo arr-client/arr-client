@@ -26,6 +26,7 @@ final class Book extends LibraryItem {
     this.ratings = const [],
     this.parentSortTitle,
     this.hasFile = false,
+    this.bookCount = 0,
     this.lastSearchTime,
     this.pageCount,
     this.disambiguation,
@@ -49,6 +50,8 @@ final class Book extends LibraryItem {
   final String? parentSortTitle;
 
   final bool hasFile;
+
+  final int bookCount;
 
   final DateTime? lastSearchTime;
 
