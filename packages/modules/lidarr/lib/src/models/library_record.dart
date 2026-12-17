@@ -12,10 +12,10 @@ ItemState artistState(
 }) {
   final last = optionalTime(objectIn(record, 'lastAlbum'), 'releaseDate');
   final next = optionalTime(objectIn(record, 'nextAlbum'), 'releaseDate');
-  final waiting = next != null && _comesLater(next, now);
+  final waiting = next != null && releaseComesLater(next, now);
   final released = switch (last) {
     _ when waiting && _wanted(record) == 0 => false,
-    final DateTime last when !_comesLater(last, now) => true,
+    final DateTime last when !releaseComesLater(last, now) => true,
     _ when waiting => false,
     _ => _wanted(record) > 0,
   };
@@ -31,7 +31,9 @@ ItemState albumState(
   return _containerState(
     record,
     queue: queue,
-    released: date == null ? _wanted(record) > 0 : !_comesLater(date, now),
+    released: date == null
+        ? _wanted(record) > 0
+        : !releaseComesLater(date, now),
   );
 }
 
@@ -56,7 +58,7 @@ ItemState _containerState(
 num _wanted(JsonObject record) =>
     optionalNumber(objectIn(record, 'statistics'), 'trackCount') ?? 0;
 
-bool _comesLater(DateTime written, DateTime now) {
+bool releaseComesLater(DateTime written, DateTime now) {
   final today = now.toLocal();
   return DateTime(
     written.year,
@@ -79,7 +81,7 @@ ItemState trackState(
     allWantedPresent: hasFile,
     anyPresent: hasFile,
     monitored: album['monitored'] == true,
-    released: released != null && !_comesLater(released, now),
+    released: released != null && !releaseComesLater(released, now),
   );
 }
 

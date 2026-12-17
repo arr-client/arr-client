@@ -979,6 +979,81 @@
   "@listMonitorSpecificAlbum": {
     "description": "What an import list monitors when it adds an artist: only the album the list names."
   },
+  "albumFilterGroup": "Filter the albums",
+  "@albumFilterGroup": {
+    "description": "Spoken name of the row of chips that filter the albums of an artist."
+  },
+  "albumFilterAll": "All",
+  "@albumFilterAll": {
+    "description": "Name of the filter that shows every album of an artist."
+  },
+  "albumFilterMissing": "Missing",
+  "@albumFilterMissing": {
+    "description": "Name of the filter that shows the albums that are released, monitored and not all on disk."
+  },
+  "albumFilterMonitored": "Monitored",
+  "@albumFilterMonitored": {
+    "description": "Name of the filter that shows the monitored albums of an artist."
+  },
+  "albumFilterUnmonitored": "Unmonitored",
+  "@albumFilterUnmonitored": {
+    "description": "Name of the filter that shows the albums of an artist that are not monitored."
+  },
+  "albumFilterChip": "{name} {count}",
+  "@albumFilterChip": {
+    "description": "Text of a filter chip over the albums of an artist: the name of the filter and how many albums match it.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "albumFilterSpoken": "{name}, {count, plural, one{1 album} other{{count} albums}}",
+  "@albumFilterSpoken": {
+    "description": "Spoken label of a filter chip over the albums of an artist: the name of the filter and how many albums match it.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "albumFilterCount": "{shown} of {total} albums",
+  "@albumFilterCount": {
+    "description": "How many of the albums read from the server a filter shows. Only the albums that were read are counted.",
+    "placeholders": {
+      "shown": {"type": "int", "format": "decimalPattern"},
+      "total": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "albumFilterCountStale": "{shown} of {total} albums, from the albums saved earlier, which may be out of date",
+  "@albumFilterCountStale": {
+    "description": "How many of the saved albums a filter shows, when the albums could not be read again.",
+    "placeholders": {
+      "shown": {"type": "int", "format": "decimalPattern"},
+      "total": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "albumFilterNoneMissing": "No missing albums",
+  "@albumFilterNoneMissing": {
+    "description": "Shown when the Missing filter matches none of the albums that were read."
+  },
+  "albumFilterNoneMonitored": "No monitored albums",
+  "@albumFilterNoneMonitored": {
+    "description": "Shown when the Monitored filter matches none of the albums that were read."
+  },
+  "albumFilterNoneUnmonitored": "No unmonitored albums",
+  "@albumFilterNoneUnmonitored": {
+    "description": "Shown when the Unmonitored filter matches none of the albums that were read."
+  },
+  "albumFilterNoneStale": "None of the saved albums matches {name}. The albums could not be read again, so this may be out of date.",
+  "@albumFilterNoneStale": {
+    "description": "Shown when a filter matches none of the saved albums and the albums could not be read again, so no album is called absent.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "albumFilterShowAll": "Show all",
+  "@albumFilterShowAll": {
+    "description": "Button that turns the filter of the albums off."
+  },
   "listMonitorEntireArtist": "All albums",
   "@listMonitorEntireArtist": {
     "description": "What an import list monitors when it adds an artist: every album of the artist."
