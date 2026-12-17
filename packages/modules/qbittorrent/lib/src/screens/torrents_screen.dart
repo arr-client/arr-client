@@ -14,6 +14,7 @@ import '../models/torrent.dart';
 import '../models/torrent_store.dart';
 import '../models/torrent_view.dart';
 import '../torrent_route.dart';
+import 'speed_strip.dart';
 import 'torrent_controllers.dart';
 import 'torrent_row.dart';
 
@@ -155,6 +156,7 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
                 if (index == 0) {
                   return _Header(
                     snapshot: snapshot,
+                    stale: isStale,
                     view: view,
                     controller: _name,
                     shown: torrents.length,
@@ -201,6 +203,7 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
 class _Header extends StatelessWidget {
   const _Header({
     required this.snapshot,
+    required this.stale,
     required this.view,
     required this.controller,
     required this.shown,
@@ -227,6 +230,8 @@ class _Header extends StatelessWidget {
 
   final TorrentSnapshot snapshot;
 
+  final bool stale;
+
   final TorrentView view;
 
   final TextEditingController controller;
@@ -250,6 +255,12 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (snapshot.serverReported)
+          SpeedStrip(
+            server: snapshot.server,
+            fetchedAt: snapshot.fetchedAt,
+            stale: stale,
+          ),
         _Summary(
           snapshot: snapshot,
           selected: view.group,
