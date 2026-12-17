@@ -110,8 +110,9 @@ profile needs a movie or series service to link.
 - **Search providers** lists each candidate with a coloured word, an icon and a percentage: **Good match** (80% and over,
   green), **Fair match** (60% to 79%, orange) or **Weak match** (under 60%, red). The line above the list says so. Below it comes
   the provider, the language (with Forced and Hearing impaired), the release the subtitle was made for (the first one Bazarr
-  lists, then the others on lines beginning "Also"), who uploaded it when Bazarr says, and what matches and does not. "Your video"
-  names the file of the movie or episode, as Bazarr already told the app, so you can compare it with the release name: the
+  lists, then up to two others on lines beginning "Also", with **Show N more releases** for the rest), who uploaded it when Bazarr says, and what matches and does not. "Your video"
+  names the file of the movie or episode, as Bazarr already told the app (a very long name is cut in the middle and keeps its
+  extension), so you can compare it with the release name: the
   closer they are, the likelier the subtitle is in sync. Candidates come best match first; **Server order** shows them as Bazarr
   sent them, until you leave the screen. A score outside 0 to 100 is shown as "Score: N" with no colour. The colour is a hint,
   not a promise: nothing is downloaded for you, and the provider addresses Bazarr sends are not shown or kept.
