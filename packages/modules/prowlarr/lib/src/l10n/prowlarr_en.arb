@@ -152,8 +152,6 @@
   "@historyAppsLoaded": {"description": "How many of the loaded events the app filter leaves.", "placeholders": {"shown": {"type": "int", "format": "decimalPattern"}, "loaded": {"type": "int", "format": "decimalPattern"}}},
   "historyAppsFilterNote": "This filter only looks at the events already loaded.",
   "@historyAppsFilterNote": {"description": "Explains that the filter by app works on the loaded events."},
-  "historyWhen": "{day}, {time}",
-  "@historyWhen": {"description": "When an event happened.", "placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
   "historyFailedOnly": "Failures only",
   "@historyFailedOnly": {"description": "Filter chip: only events that failed."},
   "historyIndexers": "Indexers",

@@ -35,6 +35,7 @@ final class SubtitleHistoryEvent {
     this.blacklisted = false,
     this.upgradable = false,
     this.blacklistSource,
+    this.when,
   });
 
   final String whenText;
@@ -58,4 +59,6 @@ final class SubtitleHistoryEvent {
   final bool upgradable;
 
   final SubtitleBlacklistSource? blacklistSource;
+
+  final DateTime? when;
 }
