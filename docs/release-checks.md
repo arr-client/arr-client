@@ -3513,13 +3513,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### qBittorrent: what is left to run
 
-All 28 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 29 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Add qBittorrent**, **qBittorrent tile on Home**, **qBittorrent service page**.
 2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**, **Keeps updating**.
 3. **A torrent and its Details**, **Files and Trackers**, **Nothing private is shown**, **A torrent removed meanwhile**.
 4. **Health and Disk space on Home**, **Disconnected and firewalled**.
-5. **Queue rows of the library services**, **A server that is down**, **A wrong password and a wrong address**, **A long list**.
+5. **Queue rows of the library services**, **A torrent says what it is for (#729)**, **A server that is down**, **A wrong password and a wrong address**, **A long list**.
 6. **qBittorrent 4.4**, **API key**, **Behind a reverse proxy**, **Update over the previous release**.
 7. **TalkBack** and **300%** on every step that names them, once, on the phone.
 
@@ -3564,6 +3564,13 @@ services** and **A long list**.
   and the torrent screen. A tracker with an IP address reads "Tracker N, address hidden". A
   tracker message with an address in it shows the address hidden.
 - [ ] **A torrent removed meanwhile.** Open a torrent, delete it in qBittorrent's page, pull to refresh: the screen says it no longer exists. TalkBack: [ ].
+- [ ] **A torrent says what it is for (#729).** With a Sonarr, Radarr, Lidarr or Readarr that has a torrent in its queue from this qBittorrent: on the
+  Torrents board and on the torrent's screen the torrent says "For: Show Name, S01E02" (or the movie, album or book) with its poster or cover and the
+  state in colour, icon and word; a tap on that line opens the item and a tap on the rest of the row opens the torrent. A season pack says "For N items"
+  and lists them. With two Sonarr instances the line names the service. A torrent added by hand shows nothing extra. The chips **In a library queue**
+  and **Not in a queue** count and filter, and the footnote says only torrents in a queue are matched. Stop the Sonarr: "Not in a queue" goes away and
+  the footnote says a queue could not be read. Turn third-party artwork off: the generic icon shows, the state keeps its word and icon, and no
+  poster is fetched. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 
 ### Health and what the library services show
 

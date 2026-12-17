@@ -8,11 +8,13 @@ import '../models/torrent.dart';
 import 'torrent_look.dart';
 
 class TorrentRow extends StatelessWidget {
-  const TorrentRow(this.torrent, {this.onTap, super.key});
+  const TorrentRow(this.torrent, {this.onTap, this.forLine, super.key});
 
   final Torrent torrent;
 
   final VoidCallback? onTap;
+
+  final Widget? forLine;
 
   @override
   Widget build(BuildContext context) {
@@ -75,100 +77,117 @@ class TorrentRow extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: StateAccent.toned(
         tone: tone,
-        child: Semantics(
-          container: true,
-          button: onTap != null,
-          onTap: onTap,
-          onTapHint: onTap == null ? null : strings.torrentRowOpen,
-          label: strings.torrentRowLabel(look.word, name, spoken),
-          child: ExcludeSemantics(
-            child: InkWell(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              container: true,
+              button: onTap != null,
               onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: StateAccent.barWidth + 12,
-                  end: 12,
-                  top: 12,
-                  bottom: 12,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              onTapHint: onTap == null ? null : strings.torrentRowOpen,
+              label: strings.torrentRowLabel(look.word, name, spoken),
+              child: ExcludeSemantics(
+                child: InkWell(
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: StateAccent.barWidth + 12,
+                      end: 12,
+                      top: 12,
+                      bottom: 12,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        StateBadge(
-                          tone: tone,
-                          icon: look.icon,
-                          word: look.word,
-                          announce: false,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            StateBadge(
+                              tone: tone,
+                              icon: look.icon,
+                              word: look.word,
+                              announce: false,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    name,
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(color: tone.onContainer),
+                                  ),
+                                  Text(
+                                    look.word,
+                                    style: onTone?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
                             children: [
-                              Text(
-                                name,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  color: tone.onContainer,
+                              Expanded(
+                                child: LinearProgressIndicator(
+                                  value: torrent.progress,
+                                  minHeight: 8,
+                                  borderRadius: BorderRadius.circular(4),
+                                  color: tone.accent,
+                                  backgroundColor: tone.onContainer.withValues(
+                                    alpha: 0.25,
+                                  ),
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               Text(
-                                look.word,
-                                style: onTone?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                strings.torrentPercent(percent),
+                                style: onTone,
                               ),
                             ],
                           ),
                         ),
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: LinearProgressIndicator(
-                              value: torrent.progress,
-                              minHeight: 8,
-                              borderRadius: BorderRadius.circular(4),
-                              color: tone.accent,
-                              backgroundColor: tone.onContainer.withValues(
-                                alpha: 0.25,
-                              ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 4,
+                            children: [
+                              for (final (icon, text) in facts)
+                                _Fact(icon: icon, text: text, tone: tone),
+                            ],
+                          ),
+                        ),
+                        if (reason != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              strings.torrentErrorReason(reason),
+                              style: onTone,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Text(strings.torrentPercent(percent), style: onTone),
-                        ],
-                      ),
+                      ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Wrap(
-                        spacing: 12,
-                        runSpacing: 4,
-                        children: [
-                          for (final (icon, text) in facts)
-                            _Fact(icon: icon, text: text, tone: tone),
-                        ],
-                      ),
-                    ),
-                    if (reason != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          strings.torrentErrorReason(reason),
-                          style: onTone,
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+            if (forLine case final line?)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: StateAccent.barWidth + 12,
+                  end: 12,
+                  bottom: 12,
+                ),
+                child: line,
+              ),
+          ],
         ),
       ),
     );

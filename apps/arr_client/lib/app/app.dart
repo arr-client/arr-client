@@ -17,6 +17,7 @@ import 'platform/local_network_gate.dart';
 import 'providers.dart';
 import 'slots/detail_refresh.dart';
 import 'slots/detail_slots.dart';
+import 'slots/torrent_library_slot.dart';
 
 class ArrClientApp extends StatefulWidget {
   const ArrClientApp({required this.services, super.key});
@@ -106,14 +107,17 @@ class _ArrClientAppState extends State<ArrClientApp> {
                       screen: () => (_screen(_router), profile),
                       child: ThirdPartyArtworkScope(
                         allowed: preferences.loadThirdPartyArtwork,
-                        child: DetailSlotScope(
-                          builder: buildDetailSlot,
-                          onRefresh: (item) => ref
-                              .read(detailRefreshProvider(item).notifier)
-                              .ask(),
-                          child: LocalNetworkGate(
-                            navigatorKey: _router.routerDelegate.navigatorKey,
-                            child: ListDetailBackScope(child: child!),
+                        child: TorrentLibraryScope(
+                          host: buildTorrentLibrary,
+                          child: DetailSlotScope(
+                            builder: buildDetailSlot,
+                            onRefresh: (item) => ref
+                                .read(detailRefreshProvider(item).notifier)
+                                .ask(),
+                            child: LocalNetworkGate(
+                              navigatorKey: _router.routerDelegate.navigatorKey,
+                              child: ListDetailBackScope(child: child!),
+                            ),
                           ),
                         ),
                       ),
