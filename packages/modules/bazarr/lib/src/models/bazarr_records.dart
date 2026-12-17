@@ -234,6 +234,7 @@ SubtitleHistoryEvent historyRecord(JsonObject record, SubtitleMediaType type) =>
       blacklisted: record['blacklisted'] == true,
       upgradable: record['upgradable'] == true,
       blacklistSource: _blacklistSource(record),
+      when: parseServerClock(_text(record['parsed_timestamp'])),
     );
 
 SubtitleBlacklistSource? _blacklistSource(JsonObject record) =>
@@ -309,3 +310,25 @@ SubtitleCandidate candidateRecord(JsonObject record) => SubtitleCandidate(
   },
   token: _requireString(record, 'subtitle'),
 );
+
+final _serverClock = RegExp(
+  r'^(\d{1,2})/(\d{1,2})/(\d{2}|\d{4}) (\d{1,2}):(\d{2}):(\d{2})$',
+);
+
+DateTime? parseServerClock(String? text) {
+  final match = text == null ? null : _serverClock.firstMatch(text.trim());
+  if (match == null) return null;
+  final [month, day, year, hour, minute, second] = [
+    for (var group = 1; group <= 6; group++) int.parse(match.group(group)!),
+  ];
+  final fullYear = match.group(3)!.length == 2 ? 2000 + year : year;
+  final check = DateTime.utc(fullYear, month, day, hour, minute, second);
+  final valid =
+      check.year == fullYear &&
+      check.month == month &&
+      check.day == day &&
+      check.hour == hour &&
+      minute < 60 &&
+      second < 60;
+  return valid ? DateTime(fullYear, month, day, hour, minute, second) : null;
+}

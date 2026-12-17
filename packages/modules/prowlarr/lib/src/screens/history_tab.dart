@@ -117,14 +117,22 @@ class _HistoryView extends ConsumerWidget {
                   onRetry: () => unawaited(refresh()),
                   builder: (context, list, {required isStale}) {
                     final shown = appFiltered(list.events, apps);
-                    return ListView(
+                    final entries = dayEntries<IndexerEvent>(
+                      shown,
+                      dateOf: (event) => event.date,
+                      flagged: (event) => !event.successful,
+                    );
+                    final partial = list.hasMore || list.moreFailure != null;
+                    final lead = shown.isEmpty ? 1 : 0;
+                    return ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: EdgeInsets.only(
                         bottom: 8 + MediaQuery.viewPaddingOf(context).bottom,
                       ),
-                      children: [
-                        if (shown.isEmpty)
-                          Padding(
+                      itemCount: lead + entries.length + (partial ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index < lead) {
+                          return Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: margin,
                               vertical: 16,
@@ -134,21 +142,36 @@ class _HistoryView extends ConsumerWidget {
                                   ? strings.historyNone
                                   : strings.historyNoneFiltered,
                             ),
-                          ),
-                        for (final event in shown)
-                          _EventTile(
-                            event,
-                            indexer: names[event.indexerId],
-                            margin: margin,
-                            key: ValueKey(event.id),
-                          ),
-                        if (list.hasMore || list.moreFailure != null)
-                          _More(
+                          );
+                        }
+                        final at = index - lead;
+                        if (at >= entries.length) {
+                          return _More(
                             list: list,
                             margin: margin,
                             onMore: () => unawaited(controller.loadMore()),
+                          );
+                        }
+                        return switch (entries[at]) {
+                          DayStart(:final day, :final count, :final flagged) =>
+                            DayHeading(
+                              dayHeadingText(context, day),
+                              key: ValueKey(('day', day)),
+                              count: count,
+                              partial: partial,
+                              flagged: flagged == 0
+                                  ? null
+                                  : UiLocalizations.of(context)
+                                        .dayFailed(flagged),
+                            ),
+                          DayRow(:final item) => _EventTile(
+                            item,
+                            indexer: names[item.indexerId],
+                            margin: margin,
+                            key: ValueKey(item.id),
                           ),
-                      ],
+                        };
+                      },
                     );
                   },
                 ),
@@ -437,10 +460,6 @@ class _EventTile extends StatelessWidget {
       if (event.results case final results?) strings.historyResults(results),
       if (serverText(event.client) case final client?)
         strings.historyClient(client),
-      strings.historyWhen(
-        formatDay(context, event.date),
-        formatTime(context, event.date),
-      ),
     ];
     return StateAccent(
       state: state,
@@ -464,6 +483,10 @@ class _EventTile extends StatelessWidget {
                 ),
               ),
               for (final line in lines) Text(line),
+              Text(
+                formatTime(context, event.date),
+                semanticsLabel: formatSpokenWhen(context, event.date),
+              ),
               if (took != null)
                 event.slow
                     ? DecoratedBox(

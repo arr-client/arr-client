@@ -98,6 +98,7 @@ class HistoryEventTile extends StatelessWidget {
     required this.onTap,
     this.onBlacklist,
     this.showTitle = true,
+    this.byDay = false,
     super.key,
   });
 
@@ -109,6 +110,8 @@ class HistoryEventTile extends StatelessWidget {
 
   final bool showTitle;
 
+  final bool byDay;
+
   @override
   Widget build(BuildContext context) {
     final strings = BazarrLocalizations.of(context);
@@ -119,14 +122,21 @@ class HistoryEventTile extends StatelessWidget {
       if (event.blacklisted) strings.historyBlacklisted,
       if (event.upgradable) strings.historyUpgradable,
     ];
-    final lines = [
+    final when = byDay ? event.when : null;
+    final details = [
       ?serverText(event.action),
       strings.historyLanguage(languageLabel(strings, event.language)),
       if (serverText(event.provider) case final provider?)
         strings.provider(provider),
       if (serverText(event.score) case final score?) strings.score(score),
-      ?serverText(event.whenText),
     ];
+    final shown = when != null
+        ? formatTime(context, when)
+        : serverText(event.whenText);
+    final spoken = when != null
+        ? formatSpokenWhen(context, when)
+        : serverText(event.whenText);
+    final lines = [...details, ?spoken];
     final title = serverText(event.title) ?? strings.untitled;
     final tile = StateAccent(
       state: look.state,
@@ -173,7 +183,8 @@ class HistoryEventTile extends StatelessWidget {
                   ],
                 ),
               ),
-              for (final line in lines) Text(line),
+              for (final line in details) Text(line),
+              if (shown != null) Text(shown, semanticsLabel: spoken),
             ],
           ),
           trailing: onTap == null ? null : const Icon(Icons.chevron_right),

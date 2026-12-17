@@ -512,6 +512,35 @@
       "name": {"type": "String"}
     }
   },
+  "dayToday": "Today, {date}",
+  "@dayToday": {
+    "description": "Heading over the events of the current day.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "dayYesterday": "Yesterday, {date}",
+  "@dayYesterday": {
+    "description": "Heading over the events of the day before.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "dayUnknown": "Date not given",
+  "@dayUnknown": {
+    "description": "Heading over events whose day the server did not give."
+  },
+  "dayEvents": "{count, plural, one{1 event} other{{count} events}}",
+  "@dayEvents": {
+    "description": "How many events a day heading covers, when every event of that day is loaded.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "dayEventsLoaded": "{count, plural, one{1 event loaded so far} other{{count} events loaded so far}}",
+  "@dayEventsLoaded": {
+    "description": "How many events of a day are loaded while older ones can still be loaded, so the day may hold more.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "dayFailed": "{count, plural, one{1 failed} other{{count} failed}}",
+  "@dayFailed": {
+    "description": "How many events of a day failed.",
+    "placeholders": {"count": {"type": "int"}}
+  },
   "linkFailed": "The page {url} could not be opened",
   "@linkFailed": {
     "description": "Shown when a link of an item could not be opened.",

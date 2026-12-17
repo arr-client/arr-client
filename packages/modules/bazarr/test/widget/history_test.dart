@@ -1,9 +1,11 @@
 import 'package:bazarr/bazarr_module.dart';
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
 
 import '../contract/support.dart';
@@ -48,18 +50,21 @@ Future<Harness> _open(
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    ProviderScope(
-      child: MaterialApp.router(
-        theme: _theme(look),
-        localizationsDelegates: const [
-          BazarrLocalizations.delegate,
-          ...uiLocalizationsDelegates,
-        ],
-        routerConfig: router,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+    DayClockScope(
+      now: () => DateTime(2026, 12, 17, 12),
+      child: ProviderScope(
+        child: MaterialApp.router(
+          theme: _theme(look),
+          localizationsDelegates: const [
+            BazarrLocalizations.delegate,
+            ...uiLocalizationsDelegates,
+          ],
+          routerConfig: router,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
         ),
       ),
     ),
@@ -139,7 +144,13 @@ void main() {
 
     expect(find.text('Blacklisted'), findsOneWidget);
     expect(find.text('Can be upgraded'), findsOneWidget);
-    expect(find.byIcon(Icons.block), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ListTile),
+        matching: find.byIcon(Icons.block),
+      ),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.arrow_circle_up), findsOneWidget);
   });
 
@@ -274,11 +285,217 @@ void main() {
     expect(find.text('Show more'), findsOneWidget);
   });
 
-  testWidgets('keeps the time as Bazarr gave it', (tester) async {
-    await _history(tester);
+  group('day headings', () {
+    Map<String, Object?> at(String? parsed, {bool blacklisted = false}) => {
+      ...records('movies_history').first,
+      'parsed_timestamp': parsed,
+      'blacklisted': blacklisted,
+    };
 
-    final record = records('movies_history').first;
-    expect(find.textContaining(record['timestamp']! as String), findsWidgets);
+    Finder heading(String text) => find.byWidgetPredicate(
+      (widget) => widget is DayHeading && widget.text.contains(text),
+    );
+
+    final week = [
+      at('12/17/26 00:01:00', blacklisted: true),
+      at('12/16/26 23:59:00'),
+      at('12/16/26 10:00:00', blacklisted: true),
+      at('12/16/26 09:00:00'),
+      at('12/15/26 08:00:00'),
+    ];
+
+    testWidgets('puts each day under a heading with its counts', (
+      tester,
+    ) async {
+      await _history(tester, server: _serving(week));
+
+      expect(find.byType(DayHeading), findsNWidgets(3));
+      expect(heading('Today, Thursday, December 17, 2026'), findsOneWidget);
+      expect(
+        heading('Yesterday, Wednesday, December 16, 2026'),
+        findsOneWidget,
+      );
+      expect(heading('Tuesday, December 15, 2026'), findsOneWidget);
+      expect(find.text('1 event'), findsNWidgets(2));
+      expect(find.text('3 events'), findsOneWidget);
+      expect(find.text('1 blacklisted'), findsNWidgets(2));
+      expect(find.byIcon(Icons.block), findsWidgets);
+      expect(find.textContaining('failed'), findsNothing);
+      expect(find.textContaining('loaded so far'), findsNothing);
+    });
+
+    testWidgets('a minute either side of midnight changes the heading', (
+      tester,
+    ) async {
+      await _history(tester, server: _serving(week));
+
+      expect(find.text('12:01 AM'), findsOneWidget);
+      expect(find.text('11:59 PM'), findsOneWidget);
+      final today = tester.getTopLeft(heading('Today')).dy;
+      final yesterday = tester.getTopLeft(heading('Yesterday')).dy;
+      final first = tester.getTopLeft(find.text('12:01 AM')).dy;
+      final second = tester.getTopLeft(find.text('11:59 PM')).dy;
+      expect(today, lessThan(first));
+      expect(first, lessThan(yesterday));
+      expect(yesterday, lessThan(second));
+    });
+
+    testWidgets('rows show the time only, read with the full date', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _history(tester, server: _serving(week));
+
+      final spoken = tester.widget<Text>(find.text('12:01 AM')).semanticsLabel;
+      expect(spoken, contains('Thursday, December 17, 2026'));
+      expect(find.textContaining('17/'), findsNothing);
+      expect(find.textContaining('12/17/26'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('a time in another form keeps its text under its own heading', (
+      tester,
+    ) async {
+      final data = [
+        at('17/12/2026 00:01'),
+        at('31/12/26 00:00:00'),
+        at('12/32/26 00:00:00'),
+        at(null),
+        at('12/16/26 09:00:00'),
+      ];
+      await _history(tester, server: _serving(data));
+
+      expect(heading('Date not given'), findsOneWidget);
+      expect(find.text('4 events'), findsOneWidget);
+      expect(find.text('Date not given'), findsOneWidget);
+      expect(heading('Yesterday'), findsOneWidget);
+      final stamp = records('movies_history').first['timestamp']! as String;
+      expect(find.textContaining(stamp), findsWidgets);
+    });
+
+    testWidgets('a header for a screen reader and not a control', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _history(tester, server: _serving(week));
+
+      final node = tester.getSemantics(heading('Yesterday'));
+      final data = node.getSemanticsData();
+      expect(data.flagsCollection.isHeader, isTrue);
+      expect(data.hasAction(SemanticsAction.tap), isFalse);
+      expect(node.label, contains('3 events'));
+      expect(node.label, contains('1 blacklisted'));
+      semantics.dispose();
+    });
+
+    testWidgets('counts are of the loaded events while older ones wait', (
+      tester,
+    ) async {
+      final server = FakeBazarr();
+      server.routes['GET movies/history'] = jsonAnswer({
+        'data': week,
+        'total': 500,
+      });
+      await _history(tester, server: server);
+
+      expect(find.text('3 events loaded so far'), findsOneWidget);
+      expect(find.text('1 event loaded so far'), findsNWidgets(2));
+      expect(find.text('3 events'), findsNothing);
+      expect(find.text('Show more'), findsOneWidget);
+    });
+
+    testWidgets('the counts follow the filter', (tester) async {
+      final data = [
+        for (final (index, record) in week.indexed)
+          {...record, 'action': index.isEven ? 0 : 1},
+      ];
+      await _history(tester, server: _serving(data));
+      expect(find.text('3 events'), findsOneWidget);
+
+      await _tap(tester, find.widgetWithText(ChoiceChip, 'Deleted'));
+
+      expect(_tiles(), 3);
+      expect(find.byType(DayHeading), findsNWidgets(3));
+      expect(find.text('1 event'), findsNWidgets(3));
+      expect(find.text('2 events'), findsNothing);
+      expect(find.text('1 blacklisted'), findsNWidgets(2));
+    });
+
+    testWidgets('the history on the title screen is not grouped', (
+      tester,
+    ) async {
+      await _open(tester, _movie);
+      expect(find.byType(DayHeading), findsNothing);
+    });
+
+    testWidgets('builds only the rows and headings near the screen', (
+      tester,
+    ) async {
+      final many = [
+        for (var day = 0; day < 40; day++)
+          for (var event = 0; event < 5; event++)
+            at(
+              '${(12 - (day ~/ 28)).toString().padLeft(2, '0')}/'
+              '${(28 - day % 28).toString().padLeft(2, '0')}/26 '
+              '${(20 - event).toString().padLeft(2, '0')}:00:00',
+              blacklisted: event == 0,
+            ),
+      ];
+      await _history(tester, server: _serving(many));
+
+      final built = find
+          .byType(ListTile, skipOffstage: false)
+          .evaluate()
+          .length;
+      final headings = find
+          .byType(DayHeading, skipOffstage: false)
+          .evaluate()
+          .length;
+      expect(built, greaterThan(0));
+      expect(built, lessThan(40));
+      expect(headings, lessThan(10));
+    });
+
+    for (final look in _Look.values) {
+      testWidgets('fits 320 dp from 1.0 to 3.0 times text, ${look.name}', (
+        tester,
+      ) async {
+        for (var scale = 1.0; scale <= 3.0; scale += 0.5) {
+          await _open(
+            tester,
+            _main,
+            server: _serving(week),
+            size: const Size(320, 640),
+            textScale: scale,
+            look: look,
+          );
+          await _tap(tester, find.text('History'));
+          expect(tester.takeException(), isNull, reason: 'scale $scale');
+          for (
+            var step = 0;
+            step < 40 && find.byType(DayHeading).evaluate().isEmpty;
+            step++
+          ) {
+            await tester.drag(
+              find
+                  .descendant(
+                    of: find.byType(RefreshIndicator),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+              const Offset(0, -100),
+            );
+            await tester.pumpAndSettle();
+          }
+          expectTextFits(
+            find.descendant(
+              of: find.byType(DayHeading),
+              matching: find.byType(RichText),
+            ),
+          );
+        }
+      });
+    }
   });
 
   testWidgets('shows the last events on the title screen', (tester) async {

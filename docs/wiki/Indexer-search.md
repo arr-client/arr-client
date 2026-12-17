@@ -132,6 +132,14 @@ when, and whether it succeeded. A row is green for a search that worked, purple 
 the other events that worked and red for anything that failed; the word Succeeded or Failed is
 always written too. A kind of event the app does not know shows the name the server gives it.
 
+The events are grouped under a heading for each day on the phone: **Today** and **Yesterday** with the
+date (only the date if relative dates are off in Settings), then the date. Under a heading the rows give
+the time only; a screen reader says the full date with the time. The heading says how many events of
+that day are loaded and, where some failed, how many ("2 failed", with a red icon). While **Show older**
+is there the heading says "loaded so far", because older events of the same day may still come; once
+every event is loaded it says only the number. The counts follow the filters and the **Asked by** chips.
+A day is the day on your phone, so an event just after midnight is under the next day.
+
 A search or grab also says **Asked by** the app that sent it, what kind of search it was (general,
 TV, movie, music or book; any other kind is left out) and how long the indexer took. A time of two seconds or more is written
 **Slow**, with a warning colour and an icon. Only a known app is named (see Statistics); for any other the Asked by line is left out. Anything Prowlarr did not record is left out, never shown
