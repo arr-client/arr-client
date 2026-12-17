@@ -12,11 +12,11 @@ import 'lidarr_sources.dart';
 final albumsLayoutProvider =
     NotifierProvider.family<
       AlbumsLayoutController,
-      AlbumsLayout,
+      CoversLayout,
       LidarrSources
     >(AlbumsLayoutController.new);
 
-class AlbumsLayoutController extends Notifier<AlbumsLayout> {
+class AlbumsLayoutController extends Notifier<CoversLayout> {
   AlbumsLayoutController(this.sources);
 
   final LidarrSources sources;
@@ -24,15 +24,15 @@ class AlbumsLayoutController extends Notifier<AlbumsLayout> {
   var _chosen = false;
 
   @override
-  AlbumsLayout build() {
+  CoversLayout build() {
     unawaited(_load());
-    return AlbumsLayout.list;
+    return CoversLayout.list;
   }
 
   Future<void> _load() async {
     final scope = sources.albumsLayout;
     if (scope == null) return;
-    final AlbumsLayout saved;
+    final CoversLayout saved;
     try {
       saved = await scope.read();
     } on Object {
@@ -41,7 +41,7 @@ class AlbumsLayoutController extends Notifier<AlbumsLayout> {
     if (ref.mounted && !_chosen) state = saved;
   }
 
-  Future<void> choose(AlbumsLayout layout) async {
+  Future<void> choose(CoversLayout layout) async {
     _chosen = true;
     state = layout;
     try {
@@ -61,8 +61,8 @@ class AlbumsLayoutToggle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = LidarrLocalizations.of(context);
     final layout = ref.watch(albumsLayoutProvider(sources));
-    final covers = layout == AlbumsLayout.covers;
-    final next = covers ? AlbumsLayout.list : AlbumsLayout.covers;
+    final covers = layout == CoversLayout.covers;
+    final next = covers ? CoversLayout.list : CoversLayout.covers;
     final tooltip = covers
         ? strings.albumsShowListTooltip
         : strings.albumsShowCoversTooltip;

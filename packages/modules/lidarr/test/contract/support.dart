@@ -782,7 +782,7 @@ class Harness {
     FakeLidarr? server,
     ArtworkLoader? artwork,
     AppNavigator? navigator,
-    AlbumsLayoutScope? albumsLayout,
+    CoversLayoutScope? albumsLayout,
     String? version = recordedVersion,
   }) : server = server ?? FakeLidarr() {
     context = InstanceContext(

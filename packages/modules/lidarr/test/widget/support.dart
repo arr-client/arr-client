@@ -50,7 +50,7 @@ class Screens {
   Screens({
     FakeLidarr? server,
     ArtworkLoader? artwork,
-    AlbumsLayoutScope? albumsLayout,
+    CoversLayoutScope? albumsLayout,
   }) : navigator = RecordingNavigator() {
     harness = Harness(
       server: server,

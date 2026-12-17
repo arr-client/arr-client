@@ -8,9 +8,9 @@ import '../models/media_kind.dart';
 import '../models/queue_view.dart';
 import '../module/capabilities/wanted_provider.dart';
 import '../storage/database.dart';
-import 'albums_layout.dart';
 import 'app_lock.dart';
 import 'app_theme_mode.dart';
+import 'covers_layout.dart';
 import 'display_preferences.dart';
 import 'episode_columns.dart';
 import 'instance_option_id.dart';
@@ -30,6 +30,8 @@ class PreferencesRepository {
   static const _episodeColumnsLibrary = 'episode-columns';
 
   static const _albumsLayoutLibrary = 'albums-layout';
+
+  static const _booksLayoutLibrary = 'books-layout';
 
   static const _calendarOptionsLibrary = 'calendar-options';
 
@@ -300,31 +302,48 @@ class PreferencesRepository {
   EpisodeColumnsScope episodeColumnsScope(String profileId) =>
       _ProfileEpisodeColumns(this, profileId);
 
-  Future<AlbumsLayout> albumsLayout(String profileId) async {
+  Future<CoversLayout> albumsLayout(String profileId) =>
+      _coversLayout(profileId, _albumsLayoutLibrary);
+
+  Future<void> saveAlbumsLayout(String profileId, CoversLayout layout) =>
+      _saveCoversLayout(profileId, _albumsLayoutLibrary, layout);
+
+  CoversLayoutScope albumsLayoutScope(String profileId) =>
+      _ProfileCoversLayout(this, profileId, _albumsLayoutLibrary);
+
+  Future<CoversLayout> booksLayout(String profileId) =>
+      _coversLayout(profileId, _booksLayoutLibrary);
+
+  Future<void> saveBooksLayout(String profileId, CoversLayout layout) =>
+      _saveCoversLayout(profileId, _booksLayoutLibrary, layout);
+
+  CoversLayoutScope booksLayoutScope(String profileId) =>
+      _ProfileCoversLayout(this, profileId, _booksLayoutLibrary);
+
+  Future<CoversLayout> _coversLayout(String profileId, String library) async {
     final row =
         await (_database.select(_database.viewPreferences)..where(
               (row) =>
-                  row.profileId.equals(profileId) &
-                  row.library.equals(_albumsLayoutLibrary),
+                  row.profileId.equals(profileId) & row.library.equals(library),
             ))
             .getSingleOrNull();
-    if (row == null) return AlbumsLayout.list;
-    return AlbumsLayout.decode(_view(row).sort.field);
+    if (row == null) return CoversLayout.list;
+    return CoversLayout.decode(_view(row).sort.field);
   }
 
-  Future<void> saveAlbumsLayout(String profileId, AlbumsLayout layout) =>
-      _database
-          .into(_database.viewPreferences)
-          .insertOnConflictUpdate(
-            _row(
-              profileId,
-              _albumsLayoutLibrary,
-              LibraryView(sort: LibrarySort(field: layout.name)),
-            ),
-          );
-
-  AlbumsLayoutScope albumsLayoutScope(String profileId) =>
-      _ProfileAlbumsLayout(this, profileId);
+  Future<void> _saveCoversLayout(
+    String profileId,
+    String library,
+    CoversLayout layout,
+  ) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        _row(
+          profileId,
+          library,
+          LibraryView(sort: LibrarySort(field: layout.name)),
+        ),
+      );
 
   Future<String?> calendarView(String profileId) async {
     final row = await (_database.select(
@@ -686,16 +705,18 @@ final class _ProfileEpisodeColumns implements EpisodeColumnsScope {
       _repository.saveEpisodeColumns(_profileId, columns);
 }
 
-final class _ProfileAlbumsLayout implements AlbumsLayoutScope {
-  _ProfileAlbumsLayout(this._repository, this._profileId);
+final class _ProfileCoversLayout implements CoversLayoutScope {
+  _ProfileCoversLayout(this._repository, this._profileId, this._library);
 
   final PreferencesRepository _repository;
   final String _profileId;
+  final String _library;
 
   @override
-  Future<AlbumsLayout> read() => _repository.albumsLayout(_profileId);
+  Future<CoversLayout> read() =>
+      _repository._coversLayout(_profileId, _library);
 
   @override
-  Future<void> save(AlbumsLayout layout) =>
-      _repository.saveAlbumsLayout(_profileId, layout);
+  Future<void> save(CoversLayout layout) =>
+      _repository._saveCoversLayout(_profileId, _library, layout);
 }
