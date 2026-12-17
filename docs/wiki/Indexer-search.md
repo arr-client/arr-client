@@ -34,7 +34,8 @@ says how many of the found ones are shown.
 **Seeders.** A torrent result is tinted, edged and marked in words, with an icon: **No seeders** (0, red),
 **Few seeders** (1 to 4, orange) or **Well seeded** (5 and over, green). The mark is the first thing read aloud for the
 row. A result for which the indexer sent no number, and every Usenet result, has no mark: no number is not the same as
-nobody seeding. The number is the indexer's claim and can be out of date. The chip **Hide dead** hides the
+nobody seeding. The button **What the seeder badges mean**, above the results, opens a sentence saying what each band is;
+it starts closed and TalkBack says whether it is open. The number is the indexer's claim and can be out of date. The chip **Hide dead** hides the
 No seeders results and says how many it hides; it only hides results already found, and nothing is asked of Prowlarr.
 
 **Grab** asks first. The confirmation says that the result is sent to Prowlarr once, and lists the

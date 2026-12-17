@@ -47,8 +47,9 @@ Future<Harness> _open(
   ThemeData? theme,
   double width = 400,
   double scale = 1,
+  double height = 4000,
 }) async {
-  useScreenSize(tester, width, 4000);
+  useScreenSize(tester, width, height);
   useTextScale(tester, scale);
   final harness = Harness();
   harness.server.routes['GET search'] = jsonAnswer(_results());
@@ -206,16 +207,73 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('says the bands once', (tester) async {
+    testWidgets('says the bands once, behind a button', (tester) async {
       await _open(tester);
+      final sentence = find.text(
+        'No seeders is 0, Few seeders is 1 to 4, Well seeded is 5 and over. '
+        'Usenet results have no seeders and carry no badge.',
+      );
+
+      expect(sentence, findsNothing);
+
+      await tester.tap(find.text('What the seeder badges mean'));
+      await tester.pumpAndSettle();
+
+      expect(sentence, findsOneWidget);
+
+      await tester.tap(find.text('What the seeder badges mean'));
+      await tester.pumpAndSettle();
+
+      expect(sentence, findsNothing);
+    });
+
+    testWidgets('the button says whether the sentence is open', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _open(tester);
+      final button = find.bySemanticsLabel('What the seeder badges mean');
 
       expect(
-        find.text(
-          'No seeders is 0, Few seeders is 1 to 4, Well seeded is 5 and over. '
-          'Usenet results have no seeders and carry no badge.',
-        ),
-        findsOneWidget,
+        tester.getSemantics(button),
+        isSemantics(isButton: true, isExpanded: false, hasTapAction: true),
       );
+
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSemantics(button),
+        isSemantics(isButton: true, isExpanded: true, hasTapAction: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a usenet only search has no such button', (tester) async {
+      final harness = Harness();
+      harness.server.routes['GET search'] = jsonAnswer([
+        _usenet('Newsgroup', seeders: 0),
+      ]);
+      final screen = ProwlarrModule().routes().single;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: ArrTheme.light(),
+            localizationsDelegates: const [
+              ProwlarrLocalizations.delegate,
+              ...uiLocalizationsDelegates,
+            ],
+            home: Builder(
+              builder: (context) =>
+                  screen.builder(context, harness.context, const {}),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'a');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      expect(find.text('What the seeder badges mean'), findsNothing);
     });
   });
 
@@ -340,6 +398,25 @@ void main() {
         findsNothing,
       );
     });
+  });
+
+  group('at 320 dp the sentence does not push the results down', () {
+    for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
+      testWidgets('${scale * 100}% text builds the first result unscrolled', (
+        tester,
+      ) async {
+        await _open(tester, width: narrowWidth, scale: scale);
+
+        final first = _row('Dead');
+        expect(first, findsOneWidget);
+        final closed = tester.getTopLeft(first).dy;
+
+        await tester.tap(find.text('What the seeder badges mean'));
+        await tester.pumpAndSettle();
+
+        expect(tester.getTopLeft(first).dy - closed, greaterThan(100 * scale));
+      });
+    }
   });
 
   group('at 320 dp', () {
