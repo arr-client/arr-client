@@ -150,6 +150,105 @@ void main() {
       await _stop(tester, app);
     });
 
+    testWidgets('a movie event without images keeps its event icon', (
+      tester,
+    ) async {
+      useScreen(tester, const Size(400, 1600));
+      final (app, spy) = await _start(
+        tester,
+        module,
+        (server, id) => server.pages = [
+          [_event(id, 1, name: 'Dune', type: HistoryEventType.failed)],
+        ],
+      );
+      await openHistoryTab(tester);
+
+      expect(find.byType(PosterThumbnail), findsNothing);
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.text('Download failed'), findsOneWidget);
+      expect(spy.asked, isEmpty);
+      await _stop(tester, app);
+    });
+
+    testWidgets('builds only the rows in view of 200', (tester) async {
+      useScreen(tester, const Size(400, 800));
+      final (app, spy) = await _start(
+        tester,
+        module,
+        (server, id) => server.pages = [
+          [
+            for (var n = 200; n >= 1; n--)
+              _event(id, n, name: 'Film $n', images: _art('film$n')),
+          ],
+        ],
+      );
+      await openHistoryTab(tester);
+
+      final built = find.byType(PosterThumbnail, skipOffstage: false);
+      expect(built, findsWidgets);
+      expect(tester.widgetList(built).length, lessThan(40));
+      expect(spy.asked.length, lessThan(40));
+      expect(spy.served.length, lessThan(40));
+      await _stop(tester, app);
+    });
+
+    for (final theme in ['light', 'dark', 'true black']) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        testWidgets('fits 320 dp at ${(scale * 100).round()}% text in $theme', (
+          tester,
+        ) async {
+          final semantics = tester.ensureSemantics();
+          if (theme != 'light') {
+            tester.platformDispatcher.platformBrightnessTestValue =
+                Brightness.dark;
+            addTearDown(
+              tester.platformDispatcher.clearPlatformBrightnessTestValue,
+            );
+          }
+          useScreen(tester, const Size(320, 640));
+          final (app, _) = await _start(
+            tester,
+            module,
+            (server, id) => server.pages = [
+              [
+                _event(
+                  id,
+                  1,
+                  name: _long,
+                  images: _art('film'),
+                  type: HistoryEventType.failed,
+                ),
+              ],
+            ],
+            textScale: scale,
+            trueBlack: theme == 'true black',
+          );
+          await go(tester, 'Activity');
+          final tab = find.widgetWithText(Tab, 'History');
+          await tester.ensureVisible(tab);
+          await step(tester);
+          await tester.tap(tab);
+          await step(tester);
+
+          await tester.scrollUntilVisible(
+            find.textContaining('A Film With'),
+            100,
+            scrollable: find
+                .descendant(
+                  of: find.byType(ListView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+          expect(tester.takeException(), isNull);
+          expectTextFits(find.textContaining('A Film With'));
+          await expectAccessibleThroughout(tester);
+          semantics.dispose();
+          await _stop(tester, app);
+        });
+      }
+    }
+
     testWidgets('a series event without an episode keeps its icon', (
       tester,
     ) async {

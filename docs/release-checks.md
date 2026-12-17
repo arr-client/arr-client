@@ -1577,7 +1577,7 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   There is no date range. TalkBack: [ ]. 200%: [ ].
 - [ ] **History and blocklist posters (#767).** Activity, History: each movie event shows the movie's
   poster beside the event word and its icon in the state colour (Download failed in the error colour);
-  a movie without a poster shows the placeholder. More, Blocklist: each row shows its movie's poster; **Select**
+  a movie the server sent no picture for keeps its event icon. More, Blocklist: each row shows its movie's poster (a placeholder when the server sent none); **Select**
   keeps the poster beside the checkbox and every checkbox stays 48 dp. Switch third-party artwork off:
   placeholders only, and the server log shows no picture request. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the
   poster is not read). 200%: [ ].
