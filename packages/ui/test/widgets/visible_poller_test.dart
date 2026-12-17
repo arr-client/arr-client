@@ -97,6 +97,29 @@ void main() {
     expect(reads.count, 2);
   });
 
+  testWidgets('does not read while its shell tab is not current', (
+    tester,
+  ) async {
+    final reads = _Reads();
+    Future<void> tab({required bool current}) => tester.pumpWidget(
+      MaterialApp(
+        home: ShellCurrent(
+          isCurrent: current,
+          child: VisiblePoller(poll: reads.poll, child: const Text('board')),
+        ),
+      ),
+    );
+    await tab(current: true);
+    await _wait(tester, 4);
+    expect(reads.count, 1);
+    await tab(current: false);
+    await _wait(tester, 120);
+    expect(reads.count, 1);
+    await tab(current: true);
+    await _wait(tester, 1);
+    expect(reads.count, 2);
+  });
+
   testWidgets('does not read while another route covers it', (tester) async {
     final reads = _Reads();
     final key = GlobalKey<NavigatorState>();
