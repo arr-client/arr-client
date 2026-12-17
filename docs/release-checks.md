@@ -3818,6 +3818,11 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Downloading, needs attention and waiting.** With a queue holding a moving download, a paused one, a failed one and an import blocked one, the tile of Sonarr, Radarr, Lidarr and Readarr says "N downloading" (purple, downloading icon), "N need attention" (red with an error icon, orange with a warning icon when none failed) and "N waiting" (clock icon); five failed entries never read "downloading". The numbers match the Activity badge. TalkBack: [ ].
 - [ ] **Marked as seen and the tap.** After Mark all as seen on Activity the tile leaves the attention count out and says "N marked as seen"; a tap on the attention count opens Activity with the Warning filter on, a tap elsewhere opens the service. Themes: [ ], [ ], [ ]. At 320 dp and 300% text nothing is cut off. TalkBack: [ ].
 
+## Home remembers its view (#730): device checklist
+
+- [ ] **Services or Overview, kept.** On Home choose Overview, close the app from the recents list and open it again: Home opens on Overview with Overview selected, and never shows Services first. Choose Services, close and open again: Services. A new profile opens on Services. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the selected view is announced as selected). 200%: [ ]. 300%: [ ].
+- [ ] **Each profile has its own.** With two profiles, choose Overview on one and leave the other on Services; switch with the profile button: each shows its own view. A profile made as a copy starts on the view of the one it was copied from. TalkBack: [ ].
+
 ## Seerr title facts (#702): device checklist
 
 - [ ] **Backdrop, name, tagline, genres, running time and release line.** Open a movie and a series from Discover on a Seerr and a Jellyseerr: the backdrop is a banner with the poster raised over it, the name is read as a heading, and the tagline, genre chips, running time and a release line with an icon and words (Released, Releases with the days left, In production, Airing, Ended, Cancelled) follow. A title the server gives no backdrop or no genres shows no empty space or the word "null". Themes: [ ], [ ], [ ]. TalkBack: [ ] (the banner is not read; Synopsis is a heading). 200%: [ ]. 300%: [ ].
