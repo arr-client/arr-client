@@ -251,6 +251,10 @@ final class InstanceRegistry {
         final profileId? => _preferences.episodeColumnsScope(profileId),
         null => null,
       },
+      discoverLayout: switch (_activation?.profileId) {
+        final profileId? => _preferences.discoverLayoutScope(profileId),
+        null => null,
+      },
       albumsLayout: switch (_activation?.profileId) {
         final profileId? => _preferences.albumsLayoutScope(profileId),
         null => null,

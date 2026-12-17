@@ -15,6 +15,7 @@ class ArtworkPoster extends StatelessWidget {
     required this.width,
     this.title,
     this.full = false,
+    this.initials = false,
     this.icon,
     super.key,
   });
@@ -31,6 +32,8 @@ class ArtworkPoster extends StatelessWidget {
 
   final bool full;
 
+  final bool initials;
+
   final IconData? icon;
 
   static const _step = 64;
@@ -40,7 +43,8 @@ class ArtworkPoster extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final name = title;
     final placeholder =
-        name != null && (kind == MediaKind.series || kind == MediaKind.episode)
+        name != null &&
+            (initials || kind == MediaKind.series || kind == MediaKind.episode)
         ? ArtworkPlaceholder(title: name)
         : ColoredBox(
             color: colors.surfaceContainerHighest,

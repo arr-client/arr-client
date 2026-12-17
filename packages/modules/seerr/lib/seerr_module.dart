@@ -113,6 +113,7 @@ final class SeerrModule implements ServiceModule {
       destinations: SeerrDestinationAdapter(context),
       artwork: context.artwork,
       logger: context.logger,
+      layout: context.discoverLayout,
     );
   });
 }

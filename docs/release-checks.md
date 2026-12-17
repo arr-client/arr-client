@@ -3526,13 +3526,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### qBittorrent: what is left to run
 
-All 28 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 29 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Add qBittorrent**, **qBittorrent tile on Home**, **qBittorrent service page**.
 2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**, **Keeps updating**.
 3. **A torrent and its Details**, **Files and Trackers**, **Nothing private is shown**, **A torrent removed meanwhile**.
 4. **Health and Disk space on Home**, **Disconnected and firewalled**.
-5. **Queue rows of the library services**, **A server that is down**, **A wrong password and a wrong address**, **A long list**.
+5. **Queue rows of the library services**, **A torrent says what it is for (#729)**, **A server that is down**, **A wrong password and a wrong address**, **A long list**.
 6. **qBittorrent 4.4**, **API key**, **Behind a reverse proxy**, **Update over the previous release**.
 7. **TalkBack** and **300%** on every step that names them, once, on the phone.
 
@@ -3577,6 +3577,13 @@ services** and **A long list**.
   and the torrent screen. A tracker with an IP address reads "Tracker N, address hidden". A
   tracker message with an address in it shows the address hidden.
 - [ ] **A torrent removed meanwhile.** Open a torrent, delete it in qBittorrent's page, pull to refresh: the screen says it no longer exists. TalkBack: [ ].
+- [ ] **A torrent says what it is for (#729).** With a Sonarr, Radarr, Lidarr or Readarr that has a torrent in its queue from this qBittorrent: on the
+  Torrents board and on the torrent's screen the torrent says "For: Show Name, S01E02" (or the movie, album or book) with its poster or cover and the
+  state in colour, icon and word; a tap on that line opens the item and a tap on the rest of the row opens the torrent. A season pack says "For N items"
+  and lists them. With two Sonarr instances the line names the service. A torrent added by hand shows nothing extra. The chips **In a library queue**
+  and **Not in a queue** count and filter, and the footnote says only torrents in a queue are matched. Stop the Sonarr: "Not in a queue" goes away and
+  the footnote says a queue could not be read. Turn third-party artwork off: the generic icon shows, the state keeps its word and icon, and no
+  poster is fetched. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 
 ### Health and what the library services show
 
@@ -3766,6 +3773,12 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Account page.** Who is signed in and what the account may do; with an API key the page says it is the first administrator. TalkBack: [ ].
 - [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 - [ ] **Discover rows (#703).** On Upcoming movies and Upcoming series, then Trending and a search: each row shows a calendar icon with the release date (the first air date of a series) and, on Upcoming only, "today", "tomorrow" or "in N days"; up to two lines of the synopsis with an ellipsis; the first two genre names; and the request state chip as before. A title already out shows only its date. A title without a synopsis or date shows no empty line, and turning the server off after the list loaded leaves the rows readable without genres. Themes: [ ], [ ], [ ]. TalkBack reads the name, the date and the state: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Seerr Discover as a poster grid.** On Discover tap the grid button: posters with a coloured
+  badge (icon and word, and 4K where it exists), the list button brings the list back, the choice is
+  kept after closing the app, the place in the list stays about the same, **Show more** and the hide
+  switch work, tapping a poster opens its title page. With artwork off: initials, no images. At 200%
+  and 300% text the names wrap and nothing is cut. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one button per
+  poster: name, type, year, state). 200%: [ ].
 
 ## Search from a calendar row (#714): device checklist
 
@@ -3780,6 +3793,11 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 - [ ] **Missing on a Sonarr, Radarr, Lidarr and Readarr tile.** Expect a red "N missing" chip with an icon while the service has missing items, none when it has none, and the number the Wanted screen shows. Pull down on Home and the number is read again. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("12 missing" is in the tile's sentence). 200%: [ ]. 300%: [ ].
 - [ ] **A service that is down.** Its tile shows no missing count and no error of its own; the other tiles still show theirs. TalkBack: [ ].
+
+## Queue split on the Home tile (#724): device checklist
+
+- [ ] **Downloading, needs attention and waiting.** With a queue holding a moving download, a paused one, a failed one and an import blocked one, the tile of Sonarr, Radarr, Lidarr and Readarr says "N downloading" (purple, downloading icon), "N need attention" (red with an error icon, orange with a warning icon when none failed) and "N waiting" (clock icon); five failed entries never read "downloading". The numbers match the Activity badge. TalkBack: [ ].
+- [ ] **Marked as seen and the tap.** After Mark all as seen on Activity the tile leaves the attention count out and says "N marked as seen"; a tap on the attention count opens Activity with the Warning filter on, a tap elsewhere opens the service. Themes: [ ], [ ], [ ]. At 320 dp and 300% text nothing is cut off. TalkBack: [ ].
 
 ## Seerr title facts (#702): device checklist
 

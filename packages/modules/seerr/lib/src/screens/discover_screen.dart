@@ -10,6 +10,8 @@ import '../adapters/extras.dart';
 import '../l10n/generated/seerr_localizations.dart';
 import '../routes.dart';
 import 'discover_controller.dart';
+import 'discover_grid.dart';
+import 'discover_layout.dart';
 import 'labels.dart';
 import 'request_look.dart';
 import 'seerr_source.dart';
@@ -35,15 +37,32 @@ class DiscoverScreen extends ConsumerStatefulWidget {
 
 class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   final _term = TextEditingController();
+  final _scroll = ScrollController();
 
   @override
   void dispose() {
     _term.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
   DiscoverController get _controller =>
       ref.read(discoverProvider(widget.source).notifier);
+
+  void _choose(LibraryLayout layout) {
+    final position = _scroll.positions.lastOrNull;
+    final share = position == null || position.maxScrollExtent <= 0
+        ? 0.0
+        : position.pixels / position.maxScrollExtent;
+    unawaited(
+      ref.read(discoverLayoutProvider(widget.source).notifier).choose(layout),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final now = _scroll.positions.lastOrNull;
+      if (!mounted || now == null) return;
+      now.jumpTo(share * now.maxScrollExtent);
+    });
+  }
 
   void _search() {
     unawaited(
@@ -69,11 +88,22 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
     final state = ref.watch(discoverProvider(widget.source));
+    final layout = ref.watch(discoverLayoutProvider(widget.source));
+    final grid = layout == LibraryLayout.grid;
     Future<void> refresh() => _controller.refresh();
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.name),
         actions: [
+          IconButton(
+            icon: Icon(
+              grid ? Icons.view_list_outlined : Icons.grid_view_outlined,
+            ),
+            tooltip: grid ? strings.layoutList : strings.layoutGrid,
+            style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () =>
+                _choose(grid ? LibraryLayout.list : LibraryLayout.grid),
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: strings.refresh,
@@ -193,7 +223,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: refresh,
-                    child: _content(context, state),
+                    child: _content(context, state, grid: grid),
                   ),
                 ),
               ],
@@ -204,7 +234,11 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     );
   }
 
-  Widget _content(BuildContext context, DiscoverState state) {
+  Widget _content(
+    BuildContext context,
+    DiscoverState state, {
+    required bool grid,
+  }) {
     final strings = SeerrLocalizations.of(context);
     final items = state.items;
     final fetchedAt = state.fetchedAt;
@@ -231,7 +265,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         key: PageStorageKey(state.listing),
         builder: (context, constraints) {
           final titles = state.shown!;
+          if (grid) return _grid(context, state, titles, constraints);
           return ListView.builder(
+            controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(
               horizontal: screenMargin(constraints.maxWidth),
@@ -251,6 +287,71 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           );
         },
       ),
+    );
+  }
+
+  Widget _grid(
+    BuildContext context,
+    DiscoverState state,
+    List<DiscoveryTitle> titles,
+    BoxConstraints constraints,
+  ) {
+    final margin = screenMargin(constraints.maxWidth);
+    final shape = DiscoverGridShape.of(
+      context,
+      available: constraints.maxWidth - 2 * margin,
+      titles: [
+        for (final title in titles)
+          (
+            state.reads[_refOf(title)]?.title ?? title,
+            state.reads[_refOf(title)]?.failure != null,
+          ),
+      ],
+    );
+    return CustomScrollView(
+      controller: _scroll,
+      physics: const AlwaysScrollableScrollPhysics(),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(margin, 8, margin, 8),
+          sliver: SliverGrid.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: shape.columns,
+              mainAxisSpacing: discoverGridGap,
+              crossAxisSpacing: discoverGridGap,
+              mainAxisExtent: shape.extent,
+            ),
+            itemCount: titles.length,
+            itemBuilder: (context, index) {
+              final listed = titles[index];
+              final read = state.reads[_refOf(listed)];
+              final title = read?.title ?? listed;
+              return DiscoverTile(
+                key: ValueKey(_refOf(listed)),
+                title: title,
+                artwork: widget.source.artwork,
+                posterWidth: shape.poster,
+                below: shape.below,
+                reading: read?.reading ?? false,
+                sending: read?.sending ?? false,
+                unread: read?.failure != null,
+                onShown: () {
+                  if (listed.mediaId != null) {
+                    _controller.readOnce(_refOf(listed));
+                  }
+                },
+                onTap: () => unawaited(
+                  context.push<void>(
+                    widget.source.discovery.detailRoute(title).location,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        if (state.hasMore) SliverToBoxAdapter(child: _more(context, state)),
+      ],
     );
   }
 
