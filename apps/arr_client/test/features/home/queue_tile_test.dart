@@ -2,6 +2,7 @@ library;
 
 import 'package:arr_client/features/activity/queue/queue_view_controller.dart';
 import 'package:arr_client/features/activity/queue/seen_alerts_controller.dart';
+import 'package:arr_client/features/home/service_tiles.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -264,7 +265,12 @@ void main() {
     home.server('Films').queue.items = _mixed();
     await home.pump(tester, overview: false);
 
-    await tester.tap(find.text('Films'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ServiceTile),
+        matching: find.text('Films'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(_where(tester), '/service/${home.ids['Films']}');
     await home.stop(tester);
@@ -289,6 +295,11 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(
+          find.text('2 waiting'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expectTextFits(find.text('2 waiting'));
         await expectAccessibleThroughout(tester, pages: 200);
         semantics.dispose();

@@ -167,7 +167,8 @@ void main() {
 
     expect(find.byType(ListTile), findsNWidgets(history.length));
     expect(find.textContaining('Language: Unknown language'), findsOneWidget);
-    expect(find.textContaining('seconds ago'), findsWidgets);
+    expect(find.text('10:07 PM'), findsWidgets);
+    expect(find.textContaining('Thursday, November 26, 2026'), findsOneWidget);
   });
 
   testWidgets('reads the next page when asked', (tester) async {

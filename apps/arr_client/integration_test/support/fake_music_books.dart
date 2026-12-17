@@ -446,6 +446,17 @@ class FakeCollection {
         return Reply.json(
           _tracks(release == null ? number('albumId')! : release ~/ 10),
         );
+      case 'series' when !music:
+        return Reply.json([
+          {
+            'id': 1,
+            'title': 'Tidewater',
+            'links': [
+              for (final id in [1, 2])
+                {'bookId': id, 'position': '$id', 'seriesPosition': id},
+            ],
+          },
+        ]);
       case 'edition' when !music:
         final book = number('bookId')!;
         return Reply.json([

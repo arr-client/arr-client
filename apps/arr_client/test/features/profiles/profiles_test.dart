@@ -74,6 +74,9 @@ Future<void> _resume(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Finder _inOffer(String text) =>
+    find.descendant(of: find.byType(MaterialBanner), matching: find.text(text));
+
 void main() {
   late TestApp app;
 
@@ -346,12 +349,12 @@ void main() {
   testWidgets('trying again finds that a service is back', (tester) async {
     await startUnreachable(tester);
 
-    await _tap(tester, find.text('Try again'));
+    await _tap(tester, _inOffer('Try again'));
     expect(_flaky.probed, ['Lan films']);
     expect(find.textContaining('Cannot reach'), findsOneWidget);
 
     _flaky.back = true;
-    await _tap(tester, find.text('Try again'));
+    await _tap(tester, _inOffer('Try again'));
 
     expect(_flaky.probed, ['Lan films', 'Lan films']);
     expect(find.textContaining('Cannot reach'), findsNothing);
@@ -364,13 +367,18 @@ void main() {
     await startUnreachable(tester);
     final hold = _flaky.hold = Completer<void>();
 
-    await _tap(tester, find.text('Try again'));
+    await _tap(tester, _inOffer('Try again'));
 
     expect(find.textContaining('Cannot reach'), findsOneWidget);
     expect(find.text('Switch to Away'), findsOneWidget);
     expect(
       tester
-          .widget<TextButton>(find.widgetWithText(TextButton, 'Checking'))
+          .widget<TextButton>(
+            find.descendant(
+              of: find.byType(MaterialBanner),
+              matching: find.widgetWithText(TextButton, 'Checking'),
+            ),
+          )
           .onPressed,
       isNull,
     );

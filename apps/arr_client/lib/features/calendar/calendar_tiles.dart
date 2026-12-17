@@ -390,24 +390,6 @@ void openItem(BuildContext context, WidgetRef ref, ItemRef item, String title) {
   unawaited(context.push<void>(location));
 }
 
-class DayHeading extends StatelessWidget {
-  const DayHeading(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final margin = screenMargin(MediaQuery.sizeOf(context).width);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(margin, 16, margin, 4),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-      ),
-    );
-  }
-}
-
 class CalendarNote extends StatelessWidget {
   const CalendarNote(this.text, {super.key});
 

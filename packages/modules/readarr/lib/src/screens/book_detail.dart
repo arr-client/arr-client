@@ -10,6 +10,8 @@ import '../l10n/generated/readarr_localizations.dart';
 import '../readarr_routes.dart';
 import 'book_changes.dart';
 import 'book_file_card.dart';
+import 'book_series.dart';
+import 'book_series_controller.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
 import 'page_facts.dart';
@@ -45,9 +47,15 @@ class BookScreen extends ConsumerWidget {
       ref
         ..invalidate(historyProvider(key))
         ..invalidate(renamingProvider(sources));
+      final seriesKey = switch (state) {
+        ViewData(:final value) => bookSeriesKeyOf(sources, value),
+        _ => null,
+      };
       await Future.wait([
         ref.read(bookProvider(key).notifier).refresh(),
         ref.read(filesProvider(key).notifier).refresh(),
+        if (seriesKey != null)
+          ref.read(bookSeriesProvider(seriesKey).notifier).refresh(),
       ]);
     }
 
@@ -159,6 +167,7 @@ class _BookBody extends ConsumerWidget {
               SectionTitle(strings.linksTitle),
               ExternalLinks(book.links),
             ],
+            BookSeriesSection(sources: sources, book: book),
             SectionTitle(strings.files),
           ],
         ),
