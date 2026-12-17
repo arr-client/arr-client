@@ -3509,10 +3509,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### qBittorrent: what is left to run
 
-All 25 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 28 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Add qBittorrent**, **qBittorrent tile on Home**, **qBittorrent service page**.
-2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**.
+2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**, **Keeps updating**.
 3. **A torrent and its Details**, **Files and Trackers**, **Nothing private is shown**, **A torrent removed meanwhile**.
 4. **Health and Disk space on Home**, **Disconnected and firewalled**.
 5. **Queue rows of the library services**, **A server that is down**, **A wrong password and a wrong address**, **A long list**.
@@ -3545,6 +3545,11 @@ services** and **A long list**.
   under **Paused or stopped**. A completed one that is paused or stopped says "Completed, paused" or "Completed, stopped". TalkBack: [ ].
 - [ ] **Refresh.** Pull down, then add and remove a torrent in qBittorrent: after **Refresh** only the change appears (the first read is whole, the next
   ones are small). The list keeps its place. TalkBack: [ ].
+- [ ] **Keeps updating.** Open the Torrents board while a torrent downloads: its percent, speed and time left move by themselves about every 4 seconds
+  without a pull; the list keeps its place, the search text, the filters and the sort. Open a torrent: the same on its screen. Open the qBittorrent
+  page and the tile on Home: the counts and the speeds move and the speed graph fills at about 15 readings a minute. Switch to another app for a
+  minute and come back: it reads again at once and no reading was taken meanwhile. Stop qBittorrent: the last data stays with its age and the wait
+  grows to 30 seconds; start it and the readings come back. TalkBack: [ ]. 300%: [ ].
 - [ ] **A torrent and its Details.** Tap a row. Details: size, downloaded, uploaded, wasted, share ratio, speeds, time left, when it was added and
   completed, time active and seeding, pieces, connections, seeds and peers, and whether it is private (5.x only). The state, name and progress stay
   above the tabs. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
