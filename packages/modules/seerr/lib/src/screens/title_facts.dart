@@ -217,7 +217,7 @@ String? _runtime(
     Icons.event,
     strings.releaseUpcoming(
       formatShortDay(context, day),
-      strings.releaseInDays(_daysBetween(today, day)),
+      strings.releaseCountdown(_daysBetween(today, day)),
     ),
   );
   switch (facts.status) {

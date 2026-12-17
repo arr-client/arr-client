@@ -98,7 +98,6 @@ Future<GoRouter> openSeerr(
   Set<ServicePermission> permissions = const {ServicePermission.requestMovies},
   AuthKind authKind = AuthKind.userPassword,
   ArtworkLoader? artwork,
-  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
