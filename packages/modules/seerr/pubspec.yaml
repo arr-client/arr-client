@@ -21,7 +21,7 @@ dependencies:
     path: ../../ui
 
 dev_dependencies:
-  drift: ^2.35.4
+  drift: ^2.36.0
   flutter_test:
     sdk: flutter
   plugin_platform_interface: ^2.1.8
