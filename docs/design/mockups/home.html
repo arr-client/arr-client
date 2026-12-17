@@ -30,13 +30,33 @@ h2{font-size:16px;line-height:24px;margin:24px 0 8px}
 .cell b{display:block;font-size:14px;line-height:20px}
 .st{color:var(--c);font-weight:600}
 .badge{position:absolute;right:4px;top:4px;background:var(--accent);color:var(--onaccent);font-size:11px;line-height:16px;font-weight:700;padding:0 6px;border-radius:4px}
-.attn{margin-top:16px;padding:12px;background:var(--surf);border-radius:8px;border-left:4px solid var(--attn)}
+.band{margin:0 0 12px;padding:12px;background:var(--surf);border-radius:16px;border:1.5px solid var(--missing)}
+.band.ok{border-color:var(--done)}
+.band h2{margin:0 0 4px;font-size:16px;line-height:24px}
+.band .row{display:flex;gap:8px;align-items:flex-start;min-height:48px;padding:8px 0;border-top:1px solid var(--line)}
+.band .row b{display:block}
+.band .row.red{color:var(--missing)}.band .row.orange{color:var(--attn)}
+.band .row span{color:var(--text)}
+.band .more{display:inline-block;min-height:48px;line-height:48px;color:var(--accent);font-weight:600}
+.band .go{margin-left:auto;font-weight:600;color:var(--accent)}
 .note{color:var(--muted);font-size:12px;margin-top:24px}
 </style>
 </head>
 <body>
 <div class="phone">
 <h1>Channels</h1>
+<div class="band" role="group" aria-label="Needs attention">
+  <h2>&#10071; Needs attention</h2>
+  <div class="row red"><span>&#9729;</span><span><b>Cannot be reached</b>Attic</span><span class="go">Try again</span></div>
+  <div class="row red"><span>&#128274;</span><span><b>Signed out</b>Cellar</span><span class="go">Fix sign-in</span></div>
+  <div class="row red"><span>&#9888;</span><span><b>2 health errors</b>Radarr</span></div>
+  <div class="row orange"><span>&#8987;</span><span><b>3 requests waiting for approval</b>Seerr</span></div>
+  <div class="row orange"><span>&#8681;</span><span><b>1 download needs attention</b>Sonarr</span></div>
+  <a class="more" href="#">2 more</a>
+</div>
+<div class="band ok" role="group" aria-label="Everything is working">
+  <b style="color:var(--done)">&#10003; Everything is working, read at 12:04</b>
+</div>
 <div class="grid">
   <div class="tile sonarr"><div><div class="glyph">TV</div><div class="name">Sonarr</div></div>
     <div class="chips"><span class="chip m">&#9888; 3 Missing</span><span class="chip d">&#8681; 1 Downloading</span><span class="chip n">2 New</span></div></div>
@@ -55,8 +75,7 @@ h2{font-size:16px;line-height:24px;margin:24px 0 8px}
   <div class="cell" style="--c:var(--missing)"><div class="shot"></div><div class="t"><b>Show C 1x01</b><span class="st">&#9888; Missing</span></div></div>
 </div>
 
-<div class="attn"><b>Needs attention</b><br>1 health warning in Sonarr. Disk 78% used.</div>
-<p class="note">Mockup only. Tile colours and glyphs are original, not the services' logos. Colours follow docs/design/sonarr-ux-direction.md and switch with the system light or dark setting.</p>
+<p class="note">Mockup only. The two bands at the top are the same band in two states: rows (at most five, then N more) and the calm all clear line; while the first read runs it says Checking your services. Tile colours and glyphs are original, not the services' logos. Colours follow docs/design/sonarr-ux-direction.md and switch with the system light or dark setting.</p>
 </div>
 </body>
 </html>
