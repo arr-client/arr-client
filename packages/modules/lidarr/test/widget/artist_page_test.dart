@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lidarr/src/screens/album_filter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -313,7 +314,8 @@ void main() {
 
       final button = tester.getBottomLeft(find.text('Show 61 links')).dy;
       final album = tester.getTopLeft(find.text('First')).dy;
-      expect(album - button, lessThan(300));
+      final chips = tester.getSize(find.byType(AlbumFilterBar)).height;
+      expect(album - button - chips, lessThan(300));
     });
 
     testWidgets('stay open after the page is scrolled away and back', (

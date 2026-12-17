@@ -436,7 +436,12 @@ void main() {
         useTextScale(tester, scale);
         await covers(tester, textScale: scale);
 
-        expect(lefts(tester).toSet(), hasLength(1));
+        final columns = <double>{};
+        for (final id in [3, 1, 2]) {
+          await scrollTo(tester, _cover(id));
+          columns.add(tester.getTopLeft(_cover(id)).dx);
+        }
+        expect(columns, hasLength(1));
       });
     }
 
