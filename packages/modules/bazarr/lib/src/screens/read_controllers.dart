@@ -13,15 +13,21 @@ import 'bazarr_source.dart';
 
 typedef MediaKey = ({BazarrSource source, SubtitleMedia media});
 
+final readClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 abstract class ReadController<T> extends Notifier<ViewState<T>> {
-  DateTime _fetchedAt = DateTime.now();
+  late DateTime _fetchedAt = ref.read(readClockProvider)();
   var _reads = 0;
 
   ServiceResult<T> read();
 
+  DateTime get fetchedAt => _fetchedAt;
+
+  Future<bool> poll() => _fetch();
+
   @override
   ViewState<T> build() {
-    unawaited(Future.microtask(_fetch));
+    unawaited(Future.microtask(_begin));
     return const ViewLoading();
   }
 
@@ -34,18 +40,21 @@ abstract class ReadController<T> extends Notifier<ViewState<T>> {
       case ViewLoading():
         break;
     }
-    return _fetch();
+    return _begin();
   }
 
-  Future<void> _fetch() async {
-    if (!ref.mounted) return;
+  Future<void> _begin() => _fetch();
+
+  Future<bool> _fetch() async {
+    if (!ref.mounted) return false;
     final number = ++_reads;
     final answer = await read();
-    if (!ref.mounted || number != _reads) return;
+    if (!ref.mounted || number != _reads) return false;
     switch (answer) {
       case Ok(:final value):
-        _fetchedAt = DateTime.now();
+        _fetchedAt = ref.read(readClockProvider)();
         state = ViewData(value);
+        return true;
       case Err(:final error):
         state = switch (state) {
           ViewData(:final value) => ViewData(
@@ -54,6 +63,7 @@ abstract class ReadController<T> extends Notifier<ViewState<T>> {
           ),
           ViewLoading() || ViewError() => ViewError(error),
         };
+        return false;
     }
   }
 }
@@ -137,8 +147,17 @@ final class ProviderStatusesController
 
   final BazarrSource source;
 
+  Future<bool>? _running;
+
   @override
   ServiceResult<List<ProviderStatus>> read() => source.providerStatuses();
+
+  @override
+  Future<bool> poll() =>
+      _running ??= _fetch().whenComplete(() => _running = null);
+
+  @override
+  Future<void> _begin() => poll();
 }
 
 final historyStatsProvider = NotifierProvider.autoDispose

@@ -3217,13 +3217,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 46 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 47 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Match words, release names and the order**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
-4. **History**, **History by day**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
+4. **History**, **History by day**, **Blacklist tab**, **Providers**, **Providers read again by themselves**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
 5. **The Subtitles block on a series, an episode and a film**, **A server that is down**, **Bazarr 1.5**, **A wrong key and a wrong address**,
    **Update over the previous release**.
 6. **TalkBack** and **300%** on every step that names them, once, on the phone.
@@ -3332,6 +3332,12 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Blacklist tab.** Movies and episodes: title, language, provider and time. An episode entry opens its series. TalkBack: [ ]. 200%: [ ].
 - [ ] **Providers.** Each provider as a coloured badge with an icon and a word: Good, Throttled (with Bazarr's reason and when it tries again), Not
   working, Status unknown; throttled first. Nothing resets or edits one. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Providers read again by themselves.** Under the note the screen says "Read just now". Leave it open: about every minute it reads again (watch
+  Bazarr's log: one request to `providers`, and no more) and the line returns to "Read just now". Reset a throttled provider in Bazarr's own web page: within a
+  minute the phone shows it as Good with no tap. Wait three minutes with the Bazarr server stopped: the list stays, the line says "Read 3 minutes ago", a
+  throttled provider reads "Tries again in 12 hours, as read 3 minutes ago" (the server's own words, never a clock time) and **Retry** shows; start Bazarr and
+  tap **Retry**: it reads at once. Open another page over it, or press Home, and wait two minutes: Bazarr's log shows no request; come back: one request at
+  once. Themes: [ ], [ ], [ ]. TalkBack: [ ] (reads the age first, once, and does not announce each re-read). 200%: [ ]. 300%: [ ].
 - [ ] **Language profiles.** Each profile with its languages (forced and hearing impaired in words and icons), its cutoff and the titles that use it.
   Read only. A Browse row, a title and a series name their profile. TalkBack: [ ]. 200%: [ ].
 
