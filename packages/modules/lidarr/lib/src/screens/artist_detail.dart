@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/lidarr_localizations.dart';
 import 'album_covers.dart';
+import 'album_filter.dart';
 import 'album_row.dart';
 import 'albums_layout.dart';
 import 'artist_steps.dart';
@@ -146,7 +147,12 @@ class _ArtistBody extends ConsumerWidget {
             ],
           ],
         ),
-        ..._albums(context, strings, ref.watch(albumsLayoutProvider(sources))),
+        ..._albums(
+          context,
+          ref,
+          strings,
+          ref.watch(albumsLayoutProvider(sources)),
+        ),
         SliverToBoxAdapter(
           child: HistorySection(
             history: history.value,
@@ -163,6 +169,7 @@ class _ArtistBody extends ConsumerWidget {
 
   List<Widget> _albums(
     BuildContext context,
+    WidgetRef ref,
     LidarrLocalizations strings,
     CoversLayout layout,
   ) {
@@ -186,11 +193,39 @@ class _ArtistBody extends ConsumerWidget {
           part([Text(strings.noAlbums)]),
         ];
       case ViewData(:final value):
+        final filterKey = (sources, artist.ref);
+        final filter = ref.watch(albumFilterProvider(filterKey));
+        final now = DateTime.now();
+        final counts = albumFilterCounts(value, now: now);
+        final matching = [
+          for (final album in value)
+            if (albumMatches(filter, album, now: now)) album,
+        ];
         final byType = <String, List<Album>>{};
-        for (final album in value) {
+        for (final album in matching) {
           byType.putIfAbsent(albumTypeOf(album), () => []).add(album);
         }
+        void choose(AlbumFilter next) =>
+            ref.read(albumFilterProvider(filterKey).notifier).choose(next);
         return [
+          SliverToBoxAdapter(
+            child: AlbumFilterBar(
+              selected: filter,
+              counts: counts,
+              shown: matching.length,
+              total: value.length,
+              isStale: isStale,
+              onChoose: choose,
+            ),
+          ),
+          if (matching.isEmpty)
+            SliverToBoxAdapter(
+              child: AlbumFilterEmpty(
+                filter: filter,
+                isStale: isStale,
+                onShowAll: () => choose(AlbumFilter.all),
+              ),
+            ),
           for (final (index, type)
               in (byType.keys.toList()..sort(compareAlbumTypes)).indexed) ...[
             SliverToBoxAdapter(
