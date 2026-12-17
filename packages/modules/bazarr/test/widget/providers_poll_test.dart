@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bazarr/bazarr_module.dart';
 import 'package:bazarr/src/screens/read_controllers.dart';
 import 'package:core/core.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -327,7 +326,8 @@ void main() {
       tester
           .getSemantics(find.bySemanticsLabel(label))
           .getSemanticsData()
-          .hasFlag(SemanticsFlag.isLiveRegion),
+          .flagsCollection
+          .isLiveRegion,
       isFalse,
     );
 
