@@ -125,7 +125,7 @@ class PagedList<T> extends StatelessWidget {
                   return switch (entries[index - 1]) {
                     DayStart(:final day, :final count, :final flagged) =>
                       DayHeading(
-                        dayHeadingText(context, day),
+                        dayHeadingText(context, day, relative: false),
                         key: ValueKey(('day', day)),
                         count: count,
                         partial: pages.hasMore,

@@ -3276,10 +3276,10 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **History.** Newest first, each event a badge with an icon and words (Deleted, Downloaded, Downloaded by hand, Upgraded, Uploaded, Synchronized,
   Translated; an unknown one reads Other with Bazarr's own description), the language, provider, score and Bazarr's time text. Blacklisted and Can be
   upgraded tags. Filters by action, language and provider narrow the loaded events. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
-- [ ] **History by day (#732).** A heading for each day, **Today** and **Yesterday** with the date (or the date alone with relative dates off), above rows
+- [ ] **History by day (#732).** A heading for each day, the date only and never **Today** or **Yesterday** (the day is the server's own), above rows
   that show the time only. The heading says how many events of that day are loaded ("14 events loaded so far" while **Show more** is there, "14 events"
   when every event is loaded) and, where some are blacklisted, "2 blacklisted" with an icon. Bazarr gives no time zone: the day is the date Bazarr printed,
-  so compare it with Bazarr's own History on a server in another time zone. An event whose time Bazarr printed in another form sits under **Date not
+  so compare it with Bazarr's own History, ideally with the server in another time zone than the phone: no Today or Yesterday appears. A date more than a day ahead, or with a four-digit year, sits under **Date not given**. An event whose time Bazarr printed in another form sits under **Date not
   given** and keeps Bazarr's text. Tap **Show more**: the counts grow and no heading repeats at the seam. Choose an action, language or provider: the
   counts follow the rows left. TalkBack reads each heading whole and not as a button, and a row with the full date. Themes: [ ], [ ], [ ]. TalkBack: [ ].
   200%: [ ]. 300%: [ ].

@@ -19,11 +19,15 @@ class DayClockScope extends InheritedWidget {
   bool updateShouldNotify(DayClockScope oldWidget) => false;
 }
 
-String dayHeadingText(BuildContext context, DateTime? day) {
+String dayHeadingText(
+  BuildContext context,
+  DateTime? day, {
+  bool relative = true,
+}) {
   final strings = UiLocalizations.of(context);
   if (day == null) return strings.dayUnknown;
   final date = formatCalendarDay(context, day);
-  if (!showRelativeDates(context)) return date;
+  if (!relative || !showRelativeDates(context)) return date;
   final now = DayClockScope.of(context).toLocal();
   final today = DateTime(now.year, now.month, now.day);
   if (day == today) return strings.dayToday(date);

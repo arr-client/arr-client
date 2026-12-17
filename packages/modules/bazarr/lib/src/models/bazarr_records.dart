@@ -213,29 +213,32 @@ SubtitleWant wantRecord(JsonObject record, SubtitleMediaType type) =>
       missing: _missing(record),
     );
 
-SubtitleHistoryEvent historyRecord(JsonObject record, SubtitleMediaType type) =>
-    SubtitleHistoryEvent(
-      whenText: [
-        ?_text(record['timestamp']),
-        ?_text(record['parsed_timestamp']),
-      ].join(', '),
-      mediaRef: _media(record, type),
-      title: _listedTitle(record, type),
-      language: switch (record['language']) {
-        final JsonObject language when language['code2'] is String => _language(
-          language,
-        ),
-        _ => const SubtitleLanguage(code: ''),
-      },
-      provider: _text(record['provider']),
-      score: _text(record['score']),
-      action: _text(record['description']) ?? '',
-      kind: SubtitleAction.fromWire(record['action']),
-      blacklisted: record['blacklisted'] == true,
-      upgradable: record['upgradable'] == true,
-      blacklistSource: _blacklistSource(record),
-      when: parseServerClock(_text(record['parsed_timestamp'])),
-    );
+SubtitleHistoryEvent historyRecord(
+  JsonObject record,
+  SubtitleMediaType type, {
+  DateTime? now,
+}) => SubtitleHistoryEvent(
+  whenText: [
+    ?_text(record['timestamp']),
+    ?_text(record['parsed_timestamp']),
+  ].join(', '),
+  mediaRef: _media(record, type),
+  title: _listedTitle(record, type),
+  language: switch (record['language']) {
+    final JsonObject language when language['code2'] is String => _language(
+      language,
+    ),
+    _ => const SubtitleLanguage(code: ''),
+  },
+  provider: _text(record['provider']),
+  score: _text(record['score']),
+  action: _text(record['description']) ?? '',
+  kind: SubtitleAction.fromWire(record['action']),
+  blacklisted: record['blacklisted'] == true,
+  upgradable: record['upgradable'] == true,
+  blacklistSource: _blacklistSource(record),
+  when: parseServerClock(_text(record['parsed_timestamp']), now: now),
+);
 
 SubtitleBlacklistSource? _blacklistSource(JsonObject record) =>
     switch (_text(record['subtitles_path'])) {
@@ -312,16 +315,16 @@ SubtitleCandidate candidateRecord(JsonObject record) => SubtitleCandidate(
 );
 
 final _serverClock = RegExp(
-  r'^(\d{1,2})/(\d{1,2})/(\d{2}|\d{4}) (\d{1,2}):(\d{2}):(\d{2})$',
+  r'^(\d{1,2})/(\d{1,2})/(\d{2}) (\d{1,2}):(\d{2}):(\d{2})$',
 );
 
-DateTime? parseServerClock(String? text) {
+DateTime? parseServerClock(String? text, {DateTime? now}) {
   final match = text == null ? null : _serverClock.firstMatch(text.trim());
   if (match == null) return null;
   final [month, day, year, hour, minute, second] = [
     for (var group = 1; group <= 6; group++) int.parse(match.group(group)!),
   ];
-  final fullYear = match.group(3)!.length == 2 ? 2000 + year : year;
+  final fullYear = 2000 + year;
   final check = DateTime.utc(fullYear, month, day, hour, minute, second);
   final valid =
       check.year == fullYear &&
@@ -330,5 +333,8 @@ DateTime? parseServerClock(String? text) {
       check.hour == hour &&
       minute < 60 &&
       second < 60;
-  return valid ? DateTime(fullYear, month, day, hour, minute, second) : null;
+  if (!valid) return null;
+  final moment = DateTime(fullYear, month, day, hour, minute, second);
+  final limit = (now ?? DateTime.now()).add(const Duration(days: 1));
+  return moment.isAfter(limit) ? null : moment;
 }

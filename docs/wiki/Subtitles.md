@@ -58,8 +58,8 @@ profile needs a movie or series service to link.
   app does not know reads Other, with the description Bazarr gave). A **Blacklisted** or **Can be
   upgraded** tag appears where Bazarr says so. Filter chips and menus narrow the events already
   loaded by action, language and provider; **Show more** loads older ones. The events are grouped
-  under a heading for each day: **Today** and **Yesterday** with the date (only the date if relative
-  dates are off in Settings), then the date, and the rows give the time only. The heading says how
+  under a heading for each day, written as the date only (Bazarr gives no time zone, so the app never
+  says Today or Yesterday here: the day is the server's own), and the rows give the time only. The heading says how
   many events of that day are loaded and how many are blacklisted ("2 blacklisted", with an icon);
   while **Show more** is there it says "loaded so far", because older events of the day may still
   come, and the counts follow the filters. Bazarr gives no time zone, so the day and the time are

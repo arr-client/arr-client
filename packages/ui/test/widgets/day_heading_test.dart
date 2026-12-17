@@ -59,6 +59,23 @@ void main() {
     }
   });
 
+  testWidgets('says only the date when asked not to be relative', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _themed(
+        Builder(
+          builder: (context) => DayHeading(
+            dayHeadingText(context, DateTime(2026, 12, 17), relative: false),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Today'), findsNothing);
+    expect(find.textContaining('December 17, 2026'), findsOneWidget);
+  });
+
   testWidgets('says the full date when relative dates are off', (tester) async {
     await tester.pumpWidget(
       _themed(

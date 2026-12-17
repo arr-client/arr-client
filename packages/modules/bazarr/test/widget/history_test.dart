@@ -310,11 +310,10 @@ void main() {
       await _history(tester, server: _serving(week));
 
       expect(find.byType(DayHeading), findsNWidgets(3));
-      expect(heading('Today, Thursday, December 17, 2026'), findsOneWidget);
-      expect(
-        heading('Yesterday, Wednesday, December 16, 2026'),
-        findsOneWidget,
-      );
+      expect(heading('Thursday, December 17, 2026'), findsOneWidget);
+      expect(heading('Today'), findsNothing);
+      expect(heading('Yesterday'), findsNothing);
+      expect(heading('Wednesday, December 16, 2026'), findsOneWidget);
       expect(heading('Tuesday, December 15, 2026'), findsOneWidget);
       expect(find.text('1 event'), findsNWidgets(2));
       expect(find.text('3 events'), findsOneWidget);
@@ -331,8 +330,8 @@ void main() {
 
       expect(find.text('12:01 AM'), findsOneWidget);
       expect(find.text('11:59 PM'), findsOneWidget);
-      final today = tester.getTopLeft(heading('Today')).dy;
-      final yesterday = tester.getTopLeft(heading('Yesterday')).dy;
+      final today = tester.getTopLeft(heading('December 17, 2026')).dy;
+      final yesterday = tester.getTopLeft(heading('December 16, 2026')).dy;
       final first = tester.getTopLeft(find.text('12:01 AM')).dy;
       final second = tester.getTopLeft(find.text('11:59 PM')).dy;
       expect(today, lessThan(first));
@@ -368,7 +367,7 @@ void main() {
       expect(heading('Date not given'), findsOneWidget);
       expect(find.text('4 events'), findsOneWidget);
       expect(find.text('Date not given'), findsOneWidget);
-      expect(heading('Yesterday'), findsOneWidget);
+      expect(heading('December 16, 2026'), findsOneWidget);
       final stamp = records('movies_history').first['timestamp']! as String;
       expect(find.textContaining(stamp), findsWidgets);
     });
@@ -379,7 +378,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await _history(tester, server: _serving(week));
 
-      final node = tester.getSemantics(heading('Yesterday'));
+      final node = tester.getSemantics(heading('December 16, 2026'));
       final data = node.getSemanticsData();
       expect(data.flagsCollection.isHeader, isTrue);
       expect(data.hasAction(SemanticsAction.tap), isFalse);
@@ -435,7 +434,7 @@ void main() {
         for (var day = 0; day < 40; day++)
           for (var event = 0; event < 5; event++)
             at(
-              '${(12 - (day ~/ 28)).toString().padLeft(2, '0')}/'
+              '${(11 - (day ~/ 28)).toString().padLeft(2, '0')}/'
               '${(28 - day % 28).toString().padLeft(2, '0')}/26 '
               '${(20 - event).toString().padLeft(2, '0')}:00:00',
               blacklisted: event == 0,
