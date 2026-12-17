@@ -66,6 +66,8 @@ void _expectEpisode(SubtitleTitle title, Map<String, Object?> record) {
     ),
   );
   expect(title.title, contains('${record['season']}x${record['episode']}'));
+  expect(title.season, record['season']);
+  expect(title.hasVideoFile, record['path'] != null);
   expect(title.title, contains(record['title']! as String));
   final missing = wireTags(record['missing_subtitles']);
   expect(title.missing.map(tag), missing);
@@ -120,6 +122,26 @@ void main() {
         expect(asked(request), 'GET episodes');
         expect(queryOf(request), {'seriesid[]': '1'});
       });
+
+      test(
+        'tolerates an episode with no season or no path (edited copy)',
+        () async {
+          final harness = Harness(version);
+          final wire = fixture('episodes_series_1', version);
+          final first =
+              (wire['data']! as List<Object?>).first! as Map<String, Object?>;
+          first.remove('season');
+          first['path'] = null;
+          harness.server.routes['GET episodes'] = jsonAnswer(wire);
+
+          final episodes = await succeed(harness.subtitles.browseEpisodes(1));
+
+          expect(episodes.first.season, isNull);
+          expect(episodes.first.hasVideoFile, isFalse);
+          expect(episodes.last.season, 1);
+          expect(episodes.last.hasVideoFile, isTrue);
+        },
+      );
 
       test('reads one movie', () async {
         final harness = Harness(version);

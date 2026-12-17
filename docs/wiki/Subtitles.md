@@ -40,6 +40,19 @@ profile needs a movie or series service to link.
   title on a movie's screen and a series' screen, and an episode's screen shows its series' poster; at
   large text it moves above the title. A title with none, or a poster Bazarr refuses, shows its initials
   and the same single line.
+- A series' episodes are grouped under a heading per season, lowest first: **Specials** (season 0),
+  **Season 1**, **Season 2**, and **Other** last for an episode for which Bazarr names no season.
+  Each heading says how the season stands, in words, an icon and a colour, with a bar and "2 of 10
+  episodes have every subtitle": **Complete** (green), **Missing N** (red, N episodes),
+  **Only forced or hearing impaired missing** (orange) or **No episode files** (grey). A season that
+  is complete is collapsed; tap a heading to open or close it (TalkBack reads, for example,
+  "Complete, Season 3, 10 of 10 episodes have every subtitle, collapsed"). The choice is kept only
+  while the screen is open. Each episode is tinted and badged the same way, with "Missing: en, fr"
+  and its number of subtitle files; an episode whose video file Bazarr does not list reads **No
+  file** in grey, because nothing can be searched for it. **Missing only** hides what is complete,
+  and says how many episodes it hides; when nothing is missing it says "Every episode has every
+  subtitle" and offers **Show all episodes**. Tapping an episode opens it as before. The counts are
+  those of the episodes Bazarr lists for the series, with no extra request.
 - **History** shows each event with a coloured badge, in words and with an icon: Downloaded,
   Downloaded by hand, Upgraded, Uploaded, Synchronized, Translated or Deleted (an action number the
   app does not know reads Other, with the description Bazarr gave). A **Blacklisted** or **Can be

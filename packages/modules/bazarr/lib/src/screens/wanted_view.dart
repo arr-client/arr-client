@@ -9,12 +9,14 @@ const searchRequestLimit = 20;
 
 enum WantedKind { missing, extrasOnly, none }
 
-WantedKind wantedKindOf(SubtitleWant want) {
-  if (want.missing.isEmpty) return WantedKind.none;
-  return want.missing.any((language) => !language.forced && !language.hi)
+WantedKind missingKindOf(List<SubtitleLanguage> missing) {
+  if (missing.isEmpty) return WantedKind.none;
+  return missing.any((language) => !language.forced && !language.hi)
       ? WantedKind.missing
       : WantedKind.extrasOnly;
 }
+
+WantedKind wantedKindOf(SubtitleWant want) => missingKindOf(want.missing);
 
 int requestCount(Iterable<SubtitleWant> wants) =>
     wants.fold(0, (count, want) => count + want.missing.length);

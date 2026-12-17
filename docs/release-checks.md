@@ -3162,7 +3162,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 42 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 44 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
@@ -3209,8 +3209,9 @@ The steps that only a real server and a working provider can answer are **Search
   same as on Browse) says posters need Bazarr's web login to be off. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the poster is not read). 200%: [ ]. 300%: [ ].
 - [ ] **A title with no language profile.** Orange, "No language profile: Bazarr does not search this title", with an icon, counted by the summary chip
   and absent from the Wanted tab. TalkBack: [ ]. 200%: [ ].
-- [ ] **A series and its episodes.** The bar "3 of 4 episodes have every subtitle", the episodes with their missing languages and file counts, and an
-  episode opens its title. TalkBack: [ ]. 200%: [ ].
+- [ ] **A series and its episodes.** The episodes under a heading per season (Specials, Season 1, Other), each heading with its state word, icon, bar and "2 of 10
+  episodes have every subtitle"; a complete season collapsed and opened by its heading; each episode tinted with its state word, "Missing: en, fr" and file count; **Missing only** with
+  the number hidden; an episode with no video file reads **No file**; an episode opens its title. TalkBack headings: [ ]. 200%: [ ]. 300%: [ ].
 
 ### A title and its writes
 
