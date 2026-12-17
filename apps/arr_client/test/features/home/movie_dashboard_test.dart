@@ -10,7 +10,7 @@ import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry, step;
-import 'service_tiles_test.dart' show location, noon, tile;
+import 'service_tiles_test.dart' show location, noon, tapTile, tile;
 import 'support.dart';
 
 const _offers = {
@@ -53,7 +53,7 @@ Future<HomeHarness> _open(
     trueBlack: trueBlack,
   );
   home.server(open).held = hold;
-  await tester.tap(tile(open).first);
+  await tapTile(tester, open);
   if (settled) {
     await tester.pumpAndSettle();
   } else {

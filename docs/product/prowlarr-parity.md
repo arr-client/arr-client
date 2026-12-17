@@ -14,11 +14,11 @@ Status: product owner reading of `main` at 805d572d (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 40 |
+| Done | 41 |
 | Partial | 1 |
 | Missing | 0 |
 | Out of scope | 11 |
-| Total | 52 |
+| Total | 53 |
 
 Left, in one place:
 
@@ -98,6 +98,7 @@ Left, in one place:
 | Health | Read only, on Home, the service page and notifications; no disk space asked. | Done | `prowlarr_module.dart` (`ServarrHealth`, `providesDiskSpace: false`); `test/contract/health_test.dart` | none | |
 | Notifications: health problems | Shared engine fed by health. | Done | `docs/wiki/Notifications.md`; `packages/core/lib/src/background/notification_engine.dart` | none | |
 | Service page and Home tile | A page and a tile with counts of indexers turned on, paused and turned off, the queries and grabs of the last 24 hours, health and shortcuts. | Done | `apps/arr_client/lib/features/home/service_page.dart`; `docs/design/service-tiles.md` | #519 | |
+| Needs attention band on Home | A band at the top of both views of Home with one row for each cause across the services (signed out, cannot be reached, health errors and warnings, downloads that failed or are stuck, requests waiting, errored torrents), red or orange with an icon and words, at most five rows then "N more", and a green "Everything is working" line only once every service has answered. Prowlarr contributes its connection and its health. | Done | `apps/arr_client/lib/features/home/attention_band.dart`, `attention_data.dart`; `apps/arr_client/test/features/home/attention_band_test.dart`, `attention_data_test.dart` | #725 | Reads only what the tiles read; no write. `docs/decisions/2026-12-16-home-needs-attention-band.md`. |
 | Status, tasks, updates, logs (System pages) | The Status entry of the service page and the shared four screens (status, tasks, updates, events) through `ProwlarrSystemAdapter`; no root folders or disk space; log lines redacted. | Done | `packages/modules/prowlarr/lib/src/adapters/system.dart`; `test/contract/system_test.dart`; `apps/arr_client/test/features/status/prowlarr_system_test.dart` | #521 | |
 | Writes limited to the allow-list | Two writes, the grab and the bulk grab (`guid`, `indexerId`, and for one grab `downloadClientId`); every other write is refused and tested as refused. | Done | `test/allow_list.dart`; `test/contract/allow_list_test.dart` ("lists two writes, the grab and the bulk grab") | none | FR-019. |
 | Applications sync command, backup, restart, shutdown, update, log files | Not offered. | Out of scope | FR-019; constitution principle I | none | `ApplicationIndexerSync` changes other apps' configuration. |

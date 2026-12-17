@@ -334,16 +334,21 @@ void main() {
 
     await home.pump(tester, textScale: 2);
 
-    expect(
-      tester.getSemantics(find.text('Coming up')),
-      isSemantics(label: 'Coming up', isHeader: true),
-    );
     final scrollable = find
         .descendant(
           of: find.byType(CustomScrollView),
           matching: find.byType(Scrollable),
         )
         .first;
+    await tester.scrollUntilVisible(
+      find.text('Coming up'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(
+      tester.getSemantics(find.text('Coming up')),
+      isSemantics(label: 'Coming up', isHeader: true),
+    );
     for (var i = 0; i < 40 && find.text('Go to').evaluate().isEmpty; i++) {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

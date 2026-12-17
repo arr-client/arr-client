@@ -70,6 +70,45 @@ Instances of one service each have a tile, named by the instance, not chips
 under one tile: two Sonarr servers are two tiles. Hiding and reordering tiles
 are not done.
 
+## The Needs attention band
+
+At the top of both views of Home, above the tiles and above Upcoming, one band
+collects what needs the user across the services of the active profile. It is
+built from what the tiles and the Overview already read (the connection, the
+health, the queue, the request counts and the torrent summary) and adds no read
+and no write.
+
+- Shown only when there is something: one row for each cause, red or orange from
+  `ItemStateColors` (missing red, needs attention orange), each with an icon, the
+  words and the service's name. Order: red before orange, then by name, then by
+  cause, so it never changes between two runs.
+- Causes: Signed out (the key or sign-in refused; opens the instance's settings,
+  with the words "Fix sign-in"); Cannot be reached (opens the service page, with
+  a Try again button that tests the connection again); health errors (red) and
+  health warnings (orange) of one service (open its page, which lists them);
+  downloads that need attention (one row for all services, counted with
+  `QueueAlerts`, the same count the Warning filter of Activity shows, and it
+  opens Activity with that filter on and every other filter cleared); requests
+  waiting for approval (only for an account that manages requests; open the
+  service's request list); errored torrents (open the client's page, which
+  counts them; the app has no torrent list to filter).
+- A signed-out or unreachable service has the one row and none of the others (its
+  other answers are old); a service that answers but failed a read has "Could not
+  be read" (orange) and keeps the rows of what it did answer.
+- At most five rows, then "N more": on the services view it opens the Overview,
+  on the Overview it shows the rest, with "Show fewer".
+- When there is nothing: one green line with a check icon, "Everything is
+  working, read at 12:04", only when every enabled supported service is
+  connected and has answered every read. While any connection is being tested or
+  any read has not answered it says "Checking your services" and never claims
+  that all is well. A disabled service, or one this version does not support, is
+  not part of it, and with no such service the band is not there.
+- A screen reader reads the heading as a live region ("Needs attention: 3
+  things") that changes only when the number of rows changes, so a refresh that
+  changes nothing says nothing. Each row is one button, read as what is wrong,
+  then the service, 48 dp high at the least. At 200% and 300% text the rows wrap.
+  The band has no artwork, so it reads the same with artwork off.
+
 ## The page of a service
 
 A tile opens `/service/:instanceId`, inside Home (the bottom bar stays, and back

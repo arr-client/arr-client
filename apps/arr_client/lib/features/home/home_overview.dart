@@ -5,6 +5,7 @@ import 'package:ui/ui.dart';
 
 import 'active_downloads_section.dart';
 import 'areas_section.dart';
+import 'attention_band.dart';
 import 'disk_space_section.dart';
 import 'downloaded_today_section.dart';
 import 'health_section.dart';
@@ -37,6 +38,17 @@ class HomeOverview extends ConsumerWidget {
                 top: false,
                 sliver: SliverMainAxisGroup(
                   slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          screenMargin(constraints.maxWidth),
+                          8,
+                          screenMargin(constraints.maxWidth),
+                          0,
+                        ),
+                        child: AttentionBand(instances: instances),
+                      ),
+                    ),
                     const UpcomingSection(),
                     const DownloadedTodaySection(),
                     const RecentlyAddedSection(),

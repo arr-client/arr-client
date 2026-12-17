@@ -532,7 +532,13 @@ void main() {
     expect(find.text('5 completed'), findsOneWidget);
     expect(find.text('1 stalled'), findsOneWidget);
     expect(find.text('3 paused or stopped'), findsOneWidget);
-    expect(find.text('1 torrent with an error'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ServiceTile),
+        matching: find.text('1 torrent with an error'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Download 1.5 MiB/s'), findsOneWidget);
     expect(find.text('Upload 256.0 KiB/s'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
