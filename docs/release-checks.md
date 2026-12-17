@@ -3768,6 +3768,13 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Missing on a Sonarr, Radarr, Lidarr and Readarr tile.** Expect a red "N missing" chip with an icon while the service has missing items, none when it has none, and the number the Wanted screen shows. Pull down on Home and the number is read again. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("12 missing" is in the tile's sentence). 200%: [ ]. 300%: [ ].
 - [ ] **A service that is down.** Its tile shows no missing count and no error of its own; the other tiles still show theirs. TalkBack: [ ].
 
+## Seerr title facts (#702): device checklist
+
+- [ ] **Backdrop, name, tagline, genres, running time and release line.** Open a movie and a series from Discover on a Seerr and a Jellyseerr: the backdrop is a banner with the poster raised over it, the name is read as a heading, and the tagline, genre chips, running time and a release line with an icon and words (Released, Releases with the days left, In production, Airing, Ended, Cancelled) follow. A title the server gives no backdrop or no genres shows no empty space or the word "null". Themes: [ ], [ ], [ ]. TalkBack: [ ] (the banner is not read; Synopsis is a heading). 200%: [ ]. 300%: [ ].
+- [ ] **Third-party artwork off.** With third-party artwork turned off, the title page shows no banner and nothing is fetched from image.tmdb.org for it. Traffic: [ ].
+- [ ] **A long synopsis.** The synopsis folds to four lines with **Show more**, opens in full and folds again with **Show less**; at 300% text on a narrow phone nothing is cut off. TalkBack: [ ].
+- [ ] **Trailer and teaser.** On a title whose server lists a YouTube trailer, **Watch the trailer on YouTube** asks first, **Cancel** opens nothing and **Open** opens YouTube or the browser outside the app. A title with no YouTube video shows no button. TalkBack: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in

@@ -16,6 +16,7 @@ import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_controller.dart';
 import 'title_extras.dart';
+import 'title_facts.dart';
 import 'title_parts.dart';
 import 'title_standing.dart';
 
@@ -111,27 +112,47 @@ class _Title extends ConsumerWidget {
     final user = page.user;
     final offer = _offer(ref, is4k: false);
     final offer4k = shows4k(title, user) ? _offer(ref, is4k: true) : null;
+    final picture = page.facts.backdrop;
+    final backdrop = picture == null
+        ? null
+        : artworkImageOf(context, source.artwork, picture);
     return LayoutBuilder(
       builder: (context, constraints) => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.all(screenMargin(constraints.maxWidth)),
         children: [
+          if (backdrop != null) TitleBackdrop(source: backdrop),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TitlePoster(title: title, artwork: source.artwork, width: 112),
+              if (backdrop != null)
+                RaisedPoster(title: title, artwork: source.artwork, width: 112)
+              else
+                TitlePoster(title: title, artwork: source.artwork, width: 112),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title.title, style: theme.textTheme.titleLarge),
+                    Semantics(
+                      container: true,
+                      header: true,
+                      child: Text(
+                        title.title,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ),
                     const SizedBox(height: 4),
                     Text(titleFacts(strings, title)),
                   ],
                 ),
               ),
             ],
+          ),
+          TitleFactsBlock(
+            facts: page.facts,
+            type: title.mediaType,
+            today: ref.watch(titleClockProvider)(),
           ),
           if (page.userFailure case final failure?) ...[
             const SizedBox(height: 16),

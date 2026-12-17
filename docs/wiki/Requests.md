@@ -21,6 +21,7 @@ best-effort basis; add them as Seerr (see
   to the collection, with each part marked by state. **Similar titles** and **Recommended titles** open on
   the page and read the server only when you open them. A server that is too old to have one of these says
   so; the rest of the page stays.
+- A title page opens with the backdrop as a banner (with the poster over it) where the server lists one and third-party artwork is on; without it the page looks as before. Under the name it shows the tagline, the genres, the running time and when the title is or was released: **Released**, **Releases** with the days left, **In production**, **Airing**, **Ended** or **Cancelled**. The synopsis follows in full; a long one folds to a few lines with **Show more**. Where the server lists a YouTube trailer or teaser, a button asks first and then opens it in YouTube or your browser, outside the app. A title that lacks one of these shows no line for it.
 - Open a title and press **Request** (or **Request in 4K**). For a series you choose seasons; some
   servers take only all remaining seasons together. The app checks what your account may do, and says
   when it may not request, or when the title is already available or requested.

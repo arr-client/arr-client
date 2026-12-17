@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ui/ui.dart';
 
 import '../adapters/extras.dart';
+import '../adapters/facts.dart';
 import '../adapters/standing.dart';
 import 'seerr_source.dart';
 import 'title_news.dart';
@@ -18,6 +19,7 @@ final class TitlePage {
     required this.title,
     required this.standing,
     this.extras = const TitleExtras(),
+    this.facts = const TitleFacts(),
     this.user,
     this.userFailure,
   });
@@ -27,6 +29,8 @@ final class TitlePage {
   final TitleStanding standing;
 
   final TitleExtras extras;
+
+  final TitleFacts facts;
 
   final SessionUser? user;
 
@@ -88,6 +92,7 @@ final class TitleController extends Notifier<ViewState<TitlePage>> {
             title: value.title,
             standing: value.standing,
             extras: value.extras,
+            facts: value.facts,
             user: switch (session) {
               Ok(:final value) => value,
               Err() => null,
