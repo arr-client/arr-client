@@ -51,42 +51,88 @@ class ProvidersScreen extends ConsumerWidget {
     final strings = BazarrLocalizations.of(context);
     final state = ref.watch(providerStatusesProvider(source));
     final controller = ref.read(providerStatusesProvider(source).notifier);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.providersTitle),
-        actions: [
-          IconButton(
-            tooltip: strings.refresh,
-            icon: const Icon(Icons.refresh),
-            onPressed: state is ViewLoading
-                ? null
-                : () => unawaited(controller.reload()),
+    return VisiblePoller(
+      poll: controller.poll,
+      interval: providersPollInterval,
+      maxInterval: providersPollMaxInterval,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(strings.providersTitle),
+          actions: [
+            IconButton(
+              tooltip: strings.refresh,
+              icon: const Icon(Icons.refresh),
+              onPressed: state is ViewLoading
+                  ? null
+                  : () => unawaited(controller.reload()),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: StateScaffold<List<ProviderStatus>>(
+            state: state,
+            onRetry: () => unawaited(controller.reload()),
+            isEmpty: (providers) => providers.isEmpty,
+            emptyMessage: strings.providersNone,
+            builder: (_, providers, {required isStale}) => _Providers(
+              providers: providers,
+              fetchedAt: controller.fetchedAt,
+            ),
           ),
-        ],
-      ),
-      body: SafeArea(
-        top: false,
-        child: StateScaffold<List<ProviderStatus>>(
-          state: state,
-          onRetry: () => unawaited(controller.reload()),
-          isEmpty: (providers) => providers.isEmpty,
-          emptyMessage: strings.providersNone,
-          builder: (_, providers, {required isStale}) =>
-              _Providers(providers: providers),
         ),
       ),
     );
   }
 }
 
-class _Providers extends StatelessWidget {
-  const _Providers({required this.providers});
+const providersPollInterval = Duration(seconds: 60);
+
+const providersPollMaxInterval = Duration(minutes: 5);
+
+const _ageRefresh = Duration(seconds: 15);
+
+class _Providers extends ConsumerStatefulWidget {
+  const _Providers({required this.providers, required this.fetchedAt});
 
   final List<ProviderStatus> providers;
+
+  final DateTime fetchedAt;
+
+  @override
+  ConsumerState<_Providers> createState() => _ProvidersState();
+}
+
+class _ProvidersState extends ConsumerState<_Providers> {
+  late final Timer _ageTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _ageTimer = Timer.periodic(_ageRefresh, (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _ageTimer.cancel();
+    super.dispose();
+  }
+
+  String _age(BazarrLocalizations strings, Duration age) {
+    if (age.inDays > 0) return strings.providersAgeDays(age.inDays);
+    if (age.inHours > 0) return strings.providersAgeHours(age.inHours);
+    if (age.inMinutes > 0) return strings.providersAgeMinutes(age.inMinutes);
+    return strings.providersAgeNow;
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = BazarrLocalizations.of(context);
+    final theme = Theme.of(context);
+    final age = ref.read(readClockProvider)().difference(widget.fetchedAt);
+    final ageText = _age(strings, age);
+    final readLine = strings.providersRead(ageText);
+    final providers = widget.providers;
     return LayoutBuilder(
       builder: (context, constraints) => ListView.separated(
         padding: EdgeInsets.symmetric(
@@ -96,17 +142,40 @@ class _Providers extends StatelessWidget {
         itemCount: providers.length + 1,
         separatorBuilder: (context, index) => const SizedBox(height: 8),
         itemBuilder: (context, index) => index == 0
-            ? Text(strings.providersNote)
-            : _ProviderCard(status: providers[index - 1]),
+            ? Semantics(
+                container: true,
+                label: '$readLine. ${strings.providersNote}',
+                child: ExcludeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(strings.providersNote),
+                      const SizedBox(height: 4),
+                      Text(
+                        readLine,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : _ProviderCard(
+                status: providers[index - 1],
+                readAge: age < const Duration(minutes: 1) ? null : ageText,
+              ),
       ),
     );
   }
 }
 
 class _ProviderCard extends StatelessWidget {
-  const _ProviderCard({required this.status});
+  const _ProviderCard({required this.status, required this.readAge});
 
   final ProviderStatus status;
+
+  final String? readAge;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +186,11 @@ class _ProviderCard extends StatelessWidget {
     final name = serverText(status.name) ?? strings.untitled;
     final details = [
       if (status.reason case final reason?) strings.providerReason(reason),
-      if (status.retry case final retry?) strings.providerRetry(retry),
+      if (status.retry case final retry?)
+        if (readAge case final age?)
+          strings.providerRetryAsRead(retry, age)
+        else
+          strings.providerRetry(retry),
     ];
     return Material(
       color: tone.container,
