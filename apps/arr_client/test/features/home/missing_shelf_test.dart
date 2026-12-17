@@ -12,7 +12,7 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
-import 'service_tiles_test.dart' show location, noon, tile;
+import 'service_tiles_test.dart' show location, noon, tapTile;
 import 'support.dart';
 
 const _offers = {
@@ -88,7 +88,7 @@ Future<HomeHarness> _open(
     trueBlack: trueBlack,
     overrides: [?spy?.override],
   );
-  await tester.tap(tile('Shows').first);
+  await tapTile(tester, 'Shows');
   await tester.pumpAndSettle();
   await tester.pump(const Duration(milliseconds: 100));
   return home;
