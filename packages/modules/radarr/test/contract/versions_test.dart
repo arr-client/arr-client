@@ -16,6 +16,17 @@ Object? _read(String version, String name) => jsonDecode(
   File('test/fixtures/versions/$version/$name.json').readAsStringSync(),
 );
 
+String? _posterUrl(List<MediaImage> images) => images
+    .where((image) => image.type == MediaImageType.poster)
+    .map((image) => image.remoteUrl?.toString())
+    .firstOrNull;
+
+String? _recordedPoster(Object? movie) => ((movie! as Map)['images'] as List)
+    .cast<Map<String, Object?>>()
+    .where((image) => image['coverType'] == 'poster')
+    .map((image) => image['remoteUrl'] as String?)
+    .firstOrNull;
+
 class VersionServer extends FakeRadarr {
   VersionServer(this.version);
 
@@ -513,6 +524,52 @@ void main() {
         for (final event in page.items) {
           expect(event.itemRef?.kind, MediaKind.movie);
         }
+      });
+
+      test('the history carries the poster of each movie, asked for no more '
+          'than the page', () async {
+        final raw = server.pageRows('history_imports');
+        final controls = harness.history as HistoryControls;
+
+        final page = await succeed(
+          controls.historyFiltered(
+            const HistoryFilter(eventType: HistoryEventType.imported),
+          ),
+        );
+
+        expect(page.items, isNotEmpty);
+        for (final (index, event) in page.items.indexed) {
+          expect(
+            _posterUrl(event.images),
+            _recordedPoster(raw[index]['movie']),
+          );
+          expect(_posterUrl(event.images), isNotNull);
+        }
+        expect(
+          server.requests.where((request) => request.path == 'api/v3/history'),
+          hasLength(1),
+        );
+      });
+
+      test('the blocklist carries the poster of its movie', () async {
+        final raw = server.pageRows('blocklist');
+
+        final blocked = await succeed(harness.history.blocklist());
+
+        expect(blocked.items, isNotEmpty);
+        for (final (index, entry) in blocked.items.indexed) {
+          expect(
+            _posterUrl(entry.images),
+            _recordedPoster(raw[index]['movie']),
+          );
+          expect(_posterUrl(entry.images), isNotNull);
+        }
+        expect(
+          server.requests.where(
+            (request) => request.path == 'api/v3/blocklist',
+          ),
+          hasLength(1),
+        );
       });
 
       test('the history of a movie, and the events since a time', () async {
