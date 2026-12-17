@@ -1,23 +1,55 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'home_overview.dart';
 import 'service_tiles.dart';
 
-enum HomeView { services, overview }
-
-final homeViewProvider = NotifierProvider<HomeViewNotifier, HomeView>(
+final homeViewProvider = AsyncNotifierProvider<HomeViewNotifier, HomeView>(
   HomeViewNotifier.new,
 );
 
-class HomeViewNotifier extends Notifier<HomeView> {
-  @override
-  HomeView build() => HomeView.services;
+class HomeViewNotifier extends AsyncNotifier<HomeView> {
+  String? _profile;
 
-  void choose(HomeView view) => state = view;
+  @override
+  Future<HomeView> build() async {
+    final profile = ref.watch(
+      scopeProvider.select((scope) => scope?.profileId),
+    );
+    _profile = profile;
+    if (profile == null) return HomeView.services;
+    final services = ref.read(appServicesProvider);
+    try {
+      return await services.preferences.homeView(profile);
+    } catch (error) {
+      services.log.log(
+        LogLevel.warning,
+        'The home view was not read (${error.runtimeType})',
+      );
+      return HomeView.services;
+    }
+  }
+
+  Future<void> choose(HomeView view) async {
+    state = AsyncData(view);
+    final profile = _profile;
+    if (profile == null) return;
+    final services = ref.read(appServicesProvider);
+    try {
+      await services.preferences.saveHomeView(profile, view);
+    } catch (error) {
+      services.log.log(
+        LogLevel.warning,
+        'The home view was not saved (${error.runtimeType})',
+      );
+    }
+  }
 }
 
 class HomeBody extends ConsumerWidget {
@@ -28,7 +60,9 @@ class HomeBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final view = ref.watch(homeViewProvider);
+    final chosen = ref.watch(homeViewProvider);
+    final view = chosen.value;
+    if (view == null || chosen.isLoading) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, constraints) => Column(
         children: [
@@ -57,8 +91,9 @@ class HomeBody extends ConsumerWidget {
                   ),
                 ],
                 selected: {view},
-                onSelectionChanged: (selection) =>
-                    ref.read(homeViewProvider.notifier).choose(selection.first),
+                onSelectionChanged: (selection) => unawaited(
+                  ref.read(homeViewProvider.notifier).choose(selection.first),
+                ),
               ),
             ),
           ),

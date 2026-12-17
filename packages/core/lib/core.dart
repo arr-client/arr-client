@@ -256,6 +256,7 @@ export 'src/preferences/app_lock.dart';
 export 'src/preferences/app_theme_mode.dart';
 export 'src/preferences/covers_layout.dart';
 export 'src/preferences/display_preferences.dart';
+export 'src/preferences/home_view.dart';
 export 'src/preferences/episode_columns.dart';
 export 'src/preferences/instance_option_id.dart';
 export 'src/preferences/library_display.dart';
