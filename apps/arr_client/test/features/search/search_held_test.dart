@@ -7,7 +7,6 @@ import 'package:arr_client/features/search/search_hit.dart';
 import 'package:arr_client/features/search/search_tile.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -277,7 +276,10 @@ void main() {
     search['Shows'].answer([]);
     await tester.pumpAndSettle();
 
-    final built = find.byType(SearchTile, skipOffstage: false).evaluate().length;
+    final built = find
+        .byType(SearchTile, skipOffstage: false)
+        .evaluate()
+        .length;
     expect(built, greaterThan(0));
     expect(built, lessThan(30));
     expect(library.reads, built);
