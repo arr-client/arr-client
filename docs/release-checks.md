@@ -2902,7 +2902,7 @@ The steps that only a real server can answer are **Grab one** to **An expired re
 - [ ] **Result facts.** Categories, number of files, how often grabbed, the day published and flags (Freeleech) where the indexer sent them; a fact it
   did not send is left out. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Filter the found results.** The words box and the protocol chips; the count says how many are shown; nothing is requested. TalkBack: [ ].
-- [ ] **Seeder badges and Hide dead (#726).** Search a torrent indexer that sends seeders: each torrent row is tinted and edged and says No seeders (0, red, error icon), Few seeders (1 to 4, orange, warning icon) or Well seeded (5 and over, green, check icon) above its title; a Usenet result has no badge. The bands are written once above the list. **Hide dead** hides the No seeders results and says how many; nothing is requested. Grab a No seeders result: the confirmation adds "Nobody is seeding this result. Prowlarr will accept it but the download may never start." and the grab still goes through; a batch holding one says so. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the row starts with the swarm word). 200%: [ ]. 300%: [ ] (the badge wraps).
+- [ ] **Seeder badges and Hide dead (#726).** Search a torrent indexer that sends seeders: each torrent row is tinted and edged and says No seeders (0, red, error icon), Few seeders (1 to 4, orange, warning icon) or Well seeded (5 and over, green, check icon) above its title; a Usenet result has no badge. The bands are written once, in a sentence behind the button **What the seeder badges mean** above the list: closed to start with, open after a tap, and TalkBack says whether it is open and reads the sentence. At 300% the first result is not pushed down by the sentence. **Hide dead** hides the No seeders results and says how many; nothing is requested. Grab a No seeders result: the confirmation adds "Nobody is seeding this result. Prowlarr will accept it but the download may never start." and the grab still goes through; a batch holding one says so. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the row starts with the swarm word). 200%: [ ]. 300%: [ ] (the badge wraps).
 - [ ] **Next 100.** Search for something an indexer answers with 100 or more results. Expect the notice that the list may be cut off and **Show the
   next 100** once per press; where the indexer cannot send more, no button. TalkBack: [ ]. 200%: [ ].
 - [ ] **Empty and failing.** A term nothing matches ("No results", with the note that a failing indexer is left out); choose only the indexer that
@@ -3513,13 +3513,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### qBittorrent: what is left to run
 
-All 28 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 29 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Add qBittorrent**, **qBittorrent tile on Home**, **qBittorrent service page**.
 2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**, **Keeps updating**.
 3. **A torrent and its Details**, **Files and Trackers**, **Nothing private is shown**, **A torrent removed meanwhile**.
 4. **Health and Disk space on Home**, **Disconnected and firewalled**.
-5. **Queue rows of the library services**, **A server that is down**, **A wrong password and a wrong address**, **A long list**.
+5. **Queue rows of the library services**, **A torrent says what it is for (#729)**, **A server that is down**, **A wrong password and a wrong address**, **A long list**.
 6. **qBittorrent 4.4**, **API key**, **Behind a reverse proxy**, **Update over the previous release**.
 7. **TalkBack** and **300%** on every step that names them, once, on the phone.
 
@@ -3564,6 +3564,13 @@ services** and **A long list**.
   and the torrent screen. A tracker with an IP address reads "Tracker N, address hidden". A
   tracker message with an address in it shows the address hidden.
 - [ ] **A torrent removed meanwhile.** Open a torrent, delete it in qBittorrent's page, pull to refresh: the screen says it no longer exists. TalkBack: [ ].
+- [ ] **A torrent says what it is for (#729).** With a Sonarr, Radarr, Lidarr or Readarr that has a torrent in its queue from this qBittorrent: on the
+  Torrents board and on the torrent's screen the torrent says "For: Show Name, S01E02" (or the movie, album or book) with its poster or cover and the
+  state in colour, icon and word; a tap on that line opens the item and a tap on the rest of the row opens the torrent. A season pack says "For N items"
+  and lists them. With two Sonarr instances the line names the service. A torrent added by hand shows nothing extra. The chips **In a library queue**
+  and **Not in a queue** count and filter, and the footnote says only torrents in a queue are matched. Stop the Sonarr: "Not in a queue" goes away and
+  the footnote says a queue could not be read. Turn third-party artwork off: the generic icon shows, the state keeps its word and icon, and no
+  poster is fetched. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 
 ### Health and what the library services show
 

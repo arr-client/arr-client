@@ -57,6 +57,24 @@ give a reason; it is shown cut short and with addresses and paths hidden.
 - Pull down, or **Refresh**, to read again at once. After the first read only what changed is fetched. If
   qBittorrent cannot be reached, the last list stays with its age and a **Retry** button.
 
+## What a torrent is for
+
+When a Sonarr, Radarr, Lidarr or Readarr is added and has the torrent in its queue, the torrent's row and
+its screen say what it is for: "For: Show Name, S01E02" (or the movie, album or book), with its poster or
+cover and the state of the item in colour, icon and word. Tap that line to open the series, movie, album
+or book; tap the rest of the row to open the torrent. A season pack says "For N items" and lists them
+(five, then "and N more"). With more than one library service added, the line names the service.
+
+The match is made on the torrent's hash alone, against the download ID the library service gives its
+queue entry. The app never guesses from the name, so a torrent you added by hand, or one the library has
+already imported and removed from its queue, shows nothing extra: only torrents that are in a queue are
+matched, and the screen says so. **In a library queue** and **Not in a queue** count the torrents and filter
+the list. If a library service cannot be read, **Not in a queue** and its count are hidden and the screen
+says a queue could not be read, because a torrent that shows nothing may still be in it. With third-party
+artwork off, a generic icon takes the place of the poster. The app asks the library services for no more
+than their queue, which it already reads, and asks qBittorrent for nothing new; while this screen is on
+screen the queue is read about every 4 seconds like the Activity tab.
+
 ## Status
 
 A qBittorrent service has a **Status** button on its page. It shows the qBittorrent version, the
