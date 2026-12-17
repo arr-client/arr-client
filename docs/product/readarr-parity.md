@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 76 |
+| Done | 77 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 84 |
+| Total | 85 |
 
 Left, in one place:
 
@@ -81,6 +81,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Series tab | Books grouped by series in series order, or by release date; read once, only when chosen; a failure says so and keeps the list. | Done | `screens/author_books.dart`; `adapters/series.dart`; `test/widget/author_pages_test.dart`; `test/contract/page_test.dart` | #482 | |
 | Monitor switch and search on each book; edit several books | Each row has cover, release date, state, a monitor switch and a search that asks first; no request per row. Several books are edited from the Books shelf. | Done | `screens/book_row.dart`; `test/widget/author_pages_test.dart` | #482 | |
 | Books as a shelf of covers | A button beside the order choice switches the books between rows and a shelf of portrait covers (rows by default; the choice is remembered for the profile like the library's list or grid): the same order and series groups, the series name above its covers; each cover with its title in full, the year, the place in the series, the state as an icon, a word and its colour; a tap opens the book and a 48 dp menu button has the monitored switch and the search. Two columns at 320 dp, more when wider, one at large text; a lazy grid for each group. | Done | `packages/modules/readarr/lib/src/screens/book_covers.dart`, `books_layout.dart`, `author_books.dart`; `packages/core/lib/src/preferences/covers_layout.dart`; `packages/modules/readarr/test/widget/book_covers_test.dart`; `packages/core/test/preferences/preferences_repository_test.dart` group albums layout; `docs/decisions/2026-12-16-readarr-book-covers-toggle.md` | #708 | No new read or write: the books and series are the ones the page reads. The rows stay and are the default. |
+| Filter the books of an author to Missing, Monitored or Unmonitored, with counts | Chips above the books: All, Missing, Monitored and Unmonitored, each with its count ("Missing 4") and a spoken label ("Missing, 4 books"), each at least 48 dp high and wrapping at large text. Missing is released, monitored and without a file; selected, it has the Missing colour, an icon and the word. A line says "N of M books" while a filter is on. The filter applies to the rows, to the shelf of covers and to the series groups (a series heading stays only when one of its books matches, with its "N of M books on disk" unchanged). A filter that matches nothing says "No missing books" (or the same for Monitored and Unmonitored) with a button Show all; when the books shown are saved ones that could not be read again it says they may be out of date and never says "No missing books"; when the books could not be read there are no chips. The filter is kept per author while the app runs (every author starts on All). | Done | `packages/modules/readarr/lib/src/screens/book_filter.dart`, `author_books.dart`; `packages/modules/readarr/test/widget/book_filter_test.dart`, `book_filter_logic_test.dart`; `docs/decisions/2026-12-17-readarr-book-filter.md` | #757 | No new read or write: the counts are of the books the page read, which is every book of the author (the read is not paged). The choice is not saved between runs; the rows or covers choice is. Widget tests only; the release check **Filter the books** is unticked. |
 | Monitored switch, search automatically, refresh, rescan | Reverts on refusal; commands followed. | Done | `screens/readarr_actions.dart`; `test/widget/author_actions_test.dart`; `test/contract/command_test.dart`, `monitor_test.dart` | none | |
 | Monitor option of an author | `POST bookshelf` from the edit sheet. | Done | `adapters/manage.dart` `applyMonitorOption`; `test/contract/monitor_test.dart` | none | |
 | Edit quality profile, metadata profile, tags | Only the changed fields. | Done | `adapters/manage.dart` `edit`; `test/contract/edit_test.dart` | none | No path field. |

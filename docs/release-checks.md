@@ -2606,9 +2606,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 33 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 34 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Previous and next author**, **Book page**.
+1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2653,6 +2653,15 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   back, and the choice is still there after the app is closed and an author opened again. With artwork
   switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads the book, author, year
   and state as one button: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Filter the books.** On an author with many books of mixed state, look at the chips above the books.
+  Expect All, Missing, Monitored and Unmonitored, each with its count ("Missing 4"), at least 48 dp high and
+  wrapping at large text with no word cut off. Tap **Missing**: the chip turns red with an icon and the
+  word, only the released, monitored books without a file stay, and a line says "N of M books". The same
+  with **By series** (a series heading with no matching book is left out) and with **Covers**. A filter that
+  matches nothing says "No missing books" with **Show all**; with the server stopped and the page showing
+  saved data it says the books may be out of date instead. Leave the author and come back: the filter is
+  still there until the app is closed. Themes: [ ], [ ], [ ]. TalkBack reads each chip with its count and
+  whether it is selected: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].

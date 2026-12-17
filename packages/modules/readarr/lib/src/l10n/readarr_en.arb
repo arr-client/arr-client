@@ -744,6 +744,81 @@
   "@orderByReleaseDate": {"description": "Choice that lists the books of an author newest first."},
   "orderBySeries": "By series",
   "@orderBySeries": {"description": "Choice that groups the books of an author by series."},
+  "bookFilterGroup": "Filter the books",
+  "@bookFilterGroup": {
+    "description": "Spoken name of the row of chips that filter the books of an author."
+  },
+  "bookFilterAll": "All",
+  "@bookFilterAll": {
+    "description": "Name of the filter that shows every book of an author."
+  },
+  "bookFilterMissing": "Missing",
+  "@bookFilterMissing": {
+    "description": "Name of the filter that shows the books that are released, monitored and have no file."
+  },
+  "bookFilterMonitored": "Monitored",
+  "@bookFilterMonitored": {
+    "description": "Name of the filter that shows the monitored books of an author."
+  },
+  "bookFilterUnmonitored": "Unmonitored",
+  "@bookFilterUnmonitored": {
+    "description": "Name of the filter that shows the books of an author that are not monitored."
+  },
+  "bookFilterChip": "{name} {count}",
+  "@bookFilterChip": {
+    "description": "Text of a filter chip over the books of an author: the name of the filter and how many books match it.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "bookFilterSpoken": "{name}, {count, plural, one{1 book} other{{count} books}}",
+  "@bookFilterSpoken": {
+    "description": "Spoken label of a filter chip over the books of an author: the name of the filter and how many books match it.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "bookFilterCount": "{shown} of {total} books",
+  "@bookFilterCount": {
+    "description": "How many of the books read from the server a filter shows. Only the books that were read are counted.",
+    "placeholders": {
+      "shown": {"type": "int", "format": "decimalPattern"},
+      "total": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "bookFilterCountStale": "{shown} of {total} books, from the books saved earlier, which may be out of date",
+  "@bookFilterCountStale": {
+    "description": "How many of the saved books a filter shows, when the books could not be read again.",
+    "placeholders": {
+      "shown": {"type": "int", "format": "decimalPattern"},
+      "total": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "bookFilterNoneMissing": "No missing books",
+  "@bookFilterNoneMissing": {
+    "description": "Shown when the Missing filter matches none of the books that were read."
+  },
+  "bookFilterNoneMonitored": "No monitored books",
+  "@bookFilterNoneMonitored": {
+    "description": "Shown when the Monitored filter matches none of the books that were read."
+  },
+  "bookFilterNoneUnmonitored": "No unmonitored books",
+  "@bookFilterNoneUnmonitored": {
+    "description": "Shown when the Unmonitored filter matches none of the books that were read."
+  },
+  "bookFilterNoneStale": "None of the saved books matches {name}. The books could not be read again, so this may be out of date.",
+  "@bookFilterNoneStale": {
+    "description": "Shown when a filter matches none of the saved books and the books could not be read again, so no book is called absent.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookFilterShowAll": "Show all",
+  "@bookFilterShowAll": {
+    "description": "Button that turns the filter of the books off."
+  },
   "seriesPosition": "Book {position} of the series",
   "@seriesPosition": {"description": "Place of a book in its series, as the server writes it.", "placeholders": {"position": {"type": "String"}}},
   "seriesOnDisk": "{count, plural, one{{onDisk} of 1 book on disk} other{{onDisk} of {count} books on disk}}",
