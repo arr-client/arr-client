@@ -446,6 +446,35 @@ void main() {
     );
   }
 
+  testWidgets('shows an agent that is not a plain name as Unknown app', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await _Harness.start(tester, size: const Size(400, 6000));
+    harness.server.stats = _seed();
+    harness.server.apps = [
+      _app(indexerAppName('Sonarr (apikey=abcdef)'), 5),
+      _app(indexerAppName('passkey=0123456789abcdef0123456789abcdef'), 4),
+      _app(indexerAppName('me@example.com'), 3),
+      _app(indexerAppName('192.168.1.5'), 2),
+      _app(indexerAppName('Radarr/5.0 apikey=0123456789abcdef'), 1),
+    ];
+    await harness.pump(tester);
+
+    expect(find.text('Unknown app'), findsWidgets);
+    expect(find.text('Radarr'), findsWidgets);
+    expect(find.textContaining('apikey'), findsNothing);
+    expect(find.textContaining('passkey'), findsNothing);
+    expect(find.textContaining('example.com'), findsNothing);
+    expect(find.textContaining('192.168'), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp('apikey|passkey|example|192')),
+      findsNothing,
+    );
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
   testWidgets('says so when no app asked in the period', (tester) async {
     final harness = await _Harness.start(tester, size: const Size(400, 6000));
     harness.server.stats = _seed();

@@ -172,4 +172,11 @@ IndexerEvent _event(JsonObject record) {
   );
 }
 
-String? _queryType(String? type) => indexerAppName(type?.toLowerCase());
+String? _queryType(String? type) => switch (type?.trim().toLowerCase()) {
+  'search' => 'search',
+  'tv-search' || 'tvsearch' => 'tv',
+  'movie' || 'movie-search' || 'moviesearch' => 'movie',
+  'music' || 'music-search' || 'audio' => 'music',
+  'book' || 'book-search' => 'book',
+  _ => null,
+};

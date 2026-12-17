@@ -111,8 +111,9 @@ period and shows it read only.
   same numbers, for a screen reader too.
 - By app: which app asked your indexers (Sonarr, Radarr, Lidarr, Readarr, or Prowlarr itself), with
   its queries and grabs in words. Prowlarr records the app as a user agent such as `Sonarr/4.0.1`; the
-  app shows only the name and adds the versions of one app together. An agent it cannot name shows as
-  Unknown app. The addresses of the clients are not shown. Where no app asked in the period, the screen
+  app shows only the name and adds the versions of one app together. Anything that is not a plain product
+  name (a value with an equals sign, an at sign, an address, a long token, a path or odd characters) is
+  shown as Unknown app, because such a value could hold a key or an address. The addresses of the clients are not shown. Where no app asked in the period, the screen
   says so.
 - A failed query is one of the queries, not an extra one: an indexer with 4 queries of which 1 failed
   shows 25 % failed. The average response covers the queries and feed checks Prowlarr timed.
@@ -130,7 +131,7 @@ the other events that worked and red for anything that failed; the word Succeede
 always written too. A kind of event the app does not know shows the name the server gives it.
 
 A search or grab also says **Asked by** the app that sent it, what kind of search it was (general,
-TV, movie, music or book) and how long the indexer took. A time of two seconds or more is written
+TV, movie, music or book; any other kind is left out) and how long the indexer took. A time of two seconds or more is written
 **Slow**, with a warning colour and an icon. Anything Prowlarr did not record is left out, never shown
 as zero. **Asked by** chips under the filters list the apps found in the events already loaded and
 filter them on the phone, without asking Prowlarr again; the line under them says how many of the

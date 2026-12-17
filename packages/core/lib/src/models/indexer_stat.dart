@@ -42,18 +42,22 @@ final class IndexerStat {
 
 const appNameLongest = 40;
 
-final _productToken = RegExp(r'^([^\s/]+)/\S');
-
 final _whitespace = RegExp(r'\s+');
+
+final _plainName = RegExp(r'^[A-Za-z0-9][A-Za-z0-9 ._-]*$');
+
+final _hasLetter = RegExp(r'[A-Za-z]');
+
+final _looksLikeSecret = RegExp(r'\d{6,}|[A-Za-z0-9]{16,}|\d+\.\d+\.\d+\.\d+');
 
 String? indexerAppName(String? agent) {
   final text = (agent ?? '').replaceAll(_whitespace, ' ').trim();
-  if (text.isEmpty) return null;
-  final name = _productToken.firstMatch(text)?.group(1) ?? text;
-  final runes = name.runes;
-  return runes.length > appNameLongest
-      ? String.fromCharCodes(runes.take(appNameLongest))
-      : name;
+  final slash = text.indexOf('/');
+  final name = (slash < 0 ? text : text.substring(0, slash)).trim();
+  if (name.isEmpty || name.length > appNameLongest) return null;
+  if (!_plainName.hasMatch(name) || !_hasLetter.hasMatch(name)) return null;
+  if (_looksLikeSecret.hasMatch(name)) return null;
+  return name;
 }
 
 final class IndexerAppStat {

@@ -29,7 +29,7 @@ class _HistoryTabState extends ConsumerState<HistoryTab>
   @override
   bool get wantKeepAlive => true;
 
-  var _apps = const <String>{};
+  var _apps = const <String, String>{};
 
   @override
   Widget build(BuildContext context) {
@@ -58,9 +58,9 @@ class _HistoryView extends ConsumerWidget {
 
   final ProwlarrSource source;
   final IndexerHistoryFilter filter;
-  final Set<String> apps;
+  final Map<String, String> apps;
   final ValueChanged<IndexerHistoryFilter> onFilter;
-  final ValueChanged<Set<String>> onApps;
+  final ValueChanged<Map<String, String>> onApps;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -242,23 +242,25 @@ class _Filters extends ConsumerWidget {
   }
 }
 
-List<IndexerEvent> appFiltered(List<IndexerEvent> events, Set<String> apps) =>
-    apps.isEmpty
+List<IndexerEvent> appFiltered(
+  List<IndexerEvent> events,
+  Map<String, String> apps,
+) => apps.isEmpty
     ? events
     : [
         for (final event in events)
-          if (event.app != null && apps.contains(appKey(event.app!))) event,
+          if (event.app != null && apps.containsKey(appKey(event.app!))) event,
       ];
 
 String appKey(String app) => app.toLowerCase();
 
-List<String> appsOf(List<IndexerEvent> events, Set<String> chosen) {
+List<String> appsOf(List<IndexerEvent> events, Map<String, String> chosen) {
   final names = <String, String>{};
   for (final event in events) {
     if (event.app case final app?) names.putIfAbsent(appKey(app), () => app);
   }
-  for (final key in chosen) {
-    names.putIfAbsent(key, () => key);
+  for (final MapEntry(:key, :value) in chosen.entries) {
+    names.putIfAbsent(key, () => value);
   }
   final sorted = names.entries.toList()
     ..sort((a, b) {
@@ -276,8 +278,8 @@ class _Apps extends StatelessWidget {
   });
 
   final List<IndexerEvent> events;
-  final Set<String> chosen;
-  final ValueChanged<Set<String>> onChanged;
+  final Map<String, String> chosen;
+  final ValueChanged<Map<String, String>> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -305,11 +307,15 @@ class _Apps extends StatelessWidget {
               for (final app in apps)
                 WrappingChip.filter(
                   label: serverText(app) ?? '',
-                  selected: chosen.contains(appKey(app)),
+                  selected: chosen.containsKey(appKey(app)),
                   onSelected: (on) => onChanged(
                     on
-                        ? {...chosen, appKey(app)}
-                        : chosen.difference({appKey(app)}),
+                        ? {...chosen, appKey(app): app}
+                        : {
+                            for (final entry in chosen.entries)
+                              if (entry.key != appKey(app))
+                                entry.key: entry.value,
+                          },
                   ),
                 ),
             ],
@@ -374,15 +380,6 @@ class _More extends StatelessWidget {
   }
 }
 
-String _kindKey(String type) => switch (type) {
-  'search' => 'search',
-  'tv-search' || 'tvsearch' => 'tv',
-  'movie' || 'movie-search' || 'moviesearch' => 'movie',
-  'music' || 'music-search' || 'audio' => 'music',
-  'book' || 'book-search' => 'book',
-  _ => 'other',
-};
-
 class _EventTile extends StatelessWidget {
   const _EventTile(
     this.event, {
@@ -432,8 +429,7 @@ class _EventTile extends StatelessWidget {
       else if (event.indexerId case final id?)
         strings.historyIndexerNumber(id),
       if (serverText(event.app) case final app?) strings.historyAskedBy(app),
-      if (event.queryType case final type?)
-        strings.historySearchKind(_kindKey(type), serverText(type) ?? type),
+      if (event.queryType case final type?) strings.historySearchKind(type),
       if (serverText(event.query) case final query?)
         strings.historyQueryText(query),
       if (serverText(event.title) case final title?)

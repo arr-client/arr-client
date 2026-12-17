@@ -95,22 +95,26 @@ void main() {
         });
 
         expect(event.app, 'Sonarr');
-        expect(event.queryType, 'tv-search');
+        expect(event.queryType, 'tv');
         expect(event.elapsedMs, 12000);
       },
     );
 
-    test('an unknown agent is kept whole, trimmed and capped', () async {
+    test('a plain unknown name is kept, anything else is no app', () async {
       expect(
         (await _read({'source': '  My own script  '})).app,
         'My own script',
       );
       expect((await _read({'source': 'Radarr/5.0'})).app, 'Radarr');
-      final long = await _read({'source': 'x' * 500});
-      expect(long.app, hasLength(appNameLongest));
-      final emoji = await _read({'source': '🎬' * 100});
-      expect(emoji.app!.runes, hasLength(appNameLongest));
-      expect(emoji.app!.runes.every((rune) => rune == 0x1F3AC), isTrue);
+      for (final odd in [
+        'x' * 500,
+        'Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota',
+        '\u{1F3AC}' * 100,
+        'Sonarr (apikey=abcdef)',
+        'me@example.com',
+      ]) {
+        expect((await _read({'source': odd})).app, isNull, reason: odd);
+      }
     });
 
     test(
@@ -290,15 +294,21 @@ void main() {
       expect(indexerAppName('Lidarr/1'), 'Lidarr');
     });
 
-    test('keeps an unknown agent whole and survives odd input', () {
+    test('keeps a plain unknown name and survives odd input', () {
       expect(indexerAppName('My Custom App'), 'My Custom App');
       expect(indexerAppName('  A \n B\t'), 'A B');
       expect(indexerAppName(''), isNull);
       expect(indexerAppName('   '), isNull);
       expect(indexerAppName(null), isNull);
-      expect(indexerAppName('/'), '/');
-      expect(indexerAppName('Name/'), 'Name/');
-      expect(indexerAppName('é' * 100), hasLength(appNameLongest));
+      expect(indexerAppName('/'), isNull);
+      expect(indexerAppName('Sonarr/'), 'Sonarr');
+      expect(indexerAppName('\u00e9' * 100), isNull);
+      expect(indexerAppName('A' * 40), isNull);
+      expect(indexerAppName('Word ' * 8 + 'end'), isNull);
+      expect(
+        indexerAppName('Word ' * 7 + 'end'),
+        'Word Word Word Word Word Word Word end',
+      );
     });
   });
 }

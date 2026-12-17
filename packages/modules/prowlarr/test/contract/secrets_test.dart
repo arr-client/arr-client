@@ -252,6 +252,76 @@ void main() {
     },
   );
 
+  group('an agent, a source or a kind that is not a plain name', () {
+    final attacks = <String>[
+      'Sonarr (apikey=abcdef)',
+      'passkey=0123456789abcdef0123456789abcdef',
+      'apikey=0123456789abcdef0123456789abcdef0123',
+      'me@example.com',
+      '192.168.1.5',
+      'user:pass@host/x',
+      '\u202eSonarr\u202c',
+      'Sonarr\u200f',
+      '0123456789abcdef0123456789abcdef0123456789abcdef',
+      'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N',
+      '/home/user/.config/Prowlarr/config.xml',
+      r'C:\Users\someone\AppData\key.txt',
+      '\u0405\u043e\u043d\u0430rr\u0430',
+      'tv-search apikey=abc',
+      'x' * 80,
+    ];
+
+    for (final attack in attacks) {
+      test('is shown as no app: ${attack.length} characters', () async {
+        final wire = <String, Object?>{
+          'page': 1,
+          'pageSize': 50,
+          'totalRecords': 1,
+          'records': [
+            {
+              'id': 1,
+              'indexerId': 1,
+              'date': '2026-12-09T11:00:37Z',
+              'successful': true,
+              'eventType': 'indexerQuery',
+              'data': {
+                'source': attack,
+                'queryType': attack,
+                'elapsedTime': '5',
+              },
+            },
+          ],
+        };
+        final harness = Harness()
+          ..server.routes['GET history'] = jsonAnswer(wire)
+          ..server.routes['GET indexerstats'] = jsonAnswer({
+            'indexers': <Object?>[],
+            'userAgents': [
+              {'userAgent': attack, 'numberOfQueries': 2, 'numberOfGrabs': 1},
+            ],
+          });
+
+        final printed = await _printed(() async {
+          final event = (await succeed(
+            harness.history.page(const IndexerHistoryFilter()),
+          )).items.single;
+          final report = await succeed(
+            (harness.indexers as IndexerStatistics).indexerReport(
+              from: DateTime.utc(2026, 11),
+              to: DateTime.utc(2026, 12),
+            ),
+          );
+          expect(event.app, isNull);
+          expect(event.queryType, isNull);
+          expect(report.apps.single.app, isNull);
+          expect(report.apps.single.queries, 2);
+        });
+
+        _expectKept(harness, printed);
+      });
+    }
+  });
+
   test('the kept copy of the indexers carries no setting', () async {
     final wire = records(fixture('indexer'));
     for (final record in wire) {

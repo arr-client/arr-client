@@ -505,6 +505,71 @@ void main() {
     },
   );
 
+  testWidgets('shows nothing of a source or a kind that is not a plain name', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    const attacks = [
+      'Sonarr (apikey=abcdef)',
+      'passkey=0123456789abcdef0123456789abcdef',
+      'me@example.com',
+      '192.168.1.5',
+      'user:pass@host/x',
+      '\u202eSonarr\u202c',
+      'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N',
+    ];
+    final rows = _rows();
+    for (final (index, row) in rows.indexed) {
+      row['data'] = {
+        ...(row['data']! as Map<String, Object?>),
+        'source': attacks[index],
+        'queryType': attacks[index + 3],
+      };
+    }
+    final server = _Server()..pages['1'] = _page(rows, total: 4);
+    await _open(tester, server: server);
+
+    final shown = _shown(tester);
+    final labels = [
+      for (final node in tester.allWidgets)
+        if (node case Semantics(:final properties)) properties.label ?? '',
+    ].join('\n');
+    for (final attack in attacks) {
+      expect(shown, isNot(contains(attack)));
+      expect(labels, isNot(contains(attack)));
+    }
+    expect(shown, isNot(contains('0123456789abcdef')));
+    expect(find.textContaining('Asked by'), findsNothing);
+    expect(find.text('Asked by'), findsNothing);
+    expect(find.byType(FilterChip, skipOffstage: false), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('keeps the name of a chosen app when a reload drops it', (
+    tester,
+  ) async {
+    final server = _Server()..pages['1'] = _page(asked(), total: 4);
+    await _open(tester, server: server);
+    await tester.tap(find.widgetWithText(FilterChip, 'Lidarr'));
+    await tester.pumpAndSettle();
+
+    server.pages['1'] = _page([
+      for (final row in _rows())
+        {
+          ...row,
+          'data': {
+            ...(row['data']! as Map<String, Object?>),
+            'source': 'Other',
+          },
+        },
+    ], total: 4);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Searches'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilterChip, 'Lidarr'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'lidarr'), findsNothing);
+  });
+
   testWidgets('leaves a field out where the server did not send it', (
     tester,
   ) async {
@@ -586,8 +651,7 @@ void main() {
         final rows = asked();
         rows[0]['data'] = {
           ...(rows[0]['data']! as Map<String, Object?>),
-          'source':
-              'A-Very-Long-Application-Name-Without-Spaces/1.0 and more text',
+          'source': 'Long-Application-Name-Without-Spaces/1.0 and more text',
         };
         final server = _Server()
           ..pages['1'] = _page(rows, total: 8, pageSize: 4);
