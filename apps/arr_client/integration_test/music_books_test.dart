@@ -156,7 +156,13 @@ void main() {
     await app.waitForPoster(find.byType(CustomScrollView).hitTestable());
     expect(find.text('Tidewater #1'), findsOneWidget);
     expect(find.textContaining('2011'), findsWidgets);
-    expect(find.text(shared.stateDownloaded), findsOneWidget);
+    expect(find.text(shared.stateDownloaded), findsWidgets);
+    await app.reveal(find.text('Tidewater'));
+    final strip = find.byType(ListView);
+    expect(find.text('Book 1 of 2'), findsOneWidget);
+    expect(within(strip, find.text('Distant Shore')), findsOneWidget);
+    expect(within(strip, find.text('This book')), findsOneWidget);
+    expect(within(strip, find.text(shared.stateDownloaded)), findsOneWidget);
     for (final fact in [
       find.text('/fake/books/Ada Quill/Copper Almanac.epub'),
       find.textContaining('EPUB'),
@@ -168,13 +174,18 @@ void main() {
       find.text('Copper Almanac, pocket edition'),
       find.textContaining('Paperback'),
     ]) {
-      await app.reveal(fact.first);
+      await app.reveal(fact);
     }
     await app.back();
 
     await app.tap(find.text('Distant Shore'));
     await app.waitFor(find.text('An overview of Distant Shore.'));
-    expect(find.text(shared.stateMissing), findsOneWidget);
+    expect(find.text(shared.stateMissing), findsWidgets);
+    await app.reveal(find.text('Tidewater'));
+    expect(
+      within(find.byType(ListView), find.text('Copper Almanac')),
+      findsOneWidget,
+    );
     await app.reveal(find.text(readarr.noFiles));
     expect(find.text(shared.retry), findsNothing);
     expect(books.writes, isEmpty);
