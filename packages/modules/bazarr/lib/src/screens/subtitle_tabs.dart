@@ -161,6 +161,11 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                 state: shown,
                 controller: ref.read(provider.notifier),
                 storageKey: storageKey,
+                days: DayGrouping<SubtitleHistoryEvent>(
+                  dateOf: (event) => event.when,
+                  flagged: (event) => event.blacklisted,
+                  flaggedText: strings.historyDayBlacklisted,
+                ),
                 header: HistoryStatsStrip(source: widget.source),
                 onRefresh: () => unawaited(
                   ref
@@ -182,6 +187,7 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                 },
                 row: (event) => HistoryEventTile(
                   event: event,
+                  byDay: true,
                   onTap: () => _open(event.mediaRef),
                   onBlacklist:
                       canBlacklist(event) && isCurrentSource(event, events)

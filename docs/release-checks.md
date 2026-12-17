@@ -2230,11 +2230,11 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 38 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 39 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **Previous and next artist**, **Album page**, **Track file card**.
+   **Artist page**, **Previous and next artist**, **Filter the albums**, **Album page**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
@@ -2291,6 +2291,14 @@ rename**, **Preview retag** and **Delete a track file**.
   album. **List** goes back, and the choice is still there after the app is closed and the artist opened
   again. With artwork switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads
   the album, type, year, state and tracks as one button: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Filter the albums.** On an artist with many albums of mixed state, look at the chips above the
+  discography. Expect All, Missing, Monitored and Unmonitored, each with its count ("Missing 4"), at least
+  48 dp high and wrapping at large text with no word cut off. Tap **Missing**: the chip turns red with an
+  icon and the word, only the released, monitored albums that lack tracks stay, a group with none is left
+  out, and a line says "N of M albums". Missing also lists partly downloaded and downloading albums (orange and purple rows, not red), so it can hold more than the server's Wanted list for that artist. The same in the wall of covers. A filter that matches nothing says
+  "No missing albums" with **Show all**; with the server stopped and the page showing saved data it says
+  the albums may be out of date instead. Open another artist: it starts on All. Themes: [ ], [ ], [ ].
+  TalkBack reads each chip with its count and whether it is selected: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Album page.** Open an album. Expect a link to its artist, the monitored switch, the search and
   interactive search, "N of M tracks on disk" with a bar under the header (green when complete, orange otherwise, hidden without tracks), Details (genres, rating, total length, edition in use, disambiguation
   and secondary types, where the server sends them), the links, **Change edition** when there is more than
@@ -2606,9 +2614,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 34 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 35 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**.
+1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2665,6 +2673,17 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
+- [ ] **Series of a book.** Open a book that belongs to a series of several books, with some of them in the
+  library and some not, then a book of no series. Expect a **Series** section with the series name and
+  **Book N of M**, a strip of portrait covers in series order, each with its place, title and state as an
+  icon, a word and a colour (Downloaded green, Missing red, Downloading purple), the open book marked
+  **This book** and in its place; a tap on any other book opens it, a book the phone has not saved
+  (open a book from the Calendar before its author) shows its place and **State not read** and still opens,
+  and a book of no series shows no section. A
+  series of more than 40 books shows 39 and the open book, with how many more there are. Switch the
+  network off and pull to refresh: the strip stays with its age and **Retry**. With artwork switched off
+  the covers show the position number. Themes: [ ], [ ], [ ]. TalkBack reads place, title and state as one
+  button: [ ]. 200%: [ ]. 300%: [ ].
 
 ### Actions
 
@@ -2871,12 +2890,12 @@ download on.
 
 ### Prowlarr: what is left to run
 
-All 30 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 31 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Prowlarr page and tile**, **Indexers board**, **Summary, sort and find**.
 2. **Search**, **Kinds and filters**, **Result facts**, **Filter the found results**, **Seeder badges**, **Next 100**, **Empty and failing**.
 3. **Grab one**, **Grab with a chosen client**, **Refused grabs**, **Grab again**, **Grab several**, **An expired result**.
-4. **Statistics**, **History**, **Setup**, **Status**.
+4. **Statistics**, **History**, **History by day**, **Setup**, **Status**.
 5. **A server that is down**, **An old Prowlarr**, **Update over v0.6.0-beta.1**, **Notifications**.
 6. **TalkBack** and **300%** on every step that names them, once, on the phone.
 
@@ -2944,6 +2963,12 @@ The steps that only a real server can answer are **Grab one** to **An expired re
   client, time and Succeeded or Failed in words. **History of this indexer** from an indexer. **Asked by** the app, the kind of search and **Took** the time
   (#727); a time of 2 seconds or more says **Slow** with a warning icon; the **Asked by** chips filter the loaded rows and say "N of M loaded". Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **History by day (#732).** A heading for each day, **Today** and **Yesterday** with the date (or the date alone with relative dates off), above rows that
+  show the time only. The heading says how many events of that day are loaded ("14 events loaded so far" while **Show older** is there, "14 events" when
+  every event is loaded) and, where some failed, "2 failed" with an icon. Tap **Show older**: the counts grow and no heading repeats at the seam. Choose a
+  kind, **Failures only** or an **Asked by** app: the counts follow the rows left. Swipe by headings with TalkBack: each heading is read whole, with its
+  counts, and is not a button; a row is read with the full date. Near midnight: an event just after and one just before sit under different headings.
+  Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Setup.** Applications (kind, sync level, on, tags, a problem in orange or red), Download clients (protocol, on, priority) and Tags (what uses
   each). No key, password or address shows. A section that fails offers a retry and the rest stays. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Status.** From the Prowlarr page: version, database, health, scheduled tasks, updates and events with a level filter. No root folders and no disk
@@ -3174,13 +3199,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 45 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 46 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Match words, release names and the order**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
-4. **History**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
+4. **History**, **History by day**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
 5. **The Subtitles block on a series, an episode and a film**, **A server that is down**, **Bazarr 1.5**, **A wrong key and a wrong address**,
    **Update over the previous release**.
 6. **TalkBack** and **300%** on every step that names them, once, on the phone.
@@ -3236,8 +3261,8 @@ The steps that only a real server and a working provider can answer are **Search
   matches and what does not. An empty answer is worded and offers **Providers**. **Search again** asks again. TalkBack: [ ]. 200%: [ ].
 - [ ] **Match words, release names and the order (#722).** In the manual search each candidate starts with a coloured chip and a percentage: Good match
   (80% and over, green, check icon), Fair match (60% to 79%, orange, warning icon) or Weak match (under 60%, red, error icon), then the provider, the
-  language, the release name (further releases on lines beginning "Also"), the uploader when Bazarr sent one, and what matches. The line above the list
-  writes the bands, and "Your video" names the file of the title, to compare with the release names; with no path from Bazarr it is left out. Best match
+  language, the release name (up to two further releases on lines beginning "Also", then **Show N more releases** and **Show fewer releases**), the uploader when Bazarr sent one, and what matches. The line above the list
+  writes the bands, and "Your video" names the file of the title, to compare with the release names (a very long name is cut in the middle and keeps its extension); with no path from Bazarr, or a path ending in a slash, it is left out. Best match
   first is the default; **Server order** restores Bazarr's order. A score outside 0 to 100 shows "Score: N" with no colour. A long release name wraps.
   Download still names its language and provider. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one item per row, starting with the match word). 200%: [ ]. 300%: [ ].
 - [ ] **Download one candidate.** Choose one for a language that has no file: it is sent at once, with no question, and reads "requested" for that candidate, once. A refused one can be tried again; one with no answer
@@ -3279,6 +3304,13 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **History.** Newest first, each event a badge with an icon and words (Deleted, Downloaded, Downloaded by hand, Upgraded, Uploaded, Synchronized,
   Translated; an unknown one reads Other with Bazarr's own description), the language, provider, score and Bazarr's time text. Blacklisted and Can be
   upgraded tags. Filters by action, language and provider narrow the loaded events. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **History by day (#732).** A heading for each day, the date only and never **Today** or **Yesterday** (the day is the server's own), above rows
+  that show the time only. The heading says how many events of that day are loaded ("14 events loaded so far" while **Show more** is there, "14 events"
+  when every event is loaded) and, where some are blacklisted, "2 blacklisted" with an icon. Bazarr gives no time zone: the day is the date Bazarr printed,
+  so compare it with Bazarr's own History, ideally with the server in another time zone than the phone: no Today or Yesterday appears. A date more than a day ahead, or with a four-digit year, sits under **Date not given**. An event whose time Bazarr printed in another form sits under **Date not
+  given** and keeps Bazarr's text. Tap **Show more**: the counts grow and no heading repeats at the seam. Choose an action, language or provider: the
+  counts follow the rows left. TalkBack reads each heading whole and not as a button, and a row with the full date. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ]. 300%: [ ].
 - [ ] **Blacklist tab.** Movies and episodes: title, language, provider and time. An episode entry opens its series. TalkBack: [ ]. 200%: [ ].
 - [ ] **Providers.** Each provider as a coloured badge with an icon and a word: Good, Throttled (with Bazarr's reason and when it tries again), Not
   working, Status unknown; throttled first. Nothing resets or edits one. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -3801,6 +3833,14 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Third-party artwork off.** With third-party artwork turned off, the title page shows no banner and nothing is fetched from image.tmdb.org for it. Traffic: [ ].
 - [ ] **A long synopsis.** The synopsis folds to four lines with **Show more**, opens in full and folds again with **Show less**; at 300% text on a narrow phone nothing is cut off. TalkBack: [ ].
 - [ ] **Trailer and teaser.** On a title whose server lists a YouTube trailer, **Watch the trailer on YouTube** asks first, **Cancel** opens nothing and **Open** opens YouTube or the browser outside the app. A title with no YouTube video shows no button. TalkBack: [ ].
+
+## Needs attention band on Home (#725): device checklist
+
+- [ ] **The band with a service down, one signed out and one with a health error.** On Home, above the tiles, a band says Needs attention with the number of rows; each row has an icon, words and the service's name, red before orange, then by name. Cannot be reached has Try again; Signed out says Fix sign-in and opens that service's settings; a health row opens the service page, where the same number of errors is listed. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the heading is announced when the number of rows changes, not on every refresh; a row is read as what is wrong, then the service). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Downloads, requests and torrents.** With a failed download in Sonarr and another in Radarr, one row says "2 downloads need attention" with both names and opens Activity with the Warning filter on, listing exactly those two. With Seerr as an account that approves requests, "N requests waiting for approval" opens its request list; with an errored torrent in qBittorrent, "N torrents with an error" opens its page. TalkBack: [ ].
+- [ ] **More than five rows.** With six causes, five rows show and "1 more" opens the Overview, where it shows the sixth and Show fewer; at 150% text and more only two rows show, with the button for the rest. TalkBack: [ ].
+- [ ] **All clear, and not before.** With every service healthy the band is one green line with a check icon, "Everything is working, read at" the time. While the app starts it says "Checking your services" and never the green line; with one service switched off it is left out; with every service switched off there is no band. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+- [ ] **Profile switching.** Switch to a profile whose services are all well: the band changes to the green line, and back. TalkBack: [ ].
 
 ## How to run them
 
