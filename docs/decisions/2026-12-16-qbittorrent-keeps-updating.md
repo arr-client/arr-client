@@ -1,0 +1,12 @@
+---
+date: 2026-12-16
+title: "The qBittorrent list, torrent screen, service page and Home counters read again every 4 seconds while shown, backing off to 30 seconds after failures (#723)"
+---
+
+- Interval: 4 seconds after the last read finished, the same as the library queue, so the torrent rows move at the pace of the queue rows beside them. qBittorrent's own web page refreshes about every 1.5 seconds; 4 seconds is kept for battery and data, and a read of `sync/maindata` with a `rid` is small after the first.
+- Back-off: the wait doubles after each failed read, 4, 8, 16 then 30 seconds (the ceiling), and goes back to 4 seconds after the first good read. The next read is scheduled only when the one before has finished, so a slow server never gets a second request on top and there is no tight retry loop. Failure is any read that does not answer well (unreachable, refused, malformed, list too large).
+- When it reads: only while the screen is on screen, no other route covers it, the shell tab is the current one, and the app is in the foreground (inactive counts as foreground, hidden and paused do not). It stops when the screen is left or covered or the app goes to the background, with no timer left, and reads once on return. The first wait after opening is the full 4 seconds because opening already read.
+- What it reads: no new request. The Torrents screen and a torrent screen use the existing `TorrentFeed` and its `rid` (one shared read per server, joined if one is running); a torrent screen also repeats the details, files and trackers reads of the tabs that exist. The service page and Home read the existing `clientBoardProvider` summary, and a pull that arrives while a poll runs joins it instead of asking again. The allow-list of reads and the login is unchanged; qBittorrent stays read only (FR-031, decision of 2026-12-11) and no notification is sent.
+- Pull to refresh still reads at once and restarts the wait.
+- A failed read keeps the last list or counts and says how old they are, as before; a poll never shows a loading state over data. The speed graph gets one point per read (and a gap for a failed one); a pull and a poll never add two points, because the board shares one read, so the 10-minute and 600-reading window of the 2026-12-16 speed graph decision is unchanged except that "no timer" there no longer holds while the page is shown.
+- Not built: polling in the background, a setting for the interval, a notification, polling when the service page is not visible.

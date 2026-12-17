@@ -14,7 +14,7 @@ import 'torrent_detail_controllers.dart';
 import 'torrent_detail_parts.dart';
 import 'torrent_look.dart';
 
-class TorrentDetailScreen extends StatelessWidget {
+class TorrentDetailScreen extends ConsumerWidget {
   const TorrentDetailScreen({
     required this.reader,
     required this.feed,
@@ -29,31 +29,50 @@ class TorrentDetailScreen extends StatelessWidget {
   final String hash;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strings = QbittorrentLocalizations.of(context);
     final key = PartKey(reader, hash);
     final header = TorrentHeader(feed: feed, hash: hash);
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(strings.torrentDetailTitle),
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [
-              Tab(text: strings.torrentDetailTabDetails),
-              Tab(text: strings.torrentDetailTabFiles),
-              Tab(text: strings.torrentDetailTabTrackers),
+    Future<bool> poll() async {
+      final parts = [
+        if (ref.read(torrentDetailsProvider(key).exists))
+          ref.read(torrentDetailsProvider(key).notifier),
+        if (ref.read(torrentFilesProvider(key).exists))
+          ref.read(torrentFilesProvider(key).notifier),
+        if (ref.read(torrentTrackersProvider(key).exists))
+          ref.read(torrentTrackersProvider(key).notifier),
+      ];
+      final answers = await Future.wait([
+        ref.read(torrentListProvider(feed).notifier).poll(),
+        for (final part in parts) part.reload(quiet: true),
+      ]);
+      return !answers.contains(false);
+    }
+
+    return VisiblePoller(
+      poll: poll,
+      child: DefaultTabController(
+        length: 3,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(strings.torrentDetailTitle),
+            bottom: TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              tabs: [
+                Tab(text: strings.torrentDetailTabDetails),
+                Tab(text: strings.torrentDetailTabFiles),
+                Tab(text: strings.torrentDetailTabTrackers),
+              ],
+            ),
+          ),
+          body: TabBarView(
+            children: [
+              DetailsTab(partKey: key, header: header),
+              FilesTab(partKey: key, header: header),
+              TrackersTab(partKey: key, header: header),
             ],
           ),
-        ),
-        body: TabBarView(
-          children: [
-            DetailsTab(partKey: key, header: header),
-            FilesTab(partKey: key, header: header),
-            TrackersTab(partKey: key, header: header),
-          ],
         ),
       ),
     );

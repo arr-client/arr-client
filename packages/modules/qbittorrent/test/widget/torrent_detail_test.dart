@@ -167,7 +167,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('reads each tab once however often it is switched to', (
+    testWidgets('reads a tab on opening and on a poll, not on a switch', (
       tester,
     ) async {
       final server = _recordedServer('5.3.1');
@@ -179,9 +179,9 @@ void main() {
 
       int reads(String name) =>
           server.paths.where((p) => p == 'api/v2/torrents/$name').length;
-      expect(reads('properties'), 1);
-      expect(reads('files'), 1);
-      expect(reads('trackers'), 1);
+      expect(reads('properties'), 2);
+      expect(reads('files'), 2);
+      expect(reads('trackers'), 2);
     });
 
     testWidgets('leaving the screen and coming back reads again', (
