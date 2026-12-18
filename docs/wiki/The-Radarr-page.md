@@ -19,8 +19,10 @@ Open a Radarr service from its tile on Home. While movies are missing, the tile 
   release first (the digital release, else the physical, else in cinemas; a movie with no date goes last),
   up to 8 cards. Each card has the poster (a plain placeholder when third-party artwork is off in
   Settings), the title and year, "Released" and the year, and a red card, icon and the word Missing. A line
-  says how many are missing in all; that figure is what Radarr counts, so it can include a movie that is
-  already in the queue, which the shelf leaves out because it is in Downloading now. **See all missing**
+  gives the total of the Wanted list, "N on the Wanted list, including movies not out yet or in the
+  queue". That is the figure Radarr counts: it also counts a monitored movie that is not out yet and a
+  movie already in the queue, which the shelf leaves out (the first is Unreleased, the second is in
+  Downloading now), so it can be larger than the cards. **See all missing**
   opens the Wanted list. Tap a card for the movie. **Search** under a card asks Radarr to search for that
   one movie, as the search button of a Wanted row does, and says so; while it is being sent the button
   reads Searching and cannot be tapped again. A movie that is not out yet is not here. The block is not on

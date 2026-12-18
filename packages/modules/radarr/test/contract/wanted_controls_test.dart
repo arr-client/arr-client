@@ -186,6 +186,14 @@ void main() {
         expect(page.total, recorded['totalRecords']);
         expect(page.items, hasLength(records(recorded['records']).length));
         expect(_query(harness, 'wanted/missing')['pageSize'], ['50']);
+        expect(
+          page.items.where((item) => item.state == ItemState.missing).length,
+          lessThan(page.total!),
+        );
+        expect(
+          page.items.where((item) => item.state == ItemState.unreleased),
+          isNotEmpty,
+        );
       });
     }
   });

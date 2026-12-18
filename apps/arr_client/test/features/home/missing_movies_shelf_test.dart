@@ -214,7 +214,7 @@ void main() {
     );
 
     expect(find.text('Missing'), findsWidgets);
-    expect(find.text('12 missing'), findsOneWidget);
+    expect(find.textContaining('12 on the Wanted list'), findsOneWidget);
     expect(find.text('See all missing'), findsOneWidget);
     expect(find.text('Movie 1 (2024)'), findsOneWidget);
     expect(find.text('Released 2026'), findsWidgets);
@@ -254,6 +254,41 @@ void main() {
     await _finish(tester, home);
   });
 
+  testWidgets('the total can exceed the cards and says what it counts', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home, server) {
+        server.missing = [
+          _movie(1, DateTime(2026, 11, 25), instanceId: home.ids['Movies']),
+          _movie(
+            2,
+            DateTime(2027, 3, 1),
+            state: ItemState.unreleased,
+            instanceId: home.ids['Movies'],
+          ),
+          _movie(
+            3,
+            DateTime(2026, 11, 20),
+            state: ItemState.downloading,
+            instanceId: home.ids['Movies'],
+          ),
+        ];
+        server.missingTotal = 3;
+      },
+    );
+
+    expect(
+      find.text(
+        '3 on the Wanted list, including movies not out yet or in the queue',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(DashboardCard, skipOffstage: false), findsOneWidget);
+    await _finish(tester, home);
+  });
+
   testWidgets('the poster is portrait, two to three', (tester) async {
     final home = await _open(
       tester,
@@ -281,7 +316,7 @@ void main() {
       },
     );
 
-    expect(find.text('400 missing'), findsOneWidget);
+    expect(find.textContaining('400 on the Wanted list'), findsOneWidget);
     expect(find.byType(DashboardCard, skipOffstage: false), findsNWidgets(8));
     expect(find.text('Movie 9 (2024)', skipOffstage: false), findsNothing);
     expect(find.text('Movie 8 (2024)', skipOffstage: false), findsOneWidget);

@@ -57,9 +57,13 @@ class MissingBlock extends ConsumerWidget {
         ),
         if (items.isNotEmpty) ...[
           HomeNote(
-            strings.dashboardMissingCount(
-              total < items.length ? items.length : total,
-            ),
+            items.first is Movie
+                ? strings.dashboardMissingWantedCount(
+                    total < items.length ? items.length : total,
+                  )
+                : strings.dashboardMissingCount(
+                    total < items.length ? items.length : total,
+                  ),
           ),
           DashboardRail(
             children: [
