@@ -13,6 +13,9 @@ List<MediaImage> readImages(Object? json) => [
     for (final image in json.whereType<JsonObject>()) ?_image(image),
 ];
 
+List<MediaImage> embeddedAlbumImages(JsonObject record) =>
+    readImages(objectIn(record, 'album')['images']);
+
 List<MediaImage> readArtistImages(Object? json, int artistId) => switch (json) {
   [] => [
     MediaImage(
