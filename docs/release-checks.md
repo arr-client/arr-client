@@ -2422,8 +2422,8 @@ rename**, **Preview retag** and **Delete a track file**.
   and removes an entry after a confirmation. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **History album covers (#778).** Activity, History of a Lidarr service at 320 dp: each event shows the
   square cover of its album beside the event word and its icon in the state colour (Download failed in the
-  error colour); an event whose album has no picture keeps its event icon; the artist's and the album's
-  history show the same. Switch third-party artwork off: placeholders only, and the server log shows no
+  error colour); an event whose album has no picture keeps its event icon; the album's history shows
+  covers too, while an artist's history keeps its event icons where the server sends no album. Switch third-party artwork off: placeholders only, and the server log shows no
   picture request. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the cover is not read, the row reads as before).
   200%: [ ] (and 300%: nothing clipped).
 - [ ] **Wanted.** Missing and Cutoff unmet; the sort keys and both directions; monitored or unmonitored;

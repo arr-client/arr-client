@@ -30,8 +30,11 @@ and the app asks for no image. When the server sent no picture for a movie, the 
 event icon.
 
 A Lidarr history row shows the square cover of its album, in the History tab and in the history of an
-artist or an album, beside the event word and icon. With third-party artwork off a placeholder shows and
-the app asks for no image; an event whose album has no picture keeps its event icon.
+album, beside the event word and icon. The history of an artist keeps its event icons where the server
+sends no album with it. With third-party artwork off a placeholder shows and the app asks for no image;
+an event whose album has no picture keeps its event icon. When the album's images are all of other
+kinds (for example only a disc image), the row still takes the cover place and shows a placeholder album
+icon, with the state-colour icon beside the title.
 
 **Mark as failed** on a grab asks first. The server records the download as failed and adds the
 release to its blocklist; its own settings decide whether it then looks for another release. Items in
