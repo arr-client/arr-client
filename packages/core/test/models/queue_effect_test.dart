@@ -95,6 +95,48 @@ void main() {
     }
   });
 
+  test('a failed or unreachable entry that is importing needs attention', () {
+    for (final status in [
+      QueueStatus.failed,
+      QueueStatus.downloadClientUnavailable,
+    ]) {
+      expect(
+        QueueEffect.of(_entry(TrackedState.importing, status: status)),
+        QueueEffect.needsAttention,
+        reason: '$status',
+      );
+    }
+    expect(
+      QueueEffect.severityOf(
+        _entry(TrackedState.importing, status: QueueStatus.failed),
+      ),
+      QueueSeverity.error,
+    );
+    expect(
+      QueueEffect.of(
+        _entry(
+          TrackedState.importing,
+          status: QueueStatus.warning,
+          messages: ['x'],
+        ),
+      ),
+      QueueEffect.downloading,
+    );
+    for (final status in [QueueStatus.completed, QueueStatus.downloading]) {
+      expect(
+        QueueEffect.of(_entry(TrackedState.importing, status: status)),
+        QueueEffect.downloading,
+        reason: '$status',
+      );
+    }
+    expect(
+      QueueAlerts.of([
+        _entry(TrackedState.importing, status: QueueStatus.failed),
+      ]),
+      const QueueAlerts(warnings: 0, errors: 1),
+    );
+  });
+
   test('a download Sonarr warns about, with its messages, will not import', () {
     for (final severity in [QueueSeverity.warning, QueueSeverity.error]) {
       expect(
