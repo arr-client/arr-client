@@ -31,9 +31,20 @@ the list. A result stays when its title or indexer holds every word (capitals do
 the chosen protocol. This only hides results already found: nothing is asked of Prowlarr, and the count
 says how many of the found ones are shown.
 
+**Kind.** Each result starts with a small outlined tile with an icon and a word for what it is, read from the
+categories the indexer gave it: **Movies**, **TV**, **Audio**, **Books**, or **Other** for console, PC, adult and
+anything else. The tile is grey like the page: red, purple, green and orange are kept for state. A result the indexer
+gave no category has no tile and is never called Other; the **Categories** line under the title keeps the exact
+subcategory. When the results are of more than one kind, a row of chips above the list, **All kinds** and one chip per
+kind found, each with how many of the found results are of it ("Movies 12"), narrows the list. The chips work together
+with the protocol chips, **Hide dead** and the words box, and the line "N of M results shown" says how many show. They
+only hide results already found, on your phone: nothing is asked of Prowlarr or the indexers. If nothing is left the
+page says which kind it was and **Show all results** takes the filters off. A result you ticked in select mode stays
+ticked when a filter hides it, a line says how many are hidden, and only the results shown are grabbed.
+
 **Seeders.** A torrent result is tinted, edged and marked in words, with an icon: **No seeders** (0, red),
-**Few seeders** (1 to 4, orange) or **Well seeded** (5 and over, green). The mark is the first thing read aloud for the
-row. A result for which the indexer sent no number, and every Usenet result, has no mark: no number is not the same as
+**Few seeders** (1 to 4, orange) or **Well seeded** (5 and over, green). The mark is read aloud for the row after the
+kind. A result for which the indexer sent no number, and every Usenet result, has no mark: no number is not the same as
 nobody seeding. The button **What the seeder badges mean**, above the results, opens a sentence saying what each band is;
 it starts closed and TalkBack says whether it is open. The number is the indexer's claim and can be out of date. The chip **Hide dead** hides the
 No seeders results and says how many it hides; it only hides results already found, and nothing is asked of Prowlarr.
