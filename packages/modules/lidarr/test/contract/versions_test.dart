@@ -489,6 +489,22 @@ void main() {
           }
         });
 
+        test('the track files count those below the quality cutoff', () async {
+          final raw = server.list('trackfile_album_2');
+
+          final files = await ok(harness.library.files(albumRef(2)));
+
+          final flagged = raw.where(
+            (record) => record['qualityCutoffNotMet'] == true,
+          );
+          expect(files.belowCutoff, flagged.length);
+          expect(files.belowCutoff, version == '2.0.7.3849' ? 0 : 5);
+          expect(
+            files.where((file) => file.qualityCutoffNotMet).map((f) => f.id),
+            flagged.map((record) => record['id']),
+          );
+        });
+
         test('a stored album cover is read from the API', () async {
           final albums = (await ok(harness.library.children(artistRef(1))))
               .cast<Album>();

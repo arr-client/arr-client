@@ -129,6 +129,12 @@ class _AlbumBody extends ConsumerWidget {
                     unawaited(context.push<void>(itemRoute(artist).location)),
               ),
             _Header(sources: sources, album: album),
+            AlbumUpgradeLine(
+              sources: sources,
+              album: album,
+              tracks: tracks,
+              isStale: isStale,
+            ),
             const SizedBox(height: 16),
             LidarrActions(
               sources: sources,

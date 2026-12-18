@@ -137,6 +137,54 @@ class LidarrActions extends ConsumerWidget {
   }
 }
 
+class AlbumUpgradeLine extends ConsumerWidget {
+  const AlbumUpgradeLine({
+    required this.sources,
+    required this.album,
+    required this.tracks,
+    required this.isStale,
+    super.key,
+  });
+
+  final LidarrSources sources;
+
+  final Album album;
+
+  final ViewState<List<Track>> tracks;
+
+  final bool isStale;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final read = switch (tracks) {
+      ViewData(:final value) => value,
+      ViewLoading() || ViewError() => null,
+    };
+    if (read == null) return const SizedBox.shrink();
+    final files = [for (final track in read) ?track.file];
+    final below = files.belowCutoff;
+    if (below == 0) return const SizedBox.shrink();
+    final target = MediaTarget(album.ref);
+    final key = (sources, target);
+    final busy = ref.watch(
+      lidarrActionsProvider(
+        key,
+      ).select((state) => state.commands[CommandAction.search]?.busy ?? false),
+    );
+    final canSearch = sources.commands.supports(CommandAction.search, target);
+    return UpgradeLine(
+      below: below,
+      total: files.length,
+      title: [?album.parentTitle, album.title].join(' - '),
+      onSearch: !canSearch || isStale || busy
+          ? null
+          : () => unawaited(
+              _startCommand(context, ref, key, CommandAction.search),
+            ),
+    );
+  }
+}
+
 Future<void> _startCommand(
   BuildContext context,
   WidgetRef ref,

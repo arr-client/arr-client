@@ -84,3 +84,7 @@ final class MediaFile {
 
   final String? audioBitDepth;
 }
+
+extension BelowCutoff on Iterable<MediaFile> {
+  int get belowCutoff => where((file) => file.qualityCutoffNotMet).length;
+}

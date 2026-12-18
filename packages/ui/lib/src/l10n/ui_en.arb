@@ -320,6 +320,23 @@
   "@newEpisode": {"description": "Read by screen readers for the marker on an episode that arrived since its series was last opened."},
   "caughtUp": "Caught up",
   "@caughtUp": {"description": "State of a series whose aired episodes are all downloaded and none arrived since it was last opened."},
+  "upgradeBelowOfTotal": "{count} of {total} files below the quality cutoff",
+  "@upgradeBelowOfTotal": {
+    "description": "Line on an album page: how many of its files on disk are below the quality cutoff, so the server would take an upgrade.",
+    "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "upgradeBelowCount": "{count, plural, one{{count} file below the quality cutoff} other{{count} files below the quality cutoff}}",
+  "@upgradeBelowCount": {
+    "description": "Line on a book page: how many of its files are below the quality cutoff, so the server would take an upgrade.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "upgradeSearch": "Search for upgrades",
+  "@upgradeSearch": {"description": "Button: have the server search for better releases of an item whose files are below the quality cutoff."},
+  "upgradeSearchOf": "Search for upgrades, {title}",
+  "@upgradeSearchOf": {
+    "description": "Read by screen readers for the upgrade search button, with the name of the item.",
+    "placeholders": {"title": {"type": "String"}}
+  },
   "monitored": "Monitored",
   "@monitored": {"description": "The server watches for this item."},
   "notMonitored": "Not monitored",
