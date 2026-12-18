@@ -20,6 +20,7 @@ final class TorrentSnapshot {
     required this.categories,
     required this.tags,
     required this.server,
+    this.serverReported = true,
   });
 
   final List<Torrent> items;
@@ -37,6 +38,8 @@ final class TorrentSnapshot {
   final List<String> tags;
 
   final ServerState server;
+
+  final bool serverReported;
 }
 
 final class TorrentStore {
@@ -141,6 +144,7 @@ final class TorrentStore {
       categories: (categories.toList()..sort()),
       tags: (tags.toList()..sort()),
       server: ServerState.of(_server),
+      serverReported: _server.isNotEmpty,
     );
   }
 }

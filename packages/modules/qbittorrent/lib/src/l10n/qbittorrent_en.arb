@@ -839,5 +839,133 @@
         "type": "String"
       }
     }
+  },
+  "torrentsStripDown": "Down {speed} ({limit})",
+  "@torrentsStripDown": {
+    "description": "Strip above the torrent list: the download speed now and its limit, already worded.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentsStripUp": "Up {speed} ({limit})",
+  "@torrentsStripUp": {
+    "description": "Strip above the torrent list: the upload speed now and its limit, already worded.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentsStripLimit": "limit {speed}",
+  "@torrentsStripLimit": {
+    "description": "Strip above the torrent list: a speed limit that is set.",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentsStripNoLimit": "no limit",
+  "@torrentsStripNoLimit": {
+    "description": "Strip above the torrent list: no speed limit is set."
+  },
+  "torrentsStripConnected": "Connected",
+  "@torrentsStripConnected": {
+    "description": "Strip above the torrent list: the client is connected."
+  },
+  "torrentsStripFirewalled": "Firewalled",
+  "@torrentsStripFirewalled": {
+    "description": "Strip above the torrent list: the client is behind a firewall."
+  },
+  "torrentsStripDisconnected": "Disconnected",
+  "@torrentsStripDisconnected": {
+    "description": "Strip above the torrent list: the client has no connection."
+  },
+  "torrentsStripUnknown": "Connection not reported",
+  "@torrentsStripUnknown": {
+    "description": "Strip above the torrent list: the server did not say whether it is connected."
+  },
+  "torrentsStripFirewalledMeaning": "qBittorrent is firewalled; other peers may not be able to reach it, so torrents may download and seed slowly.",
+  "@torrentsStripFirewalledMeaning": {
+    "description": "Strip above the torrent list: what a firewalled client means."
+  },
+  "torrentsStripDisconnectedMeaning": "qBittorrent has no connection; torrents cannot download or seed.",
+  "@torrentsStripDisconnectedMeaning": {
+    "description": "Strip above the torrent list: what a disconnected client means."
+  },
+  "torrentsStripAgeUnderAMinute": "As read less than a minute ago",
+  "@torrentsStripAgeUnderAMinute": {
+    "description": "Strip above the torrent list: the last good read was moments ago while a later read failed."
+  },
+  "torrentsStripAgeMinutes": "{count, plural, =1{As read 1 minute ago} other{As read {count} minutes ago}}",
+  "@torrentsStripAgeMinutes": {
+    "description": "Strip above the torrent list: age of the last good read, in minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsStripAgeHours": "{count, plural, =1{As read 1 hour ago} other{As read {count} hours ago}}",
+  "@torrentsStripAgeHours": {
+    "description": "Strip above the torrent list: age of the last good read, in hours.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsStripAgeDays": "{count, plural, =1{As read 1 day ago} other{As read {count} days ago}}",
+  "@torrentsStripAgeDays": {
+    "description": "Strip above the torrent list: age of the last good read, in days.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "torrentsStripLabel": "{connection}. Down {down}, up {up}",
+  "@torrentsStripLabel": {
+    "description": "Spoken label of the strip above the torrent list.",
+    "placeholders": {
+      "connection": {
+        "type": "String"
+      },
+      "down": {
+        "type": "String"
+      },
+      "up": {
+        "type": "String"
+      }
+    }
+  },
+  "torrentsStripLabelStale": "{connection}. Down {down}, up {up}. {age}",
+  "@torrentsStripLabelStale": {
+    "description": "Spoken label of the strip above the torrent list when the last read failed, with its age.",
+    "placeholders": {
+      "connection": {
+        "type": "String"
+      },
+      "down": {
+        "type": "String"
+      },
+      "up": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
   }
 }
