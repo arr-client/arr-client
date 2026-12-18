@@ -29,6 +29,7 @@ final class Listing<T> {
     this.loadingMore = false,
     this.moreFailure,
     this.titles = const {},
+    this.unread = const {},
   });
 
   final DateTime? readAt;
@@ -51,6 +52,8 @@ final class Listing<T> {
 
   final Map<DiscoveryRef, DiscoveryTitle> titles;
 
+  final Set<DiscoveryRef> unread;
+
   Listing<T> firstOf(bool Function(T item) wanted) {
     final at = items.indexWhere(wanted);
     if (at <= 0) return this;
@@ -72,6 +75,7 @@ final class Listing<T> {
     required bool loadingMore,
     required ServiceFailure? moreFailure,
     Map<DiscoveryRef, DiscoveryTitle>? titles,
+    Set<DiscoveryRef>? unread,
     DateTime? readAt,
   }) => Listing(
     readAt: readAt ?? this.readAt,
@@ -84,6 +88,7 @@ final class Listing<T> {
     loadingMore: loadingMore,
     moreFailure: moreFailure,
     titles: titles ?? this.titles,
+    unread: unread ?? this.unread,
   );
 }
 
@@ -112,6 +117,12 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
   var _reads = 0;
   final _titles = <DiscoveryRef, DiscoveryTitle>{};
   final _reading = <DiscoveryRef>{};
+  final _waiting = <DiscoveryRef>[];
+  final _unread = <DiscoveryRef>{};
+  final _wanters = <DiscoveryRef, Set<Object>>{};
+  var _active = 0;
+
+  static const titleReadLimit = 4;
 
   @override
   ViewState<Listing<T>> build() {
@@ -153,6 +164,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
 
   Future<void> reload() async {
     if (!ref.mounted) return;
+    _unread.clear();
     var upTo = 1;
     switch (state) {
       case ViewData(:final value):
@@ -171,6 +183,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
 
   Future<void> restart() async {
     if (!ref.mounted) return;
+    _unread.clear();
     state = const ViewLoading();
     await _read(1);
   }
@@ -268,6 +281,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     loadingMore: listing.loadingMore,
     moreFailure: listing.moreFailure,
     titles: Map.unmodifiable(_titles),
+    unread: Set.unmodifiable(_unread),
   );
 
   void _readTitles(List<T> items) {
@@ -281,15 +295,50 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     }
   }
 
+  void wantTitle(DiscoveryRef wanted, Object owner) {
+    if (_titles.containsKey(wanted) || _unread.contains(wanted)) return;
+    _wanters.putIfAbsent(wanted, () => {}).add(owner);
+    if (!_reading.add(wanted)) return;
+    _waiting.add(wanted);
+    scheduleMicrotask(_readWaiting);
+  }
+
+  void unwantTitle(DiscoveryRef wanted, Object owner) {
+    if (!ref.mounted) return;
+    final owners = _wanters[wanted];
+    if (owners == null) return;
+    owners.remove(owner);
+    if (owners.isNotEmpty) return;
+    _wanters.remove(wanted);
+    if (_waiting.remove(wanted)) _reading.remove(wanted);
+  }
+
+  void _readWaiting() {
+    if (!ref.mounted) return;
+    while (_active < titleReadLimit && _waiting.isNotEmpty) {
+      _active++;
+      unawaited(
+        _readTitle(_waiting.removeAt(0)).whenComplete(() {
+          _active--;
+          _readWaiting();
+        }),
+      );
+    }
+  }
+
   Future<void> _readTitle(DiscoveryRef wanted) async {
     final answer = await source.guard(() => source.discovery.detail(wanted));
     if (!ref.mounted) return;
     _reading.remove(wanted);
-    if (answer case Ok(:final value)) {
-      _titles[wanted] = value;
-      if (state case ViewData(value: final listing, :final staleness)) {
-        state = ViewData(_named(listing), staleness: staleness);
-      }
+    _wanters.remove(wanted);
+    switch (answer) {
+      case Ok(:final value):
+        _titles[wanted] = value;
+      case Err():
+        _unread.add(wanted);
+    }
+    if (state case ViewData(value: final listing, :final staleness)) {
+      state = ViewData(_named(listing), staleness: staleness);
     }
   }
 }

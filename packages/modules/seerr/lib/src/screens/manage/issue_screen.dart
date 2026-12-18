@@ -42,6 +42,29 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
     super.dispose();
   }
 
+  DiscoveryTitle? _readTitle(Issue issue, {required bool watch}) {
+    final source = widget.source;
+    final list = issueListProvider(source);
+    if (ref.read(list.exists)) {
+      final listed = watch ? ref.watch(list) : ref.read(list);
+      if (listed case ViewData(:final value)) {
+        if (value.titles[issue.mediaRef] case final cached?) return cached;
+      }
+    }
+    final key = (source, issue.mediaRef);
+    final read = watch
+        ? ref.watch(issueTitleProvider(key))
+        : ref.read(issueTitleProvider(key));
+    return read.value;
+  }
+
+  String _name(Issue issue, {required bool watch}) {
+    final strings = SeerrLocalizations.of(context);
+    return serverText(issue.title) ??
+        _readTitle(issue, watch: watch)?.title ??
+        issueTitle(strings, issue);
+  }
+
   Future<void> _refresh() => ref.read(issueProvider(_key).notifier).reload();
 
   Future<void> _comment(Issue issue) async {
@@ -53,7 +76,7 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
       final confirmed = await showConfirmDialog(
         context,
         title: strings.commentAgainTitle,
-        target: issueTitle(strings, issue),
+        target: _name(issue, watch: false),
         consequence: strings.commentUnknown,
         confirmLabel: strings.sendAgain,
         destructive: false,
@@ -85,7 +108,7 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
 
   Future<void> _setStatus(Issue issue, IssueStatus status) async {
     final strings = SeerrLocalizations.of(context);
-    final name = issueTitle(strings, issue);
+    final name = _name(issue, watch: false);
     final source = widget.source;
     final id = widget.id;
     final sending = ref
@@ -171,13 +194,35 @@ class _IssueScreenState extends ConsumerState<IssueScreen> {
       IssueStatus.resolved => (IssueStatus.open, strings.reopenIssue),
       IssueStatus.unknown => null,
     };
+    final read = _readTitle(issue, watch: true);
     return [
-      Text(issueTitle(strings, issue), style: theme.textTheme.titleLarge),
-      Text(issueTypeLabel(strings, issue.type)),
-      if (issueScope(strings, issue) case final scope?) Text(scope),
-      if (reporter != null) Text(strings.reportedBy(reporter)),
-      Text(formatMoment(context, issue.createdAt)),
-      IssueStatusLine(issue.status),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IssuePoster(
+            source: widget.source,
+            mediaRef: issue.mediaRef,
+            title: read,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _name(issue, watch: true),
+                  style: theme.textTheme.titleLarge,
+                ),
+                IssueTypeChip(issue.type),
+                if (issueScope(strings, issue) case final scope?) Text(scope),
+                if (reporter != null) Text(strings.reportedBy(reporter)),
+                Text(formatMoment(context, issue.createdAt)),
+                IssueStatusLine(issue.status),
+              ],
+            ),
+          ),
+        ],
+      ),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton(
