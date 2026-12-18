@@ -125,7 +125,7 @@ void main() {
     expect(user.permissions, contains(ServicePermission.manageRequests));
   });
 
-  test('reads each title of a page of issues once', () async {
+  test('reads no title for a page of issues', () async {
     final issue = results('issues').single;
     final http = FakeSeerr()
       ..set(
@@ -143,7 +143,7 @@ void main() {
     final page = valueOf(await requests(http).issues());
 
     expect(page.items, hasLength(2));
-    expect(http.reads('movie/10331'), hasLength(1));
+    expect(http.reads('movie/10331'), isEmpty);
   });
 
   test('routes lead to the screens of the instance', () {
