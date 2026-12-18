@@ -129,9 +129,71 @@ void main() {
     await step(tester);
     expect(find.text('qBittorrent: 90% · Downloading'), findsOneWidget);
 
-    await tester.tap(find.text('Release 1'));
+    await tester.tap(find.text('Open in queue'));
     await step(tester);
     expect(find.text('Queue entry'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('a stuck download says why, in words and with an icon', (
+    tester,
+  ) async {
+    await start(tester);
+    films.items = [
+      entry(
+        1,
+        'Blocked release',
+        status: QueueStatus.completed,
+        trackedState: TrackedState.importBlocked,
+        severity: QueueSeverity.warning,
+        messages: ['No files found are eligible for import'],
+        itemRef: refTo(MediaKind.movie, 7),
+      ),
+      entry(
+        2,
+        'Broken release',
+        status: QueueStatus.failed,
+        trackedState: TrackedState.failed,
+        severity: QueueSeverity.error,
+        messages: ['The download failed'],
+        itemRef: refTo(MediaKind.movie, 7),
+      ),
+    ];
+
+    await badgeReads(tester);
+    await open(tester, MediaKind.movie, 7);
+
+    expect(find.text('Blocked release'), findsOneWidget);
+    expect(find.text('Broken release'), findsOneWidget);
+    expect(find.textContaining('Warning'), findsWidgets);
+    expect(find.textContaining('Error'), findsWidgets);
+    expect(find.text('No files found are eligible for import'), findsOne);
+    expect(find.text('The download failed'), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.text('Open in queue'), findsNWidgets(2));
+    await app.stop(tester);
+  });
+
+  testWidgets('says that the queue could not be read, never that nothing is '
+      'downloading', (tester) async {
+    await start(tester);
+    films.failure = const Unreachable();
+    await open(tester, MediaKind.movie, 7);
+    await tester.pump(interval);
+    await step(tester);
+
+    expect(find.text(title), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
+    expect(find.text('Open in queue'), findsNothing);
+
+    films
+      ..failure = null
+      ..items = [movie(1, 7)];
+    await tester.tap(find.widgetWithText(TextButton, 'Retry'));
+    await step(tester);
+    expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
+    expect(find.text('Release 1'), findsOneWidget);
     await app.stop(tester);
   });
 
@@ -257,7 +319,7 @@ void main() {
     await app.stop(tester);
   });
 
-  testWidgets('without a download client it is empty and reads nothing', (
+  testWidgets('without a download client it still shows the queue entry', (
     tester,
   ) async {
     await start(tester, withClient: false);
@@ -266,7 +328,10 @@ void main() {
     await open(tester, MediaKind.movie, 7);
     await tester.pump(interval * 2);
 
-    expect(find.text(title), findsNothing);
+    expect(find.text(title), findsOneWidget);
+    expect(find.text('Release 1'), findsOneWidget);
+    expect(find.text('50% · 1.5 GiB left · 5 min remaining'), findsOneWidget);
+    expect(client.reads, 0);
     await app.stop(tester);
   });
 
@@ -314,24 +379,39 @@ void main() {
     await app.stop(tester);
   });
 
-  testWidgets('fits large text', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final semantics = tester.ensureSemantics();
-    await start(tester, size: const Size(320, 640));
-    films.items = [
-      movie(1, 7, downloadId: 'abc'),
-      movie(2, 7, downloadId: 'abc'),
-      movie(3, 7),
-    ];
-    client.torrents = [torrent('abc', eta: const Duration(days: 3))];
+  for (final (brightness, scale) in [
+    for (final brightness in Brightness.values)
+      for (final scale in [1.0, 2.0, 3.0]) (brightness, scale),
+  ]) {
+    testWidgets('fits large text at $scale in $brightness', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final semantics = tester.ensureSemantics();
+      await start(tester, size: const Size(320, 640));
+      films.items = [
+        movie(1, 7, downloadId: 'abc'),
+        movie(2, 7, downloadId: 'abc'),
+        entry(
+          3,
+          'Stuck release',
+          status: QueueStatus.failed,
+          trackedState: TrackedState.failed,
+          severity: QueueSeverity.error,
+          messages: ['The download failed with a long reason'],
+          itemRef: refTo(MediaKind.movie, 7),
+        ),
+      ];
+      client.torrents = [torrent('abc', eta: const Duration(days: 3))];
 
-    await badgeReads(tester);
-    await open(tester, MediaKind.movie, 7);
+      await badgeReads(tester);
+      await open(tester, MediaKind.movie, 7);
 
-    expect(find.text(title), findsOneWidget);
-    await expectAccessibleThroughout(tester);
-    semantics.dispose();
-    await app.stop(tester);
-  });
+      expect(find.text(title), findsOneWidget);
+      await expectAccessibleThroughout(tester);
+      semantics.dispose();
+      await app.stop(tester);
+    });
+  }
 }
