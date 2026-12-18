@@ -69,6 +69,15 @@ profile needs a movie or series service to link.
   **Downloads and upgrades** gives the number of movie and episode subtitles Bazarr downloaded for
   today and the 6 days before, and for today and the 30 days before (downloads, manual downloads
   and upgrades, as Bazarr counts them; the earliest day counts only from the current time of day).
+  Under each period is a chart with a bar for each day Bazarr sent, as it sent the date (no Today or
+  Yesterday): movies are a solid bar and episodes a striped bar on top, with a legend in words and
+  icons, so the two never rely on colour. A day with no downloads shows a small tick; a day Bazarr
+  sent no count for shows a dot and is counted in words, never as zero. A line gives the total, the
+  number of days and the busiest day ("7 downloads in 7 days, most on 2026-12-10"), which is what a
+  screen reader reads instead of the bars; **Show table** swaps the chart for the date and the
+  movies and episodes of each day. When every day counted nothing the chart says "No subtitles
+  downloaded in the last 7 days"; when Bazarr sent fewer days than the period has, it says "Bazarr
+  sent 3 days". The chart uses the same two reads as the figures.
   Refreshing the list reads them again;
   if Bazarr cannot give them, a line says so and the events still list. The time is the text
   Bazarr gives. A download that is still the file on disk has **Blacklist and delete**, here and in

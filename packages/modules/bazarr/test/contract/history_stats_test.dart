@@ -137,6 +137,81 @@ void main() {
     expect(counts.episodes, 0);
   });
 
+  for (final version in versions) {
+    test('the recorded days of $version add up to the totals', () {
+      for (final name in ['history_stats_week', 'history_stats_month']) {
+        final counts = readDownloadCounts(fixture(name, version));
+
+        expect(
+          counts.days.fold(0, (sum, day) => sum + (day.movies ?? 0)),
+          counts.movies,
+        );
+        expect(
+          counts.days.fold(0, (sum, day) => sum + (day.episodes ?? 0)),
+          counts.episodes,
+        );
+        expect(counts.days.every((day) => day.movies != null), isTrue);
+        expect(
+          counts.days.map((day) => day.date),
+          orderedEquals([...counts.days.map((day) => day.date)]..sort()),
+        );
+      }
+    });
+  }
+
+  test('the recorded week has a day with episodes and zero days', () {
+    final counts = readDownloadCounts(fixture('history_stats_week'));
+
+    expect(counts.days, hasLength(HistoryStatsFrame.week.days));
+    expect(counts.busiest?.total, greaterThan(0));
+    expect(counts.days.any((day) => day.total == 0), isTrue);
+  });
+
+  test('a date with one list only is a gap, never a zero', () {
+    final counts = readDownloadCounts({
+      'movies': [_day('2026-12-01', 2), _day('2026-12-02', 0)],
+      'series': [_day('2026-12-02', 3), _day('2026-12-03', 1)],
+    });
+
+    expect(
+      [for (final day in counts.days) (day.date, day.movies, day.episodes)],
+      [('2026-12-01', 2, null), ('2026-12-02', 0, 3), ('2026-12-03', null, 1)],
+    );
+    expect(counts.movies, 2);
+    expect(counts.episodes, 4);
+  });
+
+  test('a malformed day is left out and the rest are kept in date order', () {
+    final counts = readDownloadCounts({
+      'movies': [
+        _day('2026-12-03', 1),
+        _day('nope', 4),
+        _day('2026-12-02', -1),
+        _day('2026-12-01', 2),
+      ],
+      'series': <Object?>[],
+    });
+
+    expect(counts.days.map((day) => day.date), ['2026-12-01', '2026-12-03']);
+    expect(counts.movies, 3);
+  });
+
+  test('the busiest day is the first of the largest', () {
+    final counts = readDownloadCounts({
+      'movies': [_day('2026-12-01', 1), _day('2026-12-02', 3)],
+      'series': [_day('2026-12-01', 2), _day('2026-12-02', 0)],
+    });
+
+    expect(counts.busiest?.date, '2026-12-01');
+    expect(
+      readDownloadCounts({
+        'movies': [_day('2026-12-01', 0)],
+        'series': <Object?>[],
+      }).busiest,
+      isNull,
+    );
+  });
+
   test('an answer without the lists is malformed', () {
     expect(
       () => readDownloadCounts({'movies': <Object?>[]}),

@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
+import 'package:bazarr/src/screens/history_stats_chart.dart';
 
 import '../contract/support.dart';
 
@@ -179,6 +181,225 @@ void main() {
     expect(server.sent.where((r) => r == 'GET history/stats'), hasLength(2));
     expect(find.text('Today and the 6 days before'), findsOneWidget);
   });
+
+  testWidgets('draws a chart per period with a spoken summary', (tester) async {
+    await _history(tester);
+
+    expect(find.byKey(const ValueKey('downloads-chart')), findsNWidgets(2));
+    expect(
+      find.textContaining('7 downloads in 7 days, most on 2026-12-'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('14 downloads in 31 days, most on 2026-'),
+      findsOneWidget,
+    );
+    expect(find.text('Movies: solid bar'), findsNWidgets(2));
+    expect(find.text('Episodes: striped bar on top'), findsNWidgets(2));
+    expect(find.byIcon(Icons.movie_outlined), findsNWidgets(2));
+    expect(find.byIcon(Icons.tv_outlined), findsNWidgets(2));
+    expect(find.textContaining('Bazarr sent'), findsNothing);
+  });
+
+  testWidgets('the chart bars are the days with zero days kept', (
+    tester,
+  ) async {
+    await _history(tester);
+
+    final chart = tester.widget<CustomPaint>(
+      find.byKey(const ValueKey('downloads-chart')).first,
+    );
+    final painter = chart.painter! as DownloadsPainter;
+
+    expect(painter.days, hasLength(7));
+    expect(painter.days.any((day) => day.total == 0), isTrue);
+    expect(painter.days.fold(0, (sum, day) => sum + day.total), 7);
+  });
+
+  testWidgets('shows the table behind a button and reads each row', (
+    tester,
+  ) async {
+    await _history(tester);
+
+    expect(
+      find.bySemanticsLabel('Show table for Today and the 6 days before'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Show table').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('downloads-table')), findsOneWidget);
+    expect(find.text('Date'), findsOneWidget);
+    expect(find.text('2026-12-10'), findsWidgets);
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^2026-12-10\. Movies: \d+\. Episodes: 2\.$'),
+      ),
+      findsWidgets,
+    );
+    expect(
+      find.bySemanticsLabel('Show chart for Today and the 6 days before'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Show chart'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('downloads-table')), findsNothing);
+    expect(find.byKey(const ValueKey('downloads-chart')), findsNWidgets(2));
+  });
+
+  testWidgets('the table button is at least 48 dp', (tester) async {
+    await _history(tester);
+
+    final size = tester.getSize(find.byType(TextButton).first);
+
+    expect(size.height, greaterThanOrEqualTo(48));
+    expect(size.width, greaterThanOrEqualTo(48));
+  });
+
+  testWidgets('says no subtitles were downloaded instead of an empty chart', (
+    tester,
+  ) async {
+    final server = FakeBazarr();
+    server.routes['GET history/stats?week'] = jsonAnswer({
+      'movies': [
+        for (var day = 1; day <= 7; day++)
+          {'date': '2026-12-0$day', 'count': 0},
+      ],
+      'series': [
+        for (var day = 1; day <= 7; day++)
+          {'date': '2026-12-0$day', 'count': 0},
+      ],
+    });
+    await _history(tester, server: server);
+
+    expect(
+      find.text('No subtitles downloaded in the last 7 days'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('downloads-chart')), findsOneWidget);
+    expect(find.text('0 movies, 0 episodes'), findsOneWidget);
+  });
+
+  testWidgets('says how many days Bazarr sent when the list is short', (
+    tester,
+  ) async {
+    final server = FakeBazarr();
+    server.routes['GET history/stats?week'] = jsonAnswer(_days(1, 2));
+    await _history(tester, server: server);
+
+    expect(find.text('Bazarr sent 1 day'), findsOneWidget);
+    expect(
+      find.text('3 downloads in 1 day, most on 2026-12-15'),
+      findsOneWidget,
+    );
+    expect(find.text('1 movie, 2 episodes'), findsOneWidget);
+  });
+
+  testWidgets('says Bazarr sent no days and draws nothing', (tester) async {
+    final server = FakeBazarr();
+    server.routes['GET history/stats?week'] = jsonAnswer({
+      'movies': <Object?>[],
+      'series': <Object?>[],
+    });
+    await _history(tester, server: server);
+
+    expect(find.text('Bazarr sent 0 days'), findsOneWidget);
+    expect(find.byKey(const ValueKey('downloads-chart')), findsOneWidget);
+    expect(find.text('0 movies, 0 episodes'), findsOneWidget);
+  });
+
+  testWidgets('a day with no count is a gap in words, not a zero', (
+    tester,
+  ) async {
+    final server = FakeBazarr();
+    server.routes['GET history/stats?week'] = jsonAnswer({
+      'movies': [
+        {'date': '2026-12-14', 'count': 1},
+      ],
+      'series': [
+        {'date': '2026-12-14', 'count': 1},
+        {'date': '2026-12-15', 'count': 1},
+      ],
+    });
+    await _history(tester, server: server);
+
+    expect(
+      find.text('1 day has no count and is shown as a dot'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Show table').first);
+    await tester.pumpAndSettle();
+    expect(find.text('No count'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('2026-12-15. Movies: No count. Episodes: 1.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a failed read draws no chart', (tester) async {
+    final server = FakeBazarr();
+    server.routes['GET history/stats?month'] = failedAnswer(
+      const Unreachable(),
+    );
+    await _history(tester, server: server);
+
+    expect(find.byKey(const ValueKey('downloads-chart')), findsNothing);
+    expect(find.text('Show table'), findsNothing);
+    expect(
+      find.textContaining('The download figures could not be read.'),
+      findsOneWidget,
+    );
+  });
+
+  for (final look in _Look.values) {
+    testWidgets(
+      'the chart and the table pass the accessibility guidelines, ${look.name}',
+      (tester) async {
+        await _history(tester, look: look);
+
+        await expectAccessible(tester, bothThemes: false);
+        await tester.tap(find.text('Show table').first);
+        await tester.pumpAndSettle();
+        await expectAccessible(tester, bothThemes: false);
+      },
+    );
+  }
+
+  for (final look in _Look.values) {
+    for (var step = 4; step <= 12; step++) {
+      final scale = step / 4;
+      testWidgets('chart and table fit 320 dp at $scale x text, ${look.name}', (
+        tester,
+      ) async {
+        final server = FakeBazarr();
+        server.routes['GET history/stats?week'] = jsonAnswer({
+          'movies': [
+            {'date': '2026-12-14', 'count': 1},
+          ],
+          'series': [
+            {'date': '2026-12-14', 'count': 1},
+            {'date': '2026-12-15', 'count': 1},
+          ],
+        });
+        await _history(
+          tester,
+          server: server,
+          size: const Size(320, 6000),
+          textScale: scale,
+          look: look,
+        );
+
+        expect(find.byKey(const ValueKey('downloads-chart')), findsWidgets);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Show table').first);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('downloads-table')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   for (final look in _Look.values) {
     for (final scale in [2.0, 3.0]) {
