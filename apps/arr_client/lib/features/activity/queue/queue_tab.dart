@@ -118,6 +118,7 @@ class _QueueListState extends ConsumerState<_QueueList> {
           onShowAgain: () =>
               unawaited(ref.read(seenAlertsProvider.notifier).showAgain()),
         ),
+      if (controlled && all.isNotEmpty) QueueControlsBar(view: view),
       if (all.isNotEmpty)
         DownloadTotalsLine(
           totals: DownloadTotals.of(all, progress),
@@ -126,7 +127,6 @@ class _QueueListState extends ConsumerState<_QueueList> {
             vertical: 8,
           ),
         ),
-      if (controlled && all.isNotEmpty) QueueControlsBar(view: view),
       if (controlled && all.isNotEmpty && rows.isEmpty)
         _NoMatches(
           onClear: () =>

@@ -29,7 +29,7 @@ final class DownloadTotals {
           }
         case QueueEffect.downloading:
           downloading += 1;
-          if (clients.match(item) case final matched?) {
+          if (clients.match(item) case final matched? when _moving(matched)) {
             torrents[(matched.instanceId, matched.hash)] = matched;
           }
         case QueueEffect.none:
@@ -51,6 +51,11 @@ final class DownloadTotals {
       firstDone: first,
     );
   }
+
+  static bool _moving(DownloadProgress torrent) =>
+      torrent.downSpeed > 0 ||
+      torrent.state == DownloadState.downloading ||
+      torrent.state == DownloadState.stalled;
 
   final int downloading;
 

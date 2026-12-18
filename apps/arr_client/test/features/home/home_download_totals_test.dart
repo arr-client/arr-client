@@ -4,8 +4,8 @@ import 'package:arr_client/features/activity/queue/client_progress_controller.da
 import 'package:arr_client/features/activity/queue/download_totals.dart';
 import 'package:arr_client/features/activity/queue/queue_controller.dart';
 import 'package:core/core.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
