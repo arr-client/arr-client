@@ -2249,11 +2249,11 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 41 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 42 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **Previous and next artist**, **Filter the albums**, **Album page**, **Track file card**.
+   **Artist page**, **Previous and next artist**, **Filter the albums**, **Album page**, **Albums below the cutoff**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
@@ -2334,6 +2334,13 @@ rename**, **Preview retag** and **Delete a track file**.
   quality, codec, bit rate, sample rate, bit depth, channels, size, date added, release group, scene name
   and path, leaving out what the server does not send, with **Change quality** and the delete button.
   Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Albums below the cutoff (#780).** Open an album on disk with at least one track file below the
+  quality cutoff: under the state line an orange line with an upgrade icon says "N of M files below the
+  quality cutoff", with **Search for upgrades**, which sends one album search and says it was accepted;
+  the green Downloaded stays. An album whose files all reach the cutoff shows no line; while the tracks
+  load, or when they cannot be read, there is no line either. At 320 dp and at 200% and 300% text the
+  line wraps. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the line is one item with the count, the button reads
+  "Search for upgrades, Artist - Album"). 200%: [ ].
 - [ ] **Change quality.** **Change quality** on a file card, then another quality: it asks first, naming the
   track; cancelling sends nothing. After it the server holds the new quality and the file on disk is
   unchanged. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -2646,9 +2653,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 36 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 37 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
+1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Books below the cutoff**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2711,6 +2718,13 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
+- [ ] **Books below the cutoff (#780).** Open a book with a file below the quality cutoff: under the state
+  line an orange line with an upgrade icon says "1 file below the quality cutoff" (a count for more),
+  with **Search for upgrades**, which sends one book search and says it was accepted; the green
+  Downloaded stays. A book whose files all reach the cutoff shows no line; while the files load, or when
+  they cannot be read, there is no line either. At 320 dp and at 200% and 300% text the line wraps.
+  Themes: [ ], [ ], [ ]. TalkBack: [ ] (the line is one item with the count, the button reads "Search
+  for upgrades, Author - Book"). 200%: [ ].
 - [ ] **Series of a book.** Open a book that belongs to a series of several books, with some of them in the
   library and some not, then a book of no series. Expect a **Series** section with the series name and
   **Book N of M**, a strip of portrait covers in series order, each with its place, title and state as an

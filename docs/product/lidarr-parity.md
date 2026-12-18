@@ -14,11 +14,11 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 75 |
+| Done | 76 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 83 |
+| Total | 84 |
 
 Left, in one place:
 
@@ -90,6 +90,7 @@ Left, in one place:
 | Choose the edition (release) of an album | Chosen from the editions the server lists, after a confirmation that says the files are re-matched; the album is read again first; one `PUT album/{id}`. | Done | `screens/edition_page.dart`, `album_changes.dart`; `adapters/album_editor.dart` `setEdition`; `test/contract/album_page_test.dart`, `versions_test.dart`; `test/widget/album_page_test.dart` | none | Behaviour of Lidarr 3.1.6.5079 seen on a throwaway server is in `docs/decisions/` 2026-12-07 (#416). |
 | Track list by disc with number, title, length, state | Tracks with a file read Downloaded, without a file Missing or Downloading, by the album's date and queue. | Done | `album_detail.dart` `_tracks`, `_TrackRow`; `adapters/library.dart` `_tracks`; `test/contract/library_test.dart` group tracks | none | |
 | Track file: quality, cutoff, codec, bit rate, sample rate, bit depth, channels, size, date added, release group, scene name, path | A card per track file; the cutoff as an icon and words; what the server does not send is left out. | Done | `screens/track_file_card.dart`; `models/media_record.dart` `readFile`; `test/contract/album_page_test.dart`; `test/widget/album_page_test.dart` | none | Release group and scene name were not seen on a real server (they come from a download import). |
+| An album with track files below the quality cutoff says so, with an upgrade search | Under the state line of the album page, when at least one track file has the cutoff flag: an orange line with an upgrade icon and words ("3 of 12 files below the quality cutoff") and **Search for upgrades**, which sends the existing album search (one request, the same as Search automatically). The state and its green stay. No line while the tracks load or when they could not be read; the button is off while the page is stale or the search runs; a file with no flag is not counted. | Done | `packages/ui/lib/src/widgets/upgrade_line.dart`; `packages/core/lib/src/models/media_file.dart` `belowCutoff`; `packages/modules/lidarr/lib/src/screens/lidarr_actions.dart` `AlbumUpgradeLine`; `packages/modules/lidarr/test/widget/album_upgrade_test.dart`; `packages/modules/lidarr/test/contract/album_page_test.dart`, `versions_test.dart`; `packages/ui/test/widgets/upgrade_line_test.dart`; `docs/decisions/2026-12-18-below-cutoff-upgrade-line.md` | #780 | Derived from the files the page already reads: no new request and no new write. No state on library tiles or album rows (needs one read per album). Widget tests only; the release check **Albums below the cutoff** is unticked. |
 | Change the quality of a track file | From the file card, after a confirmation naming the file; the file record is read again first; one `PUT trackfile/editor`. | Done | `screens/quality_page.dart`, `album_changes.dart`; `adapters/album_editor.dart` `setQuality`; `test/contract/album_page_test.dart`, `versions_test.dart` | none | |
 | Delete a track file | Confirmation naming the file; re-checks the list first. | Done | `screens/lidarr_actions.dart` `deleteTrackFile`; `lidarr_api.dart` `deleteTrackFile`; `test/contract/delete_test.dart`; `artist_screens_test.dart` | #136 (closed) | |
 | Album history | Paged history of the album. | Done | `lidarr_api.dart` `albumHistory`; `history_test.dart` | none | |

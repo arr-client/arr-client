@@ -50,6 +50,14 @@ against one.
   length, the edition in use and a button for each link to another
   site (what the server does not send is left out), its tracks by disc with number, length and state, and
   its history.
+- **Below the quality cutoff.** When at least one track file of the album is below the quality cutoff,
+  an orange line with an upgrade icon under the state line says "3 of 12 files below the quality cutoff"
+  (the files the page already read, no new request), with **Search for upgrades**, which starts the same
+  album search as **Search automatically** and says that it was accepted. The green Downloaded stays. An
+  album whose files all reach the cutoff shows no line, and neither does one whose tracks are still
+  loading or could not be read: the app never says that files are at the cutoff when it has not read them.
+  A book page does the same for its files ("1 file below the quality cutoff"). The same albums and books
+  are listed under **Cutoff unmet** in [Wanted](Wanted).
 - **A track's file** has its own card: whether the quality cutoff is met (an icon and words), the quality,
   audio codec, bit rate, sample rate, bit depth, channels, size, date added, release group and scene name
   when Lidarr sends them, and the path. **Change quality** records another quality for the file; it asks
@@ -226,7 +234,9 @@ and no Calibre library was tried. Both are listed as partly verified in
   phone they are not shown. They replace the page, so **Back** returns to where you came from.
 - The **book page** shows the release date, rating, pages, genres, series, disambiguation and links, and the
   description of the monitored edition when the book has none. Each file shows its quality with whether the
-  cutoff is met, the date added, the size and the audio facts the server sends.
+  cutoff is met, the date added, the size and the audio facts the server sends. When a file is below the
+  quality cutoff an orange line under the state line says so ("1 file below the quality cutoff") with
+  **Search for upgrades**, which starts the book search; it is left out while the files are not read.
 - A book that belongs to a series shows a **Series** section on its page: the series name, **Book N of M**
   and a strip of portrait covers in series order, each with its place, title and state in a word, an icon and
   its colour, the open book marked **This book** in its place. A tap on a book opens it; a book this
