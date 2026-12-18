@@ -308,6 +308,15 @@ and no Calibre library was tried. Both are listed as partly verified in
   shortcuts. Missing is red, downloading purple, downloaded green and needs attention orange, each with an
   icon and a word. Missing books counts the monitored authors, from the figures in the author list, so it
   may differ from the Wanted list.
+- **Missing** on the Readarr page, after Downloading now, is a shelf of the books that are out, monitored and
+  not on disk, newest release first, up to 8 cards. Each card has the portrait cover (a plain placeholder
+  when third-party artwork is off in Settings), "Author - Book", the series when the server gives one, the
+  release year, and a red card, icon and the word Missing. A line says how many are missing in all, and
+  **See all missing** opens the Wanted list. Tap a card for the book. **Search** under a card asks Readarr
+  to search for that one book, as the search button of a Wanted row does, and says so; while it is being
+  sent the button reads Searching and cannot be tapped again. A book already in the queue or not out yet is
+  not here. The block is not on the page while nothing is missing; if it cannot be read it says so with
+  **Retry**.
 - **Statistics** (from the Readarr page) shows the totals, books on disk against missing, **Most missing**
   (the ten monitored authors with the most missing books, biggest gap first, each with its count, a red
   bar and a row that opens the author; the counts add up to the missing books figure and the card is left

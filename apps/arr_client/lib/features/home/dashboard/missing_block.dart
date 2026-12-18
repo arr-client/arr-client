@@ -24,6 +24,8 @@ import 'missing_shelf_data.dart';
 
 const _cellWidth = 220.0;
 
+const _bookCellWidth = 180.0;
+
 class MissingBlock extends ConsumerWidget {
   const MissingBlock({required this.instanceId, super.key});
 
@@ -92,6 +94,7 @@ class _MissingCell extends ConsumerWidget {
     final now = ref.read(clockProvider)();
     const state = ItemState.missing;
     final name = wantedItemName(context, strings, item);
+    final width = item is Book ? _bookCellWidth : _cellWidth;
     final String title;
     final String? subtitle;
     final String? when;
@@ -133,6 +136,19 @@ class _MissingCell extends ConsumerWidget {
           images: item.images,
           width: _cellWidth - StateAccent.barWidth,
         );
+      case final Book book:
+        final year = book.releaseDate?.year ?? book.year;
+        title = name;
+        subtitle = book.seriesTitle;
+        when = year == null ? null : strings.dashboardMissingReleased(year);
+        spoken = [?when, ?subtitle].join(', ');
+        thumbnail = PosterThumbnail(
+          instanceId: instanceId,
+          kind: MediaKind.book,
+          images: item.images,
+          title: name,
+          width: width - StateAccent.barWidth,
+        );
       default:
         throw StateError('Not a missing shelf item');
     }
@@ -161,18 +177,20 @@ class _MissingCell extends ConsumerWidget {
             ),
           );
     return SizedBox(
-      width: _cellWidth,
+      width: width,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StateCard(
             tone: state.tone(context),
-            width: _cellWidth,
-            label: strings.dashboardCardLabel(
-              item is Episode ? '$title, $subtitle' : title,
-              spoken,
-              state.stateLabel(ui),
-            ),
+            width: width,
+            label: spoken.isEmpty
+                ? '$title, ${state.stateLabel(ui)}'
+                : strings.dashboardCardLabel(
+                    item is Episode ? '$title, $subtitle' : title,
+                    spoken,
+                    state.stateLabel(ui),
+                  ),
             onTap: () => openItem(context, ref, item.ref, title),
             title: title,
             subtitle: subtitle,

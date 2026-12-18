@@ -1,0 +1,18 @@
+---
+date: 2026-12-17
+title: "The Readarr page has a red Missing shelf of released books with a Search button (#754); it reuses the shelf block of the Sonarr page, the Wanted read and the Wanted search"
+---
+
+The Readarr page listed no missing book; the Statistics card names authors, not books, and cannot search. It now has a Missing block after Downloading now, built from the block of the Sonarr page (#713, `docs/decisions/2026-12-16-sonarr-missing-shelf.md`), not copied.
+
+- Read: no new read shape and no new write. The block uses `missingShelfProvider(instanceId)`, which reads the Wanted list as Wanted does (`ReadarrWantedAdapter.missingBy` with the default order, release date newest first, monitored only), page 1 of 50, in a provider of its own so a slow or failed read never holds up the page. It is read when the block first shows and again by the pull-down (`refreshMoviePage` reloads the shelf only when it exists, so the Radarr and Lidarr pages are unchanged). The adapter also reads the queue first, as for every Wanted read; that is the existing read, not a new request.
+- Missing and released: the shelf keeps a book whose `ItemState` is `missing`. That state is computed by `bookState` in `packages/modules/readarr/lib/src/models/library_record.dart`, the function the book rows use (monitored, no file, out, not in the queue). The shelf holds no second copy of the rule; a book in the queue is Downloading or Needs attention and an unreleased one is Unreleased, so both are left out. The shelf also checks `monitored`, as the Sonarr one does.
+- Total: the header "N missing" is `totalRecords` of that same response, through `ResultPage.total` (`ServarrWanted` already passes it since #718). It can include books in the queue that the shelf hides.
+- Order: release date newest first; a book with no release date (the server then decides "out" from its book count) goes after the dated ones; the server order breaks ties. `missingShelf` is now typed over `LibraryItem` and accepts `Episode` and `Book`; the Sonarr behaviour is unchanged.
+- Card: `PosterThumbnail` (2:3, `ArtworkPoster`) with the book cover, so the third-party artwork setting is honoured and no image is asked for when it is off; title `Author - Book` (`wantedItemName`), series when known, "Released {year}", the red badge and the word Missing. The card is 180 dp wide (the episode card is 220) so the portrait cover is not taller than it must be. The position in the series is not a separate field on `Book`; the series text is shown as the server gives it.
+- Search: the button calls `searchWanted` with the one book, exactly as a Wanted row does; no confirmation for one item; spoken "Search Author - Book"; Searching and disabled while a search of the instance runs (`wantedSearchesProvider`). The write allow-list is unchanged; tests prove one command request and no other write.
+- Lazy: the shelf is at most 8 cards; a test seeds 40 books and counts the built cards (`skipOffstage: false`).
+- Empty and failure: the block is not on the page while nothing qualifies once read; a failed read shows the error and Retry of its neighbours, never an empty shelf; while the read is under way nothing says "nothing missing".
+- Shared changes: `missingShelf` and `_MissingCell` of the Sonarr block are generalised from `Episode` to `LibraryItem` (a book branch and a cover thumbnail), and `refreshMoviePage` reloads the shelf if present. The Lidarr shelf (#753) is built in parallel on the same block.
+- Recordings: the Wanted read is `overview_wanted_missing` in the fixtures of Readarr 0.4.18.2805 and Bookshelf 0.4.21.182; the contract tests check `total` of both. Nothing new was recorded and no server was started.
+- Not run: a device, TalkBack on a device, a real server.

@@ -62,6 +62,21 @@ void main() {
     });
   }
 
+  test('a missing page says how many books are missing in all', () async {
+    final harness = Harness();
+
+    final page = await ok(harness.wanted.missing());
+
+    expect(page.total, record('overview_wanted_missing')['totalRecords']);
+    expect(page.total, greaterThanOrEqualTo(page.items.length));
+    expect(
+      harness.server.requests
+          .singleWhere((request) => request.path == 'api/v1/wanted/missing')
+          .query['pageSize'],
+      ['50'],
+    );
+  });
+
   test('the states of missing and cutoff books', () async {
     final harness = Harness()..server.queue.clear();
 
