@@ -136,7 +136,9 @@ class _Counts extends StatelessWidget {
           _Statement(
             state: ItemState.needsAttention,
             icon: Icons.warning_amber_outlined,
-            text: strings.subtitleProvidersNone,
+            text: current
+                ? strings.subtitleProvidersNone
+                : strings.subtitleProvidersNoneStale,
           ),
         ],
       );
@@ -155,14 +157,15 @@ class _Counts extends StatelessWidget {
     }
     return CountGrid(
       tiles: [
-        _ProviderTile(
-          kind: 'active',
-          state: ItemState.downloaded,
-          icon: Icons.check_circle_outline,
-          label: strings.subtitleProvidersActive,
-          count: counts.active,
-          onTap: onOpen,
-        ),
+        if (counts.active > 0)
+          _ProviderTile(
+            kind: 'active',
+            state: ItemState.downloaded,
+            icon: Icons.check_circle_outline,
+            label: strings.subtitleProvidersActive,
+            count: counts.active,
+            onTap: onOpen,
+          ),
         if (counts.throttled > 0)
           _ProviderTile(
             kind: 'throttled',

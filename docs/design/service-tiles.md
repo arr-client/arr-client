@@ -44,7 +44,7 @@ no notification is offered for it. Only when at least one subtitle provider is
 throttled (an orange chip with a pause icon) or not working (a red chip with an
 error icon) the tile adds "N providers throttled" and "N providers not working",
 from a separate read of `GET providers` (#796); with every provider active, or
-when that read failed, the tile says nothing about providers.
+when that read failed or is more than a minute old, the tile says nothing about providers.
 
 The tile of a Sonarr, Radarr, Lidarr or Readarr instance also counts what is missing, in red with the
 missing icon and the words "N missing", only while N is above zero. It is the `totalRecords` of a one row

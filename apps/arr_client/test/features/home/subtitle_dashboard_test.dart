@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/home/dashboard/subtitle_board_data.dart';
 import 'package:arr_client/features/home/service_page.dart';
 import 'package:arr_client/features/home/service_tiles.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
@@ -20,6 +21,18 @@ import '../../app/support.dart';
 import '../../text_fits.dart';
 
 final _noon = DateTime(2026, 11, 26, 12);
+
+Color? _tileColour(WidgetTester tester, String key) {
+  final box = tester.widget<DecoratedBox>(
+    find
+        .descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.byType(DecoratedBox),
+        )
+        .first,
+  );
+  return (box.decoration as BoxDecoration).color;
+}
 
 class _Server implements SubtitleOverview {
   var summaryValue = const SubtitleSummary(
@@ -500,7 +513,113 @@ void main() {
     expect(find.byIcon(Icons.error_outline), findsWidgets);
     expect(find.bySemanticsLabel('2 providers not working'), findsOneWidget);
     expect(find.bySemanticsLabel('1 provider active'), findsOneWidget);
+    expect(
+      _tileColour(tester, 'providers-failing'),
+      ItemState.missing
+          .tone(tester.element(find.byKey(const ValueKey('providers-failing'))))
+          .container,
+    );
+    expect(
+      _tileColour(tester, 'providers-active'),
+      ItemState.downloaded
+          .tone(tester.element(find.byKey(const ValueKey('providers-active'))))
+          .container,
+    );
     semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('shows no green Active zero when every provider is bad', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.providersValue = const SubtitleProviderCounts(
+      active: 0,
+      throttled: 1,
+      failing: 2,
+    );
+    await harness.pump(tester);
+
+    expect(find.text('Active'), findsNothing);
+    expect(find.byKey(const ValueKey('providers-active')), findsNothing);
+    expect(find.text('Throttled'), findsOneWidget);
+    expect(find.text('Not working'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('an old read of no providers does not say none are set up', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 2400));
+    harness.server.providersValue = const SubtitleProviderCounts(
+      active: 0,
+      throttled: 0,
+      failing: 0,
+    );
+    await harness.pump(tester);
+    expect(find.text('No providers set up in Bazarr'), findsOneWidget);
+
+    harness.clock = _noon.add(const Duration(minutes: 5));
+    await tester.pump(const Duration(seconds: 31));
+
+    expect(find.text('No providers set up in Bazarr'), findsNothing);
+    expect(
+      find.text('No providers were set up in Bazarr when last read'),
+      findsOneWidget,
+    );
+    expect(find.text('Providers read 5 minutes ago'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('the Home tile drops its provider line when the read is old', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(
+      tester,
+      size: const Size(400, 1200),
+      tiles: true,
+    );
+    harness.server.providersValue = const SubtitleProviderCounts(
+      active: 1,
+      throttled: 2,
+      failing: 0,
+    );
+    await harness.pump(tester);
+    expect(find.text('2 providers throttled'), findsOneWidget);
+
+    harness.clock = _noon.add(const Duration(minutes: 2));
+    await tester.pump(const Duration(seconds: 31));
+
+    expect(find.textContaining('provider'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('the Home tile drops its provider line after a failed read', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(
+      tester,
+      size: const Size(400, 1200),
+      tiles: true,
+    );
+    harness.server.providersValue = const SubtitleProviderCounts(
+      active: 1,
+      throttled: 2,
+      failing: 0,
+    );
+    await harness.pump(tester);
+    expect(find.text('2 providers throttled'), findsOneWidget);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ServiceTiles)),
+    );
+    harness.server.providersFailure = const Unreachable();
+    await container
+        .read(subtitleProvidersProvider(harness.id).notifier)
+        .reload();
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('provider'), findsNothing);
     await harness.stop(tester);
   });
 

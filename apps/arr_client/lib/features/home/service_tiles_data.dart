@@ -151,11 +151,17 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
               ? of(ref.watch(subtitleBoardProvider(id)), id)
               : null;
           final summary = subtitles?.value?.firstOrNull;
-          final providers = reading is SubtitleOverview
-              ? of(
-                  ref.watch(subtitleProvidersProvider(id)),
-                  id,
-                )?.value?.firstOrNull
+          final providerRead = reading is SubtitleOverview
+              ? of(ref.watch(subtitleProvidersProvider(id)), id)
+              : null;
+          if (providerRead != null) ref.watch(nowProvider);
+          final providerReadAt = providerRead?.fetchedAt;
+          final providers =
+              providerRead != null &&
+                  providerRead.failure == null &&
+                  providerReadAt != null &&
+                  now.difference(providerReadAt) < const Duration(minutes: 1)
+              ? providerRead.value?.firstOrNull
               : null;
           final missingRead =
               scope?.instance(id)?.capability(CapabilityKind.command)

@@ -194,7 +194,7 @@ jobs. The app does not match a failed job to a title; it lists the jobs.
   check), **Throttled** (orange, pause icon) and **Not working** (red, error icon), and **Status
   unknown** when Bazarr does not say. It reads "All 3 providers active" only while the read is
   current. A tile opens the providers list. The Home tile adds a line such as "2 providers
-  throttled" only when something is throttled or not working. If the providers could not be read
+  throttled" only when something is throttled or not working and the read is under a minute old. If the providers could not be read
   the page says so with **Retry**, the counts of titles stay, and an old count shows its age and is
   never called "all active". The wait of a throttled provider is on the providers list, not here.
 

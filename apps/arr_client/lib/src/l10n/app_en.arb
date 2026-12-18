@@ -772,6 +772,8 @@
   "@subtitleProvidersAllActive": {"description": "Says that every subtitle provider works.", "placeholders": {"count": {"type": "int"}}},
   "subtitleProvidersNone": "No providers set up in Bazarr",
   "@subtitleProvidersNone": {"description": "Bazarr lists no subtitle provider, so no subtitle can be found."},
+  "subtitleProvidersNoneStale": "No providers were set up in Bazarr when last read",
+  "@subtitleProvidersNoneStale": {"description": "Bazarr listed no subtitle provider at the last good read, which is old or was followed by a failed read."},
   "subtitleProvidersUnread": "Providers could not be read: {reason}",
   "@subtitleProvidersUnread": {"description": "The subtitle providers could not be read; the number of providers is not known.", "placeholders": {"reason": {"type": "String"}}},
   "subtitleProvidersRead": "Providers read {age}",
