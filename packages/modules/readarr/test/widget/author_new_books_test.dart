@@ -34,7 +34,7 @@ void main() {
 
   Finder fact(String text) => find.bySemanticsLabel(text);
 
-  group('the new books fact of the author page', () {
+  group('the new books fact of the author page, on an edited copy of a recorded fixture', () {
     for (final (wire, word) in [
       ('all', 'All new books'),
       ('new', 'Only newer books'),

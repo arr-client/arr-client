@@ -34,7 +34,7 @@ void main() {
 
   Finder fact(String text) => find.bySemanticsLabel(text);
 
-  group('the new albums fact of the artist page', () {
+  group('the new albums fact of the artist page, on an edited copy of a recorded fixture', () {
     for (final (wire, word) in [
       ('all', 'All new albums'),
       ('new', 'Only newer albums'),
