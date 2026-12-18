@@ -108,11 +108,15 @@ final class ServarrCalendar implements CalendarProvider {
     var coverage = ImportCoverage.complete;
     ServiceFailure? interruption;
     for (var page = 1; page <= reading.maxPages; page++) {
-      final result = await _client.read(
-        'history',
-        (json) => readPage(json, (record) => record),
-        query: _recentQuery(page),
-      );
+      final result = await _client.read('history', (json) {
+        final read = readPage(json, (record) => record);
+        _imports(read.records);
+        return (
+          records: read.records,
+          total: read.totalRecords,
+          older: read.records.any((record) => _before(record, since)),
+        );
+      }, query: _recentQuery(page));
       switch (result) {
         case Err(:final error):
           if (page == 1) return Err(error);
@@ -122,8 +126,8 @@ final class ServarrCalendar implements CalendarProvider {
           records.addAll(value.records);
           final reached =
               value.records.isEmpty ||
-              page * _recentPageSize >= value.totalRecords ||
-              value.records.any((record) => _before(record, since)) ||
+              page * _recentPageSize >= value.total ||
+              value.older ||
               _imports(records).length >= reading.items;
           if (!reached && page == reading.maxPages) {
             coverage = ImportCoverage.capped;

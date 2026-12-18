@@ -210,6 +210,47 @@ void main() {
         expect(server.pagesAsked, [1]);
       });
 
+      test('edited copy of a recorded fixture: a record without a date on the '
+          'first page is a malformed answer, not a throw', () async {
+        final rows = _editedCopies(
+          version,
+          _imports(albums: 14, tracksEach: 12, newest: now),
+        );
+        rows[3]['date'] = 'garbage';
+        final server = _PagedLidarr(rows);
+
+        final result = await Harness(
+          server: server,
+          version: version,
+        ).calendar.recentlyAdded();
+
+        expect(
+          (result as Err<List<ImportedItem>, ServiceFailure>).error,
+          isA<MalformedResponse>(),
+        );
+        expect(server.pagesAsked, [1]);
+      });
+
+      test('edited copy of a recorded fixture: a record without a date on a '
+          'later page keeps the first page and says so', () async {
+        final rows = _editedCopies(
+          version,
+          _imports(albums: 14, tracksEach: 12, newest: now),
+        );
+        rows[60]['date'] = 'garbage';
+        final server = _PagedLidarr(rows);
+
+        final items = await ok(
+          Harness(server: server, version: version).calendar.recentlyAdded(),
+        );
+
+        final recent = items as RecentImports;
+        expect(recent.coverage, ImportCoverage.interrupted);
+        expect(recent.interruption, isA<MalformedResponse>());
+        expect(items, hasLength(5));
+        expect(server.pagesAsked, [1, 2]);
+      });
+
       test('edited copy of a recorded fixture: an album split across pages '
           'is one tile with its newest import', () async {
         final tracks = [
