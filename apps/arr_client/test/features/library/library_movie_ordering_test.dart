@@ -52,6 +52,7 @@ ScriptedOrdering _films() => ScriptedOrdering(
   quick: {
     'missing': {'Delta', 'Gamma'},
     'downloaded': {'Alpha'},
+    'belowCutoff': {'Alpha'},
     'released': {'Alpha', 'Beta', 'Delta'},
     'wanted': {'Delta', 'Gamma'},
   },
@@ -163,6 +164,7 @@ void main() {
       'Unmonitored',
       'Missing',
       'Downloaded',
+      'Below cutoff',
       'Released',
       'Wanted',
     ]) {
@@ -171,6 +173,8 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'Continuing'), findsNothing);
 
     await _choose(tester, 'Downloaded');
+    expect(shown(tester, _titles), ['Alpha']);
+    await _choose(tester, 'Below cutoff');
     expect(shown(tester, _titles), ['Alpha']);
     await _choose(tester, 'Released');
     expect(shown(tester, _titles), ['Alpha', 'Beta', 'Delta']);
@@ -352,6 +356,7 @@ void main() {
       quickUnmonitored,
       'missing',
       'downloaded',
+      'belowCutoff',
       'released',
       'wanted',
     ]);

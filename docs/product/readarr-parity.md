@@ -15,11 +15,11 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 80 |
+| Done | 81 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 8 |
-| Total | 88 |
+| Total | 89 |
 
 Left, in one place:
 
@@ -103,6 +103,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Editions list | Title, format, language, publisher, pages, date, ISBN and ASIN, the monitored one marked. | Done | `book_detail.dart` `_EditionRow`; `test/contract/editions_test.dart`; `test/widget/editions_files_test.dart` | none | |
 | Choose the edition; automatically switch edition | Confirmed with what Readarr or Bookshelf does to the files; not sent during the first scan of the author. | Done | `adapters/book_editor.dart` `setEdition`; `screens/edition_page.dart`; `test/contract/editions_test.dart`; `test/widget/editions_files_test.dart` | #483 | The server is told apart by its status; an unrecognised one gets both behaviours named. |
 | Book files: quality, cutoff, size, date added, audio facts | Quality with the cutoff (icon and words), date added, size, path and the audio facts the server sends. | Done | `screens/book_file_card.dart`; `models/media_record.dart` `readFile`; `test/widget/author_pages_test.dart` | #482 | The cutoff is the server's flag; it is not worked out here. |
+| A book with files below the quality cutoff says so, with an upgrade search | Under the state line of the book page, when at least one file has the cutoff flag: an orange line with an upgrade icon and words ("1 file below the quality cutoff") and **Search for upgrades**, which sends the existing book search (one request, the same as Search automatically). The state and its green stay. No line while the files load or when they could not be read; the button is off while the page is stale or the search runs; a file with no flag is not counted. | Done | `packages/ui/lib/src/widgets/upgrade_line.dart`; `packages/core/lib/src/models/media_file.dart` `belowCutoff`; `packages/modules/readarr/lib/src/screens/readarr_actions.dart` `BookUpgradeLine`; `packages/modules/readarr/test/widget/book_upgrade_test.dart`; `packages/modules/readarr/test/contract/below_cutoff_test.dart`; `docs/decisions/2026-12-18-below-cutoff-upgrade-line.md` | #780 | Derived from the files the page already reads: no new request and no new write. Counted against the recorded book files of 0.4.18.2805 and 0.4.21.182. No state on library tiles or book rows. Widget tests only; the release check **Books below the cutoff** is unticked. |
 | Change the quality of a file | Confirmed with the file named (`PUT bookfile/editor`). | Done | `adapters/book_editor.dart` `setQuality`; `test/contract/editions_test.dart` | #483 | |
 | Delete a book file | Confirmed; the list is checked first. | Done | `readarr_actions.dart` `deleteBookFile`; `delete_test.dart` | none | |
 | Preview rename and retag, run them | On the author and the book: ticked files, confirmation, the preview read again, progress to the end. | Done | `adapters/files.dart`; `screens/files_preview_page.dart`; `test/contract/files_test.dart`; `test/widget/editions_files_test.dart` | #483 | No path is typed or sent. No rename while Rename books is off on the server or cannot be read. No retag of a file in a Calibre library or one that cannot be placed; the confirmation warns when the server scrubs tags. Calibre books were not tried. |

@@ -130,6 +130,37 @@ void main() {
       expect(file.qualityCutoffNotMet, isTrue);
     });
 
+    test('counts the files below the cutoff of the recorded 3.1.6', () async {
+      final harness = Harness();
+
+      for (final (album, name) in [
+        (1, 'trackfile_album_1'),
+        (2, 'trackfile_album_2'),
+      ]) {
+        final raw = records(name);
+        final files = await ok(harness.library.files(albumRef(album)));
+
+        expect(files, hasLength(raw.length));
+        expect(
+          files.belowCutoff,
+          raw.where((file) => file['qualityCutoffNotMet'] == true).length,
+        );
+        expect(files.belowCutoff, raw.length);
+      }
+    });
+
+    test('counts none below when the server omits the flag', () async {
+      final harness = Harness();
+      for (final file in harness.server.trackFiles) {
+        file.remove('qualityCutoffNotMet');
+      }
+
+      final files = await ok(harness.library.files(albumRef(2)));
+
+      expect(files, isNotEmpty);
+      expect(files.belowCutoff, 0);
+    });
+
     test('names a release group and a scene name that are sent', () async {
       final harness = Harness();
       harness.server.trackFiles.first

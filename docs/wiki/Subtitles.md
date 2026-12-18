@@ -40,6 +40,11 @@ profile needs a movie or series service to link.
   title on a movie's screen and a series' screen, and an episode's screen shows its series' poster; at
   large text it moves above the title. A title with none, or a poster Bazarr refuses, shows its initials
   and the same single line.
+- Each event on the History tab and each entry on the Blacklist tab shows the poster of its title at the
+  start (an episode shows its series' poster), asked for only as the row is shown. A title with none, or a
+  poster Bazarr refuses, shows its initials, the row still opens, and the one line about the web login is
+  shown once at the top of the list, not on every row. A title's own history on its screen carries no poster
+  of its own, since the screen already shows it.
 - A series' episodes are grouped under a heading per season, newest first as in Sonarr: **Season 2**,
   **Season 1**, **Specials** (season 0), and **Other** last for an episode for which Bazarr names no season.
   Each heading says how the season stands, in words, an icon and a colour, with a bar and "2 of 10
@@ -69,6 +74,15 @@ profile needs a movie or series service to link.
   **Downloads and upgrades** gives the number of movie and episode subtitles Bazarr downloaded for
   today and the 6 days before, and for today and the 30 days before (downloads, manual downloads
   and upgrades, as Bazarr counts them; the earliest day counts only from the current time of day).
+  Under each period is a chart with a bar for each day Bazarr sent, as it sent the date (no Today or
+  Yesterday): movies are a solid bar and episodes a striped bar on top, with a legend in words and
+  icons, so the two never rely on colour. A day with no downloads shows a small tick; a day Bazarr
+  sent no count for shows a dot and is counted in words, never as zero. A line gives the total, the
+  number of days and the busiest day ("7 downloads in 7 days, most on 2026-12-10"), which is what a
+  screen reader reads instead of the bars; **Show table** swaps the chart for the date and the
+  movies and episodes of each day. When every day counted nothing the chart says "No subtitles
+  downloaded in the last 7 days"; when Bazarr sent fewer days than the period has, it says "Bazarr
+  sent 3 days". The chart uses the same two reads as the figures.
   Refreshing the list reads them again;
   if Bazarr cannot give them, a line says so and the events still list. The time is the text
   Bazarr gives. A download that is still the file on disk has **Blacklist and delete**, here and in

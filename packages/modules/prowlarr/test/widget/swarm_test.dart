@@ -201,7 +201,8 @@ void main() {
           )
           .label;
 
-      expect(label, startsWith('No seeders'));
+      expect(label, startsWith('TV'));
+      expect(label.indexOf('No seeders'), greaterThan(label.indexOf('TV')));
       expect(label.indexOf('Dead'), greaterThan(label.indexOf('No seeders')));
       expect(label, contains('Seeders: 0'));
       semantics.dispose();
@@ -405,7 +406,7 @@ void main() {
       testWidgets('${scale * 100}% text builds the first result unscrolled', (
         tester,
       ) async {
-        await _open(tester, width: narrowWidth, scale: scale);
+        await _open(tester, width: narrowWidth, scale: scale, height: 8000);
 
         final first = _row('Dead');
         expect(first, findsOneWidget);
@@ -430,7 +431,13 @@ void main() {
           tester,
         ) async {
           final semantics = tester.ensureSemantics();
-          await _open(tester, theme: theme, width: narrowWidth, scale: scale);
+          await _open(
+            tester,
+            theme: theme,
+            width: narrowWidth,
+            scale: scale,
+            height: 8000,
+          );
 
           final surface = Theme.of(tester.element(find.byType(Scaffold).first))
               .colorScheme

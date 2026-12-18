@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/bazarr_localizations.dart';
+import '../models/poster_image.dart';
+import 'bazarr_source.dart';
 import 'labels.dart';
+import 'poster_thumb.dart';
 
 typedef ActionLook = ({String label, IconData icon, ItemState state});
 
@@ -99,8 +102,11 @@ class HistoryEventTile extends StatelessWidget {
     this.onBlacklist,
     this.showTitle = true,
     this.byDay = false,
+    this.source,
     super.key,
   });
+
+  final BazarrSource? source;
 
   final SubtitleHistoryEvent event;
 
@@ -138,6 +144,7 @@ class HistoryEventTile extends StatelessWidget {
         : serverText(event.whenText);
     final lines = [...details, ?spoken];
     final title = serverText(event.title) ?? strings.untitled;
+    final source = this.source;
     final tile = StateAccent(
       state: look.state,
       child: Semantics(
@@ -153,6 +160,13 @@ class HistoryEventTile extends StatelessWidget {
           contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 8),
           tileColor: tone.container.withAlpha(90),
           titleAlignment: ListTileTitleAlignment.top,
+          leading: source == null
+              ? null
+              : PosterThumb(
+                  source: source,
+                  image: wantedPoster(event.mediaRef),
+                  title: title,
+                ),
           title: showTitle ? Text(title) : null,
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
