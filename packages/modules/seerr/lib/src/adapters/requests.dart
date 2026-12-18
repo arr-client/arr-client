@@ -405,33 +405,14 @@ base class SeerrRequestAdapter implements RequestProvider {
     }
   }
 
-  Future<String> _titleOf(DiscoveryRef ref) async {
-    final answer = await readRecord(
-      _api,
-      '${wireName(ref.mediaType)}/${ref.tmdbId}',
-      (object) => titleName(object, ref.mediaType),
-    );
-    return switch (answer) {
-      Ok(:final value) => value,
-      Err() => '',
-    };
-  }
-
   @override
   ServiceResult<Issue> issueDetail(int issueId) async {
-    final answer = await readRecord(
-      _api,
-      'issue/$issueId',
-      (object) => (record: object, ref: issueRef(object)),
-    );
+    final answer = await readRecord(_api, 'issue/$issueId', (object) => object);
     switch (answer) {
       case Err(:final error):
         return Err(error);
-      case Ok(value: (:final record, :final ref)):
-        final title = await _titleOf(ref);
-        return reading(
-          () => issueRecord(record, title: title, withComments: true),
-        );
+      case Ok(:final value):
+        return reading(() => issueRecord(value, title: '', withComments: true));
     }
   }
 

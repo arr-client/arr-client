@@ -14,9 +14,6 @@ FakeSeerr _server([Product product = Product.seerr]) =>
       )
       ..set('GET api/v1/movie/10331', ok(fixture('movie_requested', product)));
 
-String _movieTitle(Product product) =>
-    recorded('movie_requested', product)['title']! as String;
-
 void _expectMatches(Issue issue, Map<String, Object?> wire) {
   final user = wire['createdBy']! as Map<String, Object?>;
   expect(issue.id, wire['id']);
@@ -55,12 +52,14 @@ void main() {
       test('reads one of ${product.label} with its comments', () async {
         final wire = recorded('issue', product);
 
+        final http = _server(product);
         final issue = valueOf(
-          await requests(_server(product)).issueDetail(wire['id']! as int),
+          await requests(http).issueDetail(wire['id']! as int),
         );
 
         _expectMatches(issue, wire);
-        expect(issue.title, _movieTitle(product));
+        expect(issue.title, isEmpty);
+        expect(http.reads('movie/10331'), isEmpty);
         final comments = (wire['comments']! as List<Object?>)
             .cast<Map<String, Object?>>();
         expect(issue.comments, hasLength(comments.length));
@@ -77,19 +76,6 @@ void main() {
         }
       });
     }
-
-    test('keeps the detail when its title cannot be read', () async {
-      final http = _server()
-        ..set('GET api/v1/movie/10331', answered(500, '{"message":"x"}'));
-      final wire = recorded('issue');
-
-      final issue = valueOf(
-        await requests(http).issueDetail(wire['id']! as int),
-      );
-
-      expect(issue.mediaRef, _film);
-      expect(issue.title, isEmpty);
-    });
 
     test('reads every type and status', () async {
       final first = results('issues').single;

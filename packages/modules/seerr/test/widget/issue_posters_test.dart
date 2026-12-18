@@ -62,6 +62,8 @@ class _Server extends FakeSeerr {
         });
       case 'api/v1/issue/4':
         return ok(fixture('issue'));
+      case 'api/v1/issue/3':
+        return json({...results('issues_open').first, 'comments': <Object?>[]});
     }
     if (request.path.startsWith('api/v1/movie/')) {
       return ok(fixture('movie_requested'));
@@ -239,6 +241,32 @@ void main() {
       expect(server.titleReads.length, lessThan(200));
     });
 
+    testWidgets('do not start the reads of rows that were scrolled away', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      final server = _Server(issues: _many(200), gate: gate);
+      await _open(tester, server, size: const Size(400, 2400));
+      final built = _showTitle(offstage: false).evaluate().length;
+      expect(built, greaterThan(8));
+      expect(server.inflight, 4);
+
+      await tester.drag(find.byType(ListView).last, const Offset(0, -200000));
+      await tester.pump();
+      gate.complete();
+      await settle(tester);
+
+      for (var index = 4; index < built; index++) {
+        expect(
+          server.reads('movie/${5000 + index}'),
+          isEmpty,
+          reason: 'row $index left the screen before its read started',
+        );
+      }
+      expect(server.reads('movie/5000'), hasLength(1));
+      expect(server.reads('movie/5003'), hasLength(1));
+    });
+
     testWidgets('read more titles only as more rows are built', (tester) async {
       final server = _Server(issues: _many(200));
       await _open(tester, server, size: const Size(400, 2400));
@@ -346,6 +374,42 @@ void main() {
   });
 
   group('the issue page', () {
+    testWidgets('reads its title once when opened directly', (tester) async {
+      final server = _Server();
+
+      await _open(tester, server, at: 'seerr/issues/3');
+
+      expect(server.reads('tv/1396'), hasLength(1));
+      expect(server.titleReads, hasLength(1));
+      expect(find.text('redacted-89'), findsOneWidget);
+    });
+
+    testWidgets('reads no title again when opened from a row', (tester) async {
+      final server = _Server();
+      await _open(tester, server);
+      expect(server.reads('tv/1396'), hasLength(1));
+
+      await tapOn(tester, find.text('Season 1, episode 2'));
+
+      expect(server.reads('issue/3'), hasLength(1));
+      expect(server.reads('tv/1396'), hasLength(1));
+      expect(server.reads('movie/603'), hasLength(1));
+      expect(find.text('redacted-89'), findsWidgets);
+      expect(find.text('Resolve issue'), findsOneWidget);
+    });
+
+    testWidgets('names the title in the confirmation of a write', (
+      tester,
+    ) async {
+      final server = _Server()
+        ..set('POST api/v1/issue/3/resolved', ok(fixture('issue_resolved')));
+      await _open(tester, server, at: 'seerr/issues/3');
+
+      await tapOn(tester, find.text('Resolve issue'));
+
+      expect(find.textContaining('redacted-89'), findsWidgets);
+    });
+
     testWidgets('shows the poster of the title in its header', (tester) async {
       final server = _Server();
 

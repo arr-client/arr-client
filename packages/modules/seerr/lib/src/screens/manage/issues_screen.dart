@@ -83,7 +83,7 @@ class IssuePoster extends StatelessWidget {
   }
 }
 
-class _IssueRow extends ConsumerWidget {
+class _IssueRow extends ConsumerStatefulWidget {
   const _IssueRow({
     required this.source,
     required this.listing,
@@ -95,15 +95,65 @@ class _IssueRow extends ConsumerWidget {
   final Issue issue;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_IssueRow> createState() => _IssueRowState();
+}
+
+class _IssueRowState extends ConsumerState<_IssueRow> {
+  IssueListController? _controller;
+  DiscoveryRef? _held;
+
+  void _release() {
+    final held = _held;
+    if (held != null) _controller?.unwantTitle(held, this);
+    _held = null;
+  }
+
+  @override
+  void dispose() {
+    _release();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final issue = widget.issue;
+    final mediaRef = issue.mediaRef;
+    final needed =
+        serverText(issue.title) == null &&
+        !widget.listing.titles.containsKey(mediaRef);
+    if (_held != mediaRef) _release();
+    if (needed) {
+      final controller = ref.read(issueListProvider(widget.source).notifier);
+      _controller = controller;
+      _held = mediaRef;
+      controller.wantTitle(mediaRef, this);
+    }
+    return _IssueRowView(
+      source: widget.source,
+      listing: widget.listing,
+      issue: issue,
+    );
+  }
+}
+
+class _IssueRowView extends StatelessWidget {
+  const _IssueRowView({
+    required this.source,
+    required this.listing,
+    required this.issue,
+  });
+
+  final SeerrSource source;
+  final Listing<Issue> listing;
+  final Issue issue;
+
+  @override
+  Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
     final theme = Theme.of(context);
     final mediaRef = issue.mediaRef;
     final title = listing.titles[mediaRef];
     final given = serverText(issue.title);
-    if (given == null && title == null) {
-      ref.read(issueListProvider(source).notifier).wantTitle(mediaRef);
-    }
     final kind = mediaTypeLabel(strings, mediaRef.mediaType);
     final name =
         given ??

@@ -108,6 +108,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
   final _reading = <DiscoveryRef>{};
   final _waiting = <DiscoveryRef>[];
   final _unread = <DiscoveryRef>{};
+  final _wanters = <DiscoveryRef, Set<Object>>{};
   var _active = 0;
 
   static const titleReadLimit = 4;
@@ -124,6 +125,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
 
   Future<void> reload() {
     if (!ref.mounted) return Future.value();
+    _unread.clear();
     var upTo = 1;
     switch (state) {
       case ViewData(:final value):
@@ -142,6 +144,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
 
   Future<void> restart() {
     if (!ref.mounted) return Future.value();
+    _unread.clear();
     state = const ViewLoading();
     return _read(1);
   }
@@ -149,7 +152,6 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
   Future<void> _read(int upTo) async {
     if (!ref.mounted) return;
     final number = ++_reads;
-    _unread.clear();
     final session = await source.guard(source.requests.session);
     if (!ref.mounted || number != _reads) return;
     final user = switch (session) {
@@ -249,14 +251,22 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     }
   }
 
-  void wantTitle(DiscoveryRef wanted) {
-    if (_titles.containsKey(wanted) ||
-        _unread.contains(wanted) ||
-        !_reading.add(wanted)) {
-      return;
-    }
+  void wantTitle(DiscoveryRef wanted, Object owner) {
+    if (_titles.containsKey(wanted) || _unread.contains(wanted)) return;
+    _wanters.putIfAbsent(wanted, () => {}).add(owner);
+    if (!_reading.add(wanted)) return;
     _waiting.add(wanted);
     scheduleMicrotask(_readWaiting);
+  }
+
+  void unwantTitle(DiscoveryRef wanted, Object owner) {
+    if (!ref.mounted) return;
+    final owners = _wanters[wanted];
+    if (owners == null) return;
+    owners.remove(owner);
+    if (owners.isNotEmpty) return;
+    _wanters.remove(wanted);
+    if (_waiting.remove(wanted)) _reading.remove(wanted);
   }
 
   void _readWaiting() {
@@ -276,6 +286,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     final answer = await source.guard(() => source.discovery.detail(wanted));
     if (!ref.mounted) return;
     _reading.remove(wanted);
+    _wanters.remove(wanted);
     switch (answer) {
       case Ok(:final value):
         _titles[wanted] = value;
