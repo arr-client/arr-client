@@ -3,6 +3,7 @@ library;
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -131,6 +132,68 @@ class PermissionsUnread extends StatelessWidget {
   );
 }
 
+class ListAgeFrame extends ConsumerStatefulWidget {
+  const ListAgeFrame({required this.readAt, required this.child, super.key});
+
+  final DateTime? readAt;
+
+  final Widget child;
+
+  @override
+  ConsumerState<ListAgeFrame> createState() => _ListAgeFrameState();
+}
+
+class _ListAgeFrameState extends ConsumerState<ListAgeFrame> {
+  late final Timer _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => setState(() {}),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    super.dispose();
+  }
+
+  String? _age(SeerrLocalizations strings) {
+    final readAt = widget.readAt;
+    if (readAt == null) return null;
+    final age = ref.read(listClockProvider)().difference(readAt);
+    if (age.inDays > 0) return strings.listReadDays(age.inDays);
+    if (age.inHours > 0) return strings.listReadHours(age.inHours);
+    if (age.inMinutes > 0) return strings.listReadMinutes(age.inMinutes);
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final age = _age(SeerrLocalizations.of(context));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        age == null
+            ? const SizedBox.shrink()
+            : LayoutBuilder(
+                builder: (context, constraints) => Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: screenMargin(constraints.maxWidth),
+                    vertical: 4,
+                  ),
+                  child: IconLine(Icons.schedule, age),
+                ),
+              ),
+        Expanded(child: widget.child),
+      ],
+    );
+  }
+}
+
 class ListingScaffold<T> extends StatelessWidget {
   const ListingScaffold({
     required this.title,
@@ -144,8 +207,11 @@ class ListingScaffold<T> extends StatelessWidget {
     this.rejectedLabel,
     this.onRejected,
     this.header,
+    this.holdPoll,
     super.key,
   });
+
+  final bool Function()? holdPoll;
 
   final String title;
 
@@ -172,33 +238,41 @@ class ListingScaffold<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void refresh() => unawaited(controller.reload());
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: SeerrLocalizations.of(context).refresh,
-            onPressed: refresh,
-          ),
-        ],
-      ),
-      body: SafeArea(
-        top: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (header case final header?)
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: constraints.maxHeight / 2,
+    void refresh() => unawaited(controller.refresh());
+    return VisiblePoller(
+      interval: listPollInterval,
+      maxInterval: listPollMaxInterval,
+      poll: () async {
+        if (holdPoll?.call() ?? false) return true;
+        return controller.poll();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              tooltip: SeerrLocalizations.of(context).refresh,
+              onPressed: refresh,
+            ),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (header case final header?)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: constraints.maxHeight / 2,
+                    ),
+                    child: SingleChildScrollView(primary: false, child: header),
                   ),
-                  child: SingleChildScrollView(primary: false, child: header),
-                ),
-              Expanded(child: _list(context, refresh)),
-            ],
+                Expanded(child: _list(context, refresh)),
+              ],
+            ),
           ),
         ),
       ),
@@ -207,7 +281,7 @@ class ListingScaffold<T> extends StatelessWidget {
 
   Widget _list(BuildContext context, VoidCallback refresh) {
     return RefreshIndicator(
-      onRefresh: controller.reload,
+      onRefresh: controller.refresh,
       child: switch (state) {
         ViewError(failure: Forbidden()) when forbiddenMessage != null =>
           StateMessage(
@@ -235,48 +309,51 @@ class ListingScaffold<T> extends StatelessWidget {
           isEmpty: (listing) =>
               listing.permitted && listing.items.isEmpty && !listing.hasMore,
           emptyMessage: emptyMessage,
-          builder: (context, listing, {required isStale}) => LayoutBuilder(
-            builder: (context, constraints) {
-              final padding = EdgeInsets.symmetric(
-                horizontal: screenMargin(constraints.maxWidth),
-                vertical: 8,
-              );
-              if (!listing.permitted) {
-                return ListView(
+          builder: (context, listing, {required isStale}) => ListAgeFrame(
+            readAt: isStale ? null : listing.readAt,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final padding = EdgeInsets.symmetric(
+                  horizontal: screenMargin(constraints.maxWidth),
+                  vertical: 8,
+                );
+                if (!listing.permitted) {
+                  return ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: padding,
+                    children: [Text(refusedMessage ?? emptyMessage)],
+                  );
+                }
+                return ListView.separated(
+                  key: PageStorageKey(controller.list),
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: padding,
-                  children: [Text(refusedMessage ?? emptyMessage)],
+                  itemCount: listing.items.length + 2,
+                  separatorBuilder: (context, index) => index == 0
+                      ? const SizedBox.shrink()
+                      : const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return switch (listing.userFailure) {
+                        final failure? => PermissionsUnread(
+                          failure: failure,
+                          onRetry: refresh,
+                        ),
+                        null => const SizedBox.shrink(),
+                      };
+                    }
+                    if (index <= listing.items.length) {
+                      return row(
+                        listing,
+                        listing.items[index - 1],
+                        isStale: isStale,
+                      );
+                    }
+                    return _more(context, listing, isStale: isStale);
+                  },
                 );
-              }
-              return ListView.separated(
-                key: PageStorageKey(controller.list),
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: padding,
-                itemCount: listing.items.length + 2,
-                separatorBuilder: (context, index) => index == 0
-                    ? const SizedBox.shrink()
-                    : const Divider(height: 1),
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return switch (listing.userFailure) {
-                      final failure? => PermissionsUnread(
-                        failure: failure,
-                        onRetry: refresh,
-                      ),
-                      null => const SizedBox.shrink(),
-                    };
-                  }
-                  if (index <= listing.items.length) {
-                    return row(
-                      listing,
-                      listing.items[index - 1],
-                      isStale: isStale,
-                    );
-                  }
-                  return _more(context, listing, isStale: isStale);
-                },
-              );
-            },
+              },
+            ),
           ),
         ),
       },
