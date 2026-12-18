@@ -94,11 +94,7 @@ DownloadCounts readDownloadCounts(Object? json) {
     episodes: episodes.values.fold(0, (sum, count) => sum + count),
     days: [
       for (final date in dates)
-        DownloadDay(
-          date: date,
-          movies: movies[date],
-          episodes: episodes[date],
-        ),
+        DownloadDay(date: date, movies: movies[date], episodes: episodes[date]),
     ],
   );
 }
