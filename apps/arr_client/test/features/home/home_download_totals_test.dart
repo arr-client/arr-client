@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:arr_client/features/activity/queue/client_progress_controller.dart';
 import 'package:arr_client/features/activity/queue/download_totals.dart';
 import 'package:arr_client/features/activity/queue/queue_controller.dart';
@@ -234,18 +236,62 @@ void main() {
     await setup.app.stop(tester);
   });
 
-  testWidgets('the client is read only while Home is shown', (tester) async {
+  testWidgets('the client is read only while Home is shown and something is '
+      'downloading', (tester) async {
     final setup = await _start(tester);
     setup.films.items = [entry(1, 'A film', downloadId: 'ABC')];
-    setup.clients.of('Seedbox').torrents = [torrent('abc', speed: _mebi)];
+    final client = setup.clients.of('Seedbox');
+    client.torrents = [torrent('abc', speed: _mebi)];
 
     await _show(tester, setup);
 
-    expect(setup.clients.of('Seedbox').reads, greaterThan(0));
+    expect(client.reads, greaterThan(0));
     final container = ProviderScope.containerOf(
       tester.element(find.byType(MaterialApp)),
     );
     expect(container.read(clientProgressProvider).clients, hasLength(1));
+
+    var before = client.reads;
+    await _again(tester);
+    expect(client.reads, greaterThan(before), reason: 'Home is shown');
+
+    unawaited(setup.app.services.navigator.router!.push<void>('/search'));
+    await step(tester);
+    before = client.reads;
+    await tester.pump(_interval * 3);
+    expect(client.reads, before, reason: 'Home is covered');
+
+    setup.app.services.navigator.router!.pop();
+    await step(tester);
+    expect(client.reads, greaterThan(before), reason: 'Home is back');
+
+    setup.films.items = [];
+    await _again(tester);
+    await _again(tester);
+    before = client.reads;
+    await tester.pump(_interval * 3);
+    expect(client.reads, before, reason: 'nothing is downloading');
+
+    setup.films.items = [entry(1, 'A film', downloadId: 'ABC')];
+    await _again(tester);
+    await _again(tester);
+    expect(client.reads, greaterThan(before), reason: 'a download began');
+    await setup.app.stop(tester);
+  });
+
+  testWidgets('a moving torrent with no speed leaves the speed out, not '
+      '0 B/s in all', (tester) async {
+    final setup = await _start(tester);
+    setup.films.items = [entry(1, 'A film', downloadId: 'ABC')];
+    setup.clients.of('Seedbox').torrents = [
+      torrent('abc', speed: 0, eta: const Duration(minutes: 3)),
+    ];
+
+    await _show(tester, setup);
+
+    expect(find.text('1 downloading'), findsOneWidget);
+    expect(find.textContaining('B/s in all'), findsNothing);
+    expect(find.text('first done in about 3 min'), findsOneWidget);
     await setup.app.stop(tester);
   });
 
@@ -269,7 +315,7 @@ void main() {
           for (final item in queue.items ?? const <QueueItem>[]) (queue, item),
       ], container(tester).read(clientProgressProvider));
       expect(totals.downloading, 2);
-      expect(totals.speed, 0);
+      expect(totals.speed, isNull);
       expect(totals.firstDone, isNull);
       final none = DownloadTotals.of([
         for (final queue in queues)
