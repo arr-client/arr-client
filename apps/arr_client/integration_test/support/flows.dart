@@ -82,6 +82,10 @@ extension Flows on AppHarness {
 
   Future<void> openTab(String label) => tap(find.widgetWithText(Tab, label));
 
+  Future<void> openCountedTab(String label) => tap(
+    find.ancestor(of: find.textContaining(label), matching: find.byType(Tab)),
+  );
+
   Future<void> reveal(Finder finder, {bool up = false}) async {
     final vertical = find
         .byElementPredicate(
