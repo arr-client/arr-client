@@ -39,6 +39,7 @@ export 'src/widgets/item_gone_view.dart';
 export 'src/widgets/item_state_lines.dart';
 export 'src/widgets/monitor_switch.dart';
 export 'src/widgets/monitor_toggle.dart';
+export 'src/widgets/new_items_fact.dart';
 export 'src/widgets/new_marker.dart';
 export 'src/widgets/open_web_page.dart';
 export 'src/widgets/progress_message.dart';

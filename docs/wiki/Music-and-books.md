@@ -86,6 +86,10 @@ against one.
   (all new albums, no new albums, or only newer albums); only the fields you change are sent. There is no path or root folder field and nothing is moved. Take care with the metadata
   profile: Lidarr removes the albums a stricter profile does not allow, and changing it back does not
   restore them.
+- The artist page says in its details whether new albums will be monitored: **New albums** reads All new
+  albums, No new albums or Only newer albums. No new albums is orange with a warning icon and says new
+  albums will not be monitored, so they will not reach Wanted, with an **Edit artist** button. A server that
+  does not send the setting reads Not read. The saved copy shows the saved words and cannot be edited.
 - **Delete** an artist or an album names it; Delete files and the import list exclusion start off, and
   cancelling sends nothing.
 - **Select** several artists in the library to set their monitoring (all, future, missing, existing,
@@ -295,6 +299,10 @@ and no Calibre library was tried. Both are listed as partly verified in
 - **Monitor new books** (all new books, no new books, or only newer books) is chosen when an author or a book
   of a new author is added, and can be changed in **Edit author**. With all new books, a book Readarr lists
   for the author later is monitored even if it is an old one.
+- The author page says in its details whether new books will be monitored: **New books** reads All new
+  books, No new books or Only newer books. No new books is orange with a warning icon and says new books
+  will not be monitored, so they will not reach Wanted, with an **Edit author** button. A server that does
+  not send the setting reads Not read. The saved copy shows the saved words and cannot be edited.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and
   series. The queue, history, blocklist, calendar, Home and notifications name the author and book, with
   the book cover where there is one (notifications have no picture). A download the server has not matched

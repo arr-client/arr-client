@@ -214,6 +214,15 @@ Future<void> _openFlow(
   await controller.reload();
 }
 
+Future<void> openArtistEdit(
+  WidgetRef ref,
+  LidarrSources sources,
+  ItemRef item,
+) => _openFlow(ref, (
+  sources,
+  MediaTarget(item),
+), () => sources.navigator.openEdit(item));
+
 ItemRef? _artistOf(WidgetRef ref, LidarrSources sources, ItemRef item) {
   if (item.kind == MediaKind.artist) return item;
   return switch (ref.read(albumProvider((sources, item)))) {

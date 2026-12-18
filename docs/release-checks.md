@@ -2249,11 +2249,11 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 42 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 43 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **Previous and next artist**, **Filter the albums**, **Album page**, **Albums below the cutoff**, **Track file card**.
+   **Artist page**, **New albums fact**, **Previous and next artist**, **Filter the albums**, **Album page**, **Albums below the cutoff**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
@@ -2305,6 +2305,13 @@ rename**, **Preview retag** and **Delete a track file**.
   history. More than six links are behind **Show N links**. The three-dot **More actions** button has Edit
   artist, Refresh metadata, Rescan files, Preview rename, Preview retag and Delete artist. A part that
   cannot be read says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **New albums fact.** On three artists set to All new albums, Only newer albums and No new albums in
+  **Edit artist**, open each. Expect under Details a fact **New albums** with those words; for No new
+  albums an orange chip with a warning icon, the sentence that new albums will not be monitored so will
+  not reach Wanted, and an **Edit artist** button opening the edit sheet. After saving a change the fact
+  shows the new words without reopening the page. With the server stopped, open the page from the saved
+  copy: the words stay, the saved notice shows the age and **Edit artist** is off. Themes: [ ], [ ], [ ].
+  TalkBack reads one item such as "New albums: No new albums, warning": [ ]. 200%: [ ].
 - [ ] **Previous and next artist.** Open the Music tab once, then an artist in the middle, the first and
   the last. Expect **Previous artist** and **Next artist** under the header, in sort name order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
@@ -2653,9 +2660,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 37 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 38 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Books below the cutoff**, **Series of a book**.
+1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **New books fact**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Books below the cutoff**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2693,6 +2700,13 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   **By release date** and **By series** (the series are asked only then; a failure offers **Retry series**
   and keeps the date list), each book with its switch and a search that asks first. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **New books fact.** On three authors set to All new books, Only newer books and No new books in
+  **Edit author**, open each. Expect under Details a fact **New books** with those words; for No new books
+  an orange chip with a warning icon, the sentence that new books will not be monitored so will not reach
+  Wanted, and an **Edit author** button opening the edit sheet. After saving a change the fact shows the
+  new words without reopening the page. With the server stopped, open the page from the saved copy: the
+  words stay, the saved notice shows the age and **Edit author** is off. Themes: [ ], [ ], [ ]. TalkBack
+  reads one item such as "New books: No new books, warning": [ ]. 200%: [ ].
 - [ ] **Previous and next author.** Open the Authors tab once, then an author in the middle, the first and
   the last. Expect **Previous author** and **Next author** under the header, in sort name order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that never

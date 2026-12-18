@@ -558,6 +558,10 @@
     "description": "How many events of a day failed.",
     "placeholders": {"count": {"type": "int"}}
   },
+  "factNotRead": "Not read",
+  "@factNotRead": {"description": "Value of a fact of an item when the server did not send it, so the app does not guess one."},
+  "factWarning": "warning",
+  "@factWarning": {"description": "Spoken after the value of a fact that needs the reader's attention."},
   "linkFailed": "The page {url} could not be opened",
   "@linkFailed": {
     "description": "Shown when a link of an item could not be opened.",
