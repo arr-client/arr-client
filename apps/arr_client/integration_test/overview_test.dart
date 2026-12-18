@@ -519,7 +519,7 @@ void main() {
     await app.tap(app.button(strings.wantedSelect));
     await app.tap(find.text('Amber Anchor'));
     await app.tap(find.text('Cobalt Crane'));
-    await app.waitFor(find.text(strings.wantedSelectedCount(2)));
+    await app.waitFor(find.text(strings.wantedSelectedOf(2, 4)));
     await app.tap(app.button(strings.wantedSearchSelected));
     await app.waitFor(find.text(strings.wantedSearchSelectedTitle(2)));
     await app.waitFor(find.text(strings.wantedItemsOn(2, films)));
@@ -564,7 +564,7 @@ void main() {
       'episodeIds': [7],
     });
 
-    await app.openTab(strings.wantedTabCutoff);
+    await app.openCountedTab(strings.wantedTabCutoff);
     await app.waitFor(find.text('Dune Drift'));
     expect(radarr.activity.changes, hasLength(3));
     expect(sonarr.activity.changes, hasLength(1));

@@ -13,9 +13,19 @@ import 'wanted_query.dart';
 
 enum WantedKind { missing, cutoffUnmet }
 
-typedef WantedPages = ({List<LibraryItem> items, int pages, bool hasMore});
+typedef WantedPages = ({
+  List<LibraryItem> items,
+  int pages,
+  bool hasMore,
+  int? total,
+});
 
-const WantedPages _nothingRead = (items: [], pages: 0, hasMore: true);
+const WantedPages _nothingRead = (
+  items: [],
+  pages: 0,
+  hasMore: true,
+  total: null,
+);
 
 bool isGone(LibraryItem item, Set<ItemRef> gone) =>
     gone.contains(item.ref) || gone.contains(item.parent);
@@ -41,6 +51,7 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
   final items = {for (final item in from.items) item.ref: item};
   var pages = from.pages;
   var hasMore = from.hasMore;
+  var total = from.total;
   while (hasMore && (upTo == null || pages < upTo)) {
     if (!proceed()) return null;
     Result<ResultPage<LibraryItem>, ServiceFailure> result;
@@ -68,6 +79,7 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
           items.putIfAbsent(item.ref, () => item);
         }
         pages++;
+        total = value.total;
         hasMore = value.hasMore && items.length > before;
         onPage?.call(items.length);
     }
@@ -76,6 +88,7 @@ Future<Result<WantedPages, ServiceFailure>?> readWantedPages(
     items: List.unmodifiable(items.values),
     pages: pages,
     hasMore: hasMore,
+    total: total,
   ));
 }
 
@@ -84,6 +97,9 @@ final class WantedList {
     required this.instanceId,
     required this.name,
     this.loading = true,
+    this.loadingMore = false,
+    this.unconfirmed = false,
+    this.kind,
     this.read,
     this.fetchedAt,
     this.failure,
@@ -94,6 +110,12 @@ final class WantedList {
   final String name;
 
   final bool loading;
+
+  final bool loadingMore;
+
+  final bool unconfirmed;
+
+  final MediaKind? kind;
 
   final WantedPages? read;
 
@@ -142,8 +164,15 @@ class WantedController extends Notifier<List<WantedList>?> {
     final scope = ref.read(scopeProvider);
     if (scope == null) return null;
     _lists = [
-      for (final (active, _) in scope.providers(CapabilityKind.wanted))
-        WantedList(instanceId: active.instance.id, name: active.instance.name),
+      for (final (active, provider) in scope.providers(CapabilityKind.wanted))
+        WantedList(
+          instanceId: active.instance.id,
+          name: active.instance.name,
+          kind: switch (provider) {
+            WantedControls(:final monitorable) => monitorable.singleOrNull,
+            _ => null,
+          },
+        ),
     ];
     for (final list in _lists) {
       unawaited(_load(list.instanceId));
@@ -156,6 +185,14 @@ class WantedController extends Notifier<List<WantedList>?> {
       for (final list in _lists)
         if (instanceId == null || list.instanceId == instanceId)
           _load(list.instanceId),
+    ]);
+  }
+
+  Future<void> reloadBoth([String? instanceId]) async {
+    final other = WantedKind.values.firstWhere((other) => other != kind);
+    await Future.wait([
+      reload(instanceId),
+      ref.read(wantedProvider(other).notifier).reload(instanceId),
     ]);
   }
 
@@ -201,12 +238,15 @@ class WantedController extends Notifier<List<WantedList>?> {
     final read = list?.read;
     if (list == null || read == null) return;
     final kept = _without(read, {gone});
-    if (kept.items.length == read.items.length) return;
+    final removedHere = kept.items.length != read.items.length;
     _put(
       WantedList(
         instanceId: list.instanceId,
         name: list.name,
         loading: list.loading,
+        loadingMore: list.loadingMore,
+        unconfirmed: list.unconfirmed || !removedHere,
+        kind: list.kind,
         read: kept,
         fetchedAt: list.fetchedAt,
         failure: list.failure,
@@ -214,14 +254,21 @@ class WantedController extends Notifier<List<WantedList>?> {
     );
   }
 
-  static WantedPages _without(WantedPages read, Set<ItemRef> gone) => (
-    items: List.unmodifiable([
+  static WantedPages _without(WantedPages read, Set<ItemRef> gone) {
+    final kept = [
       for (final item in read.items)
         if (!isGone(item, gone)) item,
-    ]),
-    pages: read.pages,
-    hasMore: read.hasMore,
-  );
+    ];
+    final total = read.total;
+    return (
+      items: List.unmodifiable(kept),
+      pages: read.pages,
+      hasMore: read.hasMore,
+      total: total == null
+          ? null
+          : max(0, total - (read.items.length - kept.length)),
+    );
+  }
 
   Future<void> _load(String instanceId, {bool more = false}) async {
     final number = _latest[instanceId] = ++_reads;
@@ -238,6 +285,9 @@ class WantedController extends Notifier<List<WantedList>?> {
       WantedList(
         instanceId: instanceId,
         name: before.name,
+        loadingMore: more,
+        unconfirmed: before.unconfirmed,
+        kind: before.kind,
         read: before.read,
         fetchedAt: before.fetchedAt,
         failure: before.failure,
@@ -263,6 +313,7 @@ class WantedController extends Notifier<List<WantedList>?> {
         instanceId: instanceId,
         name: now.name,
         loading: false,
+        kind: now.kind,
         read: _without(value, gone),
         fetchedAt: DateTime.now(),
       ),
@@ -270,6 +321,8 @@ class WantedController extends Notifier<List<WantedList>?> {
         instanceId: instanceId,
         name: now.name,
         loading: false,
+        unconfirmed: now.unconfirmed,
+        kind: now.kind,
         read: now.read,
         fetchedAt: now.fetchedAt,
         failure: error,

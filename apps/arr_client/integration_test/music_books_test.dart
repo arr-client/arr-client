@@ -1191,7 +1191,7 @@ void main() {
       );
     }
 
-    await app.openTab(strings.wantedTabCutoff);
+    await app.openCountedTab(strings.wantedTabCutoff);
     for (final (fake, command) in [
       (music, 'AlbumSearch'),
       (books, 'BookSearch'),

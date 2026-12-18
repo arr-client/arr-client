@@ -138,6 +138,7 @@ void main() {
         ];
       await wanted.pump(tester);
       final before = server.queries.length;
+      final beforeCutoff = server.cutoffQueries.length;
 
       await _choose(
         tester,
@@ -147,7 +148,8 @@ void main() {
       await tester.tap(find.text('Cutoff unmet'));
       await tester.pumpAndSettle();
 
-      expect(server.queries.length, before + 2);
+      expect(server.queries.length, before + 1);
+      expect(server.cutoffQueries.length, beforeCutoff + 1);
       expect(
         server.queries.skip(before),
         everyElement(const WantedQuery(sort: WantedSort.digitalRelease)),

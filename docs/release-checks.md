@@ -2051,7 +2051,7 @@ Seen and not filed: Lidarr 2.0.7.3849 lists the folders of `/` for `filesystem?p
 
 ## Lidarr: a monitor option monitors the artist (#594)
 
-The fix is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-13 (UTC) for [#594](https://github.com/arr-client/arr-client/issues/594), over plain HTTP
+The fix is in v0.9.0-beta.1. Recorded on 2026-12-13 (UTC) for [#594](https://github.com/arr-client/arr-client/issues/594), over plain HTTP
 (`X-Api-Key`, no app code) against two throwaway containers: Lidarr **2.0.7.3849**
 (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079** (`3.1.6.5079-ls50`), each with one artist
 added from Lidarr's own metadata service (Portishead, three albums, monitor All). The containers, volumes and
@@ -2095,7 +2095,7 @@ reads `monitored: true`.
 
 ## Lidarr: bulk monitoring monitors the artists (#648)
 
-The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-14 (UTC) for
+The change is in v0.9.0-beta.1. Recorded on 2026-12-14 (UTC) for
 [#648](https://github.com/arr-client/arr-client/issues/648), over plain HTTP (`X-Api-Key`, no app code)
 against two throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and
 **3.1.6.5079** (`3.1.6.5079-ls50`), each with three artists added from Lidarr's own metadata service
@@ -2125,7 +2125,7 @@ Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5
 
 ## Lidarr: albums by type in Statistics (#660)
 
-The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-15 (UTC) for
+The change is in v0.9.0-beta.1. Recorded on 2026-12-15 (UTC) for
 [#660](https://github.com/arr-client/arr-client/issues/660), over plain HTTP (`X-Api-Key`, no app code) against two
 throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079**
 (`3.1.6.5079-ls50`), each with one artist added from Lidarr's own metadata service (30 albums; metadata profile
@@ -3882,6 +3882,12 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **More than five rows.** With six causes, five rows show and "1 more" opens the Overview, where it shows the sixth and Show fewer; at 150% text and more only two rows show, with the button for the rest. TalkBack: [ ].
 - [ ] **All clear, and not before.** With every service healthy the band is one green line with a check icon, "Everything is working, read at" the time. While the app starts it says "Checking your services" and never the green line; with one service switched off it is left out; with every service switched off there is no band. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Profile switching.** Switch to a profile whose services are all well: the band changes to the green line, and back. TalkBack: [ ].
+
+## Wanted counts (#765): device checklist
+
+- [ ] **Counts on the headers and tabs.** On Wanted with a Sonarr and a Radarr holding more than one page of missing items, each service header says "N episodes missing" or "N movies missing" (a chip with an icon and words), the tabs read "Missing N" and "Cutoff unmet N" with the sum of the services, and "Showing 20 of N" sits beside Show more, which reads "Show more of Name, M remain". Switch to Unmonitored: the numbers change to the unmonitored lists. The Home tile still counts monitored items only. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Missing, 412"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **A service that fails after a good read.** Stop the server and pull down: the count says "as last read", the tab shows a history icon and the stale notice gives the age; a service that never answered shows no count. TalkBack: [ ].
+- [ ] **Select mode.** Select, tick two rows: the bar says "2 selected of N". TalkBack: [ ].
 
 ## How to run them
 
