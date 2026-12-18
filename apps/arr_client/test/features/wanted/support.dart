@@ -20,6 +20,10 @@ class FakeServer {
 
   var cutoff = <List<LibraryItem>>[[]];
 
+  int? missingTotal;
+
+  int? cutoffTotal;
+
   ServiceFailure? failure;
 
   int? failingPage;
@@ -50,6 +54,8 @@ class FakeServer {
 
   final queries = <WantedQuery>[];
 
+  final cutoffQueries = <WantedQuery>[];
+
   final monitoring = <String>[];
 
   Result<void, ServiceFailure> monitorAnswer = const Ok(null);
@@ -65,6 +71,7 @@ class _Wanted implements WantedProvider {
   Future<Result<ResultPage<LibraryItem>, ServiceFailure>> _page(
     List<List<LibraryItem>> pages,
     int page,
+    int? total,
   ) async {
     await server.held?.future;
     final failure =
@@ -76,6 +83,7 @@ class _Wanted implements WantedProvider {
         items: pages[page - 1],
         page: page,
         hasMore: page < pages.length,
+        total: total,
       ),
     );
   }
@@ -83,12 +91,12 @@ class _Wanted implements WantedProvider {
   @override
   ServiceResult<ResultPage<LibraryItem>> missing({int page = 1}) {
     server.reads.add(page);
-    return _page(server.missing, page);
+    return _page(server.missing, page, server.missingTotal);
   }
 
   @override
   ServiceResult<ResultPage<LibraryItem>> cutoffUnmet({int page = 1}) =>
-      _page(server.cutoff, page);
+      _page(server.cutoff, page, server.cutoffTotal);
 }
 
 class _ControlledWanted extends _Wanted implements WantedControls {
@@ -114,7 +122,7 @@ class _ControlledWanted extends _Wanted implements WantedControls {
     WantedQuery query, {
     int page = 1,
   }) {
-    server.queries.add(query);
+    server.cutoffQueries.add(query);
     return cutoffUnmet(page: page);
   }
 

@@ -10,9 +10,16 @@ import 'package:ui/ui.dart';
 import '../seerr_source.dart';
 import 'manage_changes.dart';
 
+final listClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+const listPollInterval = Duration(seconds: 30);
+
+const listPollMaxInterval = Duration(minutes: 5);
+
 @immutable
 final class Listing<T> {
   const Listing({
+    this.readAt,
     this.user,
     this.userFailure,
     this.permitted = true,
@@ -24,6 +31,8 @@ final class Listing<T> {
     this.titles = const {},
     this.unread = const {},
   });
+
+  final DateTime? readAt;
 
   final SessionUser? user;
 
@@ -67,7 +76,9 @@ final class Listing<T> {
     required ServiceFailure? moreFailure,
     Map<DiscoveryRef, DiscoveryTitle>? titles,
     Set<DiscoveryRef>? unread,
+    DateTime? readAt,
   }) => Listing(
+    readAt: readAt ?? this.readAt,
     user: user,
     userFailure: userFailure,
     permitted: permitted,
@@ -123,8 +134,36 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     return const ViewLoading();
   }
 
-  Future<void> reload() {
-    if (!ref.mounted) return Future.value();
+  Future<bool>? _polling;
+
+  Future<bool> poll() {
+    final running = _polling;
+    if (running != null) return running;
+    final current = state;
+    if (!ref.mounted ||
+        current is! ViewData<Listing<T>> ||
+        current.value.loadingMore) {
+      return Future.value(true);
+    }
+    final upTo = current.value.pages > 1 ? current.value.pages : 1;
+    final flight = _read(upTo);
+    _polling = flight;
+    return flight.whenComplete(() {
+      if (identical(_polling, flight)) _polling = null;
+    });
+  }
+
+  Future<void> refresh() async {
+    final running = _polling;
+    if (running != null) {
+      await running;
+      return;
+    }
+    await reload();
+  }
+
+  Future<void> reload() async {
+    if (!ref.mounted) return;
     _unread.clear();
     var upTo = 1;
     switch (state) {
@@ -139,21 +178,21 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
       case ViewLoading():
         break;
     }
-    return _read(upTo);
+    await _read(upTo);
   }
 
-  Future<void> restart() {
-    if (!ref.mounted) return Future.value();
+  Future<void> restart() async {
+    if (!ref.mounted) return;
     _unread.clear();
     state = const ViewLoading();
-    return _read(1);
+    await _read(1);
   }
 
-  Future<void> _read(int upTo) async {
-    if (!ref.mounted) return;
+  Future<bool> _read(int upTo) async {
+    if (!ref.mounted) return true;
     final number = ++_reads;
     final session = await source.guard(source.requests.session);
-    if (!ref.mounted || number != _reads) return;
+    if (!ref.mounted || number != _reads) return true;
     final user = switch (session) {
       Ok(:final value) => value,
       Err() => null,
@@ -167,7 +206,7 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     final permitted = mayList(user);
     if (permitted == null) {
       _fail(userFailure!);
-      return;
+      return false;
     }
     var read = Listing<T>(
       user: user,
@@ -177,18 +216,23 @@ abstract class ListingController<T> extends Notifier<ViewState<Listing<T>>> {
     );
     while (read.hasMore && read.pages < upTo) {
       final answer = await fetch(read.pages + 1);
-      if (!ref.mounted || number != _reads) return;
+      if (!ref.mounted || number != _reads) return true;
       switch (answer) {
         case Ok(:final value):
           read = _add(read, value);
         case Err(:final error):
           _fail(error);
-          return;
+          return false;
       }
     }
-    _fetchedAt = DateTime.now();
-    state = ViewData(_named(read));
+    _fetchedAt = ref.read(listClockProvider)();
+    state = ViewData(
+      _named(
+        read._with(loadingMore: false, moreFailure: null, readAt: _fetchedAt),
+      ),
+    );
     _readTitles(read.items);
+    return true;
   }
 
   void _fail(ServiceFailure failure) {

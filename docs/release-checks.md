@@ -1176,6 +1176,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **History and blocklist filters.** History chips and **Filters** (quality, language, series);
   the detail sheet of an event; the blocklist filters by series and protocol and **Remove selected**
   asking first. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Blocklist posters (#767).** More, Blocklist: each row shows its series' poster (a placeholder when the
+  server sent none); **Select** keeps the poster beside the checkbox and every checkbox stays 48 dp; with
+  third-party artwork off only placeholders show. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the poster is not
+  read). 200%: [ ].
 - [ ] **History and blocklist day headings.** Activity, History and More, Blocklist: Today, Yesterday and
   dated headings, the time alone on each row, an event around midnight under the right day, **Show
   older events** without a repeated heading, relative dates off showing full dates only. Themes: [ ],
@@ -1486,7 +1490,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 34 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 35 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
 1. **Dashboard** and **Shortcuts**, then **Needs attention** (one movie whose download Radarr will not
@@ -1495,7 +1499,8 @@ and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is
    Search**.
 3. **Header and facts**, **Previous and next movie**, **Movie file card**, **Rename files**.
 4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
-5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **Calendar
+5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **History and
+   blocklist posters**, **Calendar
    options** (on 5.6 and on 7.0.3, for the Wanted sort keys).
 6. **Statistics**, **Status, scheduled tasks, updates, events**, **Server commands**.
 7. **Import existing movies**, **Import lists**, **Discover movies** (with a Seerr), **Facts on a movie
@@ -1570,6 +1575,12 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   deleted, File renamed, Download ignored), quality and language; the blocklist by protocol; the detail
   sheet of a history row names the movie and only fields the server sent. Expect paging to stay honest.
   There is no date range. TalkBack: [ ]. 200%: [ ].
+- [ ] **History and blocklist posters (#767).** Activity, History: each movie event shows the movie's
+  poster beside the event word and its icon in the state colour (Download failed in the error colour);
+  a movie the server sent no picture for keeps its event icon. More, Blocklist: each row shows its movie's poster (a placeholder when the server sent none); **Select**
+  keeps the poster beside the checkbox and every checkbox stays 48 dp. Switch third-party artwork off:
+  placeholders only, and the server log shows no picture request. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the
+  poster is not read). 200%: [ ].
 - [ ] **Needs attention.** A download Radarr will not import (import blocked, failed, stalled client)
   reads Needs attention on the tile, the dashboard and the Activity badge, never Downloading.
 - [ ] **Movie queue.** With a Radarr download in the queue, the queue row, the Downloading block on the
@@ -2040,7 +2051,7 @@ Seen and not filed: Lidarr 2.0.7.3849 lists the folders of `/` for `filesystem?p
 
 ## Lidarr: a monitor option monitors the artist (#594)
 
-The fix is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-13 (UTC) for [#594](https://github.com/arr-client/arr-client/issues/594), over plain HTTP
+The fix is in v0.9.0-beta.1. Recorded on 2026-12-13 (UTC) for [#594](https://github.com/arr-client/arr-client/issues/594), over plain HTTP
 (`X-Api-Key`, no app code) against two throwaway containers: Lidarr **2.0.7.3849**
 (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079** (`3.1.6.5079-ls50`), each with one artist
 added from Lidarr's own metadata service (Portishead, three albums, monitor All). The containers, volumes and
@@ -2084,7 +2095,7 @@ reads `monitored: true`.
 
 ## Lidarr: bulk monitoring monitors the artists (#648)
 
-The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-14 (UTC) for
+The change is in v0.9.0-beta.1. Recorded on 2026-12-14 (UTC) for
 [#648](https://github.com/arr-client/arr-client/issues/648), over plain HTTP (`X-Api-Key`, no app code)
 against two throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and
 **3.1.6.5079** (`3.1.6.5079-ls50`), each with three artists added from Lidarr's own metadata service
@@ -2114,7 +2125,7 @@ Fixtures, in `packages/modules/lidarr/test/fixtures/2.0.7.3849` and `.../3.1.6.5
 
 ## Lidarr: albums by type in Statistics (#660)
 
-The change is on `main` after v0.9.0-beta.1; that release does not have it. Recorded on 2026-12-15 (UTC) for
+The change is in v0.9.0-beta.1. Recorded on 2026-12-15 (UTC) for
 [#660](https://github.com/arr-client/arr-client/issues/660), over plain HTTP (`X-Api-Key`, no app code) against two
 throwaway containers: Lidarr **2.0.7.3849** (`lscr.io/linuxserver/lidarr:2.0.7.3849-ls153`) and **3.1.6.5079**
 (`3.1.6.5079-ls50`), each with one artist added from Lidarr's own metadata service (30 albums; metadata profile
@@ -2230,7 +2241,7 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 39 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 40 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
@@ -2258,6 +2269,13 @@ rename**, **Preview retag** and **Delete a track file**.
   Upcoming releases with album covers, Downloading now with live progress, Recently added, This week, Your
   music and the shortcuts. Pull to read again; a part that fails says so and offers **Retry**. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Missing shelf.** With a Lidarr that has released albums it does not have, open its page on a
+  320 dp phone. Expect a Missing block after Downloading now with up to 8 red cards (square cover,
+  "Artist - Album", the year, "N of M tracks on disk", the word Missing), the total, and **See all
+  missing** opening Wanted. Tap **Search** under a card: expect a message that Lidarr accepted a search
+  for that album and the button to read Searching meanwhile. Turn third-party artwork off in Settings:
+  expect placeholders. With nothing missing the block is not there. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+  200%: [ ]. 300%: [ ].
 - [ ] **Music library.** Open the Library and its Music tab. Expect one tile for each artist with its
   state in an icon, a word and a colour (Downloaded, Partly downloaded, Missing, Unmonitored, Unreleased,
   Downloading, Needs attention), Continuing or Ended, and the tracks you have of the tracks wanted. An
@@ -2614,9 +2632,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 34 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 35 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Previous and next author**, **Book page**, **Series of a book**.
+1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2661,6 +2679,15 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   back, and the choice is still there after the app is closed and an author opened again. With artwork
   switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads the book, author, year
   and state as one button: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Filter the books.** On an author with many books of mixed state, look at the chips above the books.
+  Expect All, Missing, Monitored and Unmonitored, each with its count ("Missing 4"), at least 48 dp high and
+  wrapping at large text with no word cut off. Tap **Missing**: the chip turns red with an icon and the
+  word, only the released, monitored books without a file stay, and a line says "N of M books". The same
+  with **By series** (a series heading with no matching book is left out) and with **Covers**. A filter that
+  matches nothing says "No missing books" with **Show all**; with the server stopped and the page showing
+  saved data it says the books may be out of date instead. Leave the author and come back: the filter is
+  still there until the app is closed. Themes: [ ], [ ], [ ]. TalkBack reads each chip with its count and
+  whether it is selected: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
@@ -3190,13 +3217,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 46 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 47 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Match words, release names and the order**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
-4. **History**, **History by day**, **Blacklist tab**, **Providers**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
+4. **History**, **History by day**, **Blacklist tab**, **Providers**, **Providers read again by themselves**, **Language profiles**, **Status**, **Tasks and jobs**, **Updates and events**, **Redaction**.
 5. **The Subtitles block on a series, an episode and a film**, **A server that is down**, **Bazarr 1.5**, **A wrong key and a wrong address**,
    **Update over the previous release**.
 6. **TalkBack** and **300%** on every step that names them, once, on the phone.
@@ -3305,6 +3332,12 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Blacklist tab.** Movies and episodes: title, language, provider and time. An episode entry opens its series. TalkBack: [ ]. 200%: [ ].
 - [ ] **Providers.** Each provider as a coloured badge with an icon and a word: Good, Throttled (with Bazarr's reason and when it tries again), Not
   working, Status unknown; throttled first. Nothing resets or edits one. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Providers read again by themselves.** Under the note the screen says "Read just now". Leave it open: about every minute it reads again (watch
+  Bazarr's log: one request to `providers`, and no more) and the line returns to "Read just now". Reset a throttled provider in Bazarr's own web page: within a
+  minute the phone shows it as Good with no tap. Wait three minutes with the Bazarr server stopped: the list stays, the line says "Read 3 minutes ago", a
+  throttled provider reads "Tries again in 12 hours, as read 3 minutes ago" (the server's own words, never a clock time) and **Retry** shows; start Bazarr and
+  tap **Retry**: it reads at once. Open another page over it, or press Home, and wait two minutes: Bazarr's log shows no request; come back: one request at
+  once. Themes: [ ], [ ], [ ]. TalkBack: [ ] (reads the age first, once, and does not announce each re-read). 200%: [ ]. 300%: [ ].
 - [ ] **Language profiles.** Each profile with its languages (forced and hearing impaired in words and icons), its cutoff and the titles that use it.
   Read only. A Browse row, a title and a series name their profile. TalkBack: [ ]. 200%: [ ].
 
@@ -3784,6 +3817,7 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **A failed request.** Stop Radarr, request as an administrator, and see the failed request and the notice. TalkBack: [ ].
 - [ ] **Seerr page and Home tile.** The request counts, and, on Seerr only, whether a stopped Radarr or Sonarr shows as a server Seerr cannot reach (stop it, restart Seerr, then open the page: a warm cache shows nothing; Jellyseerr and Overseerr never show it; #639). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Requests list.** Colour, word and icon of each state, the filters by state, type and owner, and the sort. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Seerr requests keep updating (#774).** As an administrator open Requests with a waiting request, then approve that request from the Seerr web page: within about 30 seconds the row changes from orange "Waiting for approval" to purple "Approved" by itself, its Approve and Decline buttons go, and the place in the list, the filter and the sort stay. Delete a request on the web page: its row leaves. Open the Approve question and wait a minute: nothing is read behind it. Open a title from the list, wait a minute, come back: it reads again. Put the app in the background for two minutes: no request leaves the phone. With the server unreachable the rows stay with "Saved data from ..." and Retry, and Approve is off; with the server back it recovers by itself. After a read is more than a minute old the line "Read N minutes ago" shows (words and a clock icon). On Issues, resolve an issue on the web page: its word changes. Press Approve, approve the same request on the web page while the app's question is open, then confirm: the app says it is no longer waiting and sends nothing. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the age line is plain text; a failed read is said once). 200%: [ ]. 300%: [ ]. Traffic: [ ].
 - [ ] **Title page.** The state of each season, its episodes and the requests of the title; as a member, other accounts' requesters are not shown. TalkBack: [ ]. 200%: [ ].
 - [ ] **Server and quality profile.** As an account with the advanced request right, choose them by name in the form; as a member, no choice is offered. TalkBack: [ ].
 - [ ] **Quality profile of a request.** As an account with the advanced request right, request a movie with a chosen profile, then as an administrator open the request list: the row says "Quality profile: ..." and so does the question before Approve; a request made with the defaults says none. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
@@ -3850,6 +3884,12 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Show title.** The button under a row opens the title page and is read as "Show title" with the name; a tap on the rest of the row opens the issue, whose header shows the poster. TalkBack: [ ].
 - [ ] **A title that cannot be read, and artwork off.** With Seerr unable to answer for one title (stop the media server behind it or block its address), the row says "Title not read" with the type and the TMDB number, shows the placeholder and still opens. With third-party artwork off every row shows the placeholder and nothing is fetched from image.tmdb.org. Traffic: [ ].
 - [ ] **A long list.** Scroll a list of more than 40 issues: titles are read only for the rows that were shown, a few at a time. Traffic: [ ].
+
+## Wanted counts (#765): device checklist
+
+- [ ] **Counts on the headers and tabs.** On Wanted with a Sonarr and a Radarr holding more than one page of missing items, each service header says "N episodes missing" or "N movies missing" (a chip with an icon and words), the tabs read "Missing N" and "Cutoff unmet N" with the sum of the services, and "Showing 20 of N" sits beside Show more, which reads "Show more of Name, M remain". Switch to Unmonitored: the numbers change to the unmonitored lists. The Home tile still counts monitored items only. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Missing, 412"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **A service that fails after a good read.** Stop the server and pull down: the count says "as last read", the tab shows a history icon and the stale notice gives the age; a service that never answered shows no count. TalkBack: [ ].
+- [ ] **Select mode.** Select, tick two rows: the bar says "2 selected of N". TalkBack: [ ].
 
 ## How to run them
 

@@ -37,11 +37,11 @@ class MissingBlock extends ConsumerWidget {
     if (answers == null || answers.isEmpty) return const SliverToBoxAdapter();
     final now = ref.read(clockProvider)();
     final shelves = [for (final answer in answers) ...?answer.value];
-    final episodes = missingShelf([
+    final items = missingShelf([
       for (final shelf in shelves) ...shelf.items,
     ], now);
     final failed = answers.any((answer) => answer.failure != null);
-    if (episodes.isEmpty && !failed) return const SliverToBoxAdapter();
+    if (items.isEmpty && !failed) return const SliverToBoxAdapter();
     final total = shelves.fold(0, (sum, shelf) => sum + shelf.total);
 
     return HomeSection(
@@ -53,19 +53,19 @@ class MissingBlock extends ConsumerWidget {
           onRetry: (id) =>
               unawaited(ref.read(provider.notifier).reload(instanceId: id)),
         ),
-        if (episodes.isNotEmpty) ...[
+        if (items.isNotEmpty) ...[
           HomeNote(
             strings.dashboardMissingCount(
-              total < episodes.length ? episodes.length : total,
+              total < items.length ? items.length : total,
             ),
           ),
           DashboardRail(
             children: [
-              for (final episode in episodes)
+              for (final item in items)
                 _MissingCell(
-                  key: ValueKey(episode.ref),
+                  key: ValueKey(item.ref),
                   instanceId: instanceId,
-                  episode: episode,
+                  item: item,
                 ),
             ],
           ),
@@ -80,14 +80,10 @@ class MissingBlock extends ConsumerWidget {
 }
 
 class _MissingCell extends ConsumerWidget {
-  const _MissingCell({
-    required this.instanceId,
-    required this.episode,
-    super.key,
-  });
+  const _MissingCell({required this.instanceId, required this.item, super.key});
 
   final String instanceId;
-  final Episode episode;
+  final LibraryItem item;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,21 +91,51 @@ class _MissingCell extends ConsumerWidget {
     final ui = UiLocalizations.of(context);
     final now = ref.read(clockProvider)();
     const state = ItemState.missing;
-    final aired = episode.airDateUtc!;
-    final series = episode.parentTitle ?? episode.title;
-    final number = episodeNumbering(
-      context,
-      episode,
-      strings.wantedEpisodeNumber(
-        '${episode.seasonNumber}'.padLeft(2, '0'),
-        '${episode.episodeNumber}'.padLeft(2, '0'),
-      ),
-    );
-    final name = wantedItemName(context, strings, episode);
-    final when = strings.dashboardMissingAired(
-      formatCompactWhen(context, aired, now: now, withTime: false),
-    );
-    final spoken = strings.dashboardMissingAired(formatDay(context, aired));
+    final name = wantedItemName(context, strings, item);
+    final String title;
+    final String? subtitle;
+    final String? when;
+    final String spoken;
+    final Widget thumbnail;
+    switch (item) {
+      case final Episode episode:
+        final aired = episode.airDateUtc!;
+        title = episode.parentTitle ?? episode.title;
+        subtitle = episodeNumbering(
+          context,
+          episode,
+          strings.wantedEpisodeNumber(
+            '${episode.seasonNumber}'.padLeft(2, '0'),
+            '${episode.episodeNumber}'.padLeft(2, '0'),
+          ),
+        );
+        when = strings.dashboardMissingAired(
+          formatCompactWhen(context, aired, now: now, withTime: false),
+        );
+        spoken = strings.dashboardMissingAired(formatDay(context, aired));
+        thumbnail = EpisodeThumbnail(
+          instanceId: instanceId,
+          images: item.images,
+          title: title,
+          width: _cellWidth - StateAccent.barWidth,
+        );
+      case final Album album:
+        final year = album.releaseDate?.year ?? album.year;
+        title = name;
+        subtitle = strings.dashboardMissingTracks(
+          album.trackFileCount,
+          album.trackCount,
+        );
+        when = year == null ? null : strings.dashboardMissingReleased(year);
+        spoken = [?when, subtitle].join(', ');
+        thumbnail = CoverThumbnail(
+          instanceId: instanceId,
+          images: item.images,
+          width: _cellWidth - StateAccent.barWidth,
+        );
+      default:
+        throw StateError('Not a missing shelf item');
+    }
     final instance = ref.watch(
       scopeProvider.select((scope) => scope?.instance(instanceId)),
     );
@@ -117,7 +143,7 @@ class _MissingCell extends ConsumerWidget {
       wantedSearchesProvider.select((busy) => busy.contains(instanceId)),
     );
     final canSearch =
-        instance != null && searchable(instance, [episode]).isNotEmpty;
+        instance != null && searchable(instance, [item]).isNotEmpty;
     final VoidCallback? onSearch = !canSearch || sending
         ? null
         : () => unawaited(
@@ -125,7 +151,7 @@ class _MissingCell extends ConsumerWidget {
               context,
               ref,
               [
-                (instance: instance, items: [episode]),
+                (instance: instance, items: [item]),
               ],
               onRefresh: (id) => unawaited(
                 ref
@@ -143,20 +169,15 @@ class _MissingCell extends ConsumerWidget {
             tone: state.tone(context),
             width: _cellWidth,
             label: strings.dashboardCardLabel(
-              '$series, $number',
+              item is Episode ? '$title, $subtitle' : title,
               spoken,
               state.stateLabel(ui),
             ),
-            onTap: () => openItem(context, ref, episode.ref, series),
-            title: series,
-            subtitle: number,
+            onTap: () => openItem(context, ref, item.ref, title),
+            title: title,
+            subtitle: subtitle,
             when: when,
-            thumbnail: EpisodeThumbnail(
-              instanceId: instanceId,
-              images: episode.images,
-              title: series,
-              width: _cellWidth - StateAccent.barWidth,
-            ),
+            thumbnail: thumbnail,
             badge: StateBadge.item(context, state, announce: false),
             word: const ItemStateLine(state),
           ),

@@ -7,7 +7,7 @@ A row counts as supported only once a passing fixture set or a recorded manual c
 (constitution principle V, [constitution](../.specify/memory/constitution.md)). Until then it is
 **unverified**, whether it is a minimum or best effort.
 
-This matrix describes `main`. The Seerr, Overseerr and Jellyseerr rows record a round that is not part of v0.9.0-beta.1; it is in the next release.
+This matrix describes `main`. The Seerr, Overseerr and Jellyseerr rows record a round that is part of v0.9.0-beta.1.
 
 **Partly verified** means a recorded manual check exists, with its date, exact versions and
 evidence, but it did not cover everything the row's service does: the evidence column lists what

@@ -55,12 +55,14 @@ mixin _ServarrActivity {
   ServiceResult<ResultPage<BlocklistEntry>> blocklist({
     int page = 1,
     Map<String, List<String>> filter = const {},
+    List<MediaImage> Function(JsonObject record)? images,
   }) => _client.read(
     'blocklist',
     (json) {
       final read = readPage(
         json,
-        (record) => blocklistEntry(record, _client.refs(record)),
+        (record) =>
+            blocklistEntry(record, _client.refs(record), images: images),
       );
       return ResultPage(
         items: read.records,

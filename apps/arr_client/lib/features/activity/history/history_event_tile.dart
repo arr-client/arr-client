@@ -96,7 +96,8 @@ class HistoryEventTile extends StatelessWidget {
         title: event.sourceTitle,
       ),
       (_, _, final ref?)
-          when ref.kind == MediaKind.book && event.images.isNotEmpty =>
+          when (ref.kind == MediaKind.book || ref.kind == MediaKind.movie) &&
+              event.images.isNotEmpty =>
         PosterThumbnail(
           instanceId: ref.instanceId,
           kind: ref.kind,

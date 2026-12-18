@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:seerr/src/screens/manage/listing_controller.dart';
 import 'package:ui/testing/text_fits.dart';
 
 import '../contract/support.dart';
@@ -87,6 +88,7 @@ Future<GoRouter> _open(
   Brightness brightness = Brightness.light,
   bool trueBlack = false,
   ArtworkLoader? artwork,
+  _Clock? clock,
 }) => openSeerr(
   tester,
   server,
@@ -96,7 +98,23 @@ Future<GoRouter> _open(
   brightness: brightness,
   trueBlack: trueBlack,
   artwork: artwork,
+  overrides: [
+    if (clock != null) listClockProvider.overrideWithValue(clock.read),
+  ],
 );
+
+class _Clock {
+  var now = DateTime.utc(2026, 12, 17, 10);
+
+  DateTime read() => now;
+}
+
+Future<void> _wait(WidgetTester tester, _Clock clock, int seconds) async {
+  clock.now = clock.now.add(Duration(seconds: seconds));
+  await tester.pump(Duration(seconds: seconds));
+  await tester.pump();
+  await tester.pump();
+}
 
 Finder _showTitle({bool offstage = true}) =>
     find.text('Show title', skipOffstage: offstage);
@@ -265,6 +283,64 @@ void main() {
       }
       expect(server.reads('movie/5000'), hasLength(1));
       expect(server.reads('movie/5003'), hasLength(1));
+    });
+
+    testWidgets('a poll reads the list again and no title that is read', (
+      tester,
+    ) async {
+      final server = _Server();
+      final clock = _Clock();
+      await _open(tester, server, clock: clock);
+      final lists = server.reads('issue').length;
+      final titles = server.titleReads.length;
+
+      await _wait(tester, clock, 30);
+
+      expect(server.reads('issue').length, lists + 1);
+      expect(server.titleReads.length, titles);
+      expect(find.text('redacted-89'), findsNWidgets(3));
+      expect(find.text('Reading the title'), findsNothing);
+    });
+
+    testWidgets('a poll does not start the reads of rows scrolled away', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      final server = _Server(issues: _many(200), gate: gate);
+      final clock = _Clock();
+      await _open(tester, server, size: const Size(400, 2400), clock: clock);
+      final built = _showTitle(offstage: false).evaluate().length;
+      await tester.drag(find.byType(ListView).last, const Offset(0, -200000));
+      await tester.pump();
+      gate.complete();
+      await settle(tester);
+
+      await _wait(tester, clock, 30);
+
+      for (var index = 4; index < built; index++) {
+        expect(server.reads('movie/${5000 + index}'), isEmpty);
+      }
+    });
+
+    testWidgets('a poll does not retry a title that was not read', (
+      tester,
+    ) async {
+      final server = _Server(refused: {'api/v1/tv/1396'});
+      final clock = _Clock();
+      await _open(tester, server, clock: clock);
+      server.refused.clear();
+
+      await _wait(tester, clock, 30);
+      await _wait(tester, clock, 60);
+
+      expect(server.reads('tv/1396'), hasLength(1));
+      expect(find.text('Title not read: Series, TMDB 1396'), findsNWidgets(3));
+
+      await tapOn(tester, find.byIcon(Icons.refresh));
+
+      expect(server.reads('tv/1396'), hasLength(2));
+      expect(find.text('Title not read: Series, TMDB 1396'), findsNothing);
+      expect(find.text('redacted-89'), findsNWidgets(3));
     });
 
     testWidgets('read more titles only as more rows are built', (tester) async {
