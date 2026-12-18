@@ -1,4 +1,5 @@
 import 'package:bazarr/bazarr_module.dart';
+import 'package:bazarr/src/screens/history_stats_chart.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
-import 'package:bazarr/src/screens/history_stats_chart.dart';
 
 import '../contract/support.dart';
 
