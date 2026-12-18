@@ -584,8 +584,8 @@ void main() {
     await app.stop(tester);
   });
 
-  testWidgets('a failed entry that is still importing is downloading, as on '
-      'the tile, and is not in the row', (tester) async {
+  testWidgets('a failed entry that is still importing needs attention, as on '
+      'the tile, and is in the row', (tester) async {
     usePhone(tester);
     final app = await start(tester);
     await app.add(films, 'Films');
@@ -600,7 +600,7 @@ void main() {
     ];
     await _show(app, tester);
 
-    expect(find.text('1 download needs attention'), findsOneWidget);
+    expect(find.text('2 downloads need attention'), findsOneWidget);
     await app.stop(tester);
   });
 
