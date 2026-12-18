@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/prowlarr_localizations.dart';
+import 'result_kind.dart';
 
 const deadSeeders = 0;
 
@@ -74,21 +75,44 @@ class SwarmRow extends StatelessWidget {
   }
 }
 
-class SwarmBadge extends StatelessWidget {
-  const SwarmBadge(this.swarm, {super.key});
+class SwarmChip extends StatelessWidget {
+  const SwarmChip(this.swarm, {super.key});
 
   final Swarm swarm;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: StateChip(
-        tone: swarm.tone(context),
-        icon: swarm.icon,
-        text: swarm.word(ProwlarrLocalizations.of(context)),
-      ),
-    ),
+  Widget build(BuildContext context) => StateChip(
+    tone: swarm.tone(context),
+    icon: swarm.icon,
+    text: swarm.word(ProwlarrLocalizations.of(context)),
   );
+}
+
+class ResultBadges extends StatelessWidget {
+  const ResultBadges({required this.kind, required this.swarm, super.key});
+
+  final ResultKind? kind;
+
+  final Swarm? swarm;
+
+  @override
+  Widget build(BuildContext context) {
+    final kind = this.kind;
+    final swarm = this.swarm;
+    if (kind == null && swarm == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            if (kind != null) ResultKindTile(kind),
+            if (swarm != null) SwarmChip(swarm),
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -558,15 +558,25 @@ void main() {
 
       await tester.enterText(words, 'alpha');
       await _settle(tester);
-      await _tick(tester, 'Alpha');
+
+      expect(find.text('0 results selected'), findsOneWidget);
+      expect(
+        find.text(
+          '10 selected results are hidden by the filters and are not '
+          'grabbed until they are shown again',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.widget<Checkbox>(_boxOf('Alpha')).onChanged, isNull);
+
       await tester.enterText(words, '');
       await _settle(tester);
 
-      expect(find.text('1 result selected'), findsOneWidget);
+      expect(find.text('10 results selected'), findsOneWidget);
       expect(
         tester
             .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Grab 1 result'),
+              find.widgetWithText(FilledButton, 'Grab 10 results'),
             )
             .onPressed,
         isNotNull,
@@ -920,7 +930,7 @@ void main() {
   });
 
   group('on a small screen with large text', () {
-    const size = Size(320, 4000);
+    const size = Size(320, 8000);
 
     testWidgets('shows the filters, the selection and the dialogs', (
       tester,
