@@ -673,7 +673,8 @@ void main() {
           _view(tester, narrowWidth, 640);
           final semantics = tester.ensureSemantics();
           final server = _held();
-          byId(server.books, 1)['title'] = 'A Very Long Book Title That Keeps Going On And On';
+          byId(server.books, 1)['title'] =
+              'A Very Long Book Title That Keeps Going On And On';
           await _open(
             tester,
             server,
@@ -701,7 +702,8 @@ void main() {
           _view(tester, narrowWidth, 640);
           final semantics = tester.ensureSemantics();
           final server = _held();
-          byId(server.books, 1)['title'] = 'A Very Long Book Title That Keeps Going On And On';
+          byId(server.books, 1)['title'] =
+              'A Very Long Book Title That Keeps Going On And On';
           server.series.single['links'] = _links([..._order, 90]);
           await _open(
             tester,
