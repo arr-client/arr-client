@@ -128,7 +128,10 @@ against one.
   unmonitored albums, and monitors or unmonitors the albums you select. On Lidarr 2.6.3 and later it also
   sorts by when albums were last searched and says when each one was; an older Lidarr does not report that,
   so nothing is said about it. History filters by kind of event (including File retagged) and by
-  quality; the blocklist filters by protocol.
+  quality; the blocklist filters by protocol. A Lidarr history row shows the square cover of its album
+  beside the event word and icon (from the album the server already sends; an event whose album has no
+  picture keeps its event icon, and with third-party artwork off a placeholder shows and no picture is
+  asked for). The blocklist rows keep the block icon: the server sends no album with them.
 - **Status** is on the service page: the version, branch, database and run time, the health problems, disk
   space, the root folders with their free space, and from it the scheduled tasks, the updates and the events
   with a level filter. It is read only; nothing is restarted, updated or backed up from the app.
