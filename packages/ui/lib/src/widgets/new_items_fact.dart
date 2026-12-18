@@ -2,7 +2,6 @@ import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/ui_localizations.dart';
-import '../theme/item_state_colors.dart';
 import 'item_state_lines.dart';
 
 class NewItemsFact extends StatelessWidget {
