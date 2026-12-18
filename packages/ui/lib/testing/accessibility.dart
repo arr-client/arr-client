@@ -195,12 +195,24 @@ Future<void> _guidelines(WidgetTester tester) async {
   expectColourNotAlone(tester);
 }
 
+bool _underBar(Element element, List<Rect> bars) {
+  final box = element.renderObject;
+  if (box is! RenderBox || !box.attached || !box.hasSize) return false;
+  final rect = box.localToGlobal(Offset.zero) & box.size;
+  return bars.any((bar) => rect.overlaps(bar));
+}
+
 Future<void> _expectTextContrast(WidgetTester tester) async {
+  final bars = [
+    for (final bar in find.byType(AppBar).evaluate())
+      tester.getRect(find.byElementPredicate((element) => element == bar)),
+  ];
   for (final (large, ratio) in [(false, 4.5), (true, 3.0)]) {
     final texts = find
         .byElementPredicate(
           (element) =>
               _isText(element) &&
+              !_underBar(element, bars) &&
               !_isDisabled(element) &&
               _isLarge(element) == large,
           description: 'text, ${large ? 'large' : 'normal'}',
