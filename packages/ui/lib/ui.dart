@@ -53,6 +53,7 @@ export 'src/widgets/state_accent.dart';
 export 'src/widgets/state_badge.dart';
 export 'src/widgets/state_message.dart';
 export 'src/widgets/state_scaffold.dart';
+export 'src/widgets/upgrade_line.dart';
 export 'src/widgets/view_state.dart';
 export 'src/widgets/visible_poller.dart';
 export 'src/widgets/wrapping_chip.dart';
