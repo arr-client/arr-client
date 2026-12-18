@@ -36,6 +36,7 @@ final class DownloadTotals {
           break;
       }
     }
+    final speed = torrents.values.fold<int>(0, (sum, t) => sum + t.downSpeed);
     Duration? first;
     for (final torrent in torrents.values) {
       final eta = torrent.eta;
@@ -45,9 +46,7 @@ final class DownloadTotals {
       downloading: downloading,
       attention: attention,
       failing: failing,
-      speed: torrents.isEmpty
-          ? null
-          : torrents.values.fold<int>(0, (sum, t) => sum + t.downSpeed),
+      speed: speed > 0 ? speed : null,
       firstDone: first,
     );
   }
