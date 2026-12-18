@@ -161,8 +161,9 @@ void main() {
         },
       );
 
-      test('every recorded entry lands in one bucket and a failed entry is '
-          'never downloading, even while importing', () async {
+      test('an edited copy of a recorded fixture: the badge counts what '
+          'needs attention and a failed entry is never downloading, even '
+          'while importing', () async {
         for (final fixture in ['queue', 'queue_activity', 'queue_states']) {
           for (final record in service.records(fixture)) {
             for (final (status, tracked) in [
@@ -177,12 +178,10 @@ void main() {
                 'status': status,
                 'trackedDownloadState': tracked,
               });
-              final buckets = QueueEffect.values
-                  .where((effect) => QueueEffect.of(item) == effect)
-                  .toList();
+              final alerts = QueueAlerts.of([item]);
               expect(
-                buckets,
-                hasLength(1),
+                alerts.warnings + alerts.errors,
+                QueueEffect.of(item) == QueueEffect.needsAttention ? 1 : 0,
                 reason: '$fixture $status $tracked',
               );
               final broken =
