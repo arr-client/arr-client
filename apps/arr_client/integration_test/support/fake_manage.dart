@@ -163,6 +163,7 @@ class FakeManaged {
   }
 
   Reply? _read(String path, Map<String, String> query) {
+    if (path == 'queue') return Reply.json(page(const []));
     if (path == _items) return Reply.json(items.map(_shown).toList());
     for (final record in items) {
       if (path == '$_items/${record['id']}') return Reply.json(_shown(record));
