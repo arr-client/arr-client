@@ -2249,7 +2249,7 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 40 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 41 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
@@ -2257,7 +2257,7 @@ and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
-4. **Queue**, **Manual import** (one download that Lidarr will not import), **History and blocklist**.
+4. **Queue**, **Manual import** (one download that Lidarr will not import), **History and blocklist**, **History album covers**.
 5. **Wanted**, **Calendar**, **Home and health**, **Notifications**, **Retry after a lost network**.
 6. **Selection**, **Selection actions**, **Server commands**.
 7. **Change quality**, **Change edition**, **Preview rename**, **Preview retag**, **Delete a track file**,
@@ -2428,6 +2428,12 @@ rename**, **Preview retag** and **Delete a track file**.
 - [ ] **History and blocklist.** History names each event with its album; the event and quality filters
   narrow it; **Mark as failed** asks first and adds a blocklist entry; the blocklist filters by protocol
   and removes an entry after a confirmation. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **History album covers (#778).** Activity, History of a Lidarr service at 320 dp: each event shows the
+  square cover of its album beside the event word and its icon in the state colour (Download failed in the
+  error colour); an event whose album has no picture keeps its event icon; the album's history shows
+  covers too, while an artist's history keeps its event icons where the server sends no album. Switch third-party artwork off: placeholders only, and the server log shows no
+  picture request. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the cover is not read, the row reads as before).
+  200%: [ ] (and 300%: nothing clipped).
 - [ ] **Wanted.** Missing and Cutoff unmet; the sort keys and both directions; monitored or unmonitored;
   **Monitor selected**; search one, several and all. An album that is not out yet does not read Missing.
   On 2.0.7 there is no "Last searched" sort and no row reads "Never searched".

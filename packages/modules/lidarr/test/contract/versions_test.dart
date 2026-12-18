@@ -735,6 +735,34 @@ void main() {
           );
         });
 
+        test('the history of everything and of an album read the images of '
+            'the embedded album', () async {
+          final all = await ok(harness.history.history());
+          final ofAlbum = await ok(harness.history.history(target: album(2)));
+
+          for (final (page, name) in [
+            (all, 'activity_history'),
+            (ofAlbum, 'history_album_2'),
+          ]) {
+            final raws = server.pageRows(name);
+            expect(raws, isNotEmpty);
+            for (final raw in raws) {
+              final wire = ((raw['album']! as Wire)['images']! as List<Object?>)
+                  .cast<Wire>();
+              final images = page.items
+                  .singleWhere((event) => event.id == raw['id'])
+                  .images;
+              expect(images.map((image) => image.remoteUrl.toString()), [
+                for (final image in wire) image['url'],
+              ]);
+              expect(
+                images.where((image) => image.type == MediaImageType.cover),
+                hasLength(1),
+              );
+            }
+          }
+        });
+
         test('the history since a date', () async {
           final events = await ok(
             harness.history.eventsSince(DateTime.utc(2020)),
