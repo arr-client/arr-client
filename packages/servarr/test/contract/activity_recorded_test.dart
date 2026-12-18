@@ -161,6 +161,50 @@ void main() {
         },
       );
 
+      test('an edited copy of a recorded fixture: the badge counts what '
+          'needs attention and a failed entry is never downloading, even '
+          'while importing', () async {
+        for (final fixture in ['queue', 'queue_activity', 'queue_states']) {
+          for (final record in service.records(fixture)) {
+            for (final (status, tracked) in [
+              ('failed', record['trackedDownloadState']),
+              ('failed', 'importing'),
+              ('downloadClientUnavailable', 'importing'),
+              ('completed', 'importing'),
+              ('downloading', 'importing'),
+            ]) {
+              final item = await _changed(service, fixture, {
+                ...record,
+                'status': status,
+                'trackedDownloadState': tracked,
+              });
+              final alerts = QueueAlerts.of([item]);
+              expect(
+                alerts.warnings + alerts.errors,
+                QueueEffect.of(item) == QueueEffect.needsAttention ? 1 : 0,
+                reason: '$fixture $status $tracked',
+              );
+              final broken =
+                  status == 'failed' || status == 'downloadClientUnavailable';
+              if (broken) {
+                expect(
+                  QueueEffect.of(item),
+                  isNot(QueueEffect.downloading),
+                  reason: '$fixture ${item.id} $status $tracked',
+                );
+              }
+              if (status == 'failed' && tracked == 'importing') {
+                expect(QueueEffect.of(item), QueueEffect.needsAttention);
+                expect(QueueEffect.severityOf(item), QueueSeverity.error);
+              }
+              if (!broken && tracked == 'importing') {
+                expect(QueueEffect.of(item), QueueEffect.downloading);
+              }
+            }
+          }
+        }
+      });
+
       test('a delayed usenet release', () async {
         final item = await _item(
           service,
