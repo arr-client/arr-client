@@ -129,9 +129,39 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
       child: StateScaffold<TorrentSnapshot>(
         state: ref.watch(torrentListProvider(feed)),
         onRetry: refresh,
-        isEmpty: (snapshot) => snapshot.items.isEmpty,
+        isEmpty: (snapshot) =>
+            snapshot.items.isEmpty && !snapshot.serverReported,
         emptyMessage: strings.torrentsEmpty,
         builder: (context, snapshot, {required isStale}) {
+          if (snapshot.items.isEmpty) {
+            return LayoutBuilder(
+              builder: (context, constraints) => ListView(
+                key: const PageStorageKey('torrents'),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenMargin(constraints.maxWidth),
+                  vertical: 8,
+                ),
+                children: [
+                  SpeedStrip(
+                    server: snapshot.server,
+                    fetchedAt: snapshot.fetchedAt,
+                    stale: isStale,
+                  ),
+                  const SizedBox(height: 32),
+                  const ExcludeSemantics(
+                    child: Icon(Icons.inbox_outlined, size: 48),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    strings.torrentsEmpty,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ],
+              ),
+            );
+          }
           final choice = library.complete ? _choice : null;
           final arranged = _arrange(snapshot, view);
           final torrents = choice == null

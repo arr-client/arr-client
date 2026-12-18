@@ -13,4 +13,6 @@ The Torrents board shows a strip above the summary chips: the download speed now
 
 **Access.** The strip is one plain element for TalkBack, "Connected. Down 4.2 MiB/s, up 120.0 KiB/s" (with the age when stale); it is not a live region, so the 4-second updates are not announced. It wraps to lines at 320 dp and at 300% text. The list below it is unchanged: the strip is part of the header, the first item of the same lazy list.
 
-**Limits of this.** An empty list shows only the empty message (the existing behaviour), so a disconnected client with no torrents shows no strip; the question the strip answers is why torrents are stalled.
+**An empty list.** When the server reported a `server_state` but the list has no torrents, the strip is shown above the empty message, with the same honesty rules (grey and "As read N minutes ago" when stale). "No torrents" beside a disconnected client would otherwise read as all fine. With no `server_state` and no torrents only the empty message shows.
+
+**Alternative speed limits.** The limits shown are `dl_rate_limit` and `up_rate_limit`, where 0 or less reads "no limit". The app assumes the server reports the limit in effect and does not read `use_alt_speed_limits`. Every recorded fixture has limits of 0 and the alternative limits off, so what qBittorrent reports with the alternative limits on is not proved by a fixture, and none was invented.
