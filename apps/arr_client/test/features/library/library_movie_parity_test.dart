@@ -3,7 +3,10 @@ library;
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/features/library/library_details.dart';
 import 'package:arr_client/features/library/library_downloads.dart';
+import 'package:arr_client/features/library/library_entry.dart';
 import 'package:arr_client/features/library/library_legend_sheet.dart';
+import 'package:arr_client/features/library/library_overview_tile.dart';
+import 'package:arr_client/features/library/library_tiles.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +56,11 @@ class _Films extends FakeModule {
 
 final _module = _Films();
 
+class _NoArtwork implements ArtworkLoader {
+  @override
+  ImageProvider<Object>? image(MediaImage image) => null;
+}
+
 ItemRef _ref(int id, {String instance = 'x'}) =>
     ItemRef(instanceId: instance, kind: MediaKind.movie, remoteId: id);
 
@@ -64,7 +72,18 @@ Movie _movie(
   bool monitored = true,
   int size = 4 * 1024 * 1024 * 1024,
   bool facts = true,
+  bool belowCutoff = false,
+  bool withFile = false,
 }) => Movie(
+  hasFile: withFile || belowCutoff,
+  file: withFile || belowCutoff
+      ? MediaFile(
+          id: id,
+          path: '/movies/$title.mkv',
+          size: size,
+          qualityCutoffNotMet: belowCutoff,
+        )
+      : null,
   ref: _ref(id, instance: instance),
   title: title,
   sortTitle: title.toLowerCase(),
@@ -1036,6 +1055,258 @@ void main() {
         scrollable: find.byType(Scrollable).last,
       );
       expect(find.text('There are no movies to count yet.'), findsOneWidget);
+      await app.stop(tester);
+    });
+  });
+
+  group('a movie below the quality cutoff', () {
+    List<Movie> mixed(String id) => [
+      _movie('Below', instance: id, belowCutoff: true),
+      _movie('Met', instance: id, id: 2, withFile: true),
+      _movie(
+        'Idle',
+        instance: id,
+        id: 3,
+        monitored: false,
+        state: ItemState.unmonitored,
+        belowCutoff: true,
+      ),
+      _movie('Bare', instance: id, id: 4, state: ItemState.missing, size: 0),
+    ];
+
+    Future<TestApp> start(
+      WidgetTester tester, {
+      Size size = const Size(400, 900),
+      List<Movie> Function(String id)? items,
+    }) async {
+      final app = await _start(tester, size);
+      await _add(app, items ?? mixed);
+      return app;
+    }
+
+    test('is counted in the summary, only for a monitored movie with a '
+        'file below it', () {
+      final movies = [
+        _movie('A', belowCutoff: true),
+        _movie('B', id: 2, withFile: true),
+        _movie('C', id: 3, monitored: false, belowCutoff: true),
+        _movie('D', id: 4, state: ItemState.missing, size: 0),
+        _movie('E', id: 5, belowCutoff: true),
+      ];
+
+      expect(movies.map((movie) => movie.belowCutoff), [
+        true,
+        false,
+        false,
+        false,
+        true,
+      ]);
+      expect(MovieSummary.of(movies).belowCutoff, 2);
+      expect(MovieSummary.of(const []).belowCutoff, 0);
+    });
+
+    for (final (layout, name) in [
+      (LibraryLayout.grid, 'the grid'),
+      (LibraryLayout.list, 'the list'),
+      (LibraryLayout.overview, 'the overview'),
+    ]) {
+      testWidgets('is marked with an orange icon and the words in $name, '
+          'and only there', (tester) async {
+        final app = await start(tester);
+        await _layout(app, layout);
+        final semantics = tester.ensureSemantics();
+        await openLibrary(tester, app);
+        await pumpSome(tester);
+
+        expect(find.text('Below cutoff'), findsOneWidget);
+        expect(find.text('Downloaded'), findsWidgets);
+        final icon = tester.widget<Icon>(find.byIcon(Icons.arrow_circle_up));
+        expect(icon.color, ItemStateColors.light.needsAttention.accent);
+        expect(icon.color, isNot(ItemStateColors.light.downloaded.accent));
+        expect(
+          find.bySemanticsLabel(RegExp(r'^Below, .*Downloaded.*Below cutoff')),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(RegExp(r'^(Met|Idle|Bare), .*Below cutoff')),
+          findsNothing,
+        );
+        semantics.dispose();
+        await app.stop(tester);
+      });
+    }
+
+    testWidgets('adds no line when no movie is below the cutoff', (
+      tester,
+    ) async {
+      final app = await start(
+        tester,
+        items: (id) => [
+          _movie('Met', instance: id, withFile: true),
+          _movie('Bare', instance: id, id: 2, state: ItemState.missing),
+        ],
+      );
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+
+      expect(find.text('Below cutoff'), findsNothing);
+      expect(find.byIcon(Icons.arrow_circle_up), findsNothing);
+      expect(
+        tester.getSize(find.byType(LibraryGridTile).first).height,
+        LibraryGridTile.height(
+          tester.element(find.byType(LibraryGridTile).first),
+          tester.getSize(find.byType(LibraryGridTile).first).width,
+          showsInstance: false,
+          kind: MediaKind.movie,
+        ),
+      );
+      await app.stop(tester);
+    });
+
+    testWidgets('shows a placeholder and asks for no picture with artwork '
+        'off', (tester) async {
+      final app = await start(tester);
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+
+      expect(find.text('Below cutoff'), findsOneWidget);
+      expect(find.byType(Image), findsNothing);
+      await app.stop(tester);
+    });
+
+    testWidgets('is named in the colour key and counted in the summary', (
+      tester,
+    ) async {
+      final app = await start(tester);
+      final semantics = tester.ensureSemantics();
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+      await _openKey(tester);
+
+      await tester.scrollUntilVisible(
+        find.text('Size on disk'),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Below cutoff'), findsWidgets);
+      expect(
+        find.text(
+          'The movie has a file below the quality cutoff, so the server '
+          'will still take an upgrade.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Below cutoff: 1'), findsOneWidget);
+      semantics.dispose();
+      await app.stop(tester);
+    });
+
+    for (final (mode, trueBlack) in [
+      ('light and dark', false),
+      ('light and true black', true),
+    ]) {
+      for (final scale in [for (var step = 4; step <= 12; step++) step / 4]) {
+        testWidgets('is accessible in the three tiles at 320 dp, $scale x '
+            'text, $mode', (tester) async {
+          final semantics = tester.ensureSemantics();
+          useScreenSize(tester, 320, 1600);
+          useTextScale(tester, scale);
+          final movie = _movie('Below', belowCutoff: true);
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ArrTheme.light(),
+              darkTheme: ArrTheme.dark(trueBlack: trueBlack),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: ListView(
+                  children: [
+                    LibraryOverviewTile(
+                      entry: LibraryEntry(movie),
+                      artwork: _NoArtwork(),
+                      display: const LibraryDisplay(),
+                      names: const LibraryNames(),
+                      onTap: () {},
+                    ),
+                    Builder(
+                      builder: (context) => SizedBox(
+                        height: LibraryListTile.height(
+                          context,
+                          showsStatus: true,
+                          kind: MediaKind.movie,
+                        ),
+                        child: LibraryListTile(
+                          entry: LibraryEntry(movie),
+                          artwork: _NoArtwork(),
+                          fact: null,
+                          showsStatus: true,
+                          onTap: () {},
+                        ),
+                      ),
+                    ),
+                    Builder(
+                      builder: (context) {
+                        const tile = 144.0;
+                        return SizedBox(
+                          width: tile,
+                          height: LibraryGridTile.height(
+                            context,
+                            tile,
+                            showsInstance: false,
+                            showsStatus: true,
+                            kind: MediaKind.movie,
+                          ),
+                          child: LibraryGridTile(
+                            entry: LibraryEntry(movie),
+                            artwork: _NoArtwork(),
+                            width: tile,
+                            fact: null,
+                            showsStatus: true,
+                            onTap: () {},
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          expect(find.text('Below cutoff'), findsNWidgets(3));
+          expect(find.byType(Image), findsNothing);
+          expect(
+            find.bySemanticsLabel(RegExp('Downloaded.*Below cutoff')),
+            findsNWidgets(3),
+          );
+          await expectAccessibleThroughout(tester);
+          semantics.dispose();
+        });
+      }
+    }
+
+    testWidgets('keeps a long library lazy', (tester) async {
+      final app = await start(
+        tester,
+        items: (id) => [
+          for (var number = 1; number <= 400; number++)
+            _movie(
+              'Film $number',
+              instance: id,
+              id: number,
+              belowCutoff: number.isOdd,
+            ),
+        ],
+      );
+      await openLibrary(tester, app);
+      await pumpSome(tester);
+
+      final built = find.byType(LibraryGridTile, skipOffstage: false);
+      expect(built, findsWidgets);
+      expect(built.evaluate().length, lessThan(100));
+      expect(find.text('Below cutoff'), findsWidgets);
       await app.stop(tester);
     });
   });

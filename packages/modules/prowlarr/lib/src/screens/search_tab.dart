@@ -10,6 +10,7 @@ import 'grabs.dart';
 import 'prowlarr_source.dart';
 import 'result_facts.dart';
 import 'result_filter.dart';
+import 'result_kind.dart';
 import 'result_tools.dart';
 import 'search_controller.dart';
 import 'search_filter_sheet.dart';
@@ -284,8 +285,18 @@ class _Results extends ConsumerWidget {
                 free(release))
               release,
         ];
+        final shownKeys = {for (final release in shown) release.key};
+        final hiddenKeys = {
+          if (selecting != null)
+            for (final release in results)
+              if (selecting.contains(release.key) &&
+                  !shownKeys.contains(release.key) &&
+                  free(release))
+                release.key,
+        };
+        final hiddenChosen = hiddenKeys.length;
         void select(Release release, {required bool on}) {
-          final keys = {for (final one in chosen) one.key};
+          final keys = {...?selecting};
           if (on) {
             keys.add(release.key);
           } else {
@@ -312,6 +323,8 @@ class _Results extends ConsumerWidget {
                   shown: shown.length,
                   total: results.length,
                   chosen: chosen.length,
+                  kinds: kindCounts(results),
+                  hiddenChosen: hiddenChosen,
                   deadHidden: tools.filter.value.deadHidden(results),
                   hasTorrents: results.any(
                     (release) => swarmOf(release) != null,
@@ -319,8 +332,16 @@ class _Results extends ConsumerWidget {
                   onSelectAll: onGrabMany == null
                       ? null
                       : () => tools.selection.value = {
+                          ...hiddenKeys,
                           for (final release
-                              in shown.where(free).take(batchLimit))
+                              in shown
+                                  .where(free)
+                                  .take(
+                                    (batchLimit - hiddenChosen).clamp(
+                                      0,
+                                      batchLimit,
+                                    ),
+                                  ))
                             release.key,
                         },
                 );
@@ -329,13 +350,14 @@ class _Results extends ConsumerWidget {
               final release = shown[index - 1];
               final note = selecting == null ? null : blocked(release);
               final isChosen = selecting?.contains(release.key) ?? false;
-              final full = chosen.length >= batchLimit && !isChosen;
+              final full =
+                  chosen.length + hiddenChosen >= batchLimit && !isChosen;
               final swarm = swarmOf(release);
               return SwarmRow(
                 swarm: swarm,
                 child: ReleaseRow(
                   key: ObjectKey(release),
-                  badge: swarm == null ? null : SwarmBadge(swarm),
+                  badge: ResultBadges(kind: kindOf(release), swarm: swarm),
                   release: release,
                   mark: marks[grabKey(source.instanceId, release)],
                   unknownNote: strings.grabUnknown,

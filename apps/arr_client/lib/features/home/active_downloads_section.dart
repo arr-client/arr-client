@@ -23,14 +23,32 @@ import '../activity/queue/queue_leading.dart';
 import '../activity/queue/queue_watch.dart';
 import 'home_section.dart';
 
-class ActiveDownloadsSection extends StatelessWidget {
+class ActiveDownloadsSection extends ConsumerWidget {
   const ActiveDownloadsSection({this.instanceId, super.key});
 
   final String? instanceId;
 
   @override
-  Widget build(BuildContext context) =>
-      QueueWatch(child: ClientProgressWatch(child: _Downloads(instanceId)));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final downloading = ref
+        .watch(queueProvider)
+        .queues
+        .where(
+          (queue) =>
+              instanceId == null || queue.instance.instance.id == instanceId,
+        )
+        .any(
+          (queue) => (queue.items ?? const <QueueItem>[]).any(
+            (item) => QueueEffect.of(item) == QueueEffect.downloading,
+          ),
+        );
+    return QueueWatch(
+      child: ClientProgressWatch(
+        enabled: downloading,
+        child: _Downloads(instanceId),
+      ),
+    );
+  }
 }
 
 class _Downloads extends ConsumerWidget {

@@ -48,6 +48,8 @@ class VersionServer extends FakeRadarr {
   String missingFile = 'wanted_missing';
   String cutoffFile = 'wanted_cutoff';
 
+  bool profilesDown = false;
+
   late final held = {for (final m in list('movie')) m['tmdbId']! as int};
 
   @override
@@ -152,6 +154,8 @@ class VersionServer extends FakeRadarr {
         return jsonAnswer(data(missingFile));
       case 'wanted/cutoff':
         return jsonAnswer(data(cutoffFile));
+      case 'qualityprofile' when profilesDown:
+        return failedAnswer(const NotFound(), status: 404);
       case 'system/status' ||
           'rootfolder' ||
           'qualityprofile' ||
@@ -711,6 +715,69 @@ void main() {
         ]);
         expect(missing.items.map((m) => m.ref.remoteId), isNot(contains(1)));
         expect(cutoff.items.map((m) => m.ref.remoteId).toSet(), {1, 2});
+      });
+
+      test('a below-cutoff row names the profile cutoff, once', () async {
+        final cutoff = await succeed(harness.wanted.cutoffUnmet());
+
+        final profiles = {
+          for (final profile in server.list('qualityprofile'))
+            profile['id']: profile,
+        };
+        for (final movie in cutoff.items.cast<Movie>()) {
+          final profile = profiles[movie.qualityProfileId]!;
+          final target = [
+            for (final item in profile['items']! as List<Object?>)
+              if (item
+                  case {
+                    'quality': {'id': final int id, 'name': final String name},
+                  }
+                  when id == profile['cutoff'])
+                name,
+          ];
+          expect(target, hasLength(1));
+          expect(movie.qualityCutoff, target.single);
+        }
+        expect(
+          cutoff.items.cast<Movie>().map((movie) => movie.qualityCutoff),
+          everyElement(isNotNull),
+        );
+        expect([
+          for (final request in server.requests)
+            if (request.path == 'api/v3/qualityprofile') request,
+        ], hasLength(1));
+      });
+
+      test('the current quality of a below-cutoff row is read where the '
+          'server records it', () async {
+        final cutoff = await succeed(harness.wanted.cutoffUnmet());
+
+        final recorded = {
+          for (final row in server.pageRows('wanted_cutoff'))
+            row['id']: [
+              for (final quality
+                  in (row['statistics']! as Map)['movieFileQualities']
+                          as List<Object?>? ??
+                      const <Object?>[])
+                (quality! as Map)['name'],
+            ],
+        };
+        for (final movie in cutoff.items.cast<Movie>()) {
+          final names = recorded[movie.ref.remoteId]!;
+          expect(movie.fileQuality, names.isEmpty ? isNull : names.single);
+        }
+      });
+
+      test('no target is guessed when the profiles cannot be read', () async {
+        server.profilesDown = true;
+
+        final cutoff = await succeed(harness.wanted.cutoffUnmet());
+
+        expect(cutoff.items, isNotEmpty);
+        expect(
+          cutoff.items.cast<Movie>().map((movie) => movie.qualityCutoff),
+          everyElement(isNull),
+        );
       });
 
       group('the wanted controls', () {

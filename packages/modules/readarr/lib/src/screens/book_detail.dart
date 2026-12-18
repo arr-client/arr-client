@@ -143,6 +143,12 @@ class _BookBody extends ConsumerWidget {
                     unawaited(context.push<void>(itemRoute(author).location)),
               ),
             _Header(sources: sources, book: book),
+            BookUpgradeLine(
+              sources: sources,
+              book: book,
+              files: files,
+              isStale: isStale,
+            ),
             const SizedBox(height: 16),
             ReadarrActions(
               sources: sources,

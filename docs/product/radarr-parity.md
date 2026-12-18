@@ -14,11 +14,11 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 66 |
+| Done | 68 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 4 |
-| Total | 70 |
+| Total | 72 |
 
 Left, in one place:
 
@@ -46,6 +46,7 @@ Left, in one place:
 | Colour key and summary | Legend and totals (movies, monitored, on disk, missing, downloading, size). | Done | `library_legend_sheet.dart`; `library_movie_parity_test.dart` (colour key tests) | #348 (closed) | |
 | Search button on a Missing movie | Offered on Missing only, with the confirmation of a selection search. | Done | `library_tiles.dart`, `library_overview_tile.dart`; `library_movie_parity_test.dart` | #348 (closed) | |
 | Sort keys | Title, monitored status, added, year, size, rating, runtime, in cinemas, digital, physical, quality profile, tags, path; empty values last. | Done | `packages/modules/radarr/lib/src/adapters/library_ordering.dart`; `apps/arr_client/test/features/library/library_movie_ordering_test.dart`, `packages/modules/radarr/test/contract/library_ordering_test.dart`; #362 | #349 (closed) | Computed on the phone from the one `GET movie`. |
+| Below cutoff on a tile, the movie page and a quick filter | A monitored movie with a file that Radarr says is below the quality cutoff (`movieFile.qualityCutoffNotMet`) gets an orange line with an upgrade icon and the words "Below cutoff" under its green Downloaded state on the grid, list and overview tiles and on the movie header, a "Below cutoff" quick filter, a count and a colour-key entry; no file, not monitored or a file at its cutoff shows nothing; read from the saved library, no new request. | Done | `packages/core/lib/src/models/movie.dart` `belowCutoff`; `library_ordering.dart` `radarrMatches`; `packages/ui/lib/src/widgets/below_cutoff_chip.dart`; `library_tiles.dart` `TileStatusLine`; `library_quick_filters.dart`; `library_legend_sheet.dart`; `movie_detail_header.dart`; `test/contract/library_ordering_test.dart`; `test/widget/movie_below_cutoff_test.dart`; `library_movie_parity_test.dart`; `library_movie_ordering_test.dart` | #805 | The state of the movie is not changed: it stays Downloaded. The movie page shows what the movie was when it was read; the release check **Movies below the cutoff** is unticked. |
 | Quick filters and facet filters | Monitored, Downloaded, Released, Wanted, Missing; genre, studio, certification, original language, movie status, collection. | Done | `library_quick_filters.dart`, `library_facets.dart`; `apps/arr_client/test/features/library/library_facet_filters_test.dart`; #362 | #349 (closed) | Named saved filters, year and root folder filters are not built. |
 | Filter by state, profile, tag; text filter; remembered | Shared library filters. | Done | `library_query.dart`; `library_query_test.dart`, `library_sort_filters_test.dart` | none | Shared. |
 | Fast scroll handle | Bubble follows the sort, including the movie keys. | Done | `library_fast_scroll.dart`, `library_fast_scroll_index.dart`; `library_fast_scroll_test.dart` | none | Shared. |
@@ -114,6 +115,7 @@ Left, in one place:
 | Radarr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Wanted: missing and cutoff unmet; search one, several, all | With the count and the confirmation. Each service header says "N movies missing" or "N movies below cutoff" from the `totalRecords` of the page already read, with "Showing 20 of 412" beside Show more, a count on each tab and "N selected of M" in select mode. | Done | `packages/modules/radarr/lib/src/adapters/overview.dart` `RadarrWantedAdapter`; `test/contract/wanted_test.dart`; `apps/arr_client/test/features/wanted/wanted_movies_test.dart`; `wanted_totals.dart`; `wanted_totals_test.dart` | #765 | No new kind of request (a refresh reloads both tabs); the count follows the Monitored or Unmonitored filter; a saved number says "as last read" while the list is read again or after a failed read; no total gives no count, never 0. Widget tests only; the release check **Wanted counts** is unticked. |
+| Wanted cutoff unmet: the quality of the file and the one the profile wants | A row of the cutoff tab reads "Quality SDTV, cutoff Bluray-1080p" like an episode row: the cutoff from the quality profile of the movie (one `GET qualityprofile` per read of the tab) and the quality of the file from `statistics.movieFileQualities` when it holds one quality (7.x only; 5.6.0.8846 does not record it). When the profile cannot be read the row says the current quality only, or nothing, and never a guessed target. | Done | `packages/servarr/lib/src/overview/servarr_cutoffs.dart` `readQualityCutoffs`; `RadarrWantedAdapter`; `wanted_tile.dart`; `test/contract/versions_test.dart`; `test/contract/wanted_test.dart`; `apps/arr_client/test/features/wanted/wanted_screen_test.dart` | #805 | The profile is read again at each page of the tab, as Sonarr does; no cache. |
 | Wanted sort keys, monitored filter, last searched, Monitor selected | Added only on 5.x, last searched only from 7.x. | Done | `RadarrWantedAdapter` (`WantedControls`); `test/contract/wanted_controls_test.dart`; `apps/arr_client/test/features/wanted/wanted_controls_test.dart`; #368 | #354 item 12 | Notes: #369. |
 | Calendar of releases | One event per in cinemas, digital, physical date, in device time. | Done | `overview.dart` calendar adapter; `test/contract/calendar_test.dart`; `apps/arr_client/test/features/calendar/calendar_status_test.dart` | none | |
 | Calendar options: Show unmonitored, tag filter | Sent to the server and applied on the phone. | Done | `overview.dart`; `calendar_test.dart`; `calendar_status_test.dart` (movies); #357 | #347 (closed) | |

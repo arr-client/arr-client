@@ -279,7 +279,9 @@ class _Details extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final item = this.item;
     final quality = switch (item) {
-      Movie(:final file) || Episode(:final file) => file?.quality?.name,
+      Movie(:final file, :final fileQuality) =>
+        file?.quality?.name ?? fileQuality,
+      Episode(:final file) => file?.quality?.name,
       _ => null,
     };
     final lines = <(String, String)>[
@@ -313,10 +315,16 @@ class _Details extends StatelessWidget {
       ],
       if (kind == WantedKind.cutoffUnmet)
         if (switch ((quality, item)) {
-              (final quality?, Episode(:final qualityCutoff?)) =>
-                strings.wantedQualityCutoff(quality, qualityCutoff),
-              (null, Episode(:final qualityCutoff?)) =>
-                strings.wantedCutoffOnly(qualityCutoff),
+              (final quality?, Episode(:final qualityCutoff?)) ||
+              (
+                final quality?,
+                Movie(:final qualityCutoff?),
+              ) => strings.wantedQualityCutoff(quality, qualityCutoff),
+              (null, Episode(:final qualityCutoff?)) ||
+              (
+                null,
+                Movie(:final qualityCutoff?),
+              ) => strings.wantedCutoffOnly(qualityCutoff),
               (final quality, _) => quality,
             }
             case final cutoff?)

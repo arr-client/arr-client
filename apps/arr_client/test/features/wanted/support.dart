@@ -229,6 +229,8 @@ class WantedHarness {
     DateTime? digitalRelease,
     DateTime? physicalRelease,
     List<MediaImage> images = const [],
+    String? cutoff,
+    String? quality,
   }) => Movie(
     ref: ItemRef(instanceId: ids[name]!, kind: MediaKind.movie, remoteId: id),
     title: title ?? 'Film $id',
@@ -236,6 +238,8 @@ class WantedHarness {
     year: 2020,
     monitored: monitored,
     state: state,
+    qualityCutoff: cutoff,
+    fileQuality: quality,
     lastSearchTime: lastSearchTime,
     inCinemas: inCinemas,
     digitalRelease: digitalRelease,

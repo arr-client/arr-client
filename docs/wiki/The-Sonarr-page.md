@@ -225,6 +225,16 @@ The **Statistics** button opens totals and charts for this Sonarr.
   separate set of colours that mean nothing by themselves. For tags and genres a series can be in
   several slices, so the percent is of the slices, not of the series.
 
+- **Most missing**: after the episodes chart, a card of the ten monitored series with the most missing
+  episodes (episodes that aired, are monitored and have no file), biggest gap first, ties by title.
+  Each row has the poster (a placeholder while third-party artwork is off), the title, "N episodes
+  missing" in red with the Missing icon and a bar of missing against wanted episodes; tap a row to
+  open the series. A line under the card counts the other series that miss episodes and the missing
+  episodes of unmonitored series, which are left out. The card is counted from the library the app
+  already read, with no new request. If that library is a day old or could not be refreshed, the card
+  says the figures are saved and how old they are. It is left out when no monitored series misses an
+  episode, and when the library was not read.
+
 Tap a slice or a legend row (for example Drama) to open the library of this Sonarr with only that
 value chosen. The choice shows as a chip above the list, and you clear it with the chip. It is
 temporary: your saved filters come back the next time the app starts, and changing the sort or the

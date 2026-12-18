@@ -40,6 +40,11 @@ profile needs a movie or series service to link.
   title on a movie's screen and a series' screen, and an episode's screen shows its series' poster; at
   large text it moves above the title. A title with none, or a poster Bazarr refuses, shows its initials
   and the same single line.
+- Each event on the History tab and each entry on the Blacklist tab shows the poster of its title at the
+  start (an episode shows its series' poster), asked for only as the row is shown. A title with none, or a
+  poster Bazarr refuses, shows its initials, the row still opens, and the one line about the web login is
+  shown once at the top of the list, not on every row. A title's own history on its screen carries no poster
+  of its own, since the screen already shows it.
 - A series' episodes are grouped under a heading per season, newest first as in Sonarr: **Season 2**,
   **Season 1**, **Specials** (season 0), and **Other** last for an episode for which Bazarr names no season.
   Each heading says how the season stands, in words, an icon and a colour, with a bar and "2 of 10

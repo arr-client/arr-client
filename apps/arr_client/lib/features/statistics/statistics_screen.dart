@@ -18,6 +18,7 @@ import 'composition_block.dart';
 import 'indexer_statistics_screen.dart';
 import 'movie_statistics_screen.dart';
 import 'music_statistics_screen.dart';
+import 'series_missing_card.dart';
 import 'stat_links.dart';
 import 'statistics_data.dart';
 import 'statistics_logic.dart';
@@ -103,6 +104,10 @@ class _SeriesStatisticsScreenState
     final stats = library == null
         ? null
         : LibraryStats.of(library.whereType<Series>());
+    final savedFor = savedLibraryAge(
+      series?.firstOrNull,
+      ref.read(clockProvider)(),
+    );
     final events = aired?.firstOrNull?.value;
     final imports = history?.firstOrNull?.value;
     final activity = ActivityStats.of(
@@ -218,6 +223,8 @@ class _SeriesStatisticsScreenState
                               heading(strings.statsLibraryHeading),
                               CompositionBlock(
                                 stats: stats,
+                                instanceId: id,
+                                saved: savedFor,
                                 links: links,
                                 profiles: named(
                                   ServerOptionKind.qualityProfile,
