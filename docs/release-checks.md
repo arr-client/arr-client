@@ -3405,6 +3405,13 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Light, dark and true black, and 300%.** Every Subtitles tab, the providers and profiles screens and the Bazarr page in each theme and at the
   largest text size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
 
+## Bazarr History and Blacklist rows with the poster (#795): device checklist
+
+- [ ] **History rows show the poster.** With Bazarr's web login off, open Subtitles, History, for movies and for episodes: each event shows the poster of its title at the start, then the action badge (colour, icon and word), the Blacklisted and Can be upgraded tags, language, provider, score and time. An episode shows the poster of its series. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one label per row, no poster announced). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Blacklist rows show the poster.** Open Blacklist for movies and for episodes: each entry shows the poster of its title instead of the block icon, and Remove from blacklist still works. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **The title's own history has no poster.** On a movie's or series' screen, Recent history shows no poster on its rows; the poster stays in the header. Traffic: [ ].
+- [ ] **Refused posters and a long list.** With Bazarr's web login on, History and Blacklist show initials and one line saying posters need the login to be off, once, not per row. With login off, scroll a long history: posters are asked for only as rows are shown. Traffic: [ ].
+
 ## Bazarr: how long the writes take (#543)
 
 The app waits up to 5 minutes for `PATCH {movies,episodes}/subtitles`, `POST providers/*` and `PATCH subtitles`, and 2 minutes for the manual

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/bazarr_localizations.dart';
+import '../models/poster_image.dart';
 import '../subtitles_route.dart';
 import 'bazarr_source.dart';
 import 'blacklist_actions.dart';
@@ -19,6 +20,7 @@ import 'history_stats_strip.dart';
 import 'labels.dart';
 import 'list_controllers.dart';
 import 'paged_list.dart';
+import 'poster_thumb.dart';
 import 'read_controllers.dart';
 import 'wanted_board.dart';
 
@@ -166,7 +168,13 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                   flagged: (event) => event.blacklisted,
                   flaggedText: strings.historyDayBlacklisted,
                 ),
-                header: HistoryStatsStrip(source: widget.source),
+                header: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PosterHint(source: widget.source),
+                    HistoryStatsStrip(source: widget.source),
+                  ],
+                ),
                 onRefresh: () => unawaited(
                   ref
                       .read(historyStatsProvider(widget.source).notifier)
@@ -187,6 +195,7 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                 },
                 row: (event) => HistoryEventTile(
                   event: event,
+                  source: widget.source,
                   byDay: true,
                   onTap: () => _open(event.mediaRef),
                   onBlacklist:
@@ -218,6 +227,7 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
               ? strings.blacklistNoMovies
               : strings.blacklistNoEpisodes,
           note: strings.blacklistNote,
+          header: PosterHint(source: widget.source),
           row: (entry) => _Row(
             title: entry.title,
             lines: [
@@ -226,7 +236,11 @@ class _SubtitleTabViewState extends ConsumerState<SubtitleTabView>
                 strings.provider(provider),
               ?serverText(entry.whenText),
             ],
-            leading: const Icon(Icons.block),
+            leading: PosterThumb(
+              source: widget.source,
+              image: wantedPoster(entry.mediaRef),
+              title: serverText(entry.title) ?? strings.untitled,
+            ),
             onTap: () => _open(entry.mediaRef),
             action: canUnblacklist(entry)
                 ? TextButton.icon(
