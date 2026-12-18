@@ -49,6 +49,39 @@ void main() {
     await wanted.stop(tester);
   });
 
+  testWidgets('names the quality of a movie and the one its profile wants, '
+      'and never guesses a target', (tester) async {
+    final wanted = await WantedHarness.start(tester, names: ['Films']);
+    wanted.server('Films').cutoff = [
+      [
+        wanted.movie(
+          'Films',
+          1,
+          state: ItemState.downloaded,
+          quality: 'SDTV',
+          cutoff: 'Bluray-1080p',
+        ),
+        wanted.movie(
+          'Films',
+          2,
+          state: ItemState.downloaded,
+          cutoff: 'Bluray-1080p',
+        ),
+        wanted.movie('Films', 3, state: ItemState.downloaded, quality: 'DVD'),
+        wanted.movie('Films', 4, state: ItemState.downloaded),
+      ],
+    ];
+    await wanted.pump(tester);
+    await tester.tap(find.text('Cutoff unmet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quality SDTV, cutoff Bluray-1080p'), findsOneWidget);
+    expect(find.text('Cutoff Bluray-1080p'), findsOneWidget);
+    expect(find.text('DVD'), findsOneWidget);
+    expect(find.textContaining('cutoff'), findsOneWidget);
+    await wanted.stop(tester);
+  });
+
   testWidgets('reads a further page when asked', (tester) async {
     final wanted = await WantedHarness.start(tester, names: ['Films']);
     final server = wanted.server('Films')

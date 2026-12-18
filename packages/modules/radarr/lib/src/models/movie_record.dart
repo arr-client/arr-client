@@ -22,6 +22,7 @@ Movie readMovie(
   JsonObject record, {
   required String instanceId,
   required ItemState state,
+  String? qualityCutoff,
 }) {
   final title = requireText(record, 'title');
   return Movie(
@@ -60,6 +61,8 @@ Movie readMovie(
     digitalRelease: _date(record, 'digitalRelease'),
     physicalRelease: _date(record, 'physicalRelease'),
     lastSearchTime: _date(record, 'lastSearchTime'),
+    qualityCutoff: qualityCutoff,
+    fileQuality: _fileQuality(record['statistics']),
     minimumAvailability:
         MinimumAvailability.values.asNameMap()[record['minimumAvailability']] ??
         MinimumAvailability.unknown,
@@ -163,6 +166,12 @@ String _sourceName(String source) => switch (source) {
   'metacritic' => 'Metacritic',
   'rottenTomatoes' => 'Rotten Tomatoes',
   _ => source,
+};
+
+String? _fileQuality(Object? statistics) => switch (statistics) {
+  {'movieFileQualities': [{'name': final String name}]} when name.isNotEmpty =>
+    name,
+  _ => null,
 };
 
 int? libraryId(JsonObject record) => _positive(record['id']);

@@ -87,6 +87,7 @@ final class MovieSummary {
     this.unmonitored = 0,
     this.missing = 0,
     this.downloading = 0,
+    this.belowCutoff = 0,
     this.bytes = 0,
   });
 
@@ -95,10 +96,12 @@ final class MovieSummary {
     var monitored = 0;
     var missing = 0;
     var downloading = 0;
+    var belowCutoff = 0;
     var bytes = 0;
     for (final movie in movies) {
       count += 1;
       if (movie.monitored) monitored += 1;
+      if (movie.belowCutoff) belowCutoff += 1;
       if (movie.state == ItemState.missing) missing += 1;
       if (movie.state == ItemState.downloading) downloading += 1;
       bytes += movie.sizeOnDisk;
@@ -109,6 +112,7 @@ final class MovieSummary {
       unmonitored: count - monitored,
       missing: missing,
       downloading: downloading,
+      belowCutoff: belowCutoff,
       bytes: bytes,
     );
   }
@@ -118,6 +122,7 @@ final class MovieSummary {
   final int unmonitored;
   final int missing;
   final int downloading;
+  final int belowCutoff;
   final int bytes;
 }
 
@@ -203,6 +208,12 @@ class LibraryLegendSheet extends ConsumerWidget {
                   ? state.movieHint(strings)
                   : state.stateHint(UiLocalizations.of(context)),
             ),
+          if (movies)
+            _KeyRow(
+              chip: const BelowCutoffChip(),
+              word: UiLocalizations.of(context).belowCutoff,
+              hint: strings.libraryLegendMovieBelowCutoff,
+            ),
           if (!movies) ...[
             _KeyRow(
               chip: StatusChip(CalendarStatus.onAir),
@@ -248,6 +259,10 @@ class LibraryLegendSheet extends ConsumerWidget {
               _Fact(
                 strings.libraryAboutDownloading,
                 number(movieSummary.downloading),
+              ),
+              _Fact(
+                UiLocalizations.of(context).belowCutoff,
+                number(movieSummary.belowCutoff),
               ),
               _Fact(
                 strings.libraryAboutSize,

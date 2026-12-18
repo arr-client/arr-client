@@ -1490,13 +1490,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 37 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 38 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
 1. **Dashboard**, **Shortcuts** and **Missing shelf**, then **Needs attention** (one movie whose download Radarr will not
    import), then **Movie queue** with a download that transfers.
-2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Live progress and
-   Search**.
+2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Movies below the
+   cutoff**, **Live progress and Search**.
 3. **Header and facts**, **Previous and next movie**, **Movie file card**, **Rename files**.
 4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
 5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **History and
@@ -1549,6 +1549,13 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
 - [ ] **Quick filters and facets.** Monitored, Downloaded, Released, Wanted, Missing; facets of genre,
   studio, certification, original language, movie status and collection; each can be removed from the
   chips and is kept after leaving. TalkBack: [ ]. 200%: [ ].
+- [ ] **Movies below the cutoff (#805).** With a monitored movie on disk that Radarr says is below its quality
+  cutoff: its tile in the grid, list and overview and its movie page keep the green Downloaded and add an
+  orange line with an upgrade icon and the words "Below cutoff"; the **Below cutoff** quick filter shows
+  only such movies, and the colour key counts them. A movie with no file, one that is not monitored and one
+  at its cutoff show no line. In Wanted, **Cutoff unmet**, a row reads "Quality SDTV, cutoff Bluray-1080p"
+  on 7.0.3 and "Cutoff Bluray-1080p" on 5.6.0.8846. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the tile says
+  "Below cutoff"). 200%: [ ].
 - [ ] **Live progress and Search.** A movie in the queue shows a bar that moves; a Missing movie offers
   **Search** (a Downloading, Unreleased, Unmonitored or Downloaded movie does not) and asks first; one
   search is sent. Themes: [ ], [ ], [ ].

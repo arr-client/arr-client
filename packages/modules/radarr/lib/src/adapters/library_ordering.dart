@@ -20,7 +20,13 @@ const radarrSortFields = [
   'path',
 ];
 
-const radarrQuickFilters = ['missing', 'downloaded', 'released', 'wanted'];
+const radarrQuickFilters = [
+  'missing',
+  'downloaded',
+  'belowCutoff',
+  'released',
+  'wanted',
+];
 
 const radarrFacetFields = [
   facetGenre,
@@ -106,6 +112,7 @@ bool radarrMatches(String filter, LibraryItem item) {
   if (item is! Movie) return false;
   return switch (filter) {
     'downloaded' => item.hasFile,
+    'belowCutoff' => item.belowCutoff,
     'released' => movieReleased(item.available),
     'wanted' => item.monitored && !item.hasFile,
     'missing' =>
