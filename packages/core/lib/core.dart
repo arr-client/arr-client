@@ -137,6 +137,7 @@ export 'src/models/queue_view.dart';
 export 'src/models/quota.dart';
 export 'src/models/quota_usage.dart';
 export 'src/models/rating.dart';
+export 'src/models/recent_imports.dart';
 export 'src/models/release.dart';
 export 'src/models/release_flag.dart';
 export 'src/models/release_numbering.dart';

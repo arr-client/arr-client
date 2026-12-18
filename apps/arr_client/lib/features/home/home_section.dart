@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -140,6 +141,38 @@ List<Widget> homeServiceStates<T>(
       semanticsLabel: UiLocalizations.of(context).loading,
     ),
 ];
+
+ServiceAnswers<ImportedItem> withInterruptions(
+  ServiceAnswers<ImportedItem> answers,
+) => [
+  for (final answer in answers)
+    switch (answer.value) {
+      RecentImports(coverage: ImportCoverage.interrupted, :final interruption?)
+          when answer.failure == null =>
+        answer.failed(interruption),
+      _ => answer,
+    },
+];
+
+List<Widget> partialImportNotes(
+  BuildContext context,
+  ServiceAnswers<ImportedItem> read,
+  ServiceAnswers<ImportedItem> shown,
+) {
+  final strings = AppLocalizations.of(context);
+  return [
+    for (final (index, answer) in read.indexed)
+      if (answer.value case final RecentImports imports
+          when imports.partial && !answer.loading)
+        if (shown[index].value?.length case final count? when count > 0)
+          HomeNote(
+            read.length > 1
+                ? strings.homeLatestAlbumsOf(count, answer.name)
+                : strings.homeLatestAlbums(count),
+            key: ValueKey(('latest', answer.instanceId)),
+          ),
+  ];
+}
 
 extension HomeAnswers<T> on ServiceAnswers<T> {
   ServiceAnswers<T> forInstance(String? instanceId) => instanceId == null

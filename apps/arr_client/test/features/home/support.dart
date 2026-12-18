@@ -101,6 +101,9 @@ class FakeServer {
   Completer<void>? held;
 
   var importReads = 0;
+  var recentReads = 0;
+  ImportCoverage? importCoverage;
+  ServiceFailure? importInterruption;
   var eventReads = 0;
   var healthReads = 0;
 
@@ -172,8 +175,19 @@ class _Calendar implements CalendarProvider {
   }
 
   @override
-  ServiceResult<List<ImportedItem>> recentlyAdded() =>
-      server.answer(List.of(server.imports));
+  ServiceResult<List<ImportedItem>> recentlyAdded() {
+    server.recentReads++;
+    final coverage = server.importCoverage;
+    return server.answer<ImportedItem>(
+      coverage == null
+          ? List.of(server.imports)
+          : RecentImports(
+              server.imports,
+              coverage: coverage,
+              interruption: server.importInterruption,
+            ),
+    );
+  }
 }
 
 class _Health implements HealthProvider {

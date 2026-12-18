@@ -51,6 +51,11 @@ final class LidarrCalendarAdapter implements CalendarProvider {
           'includeAlbum': ['true'],
         },
         importEvent: 'trackFileImported',
+        recentReading: const RecentReading(
+          items: 10,
+          within: Duration(days: 7),
+          maxPages: 5,
+        ),
       );
 
   List<CalendarEvent> _events(
