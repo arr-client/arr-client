@@ -14,6 +14,7 @@ import '../models/torrent.dart';
 import '../models/torrent_store.dart';
 import '../models/torrent_view.dart';
 import '../torrent_route.dart';
+import 'speed_strip.dart';
 import 'torrent_controllers.dart';
 import 'torrent_row.dart';
 
@@ -128,9 +129,39 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
       child: StateScaffold<TorrentSnapshot>(
         state: ref.watch(torrentListProvider(feed)),
         onRetry: refresh,
-        isEmpty: (snapshot) => snapshot.items.isEmpty,
+        isEmpty: (snapshot) =>
+            snapshot.items.isEmpty && !snapshot.serverReported,
         emptyMessage: strings.torrentsEmpty,
         builder: (context, snapshot, {required isStale}) {
+          if (snapshot.items.isEmpty) {
+            return LayoutBuilder(
+              builder: (context, constraints) => ListView(
+                key: const PageStorageKey('torrents'),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenMargin(constraints.maxWidth),
+                  vertical: 8,
+                ),
+                children: [
+                  SpeedStrip(
+                    server: snapshot.server,
+                    fetchedAt: snapshot.fetchedAt,
+                    stale: isStale,
+                  ),
+                  const SizedBox(height: 32),
+                  const ExcludeSemantics(
+                    child: Icon(Icons.inbox_outlined, size: 48),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    strings.torrentsEmpty,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ],
+              ),
+            );
+          }
           final choice = library.complete ? _choice : null;
           final arranged = _arrange(snapshot, view);
           final torrents = choice == null
@@ -155,6 +186,7 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
                 if (index == 0) {
                   return _Header(
                     snapshot: snapshot,
+                    stale: isStale,
                     view: view,
                     controller: _name,
                     shown: torrents.length,
@@ -201,6 +233,7 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
 class _Header extends StatelessWidget {
   const _Header({
     required this.snapshot,
+    required this.stale,
     required this.view,
     required this.controller,
     required this.shown,
@@ -227,6 +260,8 @@ class _Header extends StatelessWidget {
 
   final TorrentSnapshot snapshot;
 
+  final bool stale;
+
   final TorrentView view;
 
   final TextEditingController controller;
@@ -250,6 +285,12 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (snapshot.serverReported)
+          SpeedStrip(
+            server: snapshot.server,
+            fetchedAt: snapshot.fetchedAt,
+            stale: stale,
+          ),
         _Summary(
           snapshot: snapshot,
           selected: view.group,

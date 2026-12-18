@@ -50,6 +50,14 @@ against one.
   length, the edition in use and a button for each link to another
   site (what the server does not send is left out), its tracks by disc with number, length and state, and
   its history.
+- **Below the quality cutoff.** When at least one track file of the album is below the quality cutoff,
+  an orange line with an upgrade icon under the state line says "3 of 12 files below the quality cutoff"
+  (the files the page already read, no new request), with **Search for upgrades**, which starts the same
+  album search as **Search automatically** and says that it was accepted. The green Downloaded stays. An
+  album whose files all reach the cutoff shows no line, and neither does one whose tracks are still
+  loading or could not be read: the app never says that files are at the cutoff when it has not read them.
+  A book page does the same for its files ("1 file below the quality cutoff"). The same albums and books
+  are listed under **Cutoff unmet** in [Wanted](Wanted).
 - **A track's file** has its own card: whether the quality cutoff is met (an icon and words), the quality,
   audio codec, bit rate, sample rate, bit depth, channels, size, date added, release group and scene name
   when Lidarr sends them, and the path. **Change quality** records another quality for the file; it asks
@@ -78,6 +86,10 @@ against one.
   (all new albums, no new albums, or only newer albums); only the fields you change are sent. There is no path or root folder field and nothing is moved. Take care with the metadata
   profile: Lidarr removes the albums a stricter profile does not allow, and changing it back does not
   restore them.
+- The artist page says in its details whether new albums will be monitored: **New albums** reads All new
+  albums, No new albums or Only newer albums. No new albums is orange with a warning icon and says new
+  albums will not be monitored, so they will not reach Wanted, with an **Edit artist** button. A server that
+  does not send the setting reads Not read. The saved copy shows the saved words and cannot be edited.
 - **Delete** an artist or an album names it; Delete files and the import list exclusion start off, and
   cancelling sends nothing.
 - **Select** several artists in the library to set their monitoring (all, future, missing, existing,
@@ -128,7 +140,10 @@ against one.
   unmonitored albums, and monitors or unmonitors the albums you select. On Lidarr 2.6.3 and later it also
   sorts by when albums were last searched and says when each one was; an older Lidarr does not report that,
   so nothing is said about it. History filters by kind of event (including File retagged) and by
-  quality; the blocklist filters by protocol.
+  quality; the blocklist filters by protocol. A Lidarr history row shows the square cover of its album
+  beside the event word and icon (from the album the server already sends; an event whose album has no
+  picture keeps its event icon, and with third-party artwork off a placeholder shows and no picture is
+  asked for). The blocklist rows keep the block icon: the server sends no album with them.
 - **Status** is on the service page: the version, branch, database and run time, the health problems, disk
   space, the root folders with their free space, and from it the scheduled tasks, the updates and the events
   with a level filter. It is read only; nothing is restarted, updated or backed up from the app.
@@ -230,7 +245,9 @@ and no Calibre library was tried. Both are listed as partly verified in
   phone they are not shown. They replace the page, so **Back** returns to where you came from.
 - The **book page** shows the release date, rating, pages, genres, series, disambiguation and links, and the
   description of the monitored edition when the book has none. Each file shows its quality with whether the
-  cutoff is met, the date added, the size and the audio facts the server sends.
+  cutoff is met, the date added, the size and the audio facts the server sends. When a file is below the
+  quality cutoff an orange line under the state line says so ("1 file below the quality cutoff") with
+  **Search for upgrades**, which starts the book search; it is left out while the files are not read.
 - A book that belongs to a series shows a **Series** section on its page: the series name, **Book N of M**
   and a strip of portrait covers in series order, each with its place, title and state in a word, an icon and
   its colour, the open book marked **This book** in its place. A tap on a book opens it; a book this
@@ -289,6 +306,10 @@ and no Calibre library was tried. Both are listed as partly verified in
 - **Monitor new books** (all new books, no new books, or only newer books) is chosen when an author or a book
   of a new author is added, and can be changed in **Edit author**. With all new books, a book Readarr lists
   for the author later is monitored even if it is an old one.
+- The author page says in its details whether new books will be monitored: **New books** reads All new
+  books, No new books or Only newer books. No new books is orange with a warning icon and says new books
+  will not be monitored, so they will not reach Wanted, with an **Edit author** button. A server that does
+  not send the setting reads Not read. The saved copy shows the saved words and cannot be edited.
 - The queue, history, blocklist, wanted lists, calendar and notifications work as for movies and
   series. The queue, history, blocklist, calendar, Home and notifications name the author and book, with
   the book cover where there is one (notifications have no picture). A download the server has not matched

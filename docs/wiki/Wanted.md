@@ -26,6 +26,11 @@ time. Lidarr says so from version 2.6.3; rows of an older Lidarr say nothing abo
 [Settings](Settings) it reads the date and time instead. Its colour and icon say its
 state, and a screen reader says the word. Tap a row to open the episode. The search button of a row searches for that item.
 
+An album or book that is on disk but below the quality cutoff is also marked on its own page: an orange
+line with an upgrade icon says how many of its files are below the cutoff and offers **Search for
+upgrades**. The line comes from the files the page already read, so there is no line while they load or
+when they could not be read; see [Music and books](Music-and-books).
+
 ## Sort and filter
 
 With Sonarr, Radarr or Lidarr in the list there are two buttons above it.

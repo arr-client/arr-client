@@ -137,10 +137,20 @@ class _ArtistBody extends ConsumerWidget {
               const SizedBox(height: 16),
               Text(overview),
             ],
-            if (facts.isNotEmpty) ...[
-              SectionTitle(strings.details),
-              FactList(facts),
-            ],
+            SectionTitle(strings.details),
+            if (facts.isNotEmpty) FactList(facts),
+            NewItemsFact(
+              name: strings.newAlbumsFact,
+              value: artist.monitorNewItems,
+              allWord: strings.monitorNewItemsAll,
+              noneWord: strings.monitorNewItemsNone,
+              newerWord: strings.monitorNewItemsNew,
+              explanation: strings.newAlbumsNotMonitored,
+              editLabel: strings.editArtist,
+              onEdit: isStale
+                  ? null
+                  : () => unawaited(openArtistEdit(ref, sources, artist.ref)),
+            ),
             if (artist.links.isNotEmpty) ...[
               SectionTitle(strings.linksTitle),
               ExternalLinks(artist.links),

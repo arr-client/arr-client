@@ -36,6 +36,8 @@ final class Movie extends LibraryItem {
     this.hasFile = false,
     this.available,
     this.lastSearchTime,
+    this.qualityCutoff,
+    this.fileQuality,
   });
 
   final Duration? runtime;
@@ -75,6 +77,13 @@ final class Movie extends LibraryItem {
   final bool? available;
 
   final DateTime? lastSearchTime;
+
+  final String? qualityCutoff;
+
+  final String? fileQuality;
+
+  bool get belowCutoff =>
+      monitored && hasFile && (file?.qualityCutoffNotMet ?? false);
 
   @override
   List<String> get searchTitles => [

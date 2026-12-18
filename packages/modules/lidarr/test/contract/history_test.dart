@@ -78,6 +78,53 @@ void main() {
       }
     });
 
+    test('reads the cover and the disc of the embedded album of each event, '
+        'with no further request', () async {
+      final harness = Harness();
+
+      final events = await _history(harness);
+
+      expect(harness.server.requests, hasLength(1));
+      for (final raw in pageRecords('activity_history')) {
+        final album = raw['album']! as Map<String, Object?>;
+        final wire = (album['images']! as List<Object?>)
+            .cast<Map<String, Object?>>();
+        final images = events[raw['id']]!.images;
+        expect(images.map((image) => image.type.name), [
+          for (final image in wire)
+            image['coverType'] == 'cover' ? 'cover' : 'other',
+        ]);
+        expect(images.map((image) => image.remoteUrl.toString()), [
+          for (final image in wire) image['remoteUrl'],
+        ]);
+        expect(
+          images.where((image) => image.type == MediaImageType.cover),
+          hasLength(1),
+        );
+      }
+    });
+
+    test('an event whose album has no image gives none (an edited copy of a '
+        'recorded event)', () async {
+      final harness = Harness();
+      final raw = harness.server.history.first;
+      (raw['album']! as Map<String, Object?>)['images'] = <Object?>[];
+
+      final event = (await _history(harness))[raw['id']]!;
+
+      expect(event.images, isEmpty);
+    });
+
+    test('an event with no album gives no image (an edited copy of a '
+        'recorded event)', () async {
+      final harness = Harness();
+      final raw = harness.server.history.first..remove('album');
+
+      final event = (await _history(harness))[raw['id']]!;
+
+      expect(event.images, isEmpty);
+    });
+
     test('an event of an artist alone names no album', () async {
       final harness = Harness();
       final raw = harness.server.history.first..remove('album');

@@ -144,10 +144,20 @@ class _AuthorBody extends ConsumerWidget {
               const SizedBox(height: 16),
               Text(overview),
             ],
-            if (facts.isNotEmpty) ...[
-              SectionTitle(strings.details),
-              FactList(facts),
-            ],
+            SectionTitle(strings.details),
+            if (facts.isNotEmpty) FactList(facts),
+            NewItemsFact(
+              name: strings.newBooksFact,
+              value: author.monitorNewItems,
+              allWord: strings.monitorNewItemsAll,
+              noneWord: strings.monitorNewItemsNone,
+              newerWord: strings.monitorNewItemsNew,
+              explanation: strings.newBooksNotMonitored,
+              editLabel: strings.editAuthor,
+              onEdit: isStale
+                  ? null
+                  : () => unawaited(openAuthorEdit(ref, sources, author.ref)),
+            ),
             if (author.links.isNotEmpty) ...[
               SectionTitle(strings.linksTitle),
               ExternalLinks(author.links),

@@ -6,6 +6,7 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'chart_cards.dart';
+import 'series_missing_card.dart';
 import 'stat_links.dart';
 import 'statistics_logic.dart';
 
@@ -14,10 +15,14 @@ class CompositionBlock extends StatelessWidget {
     required this.stats,
     required this.profiles,
     required this.tags,
+    required this.instanceId,
     this.links,
+    this.saved,
     super.key,
   });
 
+  final String instanceId;
+  final Duration? saved;
   final LibraryStats stats;
   final Map<int, String> profiles;
   final Map<int, String> tags;
@@ -111,6 +116,12 @@ class CompositionBlock extends StatelessWidget {
             stats.totalEpisodes,
           ),
         ], countHeading: strings.statsColCount),
+        SeriesMissingCard(
+          stats: stats,
+          instanceId: instanceId,
+          links: links,
+          saved: saved,
+        ),
         _ranked(
           context,
           strings.statsChartProfiles,

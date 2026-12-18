@@ -1,0 +1,14 @@
+---
+date: 2026-12-18
+title: "Sonarr Statistics has a Most missing card with the ten series that miss the most episodes, from the library already read (#807)"
+---
+
+Statistics told how many episodes are missing in total, not where. The card Most missing lists the series with the biggest gaps.
+
+- **Rule.** The same as the Missing total of the episodes chart: a series' wanted episodes are the sum of its seasons' monitored aired episode counts, and its gap is that minus its episode files, counted when above zero. One function, `missingEpisodesOf`, gives the gap for the total and the card; `LibraryStats` uses `wantedEpisodesOf` for both. Only monitored series are listed. Series with no gap, unmonitored series and series with nothing wanted are left out.
+- **Order and size.** Biggest gap first, ties by title, ten rows at most. A line under the card counts the other monitored series that miss episodes and the missing episodes of unmonitored series that were left out. The card is left out when no monitored series has a gap; the episodes chart already says Missing with its count in words.
+- **Row.** The poster (the placeholder while third-party artwork is off, and then no picture is requested), the title, "N episodes missing" in the Missing tone with the Missing icon, the share of its wanted episodes, and a bar. A row opens the series through the library provider's detail route, pushed on the stack so Back returns to Statistics. A screen reader says the title, the count and that it opens the series. The card can be shown as a table (series, missing episodes, share).
+- **Honest.** The card is drawn only from a library that was read. With no library read there is no card and no all-caught-up wording. When the library read is a day old or older, or the last refresh failed and the saved library is shown, the card says so with the age of the data, in the words of the saved data notice.
+- **No new read.** The series list Statistics already reads carries the figures. No request, write, fixture or allow-list entry was added, and no new colour.
+- **Sharing.** The Lidarr and Readarr cards are in their own files; this card reuses the chart card, the bar painter, the Missing tone, the card title and the saved data wording, and the thumbnail widget used by the lists. Nothing was copied into `packages/ui`.
+- **Tests.** Ranking (none, ties, unmonitored, more files than wanted, more than ten, two instances kept apart, the gaps adding up to the Missing total), the age rule, the rows, order, table, opening the series, the other series line, no library read, a failed refresh, the poster asked from the loader, artwork off with no image served, ten rows built for a library of 400, and 320 dp with text from 100% to 300% in 0.25 steps in light, dark and true black. Dropping the unmonitored rule, the tie order, the failure rule of the age, and the images of a row each made tests fail. Not run against a server, on a device or with TalkBack.

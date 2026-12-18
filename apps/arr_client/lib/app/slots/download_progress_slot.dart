@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../features/activity/queue/client_progress_controller.dart';
+import '../../features/activity/queue/client_progress_for.dart';
 import '../../features/activity/queue/client_progress_lines.dart';
 import '../../features/activity/queue/client_progress_notice.dart';
 import '../../features/activity/queue/client_progress_watch.dart';
@@ -168,14 +169,7 @@ class _Entries extends ConsumerWidget {
           _Entry(
             key: ValueKey(same.first.id),
             entries: same,
-            clientProgress: switch (progress.match(same.first)) {
-              final matched? => ClientProgressLines(
-                progress: matched,
-                client: progress.nameOf(matched.instanceId),
-                wholeDownload: queue.goingWith(same.first).length > 1,
-              ),
-              null => null,
-            },
+            clientProgress: clientLinesFor(progress, queue, same.first),
             onOpen: () => unawaited(
               context.push<void>(queueEntryLocation(instanceId, same.first.id)),
             ),

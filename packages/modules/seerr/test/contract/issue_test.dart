@@ -14,9 +14,6 @@ FakeSeerr _server([Product product = Product.seerr]) =>
       )
       ..set('GET api/v1/movie/10331', ok(fixture('movie_requested', product)));
 
-String _movieTitle(Product product) =>
-    recorded('movie_requested', product)['title']! as String;
-
 void _expectMatches(Issue issue, Map<String, Object?> wire) {
   final user = wire['createdBy']! as Map<String, Object?>;
   expect(issue.id, wire['id']);
@@ -34,7 +31,7 @@ void _expectMatches(Issue issue, Map<String, Object?> wire) {
 void main() {
   group('issues', () {
     for (final product in Product.values) {
-      test('lists those of ${product.label} with their titles', () async {
+      test('lists those of ${product.label} without reading titles', () async {
         final http = _server(product);
 
         final page = valueOf(await requests(http).issues());
@@ -46,7 +43,8 @@ void main() {
         final wire = results('issues', product);
         expect(page.items, hasLength(wire.length));
         _expectMatches(page.items.single, wire.single);
-        expect(page.items.single.title, _movieTitle(product));
+        expect(page.items.single.title, isEmpty);
+        expect(http.reads('movie/10331'), isEmpty);
         expect(page.hasMore, isFalse);
         expect(http.writes, isEmpty);
       });
@@ -54,12 +52,14 @@ void main() {
       test('reads one of ${product.label} with its comments', () async {
         final wire = recorded('issue', product);
 
+        final http = _server(product);
         final issue = valueOf(
-          await requests(_server(product)).issueDetail(wire['id']! as int),
+          await requests(http).issueDetail(wire['id']! as int),
         );
 
         _expectMatches(issue, wire);
-        expect(issue.title, _movieTitle(product));
+        expect(issue.title, isEmpty);
+        expect(http.reads('movie/10331'), isEmpty);
         final comments = (wire['comments']! as List<Object?>)
             .cast<Map<String, Object?>>();
         expect(issue.comments, hasLength(comments.length));
@@ -76,15 +76,6 @@ void main() {
         }
       });
     }
-
-    test('keeps the list when a title cannot be read', () async {
-      final http = _server()
-        ..set('GET api/v1/movie/10331', answered(500, '{"message":"x"}'));
-
-      final page = valueOf(await requests(http).issues());
-
-      expect(page.items.single.mediaRef, _film);
-    });
 
     test('reads every type and status', () async {
       final first = results('issues').single;

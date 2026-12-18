@@ -53,7 +53,7 @@ FakeReadarr _held() {
   return server;
 }
 
-void _screen(WidgetTester tester, double width, [double height = 6000]) {
+void _screen(WidgetTester tester, double width, [double height = 8000]) {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

@@ -136,6 +136,51 @@ class ReadarrActions extends ConsumerWidget {
   }
 }
 
+class BookUpgradeLine extends ConsumerWidget {
+  const BookUpgradeLine({
+    required this.sources,
+    required this.book,
+    required this.files,
+    required this.isStale,
+    super.key,
+  });
+
+  final ReadarrSources sources;
+
+  final Book book;
+
+  final ViewState<List<MediaFile>> files;
+
+  final bool isStale;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final read = switch (files) {
+      ViewData(:final value) => value,
+      ViewLoading() || ViewError() => null,
+    };
+    final below = read?.belowCutoff ?? 0;
+    if (below == 0) return const SizedBox.shrink();
+    final target = MediaTarget(book.ref);
+    final key = (sources, target);
+    final busy = ref.watch(
+      readarrActionsProvider(
+        key,
+      ).select((state) => state.commands[CommandAction.search]?.busy ?? false),
+    );
+    final canSearch = sources.commands.supports(CommandAction.search, target);
+    return UpgradeLine(
+      below: below,
+      title: [?book.parentTitle, book.title].join(' - '),
+      onSearch: !canSearch || isStale || busy
+          ? null
+          : () => unawaited(
+              _startCommand(context, ref, key, CommandAction.search),
+            ),
+    );
+  }
+}
+
 Future<void> _startCommand(
   BuildContext context,
   WidgetRef ref,
@@ -164,6 +209,15 @@ Future<void> _openFlow(
   await open();
   await controller.reload();
 }
+
+Future<void> openAuthorEdit(
+  WidgetRef ref,
+  ReadarrSources sources,
+  ItemRef item,
+) => _openFlow(ref, (
+  sources,
+  MediaTarget(item),
+), () => sources.navigator.openEdit(item));
 
 Future<void> _openDeleteFlow(
   BuildContext context,

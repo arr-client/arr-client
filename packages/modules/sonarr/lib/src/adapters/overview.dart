@@ -161,7 +161,9 @@ final class SonarrWantedAdapter implements WantedControls {
       case Err(:final error):
         return Err(error);
       case Ok(value: final effects):
-        final names = cutoffs ? await _cutoffNames() : const <int, String>{};
+        final names = cutoffs
+            ? await readQualityCutoffs(_api.shared)
+            : const <int, String>{};
         return list(
           ServarrWanted(
             _api.shared,
@@ -180,12 +182,6 @@ final class SonarrWantedAdapter implements WantedControls {
         );
     }
   }
-
-  Future<Map<int, String>> _cutoffNames() async =>
-      switch (await _api.shared.read('qualityprofile', _readCutoffs)) {
-        Ok(:final value) => value,
-        Err() => const {},
-      };
 
   Episode _episode(
     JsonObject record, {
@@ -217,35 +213,6 @@ String _sortKey(WantedSort sort) => switch (sort) {
   WantedSort.lastSearch => 'episodes.lastSearchTime',
   _ => 'episodes.airDateUtc',
 };
-
-Map<int, String> _readCutoffs(Object? json) {
-  String? name(JsonObject item, int cutoff) {
-    final quality = item['quality'];
-    if (quality is JsonObject && quality['id'] == cutoff) {
-      return optionalText(quality, 'name');
-    }
-    if (quality == null && item['id'] == cutoff) {
-      return optionalText(item, 'name');
-    }
-    return null;
-  }
-
-  final cutoffs = <int, String>{};
-  for (final profile in asObjects(json)) {
-    final id = profile['id'];
-    final cutoff = profile['cutoff'];
-    if (id is! int || cutoff is! int) continue;
-    final items = profile['items'];
-    for (final item
-        in items is List<Object?> ? asObjects(items) : <JsonObject>[]) {
-      if (name(item, cutoff) case final found?) {
-        cutoffs[id] = found;
-        break;
-      }
-    }
-  }
-  return cutoffs;
-}
 
 Future<Result<Map<int, QueueEffect>, ServiceFailure>> _queued(
   SonarrApi api,

@@ -1220,6 +1220,14 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **Statistics.** Totals, activity over 7, 30 and 90 days, library composition, **Show as table**
   on each chart. Expect the numbers to agree with Sonarr's own System and library pages. Themes:
   [ ], [ ], [ ]. TalkBack reads the table row by row: [ ]. 200%: [ ].
+- [ ] **Statistics: Most missing.** After the episodes chart, a card of up to ten monitored series, the
+  most missing episodes first. Expect each row to show the poster (a placeholder while third-party
+  artwork is off), the title, "N episodes missing" in red with the Missing icon and a bar, a tap to open
+  the series, and a line under the card that counts the other series that miss episodes and the missing
+  episodes of unmonitored series. The counts agree with **Missing** in the episodes chart. With the
+  phone offline after a first read, the card says the figures are saved and how old they are; with every
+  episode downloaded there is no card. Themes: [ ], [ ], [ ]. TalkBack reads each row as the title and
+  the count and says it opens the series: [ ]. 200%: [ ].
 - [ ] **Status, scheduled tasks, updates, events.** The five blocks of Status (health, disk space,
   root folders, running now, about) read on their own; **More about this server** opens Scheduled
   tasks, Updates and Events. Expect a failing block to say so and offer **Retry**, events to be
@@ -1490,13 +1498,13 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 36 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 38 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
-1. **Dashboard** and **Shortcuts**, then **Needs attention** (one movie whose download Radarr will not
+1. **Dashboard**, **Shortcuts** and **Missing shelf**, then **Needs attention** (one movie whose download Radarr will not
    import), then **Movie queue** with a download that transfers.
-2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Live progress and
-   Search**.
+2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Movies below the
+   cutoff**, **Live progress and Search**.
 3. **Header and facts**, **Previous and next movie**, **Movie file card**, **Rename files**.
 4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
 5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **History and
@@ -1523,6 +1531,12 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Shortcuts.** Library, Calendar, History, Search and add, **Status**, **Statistics** and **Server
   commands** each open their screen; a service without Seerr offers no Discover.
+- [ ] **Missing shelf.** With a Radarr that has released movies it does not have, open its page. Expect a
+  Missing block after Downloading now with up to 8 red cards (portrait poster, "Title (year)", "Released"
+  and the year, the word Missing), the total, and **See all missing** opening Wanted. Tap **Search** under
+  a card: expect a message that Radarr accepted a search for that movie and the button to read Searching
+  meanwhile. Turn third-party artwork off in Settings: expect placeholders. With nothing missing the block
+  is not there. Check on 5.6.0.8846 and 7.0.3.10918. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Movie page download.** With no qBittorrent in the profile, open a movie that is downloading: an
   **In the queue** card shows a purple border, the Downloading word and icon, the bar, the percent, size
   left, time left, quality and client, and **Open in queue** opens that entry. Open a movie whose
@@ -1543,6 +1557,13 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
 - [ ] **Quick filters and facets.** Monitored, Downloaded, Released, Wanted, Missing; facets of genre,
   studio, certification, original language, movie status and collection; each can be removed from the
   chips and is kept after leaving. TalkBack: [ ]. 200%: [ ].
+- [ ] **Movies below the cutoff (#805).** With a monitored movie on disk that Radarr says is below its quality
+  cutoff: its tile in the grid, list and overview and its movie page keep the green Downloaded and add an
+  orange line with an upgrade icon and the words "Below cutoff"; the **Below cutoff** quick filter shows
+  only such movies, and the colour key counts them. A movie with no file, one that is not monitored and one
+  at its cutoff show no line. In Wanted, **Cutoff unmet**, a row reads "Quality SDTV, cutoff Bluray-1080p"
+  on 7.0.3 and "Cutoff Bluray-1080p" on 5.6.0.8846. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the tile says
+  "Below cutoff"). 200%: [ ].
 - [ ] **Live progress and Search.** A movie in the queue shows a bar that moves; a Missing movie offers
   **Search** (a Downloading, Unreleased, Unmonitored or Downloaded movie does not) and asks first; one
   search is sent. Themes: [ ], [ ], [ ].
@@ -2249,15 +2270,15 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 41 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 44 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **Previous and next artist**, **Filter the albums**, **Album page**, **Track file card**.
+   **Artist page**, **New albums fact**, **Previous and next artist**, **Filter the albums**, **Album page**, **Albums below the cutoff**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
-4. **Queue**, **Manual import** (one download that Lidarr will not import), **History and blocklist**.
+4. **Queue**, **Manual import** (one download that Lidarr will not import), **History and blocklist**, **History album covers**.
 5. **Wanted**, **Calendar**, **Recently added after a multi-album import**, **Home and health**, **Notifications**, **Retry after a lost network**.
 6. **Selection**, **Selection actions**, **Server commands**.
 7. **Change quality**, **Change edition**, **Preview rename**, **Preview retag**, **Delete a track file**,
@@ -2305,6 +2326,13 @@ rename**, **Preview retag** and **Delete a track file**.
   history. More than six links are behind **Show N links**. The three-dot **More actions** button has Edit
   artist, Refresh metadata, Rescan files, Preview rename, Preview retag and Delete artist. A part that
   cannot be read says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **New albums fact.** On three artists set to All new albums, Only newer albums and No new albums in
+  **Edit artist**, open each. Expect under Details a fact **New albums** with those words; for No new
+  albums an orange chip with a warning icon, the sentence that new albums will not be monitored so will
+  not reach Wanted, and an **Edit artist** button opening the edit sheet. After saving a change the fact
+  shows the new words without reopening the page. With the server stopped, open the page from the saved
+  copy: the words stay, the saved notice shows the age and **Edit artist** is off. Themes: [ ], [ ], [ ].
+  TalkBack reads one item such as "New albums: No new albums, warning": [ ]. 200%: [ ].
 - [ ] **Previous and next artist.** Open the Music tab once, then an artist in the middle, the first and
   the last. Expect **Previous artist** and **Next artist** under the header, in sort name order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
@@ -2334,6 +2362,13 @@ rename**, **Preview retag** and **Delete a track file**.
   quality, codec, bit rate, sample rate, bit depth, channels, size, date added, release group, scene name
   and path, leaving out what the server does not send, with **Change quality** and the delete button.
   Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Albums below the cutoff (#780).** Open an album on disk with at least one track file below the
+  quality cutoff: under the state line an orange line with an upgrade icon says "N of M files below the
+  quality cutoff", with **Search for upgrades**, which sends one album search and says it was accepted;
+  the green Downloaded stays. An album whose files all reach the cutoff shows no line; while the tracks
+  load, or when they cannot be read, there is no line either. At 320 dp and at 200% and 300% text the
+  line wraps. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the line is one item with the count, the button reads
+  "Search for upgrades, Artist - Album"). 200%: [ ].
 - [ ] **Change quality.** **Change quality** on a file card, then another quality: it asks first, naming the
   track; cancelling sends nothing. After it the server holds the new quality and the file on disk is
   unchanged. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -2428,6 +2463,12 @@ rename**, **Preview retag** and **Delete a track file**.
 - [ ] **History and blocklist.** History names each event with its album; the event and quality filters
   narrow it; **Mark as failed** asks first and adds a blocklist entry; the blocklist filters by protocol
   and removes an entry after a confirmation. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **History album covers (#778).** Activity, History of a Lidarr service at 320 dp: each event shows the
+  square cover of its album beside the event word and its icon in the state colour (Download failed in the
+  error colour); an event whose album has no picture keeps its event icon; the album's history shows
+  covers too, while an artist's history keeps its event icons where the server sends no album. Switch third-party artwork off: placeholders only, and the server log shows no
+  picture request. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the cover is not read, the row reads as before).
+  200%: [ ] (and 300%: nothing clipped).
 - [ ] **Wanted.** Missing and Cutoff unmet; the sort keys and both directions; monitored or unmonitored;
   **Monitor selected**; search one, several and all. An album that is not out yet does not read Missing.
   On 2.0.7 there is no "Last searched" sort and no row reads "Never searched".
@@ -2648,9 +2689,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 36 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 38 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
+1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **New books fact**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Books below the cutoff**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2688,6 +2729,13 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   **By release date** and **By series** (the series are asked only then; a failure offers **Retry series**
   and keeps the date list), each book with its switch and a search that asks first. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **New books fact.** On three authors set to All new books, Only newer books and No new books in
+  **Edit author**, open each. Expect under Details a fact **New books** with those words; for No new books
+  an orange chip with a warning icon, the sentence that new books will not be monitored so will not reach
+  Wanted, and an **Edit author** button opening the edit sheet. After saving a change the fact shows the
+  new words without reopening the page. With the server stopped, open the page from the saved copy: the
+  words stay, the saved notice shows the age and **Edit author** is off. Themes: [ ], [ ], [ ]. TalkBack
+  reads one item such as "New books: No new books, warning": [ ]. 200%: [ ].
 - [ ] **Previous and next author.** Open the Authors tab once, then an author in the middle, the first and
   the last. Expect **Previous author** and **Next author** under the header, in sort name order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
@@ -2713,6 +2761,13 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
 - [ ] **Book page.** Open a book. Expect the release date, rating, pages, genres, series, the editions and
   each file with its quality, whether the cutoff is met, size and date. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
+- [ ] **Books below the cutoff (#780).** Open a book with a file below the quality cutoff: under the state
+  line an orange line with an upgrade icon says "1 file below the quality cutoff" (a count for more),
+  with **Search for upgrades**, which sends one book search and says it was accepted; the green
+  Downloaded stays. A book whose files all reach the cutoff shows no line; while the files load, or when
+  they cannot be read, there is no line either. At 320 dp and at 200% and 300% text the line wraps.
+  Themes: [ ], [ ], [ ]. TalkBack: [ ] (the line is one item with the count, the button reads "Search
+  for upgrades, Author - Book"). 200%: [ ].
 - [ ] **Series of a book.** Open a book that belongs to a series of several books, with some of them in the
   library and some not, then a book of no series. Expect a **Series** section with the series name and
   **Book N of M**, a strip of portrait covers in series order, each with its place, title and state as an
@@ -2930,10 +2985,10 @@ download on.
 
 ### Prowlarr: what is left to run
 
-All 31 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 32 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Prowlarr page and tile**, **Indexers board**, **Summary, sort and find**.
-2. **Search**, **Kinds and filters**, **Result facts**, **Filter the found results**, **Seeder badges**, **Next 100**, **Empty and failing**.
+2. **Search**, **Kinds and filters**, **Result facts**, **Filter the found results**, **Seeder badges**, **Kind tiles and chips**, **Next 100**, **Empty and failing**.
 3. **Grab one**, **Grab with a chosen client**, **Refused grabs**, **Grab again**, **Grab several**, **An expired result**.
 4. **Statistics**, **History**, **History by day**, **Setup**, **Status**.
 5. **A server that is down**, **An old Prowlarr**, **Update over v0.6.0-beta.1**, **Notifications**.
@@ -2970,7 +3025,8 @@ The steps that only a real server can answer are **Grab one** to **An expired re
 - [ ] **Result facts.** Categories, number of files, how often grabbed, the day published and flags (Freeleech) where the indexer sent them; a fact it
   did not send is left out. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Filter the found results.** The words box and the protocol chips; the count says how many are shown; nothing is requested. TalkBack: [ ].
-- [ ] **Seeder badges and Hide dead (#726).** Search a torrent indexer that sends seeders: each torrent row is tinted and edged and says No seeders (0, red, error icon), Few seeders (1 to 4, orange, warning icon) or Well seeded (5 and over, green, check icon) above its title; a Usenet result has no badge. The bands are written once, in a sentence behind the button **What the seeder badges mean** above the list: closed to start with, open after a tap, and TalkBack says whether it is open and reads the sentence. At 300% the first result is not pushed down by the sentence. **Hide dead** hides the No seeders results and says how many; nothing is requested. Grab a No seeders result: the confirmation adds "Nobody is seeding this result. Prowlarr will accept it but the download may never start." and the grab still goes through; a batch holding one says so. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the row starts with the swarm word). 200%: [ ]. 300%: [ ] (the badge wraps).
+- [ ] **Seeder badges and Hide dead (#726).** Search a torrent indexer that sends seeders: each torrent row is tinted and edged and says No seeders (0, red, error icon), Few seeders (1 to 4, orange, warning icon) or Well seeded (5 and over, green, check icon) above its title; a Usenet result has no badge. The bands are written once, in a sentence behind the button **What the seeder badges mean** above the list: closed to start with, open after a tap, and TalkBack says whether it is open and reads the sentence. At 300% the first result is not pushed down by the sentence. **Hide dead** hides the No seeders results and says how many; nothing is requested. Grab a No seeders result: the confirmation adds "Nobody is seeding this result. Prowlarr will accept it but the download may never start." and the grab still goes through; a batch holding one says so. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the row starts with the kind, then the swarm word). 200%: [ ]. 300%: [ ] (the badge wraps).
+- [ ] **Kind tiles and chips (#798).** Search a term that several indexers answer with movies, TV, music and books together. Expect each result to start with an outlined tile with an icon and a word (Movies, TV, Audio, Books or Other), grey like the page and never red, purple, green or orange, and a result with no category to have no tile. Above the list expect **All kinds** and one chip per kind found, each with its count ("Movies 12"), and a line saying the counts are of the results found and the indexers are not asked; nothing is requested when you tap a chip. Choose **Books**: only books stay, and "N of M results shown" says how many. Add **Torrent**, **Hide dead** and a word: they combine. Choose a kind and a word that match nothing: the page says which kind and **Show all results** brings everything back. In select mode tick a result, choose another kind: a line says how many selected results are hidden and the grab holds only the shown ones. Themes: [ ], [ ], [ ]. TalkBack reads the kind once at the start of a row, and each chip with its count and whether it is chosen: [ ]. 200%: [ ]. 300%: [ ] (the chips wrap and no word is cut).
 - [ ] **Next 100.** Search for something an indexer answers with 100 or more results. Expect the notice that the list may be cut off and **Show the
   next 100** once per press; where the indexer cannot send more, no button. TalkBack: [ ]. 200%: [ ].
 - [ ] **Empty and failing.** A term nothing matches ("No results", with the note that a failing indexer is left out); choose only the indexer that
@@ -3393,6 +3449,13 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Light, dark and true black, and 300%.** Every Subtitles tab, the providers and profiles screens and the Bazarr page in each theme and at the
   largest text size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
 
+## Bazarr History and Blacklist rows with the poster (#795): device checklist
+
+- [ ] **History rows show the poster.** With Bazarr's web login off, open Subtitles, History, for movies and for episodes: each event shows the poster of its title at the start, then the action badge (colour, icon and word), the Blacklisted and Can be upgraded tags, language, provider, score and time. An episode shows the poster of its series. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one label per row, no poster announced). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Blacklist rows show the poster.** Open Blacklist for movies and for episodes: each entry shows the poster of its title instead of the block icon, and Remove from blacklist still works. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **The title's own history has no poster.** On a movie's or series' screen, Recent history shows no poster on its rows; the poster stays in the header. Traffic: [ ].
+- [ ] **Refused posters and a long list.** With Bazarr's web login on, History and Blacklist show initials and one line saying posters need the login to be off, once, not per row. With login off, scroll a long history: posters are asked for only as rows are shown. Traffic: [ ].
+
 ## Bazarr: how long the writes take (#543)
 
 The app waits up to 5 minutes for `PATCH {movies,episodes}/subtitles`, `POST providers/*` and `PATCH subtitles`, and 2 minutes for the manual
@@ -3600,10 +3663,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### qBittorrent: what is left to run
 
-All 29 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 30 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Add qBittorrent**, **qBittorrent tile on Home**, **qBittorrent service page**.
-2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**, **Keeps updating**.
+2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**, **Keeps updating**, **Torrents board shows speeds and connection (#777)**.
 3. **A torrent and its Details**, **Files and Trackers**, **Nothing private is shown**, **A torrent removed meanwhile**.
 4. **Health and Disk space on Home**, **Disconnected and firewalled**.
 5. **Queue rows of the library services**, **A torrent says what it is for (#729)**, **A server that is down**, **A wrong password and a wrong address**, **A long list**.
@@ -3641,6 +3704,7 @@ services** and **A long list**.
   page and the tile on Home: the counts and the speeds move and the speed graph fills at about 15 readings a minute. Switch to another app for a
   minute and come back: it reads again at once and no reading was taken meanwhile. Stop qBittorrent: the last data stays with its age and the wait
   grows to 30 seconds; start it and the readings come back. TalkBack: [ ]. 300%: [ ].
+- [ ] **Torrents board shows speeds and connection (#777).** Open the Torrents board while a torrent downloads: above the filter chips a strip reads "Down 4.2 MiB/s (limit 10.0 MiB/s)" with a purple down arrow, "Up 120 KiB/s (no limit)" with a green up arrow, and a badge with an icon and a word: **Connected** (green), **Firewalled** (orange) or **Disconnected** (red). With qBittorrent's network interface made unavailable so that it is disconnected, and every torrent Stalled, one sentence under the badge says "qBittorrent has no connection; torrents cannot download or seed." The numbers move about every 4 seconds without a pull. Stop qBittorrent: the strip stays, goes grey, keeps the last numbers and says "As read N minutes ago", never a zero speed; start it and the colours come back. The list and the filter chips below are unchanged. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one sentence, "Connected. Down ..., up ...", not announced again at every update). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 - [ ] **A torrent and its Details.** Tap a row. Details: size, downloaded, uploaded, wasted, share ratio, speeds, time left, when it was added and
   completed, time active and seeding, pieces, connections, seeds and peers, and whether it is private (5.x only). The state, name and progress stay
   above the tabs. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
@@ -3900,11 +3964,23 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **All clear, and not before.** With every service healthy the band is one green line with a check icon, "Everything is working, read at" the time. While the app starts it says "Checking your services" and never the green line; with one service switched off it is left out; with every service switched off there is no band. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Profile switching.** Switch to a profile whose services are all well: the band changes to the green line, and back. TalkBack: [ ].
 
+## Seerr issue rows with the poster (#775): device checklist
+
+- [ ] **Issue rows show the poster.** As an account that sees issues, open Issues: each row shows the poster of its title, the status chip first (colour, icon and word), the title name and year, the type as a chip with an icon, the season and episode, the reporter and the day. Issues of the same title read the title once. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one label per row in the order status, title, type, scope, reporter, day, with the hint "Opens the issue"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Show title.** The button under a row opens the title page and is read as "Show title" with the name; a tap on the rest of the row opens the issue, whose header shows the poster. TalkBack: [ ].
+- [ ] **A title that cannot be read, and artwork off.** With Seerr unable to answer for one title (stop the media server behind it or block its address), the row says "Title not read" with the type and the TMDB number, shows the placeholder and still opens. With third-party artwork off every row shows the placeholder and nothing is fetched from image.tmdb.org. Traffic: [ ].
+- [ ] **A long list.** Scroll a list of more than 40 issues: titles are read only for the rows that were shown, a few at a time. Traffic: [ ].
+
 ## Wanted counts (#765): device checklist
 
 - [ ] **Counts on the headers and tabs.** On Wanted with a Sonarr and a Radarr holding more than one page of missing items, each service header says "N episodes missing" or "N movies missing" (a chip with an icon and words), the tabs read "Missing N" and "Cutoff unmet N" with the sum of the services, and "Showing 20 of N" sits beside Show more, which reads "Show more of Name, M remain". Switch to Unmonitored: the numbers change to the unmonitored lists. The Home tile still counts monitored items only. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Missing, 412"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 - [ ] **A service that fails after a good read.** Stop the server and pull down: the count says "as last read", the tab shows a history icon and the stale notice gives the age; a service that never answered shows no count. TalkBack: [ ].
 - [ ] **Select mode.** Select, tick two rows: the bar says "2 selected of N". TalkBack: [ ].
+
+## Download totals and client figures on Home (#728): device checklist
+
+- [ ] **Speed, time left and the totals line.** With a Sonarr or Radarr and a qBittorrent in one profile and two torrents downloading, Home's Overview shows, above the Active downloads rows, "N downloading" (purple, downloading icon), the speed of both added up with "in all" and "first done in about M min" (the shortest time the client gives). Each row that matches a torrent shows the same "qBittorrent: 56% · Downloading" and speed lines as the Activity queue; a row no torrent matches shows the server's figures only. The same line heads the Activity queue. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the count is announced when it changes, the speed is not). 200%: [ ]. 300% at 320 dp (the line wraps): [ ].
+- [ ] **Stuck, failed and an unreadable client.** A failed entry is counted in "N need attention" (red with an error icon, orange with a warning icon when none failed) and not in "downloading". Stop qBittorrent: the rows keep the server's figures, the speed and time are gone from the line (never "0 B/s in all", also when a torrent reports no speed), and a notice says the live progress is unavailable with Retry. With no qBittorrent in the profile there is no speed word anywhere. TalkBack: [ ].
 
 ## How to run them
 

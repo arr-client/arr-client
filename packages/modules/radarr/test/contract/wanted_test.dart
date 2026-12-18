@@ -74,7 +74,17 @@ void main() {
           expect(request.query['sortDirection'], ['ascending']);
           expect(
             harness.server.requests.map((r) => r.path).toSet(),
-            everyElement(anyOf('api/v3/$path', 'api/v3/queue')),
+            everyElement(
+              isIn({
+                'api/v3/$path',
+                'api/v3/queue',
+                if (path == 'wanted/cutoff') 'api/v3/qualityprofile',
+              }),
+            ),
+          );
+          expect(
+            harness.asked('qualityprofile'),
+            hasLength(path == 'wanted/cutoff' ? 1 : 0),
           );
           expect(harness.server.requests.map((r) => r.method).toSet(), {
             HttpMethod.get,

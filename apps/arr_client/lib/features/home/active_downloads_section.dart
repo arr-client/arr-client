@@ -9,6 +9,12 @@ import 'package:ui/ui.dart';
 import '../../app/navigation/destinations.dart';
 import '../../app/navigation/locations.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../activity/queue/client_progress_controller.dart';
+import '../activity/queue/client_progress_for.dart';
+import '../activity/queue/client_progress_notice.dart';
+import '../activity/queue/client_progress_watch.dart';
+import '../activity/queue/download_totals.dart';
+import '../activity/queue/download_totals_line.dart';
 import '../activity/queue/queue_controller.dart';
 import '../activity/queue/queue_entry_summary.dart';
 import '../activity/queue/queue_instance_notice.dart';
@@ -17,14 +23,32 @@ import '../activity/queue/queue_leading.dart';
 import '../activity/queue/queue_watch.dart';
 import 'home_section.dart';
 
-class ActiveDownloadsSection extends StatelessWidget {
+class ActiveDownloadsSection extends ConsumerWidget {
   const ActiveDownloadsSection({this.instanceId, super.key});
 
   final String? instanceId;
 
   @override
-  Widget build(BuildContext context) =>
-      QueueWatch(child: _Downloads(instanceId));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final downloading = ref
+        .watch(queueProvider)
+        .queues
+        .where(
+          (queue) =>
+              instanceId == null || queue.instance.instance.id == instanceId,
+        )
+        .any(
+          (queue) => (queue.items ?? const <QueueItem>[]).any(
+            (item) => QueueEffect.of(item) == QueueEffect.downloading,
+          ),
+        );
+    return QueueWatch(
+      child: ClientProgressWatch(
+        enabled: downloading,
+        child: _Downloads(instanceId),
+      ),
+    );
+  }
 }
 
 class _Downloads extends ConsumerWidget {
@@ -71,10 +95,16 @@ class _Downloads extends ConsumerWidget {
         ]).take(homeRowLimit),
     ]);
     final left = all.length - shown.length;
+    final progress = ref.watch(clientProgressProvider);
+    final totals = DownloadTotals.of(all, progress);
 
     return HomeSection(
       title: strings.homeActiveDownloads,
       children: [
+        DownloadTotalsLine(
+          totals: totals,
+          padding: ListTileTheme.of(context).contentPadding ?? EdgeInsets.zero,
+        ),
         for (final queue in queues)
           if (queue.items == null || queue.isStale)
             QueueInstanceNotice(
@@ -109,6 +139,7 @@ class _Downloads extends ConsumerWidget {
                 instanceName: queues.length > 1
                     ? queue.instance.instance.name
                     : null,
+                clientProgress: clientLinesFor(progress, queue, item),
               ),
               onTap: () => unawaited(
                 context.push<void>(
@@ -117,6 +148,19 @@ class _Downloads extends ConsumerWidget {
               ),
             ),
           ),
+        if (shown.any((row) => expectsClientProgress(row.$2)))
+          for (final client in progress.clients)
+            if (client.failure case final failure?)
+              ClientProgressNotice(
+                key: ValueKey(('client', client.instance.instance.id)),
+                client: progress.nameOf(client.instance.instance.id),
+                failure: failure,
+                onRetry: () => unawaited(
+                  ref
+                      .read(clientProgressProvider.notifier)
+                      .retry(client.instance.instance.id),
+                ),
+              ),
         if (all.isEmpty && queues.any((queue) => queue.items != null))
           HomeNote(
             queues.every((queue) => queue.items != null && !queue.isStale)

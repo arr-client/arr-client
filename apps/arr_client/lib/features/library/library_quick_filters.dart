@@ -92,6 +92,11 @@ class _QuickChip extends StatelessWidget {
         ItemState.downloaded.icon,
         ItemState.downloaded,
       ),
+      'belowCutoff' => (
+        strings.libraryQuickBelowCutoff,
+        belowCutoffIcon,
+        ItemState.needsAttention,
+      ),
       'released' => (strings.libraryQuickReleased, Icons.event_available, null),
       'wanted' => (
         strings.libraryQuickWanted,

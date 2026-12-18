@@ -138,6 +138,7 @@ final class RadarrWantedAdapter implements WantedControls {
   }) => _withQueue(
     query,
     (wanted, extra) => wanted.cutoffUnmet(page: page, query: extra),
+    cutoffs: true,
   );
 
   @override
@@ -162,12 +163,19 @@ final class RadarrWantedAdapter implements WantedControls {
       ServarrWanted wanted,
       Map<String, List<String>> query,
     )
-    list,
-  ) async => switch (await queuedMovies(_api)) {
-    Ok(:final value) => await list(_wanted(value), {
-      ..._order(query),
-      'monitored': ['${query.monitored}'],
-    }),
+    list, {
+    bool cutoffs = false,
+  }) async => switch (await queuedMovies(_api)) {
+    Ok(:final value) => await list(
+      _wanted(
+        value,
+        cutoffs ? await readQualityCutoffs(_api.shared) : const {},
+      ),
+      {
+        ..._order(query),
+        'monitored': ['${query.monitored}'],
+      },
+    ),
     Err(:final error) => Err(error),
   };
 
@@ -181,7 +189,10 @@ final class RadarrWantedAdapter implements WantedControls {
     };
   }
 
-  ServarrWanted _wanted(Map<int, QueueEffect> queued) => ServarrWanted(
+  ServarrWanted _wanted(
+    Map<int, QueueEffect> queued,
+    Map<int, String> cutoffs,
+  ) => ServarrWanted(
     _api.shared,
     item: (record) => readMovie(
       record,
@@ -190,6 +201,7 @@ final class RadarrWantedAdapter implements WantedControls {
         record,
         queue: queued[record['id']] ?? QueueEffect.none,
       ),
+      qualityCutoff: cutoffs[record['qualityProfileId']],
     ),
     query: const {},
   );

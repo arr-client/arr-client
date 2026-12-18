@@ -98,6 +98,7 @@ void main() {
         expect(ordering.quickFilters, [
           'missing',
           'downloaded',
+          'belowCutoff',
           'released',
           'wanted',
         ]);
@@ -331,6 +332,71 @@ void main() {
           );
           expect(ordering.matches('unknown', movie), isTrue);
         }
+      });
+
+      test('below cutoff is a monitored movie whose file the server says '
+          'is below it', () {
+        final below = {
+          for (final MapEntry(key: id, value: movie) in movies.entries)
+            if (ordering.matches('belowCutoff', movie)) id,
+        };
+        final recorded = {
+          for (final MapEntry(key: id, value: record) in raw.entries)
+            if (record['monitored'] == true &&
+                record['hasFile'] == true &&
+                (record['movieFile'] as Map?)?['qualityCutoffNotMet'] == true)
+              id,
+        };
+
+        expect(below, isNotEmpty);
+        expect(below, recorded);
+        expect(below.length, lessThan(movies.length));
+        for (final id in below) {
+          expect(movies[id]!.belowCutoff, isTrue);
+          expect(ordering.matches('downloaded', movies[id]!), isTrue);
+        }
+      });
+
+      test('a movie that is not monitored, or has no file, or whose file '
+          'meets the cutoff, is not below it', () {
+        final record = raw.values.firstWhere(
+          (record) => record['movieFile'] != null,
+        );
+        Movie read(Map<String, Object?> changes) => readMovie(
+          {...record, ...changes},
+          instanceId: 'radarr-1',
+          state: ItemState.downloaded,
+        );
+        final file = record['movieFile']! as Map<String, Object?>;
+
+        bool filtered(Map<String, Object?> changes) =>
+            ordering.matches('belowCutoff', read(changes));
+
+        expect(filtered({}), isTrue);
+        expect(filtered({'monitored': false}), isFalse);
+        expect(filtered({'hasFile': false}), isFalse);
+        expect(
+          filtered({
+            'movieFile': {...file, 'qualityCutoffNotMet': false},
+          }),
+          isFalse,
+        );
+        expect(read({}).belowCutoff, isTrue);
+        expect(read({'monitored': false}).belowCutoff, isFalse);
+        expect(read({'hasFile': false}).belowCutoff, isFalse);
+        expect(read({'movieFile': null}).belowCutoff, isFalse);
+        expect(
+          read({
+            'movieFile': {...file, 'qualityCutoffNotMet': false},
+          }).belowCutoff,
+          isFalse,
+        );
+        expect(
+          read({
+            'movieFile': {...file}..remove('qualityCutoffNotMet'),
+          }).belowCutoff,
+          isFalse,
+        );
       });
 
       test(

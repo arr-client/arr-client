@@ -15,6 +15,18 @@ Open a Radarr service from its tile on Home. While movies are missing, the tile 
 - **Downloading now**: what is in the queue of this Radarr and is under way, with a bar and the
   percentage, each with the movie's poster and name. Downloads that need attention are in their own list
   above, not here.
+- **Missing**, after Downloading now: a shelf of the movies that are out, monitored and not on disk, newest
+  release first (the digital release, else the physical, else in cinemas; a movie with no date goes last),
+  up to 8 cards. Each card has the poster (a plain placeholder when third-party artwork is off in
+  Settings), the title and year, "Released" and the year, and a red card, icon and the word Missing. A line
+  gives the total of the Wanted list, "N on the Wanted list, including movies not out yet or in the
+  queue". That is the figure Radarr counts: it also counts a monitored movie that is not out yet and a
+  movie already in the queue, which the shelf leaves out (the first is Unreleased, the second is in
+  Downloading now), so it can be larger than the cards. **See all missing**
+  opens the Wanted list. Tap a card for the movie. **Search** under a card asks Radarr to search for that
+  one movie, as the search button of a Wanted row does, and says so; while it is being sent the button
+  reads Searching and cannot be tapped again. A movie that is not out yet is not here. The block is not on
+  the page while nothing is missing; if it cannot be read it says so with **Retry**.
 - **Recently added**: the movies that arrived in the last 7 days, newest first, with their posters.
 - **This week**: the releases of this week (the first day of the week is the one you chose in the
   display settings): how many are Downloaded, Missing and Coming (a release dated after today without a file is
@@ -67,6 +79,8 @@ language when Radarr names one. A movie with none shows no heading. The list is 
 ## The movie library
 
 Every movie tile has a coloured state with an icon and a word (Downloaded, Missing, Unmonitored, Not out yet, Downloading, Needs attention). A movie that is in the queue shows **Downloading** and its percent as it moves, even when the library was read before the download started, and it has no Search button then. With **Show search action** on, a missing movie has a Search button that asks before it searches. In the list, every row gets one more line for the percent while any movie is downloading, so the rows can grow once when a download starts and shrink when the queue is empty again.
+
+A monitored movie that is on disk in a quality below its profile's cutoff keeps its green **Downloaded** and gains a second line in orange with an upgrade icon and the words **Below cutoff**, on the grid, list and overview tiles, in the colour key (which also counts them under **About this library**) and under the state on the page of the movie: Radarr will still take a better release. A movie with no file, one that is not monitored and one whose file reaches the cutoff show no such line; the line is what the library saved on your phone says, so it is as old as the library (see the note about a library more than a day old), and it is never guessed. The quick filter **Below cutoff** shows only these movies. In **Wanted**, **Cutoff unmet**, a movie row names the quality of its file and the one its profile wants ("Quality SDTV, cutoff Bluray-1080p"); Radarr 5.6.0.8846 does not send the quality of the file there, so such a row says only "Cutoff Bluray-1080p", and when the quality profiles cannot be read the row names no target.
 
 The movie library sorts and filters the way Radarr's own does, see [Finding and adding titles](Finding-and-adding-titles): sort keys, quick filters, filters on genre, studio, certification, original language, movie status and collection, saved filters, and Grid, List and Overview layouts with display options and a colour key.
 

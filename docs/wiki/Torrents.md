@@ -25,6 +25,8 @@ only, starts again when you reopen the page and is never saved to the device.
 
 ## The board
 
+At the top of the board a strip shows the download speed and the upload speed now, each with the limit qBittorrent has set (as a number, or "no limit"), and the connection as a badge with an icon and a word: **Connected** in green, **Firewalled** in orange, **Disconnected** in red, or "Connection not reported" in grey. Under a firewalled or disconnected badge one sentence says what it means, for example that qBittorrent has no connection and torrents cannot download or seed. So when every torrent is Stalled you can see on the same screen whether the client is disconnected. The strip comes from the same read as the list, so it costs no extra request and moves with the list about every 4 seconds. It is not shown while the list is first loading, or when qBittorrent sent no server state. When a read fails, the strip stays in grey with the last numbers and says how long ago they were read, never a zero. The app cannot change a limit or switch the alternative limits.
+
 Each torrent is a tinted row with its state in words and an icon, a progress bar with the percent,
 and what is known of it: size, download and upload speed, time left, share ratio, seeds and peers, the
 day it was added, its category and its tags.

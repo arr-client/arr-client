@@ -489,6 +489,22 @@ void main() {
           }
         });
 
+        test('the track files count those below the quality cutoff', () async {
+          final raw = server.list('trackfile_album_2');
+
+          final files = await ok(harness.library.files(albumRef(2)));
+
+          final flagged = raw.where(
+            (record) => record['qualityCutoffNotMet'] == true,
+          );
+          expect(files.belowCutoff, flagged.length);
+          expect(files.belowCutoff, version == '2.0.7.3849' ? 0 : 5);
+          expect(
+            files.where((file) => file.qualityCutoffNotMet).map((f) => f.id),
+            flagged.map((record) => record['id']),
+          );
+        });
+
         test('a stored album cover is read from the API', () async {
           final albums = (await ok(harness.library.children(artistRef(1))))
               .cast<Album>();
@@ -733,6 +749,34 @@ void main() {
             kinds,
             containsAll({HistoryEventType.grabbed, HistoryEventType.imported}),
           );
+        });
+
+        test('the history of everything and of an album read the images of '
+            'the embedded album', () async {
+          final all = await ok(harness.history.history());
+          final ofAlbum = await ok(harness.history.history(target: album(2)));
+
+          for (final (page, name) in [
+            (all, 'activity_history'),
+            (ofAlbum, 'history_album_2'),
+          ]) {
+            final raws = server.pageRows(name);
+            expect(raws, isNotEmpty);
+            for (final raw in raws) {
+              final wire = ((raw['album']! as Wire)['images']! as List<Object?>)
+                  .cast<Wire>();
+              final images = page.items
+                  .singleWhere((event) => event.id == raw['id'])
+                  .images;
+              expect(images.map((image) => image.remoteUrl.toString()), [
+                for (final image in wire) image['url'],
+              ]);
+              expect(
+                images.where((image) => image.type == MediaImageType.cover),
+                hasLength(1),
+              );
+            }
+          }
         });
 
         test('the history since a date', () async {

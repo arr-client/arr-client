@@ -2,9 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class VisibleWatch extends ConsumerStatefulWidget {
-  const VisibleWatch({required this.watch, required this.child, super.key});
+  const VisibleWatch({
+    required this.watch,
+    required this.child,
+    this.enabled = true,
+    super.key,
+  });
 
   final void Function() Function(WidgetRef ref) watch;
+
+  final bool enabled;
 
   final Widget child;
 
@@ -18,7 +25,17 @@ class _VisibleWatchState extends ConsumerState<VisibleWatch> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (TickerMode.valuesOf(context).enabled) {
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(VisibleWatch oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.enabled != widget.enabled) _sync();
+  }
+
+  void _sync() {
+    if (widget.enabled && TickerMode.valuesOf(context).enabled) {
       _release ??= widget.watch(ref);
     } else {
       _release?.call();
