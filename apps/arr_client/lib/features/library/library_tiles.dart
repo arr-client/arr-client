@@ -205,6 +205,9 @@ String? tileStatusWord(BuildContext context, LibraryItem item) {
       SeriesStatus.ended => strings.libraryStatusEnded,
       _ => null,
     },
+    Movie(:final belowCutoff) when belowCutoff => UiLocalizations.of(
+      context,
+    ).belowCutoff,
     _ => null,
   };
 }
@@ -214,6 +217,7 @@ String? tileStatusSpoken(BuildContext context, LibraryItem item) {
   if (word == null) return null;
   final strings = AppLocalizations.of(context);
   return switch (item) {
+    Movie() => word,
     Artist() => strings.libraryStatusSpokenArtist(word),
     Author() => strings.libraryStatusSpokenAuthor(word),
     _ => strings.libraryStatusSpoken(word),
@@ -240,8 +244,28 @@ class TileStatusLine extends StatelessWidget {
       Artist(:final status) || Author(:final status) => status,
       _ => null,
     };
-    if (word == null || status == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
+    if (word != null && item is Movie) {
+      return Row(
+        children: [
+          Icon(
+            belowCutoffIcon,
+            size: tileIconSize(context),
+            color: context.belowCutoffTone.accent,
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              word,
+              maxLines: lines,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ],
+      );
+    }
+    if (word == null || status == null) return const SizedBox.shrink();
     final colour = theme.colorScheme.onSurfaceVariant;
     return Row(
       children: [

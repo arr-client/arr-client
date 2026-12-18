@@ -537,6 +537,10 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       );
     }
     final showsInstance = state.shown.length > 1;
+    final showsStatus =
+        _showsStatus ||
+        (widget.kind == MediaKind.movie &&
+            movieSummaryOf(state).belowCutoff > 0);
     final names = {for (final source in state.shown) source.id: source.name};
     final artwork = {
       for (final source in state.shown)
@@ -664,7 +668,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
           context,
           showsNews: widget.kind == MediaKind.series,
           showsFact: showsFact && state.ordering != null,
-          showsStatus: _showsStatus,
+          showsStatus: showsStatus,
           showsDownload: movieDownloads.hasProgress,
           kind: widget.kind,
           display: display,
@@ -681,7 +685,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             download: movieDownloads.of(entry.item.ref),
             fact: fact(entry),
             factLabel: factLabel(entry),
-            showsStatus: _showsStatus,
+            showsStatus: showsStatus,
             display: display,
             names: namesFor(entry),
             onSearch: search(entry),
@@ -720,7 +724,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 width,
                 showsInstance: showsInstance,
                 showsFact: showsFact,
-                showsStatus: _showsStatus,
+                showsStatus: showsStatus,
                 kind: widget.kind,
                 display: display,
               ),
@@ -739,7 +743,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 fact: fact(entry),
                 factLabel: factLabel(entry),
                 showsFact: showsFact,
-                showsStatus: _showsStatus,
+                showsStatus: showsStatus,
                 display: display,
                 names: namesFor(entry),
                 onSearch: search(entry),

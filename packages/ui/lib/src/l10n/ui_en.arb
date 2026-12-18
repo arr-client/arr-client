@@ -341,6 +341,8 @@
   "@monitored": {"description": "The server watches for this item."},
   "notMonitored": "Not monitored",
   "@notMonitored": {"description": "The server does not watch for this item."},
+  "belowCutoff": "Below cutoff",
+  "@belowCutoff": {"description": "Chip on a movie whose file is below the quality cutoff, so the server would take an upgrade."},
   "monitorSaving": "Saving monitoring",
   "@monitorSaving": {"description": "Read by screen readers while a change of monitoring is sent."},
   "searchStarted": "Search started",

@@ -78,6 +78,10 @@ class MovieHeader extends StatelessWidget {
           Text(strings.movieCollectionLine(collection)),
         const SizedBox(height: 8),
         ItemStateLine(movie.state),
+        if (movie.belowCutoff) ...[
+          const SizedBox(height: 4),
+          const BelowCutoffChip(),
+        ],
         const SizedBox(height: 4),
         Text(
           strings.movieOnInstance(instanceName),
