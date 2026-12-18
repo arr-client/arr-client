@@ -1490,10 +1490,10 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 36 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 37 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
-1. **Dashboard** and **Shortcuts**, then **Needs attention** (one movie whose download Radarr will not
+1. **Dashboard**, **Shortcuts** and **Missing shelf**, then **Needs attention** (one movie whose download Radarr will not
    import), then **Movie queue** with a download that transfers.
 2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Live progress and
    Search**.
@@ -1523,6 +1523,12 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Shortcuts.** Library, Calendar, History, Search and add, **Status**, **Statistics** and **Server
   commands** each open their screen; a service without Seerr offers no Discover.
+- [ ] **Missing shelf.** With a Radarr that has released movies it does not have, open its page. Expect a
+  Missing block after Downloading now with up to 8 red cards (portrait poster, "Title (year)", "Released"
+  and the year, the word Missing), the total, and **See all missing** opening Wanted. Tap **Search** under
+  a card: expect a message that Radarr accepted a search for that movie and the button to read Searching
+  meanwhile. Turn third-party artwork off in Settings: expect placeholders. With nothing missing the block
+  is not there. Check on 5.6.0.8846 and 7.0.3.10918. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Movie page download.** With no qBittorrent in the profile, open a movie that is downloading: an
   **In the queue** card shows a purple border, the Downloading word and icon, the bar, the percent, size
   left, time left, quality and client, and **Open in queue** opens that entry. Open a movie whose

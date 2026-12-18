@@ -11,6 +11,7 @@ import '../../statistics/statistics_data.dart';
 import '../refresh_home.dart';
 import 'dashboard_data.dart';
 import 'downloading_block.dart';
+import 'missing_block.dart';
 import 'missing_shelf_data.dart';
 import 'movie_attention_block.dart';
 import 'movie_links_block.dart';
@@ -23,6 +24,7 @@ List<Widget> movieDashboard(BuildContext context, String instanceId) => [
   MovieAttentionBlock(instanceId: instanceId),
   MovieUpcomingBlock(instanceId: instanceId),
   DownloadingBlock(instanceId: instanceId, kind: MediaKind.movie),
+  MissingBlock(instanceId: instanceId),
   NewForYouBlock(
     instanceId: instanceId,
     kind: MediaKind.movie,
