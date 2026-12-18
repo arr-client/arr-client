@@ -15,11 +15,11 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 87 |
+| Done | 88 |
 | Partial | 1 |
 | Missing | 0 |
 | Out of scope | 12 |
-| Total | 100 |
+| Total | 101 |
 
 All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
 
@@ -182,6 +182,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Sonarr page or feature | What Sonarr does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
 | Statistics page: totals and composition charts | Doughnut and bar charts by status, type, episode state, profile, quality, tag. | Done | `apps/arr_client/lib/features/statistics/*`; #307 | #279 (closed) | Computed on the phone; size by file quality is not drawn (it needs one `episodefile` read per series); charts have a sentence and a table. |
+| Statistics: Most missing | Not in Sonarr. | Done | `apps/arr_client/lib/features/statistics/series_missing_card.dart`, `statistics_logic.dart` (`missingEpisodesOf`); #807 | #807 | A card of the ten monitored series with the most missing episodes (monitored, aired, no file: the rule of the Missing total), biggest gap first, ties by title; poster, "N episodes missing" in the Missing tone with its icon, a bar; a row opens the series. A line counts the other series and the missing episodes of unmonitored series. Computed from the saved library, no new request; a saved or refreshed-with-failure library says its age; no card when nothing is missing or the library was not read. |
 
 ### UX
 

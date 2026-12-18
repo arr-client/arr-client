@@ -8,6 +8,7 @@ import 'package:arr_client/features/statistics/statistics_screen.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -164,8 +165,11 @@ Series show(
   int size = 0,
   List<Season> seasons = const [],
   int? files,
+  List<MediaImage> images = const [],
+  String instance = 'x',
 }) => Series(
-  ref: ItemRef(instanceId: 'x', kind: MediaKind.series, remoteId: id),
+  images: images,
+  ref: ItemRef(instanceId: instance, kind: MediaKind.series, remoteId: id),
   title: '$title $id',
   sortTitle: '$title $id',
   monitored: monitored,
@@ -211,6 +215,8 @@ class StatsHarness {
   final TestApp app;
   final StatsServer server;
   final String id;
+
+  DateTime now = noon;
 
   static Future<StatsHarness> start(
     WidgetTester tester, {
@@ -272,6 +278,11 @@ class StatsHarness {
             Text('author page ${state.pathParameters['author']}'),
       ),
       GoRoute(
+        path: '/instances/:instance/series/:series',
+        builder: (context, state) =>
+            Text('series page ${state.pathParameters['series']}'),
+      ),
+      GoRoute(
         path: '/more/wanted',
         builder: (context, state) => const Text('wanted page'),
       ),
@@ -290,12 +301,14 @@ class StatsHarness {
     double textScale = 1,
     bool trueBlack = false,
     bool settled = true,
+    List<Override> overrides = const [],
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(app.services),
-          clockProvider.overrideWithValue(() => noon),
+          clockProvider.overrideWithValue(() => now),
+          ...overrides,
         ],
         retry: (_, _) => null,
         child: MaterialApp.router(
