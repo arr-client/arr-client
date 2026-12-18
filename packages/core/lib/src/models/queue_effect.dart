@@ -16,6 +16,7 @@ enum QueueEffect {
     TrackedState.failed => needsAttention,
     TrackedState.downloading ||
     TrackedState.unknown when _stuck(item) => needsAttention,
+    TrackedState.importing when _clientFailed(item.status) => needsAttention,
     TrackedState.importPending when _warned(item.severity) => needsAttention,
     TrackedState.importPending ||
     TrackedState.imported ||
@@ -30,7 +31,8 @@ enum QueueEffect {
     final failing =
         item.status == QueueStatus.failed &&
         (item.trackedState == TrackedState.downloading ||
-            item.trackedState == TrackedState.unknown);
+            item.trackedState == TrackedState.unknown ||
+            item.trackedState == TrackedState.importing);
     final failed =
         item.trackedState == TrackedState.failed ||
         item.trackedState == TrackedState.failedPending;
@@ -41,9 +43,13 @@ enum QueueEffect {
     };
   }
 
+  static bool _clientFailed(QueueStatus status) =>
+      status == QueueStatus.failed ||
+      status == QueueStatus.downloadClientUnavailable;
+
   static bool _stuck(QueueItem item) =>
+      _clientFailed(item.status) ||
       switch (item.status) {
-        QueueStatus.failed || QueueStatus.downloadClientUnavailable => true,
         QueueStatus.warning => item.messages.isNotEmpty,
         _ => false,
       } ||
