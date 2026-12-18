@@ -164,6 +164,14 @@
   "@details": {
     "description": "Heading of the facts about an author."
   },
+  "newBooksFact": "New books",
+  "@newBooksFact": {
+    "description": "Name of the fact on an author page that says whether books listed later are monitored."
+  },
+  "newBooksNotMonitored": "New books will not be monitored, so they will not reach Wanted.",
+  "@newBooksNotMonitored": {
+    "description": "Explains the author setting that monitors no book listed later."
+  },
   "books": "Books",
   "@books": {
     "description": "Heading of an author's books."

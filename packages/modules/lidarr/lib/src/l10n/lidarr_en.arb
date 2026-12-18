@@ -84,6 +84,14 @@
   "@details": {
     "description": "Heading of the facts about an artist or album."
   },
+  "newAlbumsFact": "New albums",
+  "@newAlbumsFact": {
+    "description": "Name of the fact on an artist page that says whether albums announced later are monitored."
+  },
+  "newAlbumsNotMonitored": "New albums will not be monitored, so they will not reach Wanted.",
+  "@newAlbumsNotMonitored": {
+    "description": "Explains the artist setting that monitors no album announced later."
+  },
   "albums": "Discography",
   "@albums": {
     "description": "Heading of an artist's albums before they are listed, or where there are none."
