@@ -2253,7 +2253,7 @@ All 41 steps below are unchecked. On a phone, with a release build of the tagged
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **Previous and next artist**, **Filter the albums**, **Album page**, **Track file card**.
+   **Artist page**, **New albums fact**, **Previous and next artist**, **Filter the albums**, **Album page**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
@@ -2305,6 +2305,13 @@ rename**, **Preview retag** and **Delete a track file**.
   history. More than six links are behind **Show N links**. The three-dot **More actions** button has Edit
   artist, Refresh metadata, Rescan files, Preview rename, Preview retag and Delete artist. A part that
   cannot be read says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **New albums fact.** On three artists set to All new albums, Only newer albums and No new albums in
+  **Edit artist**, open each. Expect under Details a fact **New albums** with those words; for No new
+  albums an orange chip with a warning icon, the sentence that new albums will not be monitored so will
+  not reach Wanted, and an **Edit artist** button opening the edit sheet. After saving a change the fact
+  shows the new words without reopening the page. With the server stopped, open the page from the saved
+  copy: the words stay, the saved notice shows the age and **Edit artist** is off. Themes: [ ], [ ], [ ].
+  TalkBack reads one item such as "New albums: No new albums, warning": [ ]. 200%: [ ].
 - [ ] **Previous and next artist.** Open the Music tab once, then an artist in the middle, the first and
   the last. Expect **Previous artist** and **Next artist** under the header, in sort name order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
@@ -2646,9 +2653,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 36 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 37 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
+1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **New books fact**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2686,6 +2693,13 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   **By release date** and **By series** (the series are asked only then; a failure offers **Retry series**
   and keeps the date list), each book with its switch and a search that asks first. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ].
+- [ ] **New books fact.** On three authors set to All new books, Only newer books and No new books in
+  **Edit author**, open each. Expect under Details a fact **New books** with those words; for No new books
+  an orange chip with a warning icon, the sentence that new books will not be monitored so will not reach
+  Wanted, and an **Edit author** button opening the edit sheet. After saving a change the fact shows the
+  new words without reopening the page. With the server stopped, open the page from the saved copy: the
+  words stay, the saved notice shows the age and **Edit author** is off. Themes: [ ], [ ], [ ]. TalkBack
+  reads one item such as "New books: No new books, warning": [ ]. 200%: [ ].
 - [ ] **Previous and next author.** Open the Authors tab once, then an author in the middle, the first and
   the last. Expect **Previous author** and **Next author** under the header, in sort name order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
@@ -3898,6 +3912,13 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **More than five rows.** With six causes, five rows show and "1 more" opens the Overview, where it shows the sixth and Show fewer; at 150% text and more only two rows show, with the button for the rest. TalkBack: [ ].
 - [ ] **All clear, and not before.** With every service healthy the band is one green line with a check icon, "Everything is working, read at" the time. While the app starts it says "Checking your services" and never the green line; with one service switched off it is left out; with every service switched off there is no band. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Profile switching.** Switch to a profile whose services are all well: the band changes to the green line, and back. TalkBack: [ ].
+
+## Seerr issue rows with the poster (#775): device checklist
+
+- [ ] **Issue rows show the poster.** As an account that sees issues, open Issues: each row shows the poster of its title, the status chip first (colour, icon and word), the title name and year, the type as a chip with an icon, the season and episode, the reporter and the day. Issues of the same title read the title once. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one label per row in the order status, title, type, scope, reporter, day, with the hint "Opens the issue"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Show title.** The button under a row opens the title page and is read as "Show title" with the name; a tap on the rest of the row opens the issue, whose header shows the poster. TalkBack: [ ].
+- [ ] **A title that cannot be read, and artwork off.** With Seerr unable to answer for one title (stop the media server behind it or block its address), the row says "Title not read" with the type and the TMDB number, shows the placeholder and still opens. With third-party artwork off every row shows the placeholder and nothing is fetched from image.tmdb.org. Traffic: [ ].
+- [ ] **A long list.** Scroll a list of more than 40 issues: titles are read only for the rows that were shown, a few at a time. Traffic: [ ].
 
 ## Wanted counts (#765): device checklist
 

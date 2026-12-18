@@ -92,6 +92,14 @@ leave them on **Whole series** or **Whole season** to report on all of it). The 
 "Season 2, episode 5" when the report named one. A report on a film has no season or episode. Seasons
 numbered 0 (specials) are not offered, because Seerr reads 0 as no season.
 
+Each issue in the list shows the poster of its title, the status (colour, icon and word), the title with
+its year, the kind of problem as a chip with an icon, the season and episode, who reported it and the day.
+The app reads a title only for the rows you have scrolled to, a few at a time, and reads a title that
+several issues share once. While a title is being read the row says "Reading the title"; if it cannot be
+read the row says "Title not read" with the type and the TMDB number, shows a placeholder and still opens.
+With third-party artwork off every row shows a placeholder and no image is fetched. **Show title** under a
+row opens the title; a tap on the rest of the row opens the issue, whose header shows the poster too.
+
 Each request in the list is a coloured card with a word and an icon, so colour is never the only sign:
 **Waiting for approval** (orange), **Approved** (purple; **Approved, being fetched** once the server lists a download), **Available** and **Completed**
 (green), **Partly available** (amber), **Declined** and **Failed** (red), and grey for **Removed**,
