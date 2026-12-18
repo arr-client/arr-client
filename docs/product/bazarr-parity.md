@@ -14,11 +14,11 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 39 |
+| Done | 40 |
 | Partial | 2 |
 | Missing | 0 |
 | Out of scope | 11 |
-| Total | 52 |
+| Total | 53 |
 
 Left, in order of priority:
 
