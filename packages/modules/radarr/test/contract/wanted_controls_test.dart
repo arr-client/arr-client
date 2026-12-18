@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -164,6 +167,25 @@ void main() {
 
           expect(_query(harness, path)['page'], ['3']);
         });
+      });
+    }
+  });
+
+  group('the total of the missing list', () {
+    for (final version in ['5.6.0.8846', '7.0.3.10918']) {
+      test('is totalRecords of the recording of $version', () async {
+        final recorded = jsonDecode(
+          File('test/fixtures/versions/$version/wanted_missing.json')
+              .readAsStringSync(),
+        ) as Map<String, Object?>;
+        final harness = _harness(version)..serve('wanted/missing', recorded);
+
+        final page = await succeed(harness.wanted.missing());
+
+        expect(recorded['totalRecords'], isA<int>());
+        expect(page.total, recorded['totalRecords']);
+        expect(page.items, hasLength(records(recorded['records']).length));
+        expect(_query(harness, 'wanted/missing')['pageSize'], ['50']);
       });
     }
   });

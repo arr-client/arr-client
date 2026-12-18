@@ -19,13 +19,26 @@ bool _onTheShelf(LibraryItem item, DateTime now) => switch (item) {
     item.monitored &&
         (item.state == ItemState.missing || item.state == ItemState.partial),
   Book() => item.monitored && item.state == ItemState.missing,
+  Movie() => item.monitored && item.state == ItemState.missing,
   _ => false,
 };
+
+DateTime? movieReleaseDate(Movie movie) {
+  for (final date in [
+    movie.digitalRelease,
+    movie.physicalRelease,
+    movie.inCinemas,
+  ]) {
+    if (date != null && date.year >= 1900) return date;
+  }
+  return null;
+}
 
 DateTime? _shelfDate(LibraryItem item) => switch (item) {
   Episode(:final airDateUtc) => airDateUtc,
   Album(:final releaseDate) => releaseDate,
   Book(:final releaseDate) => releaseDate,
+  Movie() => movieReleaseDate(item),
   _ => null,
 };
 

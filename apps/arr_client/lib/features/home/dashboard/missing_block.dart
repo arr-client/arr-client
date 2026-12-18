@@ -94,7 +94,7 @@ class _MissingCell extends ConsumerWidget {
     final now = ref.read(clockProvider)();
     const state = ItemState.missing;
     final name = wantedItemName(context, strings, item);
-    final width = item is Book ? _bookCellWidth : _cellWidth;
+    final width = item is Book || item is Movie ? _bookCellWidth : _cellWidth;
     final String title;
     final String? subtitle;
     final String? when;
@@ -145,6 +145,21 @@ class _MissingCell extends ConsumerWidget {
         thumbnail = PosterThumbnail(
           instanceId: instanceId,
           kind: MediaKind.book,
+          images: item.images,
+          title: name,
+          width: width - StateAccent.barWidth,
+        );
+      case final Movie movie:
+        final year = movieReleaseDate(movie)?.year ?? movie.year;
+        title = movie.year == null
+            ? name
+            : strings.dashboardMissingTitleYear(name, movie.year!);
+        subtitle = null;
+        when = year == null ? null : strings.dashboardMissingReleased(year);
+        spoken = when ?? '';
+        thumbnail = PosterThumbnail(
+          instanceId: instanceId,
+          kind: MediaKind.movie,
           images: item.images,
           title: name,
           width: width - StateAccent.barWidth,

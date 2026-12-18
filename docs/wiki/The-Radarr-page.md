@@ -15,6 +15,16 @@ Open a Radarr service from its tile on Home. While movies are missing, the tile 
 - **Downloading now**: what is in the queue of this Radarr and is under way, with a bar and the
   percentage, each with the movie's poster and name. Downloads that need attention are in their own list
   above, not here.
+- **Missing**, after Downloading now: a shelf of the movies that are out, monitored and not on disk, newest
+  release first (the digital release, else the physical, else in cinemas; a movie with no date goes last),
+  up to 8 cards. Each card has the poster (a plain placeholder when third-party artwork is off in
+  Settings), the title and year, "Released" and the year, and a red card, icon and the word Missing. A line
+  says how many are missing in all; that figure is what Radarr counts, so it can include a movie that is
+  already in the queue, which the shelf leaves out because it is in Downloading now. **See all missing**
+  opens the Wanted list. Tap a card for the movie. **Search** under a card asks Radarr to search for that
+  one movie, as the search button of a Wanted row does, and says so; while it is being sent the button
+  reads Searching and cannot be tapped again. A movie that is not out yet is not here. The block is not on
+  the page while nothing is missing; if it cannot be read it says so with **Retry**.
 - **Recently added**: the movies that arrived in the last 7 days, newest first, with their posters.
 - **This week**: the releases of this week (the first day of the week is the one you chose in the
   display settings): how many are Downloaded, Missing and Coming (a release dated after today without a file is
