@@ -1,0 +1,14 @@
+---
+date: 2026-12-18
+title: "Bazarr downloads per day: a stacked chart and a table from the days the two history/stats reads already return"
+---
+
+Issue #797, following decision 2026-12-15-bazarr-history-statistics. Read only; no new request.
+
+- The two reads of `history/stats` (week, month) are unchanged. The module used to add the counts of each list and drop the days. It now keeps the days: for each list the counts of a date seen more than once are added, then the dates of the two lists are joined and sorted. The existing limits apply per list: at most 400 entries, a date of the form `YYYY-MM-DD`, a count that is an integer from 0 to 1,000,000; any other day is skipped and the rest are drawn. The totals shown are the sums of the same per-date counts, so they equal the sum of the bars.
+- A date that one list has and the other has not keeps `null` for the missing count. It is a gap, never a zero: the chart draws a hollow dot and the words say how many days have no count; the table says "No count". A day with both counts at zero is a zero: a tick on the baseline and no bar.
+- A stacked bar for each day: movies solid at the bottom, episodes striped above. Movies and episodes differ by pattern and position, by a legend in words ("Movies: solid bar", "Episodes: striped bar on top") and by the icons of a film and a television, and by colour (the first two colours of the shared chart palette, not red, purple, green or orange, which mean states). The first and last date are written under the bars as Bazarr sent them; there is no Today or Yesterday, because Bazarr gives no time zone.
+- The chart is hidden from the screen reader. In its place a written sentence, read as is, gives the total, the number of days drawn and the busiest date ("7 downloads in 7 days, most on 2026-12-10"; the first date of the largest on a tie). A button of at least 48 dp named for its period ("Show table for Today and the 6 days before") swaps the chart for a table of date, movies and episodes; each row is read as one sentence.
+- When every day counted nothing the chart is replaced by "No subtitles downloaded in the last 7 days" (30 for the month). When Bazarr sent fewer days than the period has (7 for the week, 31 for the month: today and the 6 or 30 days before), the screen draws what it has and says "Bazarr sent N days"; none at all says "Bazarr sent 0 days" and draws nothing. A failed read shows no chart, as before.
+- The shared chart widgets of the statistics screens (`ChartCard`, `TimeBars`) live in the app and use the app's strings; a service module cannot import the app, and moving them into `packages/ui` would change every statistics screen. The Bazarr chart is therefore a small painter of its own in the module, using only `ChartPalette` from `packages/ui`. No package was added.
+- Not done: provider and language statistics (Bazarr does not send them on this read), other time frames, any write.

@@ -683,7 +683,7 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
-        tester.view.physicalSize = const Size(320, 9000);
+        tester.view.physicalSize = const Size(320, 12000);
         await tester.pumpAndSettle();
         await tester.tap(_blacklistButton);
         await tester.pumpAndSettle();

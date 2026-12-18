@@ -355,7 +355,7 @@ void main() {
         tab,
         pictures: await _drawing(tester),
         server: server,
-        size: const Size(400, 800),
+        size: const Size(400, 1600),
       );
 
       final built = find

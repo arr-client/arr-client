@@ -3287,7 +3287,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 47 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 48 steps below are unchecked. The order that covers the most with the fewest steps is:
 
 1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
@@ -3389,6 +3389,11 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Download figures on History.** Above the events, "Downloads and upgrades" with "Today and the 6 days before" and "Today and the 30 days before", each with a number of movies and
   of episodes in words. Download a subtitle in Bazarr, pull to refresh: the number rises. With Bazarr stopped the line reads "The download figures could
   not be read." with a refresh button and the events still list. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Downloads per day chart (#797).** Under each of the two periods a bar for every day: movies solid, episodes striped on top, a legend
+  with a film and a television icon, the first and last date written under the bars as Bazarr sent them, and a line such as "7 downloads in 7
+  days, most on 2026-12-10". Without Bazarr downloading for days the days read as a tick and a quiet chart, or "No subtitles downloaded in the last
+  7 days". **Show table** lists date, movies and episodes of every day; **Show chart** returns. Bars and legend are told apart with colour
+  removed (grayscale setting). Themes: [ ], [ ], [ ]. TalkBack reads the summary line once and the table rows as sentences: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **History.** Newest first, each event a badge with an icon and words (Deleted, Downloaded, Downloaded by hand, Upgraded, Uploaded, Synchronized,
   Translated; an unknown one reads Other with Bazarr's own description), the language, provider, score and Bazarr's time text. Blacklisted and Can be
   upgraded tags. Filters by action, language and provider narrow the loaded events. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].

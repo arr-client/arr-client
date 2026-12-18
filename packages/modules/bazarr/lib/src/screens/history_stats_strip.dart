@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/bazarr_localizations.dart';
 import '../models/history_stats.dart';
 import 'bazarr_source.dart';
+import 'history_stats_chart.dart';
 import 'read_controllers.dart';
 
 class HistoryStatsStrip extends ConsumerWidget {
@@ -105,13 +106,18 @@ class _Figures extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _Period(name: strings.historyStatsWeek, counts: stats.week),
-            _Period(name: strings.historyStatsMonth, counts: stats.month),
-          ],
+        _Period(
+          name: strings.historyStatsWeek,
+          counts: stats.week,
+          frame: HistoryStatsFrame.week,
+          last: 7,
+        ),
+        const SizedBox(height: 8),
+        _Period(
+          name: strings.historyStatsMonth,
+          counts: stats.month,
+          frame: HistoryStatsFrame.month,
+          last: 30,
         ),
         const SizedBox(height: 4),
         Text(strings.historyStatsNote, style: theme.textTheme.bodySmall),
@@ -120,19 +126,40 @@ class _Figures extends StatelessWidget {
   }
 }
 
-class _Period extends StatelessWidget {
-  const _Period({required this.name, required this.counts});
+class _Period extends StatefulWidget {
+  const _Period({
+    required this.name,
+    required this.counts,
+    required this.frame,
+    required this.last,
+  });
 
   final String name;
 
   final DownloadCounts counts;
 
+  final HistoryStatsFrame frame;
+
+  final int last;
+
+  @override
+  State<_Period> createState() => _PeriodState();
+}
+
+class _PeriodState extends State<_Period> {
+  var _table = false;
+
   @override
   Widget build(BuildContext context) {
     final strings = BazarrLocalizations.of(context);
     final theme = Theme.of(context);
+    final counts = widget.counts;
+    final name = widget.name;
     final text = strings.historyStatsCounts(counts.movies, counts.episodes);
-    return Semantics(
+    final days = counts.days;
+    final busiest = counts.busiest;
+    final gaps = days.where((d) => d.movies == null || d.episodes == null);
+    final card = Semantics(
       container: true,
       label: strings.historyStatsLabel(name, text),
       child: ExcludeSemantics(
@@ -164,5 +191,68 @@ class _Period extends StatelessWidget {
         ),
       ),
     );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Align(alignment: AlignmentDirectional.centerStart, child: card),
+        if (days.length < widget.frame.days) ...[
+          const SizedBox(height: 8),
+          Text(
+            strings.historyStatsSent(days.length),
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
+        if (days.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          if (_table)
+            DownloadsTable(days: days)
+          else if (busiest == null)
+            Text(
+              strings.historyStatsNone(widget.last),
+              style: theme.textTheme.bodyMedium,
+            )
+          else ...[
+            Text(
+              strings.historyStatsSummary(
+                counts.total,
+                days.length,
+                busiest.date,
+              ),
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 8),
+            DownloadsChart(counts: counts),
+            const SizedBox(height: 4),
+            const DownloadsLegend(),
+            if (gaps.isNotEmpty)
+              Text(
+                strings.historyStatsGaps(gaps.length),
+                style: theme.textTheme.bodySmall,
+              ),
+          ],
+          Semantics(
+            container: true,
+            button: true,
+            label: _table
+                ? strings.historyStatsShowChartFor(name)
+                : strings.historyStatsShowTableFor(name),
+            onTap: _toggle,
+            excludeSemantics: true,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              icon: Icon(_table ? Icons.bar_chart : Icons.table_rows_outlined),
+              label: Text(
+                _table
+                    ? strings.historyStatsShowChart
+                    : strings.historyStatsShowTable,
+              ),
+              onPressed: _toggle,
+            ),
+          ),
+        ],
+      ],
+    );
   }
+
+  void _toggle() => setState(() => _table = !_table);
 }

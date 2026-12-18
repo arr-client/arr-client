@@ -472,7 +472,7 @@ void main() {
           expect(tester.takeException(), isNull, reason: 'scale $scale');
           for (
             var step = 0;
-            step < 40 && find.byType(DayHeading).evaluate().isEmpty;
+            step < 120 && find.byType(DayHeading).evaluate().isEmpty;
             step++
           ) {
             await tester.drag(
