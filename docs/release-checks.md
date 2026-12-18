@@ -2647,9 +2647,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 36 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 37 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Books library**, **Sort, filter and display**, **Author page**, **New books fact**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
+1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **New books fact**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2671,6 +2671,12 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   it), Upcoming books with covers, Downloading now with live progress, Recently added, This week, Your
   books and the shortcuts. A part that fails says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
+- [ ] **Missing shelf.** With a Readarr that has released books it does not have, open its page. Expect a
+  Missing block after Downloading now with up to 8 red cards (portrait cover, "Author - Book", the series
+  when known, the release year, the word Missing), the total, and **See all missing** opening Wanted. Tap
+  **Search** under a card: expect a message that Readarr accepted a search for that book and the button to
+  read Searching meanwhile. Turn third-party artwork off in Settings: expect placeholders. With nothing
+  missing the block is not there. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Books library.** Open the Library and its Books tab, with its two views, Authors and Books. Expect a
   tile for each with its state in an icon, a word and a colour. The app remembers the last view. Themes:
   [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].

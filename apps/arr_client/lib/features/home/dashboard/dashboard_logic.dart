@@ -18,12 +18,14 @@ bool _onTheShelf(LibraryItem item, DateTime now) => switch (item) {
   Album() =>
     item.monitored &&
         (item.state == ItemState.missing || item.state == ItemState.partial),
+  Book() => item.monitored && item.state == ItemState.missing,
   _ => false,
 };
 
 DateTime? _shelfDate(LibraryItem item) => switch (item) {
   Episode(:final airDateUtc) => airDateUtc,
   Album(:final releaseDate) => releaseDate,
+  Book(:final releaseDate) => releaseDate,
   _ => null,
 };
 

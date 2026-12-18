@@ -143,6 +143,7 @@ void main() {
 
     expect(page.items, hasLength(_pageOf('overview_wanted_missing').length));
     expect(page.items.single.ref, bookRef(7));
+    expect(page.total, _one('overview_wanted_missing')['totalRecords']);
     expect((await ok(_bookshelf().wanted.cutoffUnmet())).items, isEmpty);
   });
 
