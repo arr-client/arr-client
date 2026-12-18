@@ -726,6 +726,33 @@ void main() {
         expect(blocked.items.single.sourceTitle, isNotEmpty);
       });
 
+      test('the blocklist carries the poster of its series, asked for no '
+          'more than the page', () async {
+        final raw = server.pageRows('blocklist');
+
+        final blocked = await ok(harness.history.blocklist());
+
+        expect(blocked.items, isNotEmpty);
+        for (final (index, entry) in blocked.items.indexed) {
+          final series = raw[index]['series']! as Map<String, Object?>;
+          final recorded = (series['images']! as List)
+              .cast<Map<String, Object?>>()
+              .singleWhere((image) => image['coverType'] == 'poster');
+          final poster = entry.images.singleWhere(
+            (image) => image.type == MediaImageType.poster,
+          );
+          expect(poster.remoteUrl.toString(), recorded['remoteUrl']);
+          expect(
+            poster.instancePath,
+            'api/v3/mediacover/${series['id']}/poster.jpg',
+          );
+        }
+        expect(
+          server.requests.where((r) => r.path == 'api/v3/blocklist'),
+          hasLength(1),
+        );
+      });
+
       test(
         'the history, filtered: what the server recorded of each event',
         () async {

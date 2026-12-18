@@ -17,8 +17,8 @@ Of the 2.0 line only 2.0.7.3849 was run, so the minimum is Lidarr 2.0.7 and the 
 Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1 (4.4.5 worked). One finding stands: a manual import over files whose names are already taken in the
 artist folder deleted the old files and imported nothing on 2.0.7 and on 3.1.6.5079; the app warns before sending and
 reports afterwards but does not prevent it
-([#593](https://github.com/arr-client/arr-client/issues/593), closed by that warning). In v0.9.0-beta.1, after the monitor option None a later option
-left the artist unmonitored; that is fixed on `main` after that release, not in it ([#594](https://github.com/arr-client/arr-client/issues/594)). The device
+([#593](https://github.com/arr-client/arr-client/issues/593), closed by that warning). Before v0.9.0-beta.1, after the monitor option None a later option
+left the artist unmonitored; that is fixed in that release ([#594](https://github.com/arr-client/arr-client/issues/594)). The device
 checklist, with every box empty, is in the
 [release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-screens-device-checklist).
 For Readarr and Bookshelf, only what the servers do with an added author or book, an edition change, a file
@@ -66,8 +66,7 @@ against one.
   unmonitors the artist itself, so any other option applied afterwards also monitors the artist again; the edit
   sheet says so under the chosen option when the artist is unmonitored. The same holds for a selection of
   artists: any option but None also monitors the unmonitored artists in it, and the sheet and the confirmation say
-  "also monitors N unmonitored artists" before you apply (on `main` after v0.9.0-beta.1; that release does not
-  do this).
+  "also monitors N unmonitored artists" before you apply (from v0.9.0-beta.1).
 - **While Lidarr is still doing the first scan of an artist**, the scan may undo changes, so for that artist
   and its albums the app sends no monitoring change (the switches, a monitor option, a wanted list), no
   **Edit artist**, no **Change edition**, and no monitoring, quality profile or tag change from a selection.
@@ -146,10 +145,18 @@ against one.
   itself, what it monitors, whether it searches and its quality and metadata profiles. They are changed in
   Lidarr.
 - **The Lidarr page** is a dashboard like the Radarr page: Needs attention (stuck downloads and server
-  errors), Upcoming releases with the album covers, Downloading now with live progress, Recently added,
+  errors), Upcoming releases with the album covers, Downloading now with live progress, Missing, Recently added,
   This week (what came out, how much is downloaded, unmonitored albums included) and Your music (artists, monitored, albums, tracks on
   disk, missing tracks and downloading), then the shortcuts. Missing is red, downloading purple,
   downloaded green and needs attention orange, each with an icon and a word.
+- **Missing** on the Lidarr page lists the monitored albums that are out and not on disk, newest release
+  first, up to 8 cards, with a line that says how many are missing in all and **See all missing**, which
+  opens the Wanted list. Each card has the square cover (a plain placeholder when third-party artwork is
+  off in Settings), "Artist - Album", the year, "N of M tracks on disk", and a red card, icon and the word
+  Missing. Tap a card for the album. **Search** under a card asks Lidarr to search for that one album, as
+  the search button of a Wanted row does, and says so; while it is being sent the button reads Searching
+  and cannot be tapped again. An album already in the queue is not here (it is under Downloading now). The
+  block is not on the page while nothing qualifies; if it cannot be read it says so with **Retry**.
 - **Statistics** (from the Lidarr page) shows the totals, tracks on disk against missing tracks, **Most
   missing** (the ten monitored artists with the most missing tracks, each with its count in red with the missing
   icon and the words and a bar of how much of its music is missing; a row opens the artist, and the line under
@@ -209,7 +216,7 @@ and no Calibre library was tried. Both are listed as partly verified in
   a wide picture above the poster when the server has one. Missing values are left out. Its books can be
   ordered **By release date** or **By series**; the series come from one request, made only when you choose
   By series, and if it fails the app says so, offers Retry series and keeps the date list. Each book shows its
-  cover, release date, state, a monitor switch and a search button that asks first. The **Covers** button beside the order choice (and **List** to go back) shows the books as a shelf of portrait covers in the same order and series groups, and the app remembers the choice: each cover shows the title, the year (and the place in the series), and the state in a word, an icon and its colour; tapping it opens the book, and the three-dot button on the cover has the monitored switch and the search. **Previous author** and
+  cover, release date, state, a monitor switch and a search button that asks first. The **Covers** button beside the order choice (and **List** to go back) shows the books as a shelf of portrait covers in the same order and series groups, and the app remembers the choice: each cover shows the title, the year (and the place in the series), and the state in a word, an icon and its colour; tapping it opens the book, and the three-dot button on the cover has the monitored switch and the search. Chips above the books filter them to **All**, **Missing**, **Monitored** or **Unmonitored**, each with how many books it holds ("Missing 4"); Missing is the books that are released, monitored and have no file, and its chip is red with an icon and the word when selected. A line says "N of M books" while a filter is on, and the filter applies to the rows, to the covers and to the series groups alike (a series with no matching book is left out). When nothing matches, the page says "No missing books" (or the same for the other two) with a **Show all** button; if the books are saved ones that could not be read again, it says they may be out of date instead. The filter belongs to the author you are on and is not kept after you close the app. **Previous author** and
   **Next author** under the header open the author before and after this one in your library, in sort name
   order (the order of the library's sort by name), and are left out at the ends. They read the library the
   app saved on the phone and ask the server for nothing; until the Authors tab has been opened once on this
