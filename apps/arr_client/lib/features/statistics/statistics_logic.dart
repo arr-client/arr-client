@@ -41,7 +41,23 @@ final class StatGroup {
   final int size;
 }
 
+const mostMissingSeriesLimit = 10;
+
+typedef SeriesGap = ({
+  ItemRef ref,
+  String title,
+  List<MediaImage> images,
+  int missing,
+  int wanted,
+});
+
 int _positive(int value) => value < 0 ? 0 : value;
+
+int wantedEpisodesOf(Series series) =>
+    series.seasons.fold(0, (sum, season) => sum + season.episodeCount);
+
+int missingEpisodesOf(Series series) =>
+    _positive(wantedEpisodesOf(series) - series.episodeFileCount);
 
 final class LibraryStats {
   const LibraryStats._({
@@ -61,6 +77,8 @@ final class LibraryStats {
     required this.byTag,
     required this.byNetwork,
     required this.byGenre,
+    required this.missingRanked,
+    required this.unmonitoredMissing,
   });
 
   factory LibraryStats.of(Iterable<Series> library) {
@@ -73,12 +91,28 @@ final class LibraryStats {
     var files = 0;
     var size = 0;
     var count = 0;
+    var unmonitoredGap = 0;
+    final gaps = <SeriesGap>[];
     final status = <SeriesStatus, int>{};
     final type = <SeriesType, int>{};
     for (final series in library) {
       count++;
       if (series.monitored) monitoredSeries++;
-      var seriesWanted = 0;
+      final gap = missingEpisodesOf(series);
+      if (gap > 0) {
+        if (series.monitored) {
+          gaps.add((
+            ref: series.ref,
+            title: series.title,
+            images: series.images,
+            missing: gap,
+            wanted: wantedEpisodesOf(series),
+          ));
+        } else {
+          unmonitoredGap += gap;
+        }
+      }
+      final seriesWanted = wantedEpisodesOf(series);
       for (final season in series.seasons) {
         if (season.number <= 0) continue;
         seasonCount++;
@@ -89,7 +123,6 @@ final class LibraryStats {
       }
       for (final season in series.seasons) {
         total += season.totalEpisodeCount;
-        seriesWanted += season.episodeCount;
       }
       wanted += seriesWanted;
       files += series.episodeFileCount;
@@ -127,6 +160,12 @@ final class LibraryStats {
         library,
         (series) => series.genres.toSet(),
       ),
+      missingRanked: gaps
+        ..sort((a, b) {
+          final byGap = b.missing.compareTo(a.missing);
+          return byGap != 0 ? byGap : a.title.compareTo(b.title);
+        }),
+      unmonitoredMissing: unmonitoredGap,
     );
   }
 
@@ -146,6 +185,13 @@ final class LibraryStats {
   final List<StatGroup> byTag;
   final List<StatGroup> byNetwork;
   final List<StatGroup> byGenre;
+  final List<SeriesGap> missingRanked;
+  final int unmonitoredMissing;
+
+  List<SeriesGap> get mostMissing =>
+      missingRanked.take(mostMissingSeriesLimit).toList();
+
+  int get otherMissingSeries => missingRanked.length - mostMissing.length;
 
   int get downloadedEpisodes => episodeFiles;
 

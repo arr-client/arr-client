@@ -1220,6 +1220,14 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 - [ ] **Statistics.** Totals, activity over 7, 30 and 90 days, library composition, **Show as table**
   on each chart. Expect the numbers to agree with Sonarr's own System and library pages. Themes:
   [ ], [ ], [ ]. TalkBack reads the table row by row: [ ]. 200%: [ ].
+- [ ] **Statistics: Most missing.** After the episodes chart, a card of up to ten monitored series, the
+  most missing episodes first. Expect each row to show the poster (a placeholder while third-party
+  artwork is off), the title, "N episodes missing" in red with the Missing icon and a bar, a tap to open
+  the series, and a line under the card that counts the other series that miss episodes and the missing
+  episodes of unmonitored series. The counts agree with **Missing** in the episodes chart. With the
+  phone offline after a first read, the card says the figures are saved and how old they are; with every
+  episode downloaded there is no card. Themes: [ ], [ ], [ ]. TalkBack reads each row as the title and
+  the count and says it opens the series: [ ]. 200%: [ ].
 - [ ] **Status, scheduled tasks, updates, events.** The five blocks of Status (health, disk space,
   root folders, running now, about) read on their own; **More about this server** opens Scheduled
   tasks, Updates and Events. Expect a failing block to say so and offer **Retry**, events to be
