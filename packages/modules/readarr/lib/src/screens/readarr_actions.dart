@@ -165,6 +165,15 @@ Future<void> _openFlow(
   await controller.reload();
 }
 
+Future<void> openAuthorEdit(
+  WidgetRef ref,
+  ReadarrSources sources,
+  ItemRef item,
+) => _openFlow(ref, (
+  sources,
+  MediaTarget(item),
+), () => sources.navigator.openEdit(item));
+
 Future<void> _openDeleteFlow(
   BuildContext context,
   WidgetRef ref,
