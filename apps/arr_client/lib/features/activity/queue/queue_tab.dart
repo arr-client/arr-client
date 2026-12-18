@@ -9,9 +9,12 @@ import '../../../app/navigation/destination_panes.dart';
 import '../../../app/navigation/locations.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'client_progress_controller.dart';
+import 'client_progress_for.dart';
 import 'client_progress_lines.dart';
 import 'client_progress_notice.dart';
 import 'client_progress_watch.dart';
+import 'download_totals.dart';
+import 'download_totals_line.dart';
 import 'queue_actions.dart';
 import 'queue_controller.dart';
 import 'queue_controls.dart';
@@ -115,6 +118,14 @@ class _QueueListState extends ConsumerState<_QueueList> {
           onShowAgain: () =>
               unawaited(ref.read(seenAlertsProvider.notifier).showAgain()),
         ),
+      if (all.isNotEmpty)
+        DownloadTotalsLine(
+          totals: DownloadTotals.of(all, progress),
+          padding: EdgeInsets.symmetric(
+            horizontal: screenMargin(MediaQuery.sizeOf(context).width),
+            vertical: 8,
+          ),
+        ),
       if (controlled && all.isNotEmpty) QueueControlsBar(view: view),
       if (controlled && all.isNotEmpty && rows.isEmpty)
         _NoMatches(
@@ -175,19 +186,12 @@ class _QueueListState extends ConsumerState<_QueueList> {
           if (index < head.length) return head[index];
           final (queue, item) = rows[index - head.length];
           final key = _key(queue, item);
-          final matched = progress.match(item);
           return _QueueRow(
             key: ValueKey(key),
             queue: queue,
             item: item,
             showInstance: queues.length > 1,
-            clientProgress: matched == null
-                ? null
-                : ClientProgressLines(
-                    progress: matched,
-                    client: progress.nameOf(matched.instanceId),
-                    wholeDownload: queue.goingWith(item).length > 1,
-                  ),
+            clientProgress: clientLinesFor(progress, queue, item),
             selected: selected?.contains(key),
             current: panes?.shown == _paneId(key),
             onToggle: () => _toggle(key),
