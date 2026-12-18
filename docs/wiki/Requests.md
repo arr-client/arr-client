@@ -101,6 +101,8 @@ status of the first download, with a bar. Discover and the title page use the sa
 the 4K version; a title that is there says so even if its newest request was declined or failed, and adds a line
 about that request.
 
+The Requests list and the Issues list read the server again by themselves about every 30 seconds while they are on screen and the app is open, so a request someone else approved or declined changes its word, icon and colour and loses its buttons without a pull. They read nothing while another screen or a question covers them or while the app is in the background, and they read again when you come back. When a list is more than a minute old it says so, for example "Read 5 minutes ago"; after a failed read the rows stay with how old they are and a Retry button, and the buttons that change a request are off until a read succeeds. Approve, Decline and Retry still ask first and check the request again before sending.
+
 ## Filter and sort the Requests list
 
 The chips at the top of **Requests** choose which requests are listed, each with an icon and its words:

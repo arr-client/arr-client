@@ -351,6 +351,20 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     return const _Missing();
   }
 
+  bool _holdPoll() {
+    if (_asking.isNotEmpty) return true;
+    final instanceId = widget.source.instanceId;
+    return ref
+        .read(manageSendsProvider)
+        .entries
+        .any(
+          (entry) =>
+              entry.key.instanceId == instanceId &&
+              entry.key.kind == ChangeKind.request &&
+              entry.value == SendMark.sending,
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
@@ -363,6 +377,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     _say(state);
     _seek(state);
     return ListingScaffold<MediaRequest>(
+      holdPoll: _holdPoll,
       title: strings.requestsTitle,
       state: switch (state) {
         ViewData(:final value, :final staleness) when focus != null => ViewData(
