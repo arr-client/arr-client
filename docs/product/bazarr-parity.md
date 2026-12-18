@@ -14,15 +14,15 @@ Status: product owner reading of `main` at 797bb5df (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 40 |
+| Done | 41 |
 | Partial | 2 |
 | Missing | 0 |
 | Out of scope | 11 |
-| Total | 53 |
+| Total | 54 |
 
 Left, in order of priority:
 
-- Left (owner): the device checklist of the Bazarr round (48 steps, no box ticked), a real provider's search, download and synchronization with their seconds, and the history actions Upgraded and Translated.
+- Left (owner): the device checklist of the Bazarr round (49 steps, no box ticked), a real provider's search, download and synchronization with their seconds, and the history actions Upgraded and Translated.
 - Already there: connection and version checks, linked services (Sonarr and Radarr), the Subtitles block on a movie, series and episode, Wanted, History, Blacklist (with adding one and removing one) and Browse for movies and episodes, automatic search for a language, manual provider search with candidates and download, synchronize and delete after a confirmation, every write one-shot with an unknown outcome never repeated, an allow-list of exactly the writes used, and no secret read.
 
 ## 3. What Bazarr is, for the app
