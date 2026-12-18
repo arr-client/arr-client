@@ -6,6 +6,7 @@ import 'package:servarr/servarr.dart';
 
 import '../models/json_fields.dart';
 import '../models/library_record.dart';
+import '../models/media_record.dart';
 import '../models/queue_record.dart';
 
 const _apiPath = 'api/v1';
@@ -225,6 +226,7 @@ final class LidarrApi {
       shared.itemHistory(
         'history/artist',
         query: {..._ofArtist(artistId), ..._embedded},
+        images: embeddedAlbumImages,
       );
 
   ServiceResult<ResultPage<HistoryEvent>> allHistory({
@@ -233,6 +235,7 @@ final class LidarrApi {
   }) => shared.history(
     page: page,
     filter: {..._embedded, ..._historyQuery(filter)},
+    images: embeddedAlbumImages,
   );
 
   ServiceResult<ResultPage<BlocklistEntry>> blocklistFiltered(
@@ -285,8 +288,11 @@ final class LidarrApi {
   ServiceResult<ResultPage<HistoryEvent>> albumHistory(
     int albumId, {
     required int page,
-  }) =>
-      shared.history(page: page, filter: {..._ofAlbum(albumId), ..._embedded});
+  }) => shared.history(
+    page: page,
+    filter: {..._ofAlbum(albumId), ..._embedded},
+    images: embeddedAlbumImages,
+  );
 
   ServiceResult<void> monitorAlbums(List<int> ids, {required bool monitored}) =>
       _write(
