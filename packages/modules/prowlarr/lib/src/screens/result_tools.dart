@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/prowlarr_localizations.dart';
 import 'grabs.dart';
 import 'result_filter.dart';
+import 'result_kind.dart';
 import 'swarm.dart';
 
 final class ResultTools {
@@ -40,10 +41,16 @@ class ResultHeader extends StatelessWidget {
     required this.onSelectAll,
     required this.deadHidden,
     required this.hasTorrents,
+    required this.kinds,
+    required this.hiddenChosen,
     super.key,
   });
 
   final ResultTools tools;
+
+  final Map<ResultKind, int> kinds;
+
+  final int hiddenChosen;
 
   final int deadHidden;
 
@@ -121,6 +128,44 @@ class ResultHeader extends StatelessWidget {
             ),
           ],
         ),
+        if (kinds.length > 1 || filter.kind != null) ...[
+          const SizedBox(height: 8),
+          Semantics(
+            container: true,
+            label: strings.resultKindGroup,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                WrappingChip.choice(
+                  key: const ValueKey('result-kind-all'),
+                  label: strings.resultKindAll,
+                  selected: filter.kind == null,
+                  onSelected: (_) => tools.filter.value = filter.withKind(null),
+                ),
+                for (final kind in ResultKind.values)
+                  if (kinds.containsKey(kind) || filter.kind == kind)
+                    WrappingChip.choice(
+                      key: ValueKey('result-kind-${kind.name}'),
+                      label: strings.resultKindChip(
+                        kind.word(strings),
+                        kinds[kind] ?? 0,
+                      ),
+                      semanticsLabel: strings.resultKindSpoken(
+                        kind.word(strings),
+                        kinds[kind] ?? 0,
+                      ),
+                      avatar: ExcludeSemantics(child: Icon(kind.icon)),
+                      selected: filter.kind == kind,
+                      onSelected: (_) =>
+                          tools.filter.value = filter.withKind(kind),
+                    ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(strings.resultKindNote),
+        ],
         const SizedBox(height: 8),
         Text(
           filter.active
@@ -167,7 +212,13 @@ class ResultHeader extends StatelessWidget {
           ),
         if (total > 0 && shown == 0) ...[
           const SizedBox(height: 8),
-          Text(strings.resultFilterNone),
+          Semantics(
+            liveRegion: true,
+            child: Text(switch (filter.kind) {
+              final kind? => strings.resultFilterNoneKind(kind.word(strings)),
+              null => strings.resultFilterNone,
+            }),
+          ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
@@ -188,8 +239,17 @@ class ResultHeader extends StatelessWidget {
               label: Text(strings.selectStart),
             ),
           )
-        else
+        else ...[
           _SelectBar(tools: tools, chosen: chosen, onSelectAll: onSelectAll),
+          if (hiddenChosen > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(strings.selectHidden(hiddenChosen)),
+              ),
+            ),
+        ],
       ],
     );
   }
