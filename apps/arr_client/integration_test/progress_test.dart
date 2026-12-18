@@ -171,7 +171,7 @@ void main() {
     await app.goTo(strings.navLibrary);
     await app.openTab(strings.tabSeries);
     await app.tap(app.libraryItem('Harbor Lights'));
-    await app.waitFor(find.text('An overview of Harbor Lights.'));
+    await app.waitFor(find.text(strings.downloadSlotTitle));
     await app.reveal(find.text(strings.downloadSlotTitle));
     await app.waitFor(find.textContaining(from('40%')));
     expect(find.textContaining(from('40%')), findsOneWidget);

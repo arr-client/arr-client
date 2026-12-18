@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../features/activity/queue/client_progress_controller.dart';
 import '../../features/activity/queue/client_progress_lines.dart';
@@ -27,22 +28,26 @@ class DownloadProgressSlot extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scope = ref.watch(scopeProvider);
     if (scope == null ||
-        scope.providers(CapabilityKind.downloadProgress).isEmpty ||
         scope.instance(item.instanceId)?.capability(CapabilityKind.queue) ==
             null) {
       return const SizedBox.shrink();
     }
     return VisibleWatch(
       watch: (ref) => ref.read(queueProvider.notifier).watch(item.instanceId),
-      child: _Downloads(item),
+      child: _Downloads(
+        item,
+        hasClients: scope.providers(CapabilityKind.downloadProgress).isNotEmpty,
+      ),
     );
   }
 }
 
 class _Downloads extends ConsumerWidget {
-  const _Downloads(this.item);
+  const _Downloads(this.item, {required this.hasClients});
 
   final ItemRef item;
+
+  final bool hasClients;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,11 +56,73 @@ class _Downloads extends ConsumerWidget {
       for (final entry in queue?.items ?? const <QueueItem>[])
         if (entry.itemRef == item || entry.parent == item) entry,
     ];
-    if (queue == null || entries.isEmpty) return const SizedBox.shrink();
+    if (queue == null) return const SizedBox.shrink();
+    if (entries.isEmpty && queue.failure == null) {
+      return const SizedBox.shrink();
+    }
     final content = _Entries(queue: queue, entries: entries);
-    return entries.any(expectsClientProgress)
+    return hasClients && entries.any(expectsClientProgress)
         ? ClientProgressWatch(child: content)
         : content;
+  }
+}
+
+class _Entry extends StatelessWidget {
+  const _Entry({
+    required this.entries,
+    required this.clientProgress,
+    required this.onOpen,
+    super.key,
+  });
+
+  final List<QueueItem> entries;
+
+  final ClientProgressLines? clientProgress;
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final first = entries.first;
+    final accent = switch (queueShownSeverity(first)) {
+      QueueSeverity.error => theme.colorScheme.error,
+      _ => queueItemState(first).tone(context).accent,
+    };
+    return Card(
+      margin: const EdgeInsets.only(top: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: accent, width: 2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              queueTitle(strings, first),
+              style: theme.textTheme.titleSmall,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+            QueueEntrySummary(item: first, clientProgress: clientProgress),
+            if (entries.length > 1)
+              Text(strings.downloadSlotEntries(entries.length)),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: onOpen,
+                icon: const Icon(Icons.open_in_new, size: 18),
+                label: Text(strings.downloadSlotOpen),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -91,40 +158,25 @@ class _Entries extends ConsumerWidget {
             style: theme.textTheme.titleMedium,
           ),
         ),
-        if (queue.isStale)
+        if (queue.failure != null || queue.items == null)
           QueueInstanceNotice(
             queue: queue,
             onRetry: () =>
                 unawaited(ref.read(queueProvider.notifier).retry(instanceId)),
           ),
         for (final same in alike.values)
-          ListTile(
+          _Entry(
             key: ValueKey(same.first.id),
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              queueTitle(strings, same.first),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                QueueEntrySummary(
-                  item: same.first,
-                  clientProgress: switch (progress.match(same.first)) {
-                    final matched? => ClientProgressLines(
-                      progress: matched,
-                      client: progress.nameOf(matched.instanceId),
-                      wholeDownload: queue.goingWith(same.first).length > 1,
-                    ),
-                    null => null,
-                  },
-                ),
-                if (same.length > 1)
-                  Text(strings.downloadSlotEntries(same.length)),
-              ],
-            ),
-            onTap: () => unawaited(
+            entries: same,
+            clientProgress: switch (progress.match(same.first)) {
+              final matched? => ClientProgressLines(
+                progress: matched,
+                client: progress.nameOf(matched.instanceId),
+                wholeDownload: queue.goingWith(same.first).length > 1,
+              ),
+              null => null,
+            },
+            onOpen: () => unawaited(
               context.push<void>(queueEntryLocation(instanceId, same.first.id)),
             ),
           ),

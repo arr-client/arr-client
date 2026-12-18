@@ -2,7 +2,7 @@
 
 **Activity** shows the **Queue** of every service that has one, with **History** beside it (see
 [History and blocklist](History-and-blocklist)). Home shows active downloads too, each with the same cover and state badge as its row in the Queue (a placeholder when the entry has no picture or third-party artwork is off), and a title's
-detail screen shows its queue entries.
+detail screen shows its queue entries. The page of a movie, series, episode, artist, album, author or book shows the same figures in an **In the queue** card with **Open in queue**, whether or not a qBittorrent is in the profile; if the queue cannot be read the card says so and offers **Retry**.
 
 ## The queue
 
