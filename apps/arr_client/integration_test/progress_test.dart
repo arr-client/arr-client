@@ -156,6 +156,7 @@ void main() {
 
     await app.goTo(strings.navActivity);
     for (var id = 1; id <= 3; id++) {
+      await app.reveal(row(id));
       await app.waitFor(
         within(
           row(id),
