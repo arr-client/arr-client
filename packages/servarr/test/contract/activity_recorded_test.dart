@@ -161,6 +161,51 @@ void main() {
         },
       );
 
+      test('every recorded entry lands in one bucket and a failed entry is '
+          'never downloading, even while importing', () async {
+        for (final fixture in ['queue', 'queue_activity', 'queue_states']) {
+          for (final record in service.records(fixture)) {
+            for (final (status, tracked) in [
+              ('failed', record['trackedDownloadState']),
+              ('failed', 'importing'),
+              ('downloadClientUnavailable', 'importing'),
+              ('completed', 'importing'),
+              ('downloading', 'importing'),
+            ]) {
+              final item = await _changed(service, fixture, {
+                ...record,
+                'status': status,
+                'trackedDownloadState': tracked,
+              });
+              final buckets = QueueEffect.values
+                  .where((effect) => QueueEffect.of(item) == effect)
+                  .toList();
+              expect(
+                buckets,
+                hasLength(1),
+                reason: '$fixture $status $tracked',
+              );
+              final broken =
+                  status == 'failed' || status == 'downloadClientUnavailable';
+              if (broken) {
+                expect(
+                  QueueEffect.of(item),
+                  isNot(QueueEffect.downloading),
+                  reason: '$fixture ${item.id} $status $tracked',
+                );
+              }
+              if (status == 'failed' && tracked == 'importing') {
+                expect(QueueEffect.of(item), QueueEffect.needsAttention);
+                expect(QueueEffect.severityOf(item), QueueSeverity.error);
+              }
+              if (!broken && tracked == 'importing') {
+                expect(QueueEffect.of(item), QueueEffect.downloading);
+              }
+            }
+          }
+        }
+      });
+
       test('a delayed usenet release', () async {
         final item = await _item(
           service,
