@@ -46,6 +46,10 @@ Future<void> reloadBoardCounts(WidgetRef ref) {
     if (ref.read(summary.exists)) {
       reads.add(ref.read(summary.notifier).reload());
     }
+    final providers = subtitleProvidersProvider(active.instance.id);
+    if (ref.read(providers.exists)) {
+      reads.add(ref.read(providers.notifier).reload());
+    }
   }
   for (final (active, provider) in scope.providers(CapabilityKind.command)) {
     if (provider is! LibraryCommands) continue;

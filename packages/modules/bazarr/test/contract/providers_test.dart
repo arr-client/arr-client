@@ -125,6 +125,100 @@ void main() {
     );
   });
 
+  group('counts', () {
+    SubtitleOverview overview(Harness harness) =>
+        harness.subtitles as SubtitleOverview;
+
+    for (final (version, active, throttled, failing) in [
+      ('1.6.2', 2, 1, 0),
+      ('1.5.0', 1, 1, 0),
+    ]) {
+      test('the recorded $version providers are counted', () async {
+        final harness = Harness();
+        harness.server.routes['GET providers'] = jsonAnswer(
+          fixture('providers', version),
+        );
+
+        final counts = await succeed(overview(harness).providerCounts());
+
+        expect(counts.active, active);
+        expect(counts.throttled, throttled);
+        expect(counts.failing, failing);
+        expect(counts.unknown, 0);
+        expect(counts.total, active + throttled + failing);
+        expect(counts.hasTrouble, isTrue);
+        expect(harness.server.sent, ['GET providers']);
+      });
+    }
+
+    test(
+      'an edited copy of a recorded fixture with no wait counts as failing',
+      () async {
+        final harness = Harness();
+        final edited = records('providers');
+        edited.first['retry'] = '-';
+        harness.server.routes['GET providers'] = jsonAnswer({'data': edited});
+
+        final counts = await succeed(overview(harness).providerCounts());
+
+        expect((counts.active, counts.throttled, counts.failing), (2, 0, 1));
+      },
+    );
+
+    test(
+      'an edited copy of a recorded fixture with only good ones has no trouble',
+      () async {
+        final harness = Harness();
+        final edited = records('providers');
+        edited.first['status'] = 'Good';
+        edited.first['retry'] = '-';
+        harness.server.routes['GET providers'] = jsonAnswer({'data': edited});
+
+        final counts = await succeed(overview(harness).providerCounts());
+
+        expect((counts.active, counts.total, counts.hasTrouble), (3, 3, false));
+      },
+    );
+
+    test(
+      'an edited copy of a recorded fixture with a missing status is unknown',
+      () async {
+        final harness = Harness();
+        final edited = records('providers');
+        edited.first['status'] = null;
+        harness.server.routes['GET providers'] = jsonAnswer({'data': edited});
+
+        final counts = await succeed(overview(harness).providerCounts());
+
+        expect((counts.active, counts.unknown, counts.total), (2, 1, 3));
+      },
+    );
+
+    test('an empty list counts nothing', () async {
+      final harness = Harness();
+      harness.server.routes['GET providers'] = jsonAnswer({
+        'data': <Object?>[],
+      });
+
+      final counts = await succeed(overview(harness).providerCounts());
+
+      expect(counts.total, 0);
+    });
+
+    test('says a failed read as the failure it is', () async {
+      final harness = Harness();
+      harness.server.routes['GET providers'] = failedAnswer(
+        const ServerError(statusCode: 500),
+        status: 500,
+      );
+
+      expect(
+        await failureOf(overview(harness).providerCounts()),
+        const ServerError(statusCode: 500),
+      );
+    });
+  });
+
   test('reads only the name, the status and the retry', () async {
     final harness = Harness();
     final records = (fixture('providers')['data']! as List<Object?>)

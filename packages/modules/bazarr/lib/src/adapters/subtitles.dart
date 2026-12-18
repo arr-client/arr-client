@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 
 import '../api/bazarr_api.dart';
 import '../models/bazarr_records.dart';
+import '../models/provider_status.dart';
 import '../models/upload_rules.dart';
 import '../subtitles_route.dart';
 
@@ -303,6 +304,10 @@ final class BazarrSubtitleProvider implements SubtitleOverview {
       ),
     );
   }
+
+  @override
+  ServiceResult<SubtitleProviderCounts> providerCounts() => _api
+      .providerStatuses((json) => countProviders(readProviderStatuses(json)));
 
   @override
   ModuleRoute tabRoute(SubtitleEntryTab tab) => ModuleRoute(

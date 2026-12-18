@@ -50,6 +50,8 @@ enum TileCounterKind {
   grabs,
   wantedMovies,
   wantedEpisodes,
+  providersThrottled,
+  providersFailing,
   missing,
   torrentsCompleted,
   torrentsStalled,
@@ -149,6 +151,12 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
               ? of(ref.watch(subtitleBoardProvider(id)), id)
               : null;
           final summary = subtitles?.value?.firstOrNull;
+          final providers = reading is SubtitleOverview
+              ? of(
+                  ref.watch(subtitleProvidersProvider(id)),
+                  id,
+                )?.value?.firstOrNull
+              : null;
           final missingRead =
               scope?.instance(id)?.capability(CapabilityKind.command)
                   is LibraryCommands
@@ -349,6 +357,16 @@ List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
                   (
                     kind: TileCounterKind.wantedEpisodes,
                     count: summary?.wantedEpisodes,
+                  ),
+                if (providers != null && providers.failing > 0)
+                  (
+                    kind: TileCounterKind.providersFailing,
+                    count: providers.failing,
+                  ),
+                if (providers != null && providers.throttled > 0)
+                  (
+                    kind: TileCounterKind.providersThrottled,
+                    count: providers.throttled,
                   ),
               ],
               if (missingRead != null && (missing == null || missing > 0))
