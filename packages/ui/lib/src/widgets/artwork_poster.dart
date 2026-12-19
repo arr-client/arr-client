@@ -17,6 +17,9 @@ class ArtworkPoster extends StatelessWidget {
     this.full = false,
     this.initials = false,
     this.icon,
+    this.detail,
+    this.typographic = false,
+    this.fade = false,
     super.key,
   });
 
@@ -36,15 +39,26 @@ class ArtworkPoster extends StatelessWidget {
 
   final IconData? icon;
 
+  final String? detail;
+
+  final bool typographic;
+
+  final bool fade;
+
   static const _step = 64;
+
+  static const fadeDuration = Duration(milliseconds: 150);
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final name = title;
-    final placeholder =
-        name != null &&
-            (initials || kind == MediaKind.series || kind == MediaKind.episode)
+    final placeholder = name != null && typographic
+        ? ArtworkPlaceholder(title: name, detail: detail, typographic: true)
+        : name != null &&
+              (initials ||
+                  kind == MediaKind.series ||
+                  kind == MediaKind.episode)
         ? ArtworkPlaceholder(title: name)
         : ColoredBox(
             color: colors.surfaceContainerHighest,
@@ -99,8 +113,23 @@ class ArtworkPoster extends StatelessWidget {
         height: double.infinity,
         excludeFromSemantics: true,
         gaplessPlayback: true,
-        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
-            frame == null && !wasSynchronouslyLoaded ? placeholder : child,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded) return child;
+          if (!fade || MediaQuery.disableAnimationsOf(context)) {
+            return frame == null ? placeholder : child;
+          }
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              placeholder,
+              AnimatedOpacity(
+                opacity: frame == null ? 0 : 1,
+                duration: fadeDuration,
+                child: child,
+              ),
+            ],
+          );
+        },
         errorBuilder: (context, error, stackTrace) {
           unawaited(image.evict());
           if (wanted[index] == sized && sized != null) {

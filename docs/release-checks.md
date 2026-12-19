@@ -4045,6 +4045,10 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 - [ ] **Darker surfaces, same screens.** Open Home, a service page, a library list, a title page and Settings in the dark theme and in true black: the background is near black (pure black in true black), cards and sheets are a step lighter and still separate from the background, all text is readable, and every state keeps its word and its icon beside its colour. Light is unchanged. With dynamic colour on, the surfaces are the wallpaper's as before. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 
+## Poster rail, poster card, typographic tile and read stamp (discovery-first slice 4): device checklist
+
+- [ ] **A rail of posters.** Run this once a screen shows a poster rail (the Tonight feed, discovery-first slice 6). Swipe a rail sideways: it scrolls smoothly, a part of the next poster always shows at the edge, and a long rail does not stutter. Posters are 104 dp wide on a phone. A poster in the library shows a small corner chip with an icon and, from 104 dp, its word. With third-party artwork off, or a picture that does not load, the tile shows the title in bold, the year and kind under it and a thin bar at the top, never a blank box. With a keyboard or switch access, Tab goes to See all, then each poster in order, and Enter opens one. A rail whose data is old shows a dim dot and "Read at 20:04" under its heading. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Recently added, 12 titles", then "The Bear, In library, 3 of 12, button"; the stamp reads "Last read at 20:04"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
