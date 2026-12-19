@@ -319,6 +319,7 @@ void main() {
     await app.goTo(strings.navMore);
     await app.tap(find.widgetWithText(ListTile, strings.moreSettings));
     final clear = find.widgetWithText(ListTile, strings.clearCache);
+    await app.reveal(clear);
     await app.tap(clear);
     await app.waitFor(find.text(strings.clearCacheTitle));
     await app.tap(app.button(shared.cancel));
