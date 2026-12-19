@@ -1079,6 +1079,12 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   Expect each poster to show the fact of the key, and series with no value last in both directions.
   Chips All, Monitored, Unmonitored, Continuing, Ended, Missing narrow the list one at a time.
   Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **What is next on a series tile (#811).** In Series, sorted by title, a continuing series with a known
+  next episode says "Next: " and its day (or Tomorrow with relative dates on), a continuing series with none
+  known says "No next episode known", and an ended series says nothing extra; sort by Next airing and the
+  sort fact keeps its own line above it. In **Display options** the switch **Show what is next** is on,
+  and turning it off removes the line in Grid, List and Overview. Artwork off shows placeholders. Themes:
+  [ ], [ ], [ ]. TalkBack: [ ] (the tile reads the whole date). 200%: [ ] (the line wraps). 300%: [ ].
 - [ ] **Filters sheet.** Open **Filters**: network, genre, series type, original language, series
   status, state, monitoring, quality profile, tags. Expect counts on each choice, chips under the
   quick chips, a cross that removes one filter, **Clear filters** when nothing matches, and the filters
@@ -1506,7 +1512,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 39 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 40 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
 1. **Dashboard**, **Shortcuts** and **Missing shelf**, then **Needs attention** (one movie whose download Radarr will not
@@ -1572,6 +1578,13 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   at its cutoff show no line. In Wanted, **Cutoff unmet**, a row reads "Quality SDTV, cutoff Bluray-1080p"
   on 7.0.3 and "Cutoff Bluray-1080p" on 5.6.0.8846. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the tile says
   "Below cutoff"). 200%: [ ].
+- [ ] **What is next on a movie tile (#811).** In Movies, sorted by title, an Unreleased movie says its
+  next release still ahead ("Digital Mon 28 Dec", "In cinemas Tue 29 Dec" or "Physical ...": the earliest of
+  the three that is not past) in the grid, list and overview, with its grey icon; one with no date says
+  "Date not announced" and one whose dates are all past says nothing; a Downloaded or Missing movie says nothing extra. Sort by Digital release and the
+  sort fact keeps its own line. In **Display options** the switch **Show what is next** is on, and
+  turning it off removes the line. Artwork off shows placeholders. Themes: [ ], [ ], [ ]. TalkBack: [ ]
+  (the tile reads the whole date). 200%: [ ] (the line wraps). 300%: [ ].
 - [ ] **Last searched on the movie page (#809).** Open a monitored Missing movie, on Radarr 7.0.3 and on
   5.6.0.8846: before any search the 7.0 page says "Never searched" (grey, search-off icon) and the 5.6
   page says nothing; press **Search**, wait for the command to end and see the line become "Last

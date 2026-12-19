@@ -47,6 +47,7 @@ extension LibraryDetailLook on LibraryDetail {
     LibraryDetail.books => strings.libraryDisplayBooks,
     LibraryDetail.lastBook => strings.libraryDisplayLastBook,
     LibraryDetail.releaseDate => strings.libraryDisplayReleaseDate,
+    LibraryDetail.next => strings.libraryDisplayNext,
   };
 }
 

@@ -24,14 +24,126 @@ final class DetailLine {
   final String? spoken;
 }
 
+enum ReleaseKind { inCinemas, digital, physical }
+
+final class NextRelease {
+  const NextRelease(this.kind, this.date);
+
+  final ReleaseKind kind;
+  final DateTime date;
+}
+
+DateTime _localDay(DateTime at) {
+  final local = at.toLocal();
+  return DateTime(local.year, local.month, local.day);
+}
+
+DateTime _calendarDay(DateTime releaseDate) {
+  final utc = releaseDate.toUtc();
+  return DateTime(utc.year, utc.month, utc.day);
+}
+
+bool _notPast(DateTime day, DateTime now) => !day.isBefore(_localDay(now));
+
+List<(ReleaseKind, DateTime)> movieReleaseDays(Movie movie) => [
+  for (final (kind, date) in [
+    (ReleaseKind.inCinemas, movie.inCinemas),
+    (ReleaseKind.digital, movie.digitalRelease),
+    (ReleaseKind.physical, movie.physicalRelease),
+  ])
+    if (date != null) (kind, _calendarDay(date)),
+];
+
+NextRelease? nextRelease(Movie movie, DateTime now) {
+  NextRelease? best;
+  for (final (kind, day) in movieReleaseDays(movie)) {
+    if (!_notPast(day, now)) continue;
+    if (best == null || day.isBefore(best.date)) {
+      best = NextRelease(kind, day);
+    }
+  }
+  return best;
+}
+
+DateTime? nextEpisode(Series series, DateTime now) {
+  final at = series.nextAiring;
+  return at != null && _notPast(_localDay(at), now) ? at : null;
+}
+
+DetailLine? nextLine(
+  BuildContext context,
+  LibraryItem item,
+  LibraryDetail detail,
+  DateTime now,
+) {
+  final strings = AppLocalizations.of(context);
+  String text(DateTime at) =>
+      formatCompactWhen(context, at, now: now, withTime: false);
+  DetailLine line(IconData icon, String shown, String spoken) =>
+      DetailLine(detail: detail, icon: icon, text: shown, spoken: spoken);
+  switch (item) {
+    case final Movie movie when movie.state == ItemState.unreleased:
+      final release = nextRelease(movie, now);
+      if (release == null) {
+        return movieReleaseDays(movie).isEmpty
+            ? line(
+                Icons.event_busy_outlined,
+                strings.libraryNextNoDate,
+                strings.libraryNextNoDate,
+              )
+            : null;
+      }
+      final shown = text(release.date);
+      final spoken = formatDay(context, release.date);
+      final (icon, build) = switch (release.kind) {
+        ReleaseKind.inCinemas => (
+          Icons.theaters_outlined,
+          strings.libraryNextInCinemas,
+        ),
+        ReleaseKind.digital => (
+          Icons.cloud_outlined,
+          strings.libraryNextDigital,
+        ),
+        ReleaseKind.physical => (
+          Icons.album_outlined,
+          strings.libraryNextPhysical,
+        ),
+      };
+      return line(icon, build(shown), build(spoken));
+    case final Series series
+        when series.status == SeriesStatus.continuing ||
+            series.status == SeriesStatus.upcoming:
+      final status = series.status;
+      final at = nextEpisode(series, now);
+      if (at != null) {
+        return line(
+          Icons.event_outlined,
+          strings.libraryNextEpisode(text(at)),
+          strings.libraryNextEpisode(formatDay(context, at)),
+        );
+      }
+      return status == SeriesStatus.continuing
+          ? line(
+              Icons.event_busy_outlined,
+              strings.libraryNextNoEpisode,
+              strings.libraryNextNoEpisode,
+            )
+          : null;
+    default:
+      return null;
+  }
+}
+
 List<DetailLine> detailLines(
   BuildContext context,
   LibraryItem item,
   LibraryDisplay display,
   LibraryNames names, {
   required Iterable<LibraryDetail> among,
+  DateTime? now,
 }) {
   final strings = AppLocalizations.of(context);
+  final clock = now ?? DateTime.now();
   final series = item is Series ? item : null;
   final movie = item is Movie ? item : null;
   String short(DateTime at) => formatShortDay(context, at);
@@ -50,6 +162,7 @@ List<DetailLine> detailLines(
           spoken: text,
         );
       }(),
+      LibraryDetail.next => nextLine(context, item, detail, clock),
       LibraryDetail.network => switch (series?.network) {
         final network? when network.isNotEmpty => DetailLine(
           detail: detail,

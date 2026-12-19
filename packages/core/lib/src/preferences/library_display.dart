@@ -29,6 +29,7 @@ enum LibraryDetail {
   books,
   lastBook,
   releaseDate,
+  next,
 }
 
 @immutable
@@ -45,6 +46,7 @@ final class LibraryDisplay {
   static const _gridDetails = [
     LibraryDetail.title,
     LibraryDetail.monitored,
+    LibraryDetail.next,
     LibraryDetail.qualityProfile,
     LibraryDetail.tags,
     LibraryDetail.progress,
@@ -53,6 +55,7 @@ final class LibraryDisplay {
 
   static const _listDetails = [
     LibraryDetail.monitored,
+    LibraryDetail.next,
     LibraryDetail.qualityProfile,
     LibraryDetail.tags,
     LibraryDetail.progress,
@@ -61,6 +64,7 @@ final class LibraryDisplay {
 
   static const _overviewDetails = [
     LibraryDetail.monitored,
+    LibraryDetail.next,
     LibraryDetail.network,
     LibraryDetail.qualityProfile,
     LibraryDetail.previousAiring,
@@ -126,6 +130,7 @@ final class LibraryDisplay {
   ];
 
   static const _movieFacts = [
+    LibraryDetail.next,
     LibraryDetail.runtime,
     LibraryDetail.rating,
     LibraryDetail.certification,
@@ -171,6 +176,17 @@ final class LibraryDisplay {
   static List<LibraryDetail> offered(
     LibraryLayout layout, {
     MediaKind kind = MediaKind.series,
+  }) => [
+    for (final detail in _offered(layout, kind: kind))
+      if (detail != LibraryDetail.next ||
+          kind == MediaKind.series ||
+          kind == MediaKind.movie)
+        detail,
+  ];
+
+  static List<LibraryDetail> _offered(
+    LibraryLayout layout, {
+    MediaKind kind = MediaKind.series,
   }) => kind == MediaKind.movie
       ? switch (layout) {
           LibraryLayout.grid => _movieGridDetails,
@@ -210,12 +226,15 @@ final class LibraryDisplay {
   }) => kind == MediaKind.movie
       ? switch (layout) {
           LibraryLayout.grid => const LibraryDisplay(
-            shown: {LibraryDetail.title},
+            shown: {LibraryDetail.title, LibraryDetail.next},
           ),
-          LibraryLayout.list => const LibraryDisplay(),
+          LibraryLayout.list => const LibraryDisplay(
+            shown: {LibraryDetail.next},
+          ),
           LibraryLayout.overview => const LibraryDisplay(
             shown: {
               LibraryDetail.monitored,
+              LibraryDetail.next,
               LibraryDetail.runtime,
               LibraryDetail.qualityProfile,
             },
@@ -236,11 +255,21 @@ final class LibraryDisplay {
           ),
         }
       : switch (layout) {
+          LibraryLayout.grid when kind == MediaKind.series =>
+            const LibraryDisplay(
+              shown: {
+                LibraryDetail.title,
+                LibraryDetail.next,
+                LibraryDetail.progress,
+              },
+            ),
           LibraryLayout.grid => const LibraryDisplay(
             shown: {LibraryDetail.title, LibraryDetail.progress},
           ),
           LibraryLayout.list when kind == MediaKind.author =>
             const LibraryDisplay(shown: {LibraryDetail.progress}),
+          LibraryLayout.list when kind == MediaKind.series =>
+            const LibraryDisplay(shown: {LibraryDetail.next}),
           LibraryLayout.list => const LibraryDisplay(),
           LibraryLayout.overview when kind == MediaKind.artist =>
             const LibraryDisplay(
@@ -263,6 +292,7 @@ final class LibraryDisplay {
           LibraryLayout.overview => const LibraryDisplay(
             shown: {
               LibraryDetail.monitored,
+              LibraryDetail.next,
               LibraryDetail.network,
               LibraryDetail.qualityProfile,
               LibraryDetail.seasons,
