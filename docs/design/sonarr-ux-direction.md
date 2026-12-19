@@ -1,5 +1,8 @@
 # Sonarr UX direction: a 90s TV guide, built on Material 3
 
+Since 2026-12-19 the first screen and the overall look follow [discovery-first.md](discovery-first.md);
+the calendar grid, the state colours and the artwork rules below still hold.
+
 Status: proposal for the owner to react to. Nothing here is built. Written after v0.2.0-beta.1,
 when the owner called the app functionally fine but not good enough: no graphics, no colour, a
 generic icon for every episode, lists where calendars should be.

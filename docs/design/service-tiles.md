@@ -1,5 +1,9 @@
 # Service tiles on Home
 
+Being replaced: since 2026-12-19 Home is a discovery feed and the tiles become a quiet strip; see
+[discovery-first.md](discovery-first.md) and [alert-inventory.md](alert-inventory.md). This page
+describes what is built until those slices land.
+
 Home opens on a choice of service: one tile for each enabled instance of the
 active profile, in the profile's order. The overview that Home had before (the
 sections Coming up, Downloaded today, Recently added, Active downloads, Health,
