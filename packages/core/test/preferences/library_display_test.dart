@@ -66,6 +66,18 @@ void main() {
       expect(off.posterSize, base.posterSize);
     });
 
+    test('keeps what is next off in a layout saved before it existed', () {
+      final saved = LibraryDisplays.fromJson({
+        'grid': {
+          'posterSize': 'medium',
+          'shown': ['title', 'progress'],
+        },
+      });
+
+      expect(saved.of(LibraryLayout.grid).shows(LibraryDetail.next), isFalse);
+      expect(saved.of(LibraryLayout.list).shows(LibraryDetail.next), isTrue);
+    });
+
     test('round trips through JSON', () {
       const display = LibraryDisplay(
         posterSize: PosterSize.small,

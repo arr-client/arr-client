@@ -137,9 +137,9 @@ void main() {
       final release = nextRelease(
         _movie(
           'A',
-          inCinemas: DateTime(2026, 12, 1),
-          digital: DateTime(2027, 2, 10),
-          physical: DateTime(2027, 1, 12),
+          inCinemas: DateTime.utc(2026, 12, 1),
+          digital: DateTime.utc(2027, 2, 10),
+          physical: DateTime.utc(2027, 1, 12),
         ),
         _now,
       );
@@ -150,67 +150,95 @@ void main() {
 
     test('names each kind', () {
       expect(
-        nextRelease(_movie('A', inCinemas: DateTime(2027, 3, 3)), _now)?.kind,
+        nextRelease(
+          _movie('A', inCinemas: DateTime.utc(2027, 3, 3)),
+          _now,
+        )?.kind,
         ReleaseKind.inCinemas,
       );
       expect(
-        nextRelease(_movie('A', digital: DateTime(2027, 1, 12)), _now)?.kind,
-        ReleaseKind.digital,
-      );
-    });
-
-    test('is none when every date is past or unknown', () {
-      expect(nextRelease(_movie('A'), _now), isNull);
-      expect(
         nextRelease(
-          _movie(
-            'A',
-            inCinemas: DateTime(2026, 1, 1),
-            digital: DateTime(2026, 12, 17, 23, 59),
-            physical: DateTime(2026, 6, 6),
-          ),
+          _movie('A', digital: DateTime.utc(2027, 1, 12)),
           _now,
-        ),
-        isNull,
-      );
-    });
-
-    test('keeps a release of today, however early in the day', () {
-      expect(
-        nextRelease(_movie('A', digital: DateTime(2026, 12, 18)), _now)?.kind,
-        ReleaseKind.digital,
-      );
-      expect(
-        nextRelease(
-          _movie('A', digital: DateTime(2026, 12, 18)),
-          DateTime(2026, 12, 18, 23, 59),
         )?.kind,
         ReleaseKind.digital,
       );
     });
 
-    test('drops a release of yesterday at one minute past midnight', () {
-      expect(
-        nextRelease(
-          _movie('A', digital: DateTime(2026, 12, 17, 23, 59)),
-          DateTime(2026, 12, 18, 0, 1),
-        ),
-        isNull,
-      );
+    test('is none when no date is known', () {
+      expect(nextRelease(_movie('A'), _now), isNull);
+      expect(movieReleaseDays(_movie('A')), isEmpty);
     });
 
-    test('counts the day in device time, not in UTC', () {
-      final release = DateTime.utc(2026, 12, 17, 23, 30);
-      final local = release.toLocal();
-      final now = DateTime(local.year, local.month, local.day, 12);
+    test('is none when every known date is past', () {
+      final movie = _movie(
+        'A',
+        inCinemas: DateTime.utc(2026, 1, 1),
+        digital: DateTime.utc(2026, 12, 17),
+        physical: DateTime.utc(2026, 6, 6),
+      );
 
-      expect(nextRelease(_movie('A', digital: release), now), isNotNull);
+      expect(nextRelease(movie, _now), isNull);
+      expect(movieReleaseDays(movie), hasLength(3));
+    });
+
+    for (final (zone, clocks) in [
+      (
+        'west of UTC, where the phone reads the 17th at UTC midnight',
+        [
+          DateTime(2026, 12, 18),
+          DateTime(2026, 12, 18, 12),
+          DateTime(2026, 12, 18, 23, 59),
+        ],
+      ),
+      (
+        'east of UTC, where the phone reads the 18th after UTC midnight',
+        [DateTime(2026, 12, 18, 0, 1), DateTime(2026, 12, 18, 14)],
+      ),
+    ]) {
+      for (final now in clocks) {
+        test('keeps a release of today at UTC midnight, $zone, at $now', () {
+          final release = nextRelease(
+            _movie('A', digital: DateTime.utc(2026, 12, 18)),
+            now,
+          );
+
+          expect(release?.kind, ReleaseKind.digital);
+          expect(release?.date, DateTime(2026, 12, 18));
+        });
+
+        test(
+          'drops a release of yesterday at UTC midnight, $zone, at $now',
+          () {
+            expect(
+              nextRelease(
+                _movie('A', digital: DateTime.utc(2026, 12, 17)),
+                now,
+              ),
+              isNull,
+            );
+          },
+        );
+
+        test('keeps a release of tomorrow at UTC midnight, $zone, at $now', () {
+          expect(
+            nextRelease(
+              _movie('A', digital: DateTime.utc(2026, 12, 19)),
+              now,
+            )?.date,
+            DateTime(2026, 12, 19),
+          );
+        });
+      }
+    }
+
+    test('reads the stored day whatever the time of day in the value', () {
       expect(
         nextRelease(
-          _movie('A', digital: release),
-          now.add(const Duration(days: 1)),
-        ),
-        isNull,
+          _movie('A', digital: DateTime.utc(2026, 12, 18, 23, 30)),
+          DateTime(2026, 12, 18, 9),
+        )?.date,
+        DateTime(2026, 12, 18),
       );
     });
   });
@@ -238,14 +266,14 @@ void main() {
 
   group('the tiles', () {
     final items = <LibraryItem>[
-      _movie('Digital Soon', id: 1, digital: DateTime(2026, 12, 28)),
-      _movie('Cinema Soon', id: 2, inCinemas: DateTime(2026, 12, 29)),
+      _movie('Digital Soon', id: 1, digital: DateTime.utc(2026, 12, 28)),
+      _movie('Cinema Soon', id: 2, inCinemas: DateTime.utc(2026, 12, 29)),
       _movie('Nowhere', id: 3),
       _movie(
         'Out Already',
         id: 4,
         state: ItemState.missing,
-        digital: DateTime(2027, 1, 1),
+        digital: DateTime.utc(2027, 1, 1),
       ),
       _series('Airing', id: 5, next: DateTime(2026, 12, 30)),
       _series('Waiting', id: 6),
@@ -279,7 +307,23 @@ void main() {
           body: _tiles([
             _series('Over', status: SeriesStatus.ended),
             _series('Soon', id: 2, status: SeriesStatus.upcoming),
-            _movie('Out', state: ItemState.missing, digital: DateTime(2027)),
+            _series(
+              'Gone',
+              id: 3,
+              status: SeriesStatus.deleted,
+              next: DateTime(2026, 12, 30),
+            ),
+            _series(
+              'Odd',
+              id: 4,
+              status: SeriesStatus.unknown,
+              next: DateTime(2026, 12, 30),
+            ),
+            _movie(
+              'Out',
+              state: ItemState.missing,
+              digital: DateTime.utc(2027),
+            ),
           ]),
         ),
       );
@@ -289,6 +333,56 @@ void main() {
       expect(find.textContaining('episode'), findsNothing);
       expect(find.textContaining('Digital'), findsNothing);
       expect(find.text('Date not announced'), findsNothing);
+    });
+
+    testWidgets('say the next episode of an upcoming series', (tester) async {
+      useScreenSize(tester, 400, 4000);
+      await tester.pumpWidget(
+        _host(
+          body: _tiles([
+            _series(
+              'Soon',
+              status: SeriesStatus.upcoming,
+              next: DateTime(2026, 12, 30),
+            ),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Next: Wed 30 Dec'), findsNWidgets(3));
+    });
+
+    testWidgets('say nothing for an unreleased movie whose dates are all '
+        'past', (tester) async {
+      useScreenSize(tester, 400, 4000);
+      await tester.pumpWidget(
+        _host(
+          body: _tiles([
+            _movie('Stale', inCinemas: DateTime.utc(2026, 11, 18)),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Date not announced'), findsNothing);
+      expect(find.textContaining('In cinemas'), findsNothing);
+    });
+
+    testWidgets('show the day of a date-only release, not the day before', (
+      tester,
+    ) async {
+      useScreenSize(tester, 400, 4000);
+      await tester.pumpWidget(
+        _host(
+          body: _tiles([_movie('Today', digital: DateTime.utc(2026, 12, 18))]),
+          relative: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Digital Fri 18 Dec'), findsNWidgets(3));
+      expect(find.textContaining('17 Dec'), findsNothing);
     });
 
     testWidgets('follow the relative dates preference', (tester) async {
@@ -331,7 +425,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           body: _tiles([
-            _movie('Digital Soon', digital: DateTime(2026, 12, 28)),
+            _movie('Digital Soon', digital: DateTime.utc(2026, 12, 28)),
           ]),
         ),
       );

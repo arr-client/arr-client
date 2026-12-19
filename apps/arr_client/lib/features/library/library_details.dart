@@ -38,20 +38,28 @@ DateTime _localDay(DateTime at) {
   return DateTime(local.year, local.month, local.day);
 }
 
-bool _notPast(DateTime at, DateTime now) =>
-    !_localDay(at).isBefore(_localDay(now));
+DateTime _calendarDay(DateTime releaseDate) {
+  final utc = releaseDate.toUtc();
+  return DateTime(utc.year, utc.month, utc.day);
+}
 
-NextRelease? nextRelease(Movie movie, DateTime now) {
-  NextRelease? best;
-  for (final candidate in [
+bool _notPast(DateTime day, DateTime now) => !day.isBefore(_localDay(now));
+
+List<(ReleaseKind, DateTime)> movieReleaseDays(Movie movie) => [
+  for (final (kind, date) in [
     (ReleaseKind.inCinemas, movie.inCinemas),
     (ReleaseKind.digital, movie.digitalRelease),
     (ReleaseKind.physical, movie.physicalRelease),
-  ]) {
-    final (kind, date) = candidate;
-    if (date == null || !_notPast(date, now)) continue;
-    if (best == null || date.isBefore(best.date)) {
-      best = NextRelease(kind, date);
+  ])
+    if (date != null) (kind, _calendarDay(date)),
+];
+
+NextRelease? nextRelease(Movie movie, DateTime now) {
+  NextRelease? best;
+  for (final (kind, day) in movieReleaseDays(movie)) {
+    if (!_notPast(day, now)) continue;
+    if (best == null || day.isBefore(best.date)) {
+      best = NextRelease(kind, day);
     }
   }
   return best;
@@ -59,7 +67,7 @@ NextRelease? nextRelease(Movie movie, DateTime now) {
 
 DateTime? nextEpisode(Series series, DateTime now) {
   final at = series.nextAiring;
-  return at != null && _notPast(at, now) ? at : null;
+  return at != null && _notPast(_localDay(at), now) ? at : null;
 }
 
 DetailLine? nextLine(
@@ -77,11 +85,13 @@ DetailLine? nextLine(
     case final Movie movie when movie.state == ItemState.unreleased:
       final release = nextRelease(movie, now);
       if (release == null) {
-        return line(
-          Icons.event_busy_outlined,
-          strings.libraryNextNoDate,
-          strings.libraryNextNoDate,
-        );
+        return movieReleaseDays(movie).isEmpty
+            ? line(
+                Icons.event_busy_outlined,
+                strings.libraryNextNoDate,
+                strings.libraryNextNoDate,
+              )
+            : null;
       }
       final shown = text(release.date);
       final spoken = formatDay(context, release.date);
@@ -100,7 +110,9 @@ DetailLine? nextLine(
         ),
       };
       return line(icon, build(shown), build(spoken));
-    case final Series series when series.status != SeriesStatus.ended:
+    case final Series series
+        when series.status == SeriesStatus.continuing ||
+            series.status == SeriesStatus.upcoming:
       final status = series.status;
       final at = nextEpisode(series, now);
       if (at != null) {
