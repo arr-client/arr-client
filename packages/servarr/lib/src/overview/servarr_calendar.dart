@@ -4,6 +4,20 @@ import '../json_reading.dart';
 import '../records/import_record.dart';
 import '../servarr_client.dart';
 
+final class RecentReading {
+  const RecentReading({
+    required this.items,
+    required this.within,
+    required this.maxPages,
+  });
+
+  final int items;
+
+  final Duration within;
+
+  final int maxPages;
+}
+
 final class ServarrCalendar implements CalendarProvider {
   ServarrCalendar(
     this._client, {
@@ -14,6 +28,8 @@ final class ServarrCalendar implements CalendarProvider {
     this._importImages,
     this._importEvent = downloadFolderImported,
     this._startOfDay = _localMidnight,
+    this._recentReading,
+    this._now = DateTime.now,
   });
 
   static const _recentPageSize = 50;
@@ -30,6 +46,8 @@ final class ServarrCalendar implements CalendarProvider {
   final List<MediaImage> Function(JsonObject record)? _importImages;
   final String _importEvent;
   final DateTime Function(int year, int month, int day) _startOfDay;
+  final RecentReading? _recentReading;
+  final DateTime Function() _now;
 
   static DateTime _localMidnight(int year, int month, int day) =>
       DateTime(year, month, day);
@@ -63,18 +81,72 @@ final class ServarrCalendar implements CalendarProvider {
   );
 
   @override
-  ServiceResult<List<ImportedItem>> recentlyAdded() => _client.read(
-    'history',
-    (json) => _imports(readPage(json, (record) => record).records),
-    query: {
-      ..._historyQuery,
-      'page': ['1'],
-      'pageSize': ['$_recentPageSize'],
-      'sortKey': ['date'],
-      'sortDirection': ['descending'],
-      'eventType': [importEventNumber],
-    },
-  );
+  ServiceResult<List<ImportedItem>> recentlyAdded() {
+    final reading = _recentReading;
+    if (reading == null) {
+      return _client.read(
+        'history',
+        (json) => _imports(readPage(json, (record) => record).records),
+        query: _recentQuery(1),
+      );
+    }
+    return _recentPages(reading);
+  }
+
+  Map<String, List<String>> _recentQuery(int page) => {
+    ..._historyQuery,
+    'page': ['$page'],
+    'pageSize': ['$_recentPageSize'],
+    'sortKey': ['date'],
+    'sortDirection': ['descending'],
+    'eventType': [importEventNumber],
+  };
+
+  ServiceResult<List<ImportedItem>> _recentPages(RecentReading reading) async {
+    final since = _now().subtract(reading.within);
+    final records = <JsonObject>[];
+    var coverage = ImportCoverage.complete;
+    ServiceFailure? interruption;
+    for (var page = 1; page <= reading.maxPages; page++) {
+      final result = await _client.read('history', (json) {
+        final read = readPage(json, (record) => record);
+        _imports(read.records);
+        return (
+          records: read.records,
+          total: read.totalRecords,
+          older: read.records.any((record) => _before(record, since)),
+        );
+      }, query: _recentQuery(page));
+      switch (result) {
+        case Err(:final error):
+          if (page == 1) return Err(error);
+          coverage = ImportCoverage.interrupted;
+          interruption = error;
+        case Ok(:final value):
+          records.addAll(value.records);
+          final reached =
+              value.records.isEmpty ||
+              page * _recentPageSize >= value.total ||
+              value.older ||
+              _imports(records).length >= reading.items;
+          if (!reached && page == reading.maxPages) {
+            coverage = ImportCoverage.capped;
+          }
+          if (!reached) continue;
+      }
+      break;
+    }
+    return Ok(
+      RecentImports(
+        _imports(records),
+        coverage: coverage,
+        interruption: interruption,
+      ),
+    );
+  }
+
+  static bool _before(JsonObject record, DateTime since) =>
+      DateTime.parse(requireString(record, 'date')).isBefore(since);
 
   @override
   ServiceResult<List<ImportedItem>> importedOn(DateTime day) {

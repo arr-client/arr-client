@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../artwork/row_thumbnail.dart';
 import '../../calendar/calendar_tiles.dart';
+import '../../calendar/service_answer.dart';
 import '../../calendar/today.dart';
 import '../home_data.dart';
 import '../home_section.dart';
@@ -45,7 +46,7 @@ class NewForYouBlock extends ConsumerWidget {
       children: [
         ...homeServiceStates(
           context,
-          answers,
+          withInterruptions(answers),
           onRetry: (id) => unawaited(
             ref.read(recentlyAddedProvider.notifier).reload(instanceId: id),
           ),
@@ -62,6 +63,15 @@ class NewForYouBlock extends ConsumerWidget {
                 ),
             ],
           ),
+        ...partialImportNotes(context, answers, [
+          for (final answer in answers)
+            ServiceAnswer(
+              instanceId: answer.instanceId,
+              name: answer.name,
+              loading: answer.loading,
+              value: imports,
+            ),
+        ]),
         if (imports.isEmpty && answers.anyRead)
           HomeNote(
             answers.allRead
