@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -45,18 +46,56 @@ class RequestBlock extends ConsumerWidget {
           onRetry: (id) =>
               unawaited(ref.read(provider.notifier).reload(instanceId: id)),
         ),
-        if (board != null) _Counts(board: board, approves: approves),
+        if (board != null)
+          _Counts(
+            board: board,
+            approves: approves,
+            onOpen: (route) => unawaited(_open(context, ref, route)),
+            routes: ref
+                .watch(scopeProvider)
+                ?.instance(instanceId)
+                ?.capability(CapabilityKind.request),
+          ),
       ],
     );
+  }
+
+  Future<void> _open(
+    BuildContext context,
+    WidgetRef ref,
+    ModuleRoute route,
+  ) async {
+    await context.push<void>(route.location);
+    if (!context.mounted) return;
+    await ref
+        .read(requestBoardProvider(instanceId).notifier)
+        .reload(instanceId: instanceId);
   }
 }
 
 class _Counts extends StatelessWidget {
-  const _Counts({required this.board, required this.approves});
+  const _Counts({
+    required this.board,
+    required this.approves,
+    required this.onOpen,
+    required this.routes,
+  });
 
   final RequestBoard board;
 
   final bool approves;
+
+  final void Function(ModuleRoute route) onOpen;
+
+  final RequestProvider? routes;
+
+  VoidCallback? _list(RequestStateFilter state, int count) {
+    final provider = routes;
+    if (provider == null || count <= 0) return null;
+    return () => onOpen(
+      provider.requestsRoute(state: state, scope: board.scope, counted: count),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +113,8 @@ class _Counts extends StatelessWidget {
                 state: ItemState.needsAttention,
                 icon: Icons.warning_amber_outlined,
                 text: strings.requestBoardNeedsApproval(counts.pending),
+                onTap: _list(RequestStateFilter.pending, counts.pending),
+                tapHint: strings.requestBoardOpensList,
               ),
             ],
           ),
@@ -90,18 +131,24 @@ class _Counts extends StatelessWidget {
               icon: Icons.schedule,
               label: strings.requestBoardWaiting,
               count: counts.pending,
+              onTap: _list(RequestStateFilter.pending, counts.pending),
+              tapHint: strings.requestBoardOpensList,
             ),
             CountTile(
               state: counts.processing > 0 ? ItemState.downloading : null,
               icon: Icons.downloading,
               label: strings.requestBoardProcessing,
               count: counts.processing,
+              onTap: _list(RequestStateFilter.processing, counts.processing),
+              tapHint: strings.requestBoardOpensList,
             ),
             CountTile(
               state: counts.available > 0 ? ItemState.downloaded : null,
               icon: Icons.check_circle_outline,
               label: strings.requestBoardAvailable,
               count: counts.available,
+              onTap: _list(RequestStateFilter.available, counts.available),
+              tapHint: strings.requestBoardOpensList,
             ),
             CountTile(
               state: counts.declined > 0 ? ItemState.missing : null,
@@ -114,6 +161,8 @@ class _Counts extends StatelessWidget {
               icon: Icons.error_outline,
               label: strings.requestBoardFailed,
               count: counts.failed,
+              onTap: _list(RequestStateFilter.failed, counts.failed),
+              tapHint: strings.requestBoardOpensList,
             ),
           ],
         ),
@@ -127,6 +176,10 @@ class _Counts extends StatelessWidget {
                 text: issues.scope == RequestScope.everyone
                     ? strings.requestBoardOpenIssues(issues.open)
                     : strings.requestBoardOwnOpenIssues(issues.open),
+                onTap: routes == null || issues.open <= 0
+                    ? null
+                    : () => onOpen(routes!.issuesRoute(openOnly: true)),
+                tapHint: strings.requestBoardOpensIssues,
               ),
             ],
           ),
@@ -162,11 +215,20 @@ class _Counts extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.text, this.state, super.key});
+  const _Line({
+    required this.icon,
+    required this.text,
+    this.state,
+    this.onTap,
+    this.tapHint,
+    super.key,
+  });
 
   final IconData icon;
   final String text;
   final ItemState? state;
+  final VoidCallback? onTap;
+  final String? tapHint;
 
   @override
   Widget build(BuildContext context) {
@@ -176,34 +238,58 @@ class _Line extends StatelessWidget {
         tone?.container ?? theme.colorScheme.surfaceContainerHigh;
     final accent = tone?.accent ?? theme.colorScheme.onSurfaceVariant;
     final foreground = tone?.onContainer ?? theme.colorScheme.onSurface;
-    return MergeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(12),
+    final tap = onTap;
+    final body = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(
+                icon,
+                size: MediaQuery.textScalerOf(context).scale(20),
+                color: accent,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(text, style: TextStyle(color: foreground)),
+            ),
+            if (tap != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  Icons.chevron_right,
+                  size: MediaQuery.textScalerOf(context).scale(20),
+                  color: accent,
+                ),
+              ),
+          ],
         ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(
-                    icon,
-                    size: MediaQuery.textScalerOf(context).scale(20),
-                    color: accent,
+      ),
+    );
+    return MergeSemantics(
+      child: Semantics(
+        button: tap != null,
+        onTapHint: tapHint,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: tap == null
+              ? body
+              : Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: tap,
+                    child: body,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(text, style: TextStyle(color: foreground)),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

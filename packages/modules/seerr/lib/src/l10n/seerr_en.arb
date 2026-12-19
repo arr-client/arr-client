@@ -708,6 +708,8 @@
   "@requestFocusedUnread": {"description": "The request opened from a title page was not on the pages read, and the next page could not be read."},
   "requestFocusedWidened": "Showing the requests of everyone, of every kind and state, so that the request from the title page is listed.",
   "@requestFocusedWidened": {"description": "The filter or type choice was cleared because the request opened from a title page may not be in it."},
+  "requestsCountedDiffers": "{counted} counted on the service page, {shown} listed here. The page was read earlier, or a request has changed since.",
+  "@requestsCountedDiffers": {"description": "Shown above the Requests list opened from a count on the service page when the list ends with another number of requests than the count said.", "placeholders": {"counted": {"type": "int"}, "shown": {"type": "int"}}},
   "requestFocusedGone": "That request is no longer in the list.",
   "@requestFocusedGone": {"description": "The request opened from a title page is not in the list."},
   "episodeNumber": "Episode {number}",

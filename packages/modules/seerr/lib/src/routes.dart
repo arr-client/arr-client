@@ -20,7 +20,15 @@ const accountPattern = 'seerr/account';
 
 const requestsPattern = 'seerr/requests';
 
+const requestStateParameter = 'state';
+
+const requestScopeParameter = 'scope';
+
+const requestCountedParameter = 'counted';
+
 const issuesPattern = 'seerr/issues';
+
+const issueStateParameter = 'state';
 
 const issuePattern = 'seerr/issues/:issueId';
 

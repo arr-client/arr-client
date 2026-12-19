@@ -165,12 +165,16 @@ List<ModuleScreen> seerrScreens(
       builder: (context, instance, parameters) => RequestsScreen(
         source: sourceOf(instance),
         focus: int.tryParse(parameters['request'] ?? ''),
+        opened: openedRequests(parameters),
+        counted: int.tryParse(parameters[requestCountedParameter] ?? ''),
       ),
     ),
     ModuleScreen(
       path: issuesPattern,
-      builder: (context, instance, parameters) =>
-          IssuesScreen(source: sourceOf(instance)),
+      builder: (context, instance, parameters) => IssuesScreen(
+        source: sourceOf(instance),
+        openOnly: parameters[issueStateParameter] == 'open',
+      ),
     ),
     ModuleScreen(
       path: issuePattern,
