@@ -343,7 +343,32 @@ void main() {
 
       expect(notice.instanceId, id);
       expect(notice.count, 6);
+      expect(notice.troubleOnly, isFalse);
       expect(await check(), isEmpty);
+    });
+
+    test('of trouble only are said to be trouble only', () async {
+      await world.engine.unsubscribe(id, _imported);
+      for (var i = 1; i <= 6; i++) {
+        server.failed('failure $i', downloadId: 'failed-$i');
+      }
+
+      final notice = (await world.check()).single as SummaryNotice;
+
+      expect(notice.count, 6);
+      expect(notice.troubleOnly, isTrue);
+    });
+
+    test('of trouble and content are not trouble only', () async {
+      for (var i = 1; i <= 3; i++) {
+        server
+          ..imported('import $i')
+          ..failed('failure $i', downloadId: 'failed-$i');
+      }
+
+      final notice = (await world.check()).single as SummaryNotice;
+
+      expect(notice.troubleOnly, isFalse);
     });
 
     test('are counted across types', () async {

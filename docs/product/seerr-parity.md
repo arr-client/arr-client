@@ -15,11 +15,11 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 
 | Status | Rows |
 |---|---|
-| Done | 58 |
+| Done | 59 |
 | Partial | 5 |
 | Missing | 0 |
 | Out of scope | 15 |
-| Total | 78 |
+| Total | 79 |
 
 Left, in order of priority:
 
@@ -133,6 +133,7 @@ Left, in order of priority:
 | Notification: a request waiting for approval | Offered per service for a manager; one notice per request; opens the Requests screen. | Done | `packages/core/lib/src/background/notification_engine.dart:41-56`; `apps/arr_client/lib/app/background/notice_wording.dart:123-135`; `docs/user/notifications.md:21` | none | Not verified on a device (`docs/wiki/Notifications.md`). |
 | Notification: own request approved, declined, available, partly available, completed | Offered; opens the title. | Done | `notice_wording.dart:135-150` | none | |
 | Notification: a request failed | A switch per service, off at first; one notice for each try of a failed request, naming the title and Radarr or Sonarr; a manager is told of every failed request, a member of their own; opens the Requests screen. | Done | `core/lib/src/background/notification_engine.dart`; `apps/arr_client/lib/app/background/notice_wording.dart`; `seerr/lib/src/adapters/requests.dart`; `core/test/background/events_test.dart`; `seerr/test/contract/request_test.dart`; `docs/decisions/2026-12-13-seerr-failed-request-notification.md` | none | Recorded on 3.5.2 (`requests_failed.json`); not shown on a device. It opens the Requests screen, not yet at a Failed filter (#609). |
+| Quiet trouble notifications | A failed request is told on the one "Service health" channel (low importance: no sound, no pop-up), listed under a Service health heading below the content switches; "Now available" and the request wording are unchanged; every switch stays off at first. | Done | `apps/arr_client/lib/app/background/notification_channel_id.dart`; `device_notifications.dart`; `features/settings/notifications/instance_subscriptions.dart` | none | Discovery-first slice 2. |
 | Seerr's own notification agents, push registration | Not offered. | Out of scope | `S settings/notifications.ts`; `enablePushRegistration` | none | Configuration; the app polls (no push). |
 | Seerr settings, servers, jobs, cache, logs | Not read, not written; `settings/*` is refused by the allow-list. | Out of scope | `S routes/index.ts` 156 (admin only) | none | Constitution principle I. |
 
