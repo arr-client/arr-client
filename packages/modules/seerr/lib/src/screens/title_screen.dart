@@ -153,6 +153,11 @@ class _Title extends ConsumerWidget {
             facts: page.facts,
             type: title.mediaType,
             today: ref.watch(titleClockProvider)(),
+            onOpen: (facet) => unawaited(
+              context.push<void>(
+                facetRoute(source.instanceId, title.mediaType, facet).location,
+              ),
+            ),
           ),
           if (page.userFailure case final failure?) ...[
             const SizedBox(height: 16),

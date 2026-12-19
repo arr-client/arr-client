@@ -5,6 +5,7 @@ import 'package:ui/ui.dart';
 import '../routes.dart';
 import 'account_screen.dart';
 import 'collection_screen.dart';
+import 'discover_controller.dart';
 import 'discover_screen.dart';
 import 'manage/issue_screen.dart';
 import 'manage/issues_screen.dart';
@@ -35,6 +36,33 @@ List<ModuleScreen> seerrScreens(
         : DiscoveryRef(mediaType: type, tmdbId: id);
   }
 
+  FacetStart? startOf(Map<String, String> parameters) {
+    final type = DiscoveryMediaType.values.asNameMap()[parameters['type']];
+    final kind = DiscoveryFacetKind.values.asNameMap()[parameters['facet']];
+    final id = int.tryParse(parameters['id'] ?? '');
+    final name = serverText(parameters['name']);
+    final fits = switch ((type, kind)) {
+      (_, DiscoveryFacetKind.genre) => true,
+      (DiscoveryMediaType.movie, DiscoveryFacetKind.studio) => true,
+      (DiscoveryMediaType.series, DiscoveryFacetKind.network) => true,
+      _ => false,
+    };
+    if (type == null || kind == null || id == null || id < 0 || !fits) {
+      return null;
+    }
+    if (name == null) return null;
+    return (
+      mediaType: type,
+      facet: DiscoveryFacet(
+        kind: kind,
+        id: id,
+        name: name.runes.length > 60
+            ? String.fromCharCodes(name.runes.take(60))
+            : name,
+      ),
+    );
+  }
+
   Widget gone() => Scaffold(appBar: AppBar(), body: ItemGoneView());
 
   return [
@@ -42,8 +70,11 @@ List<ModuleScreen> seerrScreens(
       path: discoverPattern,
       builder: (context, instance, parameters) {
         final probed = instance.instance.lastProbe?.permissions;
+        final start = startOf(parameters);
         return DiscoverScreen(
+          key: ValueKey(start),
           source: sourceOf(instance),
+          start: start,
           name: instance.instance.name,
           offersQuota:
               probed == null || probed.any(_requestPermissions.contains),

@@ -120,7 +120,7 @@ void main() {
         expect(find.text(wire['tagline']! as String), findsOneWidget);
         for (final genre in wire['genres']! as List<Object?>) {
           expect(
-            find.widgetWithText(Chip, _map(genre)['name']! as String),
+            find.widgetWithText(ActionChip, _map(genre)['name']! as String),
             findsOneWidget,
           );
         }
@@ -191,7 +191,7 @@ void main() {
 
       expect(find.text(wire['overview']! as String), findsOneWidget);
       expect(find.text('Synopsis'), findsOneWidget);
-      expect(find.byType(Chip), findsNothing);
+      expect(find.byType(ActionChip), findsNothing);
       expect(find.textContaining(' min'), findsNothing);
       expect(find.textContaining('null'), findsNothing);
     });
@@ -207,6 +207,7 @@ void main() {
               'overview': null,
               'tagline': null,
               'genres': null,
+              'productionCompanies': null,
               'runtime': null,
               'status': null,
               'releaseDate': null,
@@ -217,7 +218,7 @@ void main() {
         );
 
         expect(find.text('Synopsis'), findsNothing);
-        expect(find.byType(Chip), findsNothing);
+        expect(find.byType(ActionChip), findsNothing);
         expect(find.textContaining(' min'), findsNothing);
         expect(find.byIcon(Icons.event_available), findsNothing);
         expect(find.byIcon(Icons.event), findsNothing);

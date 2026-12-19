@@ -15,6 +15,7 @@ import 'discover_layout.dart';
 import 'labels.dart';
 import 'request_look.dart';
 import 'seerr_source.dart';
+import 'title_extras.dart';
 import 'title_parts.dart';
 
 class DiscoverScreen extends ConsumerStatefulWidget {
@@ -22,10 +23,13 @@ class DiscoverScreen extends ConsumerStatefulWidget {
     required this.source,
     required this.name,
     required this.offersQuota,
+    this.start,
     super.key,
   });
 
   final SeerrSource source;
+
+  final FacetStart? start;
 
   final String name;
 
@@ -46,8 +50,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     super.dispose();
   }
 
+  DiscoverScope get _scope => (source: widget.source, start: widget.start);
+
   DiscoverController get _controller =>
-      ref.read(discoverProvider(widget.source).notifier);
+      ref.read(discoverProvider(_scope).notifier);
 
   void _choose(LibraryLayout layout) {
     final position = _scroll.positions.lastOrNull;
@@ -66,10 +72,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   void _search() {
     unawaited(
-      _controller.show((
-        category: ref.read(discoverProvider(widget.source)).query.category,
-        term: _term.text.trim(),
-      )),
+      _controller.show(
+        categoryQuery(
+          ref.read(discoverProvider(_scope)).query.category,
+          term: _term.text.trim(),
+        ),
+      ),
     );
   }
 
@@ -81,13 +89,19 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   void _browse(DiscoveryCategory category) {
     FocusManager.instance.primaryFocus?.unfocus();
     _term.clear();
-    unawaited(_controller.show((category: category, term: '')));
+    unawaited(_controller.show(categoryQuery(category)));
+  }
+
+  void _browseFacet(DiscoveryMediaType type, DiscoveryFacet facet) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _term.clear();
+    unawaited(_controller.show(facetQuery(type, facet)));
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
-    final state = ref.watch(discoverProvider(widget.source));
+    final state = ref.watch(discoverProvider(_scope));
     final layout = ref.watch(discoverLayoutProvider(widget.source));
     final grid = layout == LibraryLayout.grid;
     Future<void> refresh() => _controller.refresh();
@@ -183,6 +197,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                             label: Text(categoryLabel(strings, category)),
                             selected:
                                 state.query.term.isEmpty &&
+                                state.query.facet == null &&
                                 state.query.category == category,
                             onSelected: (_) => _browse(category),
                           ),
@@ -190,6 +205,45 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                     ],
                   ),
                 ),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: margin),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      WrappingChip.filter(
+                        label: strings.genresToggle,
+                        selected: state.genresOpen,
+                        onSelected: (_) =>
+                            unawaited(_controller.toggleGenres()),
+                      ),
+                      if (state.query.facet case final facet?
+                          when state.query.term.isEmpty)
+                        WrappingChip.choice(
+                          label: facetLabel(strings, facet),
+                          selected: true,
+                          tooltip: strings.facetClear,
+                          onSelected: (_) =>
+                              _browse(DiscoveryCategory.trending),
+                        ),
+                    ],
+                  ),
+                ),
+                if (state.genresOpen)
+                  for (final type in DiscoveryMediaType.values)
+                    _GenreRow(
+                      type: type,
+                      list: state.genreLists[type],
+                      selected:
+                          state.query.mediaType == type &&
+                              state.query.term.isEmpty
+                          ? state.query.facet
+                          : null,
+                      margin: margin,
+                      onChoose: (facet) => _browseFacet(type, facet),
+                      onRetry: () => unawaited(_controller.retryGenres(type)),
+                    ),
                 if (state.rules case final rules?
                     when rules.any && state.query.term.isEmpty)
                   Padding(
@@ -243,6 +297,18 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     final items = state.items;
     final fetchedAt = state.fetchedAt;
     final failure = state.failure;
+    if (items == null &&
+        failure != null &&
+        !state.loading &&
+        state.query.facet != null &&
+        state.query.term.isEmpty &&
+        isUnknownRoute(failure)) {
+      return StateMessage(
+        icon: Icons.info_outline,
+        message: strings.shelfNotOffered,
+        announce: true,
+      );
+    }
     return StateScaffold<DiscoverState>(
       state: items != null && fetchedAt != null
           ? ViewData(
@@ -278,7 +344,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             itemBuilder: (context, index) => index == titles.length
                 ? _more(context, state)
                 : _TitleRow(
-                    source: widget.source,
+                    scope: _scope,
                     title: titles[index],
                     read: state.reads[_refOf(titles[index])],
                     genres: state.genres[titles[index].mediaType],
@@ -392,16 +458,122 @@ String _kinds(SeerrLocalizations strings, HideRules rules) => [
 DiscoveryRef _refOf(DiscoveryTitle title) =>
     DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId);
 
+class _GenreRow extends StatelessWidget {
+  const _GenreRow({
+    required this.type,
+    required this.list,
+    required this.selected,
+    required this.margin,
+    required this.onChoose,
+    required this.onRetry,
+  });
+
+  final DiscoveryMediaType type;
+
+  final GenreList? list;
+
+  final DiscoveryFacet? selected;
+
+  final double margin;
+
+  final void Function(DiscoveryFacet facet) onChoose;
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = SeerrLocalizations.of(context);
+    final theme = Theme.of(context);
+    final facets = list?.facets;
+    final failure = list?.failure;
+    final Widget body;
+    if (failure != null) {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              isUnknownRoute(failure)
+                  ? strings.shelfNotOffered
+                  : strings.genresUnread(failureMessage(context, failure)),
+            ),
+          ),
+          if (!isUnknownRoute(failure))
+            TextButton(
+              onPressed: onRetry,
+              child: Text(UiLocalizations.of(context).retry),
+            ),
+        ],
+      );
+    } else if (facets == null) {
+      body = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(
+            semanticsLabel: UiLocalizations.of(context).loading,
+          ),
+        ),
+      );
+    } else if (facets.isEmpty) {
+      body = Text(strings.genresNone);
+    } else {
+      body = LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final facet in facets)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                    child: WrappingChip.choice(
+                      label: serverText(facet.name) ?? '',
+                      selected: selected?.id == facet.id,
+                      onSelected: (_) => onChoose(facet),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: EdgeInsets.fromLTRB(margin, 4, margin, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            container: true,
+            header: true,
+            child: Text(
+              type == DiscoveryMediaType.movie
+                  ? strings.genresMovies
+                  : strings.genresSeries,
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
+          body,
+        ],
+      ),
+    );
+  }
+}
+
 class _TitleRow extends ConsumerStatefulWidget {
   const _TitleRow({
-    required this.source,
+    required this.scope,
     required this.title,
     required this.read,
     required this.genres,
     required this.upcoming,
   });
 
-  final SeerrSource source;
+  final DiscoverScope scope;
 
   final DiscoveryTitle title;
 
@@ -438,13 +610,13 @@ class _TitleRowState extends ConsumerState<_TitleRow> {
   });
 
   DiscoverController get _controller =>
-      ref.read(discoverProvider(widget.source).notifier);
+      ref.read(discoverProvider(widget.scope).notifier);
 
   @override
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
     final theme = Theme.of(context);
-    final source = widget.source;
+    final source = widget.scope.source;
     final read = widget.read;
     final title = read?.title ?? widget.title;
     final reading = read?.reading ?? false;

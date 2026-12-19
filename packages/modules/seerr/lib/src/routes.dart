@@ -26,6 +26,21 @@ const issuePattern = 'seerr/issues/:issueId';
 
 const reportIssuePattern = 'seerr/titles/:mediaType/:tmdbId/issue';
 
+ModuleRoute facetRoute(
+  String instanceId,
+  DiscoveryMediaType type,
+  DiscoveryFacet facet,
+) => ModuleRoute(
+  instanceId: instanceId,
+  path: discoverPattern,
+  query: {
+    'type': type.name,
+    'facet': facet.kind.name,
+    'id': '${facet.id}',
+    'name': facet.name,
+  },
+);
+
 String titlePath(String pattern, DiscoveryTitle title) => titleRefPath(
   pattern,
   DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId),
