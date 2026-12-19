@@ -1145,6 +1145,14 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   **History**, **Previous episode** and **Next episode** (left out at the ends), and **Delete file**
   asking first. A 4.0.0.748 server shows fewer lines in the card and no blank ones. Themes: [ ], [ ],
   [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Last searched on the episode page (#809).** Open a monitored episode that is Missing, on Sonarr
+  5.0.0.3041 and on 4.0.20.3014: before any search the 5.0 page says "Never searched" (grey, search-off
+  icon) and the 4.0 page says nothing; press **Search automatically**, wait for the command to end and
+  see the line become "Last searched less than a minute ago" on 5.0 (and on 4.0 only if the server sends
+  the time); tap the line for the exact time; turn the server off and pull to refresh: the line adds "as
+  last read" and the age of the data. A downloaded episode at its cutoff, an unmonitored one and an
+  episode that has not aired show no line; one below its cutoff shows it. Themes: [ ], [ ], [ ].
+  TalkBack: [ ] (reads the line and the exact time). 200%: [ ].
 - [ ] **Edit and delete a series.** **More**, **Edit series**: change Monitor new seasons and Series
   type, **Save changes**; closing with unsaved changes asks. Expect the folder shown and not
   editable. **Delete series** names the folder, the number of files and their size; **Delete files**
@@ -1498,14 +1506,14 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 38 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 39 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
 1. **Dashboard**, **Shortcuts** and **Missing shelf**, then **Needs attention** (one movie whose download Radarr will not
    import), then **Movie queue** with a download that transfers.
 2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Movies below the
    cutoff**, **Live progress and Search**.
-3. **Header and facts**, **Previous and next movie**, **Movie file card**, **Rename files**.
+3. **Header and facts**, **Last searched on the movie page**, **Previous and next movie**, **Movie file card**, **Rename files**.
 4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
 5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **History and
    blocklist posters**, **Calendar
@@ -1564,6 +1572,14 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   at its cutoff show no line. In Wanted, **Cutoff unmet**, a row reads "Quality SDTV, cutoff Bluray-1080p"
   on 7.0.3 and "Cutoff Bluray-1080p" on 5.6.0.8846. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the tile says
   "Below cutoff"). 200%: [ ].
+- [ ] **Last searched on the movie page (#809).** Open a monitored Missing movie, on Radarr 7.0.3 and on
+  5.6.0.8846: before any search the 7.0 page says "Never searched" (grey, search-off icon) and the 5.6
+  page says nothing; press **Search**, wait for the command to end and see the line become "Last
+  searched less than a minute ago" on 7.0 (and on 5.6 only if the server sends the time); tap the line
+  for the exact time; turn the server off and pull to refresh: the line adds "as last read" and the age
+  of the data. A downloaded movie at its cutoff, an unmonitored one and an unreleased one show no line;
+  one below its cutoff shows it. Themes: [ ], [ ], [ ]. TalkBack: [ ] (reads the line and the exact
+  time). 200%: [ ].
 - [ ] **Live progress and Search.** A movie in the queue shows a bar that moves; a Missing movie offers
   **Search** (a Downloading, Unreleased, Unmonitored or Downloaded movie does not) and asks first; one
   search is sent. Themes: [ ], [ ], [ ].

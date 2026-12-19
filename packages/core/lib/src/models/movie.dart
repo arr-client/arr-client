@@ -85,6 +85,8 @@ final class Movie extends LibraryItem {
   bool get belowCutoff =>
       monitored && hasFile && (file?.qualityCutoffNotMet ?? false);
 
+  bool get awaitsSearch => state == ItemState.missing || belowCutoff;
+
   @override
   List<String> get searchTitles => [
     title,

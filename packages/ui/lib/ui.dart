@@ -38,6 +38,7 @@ export 'src/widgets/fact_list.dart';
 export 'src/widgets/failure_message.dart';
 export 'src/widgets/item_gone_view.dart';
 export 'src/widgets/item_state_lines.dart';
+export 'src/widgets/last_searched_line.dart';
 export 'src/widgets/monitor_switch.dart';
 export 'src/widgets/monitor_toggle.dart';
 export 'src/widgets/new_items_fact.dart';
