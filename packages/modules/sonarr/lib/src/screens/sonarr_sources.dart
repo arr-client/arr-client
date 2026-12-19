@@ -11,6 +11,7 @@ final class SonarrSources {
     required this.files,
     required this.artwork,
     required this.navigator,
+    this.version,
     this.removals = const Stream.empty(),
     this.seen,
     this.episodeColumns,
@@ -29,6 +30,10 @@ final class SonarrSources {
   final ArtworkLoader artwork;
 
   final AppNavigator navigator;
+
+  final String? version;
+
+  bool get reportsLastSearch => versionAtLeast(version, 5);
 
   final Stream<ItemRef> removals;
 

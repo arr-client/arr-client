@@ -15,11 +15,11 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 89 |
+| Done | 90 |
 | Partial | 1 |
 | Missing | 0 |
 | Out of scope | 12 |
-| Total | 102 |
+| Total | 103 |
 
 All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
 
@@ -106,6 +106,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Optional columns (runtime, languages, codecs, release group, formats, score, size, path) | Table options. | Done | `screens/episode_columns.dart`; #317 | #265 (closed) | Kept per profile. |
 | Episode screen: details, history, search tabs | Modal. | Done | `screens/episode_detail.dart` | none | |
 | File card with media info, release group, scene name, formats, added date | Summary. | Done | `screens/episode_file_card.dart`, `file_details.dart`; #320 | #266 (closed) | A field the server does not send is left out (4.0.0.748 and 5.0.0.3041 recordings carry no `mediaInfo`). |
+| Last searched on the episode page | A monitored episode that is Missing or below its cutoff says "Last searched 3 days ago" (the exact time on tap and in the spoken label) or "Never searched" in grey with an icon, using the relative date and 24 hour choices; nothing for any other episode. Only Sonarr 5 and later report "Never searched": an absent field is never read as never, so on 4.0.0.748 and 4.0.20.3014 nothing is shown unless the server sent a time. While the episode is read again or the read failed the line says "as last read" with the age of the data. No new request; season and episode rows are unchanged. | Done | `packages/ui/lib/src/widgets/last_searched_line.dart`; `packages/core/lib/src/models/episode.dart` `awaitsSearch`; `screens/episode_detail.dart`, `screens/sonarr_sources.dart` `reportsLastSearch`; `packages/ui/test/widgets/last_searched_line_test.dart`; `test/widget/episode_last_searched_test.dart`; `packages/core/test/models/awaits_search_test.dart` | #809 | Wanted rows share the same wording and logic. The release check **Last searched on the episode page** is unticked. |
 | Airing line and next or previous episode | EpisodeAiring. | Done | `screens/episode_airing.dart`, `episode_detail.dart`; #320 | #266 (closed) | Previous and next stay inside the season. |
 | Search an episode (automatic, interactive); delete file | Row and modal. | Done | `screens/sonarr_actions.dart` | none | |
 

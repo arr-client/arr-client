@@ -60,6 +60,10 @@ class EpisodeScreen extends ConsumerWidget {
             sources: sources,
             episode: episode,
             isStale: isStale,
+            staleness: switch (state) {
+              ViewData(:final staleness) => staleness,
+              _ => null,
+            },
           ),
         ),
       ),
@@ -72,11 +76,13 @@ class _EpisodeBody extends ConsumerWidget {
     required this.sources,
     required this.episode,
     required this.isStale,
+    required this.staleness,
   });
 
   final SonarrSources sources;
   final Episode episode;
   final bool isStale;
+  final Staleness? staleness;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -175,6 +181,12 @@ class _EpisodeBody extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             EpisodeAiring(episode: episode),
+            if (episode.awaitsSearch)
+              LastSearchedLine(
+                searched: episode.lastSearchTime,
+                reported: sources.reportsLastSearch,
+                staleness: staleness,
+              ),
             const SizedBox(height: 8),
             SonarrActions(
               sources: sources,

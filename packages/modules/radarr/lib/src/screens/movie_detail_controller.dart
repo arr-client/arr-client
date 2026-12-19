@@ -38,6 +38,9 @@ final class MovieDetailSource {
     remoteId: movieId,
   );
 
+  bool get reportsLastSearch =>
+      versionAtLeast(instance.instance.detectedVersion, 7);
+
   @override
   bool operator ==(Object other) =>
       other is MovieDetailSource &&

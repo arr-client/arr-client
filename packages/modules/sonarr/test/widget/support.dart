@@ -51,8 +51,10 @@ class Screens {
     ArtworkLoader? artwork,
     SeenScope? seen,
     EpisodeColumnsScope? episodeColumns,
+    String? version,
   }) : navigator = RecordingNavigator() {
     harness = Harness(
+      version: version,
       seen: seen,
       episodeColumns: episodeColumns,
       server: server,

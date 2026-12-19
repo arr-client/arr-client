@@ -20,11 +20,34 @@ const accountPattern = 'seerr/account';
 
 const requestsPattern = 'seerr/requests';
 
+const requestStateParameter = 'state';
+
+const requestScopeParameter = 'scope';
+
+const requestCountedParameter = 'counted';
+
 const issuesPattern = 'seerr/issues';
+
+const issueStateParameter = 'state';
 
 const issuePattern = 'seerr/issues/:issueId';
 
 const reportIssuePattern = 'seerr/titles/:mediaType/:tmdbId/issue';
+
+ModuleRoute facetRoute(
+  String instanceId,
+  DiscoveryMediaType type,
+  DiscoveryFacet facet,
+) => ModuleRoute(
+  instanceId: instanceId,
+  path: discoverPattern,
+  query: {
+    'type': type.name,
+    'facet': facet.kind.name,
+    'id': '${facet.id}',
+    'name': facet.name,
+  },
+);
 
 String titlePath(String pattern, DiscoveryTitle title) => titleRefPath(
   pattern,

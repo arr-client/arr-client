@@ -34,6 +34,8 @@ final class TitleFacts {
     this.tagline,
     this.overview,
     this.genres = const [],
+    this.studios = const [],
+    this.networks = const [],
     this.runtimeMinutes,
     this.status = TitleStatus.unknown,
     this.releaseDate,
@@ -45,7 +47,11 @@ final class TitleFacts {
 
   final String? overview;
 
-  final List<String> genres;
+  final List<DiscoveryFacet> genres;
+
+  final List<DiscoveryFacet> studios;
+
+  final List<DiscoveryFacet> networks;
 
   final int? runtimeMinutes;
 
@@ -133,6 +139,23 @@ List<TitleVideo> _videos(Object? value) {
   return [for (final kind in VideoKind.values) ?found[kind]];
 }
 
+const maxTitleFacets = 24;
+
+List<DiscoveryFacet> _facets(Object? value, DiscoveryFacetKind kind) {
+  if (value is! List<Object?>) return const [];
+  final seen = <int>{};
+  final found = <DiscoveryFacet>[];
+  for (final entry in value) {
+    if (entry is! JsonObject) continue;
+    final id = entry['id'];
+    final name = _text(entry['name'], longest: 60);
+    if (id is! int || id < 0 || name == null || !seen.add(id)) continue;
+    found.add(DiscoveryFacet(kind: kind, id: id, name: name));
+    if (found.length == maxTitleFacets) break;
+  }
+  return found;
+}
+
 TitleFacts titleFactsOf(
   JsonObject object,
   DiscoveryMediaType type, {
@@ -141,15 +164,16 @@ TitleFacts titleFactsOf(
 }) {
   final movie = type == DiscoveryMediaType.movie;
   final runtimes = object['episodeRunTime'];
-  final genres = object['genres'];
   return TitleFacts(
     tagline: _text(object['tagline'], longest: 300),
     overview: _text(object['overview']),
-    genres: [
-      if (genres is List<Object?>)
-        for (final genre in genres)
-          if (genre is JsonObject) ?_text(genre['name'], longest: 60),
-    ],
+    genres: _facets(object['genres'], DiscoveryFacetKind.genre),
+    studios: movie
+        ? _facets(object['productionCompanies'], DiscoveryFacetKind.studio)
+        : const [],
+    networks: movie
+        ? const []
+        : _facets(object['networks'], DiscoveryFacetKind.network),
     runtimeMinutes: movie
         ? _minutes(object['runtime'])
         : runtimes is List<Object?> && runtimes.isNotEmpty

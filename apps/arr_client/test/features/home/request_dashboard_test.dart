@@ -63,12 +63,26 @@ class _Server implements RequestOverview {
   }) async => Ok(ResultPage(items: const [], page: page, hasMore: false));
 
   @override
-  ModuleRoute requestsRoute() =>
-      const ModuleRoute(instanceId: 'i', path: 'seerr/requests');
+  ModuleRoute requestsRoute({
+    RequestStateFilter? state,
+    RequestScope? scope,
+    int? counted,
+  }) => ModuleRoute(
+    instanceId: 'i',
+    path: 'seerr/requests',
+    query: {
+      if (state != null) 'state': state.name,
+      if (state != null && scope != null) 'scope': scope.name,
+      if (state != null && counted != null) 'counted': '$counted',
+    },
+  );
 
   @override
-  ModuleRoute issuesRoute() =>
-      const ModuleRoute(instanceId: 'i', path: 'seerr/issues');
+  ModuleRoute issuesRoute({bool openOnly = false}) => ModuleRoute(
+    instanceId: 'i',
+    path: 'seerr/issues',
+    query: {if (openOnly) 'state': 'open'},
+  );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -454,6 +468,248 @@ void main() {
 
     expect(opened.last, '/instances/i/seerr/requests');
     await harness.stop(tester);
+  });
+
+  group('the counts open the list on their state', () {
+    Future<List<String>> tap(
+      WidgetTester tester,
+      _Harness harness,
+      String label,
+    ) async {
+      final opened = <String>[];
+      await harness.pump(tester, onOpen: opened.add);
+      await tester.ensureVisible(find.text(label).last);
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+      return opened;
+    }
+
+    for (final (label, location) in [
+      (
+        'Waiting for approval',
+        '/instances/i/seerr/requests?state=pending&scope=everyone&counted=3',
+      ),
+      (
+        'Approved or processing',
+        '/instances/i/seerr/requests?state=processing&scope=everyone&counted=2',
+      ),
+      (
+        'Available',
+        '/instances/i/seerr/requests?state=available&scope=everyone&counted=7',
+      ),
+      (
+        'Failed',
+        '/instances/i/seerr/requests?state=failed&scope=everyone&counted=2',
+      ),
+    ]) {
+      testWidgets('$label opens that state', (tester) async {
+        final harness = await _Harness.start(
+          tester,
+          size: const Size(400, 2400),
+        );
+
+        final opened = await tap(tester, harness, label);
+
+        expect(opened.last, location);
+        await harness.stop(tester);
+      });
+    }
+
+    testWidgets('the line about approval opens the waiting ones', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+
+      final opened = await tap(
+        tester,
+        harness,
+        '3 requests are waiting for your approval',
+      );
+
+      expect(
+        opened.last,
+        '/instances/i/seerr/requests?state=pending&scope=everyone&counted=3',
+      );
+      await harness.stop(tester);
+    });
+
+    testWidgets('the open issues line opens the open issues', (tester) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      harness.server.answer = _board(
+        issues: const OpenIssues(open: 4, scope: RequestScope.everyone),
+      );
+
+      final opened = await tap(
+        tester,
+        harness,
+        '4 issues are open on this server',
+      );
+
+      expect(opened.last, '/instances/i/seerr/issues?state=open');
+      await harness.stop(tester);
+    });
+
+    testWidgets('an own count opens the list of the own requests', (
+      tester,
+    ) async {
+      final harness = await _Harness.start(
+        tester,
+        size: const Size(400, 2400),
+        permissions: const {},
+      );
+      harness.server.answer = _board(scope: RequestScope.own);
+
+      final opened = await tap(tester, harness, 'Failed');
+
+      expect(
+        opened.last,
+        '/instances/i/seerr/requests?state=failed&scope=own&counted=2',
+      );
+      await harness.stop(tester);
+    });
+
+    testWidgets('a count of nothing is not a button', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      harness.server.answer = _board(
+        counts: const RequestCounts(
+          pending: 0,
+          processing: 0,
+          available: 4,
+          declined: 0,
+          failed: 0,
+        ),
+        issues: const OpenIssues(open: 0, scope: RequestScope.everyone),
+      );
+      final opened = <String>[];
+      await harness.pump(tester, onOpen: opened.add);
+
+      for (final label in [
+        'Waiting for approval',
+        'Approved or processing',
+        'Failed',
+        'No open issues on this server',
+      ]) {
+        final node = tester.getSemantics(find.text(label));
+        expect(node.getSemanticsData().flagsCollection.isButton, isFalse);
+        expect(
+          find.ancestor(of: find.text(label), matching: find.byType(InkWell)),
+          findsNothing,
+          reason: label,
+        );
+      }
+      await tester.tap(find.text('Failed'));
+      await tester.pumpAndSettle();
+      expect(opened, isEmpty);
+      semantics.dispose();
+      await harness.stop(tester);
+    });
+
+    testWidgets('Declined has no list to open and is not a button', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      final opened = <String>[];
+      await harness.pump(tester, onOpen: opened.add);
+
+      expect(
+        tester
+            .getSemantics(find.text('Declined'))
+            .getSemanticsData()
+            .flagsCollection
+            .isButton,
+        isFalse,
+      );
+      await tester.tap(find.text('Declined'));
+      await tester.pumpAndSettle();
+
+      expect(opened, isEmpty);
+      semantics.dispose();
+      await harness.stop(tester);
+    });
+
+    testWidgets('a count is a button that says it opens the list', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await _Harness.start(tester, size: const Size(320, 2400));
+      await harness.pump(tester);
+
+      final node = tester.getSemantics(find.text('Failed'));
+      final data = node.getSemanticsData();
+
+      expect(data.flagsCollection.isButton, isTrue);
+      expect(data.label, contains('2'));
+      expect(data.label, contains('Failed'));
+      expect(node.hintOverrides?.onTapHint, 'Opens the list');
+      expect(
+        tester
+            .getSize(
+              find.ancestor(
+                of: find.text('Failed'),
+                matching: find.byType(InkWell),
+              ),
+            )
+            .height,
+        greaterThanOrEqualTo(48),
+      );
+      expect(find.byIcon(Icons.chevron_right), findsWidgets);
+      semantics.dispose();
+      await harness.stop(tester);
+    });
+
+    testWidgets('coming back reads the counts again', (tester) async {
+      final harness = await _Harness.start(tester, size: const Size(400, 2400));
+      await harness.pump(tester);
+      expect(harness.server.reads, 1);
+      harness.server.answer = _board(
+        counts: const RequestCounts(
+          pending: 3,
+          processing: 2,
+          available: 7,
+          declined: 1,
+          failed: 5,
+        ),
+      );
+
+      await tester.ensureVisible(find.text('Failed').last);
+      await tester.tap(find.text('Failed').last);
+      await tester.pumpAndSettle();
+      expect(harness.server.reads, 1);
+
+      final context = tester.element(find.byType(Scaffold).last);
+      GoRouter.of(context).pop();
+      await tester.pumpAndSettle();
+
+      expect(harness.server.reads, 2);
+      expect(find.text('5'), findsOneWidget);
+      await harness.stop(tester);
+    });
+
+    for (var step = 0; step <= 8; step++) {
+      final scale = 1 + step * 0.25;
+      for (final (name, trueBlack) in [
+        ('light and dark', false),
+        ('light and true black', true),
+      ]) {
+        testWidgets('are accessible at 320 dp, text x$scale, $name', (
+          tester,
+        ) async {
+          final semantics = tester.ensureSemantics();
+          final harness = await _Harness.start(
+            tester,
+            size: const Size(320, 640),
+          );
+          await harness.pump(tester, textScale: scale, trueBlack: trueBlack);
+
+          expect(tester.takeException(), isNull);
+          await expectAccessibleThroughout(tester, pages: 200);
+          semantics.dispose();
+          await harness.stop(tester);
+        });
+      }
+    }
   });
 
   testWidgets('the Issues shortcut opens the issue list', (tester) async {

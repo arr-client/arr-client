@@ -96,8 +96,11 @@ class _Board implements RequestOverview {
   Stream<RequestSend> get sends => const Stream.empty();
 
   @override
-  ModuleRoute requestsRoute() =>
-      ModuleRoute(instanceId: instanceId, path: 'seerr/requests');
+  ModuleRoute requestsRoute({
+    RequestStateFilter? state,
+    RequestScope? scope,
+    int? counted,
+  }) => ModuleRoute(instanceId: instanceId, path: 'seerr/requests');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

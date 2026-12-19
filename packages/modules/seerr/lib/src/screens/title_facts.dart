@@ -110,12 +110,15 @@ class TitleFactsBlock extends StatelessWidget {
     required this.facts,
     required this.type,
     this.today,
+    this.onOpen,
     super.key,
   });
 
   final TitleFacts facts;
 
   final DiscoveryMediaType type;
+
+  final void Function(DiscoveryFacet facet)? onOpen;
 
   final DateTime? today;
 
@@ -127,6 +130,36 @@ class TitleFactsBlock extends StatelessWidget {
     final runtime = _runtime(strings, facts, type);
     final release = _release(context, strings, facts, today ?? DateTime.now());
     final overview = facts.overview;
+    Widget facetGroup(String heading, List<DiscoveryFacet> facets) {
+      if (facets.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Semantics(
+          container: true,
+          label: heading,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final facet in facets)
+                if (serverText(facet.name) case final name?)
+                  onOpen == null
+                      ? Chip(
+                          label: Text(name),
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                        )
+                      : _FacetChip(
+                          name: name,
+                          tooltip: strings.facetOpen(name),
+                          onPressed: () => onOpen!(facet),
+                        ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -139,24 +172,9 @@ class TitleFactsBlock extends StatelessWidget {
             ),
           ),
         ],
-        if (facts.genres.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Semantics(
-            container: true,
-            label: strings.genresHeading,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final genre in facts.genres)
-                  Chip(
-                    label: Text(genre),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-              ],
-            ),
-          ),
-        ],
+        facetGroup(strings.genresHeading, facts.genres),
+        facetGroup(strings.studiosHeading, facts.studios),
+        facetGroup(strings.networksHeading, facts.networks),
         if (runtime != null) IconLine(Icons.schedule, runtime),
         if (release != null) IconLine(release.$1, release.$2),
         if (overview != null) ...[
@@ -183,6 +201,43 @@ class TitleFactsBlock extends StatelessWidget {
       ],
     );
   }
+}
+
+class _FacetChip extends StatelessWidget {
+  const _FacetChip({
+    required this.name,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final String name;
+
+  final String tooltip;
+
+  final VoidCallback onPressed;
+
+  static const _padding = 8.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => ActionChip(
+      padding: const EdgeInsets.all(_padding),
+      labelPadding: const EdgeInsets.symmetric(horizontal: _padding),
+      tooltip: tooltip,
+      onPressed: onPressed,
+      label: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: max(0, constraints.maxWidth - 4 * _padding),
+        ),
+        child: Builder(
+          builder: (context) => DefaultTextStyle(
+            style: DefaultTextStyle.of(context).style,
+            child: Text(name),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 String? _runtime(

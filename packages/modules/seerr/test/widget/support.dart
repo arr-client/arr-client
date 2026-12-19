@@ -84,6 +84,8 @@ Instance _instance(Set<ServicePermission> permissions, AuthKind authKind) {
   );
 }
 
+Widget _same(Widget child) => child;
+
 Future<GoRouter> openSeerr(
   WidgetTester tester,
   FakeSeerr server, {
@@ -99,6 +101,7 @@ Future<GoRouter> openSeerr(
   AuthKind authKind = AuthKind.userPassword,
   ArtworkLoader? artwork,
   DiscoverLayoutScope? layout,
+  Widget Function(Widget child) wrap = _same,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -145,9 +148,11 @@ Future<GoRouter> openSeerr(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: display == null
-              ? child!
-              : DisplayFormatsScope(preferences: display, child: child!),
+          child: wrap(
+            display == null
+                ? child!
+                : DisplayFormatsScope(preferences: display, child: child!),
+          ),
         ),
       ),
     ),

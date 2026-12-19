@@ -4,6 +4,7 @@ import '../../models/issue_status.dart';
 import '../../models/issue_type.dart';
 import '../../models/media_request.dart';
 import '../../models/quota.dart';
+import '../../models/request_board.dart';
 import '../../models/request_send.dart';
 import '../../models/request_status.dart';
 import '../../models/result_page.dart';
@@ -58,7 +59,11 @@ abstract interface class RequestProvider implements Capability {
 
   ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k});
 
-  ModuleRoute requestsRoute();
+  ModuleRoute requestsRoute({
+    RequestStateFilter? state,
+    RequestScope? scope,
+    int? counted,
+  });
 
-  ModuleRoute issuesRoute();
+  ModuleRoute issuesRoute({bool openOnly = false});
 }

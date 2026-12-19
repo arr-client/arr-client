@@ -2,6 +2,7 @@ library;
 
 import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../l10n/generated/seerr_localizations.dart';
 
@@ -10,6 +11,15 @@ String mediaTypeLabel(SeerrLocalizations strings, DiscoveryMediaType type) =>
       DiscoveryMediaType.movie => strings.typeMovie,
       DiscoveryMediaType.series => strings.typeSeries,
     };
+
+String facetLabel(SeerrLocalizations strings, DiscoveryFacet facet) {
+  final name = serverText(facet.name) ?? '';
+  return switch (facet.kind) {
+    DiscoveryFacetKind.genre => strings.facetActiveGenre(name),
+    DiscoveryFacetKind.studio => strings.facetActiveStudio(name),
+    DiscoveryFacetKind.network => strings.facetActiveNetwork(name),
+  };
+}
 
 MediaKind mediaKindOf(DiscoveryMediaType type) => switch (type) {
   DiscoveryMediaType.movie => MediaKind.movie,

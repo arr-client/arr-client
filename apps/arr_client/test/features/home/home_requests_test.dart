@@ -67,8 +67,11 @@ class _Requests implements RequestProvider {
   }
 
   @override
-  ModuleRoute requestsRoute() =>
-      ModuleRoute(instanceId: instanceId, path: '$module/requests');
+  ModuleRoute requestsRoute({
+    RequestStateFilter? state,
+    RequestScope? scope,
+    int? counted,
+  }) => ModuleRoute(instanceId: instanceId, path: '$module/requests');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

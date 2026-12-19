@@ -1151,6 +1151,14 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
   **History**, **Previous episode** and **Next episode** (left out at the ends), and **Delete file**
   asking first. A 4.0.0.748 server shows fewer lines in the card and no blank ones. Themes: [ ], [ ],
   [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Last searched on the episode page (#809).** Open a monitored episode that is Missing, on Sonarr
+  5.0.0.3041 and on 4.0.20.3014: before any search the 5.0 page says "Never searched" (grey, search-off
+  icon) and the 4.0 page says nothing; press **Search automatically**, wait for the command to end and
+  see the line become "Last searched less than a minute ago" on 5.0 (and on 4.0 only if the server sends
+  the time); tap the line for the exact time; turn the server off and pull to refresh: the line adds "as
+  last read" and the age of the data. A downloaded episode at its cutoff, an unmonitored one and an
+  episode that has not aired show no line; one below its cutoff shows it. Themes: [ ], [ ], [ ].
+  TalkBack: [ ] (reads the line and the exact time). 200%: [ ].
 - [ ] **Edit and delete a series.** **More**, **Edit series**: change Monitor new seasons and Series
   type, **Save changes**; closing with unsaved changes asks. Expect the folder shown and not
   editable. **Delete series** names the folder, the number of files and their size; **Delete files**
@@ -1504,14 +1512,14 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Radarr: what is left to run
 
-All 39 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
+All 40 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr 7.0.3
 and a Radarr 5.6.0.8846, the order that covers the most with the fewest steps is:
 
 1. **Dashboard**, **Shortcuts** and **Missing shelf**, then **Needs attention** (one movie whose download Radarr will not
    import), then **Movie queue** with a download that transfers.
 2. **Layouts and display options**, **Ordering**, **Quick filters and facets**, **Movies below the
    cutoff**, **Live progress and Search**.
-3. **Header and facts**, **Previous and next movie**, **Movie file card**, **Rename files**.
+3. **Header and facts**, **Last searched on the movie page**, **Previous and next movie**, **Movie file card**, **Rename files**.
 4. **Selection** and **Selection actions**, then **Delete** on a movie you can lose.
 5. **Wanted**, **Wanted dates and calendar posters**, **History and blocklist filters**, **History and
    blocklist posters**, **Calendar
@@ -1573,10 +1581,18 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
 - [ ] **What is next on a movie tile (#811).** In Movies, sorted by title, an Unreleased movie says its
   next release still ahead ("Digital Mon 28 Dec", "In cinemas Tue 29 Dec" or "Physical ...": the earliest of
   the three that is not past) in the grid, list and overview, with its grey icon; one with no date says
-  "Date not announced"; a Downloaded or Missing movie says nothing extra. Sort by Digital release and the
+  "Date not announced" and one whose dates are all past says nothing; a Downloaded or Missing movie says nothing extra. Sort by Digital release and the
   sort fact keeps its own line. In **Display options** the switch **Show what is next** is on, and
   turning it off removes the line. Artwork off shows placeholders. Themes: [ ], [ ], [ ]. TalkBack: [ ]
   (the tile reads the whole date). 200%: [ ] (the line wraps). 300%: [ ].
+- [ ] **Last searched on the movie page (#809).** Open a monitored Missing movie, on Radarr 7.0.3 and on
+  5.6.0.8846: before any search the 7.0 page says "Never searched" (grey, search-off icon) and the 5.6
+  page says nothing; press **Search**, wait for the command to end and see the line become "Last
+  searched less than a minute ago" on 7.0 (and on 5.6 only if the server sends the time); tap the line
+  for the exact time; turn the server off and pull to refresh: the line adds "as last read" and the age
+  of the data. A downloaded movie at its cutoff, an unmonitored one and an unreleased one show no line;
+  one below its cutoff shows it. Themes: [ ], [ ], [ ]. TalkBack: [ ] (reads the line and the exact
+  time). 200%: [ ].
 - [ ] **Live progress and Search.** A movie in the queue shows a bar that moves; a Missing movie offers
   **Search** (a Downloading, Unreleased, Unmonitored or Downloaded movie does not) and asks first; one
   search is sent. Themes: [ ], [ ], [ ].
@@ -3944,6 +3960,14 @@ version and the commit beside it; leave a box empty if you did not run the step.
   and 300% text the names wrap and nothing is cut. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one button per
   poster: name, type, year, state). 200%: [ ].
 
+- [ ] **Seerr Discover by genre, studio and network (#806).** On Discover open the **Genres** chip: Movie
+  genres and Series genres appear (one read each); choose one and its titles list with their state chips,
+  **Show more** and refresh keep the choice, the selected chip "Genre: name" returns to the usual lists. On a
+  title page tap a genre, a studio (movie) and a network (series): Discover opens on that list. A server that
+  lacks a list says it does not offer it; stop the server and open Genres: the message has **Retry**.
+  Artwork off: initials, no images. Themes: [ ], [ ], [ ]. TalkBack: [ ] (chips named, selected state
+  announced). 200%: [ ]. 300%: [ ].
+
 ## Search from a calendar row (#714): device checklist
 
 - [ ] **Search from a calendar row (#714).** In the agenda, the month list, the week guide and Upcoming on Home, press and hold a missing episode: a menu offers Search and Interactive search; Search says the service accepted it, Interactive search opens the release page; a downloaded, unaired or not monitored episode offers no menu; a missing movie of Radarr does the same. With the server stopped, Search says why it failed. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
@@ -3974,6 +3998,12 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Third-party artwork off.** With third-party artwork turned off, the title page shows no banner and nothing is fetched from image.tmdb.org for it. Traffic: [ ].
 - [ ] **A long synopsis.** The synopsis folds to four lines with **Show more**, opens in full and folds again with **Show less**; at 300% text on a narrow phone nothing is cut off. TalkBack: [ ].
 - [ ] **Trailer and teaser.** On a title whose server lists a YouTube trailer, **Watch the trailer on YouTube** asks first, **Cancel** opens nothing and **Open** opens YouTube or the browser outside the app. A title with no YouTube video shows no button. TalkBack: [ ].
+
+## Seerr person photos (#808): device checklist
+
+- [ ] **Photos on the title page.** Open a movie and a series on a Seerr and a Jellyseerr: the director or the creators have a round 40 dp photo inside their button, and **Cast**, once opened, shows a round 40 dp photo beside each name and character, a person icon where the server gives no picture. Scroll the cast: photos appear as the rows come into view. Themes: [ ], [ ], [ ]. TalkBack: [ ] (each row is read as name and character, a director or creator as the name, never the photo). 200%: [ ]. 300%: [ ]. 320 dp: [ ] (the photo stays 40 dp, the name wraps).
+- [ ] **Portrait on the person page.** Open a person from the cast: a portrait sits beside the name, the department, the birth and place lines, with the biography and the titles below; a person without a picture shows the person icon. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the portrait is not read). 300% at 320 dp: [ ].
+- [ ] **Third-party artwork off.** With third-party artwork turned off, the title and person pages show person icons and nothing is fetched from image.tmdb.org or the server's picture proxy for a person; turn it off while the page is shown and the photos go. Traffic: [ ].
 
 ## State of a search result in the library (#766): device checklist
 
@@ -4006,6 +4036,10 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 - [ ] **Speed, time left and the totals line.** With a Sonarr or Radarr and a qBittorrent in one profile and two torrents downloading, Home's Overview shows, above the Active downloads rows, "N downloading" (purple, downloading icon), the speed of both added up with "in all" and "first done in about M min" (the shortest time the client gives). Each row that matches a torrent shows the same "qBittorrent: 56% · Downloading" and speed lines as the Activity queue; a row no torrent matches shows the server's figures only. The same line heads the Activity queue. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the count is announced when it changes, the speed is not). 200%: [ ]. 300% at 320 dp (the line wraps): [ ].
 - [ ] **Stuck, failed and an unreadable client.** A failed entry is counted in "N need attention" (red with an error icon, orange with a warning icon when none failed) and not in "downloading". Stop qBittorrent: the rows keep the server's figures, the speed and time are gone from the line (never "0 B/s in all", also when a torrent reports no speed), and a notice says the live progress is unavailable with Retry. With no qBittorrent in the profile there is no speed word anywhere. TalkBack: [ ].
+
+## Seerr counts open the list (#810): device checklist
+
+- [ ] **Each count opens its list.** On the Seerr page with waiting, processing, available and failed requests, tap each count and the line "N requests are waiting for your approval": Requests opens with that chip selected, the rows are the same requests (own or everyone's, as the page says), and back returns to the page, which reads its counts again. A count of nothing and **Declined** are not buttons. The line "N issues are open" opens Issues on Open. Change a request on the web page before opening the list: the line above the filters says how many the page counted and how many the list shows. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("3, Waiting for approval, button, opens the list"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 
 ## How to run them
 

@@ -489,10 +489,24 @@ base class SeerrRequestAdapter implements RequestProvider {
       );
 
   @override
-  ModuleRoute requestsRoute() =>
-      ModuleRoute(instanceId: _instanceId, path: requestsPattern);
+  ModuleRoute requestsRoute({
+    RequestStateFilter? state,
+    RequestScope? scope,
+    int? counted,
+  }) => ModuleRoute(
+    instanceId: _instanceId,
+    path: requestsPattern,
+    query: {
+      if (state != null) requestStateParameter: state.name,
+      if (state != null && scope != null) requestScopeParameter: scope.name,
+      if (state != null && counted != null) requestCountedParameter: '$counted',
+    },
+  );
 
   @override
-  ModuleRoute issuesRoute() =>
-      ModuleRoute(instanceId: _instanceId, path: issuesPattern);
+  ModuleRoute issuesRoute({bool openOnly = false}) => ModuleRoute(
+    instanceId: _instanceId,
+    path: issuesPattern,
+    query: {if (openOnly) issueStateParameter: 'open'},
+  );
 }

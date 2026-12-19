@@ -7,6 +7,12 @@ best-effort basis; add them as Seerr (see
 ## Ask for a title
 
 - **Discover**, **Browse** lists Trending, Popular and Upcoming titles and has a search.
+- The **Genres** chip under the lists opens two rows of genre chips, Movie genres and Series genres, read from the
+  server once when you open them. Choose one to list its titles in the same rows or grid, with the same state
+  chips and **Show more**; a selected chip such as "Genre: Drama" takes you back to the usual lists. On a title page
+  the genres, the studios of a movie and the networks of a series are buttons that open the same list. A genre
+  list that cannot be read says so with **Retry** and the usual lists keep working; a server that does not have a
+  list says it does not offer it. The hide switch below applies to these lists too, and not to a search.
 - Each row shows the release date (the first air date of a series) with a calendar icon, up to two lines of
   the synopsis and the first two genres. On Upcoming the date also says "today", "tomorrow" or "in 12 days".
   A title that has no date or synopsis shows no empty line, and a row is still shown when the genres could
@@ -22,7 +28,9 @@ best-effort basis; add them as Seerr (see
 - The app-wide search also shows Seerr results, with their status (waiting for approval, processing,
   partly available, available, and so on).
 - A title page names the director (or the creators of a series) and the cast. A name opens a person page
-  with what that person did, marked by state; no photo of a person is shown. A movie in a collection links
+  with what that person did, marked by state. Each name has the person's round photo beside it, and the
+  person page a larger portrait; a person without a picture, a picture that does not load, or third-party
+  artwork turned off in Settings shows a person icon and asks for no picture. A movie in a collection links
   to the collection, with each part marked by state. **Similar titles** and **Recommended titles** open on
   the page and read the server only when you open them. A server that is too old to have one of these says
   so; the rest of the page stays.
@@ -82,6 +90,8 @@ When your account may, **Discover** also has **Requests** and **Issues** tabs. A
 approved (asks first; it is sent to Radarr or Sonarr at once), declined (asks first), retried (asks first) or deleted (asks first; files and downloads stay). The app says what the server answered. Issues can
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
+
+On the Seerr service page the counts open the list. **Waiting for approval**, **Approved or processing**, **Available** and **Failed**, and the line "N requests are waiting for your approval", are buttons with an arrow: each opens **Requests** already on that state, for the same requests the count counted (your own, or everyone's). A count of nothing is not a button. **Declined** is not a button either, because Seerr's list has no filter for declined requests, so the page never opens a list that would show something else; open **Requests** and read the declined ones by the chip **All**. The count on the page is from the last read: if the list ends with another number of requests, a line above the filters says how many the page counted and how many the list shows, and when you come back the page reads its counts again. The line "N issues are open" opens **Issues** on **Open**.
 
 The **Issues** list has chips for **Open** (orange, with an alert icon), **Resolved** (green, with a check
 icon) and **All**, each with how many issues it holds, and a sort by when the issue was added or last

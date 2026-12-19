@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/text_fits.dart';
 
@@ -64,7 +67,7 @@ Finder _chip(String label) => find.widgetWithText(ChoiceChip, label);
 bool _selected(WidgetTester tester, String label) =>
     tester.widget<ChoiceChip>(_chip(label)).selected;
 
-Future<void> _open(
+Future<GoRouter> _open(
   WidgetTester tester,
   FakeSeerr server, {
   Size size = const Size(400, 2000),
@@ -109,6 +112,21 @@ void main() {
         ),
         findsNothing,
       );
+    });
+
+    testWidgets('opened from the open count, show the open ones again', (
+      tester,
+    ) async {
+      final server = _Server();
+      final router = await _open(tester, server);
+      await _choose(tester, 'Resolved: 1');
+      expect(_selected(tester, 'Resolved: 1'), isTrue);
+
+      unawaited(router.push<void>('/instances/i1/seerr/issues?state=open'));
+      await tester.pumpAndSettle();
+
+      expect(_selected(tester, 'Open: 4'), isTrue);
+      expect(_selected(tester, 'Resolved: 1'), isFalse);
     });
 
     testWidgets('name open and resolved with a word, an icon and a tone', (

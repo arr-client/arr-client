@@ -438,3 +438,19 @@ class ListingScaffold<T> extends StatelessWidget {
     );
   }
 }
+
+class ChoosingPage extends StatelessWidget {
+  const ChoosingPage({required this.title, super.key});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: Center(
+      child: CircularProgressIndicator(
+        semanticsLabel: UiLocalizations.of(context).loading,
+      ),
+    ),
+  );
+}

@@ -9,7 +9,37 @@ import '../adapters/extras.dart';
 import 'seerr_source.dart';
 import 'title_news.dart';
 
-typedef DiscoverQuery = ({DiscoveryCategory category, String term});
+typedef DiscoverQuery = ({
+  DiscoveryCategory category,
+  String term,
+  DiscoveryMediaType? mediaType,
+  DiscoveryFacet? facet,
+});
+
+typedef FacetStart = ({DiscoveryMediaType mediaType, DiscoveryFacet facet});
+
+typedef DiscoverScope = ({SeerrSource source, FacetStart? start});
+
+DiscoverQuery categoryQuery(DiscoveryCategory category, {String term = ''}) =>
+    (category: category, term: term, mediaType: null, facet: null);
+
+DiscoverQuery facetQuery(DiscoveryMediaType mediaType, DiscoveryFacet facet) =>
+    (
+      category: DiscoveryCategory.trending,
+      term: '',
+      mediaType: mediaType,
+      facet: facet,
+    );
+
+final class GenreList {
+  const GenreList({this.facets, this.reading = false, this.failure});
+
+  final List<DiscoveryFacet>? facets;
+
+  final bool reading;
+
+  final ServiceFailure? failure;
+}
 
 final class TitleRead {
   const TitleRead({
@@ -44,6 +74,8 @@ final class DiscoverState {
     this.rules,
     this.hide,
     this.genres = const {},
+    this.genreLists = const {},
+    this.genresOpen = false,
   });
 
   final DiscoverQuery query;
@@ -74,8 +106,13 @@ final class DiscoverState {
 
   final Map<DiscoveryMediaType, Map<int, String>> genres;
 
+  final Map<DiscoveryMediaType, GenreList> genreLists;
+
+  final bool genresOpen;
+
   bool get upcoming =>
       query.term.isEmpty &&
+      query.facet == null &&
       (query.category == DiscoveryCategory.upcomingMovies ||
           query.category == DiscoveryCategory.upcomingSeries);
 
@@ -106,6 +143,8 @@ final class DiscoverState {
     HideRules? rules,
     bool? hide,
     Map<DiscoveryMediaType, Map<int, String>>? genres,
+    Map<DiscoveryMediaType, GenreList>? genreLists,
+    bool? genresOpen,
   }) => DiscoverState(
     query: query,
     listing: listing,
@@ -121,6 +160,8 @@ final class DiscoverState {
     rules: rules ?? this.rules,
     hide: hide ?? this.hide,
     genres: genres ?? this.genres,
+    genreLists: genreLists ?? this.genreLists,
+    genresOpen: genresOpen ?? this.genresOpen,
   );
 }
 
@@ -129,14 +170,16 @@ final discoverClockProvider = Provider<DateTime Function()>(
 );
 
 final discoverProvider = NotifierProvider.autoDispose
-    .family<DiscoverController, DiscoverState, SeerrSource>(
+    .family<DiscoverController, DiscoverState, DiscoverScope>(
       DiscoverController.new,
     );
 
 final class DiscoverController extends Notifier<DiscoverState> {
-  DiscoverController(this.source);
+  DiscoverController(this.scope);
 
-  final SeerrSource source;
+  final DiscoverScope scope;
+
+  SeerrSource get source => scope.source;
 
   var _load = 0;
 
@@ -155,8 +198,11 @@ final class DiscoverController extends Notifier<DiscoverState> {
     final sends = source.requests.sends.listen(_sent);
     ref.onDispose(() => unawaited(sends.cancel()));
     Future.microtask(refresh);
+    final start = scope.start;
     return DiscoverState(
-      query: (category: DiscoveryCategory.trending, term: ''),
+      query: start == null
+          ? categoryQuery(DiscoveryCategory.trending)
+          : facetQuery(start.mediaType, start.facet),
       listing: Object(),
       loading: true,
     );
@@ -172,8 +218,88 @@ final class DiscoverController extends Notifier<DiscoverState> {
       rules: state.rules,
       hide: state.hide,
       genres: state.genres,
+      genreLists: state.genreLists,
+      genresOpen: state.genresOpen,
     );
     await refresh();
+  }
+
+  Future<void> toggleGenres() async {
+    final open = !state.genresOpen;
+    _keep(genresOpen: open);
+    if (open) await _readGenreLists();
+  }
+
+  Future<void> retryGenres(DiscoveryMediaType type) async {
+    if (state.genreLists[type]?.reading ?? false) return;
+    await _readGenres(type, visible: true);
+  }
+
+  Future<void> _readGenreLists() async {
+    for (final type in DiscoveryMediaType.values) {
+      if (!ref.mounted || !state.genresOpen) return;
+      final known = state.genreLists[type];
+      if (known?.facets != null || (known?.reading ?? false)) continue;
+      await _readGenres(type, visible: true);
+    }
+  }
+
+  void _keep({
+    Map<DiscoveryMediaType, Map<int, String>>? genres,
+    Map<DiscoveryMediaType, GenreList>? genreLists,
+    bool? genresOpen,
+  }) {
+    state = state._with(
+      genres: genres,
+      genreLists: genreLists,
+      genresOpen: genresOpen,
+      failure: state.failure,
+      loading: state.loading,
+      loadingMore: state.loadingMore,
+      moreFailure: state.moreFailure,
+    );
+  }
+
+  Future<void> _readGenres(
+    DiscoveryMediaType type, {
+    required bool visible,
+  }) async {
+    if (visible) {
+      _keep(
+        genreLists: {
+          ...state.genreLists,
+          type: GenreList(
+            facets: state.genreLists[type]?.facets,
+            reading: true,
+          ),
+        },
+      );
+    }
+    final answer = await source.guard(() => source.discovery.genres(type));
+    if (!ref.mounted) return;
+    switch (answer) {
+      case Ok(:final value):
+        _keep(
+          genres: {
+            ...state.genres,
+            type: {for (final genre in value) genre.id: genre.name},
+          },
+          genreLists: {
+            ...state.genreLists,
+            type: GenreList(facets: List.unmodifiable(value)),
+          },
+        );
+      case Err(:final error):
+        _genresAsked.remove(type);
+        if (visible) {
+          _keep(
+            genreLists: {
+              ...state.genreLists,
+              type: GenreList(failure: error),
+            },
+          );
+        }
+    }
   }
 
   void hideListed({required bool hide}) => state = state._with(
@@ -221,24 +347,8 @@ final class DiscoverController extends Notifier<DiscoverState> {
     _genresAsked.addAll(wanted);
     await Future.wait([
       for (final type in wanted)
-        source.guard(() => source.titles.genres(type)).then((answer) {
-          if (!ref.mounted) return;
-          switch (answer) {
-            case Ok(:final value):
-              state = state._with(
-                genres: {
-                  ...state.genres,
-                  type: {for (final genre in value) genre.id: genre.name},
-                },
-                failure: state.failure,
-                loading: state.loading,
-                loadingMore: state.loadingMore,
-                moreFailure: state.moreFailure,
-              );
-            case Err():
-              _genresAsked.remove(type);
-          }
-        }),
+        if (state.genreLists[type]?.facets == null)
+          _readGenres(type, visible: false),
     ]);
   }
 
@@ -357,11 +467,17 @@ final class DiscoverController extends Notifier<DiscoverState> {
   }
 
   ServiceResult<ResultPage<DiscoveryTitle>> _read(int page) {
-    final (:category, :term) = state.query;
+    final (:category, :term, :mediaType, :facet) = state.query;
     return source.guard(
-      () => term.isEmpty
-          ? source.discovery.discover(category, page: page)
-          : source.discovery.search(term, page: page),
+      () => switch ((term, mediaType, facet)) {
+        ('', final type?, final chosen?) => source.discovery.browse(
+          type,
+          chosen,
+          page: page,
+        ),
+        ('', _, _) => source.discovery.discover(category, page: page),
+        _ => source.discovery.search(term, page: page),
+      },
     );
   }
 
