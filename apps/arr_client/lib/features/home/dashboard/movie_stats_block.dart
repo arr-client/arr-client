@@ -119,6 +119,8 @@ class CountTile extends StatelessWidget {
     this.state,
     this.icon,
     this.detail,
+    this.onTap,
+    this.tapHint,
     super.key,
   });
 
@@ -127,6 +129,8 @@ class CountTile extends StatelessWidget {
   final String label;
   final int count;
   final String? detail;
+  final VoidCallback? onTap;
+  final String? tapHint;
 
   @override
   Widget build(BuildContext context) {
@@ -136,50 +140,74 @@ class CountTile extends StatelessWidget {
         tone?.container ?? theme.colorScheme.surfaceContainerHigh;
     final text = tone?.onContainer ?? theme.colorScheme.onSurface;
     final accent = tone?.accent ?? theme.colorScheme.onSurfaceVariant;
-    return MergeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(color: text),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Icon(
-                      icon ?? state!.stateIcon,
-                      size: MediaQuery.textScalerOf(context).scale(20),
-                      color: accent,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          NumberFormat.decimalPattern(
-                            Localizations.localeOf(context).toString(),
-                          ).format(count),
-                          style: theme.textTheme.headlineSmall,
-                        ),
-                        Text(label, style: theme.textTheme.titleSmall),
-                        if (detail != null)
-                          Text(detail!, style: theme.textTheme.bodySmall),
-                      ],
-                    ),
-                  ),
-                ],
+    final tap = onTap;
+    final body = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: text),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  icon ?? state!.stateIcon,
+                  size: MediaQuery.textScalerOf(context).scale(20),
+                  color: accent,
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      NumberFormat.decimalPattern(
+                        Localizations.localeOf(context).toString(),
+                      ).format(count),
+                      style: theme.textTheme.headlineSmall,
+                    ),
+                    Text(label, style: theme.textTheme.titleSmall),
+                    if (detail != null)
+                      Text(detail!, style: theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              if (tap != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(
+                    Icons.chevron_right,
+                    size: MediaQuery.textScalerOf(context).scale(20),
+                    color: accent,
+                  ),
+                ),
+            ],
           ),
+        ),
+      ),
+    );
+    return MergeSemantics(
+      child: Semantics(
+        button: tap != null,
+        onTapHint: tapHint,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: tap == null
+              ? body
+              : Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: tap,
+                    child: body,
+                  ),
+                ),
         ),
       ),
     );

@@ -167,5 +167,25 @@ void main() {
       '/instances/i1/seerr/requests',
     );
     expect(requests(http).issuesRoute().location, '/instances/i1/seerr/issues');
+    expect(
+      requests(http).issuesRoute(openOnly: true).location,
+      '/instances/i1/seerr/issues?state=open',
+    );
+    expect(
+      requests(http)
+          .requestsRoute(
+            state: RequestStateFilter.failed,
+            scope: RequestScope.own,
+            counted: 2,
+          )
+          .location,
+      '/instances/i1/seerr/requests?state=failed&scope=own&counted=2',
+    );
+    expect(
+      requests(http)
+          .requestsRoute(scope: RequestScope.own, counted: 2)
+          .location,
+      '/instances/i1/seerr/requests',
+    );
   });
 }

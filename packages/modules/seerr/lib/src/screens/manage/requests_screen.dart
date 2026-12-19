@@ -23,12 +23,38 @@ import 'manage_rules.dart';
 import 'request_filter_bar.dart';
 import 'send_change.dart';
 
+RequestChoices? openedRequests(Map<String, String> parameters) {
+  final state = RequestStateFilter.values
+      .asNameMap()[parameters[requestStateParameter]];
+  if (state == null) return null;
+  final filter = switch (state) {
+    RequestStateFilter.pending => RequestFilter.pending,
+    RequestStateFilter.processing => RequestFilter.processing,
+    RequestStateFilter.available => RequestFilter.available,
+    RequestStateFilter.failed => RequestFilter.failed,
+  };
+  final owner = parameters[requestScopeParameter] == RequestScope.own.name
+      ? RequestOwner.mine
+      : RequestOwner.everyone;
+  return RequestChoices(filter: filter, owner: owner);
+}
+
 class RequestsScreen extends ConsumerStatefulWidget {
-  const RequestsScreen({required this.source, this.focus, super.key});
+  const RequestsScreen({
+    required this.source,
+    this.focus,
+    this.opened,
+    this.counted,
+    super.key,
+  });
 
   final SeerrSource source;
 
   final int? focus;
+
+  final RequestChoices? opened;
+
+  final int? counted;
 
   @override
   ConsumerState<RequestsScreen> createState() => _RequestsScreenState();
@@ -43,6 +69,63 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   var _stalled = false;
   var _widened = false;
   var _announce = false;
+  var _choosing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final opened = widget.opened;
+    if (opened != null && widget.focus == null) {
+      _choosing = true;
+      unawaited(
+        Future.microtask(() {
+          if (!mounted) return;
+          ref
+              .read(requestViewProvider(widget.source.instanceId).notifier)
+              .choose(opened);
+          setState(() => _choosing = false);
+        }),
+      );
+    }
+  }
+
+  Widget? _countNote(
+    SeerrLocalizations strings,
+    ViewState<Listing<MediaRequest>> state,
+    RequestView view,
+  ) {
+    final counted = widget.counted;
+    final opened = widget.opened;
+    if (counted == null || opened == null || view.choices != opened) {
+      return null;
+    }
+    if (state is! ViewData<Listing<MediaRequest>> || state.staleness != null) {
+      return null;
+    }
+    final listing = state.value;
+    if (listing.hasMore || listing.items.length == counted) return null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.info_outline,
+              size: MediaQuery.textScalerOf(context).scale(20),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              strings.requestsCountedDiffers(counted, listing.items.length),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _say(ViewState<Listing<MediaRequest>> state) {
     if (!_announce || state is! ViewData<Listing<MediaRequest>>) return;
@@ -369,6 +452,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
     final source = widget.source;
+    if (_choosing) return ChoosingPage(title: strings.requestsTitle);
     final state = ref.watch(requestListProvider(source));
     final view = ref.watch(requestViewProvider(source.instanceId));
     final query = view.choices.resolve(view.user);
@@ -387,7 +471,13 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
         _ => state,
       },
       controller: ref.read(requestListProvider(source).notifier),
-      header: RequestFilterBar(source: source),
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?_countNote(strings, state, view),
+          RequestFilterBar(source: source),
+        ],
+      ),
       forbiddenMessage: strings.requestsForbidden,
       rejectedMessage: strings.requestsRejected,
       rejectedLabel: strings.requestsShowAll,

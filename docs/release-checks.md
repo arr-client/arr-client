@@ -3979,6 +3979,10 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Speed, time left and the totals line.** With a Sonarr or Radarr and a qBittorrent in one profile and two torrents downloading, Home's Overview shows, above the Active downloads rows, "N downloading" (purple, downloading icon), the speed of both added up with "in all" and "first done in about M min" (the shortest time the client gives). Each row that matches a torrent shows the same "qBittorrent: 56% · Downloading" and speed lines as the Activity queue; a row no torrent matches shows the server's figures only. The same line heads the Activity queue. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the count is announced when it changes, the speed is not). 200%: [ ]. 300% at 320 dp (the line wraps): [ ].
 - [ ] **Stuck, failed and an unreadable client.** A failed entry is counted in "N need attention" (red with an error icon, orange with a warning icon when none failed) and not in "downloading". Stop qBittorrent: the rows keep the server's figures, the speed and time are gone from the line (never "0 B/s in all", also when a torrent reports no speed), and a notice says the live progress is unavailable with Retry. With no qBittorrent in the profile there is no speed word anywhere. TalkBack: [ ].
 
+## Seerr counts open the list (#810): device checklist
+
+- [ ] **Each count opens its list.** On the Seerr page with waiting, processing, available and failed requests, tap each count and the line "N requests are waiting for your approval": Requests opens with that chip selected, the rows are the same requests (own or everyone's, as the page says), and back returns to the page, which reads its counts again. A count of nothing and **Declined** are not buttons. The line "N issues are open" opens Issues on Open. Change a request on the web page before opening the list: the line above the filters says how many the page counted and how many the list shows. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("3, Waiting for approval, button, opens the list"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in

@@ -2,6 +2,8 @@ import 'quota.dart';
 
 enum RequestScope { everyone, own }
 
+enum RequestStateFilter { pending, processing, available, failed }
+
 final class RequestCounts {
   const RequestCounts({
     required this.pending,

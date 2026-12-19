@@ -163,11 +163,14 @@ class _Request implements RequestProvider {
   }) async => const Ok(ResultPage(items: [], page: 1, hasMore: false));
 
   @override
-  ModuleRoute requestsRoute() =>
-      ModuleRoute(instanceId: instanceId, path: '$module/items/requests');
+  ModuleRoute requestsRoute({
+    RequestStateFilter? state,
+    RequestScope? scope,
+    int? counted,
+  }) => ModuleRoute(instanceId: instanceId, path: '$module/items/requests');
 
   @override
-  ModuleRoute issuesRoute() =>
+  ModuleRoute issuesRoute({bool openOnly = false}) =>
       ModuleRoute(instanceId: instanceId, path: '$module/items/issues');
 
   @override

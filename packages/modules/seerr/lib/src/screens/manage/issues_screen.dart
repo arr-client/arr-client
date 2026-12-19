@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../adapters/issue_query.dart';
 import '../../l10n/generated/seerr_localizations.dart';
 import '../../routes.dart';
 import '../labels.dart';
@@ -23,14 +24,42 @@ String issueTitle(SeerrLocalizations strings, Issue issue) =>
       '${issue.mediaRef.tmdbId}',
     );
 
-class IssuesScreen extends ConsumerWidget {
-  const IssuesScreen({required this.source, super.key});
+class IssuesScreen extends ConsumerStatefulWidget {
+  const IssuesScreen({required this.source, this.openOnly = false, super.key});
 
   final SeerrSource source;
 
+  final bool openOnly;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<IssuesScreen> createState() => _IssuesScreenState();
+}
+
+class _IssuesScreenState extends ConsumerState<IssuesScreen> {
+  var _choosing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openOnly) {
+      _choosing = true;
+      unawaited(
+        Future.microtask(() {
+          if (!mounted) return;
+          ref
+              .read(issueViewProvider(widget.source.instanceId).notifier)
+              .choose(const IssueChoices());
+          setState(() => _choosing = false);
+        }),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final source = widget.source;
     final strings = SeerrLocalizations.of(context);
+    if (_choosing) return ChoosingPage(title: strings.issuesTitle);
     final state = ref.watch(issueListProvider(source));
     final choices = ref.watch(issueViewProvider(source.instanceId));
     final permitted = switch (state) {

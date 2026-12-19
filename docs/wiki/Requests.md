@@ -83,6 +83,8 @@ approved (asks first; it is sent to Radarr or Sonarr at once), declined (asks fi
 be commented on, resolved or reopened, and you can report one from a title. Home shows requests
 waiting for approval and your own requests.
 
+On the Seerr service page the counts open the list. **Waiting for approval**, **Approved or processing**, **Available** and **Failed**, and the line "N requests are waiting for your approval", are buttons with an arrow: each opens **Requests** already on that state, for the same requests the count counted (your own, or everyone's). A count of nothing is not a button. **Declined** is not a button either, because Seerr's list has no filter for declined requests, so the page never opens a list that would show something else; open **Requests** and read the declined ones by the chip **All**. The count on the page is from the last read: if the list ends with another number of requests, a line above the filters says how many the page counted and how many the list shows, and when you come back the page reads its counts again. The line "N issues are open" opens **Issues** on **Open**.
+
 The **Issues** list has chips for **Open** (orange, with an alert icon), **Resolved** (green, with a check
 icon) and **All**, each with how many issues it holds, and a sort by when the issue was added or last
 changed. It opens on Open. An account that may see every issue gets the server's counts; an account that
