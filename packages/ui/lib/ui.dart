@@ -20,6 +20,8 @@ export 'src/releases/release_sort_button.dart';
 export 'src/releases/release_text.dart';
 export 'src/theme/arr_theme.dart';
 export 'src/theme/chart_palette.dart';
+export 'src/theme/cinema_colors.dart';
+export 'src/theme/cinema_text.dart';
 export 'src/theme/item_state_colors.dart';
 export 'src/theme/service_status_colors.dart';
 export 'src/widgets/action_outcome.dart';

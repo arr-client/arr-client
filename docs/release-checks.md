@@ -4041,6 +4041,10 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 - [ ] **Each count opens its list.** On the Seerr page with waiting, processing, available and failed requests, tap each count and the line "N requests are waiting for your approval": Requests opens with that chip selected, the rows are the same requests (own or everyone's, as the page says), and back returns to the page, which reads its counts again. A count of nothing and **Declined** are not buttons. The line "N issues are open" opens Issues on Open. Change a request on the web page before opening the list: the line above the filters says how many the page counted and how many the list shows. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("3, Waiting for approval, button, opens the list"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 
+## Cinematic dark surfaces (discovery-first slice 3): device checklist
+
+- [ ] **Darker surfaces, same screens.** Open Home, a service page, a library list, a title page and Settings in the dark theme and in true black: the background is near black (pure black in true black), cards and sheets are a step lighter and still separate from the background, all text is readable, and every state keeps its word and its icon beside its colour. Light is unchanged. With dynamic colour on, the surfaces are the wallpaper's as before. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
