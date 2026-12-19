@@ -483,7 +483,10 @@ void main() {
         );
         final container = ProviderContainer();
         addTearDown(container.dispose);
-        final list = container.listen(discoverProvider(source), (_, _) {});
+        final list = container.listen(
+          discoverProvider((source: source, start: null)),
+          (_, _) {},
+        );
         final page = container.listen(
           titleProvider((source, wanted)),
           (_, _) {},

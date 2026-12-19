@@ -3916,6 +3916,14 @@ version and the commit beside it; leave a box empty if you did not run the step.
   and 300% text the names wrap and nothing is cut. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one button per
   poster: name, type, year, state). 200%: [ ].
 
+- [ ] **Seerr Discover by genre, studio and network (#806).** On Discover open the **Genres** chip: Movie
+  genres and Series genres appear (one read each); choose one and its titles list with their state chips,
+  **Show more** and refresh keep the choice, the selected chip "Genre: name" returns to the usual lists. On a
+  title page tap a genre, a studio (movie) and a network (series): Discover opens on that list. A server that
+  lacks a list says it does not offer it; stop the server and open Genres: the message has **Retry**.
+  Artwork off: initials, no images. Themes: [ ], [ ], [ ]. TalkBack: [ ] (chips named, selected state
+  announced). 200%: [ ]. 300%: [ ].
+
 ## Search from a calendar row (#714): device checklist
 
 - [ ] **Search from a calendar row (#714).** In the agenda, the month list, the week guide and Upcoming on Home, press and hold a missing episode: a menu offers Search and Interactive search; Search says the service accepted it, Interactive search opens the release page; a downloaded, unaired or not monitored episode offers no menu; a missing movie of Radarr does the same. With the server stopped, Search says why it failed. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].

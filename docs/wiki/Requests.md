@@ -7,6 +7,12 @@ best-effort basis; add them as Seerr (see
 ## Ask for a title
 
 - **Discover**, **Browse** lists Trending, Popular and Upcoming titles and has a search.
+- The **Genres** chip under the lists opens two rows of genre chips, Movie genres and Series genres, read from the
+  server once when you open them. Choose one to list its titles in the same rows or grid, with the same state
+  chips and **Show more**; a selected chip such as "Genre: Drama" takes you back to the usual lists. On a title page
+  the genres, the studios of a movie and the networks of a series are buttons that open the same list. A genre
+  list that cannot be read says so with **Retry** and the usual lists keep working; a server that does not have a
+  list says it does not offer it. The hide switch below applies to these lists too, and not to a search.
 - Each row shows the release date (the first air date of a series) with a calendar icon, up to two lines of
   the synopsis and the first two genres. On Upcoming the date also says "today", "tomorrow" or "in 12 days".
   A title that has no date or synopsis shows no empty line, and a row is still shown when the genres could

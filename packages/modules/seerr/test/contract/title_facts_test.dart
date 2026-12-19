@@ -47,10 +47,33 @@ void main() {
         expect(facts.runtimeMinutes, 152);
         expect(facts.status, TitleStatus.released);
         expect(facts.releaseDate, DateTime(2008, 7, 16));
-        expect(facts.genres, [
-          for (final genre in wire['genres']! as List<Object?>)
-            (genre! as Map<String, Object?>)['name'],
-        ]);
+        expect(
+          [for (final genre in facts.genres) (genre.id, genre.name)],
+          [
+            for (final genre in wire['genres']! as List<Object?>)
+              (
+                (genre! as Map<String, Object?>)['id'],
+                (genre as Map<String, Object?>)['name'],
+              ),
+          ],
+        );
+        expect(facts.genres.map((genre) => genre.kind).toSet(), {
+          DiscoveryFacetKind.genre,
+        });
+        expect(
+          [for (final studio in facts.studios) (studio.id, studio.name)],
+          [
+            for (final company in wire['productionCompanies']! as List<Object?>)
+              (
+                (company! as Map<String, Object?>)['id'],
+                (company as Map<String, Object?>)['name'],
+              ),
+          ],
+        );
+        expect(facts.studios.map((studio) => studio.kind).toSet(), {
+          DiscoveryFacetKind.studio,
+        });
+        expect(facts.networks, isEmpty);
         expect(facts.backdrop?.type, MediaImageType.fanart);
         expect(
           facts.backdrop?.instancePath ?? facts.backdrop?.remoteUrl?.path,
@@ -87,8 +110,52 @@ void main() {
           DateTime.parse(wire['firstAirDate']! as String),
         );
         expect(facts.genres, isNotEmpty);
+        expect(facts.studios, isEmpty);
+        expect(
+          [
+            for (final network in facts.networks)
+              (network.kind, network.id, network.name),
+          ],
+          [
+            for (final network in wire['networks']! as List<Object?>)
+              (
+                DiscoveryFacetKind.network,
+                (network! as Map<String, Object?>)['id'],
+                (network as Map<String, Object?>)['name'],
+              ),
+          ],
+        );
+        expect(facts.networks, isNotEmpty);
         expect(facts.backdrop, isNotNull);
       });
+
+      test(
+        'on an edited copy, drops a facet without an id or a name and a repeat',
+        () async {
+          final facts = await _read(
+            product,
+            _film,
+            'movie_credits',
+            change: (wire) => {
+              ...wire,
+              'genres': [
+                {'id': 1, 'name': 'First'},
+                {'id': 1, 'name': 'Again'},
+                {'id': 'x', 'name': 'Odd'},
+                {'id': 2},
+                {'id': 3, 'name': '  '},
+                {'id': 4, 'name': 'Fourth'},
+              ],
+              'productionCompanies': [
+                for (var id = 0; id < 40; id++)
+                  {'id': id, 'name': 'Studio $id'},
+              ],
+            },
+          );
+          expect(facts.genres.map((genre) => genre.id), [1, 4]);
+          expect(facts.studios, hasLength(maxTitleFacets));
+        },
+      );
     });
   }
 
