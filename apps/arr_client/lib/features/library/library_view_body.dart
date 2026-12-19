@@ -658,6 +658,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             onSearch: search(entry),
             selected: marked(entry),
             current: open(entry),
+            now: now,
           );
         },
       );
@@ -694,6 +695,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
             onLongPress: longPress(entry),
             selected: marked(entry),
             current: open(entry),
+            now: now,
           );
         },
       );
@@ -752,6 +754,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 onLongPress: longPress(entry),
                 selected: marked(entry),
                 current: open(entry),
+                now: now,
               );
             },
           ),

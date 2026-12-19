@@ -590,6 +590,7 @@ void main() {
       );
       expect(saved.of(LibraryLayout.grid, kind: MediaKind.movie).shown, {
         LibraryDetail.title,
+        LibraryDetail.next,
         LibraryDetail.runtime,
       });
       expect(
@@ -1158,6 +1159,10 @@ void main() {
           tester.getSize(find.byType(LibraryGridTile).first).width,
           showsInstance: false,
           kind: MediaKind.movie,
+          display: LibraryDisplay.defaultsFor(
+            LibraryLayout.grid,
+            kind: MediaKind.movie,
+          ),
         ),
       );
       await app.stop(tester);
