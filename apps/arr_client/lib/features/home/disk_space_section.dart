@@ -32,7 +32,7 @@ class DiskSpaceSection extends ConsumerWidget {
         for (final answer in answers)
           if (answer.value case final disks?) ...[
             if (answers.length > 1) HomeSubheading(answer.name),
-            for (final disk in disks) _DiskTile(disk: disk),
+            for (final disk in disks) DiskSpaceTile(disk: disk),
             if (disks.isEmpty) HomeNote(strings.homeNoDisks),
           ],
       ],
@@ -40,8 +40,8 @@ class DiskSpaceSection extends ConsumerWidget {
   }
 }
 
-class _DiskTile extends StatelessWidget {
-  const _DiskTile({required this.disk});
+class DiskSpaceTile extends StatelessWidget {
+  const DiskSpaceTile({required this.disk, super.key});
 
   final DiskSpace disk;
 

@@ -36,6 +36,13 @@ class SettingsScreen extends StatelessWidget {
                 subtitle: Text(strings.notificationSettingsSummary),
                 onTap: () => context.go(notificationSettingsLocation),
               ),
+              ListTile(
+                contentPadding: padding,
+                leading: const Icon(Icons.monitor_heart_outlined),
+                title: Text(strings.serviceHealthTitle),
+                subtitle: Text(strings.serviceHealthSummary),
+                onTap: () => context.go(serviceHealthLocation),
+              ),
               ThirdPartyArtworkTile(contentPadding: padding),
               ClearCacheTile(contentPadding: padding),
               const Divider(),

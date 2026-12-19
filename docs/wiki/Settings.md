@@ -16,6 +16,13 @@
   device default. These choices are not part of an export, so a restored backup starts with the
   defaults.
 - **Notifications**: see [Notifications](Notifications).
+- **Service health**: one quiet page that gathers what your services report as wrong, so it is not
+  scattered over the rest of the app. Each service has its own section: whether it can be reached
+  or needs you to sign in again, its health checks (with the level in words), its disks, the downloads
+  that failed or are stuck (a tap opens Activity) and, for a torrent client, the torrents with an error
+  or not moving. Something that could not be read says so; it is never shown as "no problems". The page
+  reads the health checks and disks when you open it, and asks nothing more than Home does; the
+  pull-down and the refresh button read them again.
 - **Artwork from public sites**: some pictures, such as posters of titles you have not added, come
   from public sites your services name, usually `image.tmdb.org`. Those sites see your IP address and
   what you load. Turn it off here.

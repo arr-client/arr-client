@@ -45,6 +45,7 @@ var _activityVisits = 0;
 const notificationSettingsPath = 'notifications';
 const diagnosticLogPath = 'diagnostic-log';
 const aboutPath = 'about';
+const serviceHealthPath = 'service-health';
 
 const licensesPath = 'licenses';
 const backupPath = 'backup';
@@ -56,6 +57,9 @@ final diagnosticLogLocation =
     '${moreLocation(MoreEntry.settings)}/$diagnosticLogPath';
 
 final backupLocation = '${moreLocation(MoreEntry.settings)}/$backupPath';
+
+final serviceHealthLocation =
+    '${moreLocation(MoreEntry.settings)}/$serviceHealthPath';
 
 final aboutLocation = '${moreLocation(MoreEntry.settings)}/$aboutPath';
 
