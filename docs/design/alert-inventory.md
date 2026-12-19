@@ -36,7 +36,7 @@ Home opens on the Services view by default (`packages/core/lib/src/preferences/p
 |---|---|---|---|---|---|
 | H1 | **Needs attention band** (`AttentionBand`), filled red or orange box, `priority_high`, live region, up to 5 rows then "N more" | `app/features/home/attention_band.dart`, data `attention_data.dart`; top of both Home views | Always shown when a service is enabled: green "Everything is working, read at 12:04", grey "Checking your services", or rows below | Always on, no setting | **Remove** from Home. The whole band moves to Service health. The green "everything is working" line goes too (it is reassurance noise). |
 | H1a | row "Signed out" (red, `no_accounts`, "Fix sign-in") | band | key refused or permission denied | always | **Keep**, as one row in the Home services strip: "Sign in again to {service}". The user must act or nothing from that service loads. |
-| H1b | row "Cannot be reached" (red, `cloud_off`, Try again) | band | connection offline | always | **Quiet**: the service's mark in the strip gets the dim dot and "Not reachable". Its rails are left out. |
+| H1b | row "Cannot be reached" (red, `cloud_off`, Try again) | band | connection offline | always | **Quiet**: the service's mark in the strip gets the dim dot and "Not reachable"; its rails are left out, and the Tonight feed has one quiet line with the reason ("Sonarr is not reachable, so its shows are missing here"; for an untrusted or changed certificate, "review it") that opens the service page or certificate review (section 9). |
 | H1c | row "Could not be read" (orange, `sync_problem`) | band | any failed read (health, queue, request board, client board) | always | **Health**. |
 | H1d | row "N health errors" (red) and "N health warnings" (orange) | band | server health checks: update available, indexer failures, download client unavailable, root folder missing, proxy, and the app's own: qBittorrent disconnected, firewalled, free space under 5 GiB (`packages/modules/qbittorrent/lib/src/adapters/health.dart`, `lowDiskSpaceBytes`), Seerr cannot reach a Radarr or Sonarr (`seerr/lib/src/adapters/board.dart`), every Bazarr health item as a warning | always | **Health**. |
 | H1e | row "N torrents with an error" (red) | band | qBittorrent `ClientSummary.errored` | always | **Health**. |
@@ -129,6 +129,18 @@ purpose), but it leads with content and trouble moves to a single quiet "Service
 | G8 | `AutoRetry`: re-reads after unreachable, DNS and server errors on resume, on becoming current, on network change, every minute | `ui/widgets/auto_retry.dart` | failed reads | **Keep** (invisible and good). |
 | G9 | `CountBadge` | `ui/widgets/count_badge.dart` | filter counts only | not an alert; keep. |
 
+### 6.1 Other screens
+
+| # | Surface | Where | Trigger | Recommendation |
+|---|---|---|---|---|
+| O1 | **Search failures**: a filled `surfaceContainerHigh` strip listing each service whose search failed, each with `error_outline` in `colorScheme.error`, the failure text in a live region, and Retry | `app/features/search/search_failures.dart`, shown by `search_screen.dart` | a service's search failed while others answered | **Quiet**: one `textMuted` line under the results, "Not searched: Sonarr (not reachable)", Retry kept as a text button, no fill, not a live region (the results themselves are announced). |
+| O2 | **Calendar service notices**: `ServiceNotice` strip ("Saved data from N minutes ago" or the failure, with Retry) above the calendar | `app/features/calendar/calendar_page.dart` with `calendar_tiles.dart` (`ServiceNotice`) | a calendar read is old or failed | **Quiet**: `ReadStamp` in the app bar; a failed service is one `textMuted` line with Retry. |
+| O3 | Calendar **live regions** in the week, month and day headers | `app/features/calendar/week_view.dart`, `month_view.dart`, `downloaded_view.dart` | the shown week, month or day changes | **Not an alert**: they announce the new date range after the user pages. Keep. |
+| O4 | **Manual import status**: `notice` cards (`surfaceContainerHigh`, live region) for sending, sent, failed or unknown outcomes and failed reads with Retry; an `alert` card in `errorContainer` with `error_outline` when files were deleted but not imported (`manualImportLoss`) | `app/features/activity/manual_import/import_status.dart` | the outcome of a manual import the user started, and its reads | **Keep** the outcome notices (they answer the user's action) and the loss card (files were lost: the user must know, and may act). **Quiet** the read failures (`textMuted`, Retry kept). |
+| O5 | **Connection test result** when adding or editing a service: a panel with `error_outline` in `colorScheme.error` and the reason, "Review certificate" for an untrusted or changed certificate; a live-region progress while testing | `app/features/onboarding/test_result.dart` | the user pressed Test or Save | **Keep**: it answers the user's action and the user must act to continue. |
+| O6 | **Backup export and import notices**: `CertificateWarning` with `danger: true` in a live region for a refused file, an import that changes trust, or an export problem; the plain-export notice; a live-region progress | `app/features/settings/backup/export_screen.dart`, `import_screen.dart`, `backup_page.dart`, `trust_warnings.dart`, `app/features/onboarding/certificate/certificate_widgets.dart` | the user exports or imports a backup | **Keep**: security warnings about a step the user is taking. |
+| O7 | Selection bar count and library search progress (live regions) | `app/features/library/manage/selection_bar.dart`, `search_progress.dart` | the user selects items or runs a search | **Not alerts**: progress and counts of the user's own action. Keep. |
+
 ## 7. Notifications (local, on the device)
 
 All are local: no push server, no FCM. One periodic worker, `notification-check`, every 15 minutes
@@ -137,18 +149,20 @@ only while at least one subscription is on. **Every kind is off by default**
 (`NotificationSubscriptions.enabled` defaults to `false`, `packages/core/lib/src/storage/database.dart`),
 per instance and per kind, switched in Settings > Notifications
 (`app/features/settings/notifications/`). The first check after turning one on only takes a baseline.
-All channels are created with the plugin's default importance (sound and heads-up as the system
-decides), no importance set (`app/app/background/device_notifications.dart`). Wording is in
+`createChannels` in `app/app/background/device_notifications.dart` sets no importance, so every
+channel has the plugin's default, `Importance.defaultImportance`: Android plays the sound but does
+not show a heads-up pop-up. Android never lowers the importance of a channel that already exists, so
+making a kind quieter needs a new channel id (slice 2 of discovery-first). Wording is in
 `app/app/background/notice_wording.dart` and `app/src/l10n/app_en.arb`.
 
 | # | Kind (channel id, channel name) | Trigger | Title | Default | Recommendation |
 |---|---|---|---|---|---|
 | N1 | `imported`, "Imports" | an import in the history since the last check (any service with history) | "Imported", body the raw release or item title | off | **Keep**, reworded as content ("Ready to watch: {title}", the title from the item, never the release name). It answers "what can I watch tonight". |
-| N2 | `downloadProblem`, "Download problems" | a queue entry that needs attention (stalled, warning, error, download client unavailable, import blocked) or a failed download in the history, new or rising from warning to error | "Download needs attention" | off | **Health**: listed under a "Service health" group below the content kinds, channel importance low (no sound, no heads-up). If the owner turned it on, offer once to turn it off (open question 3 of discovery-first). |
-| N3 | `healthIssue`, "Server health" | a server health check at warning or error that is new or gets worse | "Server warning" / "Server error", body the health wording | off | **Health**, as N2. |
+| N2 | `downloadProblem`, "Download problems" | a queue entry that needs attention (stalled, warning, error, download client unavailable, import blocked) or a failed download in the history, new or rising from warning to error | "Download needs attention" | off | **Health**: listed under a "Service health" group below the content kinds, posted to a new channel `downloadProblemQuiet` created with `Importance.low` (no sound, no heads-up); the old `downloadProblem` channel is deleted, with any per-channel settings the owner gave it. The subscription itself is kept. If the owner turned it on, offer once to turn it off (open question 3 of discovery-first). |
+| N3 | `healthIssue`, "Server health" | a server health check at warning or error that is new or gets worse | "Server warning" / "Server error", body the health wording | off | **Health**, as N2: new channel `healthIssueQuiet`, old `healthIssue` deleted. |
 | N4 | `pendingRequest`, "Requests to approve" | a new pending Seerr request, for an approver | "New request", "{title}, requested by {user}" | off | **Keep** (someone is waiting on the owner). Content wording. |
 | N5 | `ownRequestUpdate`, "Your requests" | one of your requests approved, declined, available, completed, partly available | "Request approved", "Request declined", "Now available", "Request completed", "Partly available" | off | **Keep**; "Now available" is the best content notification the app has. |
-| N6 | `failedRequest`, "Failed requests" | Seerr could not send a request to Radarr or Sonarr | "Request failed", "{title}: Seerr could not send it to {server}" | off | **Health**, as N2. |
+| N6 | `failedRequest`, "Failed requests" | Seerr could not send a request to Radarr or Sonarr | "Request failed", "{title}: Seerr could not send it to {server}" | off | **Health**, as N2: new channel `failedRequestQuiet`, old `failedRequest` deleted. |
 | N7 | `summary`, "Several events" | more than 5 notices of one service in one check | "{count} new events", "Open the app to see them." | follows the others | **Keep**; open Home instead of history. |
 
 The settings screen's own snackbars (`changeFailed`, `notificationsStillNotAllowed`,
@@ -177,11 +191,29 @@ None of that needs alert styling. The quiet pattern:
 | One service unreachable | Others are unaffected (as now); its mark in the services strip has the dim dot and "Not reachable". |
 | Signed out | The one visible exception (section 1, H1a). |
 
-## 9. Summary
+## 9. The trade
+
+Removing the Activity badge (A1) and the queue alerts box (A2), and turning an unreachable or
+untrusted service into a dim dot (H1b, H2), removes the only prompts the app gives today for a
+download stuck as "Needs manual import" or "Import blocked", and for "why is Home empty". This is
+deliberate. What remains, so the owner can always find why content is missing (discovery-first
+section 7.1, slices 5 and 6):
+
+- Activity keeps a quiet "Needs a look" filter chip with a plain count, first in the filter row when
+  above 0, counting what A2 counts today.
+- A title whose download needs attention says so in words on its page ("Not moving: needs manual
+  import").
+- The Tonight feed shows one quiet line per unreachable or untrusted-certificate service with the
+  reason ("Sonarr is not reachable, so its shows are missing here"), opening the service page or
+  the certificate review.
+- Service health lists everything the band listed.
+
+## 10. Summary
 
 | Recommendation | Surfaces |
 |---|---|
 | Remove | H1 (band, except signed out), H1f, H1g, H3, T1 to T9 (with the tiles), S3, A1, A2 |
 | Service health (quiet, from Settings) | H1c, H1d, H1e, H4, H5, S2, S8 (errors, connection, space), S10 and S14 providers, S13 application problems, S16, N2, N3, N6 |
-| Quiet (restyle in place) | H1b, H2, H6, H7, S4 to S6, S8 (stalled, paused), S9, S11 to S15, L1 to L4, L6 to L10, A3, A5, A6, G4, G7 |
-| Keep | H1a and S1 signed out (must act), S7, L5 missing (owner's colour key, with words), A4, G1 to G3, G5, G8, G9, N1, N4, N5, N7 |
+| Quiet (restyle in place) | H1b, H2, H6, H7, S4 to S6, S8 (stalled, paused), S9, S11 to S15, L1 to L4, L6 to L10, A3, A5, A6, G4, G7, O1, O2, O4 (read failures) |
+| Keep | H1a and S1 signed out (must act), S7, L5 missing (owner's colour key, with words), A4, G1 to G3, G5, G8, G9, N1, N4, N5, N7, O4 (outcomes and lost files), O5, O6 |
+| Not alerts | O3, O7 |

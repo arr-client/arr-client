@@ -42,7 +42,7 @@ The "tonight" ideas must use real data only. Nothing here invents a watch histor
 | What the user has watched, what is half-watched, "Continue watching" | **No.** | Sonarr, Radarr and Seerr do not know. That lives in Plex, Jellyfin or Emby, which the app does not talk to. `DiscoveryShelfKind.becauseYouWatched` returns nothing today and must stay hidden. |
 | Unwatched backlog | **No**, only "downloaded and never opened in this app" | We can say "in your library with a file, added in the last N days". We must not call that "unwatched". |
 | Leaving soon | **No.** | No service in the app removes media on a schedule. Leave the rail out. |
-| Ratings to rank with | Partly | Seerr gives TMDB vote average for discovery titles; Sonarr and Radarr give `ratings` on series and movies. Use them only to order, never to show a made-up score. |
+| Ratings | Partly | Sonarr and Radarr give `ratings` on series and movies (already in the core `Series` and `Movie` models), so a library title page can show its rating. The Seerr module reads no rating today: the recorded Seerr answers carry `voteAverage`, but no adapter field, model field or slice adds it, so Seerr titles show no rating and nothing is ordered by rating. Seerr shelves keep the order Seerr gives; the Tonight picker orders by its reasons and dates (section 5). |
 
 So "Continue watching" becomes **Next up**: the next episode that has aired, or airs tonight, of a
 series the user follows (monitored), with its screenshot, and recently downloaded episodes of series
@@ -122,7 +122,8 @@ shared header from `packages/ui`:
   the page grows out of the picture. The clearlogo (Sonarr and Radarr give `clearlogo`) sits over
   the lower third, at most 60% of the width and 72 dp high; with no logo, the title in the display
   style. The poster is not repeated over the backdrop on phones.
-- Under it, one fact line: year, runtime or seasons, rating, genres (two at most).
+- Under it, one fact line: year, runtime or seasons, the rating where the source has one (Sonarr and
+  Radarr; not Seerr, section 1), genres (two at most).
 - **One primary action**, filled, full width at 320 dp, chosen by state:
   - Not in the library, request service present: **Request** (Seerr), or **Requested** (disabled,
     with the status in words) when it is.
@@ -241,8 +242,34 @@ that a read failed, never show a made-up value). They do not need alert styling:
   that service's mark gets the dim dot and "Not reachable" in `textDim` under it. On the service
   page, the existing `StateMessage` / `FailureMessage` keeps its wording but uses the quiet style
   (icon in `textMuted`, not `colorScheme.error`).
+- **A service that cannot be reached, or whose certificate is untrusted or changed**: besides the
+  dot in the strip, the Tonight feed has **one quiet line** at the top, in `bodyMedium` `textMuted`
+  with a `cloud_off` icon in the same colour: "Sonarr is not reachable, so its shows are missing
+  here" (or "Sonarr's certificate changed: review it", "Sonarr's certificate is not trusted"),
+  which opens the service page (for a certificate, the certificate review). One line per service,
+  at most two, then "and 2 more services". Not a live region, no fill, no border. This is what
+  answers "why is Home empty".
 - **Signed out** (key or sign-in refused): the one exception that stays visible on Home, as one row
   in the services strip with "Sign in again" (the user must act or nothing will load).
+
+### 7.1 The trade, said plainly
+
+Removing the Activity badge (alert-inventory A1) and the queue alerts box (A2), and turning an
+unreachable or untrusted service into a dim dot, removes the only prompts the app gives today for a
+download that is stuck as "Needs manual import" or "Import blocked", and for "why is Home empty".
+That is deliberate: the owner asked for it. To make sure the owner is never left unable to find why
+content is missing:
+
+- **Inside Activity**, the queue keeps a quiet **"Needs a look"** filter chip with the count as plain
+  text (no fill, no colour, no live region), first in the filter row when the count is above 0. It
+  counts what A2 counts today (`queueAlertsProvider`, including "Needs manual import" and "Import
+  blocked"), and "Mark as seen" keeps working.
+- **On the title page**, a downloading title whose queue entry needs attention says so in words in
+  the quiet progress line ("Not moving: needs manual import"), which opens the queue entry.
+- **On the Tonight feed**, the quiet "not reachable" line above.
+- **In Service health**, everything the band showed.
+
+Nothing pushes the owner to look; everything is one deliberate tap away.
 
 ## 8. Accessibility
 
@@ -282,7 +309,7 @@ that a read failed, never show a made-up value). They do not need alert styling:
 | `ArtworkPlaceholder` | Grows into the typographic tile. |
 | `NewMarker`, `NewItemsFact`, `seen_series.dart` | Kept; feed Next up, Recently added and the picker. |
 | `StateBadge`, `StateAccent`, `ItemStateLines` | Kept on title pages and rows only. |
-| `StaleNotice` | Replaced by the quiet dot and stamp (section 7). |
+| `StaleNotice` | Replaced by the quiet dot and stamp (section 7), a new `ReadStamp` widget built in slice 4. |
 | `CountBadge` | Kept (filter counts only). |
 | Activity badge (`FrameBadge` in `app/navigation/shell.dart`) | Removed (alert-inventory A1). |
 | `DashboardRail`, `DashboardCard` | Replaced on Home and Discover by `PosterRail` and `PosterCard`; may stay inside service pages. |
@@ -303,18 +330,26 @@ dark, light and true black, no comments in code, and wording in ARB files.
 | # | Slice | Likely files | Acceptance | Needs |
 |---|---|---|---|---|
 | 1 | **Service health page** | new `apps/arr_client/lib/features/status/service_health_screen.dart`; `features/settings/settings_screen.dart`; router; ARB | Settings has "Service health", which shows what `AttentionBand`, `HealthSection` and `DiskSpaceSection` show today, in the quiet style. No change yet to Home. | none |
-| 2 | **Quiet notifications** | `apps/arr_client/lib/app/background/**`, `features/settings/notifications/**`, preferences defaults, ARB | Every kind is already off by default (alert-inventory section 7). The trouble kinds (download problems, server health, failed requests) move to a "Service health" group on the notification settings screen, below the content kinds, and their channels get low importance (no sound, no heads-up). The content kinds are worded as content: "Imported" becomes "Ready to watch: {title}", "Now available" stays. | none |
+| 2 | **Quiet notifications** | `apps/arr_client/lib/app/background/**`, `features/settings/notifications/**`, preferences defaults, ARB | Every kind is already off by default (alert-inventory section 7). The trouble kinds (download problems, server health, failed requests) move to a "Service health" group on the notification settings screen, below the content kinds. Their channels must become low importance (no sound, no heads-up), and Android never lowers the importance of a channel that already exists, while `createChannels` in `app/background/device_notifications.dart` sets no importance today. So: `ChannelText` gets an importance, `createChannels` passes it, and the three trouble kinds post to **new channel ids** `downloadProblemQuiet`, `healthIssueQuiet` and `failedRequestQuiet` (new `NotificationChannelId` values, created with `Importance.low`); the content channels keep their ids and default importance. The old channels `downloadProblem`, `healthIssue` and `failedRequest` are **deleted** with `deleteNotificationChannel` when channels are created (foreground and background), so they do not linger in the system settings; any sound or vibration the owner set on them is lost on purpose, and the new channels start quiet. The subscriptions (on or off per service) are app data, not channel settings, and are kept. The content kinds are worded as content: "Imported" becomes "Ready to watch: {title}", "Now available" stays. Tests: the channel list, the importance of each, the deletion of the three old ids, and that a trouble notice posts to the new id. | none |
 | 3 | **Cinema tokens and type** | `packages/ui/lib/src/theme/arr_theme.dart`, new `cinema_colors.dart`, `ui.dart` exports, tests | `CinemaColors` registered in dark, light, true black; type roles; contrast tests for every text token pair. Existing screens look the same except darker surfaces. | none |
-| 4 | **PosterRail, PosterCard, typographic tile** | new `packages/ui/lib/src/widgets/poster_rail.dart`, `poster_card.dart`; `artwork_placeholder.dart` | Lazy horizontal rail with labelled semantics and "See all"; card with corner state chip; typographic tile with artwork off. Widget tests for laziness, labels, 320 dp, 300% text, reduced motion. | 3 (tokens), can start against theme defaults |
-| 5 | **Quiet Home and Activity** | `features/home/home_overview.dart`, `home_body.dart`, `service_tiles.dart`, `service_tiles_data.dart`, `unreachable_offer.dart`, `app/navigation/shell.dart`, `features/activity/queue/queue_tab.dart` | Home has no attention band, no banner, no health, disk or downloads sections, no warning counts or status colours on tiles; signed-out stays; the Activity badge and the queue alerts box are gone (alert-inventory H1 to H7, T1 to T9, A1, A2). Tests prove each is gone and the trouble is still reachable from Service health. | 1 |
-| 6 | **Tonight feed with rails** | `features/home/` (new `tonight_feed.dart`, `rails_data.dart`), remove `HomeView` switch, services strip | Home is the feed of section 2 with the rails that have data, the services strip at the bottom, the old views gone. | 4, 5 |
+| 4 | **PosterRail, PosterCard, typographic tile, ReadStamp** | new `packages/ui/lib/src/widgets/poster_rail.dart`, `poster_card.dart`, `read_stamp.dart`; `artwork_placeholder.dart`; `ui.dart` exports | Lazy horizontal rail with labelled semantics and "See all"; card with corner state chip; typographic tile with artwork off; `ReadStamp`, the quiet dim dot and "Read at 20:04" of section 7 (semantics "Last read at 20:04", not a live region). Widget tests for laziness, labels, 320 dp, 300% text, reduced motion. | 3 |
+| 5 | **Quiet Home and Activity** | `features/home/home_overview.dart`, `home_body.dart`, `home_section.dart`, `attention_band.dart`, `health_section.dart`, `disk_space_section.dart`, `active_downloads_section.dart`, `services_section.dart`, `service_tiles.dart`, `service_tiles_data.dart`, `unreachable_offer.dart`; `app/screens/destination_screens.dart` (the banner); `app/navigation/shell.dart`; `features/activity/queue/queue_tab.dart`, `queue_view_controller.dart`; ARB | Home has no attention band, no banner, no health, disk or downloads sections, no warning counts or status colours on tiles; signed-out stays (alert-inventory H1 to H7, T1 to T9). The Activity badge and the queue alerts box are gone (A1, A2) and Activity has the quiet "Needs a look" chip with its count, first in the filter row when above 0, counting what A2 counts including "Needs manual import" and "Import blocked" (section 7.1). Tests prove each surface is gone, the chip counts and filters, "Mark as seen" still works, and the trouble is reachable from Service health. | 1 |
+| 6 | **Tonight feed with rails** | `features/home/` (new `tonight_feed.dart`, `rails_data.dart`, `services_strip.dart`), `home_body.dart` (remove the `HomeView` switch) | Home is the feed of section 2 with the rails that have data, `ReadStamp` on old rails, the services strip at the bottom, the old views gone, and the quiet "not reachable" line at the top of the feed for an unreachable or untrusted-certificate service, with its reason, opening the service page or certificate review (section 7). Tests: an unreachable service leaves its rails out and shows the line; a reachable one shows no line. | 4, 5 |
 | 7 | **Hero and Tonight picker** | new `features/home/tonight_pick.dart`, `tonight_sheet.dart`, logic in `packages/core` (pure, unit tested) | Hero shows the pick and its true reason; picker of section 5; nothing invented; stable per day. Logic mutation-tested. | 6 |
-| 8 | **Shared title header** | new `packages/ui/lib/src/widgets/title_header.dart`; `sonarr .../series_header_parts.dart`, `radarr .../movie_detail_header.dart`, `seerr .../title_screen.dart` | Backdrop, logo or title, fact line, one state-aware primary action on all three pages; the rest in overflow; `Hero` transition, off with reduced motion. | 3 |
-| 9 | **Discover tab** | `app/navigation/destinations.dart`, `app/screens/destination_screens.dart`, `features/discover/**`, Seerr `discover_screen.dart` | Discover tab shows whenever a discovery source exists, as rails and genre chips; per-instance Discover pages reuse it. | 4 |
-| 10 | **Calm library and title rows** | `features/library/library_tiles.dart`, `packages/ui/lib/src/widgets/state_badge.dart`, `stale_notice.dart`, `failure_message.dart` | Grid tiles use the corner chip; stale data is the dot and stamp; failures use the quiet style. Words and icons kept. | 3 |
+| 8 | **Shared title header** | new `packages/ui/lib/src/widgets/title_header.dart`, `ui.dart` exports; `sonarr .../series_header_parts.dart`, `radarr .../movie_detail_header.dart`, `seerr .../title_screen.dart` | Backdrop, logo or title, fact line, one state-aware primary action on all three pages; the rest in overflow; `Hero` transition, off with reduced motion. | 3, 4 (both edit `ui.dart` exports) |
+| 9 | **Discover tab** | `app/navigation/destinations.dart`, `app/screens/destination_screens.dart`, `features/discover/**`, Seerr `discover_screen.dart` | Discover tab shows whenever a discovery source exists, as rails and genre chips; per-instance Discover pages reuse it. | 4, 5 (both edit `destination_screens.dart`) |
+| 10 | **Calm library and title rows** | `features/library/library_tiles.dart`, `library_notices.dart`, `packages/ui/lib/src/widgets/state_badge.dart`, `stale_notice.dart`, `failure_message.dart`, `state_scaffold.dart` | Grid tiles use the corner chip; stale data uses `ReadStamp`; failures use the quiet style. Words and icons kept. | 4 (uses `ReadStamp`) |
 
-Parallel without touching the same files: **1, 2, 3** at once; then **4, 8, 10** at once (all after
-3, different files); **5** after 1; **9** after 4; **6** after 4 and 5; **7** after 6.
+Waves, where the slices of one wave touch no file in common:
+
+1. **1, 2, 3** at once.
+2. **4** (after 3) and **5** (after 1) at once.
+3. **6, 8, 9, 10** at once (6 and 9 after 4 and 5, 8 and 10 after 4). 6 owns `features/home/`; 9 owns
+   `app/navigation/destinations.dart`, `app/screens/destination_screens.dart` (5 has finished with
+   its banner by then), `features/discover/` and Seerr `discover_screen.dart`; 8 owns
+   `title_header.dart`, `ui.dart` and the three title pages; 10 owns the library and the shared
+   state widgets.
+4. **7** after 6.
 
 ## 12. Open questions for the owner
 
