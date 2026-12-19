@@ -184,7 +184,7 @@ void main() {
     expect(allowed['allowed'], isTrue);
     expect(allowed['checked'], isTrue);
     expect(allowed['error'], isNull);
-    await app.expectShown([('Imported', 'Amber.Anchor.2001')]);
+    await app.expectShown([('Amber.Anchor.2001 is ready to watch', '')]);
     expect(atticServer.requests, hasLength(atticBefore));
     await app.reopen();
   });
@@ -235,9 +235,9 @@ void main() {
       NotificationEventType.ownRequestUpdate,
     ]);
     await app.check(() => films.imported('Amber.Anchor.2001'));
-    await app.expectShown([('Imported', 'Amber.Anchor.2001')]);
+    await app.expectShown([('Amber.Anchor.2001 is ready to watch', '')]);
     await app.goTo(strings.navMore);
-    await app.tapNotification('Amber.Anchor.2001');
+    await app.tapNotification('Amber.Anchor.2001 is ready to watch');
     await app.waitFor(find.text('An overview of the anchor.'));
     await app.back();
 
@@ -304,7 +304,7 @@ void main() {
     await app.back();
 
     await app.check(() => films.imported('Distant.Dynamo.2004'));
-    await app.expectShown([('Imported', 'Distant.Dynamo.2004')]);
+    await app.expectShown([('Distant.Dynamo.2004 is ready to watch', '')]);
   });
 
   notificationTest('says nothing of a service that cannot be reached, reports '
@@ -350,7 +350,7 @@ void main() {
 
     await app.check(filmsServer.reopen);
     await app.expectShown([
-      ('Imported', 'Amber.Anchor.2001'),
+      ('Amber.Anchor.2001 is ready to watch', ''),
       ('Server error', 'The disk is full.'),
     ]);
     await dismissNotifications();
@@ -410,7 +410,7 @@ void main() {
       cabin.imported('While.Away');
       films.imported('At.Home');
     });
-    await app.expectShown([('Imported', 'At.Home')]);
+    await app.expectShown([('At.Home is ready to watch', '')]);
     expect(cabinServer.requests, hasLength(asked));
     await app.reopen();
     expect((await app.services.preferences.read()).activeProfileId, home);
@@ -424,7 +424,7 @@ void main() {
       films.imported('While.At.The.Cabin');
       cabin.imported('At.The.Cabin');
     });
-    await app.expectShown([('Imported', 'At.The.Cabin')]);
+    await app.expectShown([('At.The.Cabin is ready to watch', '')]);
     expect(filmsServer.requests, hasLength(atHome));
   });
 }
@@ -475,7 +475,8 @@ Future<List<Shown>> shownNotifications() async => [
 
 Future<void> dismissNotifications({Set<String> except = const {}}) async {
   for (final notification in await _active()) {
-    if (!except.contains(notification.body)) {
+    if (!except.contains(notification.body) &&
+        !except.contains(notification.title)) {
       await FlutterLocalNotificationsPlugin().cancel(id: notification.id!);
     }
   }
@@ -667,7 +668,9 @@ extension on AppHarness {
     await untilAlone(text);
     askHost(HostAction.tapNotification, text);
     await until(
-      () async => (await _active()).every((shown) => shown.body != text),
+      () async => (await _active()).every(
+        (shown) => shown.body != text && shown.title != text,
+      ),
       'the notification to be tapped',
     );
     await until(
@@ -684,7 +687,10 @@ extension on AppHarness {
     final end = DateTime.now().add(timeout);
     while (DateTime.now().isBefore(end)) {
       final all = await _system.getActiveNotifications();
-      if (all.length == 1 && all.single.body == text) return;
+      if (all.length == 1 &&
+          (all.single.body == text || all.single.title == text)) {
+        return;
+      }
       await tester.pump(const Duration(milliseconds: 200));
     }
   }

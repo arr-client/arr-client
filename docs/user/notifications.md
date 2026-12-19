@@ -15,7 +15,7 @@ on. A new service appears in the list once the app has reached it.
 
 | Notification | From |
 |---|---|
-| Item imported | Sonarr, Radarr, Lidarr, Readarr |
+| Item imported: "{title} is ready to watch" (for an album or a book, "{title} was imported") | Sonarr, Radarr, Lidarr, Readarr |
 | Download failed or needs attention | Sonarr, Radarr, Lidarr, Readarr |
 | Health problem: a new one, or a warning that becomes an error | Sonarr, Radarr, Lidarr, Readarr, Prowlarr |
 | New request waiting for approval | Seerr, Overseerr, Jellyseerr |
@@ -26,8 +26,8 @@ The failed request notification names the title and says Seerr could not send it
 
 Bazarr and qBittorrent give no notifications.
 
-Turning one on starts from what the server shows now: older events are not reported. Android's
-settings list a channel for each kind, where you can change sound and importance. Tapping a
+Download problems, health problems and failed requests are listed under **Service health** on the settings screen. They are quiet: one Android channel named "Service health", with no sound, no vibration and no pop-up, so a stalled download does not interrupt you. When more than five notices of one service arrive in one check and all are of these kinds, the single summary is quiet too. Everything stays off until you turn it on, and nothing is switched off for you. Turning one on starts from what the server shows now: older events are not reported. Android's
+settings list a channel for each kind of content (imports, requests to approve, your requests, several events) and the one quiet channel, where you can change sound and importance. Tapping a
 notification opens the related screen.
 
 ## Delivery limits

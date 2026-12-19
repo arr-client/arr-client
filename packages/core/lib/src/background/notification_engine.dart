@@ -196,7 +196,18 @@ class NotificationEngine {
       _report(error, stackTrace);
     }
     return notices.length > _mostNotices
-        ? [SummaryNotice(instanceId: id, count: notices.length)]
+        ? [
+            SummaryNotice(
+              instanceId: id,
+              count: notices.length,
+              troubleOnly: notices.every(
+                (notice) =>
+                    notice is DownloadProblemNotice ||
+                    notice is HealthNotice ||
+                    notice is FailedRequestNotice,
+              ),
+            ),
+          ]
         : notices;
   }
 

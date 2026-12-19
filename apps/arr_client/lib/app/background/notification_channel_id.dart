@@ -1,10 +1,12 @@
 enum NotificationChannelId {
   imported,
-  downloadProblem,
-  healthIssue,
   pendingRequest,
   ownRequestUpdate,
-  failedRequest,
+  serviceHealth,
 
-  summary,
+  summary;
+
+  bool get quiet => this == serviceHealth;
+
+  static const retired = ['downloadProblem', 'healthIssue', 'failedRequest'];
 }

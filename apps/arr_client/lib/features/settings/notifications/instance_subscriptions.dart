@@ -28,9 +28,23 @@ class InstanceSubscriptions extends ConsumerWidget {
 
   final EdgeInsetsGeometry padding;
 
+  static const _trouble = {
+    NotificationEventType.downloadProblem,
+    NotificationEventType.healthIssue,
+    NotificationEventType.failedRequest,
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
+    final content = [
+      for (final type in types)
+        if (!_trouble.contains(type)) type,
+    ];
+    final trouble = [
+      for (final type in types)
+        if (_trouble.contains(type)) type,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -44,30 +58,49 @@ class InstanceSubscriptions extends ConsumerWidget {
             ),
           ),
         ),
-        for (final type in types)
-          SwitchListTile(
-            contentPadding: padding,
-            title: Text(switch (type) {
-              NotificationEventType.imported => strings.notifyImported,
-              NotificationEventType.downloadProblem =>
-                strings.notifyDownloadProblem,
-              NotificationEventType.healthIssue => strings.notifyHealth,
-              NotificationEventType.pendingRequest =>
-                strings.notifyPendingRequest,
-              NotificationEventType.ownRequestUpdate =>
-                strings.notifyOwnRequest,
-              NotificationEventType.failedRequest =>
-                strings.notifyFailedRequest,
-            }),
-            subtitle: type == NotificationEventType.healthIssue
-                ? Text(strings.notifyHealthAbout)
-                : null,
-            value: enabled.contains(type),
-            onChanged: (on) => unawaited(_set(context, ref, type, on)),
+        for (final type in content) _tile(context, ref, strings, type),
+        if (trouble.isNotEmpty) ...[
+          Padding(
+            padding: padding.add(const EdgeInsets.only(top: 16)),
+            child: Semantics(
+              header: true,
+              child: Text(
+                strings.notifyServiceHealthHeading,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
           ),
+          Padding(
+            padding: padding,
+            child: Text(strings.notifyServiceHealthAbout),
+          ),
+          for (final type in trouble) _tile(context, ref, strings, type),
+        ],
       ],
     );
   }
+
+  Widget _tile(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations strings,
+    NotificationEventType type,
+  ) => SwitchListTile(
+    contentPadding: padding,
+    title: Text(switch (type) {
+      NotificationEventType.imported => strings.notifyImported,
+      NotificationEventType.downloadProblem => strings.notifyDownloadProblem,
+      NotificationEventType.healthIssue => strings.notifyHealth,
+      NotificationEventType.pendingRequest => strings.notifyPendingRequest,
+      NotificationEventType.ownRequestUpdate => strings.notifyOwnRequest,
+      NotificationEventType.failedRequest => strings.notifyFailedRequest,
+    }),
+    subtitle: type == NotificationEventType.healthIssue
+        ? Text(strings.notifyHealthAbout)
+        : null,
+    value: enabled.contains(type),
+    onChanged: (on) => unawaited(_set(context, ref, type, on)),
+  );
 
   Future<void> _set(
     BuildContext context,

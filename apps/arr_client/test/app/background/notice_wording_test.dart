@@ -3,6 +3,7 @@ library;
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:arr_client/app/background/device_notifications.dart';
 import 'package:arr_client/app/background/notice_wording.dart';
 import 'package:arr_client/app/background/notification_channel_id.dart';
 import 'package:arr_client/app/composition.dart';
@@ -121,7 +122,7 @@ void main() {
       strings,
     );
 
-    expect(shown.channel, NotificationChannelId.failedRequest);
+    expect(shown.channel, NotificationChannelId.serviceHealth);
     expect(shown.title, 'Request failed');
     expect(shown.body, 'Dune: Seerr could not send it to Radarr');
     expect(shown.payload, '/instances/${instance.instance.id}/open/requests');
@@ -256,12 +257,12 @@ void main() {
     );
   });
 
-  test('an import names the movie where the history gives it', () async {
+  test('an import is worded as content, with the title and no body', () async {
     final instance = await _instance();
-    Future<String> body({
-      String? movie,
+    Future<ShownNotification> shown({
+      String? title,
       MediaKind kind = MediaKind.movie,
-    }) async => (await wordNotice(
+    }) => wordNotice(
       ImportedNotice(
         instanceId: 'a',
         event: HistoryEvent(
@@ -269,23 +270,78 @@ void main() {
           eventType: HistoryEventType.imported,
           date: DateTime.utc(2026, 12, 1),
           sourceTitle: 'Dune.2021.1080p',
-          seriesTitle: movie,
+          seriesTitle: title,
           itemRef: ItemRef(instanceId: 'a', kind: kind, remoteId: 7),
         ),
       ),
       instance,
       strings,
-    )).body;
-
-    expect(await body(movie: 'Dune'), 'Dune');
-    expect(
-      await body(movie: 'An Author - A Book', kind: MediaKind.book),
-      'An Author - A Book',
     );
-    expect(await body(), 'Dune.2021.1080p');
+
+    final dune = await shown(title: 'Dune');
+    expect(dune.title, 'Dune is ready to watch');
+    expect(dune.body, '');
+    expect(dune.channel, NotificationChannelId.imported);
+    expect(dune.channel.quiet, isFalse);
     expect(
-      await body(movie: 'A Series', kind: MediaKind.episode),
-      'Dune.2021.1080p',
+      (await shown(title: 'A Series', kind: MediaKind.episode)).title,
+      'A Series is ready to watch',
+    );
+    expect((await shown()).title, 'Dune.2021.1080p is ready to watch');
+    expect(
+      (await shown(title: 'An Author - A Book', kind: MediaKind.book)).title,
+      'An Author - A Book was imported',
+    );
+    expect(
+      (await shown(title: 'An Artist - An Album', kind: MediaKind.album)).title,
+      'An Artist - An Album was imported',
+    );
+  });
+
+  test('a summary of trouble only is quiet, any other is not', () async {
+    final instance = await _instance();
+    Future<NotificationChannelId> channel(bool troubleOnly) async =>
+        (await wordNotice(
+          SummaryNotice(instanceId: 'a', count: 6, troubleOnly: troubleOnly),
+          instance,
+          strings,
+        )).channel;
+
+    expect(await channel(true), NotificationChannelId.serviceHealth);
+    expect(await channel(false), NotificationChannelId.summary);
+  });
+
+  test('every trouble kind is on the one quiet channel', () async {
+    final instance = await _instance();
+    final shown = [
+      await wordNotice(
+        DownloadProblemNotice(instanceId: 'a', title: 'A.Film'),
+        instance,
+        strings,
+      ),
+      await wordNotice(
+        FailedRequestNotice(
+          instanceId: 'a',
+          request: _request(status: RequestStatus.failed),
+        ),
+        instance,
+        strings,
+      ),
+    ];
+    expect(
+      shown.map((n) => n.channel),
+      everyElement(NotificationChannelId.serviceHealth),
+    );
+    expect(NotificationChannelId.serviceHealth.quiet, isTrue);
+    expect(NotificationChannelId.values.where((id) => id.quiet), [
+      NotificationChannelId.serviceHealth,
+    ]);
+    expect(channelTexts(strings).where((c) => c.quiet).map((c) => c.id), [
+      NotificationChannelId.serviceHealth,
+    ]);
+    expect(
+      NotificationChannelId.values.map((id) => id.name),
+      isNot(anyElement(isIn(NotificationChannelId.retired))),
     );
   });
 
