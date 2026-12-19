@@ -171,6 +171,7 @@ export 'src/models/subtitle_kind.dart';
 export 'src/models/subtitle_language.dart';
 export 'src/models/subtitle_media.dart';
 export 'src/models/subtitle_media_type.dart';
+export 'src/models/subtitle_provider_counts.dart';
 export 'src/models/subtitle_summary.dart';
 export 'src/models/subtitle_title.dart';
 export 'src/models/subtitle_upload.dart';

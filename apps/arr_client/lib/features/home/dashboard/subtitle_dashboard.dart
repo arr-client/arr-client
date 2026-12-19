@@ -11,9 +11,11 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import '../home_section.dart';
 import 'movie_stats_block.dart';
 import 'subtitle_board_data.dart';
+import 'subtitle_providers_block.dart';
 
 List<Widget> subtitleDashboard(String instanceId) => [
   SubtitlesBlock(instanceId: instanceId),
+  SubtitleProvidersBlock(instanceId: instanceId),
 ];
 
 class SubtitlesBlock extends ConsumerWidget {

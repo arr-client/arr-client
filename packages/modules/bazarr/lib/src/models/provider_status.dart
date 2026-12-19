@@ -75,3 +75,14 @@ List<ProviderStatus> readProviderStatuses(Object? json) {
         ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()))),
   ];
 }
+
+SubtitleProviderCounts countProviders(List<ProviderStatus> statuses) {
+  int of(ProviderHealth health) =>
+      statuses.where((status) => status.health == health).length;
+  return SubtitleProviderCounts(
+    active: of(ProviderHealth.good),
+    throttled: of(ProviderHealth.throttled),
+    failing: of(ProviderHealth.failing),
+    unknown: of(ProviderHealth.unknown),
+  );
+}

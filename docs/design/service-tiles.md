@@ -40,7 +40,11 @@ Bazarr's two counters are the `total` of a one row read of its wanted movies and
 its wanted episodes (`start=0&length=1`), with its status for the versions of
 Sonarr and Radarr it reports; a count that could not be read is left out. The
 problems counter of Bazarr is its health (`system/health`), a warning each, and
-no notification is offered for it.
+no notification is offered for it. Only when at least one subtitle provider is
+throttled (an orange chip with a pause icon) or not working (a red chip with an
+error icon) the tile adds "N providers throttled" and "N providers not working",
+from a separate read of `GET providers` (#796); with every provider active, or
+when that read failed or is more than a minute old, the tile says nothing about providers.
 
 The tile of a Sonarr, Radarr, Lidarr or Readarr instance also counts what is missing, in red with the
 missing icon and the words "N missing", only while N is above zero. It is the `totalRecords` of a one row

@@ -204,6 +204,13 @@ jobs. The app does not match a failed job to a title; it lists the jobs.
   missing language profile, as plain text. It opens **Wanted subtitles**, **Subtitle history**,
   **Browse subtitles** and **Subtitle providers**. A count that could not be read is left out, and
   an old one is shown with its age. Bazarr gives no notifications.
+- The Bazarr page also has a **Subtitle providers** block: how many providers are **Active** (green,
+  check), **Throttled** (orange, pause icon) and **Not working** (red, error icon), and **Status
+  unknown** when Bazarr does not say. It reads "All 3 providers active" only while the read is
+  current. A tile opens the providers list. The Home tile adds a line such as "2 providers
+  throttled" only when something is throttled or not working and the read is under a minute old. If the providers could not be read
+  the page says so with **Retry**, the counts of titles stay, and an old count shows its age and is
+  never called "all active". The wait of a throttled provider is on the providers list, not here.
 
 Bazarr acts on its own time. A request that was sent may still be working, and a failure may show
 only in Bazarr's log; refresh to see what changed.

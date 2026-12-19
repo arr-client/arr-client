@@ -3295,9 +3295,9 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Bazarr: what is left to run
 
-All 48 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 49 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Bazarr tile on Home**, **Bazarr service page**, **Subtitles page and its tabs**.
+1. **Bazarr tile on Home**, **Bazarr service page**, **Provider counts on the page and the tile**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Match words, release names and the order**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
@@ -3316,6 +3316,13 @@ The steps that only a real server and a working provider can answer are **Search
 - [ ] **Bazarr service page.** The same two counts, the versions of Sonarr and Radarr Bazarr is connected to (or "not connected"), health messages,
   and the shortcuts to Wanted, History, Browse, the providers and Status. A part that fails says so and offers **Retry**. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Provider counts on the page and the tile.** Under the two counts the page has "Subtitle providers" with Active (green, check),
+  Throttled (orange, pause) and Not working (red, error icon) as tiles with a number, a word and an icon; with every provider active it reads "All N
+  providers active". Throttle a provider in Bazarr (or break one provider's account) and pull to refresh: the tile of Home shows one line, "N providers
+  throttled" or "N providers not working", and the quiet case shows none. A tile opens the Providers screen. Stop Bazarr and pull: the wanted counts
+  stay, the providers row says it could not be read or shows the last counts with their age and never "All N providers active". TalkBack reads a tile as
+  "3 providers throttled, button". No recording of a provider throttled by its own limit exists yet (the recorded ones are a ConfigurationError and a
+  ConnectionError with a wait): note the status words Bazarr shows for the provider you throttled. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Subtitles page and its tabs.** Wanted, Browse, History and Blacklist, with movies and episodes chips. A tab's name, count and state are
   spoken. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 

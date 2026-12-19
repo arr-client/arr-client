@@ -209,6 +209,10 @@ class ServiceTile extends StatelessWidget {
         TileCounterKind.grabs => strings.tileGrabs(count),
         TileCounterKind.wantedMovies => strings.tileWantedMovies(count),
         TileCounterKind.wantedEpisodes => strings.tileWantedEpisodes(count),
+        TileCounterKind.providersThrottled => strings.tileProvidersThrottled(
+          count,
+        ),
+        TileCounterKind.providersFailing => strings.tileProvidersFailing(count),
         TileCounterKind.missing => strings.tileMissing(count),
         TileCounterKind.requestsProcessing => strings.tileRequestsProcessing(
           count,
@@ -299,6 +303,11 @@ class ServiceTile extends StatelessWidget {
         (counter.count ?? 0) > 0
             ? (palette.warning, Icons.subtitles_off_outlined)
             : (palette.connected, Icons.check_circle_outline),
+      TileCounterKind.providersThrottled => (
+        states.needsAttention,
+        Icons.pause_circle_outline,
+      ),
+      TileCounterKind.providersFailing => (states.missing, Icons.error_outline),
       TileCounterKind.missing => (states.missing, ItemState.missing.stateIcon),
       _ => null,
     };
