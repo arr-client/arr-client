@@ -28,7 +28,9 @@ best-effort basis; add them as Seerr (see
 - The app-wide search also shows Seerr results, with their status (waiting for approval, processing,
   partly available, available, and so on).
 - A title page names the director (or the creators of a series) and the cast. A name opens a person page
-  with what that person did, marked by state; no photo of a person is shown. A movie in a collection links
+  with what that person did, marked by state. Each name has the person's round photo beside it, and the
+  person page a larger portrait; a person without a picture, a picture that does not load, or third-party
+  artwork turned off in Settings shows a person icon and asks for no picture. A movie in a collection links
   to the collection, with each part marked by state. **Similar titles** and **Recommended titles** open on
   the page and read the server only when you open them. A server that is too old to have one of these says
   so; the rest of the page stays.

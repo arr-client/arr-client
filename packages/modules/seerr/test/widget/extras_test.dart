@@ -354,16 +354,6 @@ void main() {
       expect(find.text('Blocklisted'), findsWidgets);
     });
 
-    testWidgets('loads no image of a person', (tester) async {
-      final server = _server();
-      await _open(tester, server, at: 'seerr/people/525');
-
-      expect(find.byType(Image), findsNothing);
-      for (final request in server.requests) {
-        expect(request.path, isNot(contains('imageproxy')));
-      }
-    });
-
     testWidgets('says a server without people does not offer them', (
       tester,
     ) async {
@@ -660,6 +650,7 @@ void main() {
           await _tapVisible(tester, find.text('Cast'));
           expect(tester.takeException(), isNull);
           expectTextFits(find.text('as ${_firstCharacter()}'));
+          await _tapVisible(tester, find.text('Cast'));
           await _tapVisible(tester, find.text('Similar titles'));
           expect(tester.takeException(), isNull);
 

@@ -3,15 +3,22 @@ library;
 import 'package:core/core.dart';
 
 import 'records.dart';
+import 'server.dart';
 
 const _castLimit = 40;
 
+const _profileSize = 'w185';
+
+const _portraitSize = 'h632';
+
 final class PersonRef {
-  const PersonRef({required this.id, required this.name});
+  const PersonRef({required this.id, required this.name, this.photo});
 
   final int id;
 
   final String name;
+
+  final MediaImage? photo;
 }
 
 final class CastMember {
@@ -73,6 +80,7 @@ final class PersonDetail {
     this.deathday,
     this.placeOfBirth,
     this.biography,
+    this.portrait,
   });
 
   final int id;
@@ -88,6 +96,8 @@ final class PersonDetail {
   final String? placeOfBirth;
 
   final String? biography;
+
+  final MediaImage? portrait;
 }
 
 final class PersonCredit {
@@ -146,16 +156,51 @@ String? _text(Object? value) {
 DateTime? _date(Object? value) =>
     value is String ? DateTime.tryParse(value) : null;
 
-PersonRef? _person(Object? value) {
+PersonRef? _person(
+  Object? value, {
+  required SeerrServer server,
+  required bool? cacheImages,
+}) {
   if (value is! JsonObject) return null;
   final id = value['id'];
   final name = _text(value['name']);
-  return id is int && name != null ? PersonRef(id: id, name: name) : null;
+  if (id is! int || name == null) return null;
+  return PersonRef(
+    id: id,
+    name: name,
+    photo: tmdbPicture(
+      MediaImageType.headshot,
+      value['profilePath'] ?? value['profile_path'],
+      _profileSize,
+      server,
+      cacheImages,
+    ),
+  );
+}
+
+bool _hasPhotoPath(Object? value) =>
+    value is JsonObject &&
+    (value['profilePath'] is String || value['profile_path'] is String);
+
+bool anyPhotoPath(JsonObject object) {
+  final credits = object['credits'];
+  return [
+    ..._list(credits is JsonObject ? credits['cast'] : null),
+    ..._list(credits is JsonObject ? credits['crew'] : null),
+    ..._list(object['createdBy']),
+  ].any(_hasPhotoPath);
 }
 
 List<Object?> _list(Object? value) => value is List<Object?> ? value : const [];
 
-TitleExtras titleExtras(JsonObject object, DiscoveryMediaType type) {
+TitleExtras titleExtras(
+  JsonObject object,
+  DiscoveryMediaType type, {
+  required SeerrServer server,
+  required bool? cacheImages,
+}) {
+  PersonRef? person(Object? entry) =>
+      _person(entry, server: server, cacheImages: cacheImages);
   final credits = object['credits'];
   final cast = credits is JsonObject ? credits['cast'] : null;
   final crew = credits is JsonObject ? credits['crew'] : null;
@@ -163,9 +208,9 @@ TitleExtras titleExtras(JsonObject object, DiscoveryMediaType type) {
   return TitleExtras(
     cast: [
       for (final entry in _list(cast))
-        if (_person(entry) case final person?)
+        if (person(entry) case final found?)
           CastMember(
-            person: person,
+            person: found,
             character: _text((entry! as JsonObject)['character']),
           ),
     ].take(_castLimit).toList(),
@@ -173,12 +218,12 @@ TitleExtras titleExtras(JsonObject object, DiscoveryMediaType type) {
         ? _unique([
             for (final entry in _list(crew))
               if (entry is JsonObject && entry['job'] == 'Director')
-                ?_person(entry),
+                ?person(entry),
           ])
         : const [],
     creators: type == DiscoveryMediaType.series
         ? _unique([
-            for (final entry in _list(object['createdBy'])) ?_person(entry),
+            for (final entry in _list(object['createdBy'])) ?person(entry),
           ])
         : const [],
     collection: collection is JsonObject && collection['id'] is int
@@ -201,7 +246,11 @@ List<PersonRef> _unique(List<PersonRef> people) {
   ];
 }
 
-PersonDetail personDetail(JsonObject object) => PersonDetail(
+PersonDetail personDetail(
+  JsonObject object, {
+  required SeerrServer server,
+  required bool? cacheImages,
+}) => PersonDetail(
   id: requireInt(object, 'id'),
   name: requireString(object, 'name'),
   department: _text(object['knownForDepartment']),
@@ -209,4 +258,11 @@ PersonDetail personDetail(JsonObject object) => PersonDetail(
   deathday: _date(object['deathday']),
   placeOfBirth: _text(object['placeOfBirth']),
   biography: _text(object['biography']),
+  portrait: tmdbPicture(
+    MediaImageType.headshot,
+    object['profilePath'],
+    _portraitSize,
+    server,
+    cacheImages,
+  ),
 );

@@ -112,6 +112,11 @@ class _Title extends ConsumerWidget {
     final user = page.user;
     final offer = _offer(ref, is4k: false);
     final offer4k = shows4k(title, user) ? _offer(ref, is4k: true) : null;
+    final castKey = (
+      source,
+      DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId),
+    );
+    final castOpen = ref.watch(castOpenProvider(castKey));
     final picture = page.facts.backdrop;
     final backdrop = picture == null
         ? null
@@ -185,13 +190,22 @@ class _Title extends ConsumerWidget {
             standing: page.standing,
             with4k: offer4k != null,
           ),
-          TitleExtrasSection(
+          TitleExtrasSection(source: source, extras: page.extras),
+          if (page.extras.cast.isNotEmpty) ...[
+            CastHeader(
+              open: castOpen,
+              onToggle: ref.read(castOpenProvider(castKey).notifier).toggle,
+            ),
+            if (castOpen)
+              for (final member in page.extras.cast)
+                CastRow(source: source, member: member),
+          ],
+          TitleShelves(
             source: source,
             wanted: DiscoveryRef(
               mediaType: title.mediaType,
               tmdbId: title.tmdbId,
             ),
-            extras: page.extras,
           ),
           if (user != null && mayReport(user) && title.mediaId != null) ...[
             const SizedBox(height: 24),
