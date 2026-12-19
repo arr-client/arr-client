@@ -584,6 +584,41 @@
   "@factNotRead": {"description": "Value of a fact of an item when the server did not send it, so the app does not guess one."},
   "factWarning": "warning",
   "@factWarning": {"description": "Spoken after the value of a fact that needs the reader's attention."},
+  "posterRailLabel": "{title}, {count, plural, one{1 title} other{{count} titles}}",
+  "@posterRailLabel": {
+    "description": "Spoken name of a rail of posters: its heading and how many titles it holds.",
+    "placeholders": {
+      "title": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "posterRailSeeAll": "See all",
+  "@posterRailSeeAll": {"description": "Shown beside the heading of a rail of posters; opens the full list."},
+  "posterRailSeeAllOf": "See all {title}",
+  "@posterRailSeeAllOf": {
+    "description": "Spoken name of the See all button beside the heading of a rail of posters.",
+    "placeholders": {"title": {"type": "String"}}
+  },
+  "posterCardPosition": "{index} of {count}",
+  "@posterCardPosition": {
+    "description": "Spoken place of a poster in its rail, said last.",
+    "placeholders": {
+      "index": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "posterCardSeparator": ", ",
+  "@posterCardSeparator": {"description": "Pause between the spoken parts of a poster: title, state and place in its rail."},
+  "readStampSeen": "Read at {time}",
+  "@readStampSeen": {
+    "description": "Quiet note beside a rail heading saying when the data was last read from the server.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "readStampSpoken": "Last read at {time}",
+  "@readStampSpoken": {
+    "description": "Spoken form of the quiet note saying when the data was last read from the server.",
+    "placeholders": {"time": {"type": "String"}}
+  },
   "linkFailed": "The page {url} could not be opened",
   "@linkFailed": {
     "description": "Shown when a link of an item could not be opened.",

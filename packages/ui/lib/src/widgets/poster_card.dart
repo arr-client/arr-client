@@ -1,0 +1,234 @@
+import 'package:core/core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/generated/ui_localizations.dart';
+import '../theme/cinema_colors.dart';
+import '../theme/cinema_text.dart';
+import 'artwork_poster.dart';
+
+@immutable
+class PosterChip {
+  const PosterChip({required this.icon, required this.label});
+
+  final IconData icon;
+
+  final String label;
+}
+
+class PosterCard extends StatelessWidget {
+  const PosterCard({
+    required this.kind,
+    required this.images,
+    required this.artwork,
+    required this.title,
+    required this.width,
+    this.detail,
+    this.reason,
+    this.chip,
+    this.onTap,
+    this.index,
+    this.count,
+    super.key,
+  });
+
+  final MediaKind kind;
+
+  final List<MediaImage> images;
+
+  final ArtworkLoader? artwork;
+
+  final String title;
+
+  final double width;
+
+  final String? detail;
+
+  final String? reason;
+
+  final PosterChip? chip;
+
+  final VoidCallback? onTap;
+
+  final int? index;
+
+  final int? count;
+
+  static const gap = 8.0;
+
+  static const _aspect = 1.5;
+
+  static const _cornerRadius = 8.0;
+
+  static const _chipFloor = 104.0;
+
+  static const _largeText = 2.0;
+
+  static double widthFor(double screenWidth) => screenWidth >= 600 ? 128 : 104;
+
+  static double heightFor(
+    BuildContext context, {
+    required double width,
+    bool reason = false,
+  }) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final style = Theme.of(context).textTheme;
+    final titleStyle = style.titleSmall;
+    final reasonStyle = style.bodyMedium;
+    double line(TextStyle? text) {
+      final size = text?.fontSize ?? 14;
+      return scaler.scale(size) * (text?.height ?? 1.43) + 1;
+    }
+
+    final large = scaler.scale(14) / 14 >= _largeText;
+    final titleLines = large ? 3 : 2;
+    final reasonLines = reason ? (large ? 2 : 1) : 0;
+    return width * _aspect +
+        gap +
+        titleLines * line(titleStyle) +
+        reasonLines * line(reasonStyle) +
+        gap;
+  }
+
+  String _label(BuildContext context) {
+    final l10n = UiLocalizations.of(context);
+    final parts = <String>[
+      title,
+      if (chip case PosterChip(:final label) when label != reason) label,
+      if (reason case final reason? when reason.isNotEmpty) reason,
+      if (index case final at? when count != null)
+        l10n.posterCardPosition(at + 1, count!),
+    ];
+    return parts.join(l10n.posterCardSeparator);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(_cornerRadius);
+    final note = reason;
+    final badge = chip;
+    return SizedBox(
+      width: width,
+      child: Semantics(
+        container: true,
+        button: onTap != null,
+        label: _label(context),
+        onTap: onTap,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: width,
+                height: width * _aspect,
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ArtworkPoster(
+                        kind: kind,
+                        images: images,
+                        artwork: artwork,
+                        width: width,
+                        title: title,
+                        detail: detail,
+                        typographic: true,
+                        fade: true,
+                      ),
+                      if (badge != null)
+                        PositionedDirectional(
+                          top: 4,
+                          end: 4,
+                          child: _Chip(
+                            chip: badge,
+                            withWord: width >= _chipFloor,
+                            limit: width - 8,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: gap),
+              Text(
+                title,
+                maxLines:
+                    MediaQuery.textScalerOf(context).scale(14) / 14 >=
+                        _largeText
+                    ? 3
+                    : 2,
+                overflow: TextOverflow.ellipsis,
+                style: CinemaText.cardTitle(context),
+              ),
+              if (note != null && note.isNotEmpty)
+                Text(
+                  note,
+                  maxLines:
+                      MediaQuery.textScalerOf(context).scale(14) / 14 >=
+                          _largeText
+                      ? 2
+                      : 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: CinemaText.reason(context),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({
+    required this.chip,
+    required this.withWord,
+    required this.limit,
+  });
+
+  final PosterChip chip;
+
+  final bool withWord;
+
+  final double limit;
+
+  @override
+  Widget build(BuildContext context) {
+    const cinema = CinemaColors.dark;
+    final style = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: cinema.text);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: limit),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: cinema.scrim,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(chip.icon, size: 14, color: cinema.text),
+                if (withWord) ...[
+                  const SizedBox(width: 4),
+                  Text(
+                    chip.label,
+                    maxLines: 1,
+                    textScaler: TextScaler.noScaling,
+                    style: style,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
