@@ -557,6 +557,7 @@ class Harness {
     AppNavigator? navigator,
     this.seen,
     this.episodeColumns,
+    String? version,
   }) : server = server ?? FakeSonarr(),
        cache = cache ?? FakeCache() {
     context = InstanceContext(
@@ -569,6 +570,7 @@ class Harness {
         authKind: AuthKind.apiKey,
         createdAt: DateTime.utc(2026),
         updatedAt: DateTime.utc(2026),
+        detectedVersion: version,
       ),
       http: AllowListClient(allowList, this.server),
       artwork: artwork ?? _FakeArtwork(),

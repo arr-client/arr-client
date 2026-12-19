@@ -38,28 +38,6 @@ String _number(
   ),
 );
 
-String lastSearchedLabel(
-  BuildContext context,
-  AppLocalizations strings,
-  DateTime? searched,
-  DateTime now,
-) {
-  if (searched == null) return strings.wantedNeverSearched;
-  if (!showRelativeDates(context)) {
-    return strings.wantedLastSearchedOn(
-      strings.historyDateAndTime(
-        formatDay(context, searched),
-        formatTime(context, searched),
-      ),
-    );
-  }
-  final ago = now.difference(searched);
-  if (ago.inMinutes < 1) return strings.wantedLastSearchedNow;
-  if (ago.inHours < 1) return strings.wantedLastSearchedMinutes(ago.inMinutes);
-  if (ago.inDays < 1) return strings.wantedLastSearchedHours(ago.inHours);
-  return strings.wantedLastSearchedDays(ago.inDays);
-}
-
 class WantedTile extends StatelessWidget {
   const WantedTile({
     required this.item,
@@ -339,13 +317,18 @@ class _Details extends StatelessWidget {
         _ => false,
       })
         _same(
-          lastSearchedLabel(context, strings, switch (item) {
-            Episode(:final lastSearchTime) ||
-            Movie(:final lastSearchTime) ||
-            Album(:final lastSearchTime) ||
-            Book(:final lastSearchTime) => lastSearchTime,
-            _ => null,
-          }, DateTime.now()),
+          lastSearchedLabel(
+            context,
+            UiLocalizations.of(context),
+            switch (item) {
+              Episode(:final lastSearchTime) ||
+              Movie(:final lastSearchTime) ||
+              Album(:final lastSearchTime) ||
+              Book(:final lastSearchTime) => lastSearchTime,
+              _ => null,
+            },
+            DateTime.now(),
+          ),
         ),
     ];
     return Column(

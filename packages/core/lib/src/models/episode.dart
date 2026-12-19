@@ -72,4 +72,9 @@ final class Episode extends LibraryItem {
   final double? queueProgress;
 
   final String? network;
+
+  bool get belowCutoff =>
+      monitored && hasFile && (file?.qualityCutoffNotMet ?? false);
+
+  bool get awaitsSearch => state == ItemState.missing || belowCutoff;
 }

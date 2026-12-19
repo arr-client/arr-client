@@ -14,11 +14,11 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 68 |
+| Done | 69 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 4 |
-| Total | 72 |
+| Total | 73 |
 
 Left, in one place:
 
@@ -67,6 +67,7 @@ Left, in one place:
 |---|---|---|---|---|---|
 | Detail: overview, year, runtime, genres, certification, ratings, studio, release dates, cast, crew, profile, path, file, history | Read only sections. | Done | `packages/modules/radarr/lib/src/screens/movie_detail*.dart`; `test/widget/movie_detail_test.dart`; `test/contract/options_credits_test.dart`, `item_history_test.dart` | none | |
 | Header facts: status chip, original language, collection name, minimum availability, tags, alternate titles, trailer, Missing line | Only what the server sends; nothing is invented from dates. | Done | `movie_detail_header.dart`, `movie_header_parts.dart`; `test/widget/movie_header_test.dart`; #360 | #350 (closed) | Leftover test gaps: #361. |
+| Last searched on the movie page | A monitored movie that is Missing or below its cutoff says "Last searched 3 days ago" (the exact time on tap and in the spoken label) or "Never searched" in grey with an icon, using the relative date and 24 hour choices; nothing for any other movie. Only Radarr 7 and later report "Never searched": an absent field is never read as never, so on 5.6.0.8846 nothing is shown unless the server sent a time. While the movie is read again or the read failed the line says "as last read" with the age of the data. No new request. | Done | `packages/ui/lib/src/widgets/last_searched_line.dart`; `packages/core/lib/src/models/movie.dart` `awaitsSearch`; `movie_detail.dart`, `movie_detail_controller.dart` `reportsLastSearch`; `packages/ui/test/widgets/last_searched_line_test.dart`; `test/widget/movie_last_searched_test.dart`; `packages/core/test/models/awaits_search_test.dart` | #809 | Wanted rows share the same wording and logic. The release check **Last searched on the movie page** is unticked. |
 | Previous and next movie buttons | Under the actions. | Done | `lib/src/screens/movie_steps.dart`, `movie_detail.dart`; `test/widget/movie_steps_test.dart`, `test/contract/movie_steps_test.dart`; #691 | #691 (open) | Previous movie and Next movie step through the saved library in sort title order (lower case, ties as the library list breaks them), replace the page and ask the server for nothing; they are left out at the ends, for one movie and when no library is saved. |
 | External links | TMDb, IMDb, Trakt, trailer (YouTube id checked). | Done | `movie_links.dart`; `movie_header_test.dart` | #350 (closed) | The `website` field is not linked. |
 | Monitored switch, search automatically, refresh, rescan | Each names its movie; reverts with the reason on refusal. | Done | `manage.dart`, `movie_actions_controller.dart`; `test/widget/movie_actions_test.dart`, `test/contract/command_test.dart`, `edit_test.dart` | none | |

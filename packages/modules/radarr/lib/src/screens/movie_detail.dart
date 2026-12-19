@@ -165,6 +165,17 @@ class _ContentState extends ConsumerState<_Content> {
                 ),
               ),
             ),
+            if (movie.awaitsSearch)
+              inset(
+                LastSearchedLine(
+                  searched: movie.lastSearchTime,
+                  reported: source.reportsLastSearch,
+                  staleness: switch (state.movie) {
+                    ViewData(:final staleness) => staleness,
+                    _ => null,
+                  },
+                ),
+              ),
             inset(MovieSteps(source: source)),
             inset(DetailSlot(DetailSlotName.downloadProgress, item: movie.ref)),
             inset(

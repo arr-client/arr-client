@@ -103,6 +103,7 @@ final class SonarrModule implements ServiceModule {
       files: SonarrFiles(SonarrApi(context)),
       artwork: context.artwork,
       navigator: context.navigator,
+      version: context.instance.detectedVersion,
       removals: context.cache.removals,
       seen: context.seen,
       episodeColumns: context.episodeColumns,

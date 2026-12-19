@@ -43,6 +43,7 @@ export 'src/instances/probe_snapshot.dart';
 export 'src/instances/profile.dart';
 export 'src/instances/profile_repository.dart';
 export 'src/instances/rule_violation.dart';
+export 'src/instances/version_major.dart';
 export 'src/logging/diagnostic_log.dart';
 export 'src/logging/log_entry.dart';
 export 'src/logging/log_level.dart';
