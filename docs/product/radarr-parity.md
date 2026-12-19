@@ -14,11 +14,11 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 68 |
+| Done | 69 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 4 |
-| Total | 72 |
+| Total | 73 |
 
 Left, in one place:
 
@@ -47,6 +47,7 @@ Left, in one place:
 | Search button on a Missing movie | Offered on Missing only, with the confirmation of a selection search. | Done | `library_tiles.dart`, `library_overview_tile.dart`; `library_movie_parity_test.dart` | #348 (closed) | |
 | Sort keys | Title, monitored status, added, year, size, rating, runtime, in cinemas, digital, physical, quality profile, tags, path; empty values last. | Done | `packages/modules/radarr/lib/src/adapters/library_ordering.dart`; `apps/arr_client/test/features/library/library_movie_ordering_test.dart`, `packages/modules/radarr/test/contract/library_ordering_test.dart`; #362 | #349 (closed) | Computed on the phone from the one `GET movie`. |
 | Below cutoff on a tile, the movie page and a quick filter | A monitored movie with a file that Radarr says is below the quality cutoff (`movieFile.qualityCutoffNotMet`) gets an orange line with an upgrade icon and the words "Below cutoff" under its green Downloaded state on the grid, list and overview tiles and on the movie header, a "Below cutoff" quick filter, a count and a colour-key entry; no file, not monitored or a file at its cutoff shows nothing; read from the saved library, no new request. | Done | `packages/core/lib/src/models/movie.dart` `belowCutoff`; `library_ordering.dart` `radarrMatches`; `packages/ui/lib/src/widgets/below_cutoff_chip.dart`; `library_tiles.dart` `TileStatusLine`; `library_quick_filters.dart`; `library_legend_sheet.dart`; `movie_detail_header.dart`; `test/contract/library_ordering_test.dart`; `test/widget/movie_below_cutoff_test.dart`; `library_movie_parity_test.dart`; `library_movie_ordering_test.dart` | #805 | The state of the movie is not changed: it stays Downloaded. The movie page shows what the movie was when it was read; the release check **Movies below the cutoff** is unticked. |
+| What is next on a movie tile | An Unreleased movie tile (grid, list and overview) says the next release still ahead of today: "Digital Mon 28 Dec", "In cinemas Tue 29 Dec" or "Physical ..." (the earliest of the three that is not past, in device time, with the relative-date preference), with a grey icon, or "Date not announced" when none is known; a movie that is out says nothing extra. Added to the line of a sort fact, not swapped for it; wraps at 200% and 300% text; a switch **Show what is next** in the display options, on by default. | Done | `packages/core/lib/src/preferences/library_display.dart` (`LibraryDetail.next`); `apps/arr_client/lib/features/library/library_details.dart` (`nextRelease`, `nextLine`), `library_tiles.dart`, `library_overview_tile.dart`; `apps/arr_client/test/features/library/library_next_test.dart` | #811 | Computed from the saved library: no new request; a library older than a day says so as before, because a release date can pass. A display layout saved before this keeps the switch off until it is turned on. Artwork off shows a placeholder and asks for no picture. The release check **What is next on a tile** is unticked; decision `docs/decisions/2026-12-18-library-what-is-next.md`. |
 | Quick filters and facet filters | Monitored, Downloaded, Released, Wanted, Missing; genre, studio, certification, original language, movie status, collection. | Done | `library_quick_filters.dart`, `library_facets.dart`; `apps/arr_client/test/features/library/library_facet_filters_test.dart`; #362 | #349 (closed) | Named saved filters, year and root folder filters are not built. |
 | Filter by state, profile, tag; text filter; remembered | Shared library filters. | Done | `library_query.dart`; `library_query_test.dart`, `library_sort_filters_test.dart` | none | Shared. |
 | Fast scroll handle | Bubble follows the sort, including the movie keys. | Done | `library_fast_scroll.dart`, `library_fast_scroll_index.dart`; `library_fast_scroll_test.dart` | none | Shared. |

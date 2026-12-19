@@ -15,11 +15,11 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 88 |
+| Done | 89 |
 | Partial | 1 |
 | Missing | 0 |
 | Out of scope | 12 |
-| Total | 101 |
+| Total | 102 |
 
 All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
 
@@ -48,6 +48,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Custom filters / filter builder | Any field, any operator, saved with a name. | Done | Field filters on network, genre, series type, original language, status, year, certification, root folder, release group, seasons, added and next airing, any-of within a field and all-of across fields: `library_filter_sheet.dart`, `library_facets.dart`; #330. Named saved filters per profile in `view_preferences` (`saved_filters.dart`, `saved_filters_data.dart`). State, profile and tag filters as before. | #259 (closed) | No operator builder (owner direction: chips, not operators). Release groups come from `statistics.releaseGroups` of the series list. |
 | View options (poster size, show title, monitored, profile, tags, search action, detailed progress) | Per view, remembered. | Done | `library_display_sheet.dart`, `library_display_data.dart`; #315 | #258 (closed) | Kept per profile and layout (`series-display` in `view_preferences`). |
 | Jump bar | Letter or group bar beside the list. | Done | `library_fast_scroll.dart`, `library_fast_scroll_index.dart`; #329 | #260 (closed) | A handle with a bubble that follows the sort; offered from 30 titles. |
+| What is next on a series tile | A series tile whose next episode is known says "Next: Wed 30 Dec" ("Next: Tomorrow" with relative dates on); a continuing series with none known, or one whose saved date is already past, says "No next episode known"; an ended series says nothing extra. Grid, list and overview, a grey icon with the words, a switch **Show what is next** in the display options, on by default, added to the line of a sort fact and wrapping at 200% and 300% text. | Done | `packages/core/lib/src/preferences/library_display.dart` (`LibraryDetail.next`); `apps/arr_client/lib/features/library/library_details.dart` (`nextEpisode`, `nextLine`), `library_tiles.dart`, `library_overview_tile.dart`; `apps/arr_client/test/features/library/library_next_test.dart` | #811 | Beyond Sonarr's own poster view; keep. Read from the saved library (`nextAiring`), no new request; a library older than a day says so as before. A display layout saved before this keeps the switch off until it is turned on. The release check **What is next on a tile** is unticked; decision `docs/decisions/2026-12-18-library-what-is-next.md`. |
 | Legend and library summary footer | Colour legend, series, ended, continuing, monitored, unmonitored, episodes, files, total size. | Done | `library_legend_sheet.dart` (`summaryOf`); #326, #340 (Continuing and Ended on tiles), `colour_key_sheet.dart` (colour key of a series) | #257 (closed), #327 (closed) | Complete series show one Downloaded green, the airing status is a word (decision 2026-12-05, #327). |
 | Header search | Fuzzy search over title, alternate titles and ids from every page. | Out of scope | Owner decision 2026-12-15: the library's own search is enough (`docs/decisions/2026-12-15-sonarr-header-search-and-date-patterns-out-of-scope.md`). The library text field finds alternate titles, TVDB, TMDB and IMDb ids and the year (`apps/arr_client/lib/features/library/library_entry.dart`, `library_toolbar.dart`). | #259 (closed) | A search from every page is not built and will not be. |
 | Update all, RSS sync | Toolbar commands. | Done | `apps/arr_client/lib/features/server_commands/`; #321 | #262 | Update all, RSS sync and Search all missing, each confirmed, with progress. |
