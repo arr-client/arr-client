@@ -4045,6 +4045,10 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 - [ ] **Trouble is quiet, content is not.** Update over an install that had notifications on, then open Settings, Notifications: download problems, health problems and (Seerr) failed requests sit under a "Service health" heading below the other switches, with the line "Quiet: no sound and no pop-up.", and every switch you had left off is still off. Turn on "Download failed or needs attention" and have a download fail: Android's app notification settings list one channel "Service health" with importance Low, the old channels "Download problems", "Server health" and "Failed requests" are gone, and the notification arrives without a sound or a pop-up. Switch on "Item imported" and import something: the notification reads "<title> is ready to watch" with no release name, and Imports keeps its sound as before.
 
+## Cinematic dark surfaces (discovery-first slice 3): device checklist
+
+- [ ] **Darker surfaces, same screens.** Open Home, a service page, a library list, a title page and Settings in the dark theme and in true black: the background is near black (pure black in true black), cards and sheets are a step lighter and still separate from the background, all text is readable, and every state keeps its word and its icon beside its colour. Light is unchanged. With dynamic colour on, the surfaces are the wallpaper's as before. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
