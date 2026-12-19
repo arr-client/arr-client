@@ -3962,6 +3962,12 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **A long synopsis.** The synopsis folds to four lines with **Show more**, opens in full and folds again with **Show less**; at 300% text on a narrow phone nothing is cut off. TalkBack: [ ].
 - [ ] **Trailer and teaser.** On a title whose server lists a YouTube trailer, **Watch the trailer on YouTube** asks first, **Cancel** opens nothing and **Open** opens YouTube or the browser outside the app. A title with no YouTube video shows no button. TalkBack: [ ].
 
+## Seerr person photos (#808): device checklist
+
+- [ ] **Photos on the title page.** Open a movie and a series on a Seerr and a Jellyseerr: the director or the creators have a round 40 dp photo inside their button, and **Cast**, once opened, shows a round 40 dp photo beside each name and character, a person icon where the server gives no picture. Scroll the cast: photos appear as the rows come into view. Themes: [ ], [ ], [ ]. TalkBack: [ ] (each row is read as name and character, a director or creator as the name, never the photo). 200%: [ ]. 300%: [ ]. 320 dp: [ ] (the photo stays 40 dp, the name wraps).
+- [ ] **Portrait on the person page.** Open a person from the cast: a portrait sits beside the name, the department, the birth and place lines, with the biography and the titles below; a person without a picture shows the person icon. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the portrait is not read). 300% at 320 dp: [ ].
+- [ ] **Third-party artwork off.** With third-party artwork turned off, the title and person pages show person icons and nothing is fetched from image.tmdb.org or the server's picture proxy for a person; turn it off while the page is shown and the photos go. Traffic: [ ].
+
 ## State of a search result in the library (#766): device checklist
 
 - [ ] **A result in the library says its state.** Search for a series and a movie a Sonarr and a Radarr hold, one downloaded, one missing, one downloading and one not monitored: under each name the line "In <service>" is followed by a coloured chip with an icon and a word (Downloaded green, Missing red, Downloading purple, Unmonitored, Unreleased, Needs attention orange), and a series says "34 of 40 episodes" when it has them. A title held by two instances says each service with its own state. Tap a result: it opens as before. Themes: [ ], [ ], [ ]. TalkBack reads the title, the service, then the state: [ ]. 200%: [ ]. 300% at 320 dp (the chip wraps under the name): [ ].

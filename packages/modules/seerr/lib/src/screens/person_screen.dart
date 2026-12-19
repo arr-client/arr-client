@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 import '../adapters/extras.dart';
 import '../l10n/generated/seerr_localizations.dart';
 import 'extras_controllers.dart';
+import 'person_photo.dart';
 import 'seerr_source.dart';
 import 'title_extras.dart';
 import 'title_line.dart';
@@ -136,7 +137,10 @@ class _Person extends StatelessWidget {
         padding: EdgeInsets.all(screenMargin(constraints.maxWidth)),
         itemCount: rows.length,
         itemBuilder: (context, index) => switch (rows[index]) {
-          _Facts(:final detail) => _PersonFacts(detail: detail),
+          _Facts(:final detail) => _PersonFacts(
+            detail: detail,
+            artwork: source.artwork,
+          ),
           _Unread(:final failure) => Padding(
             padding: const EdgeInsets.only(top: 16),
             child: Column(
@@ -177,9 +181,11 @@ class _Person extends StatelessWidget {
 }
 
 class _PersonFacts extends StatelessWidget {
-  const _PersonFacts({required this.detail});
+  const _PersonFacts({required this.detail, required this.artwork});
 
   final PersonDetail detail;
+
+  final ArtworkLoader artwork;
 
   @override
   Widget build(BuildContext context) {
@@ -190,15 +196,29 @@ class _PersonFacts extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(plain(detail.name), style: theme.textTheme.titleLarge),
-        if (detail.department case final department?)
-          Text(strings.personKnownFor(plain(department))),
-        if (born != null)
-          Text(strings.personBorn(formatMediumDay(context, born))),
-        if (died != null)
-          Text(strings.personDied(formatMediumDay(context, died))),
-        if (detail.placeOfBirth case final place?)
-          Text(strings.personPlace(plain(place))),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PersonPortrait(photo: detail.portrait, artwork: artwork),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(plain(detail.name), style: theme.textTheme.titleLarge),
+                  if (detail.department case final department?)
+                    Text(strings.personKnownFor(plain(department))),
+                  if (born != null)
+                    Text(strings.personBorn(formatMediumDay(context, born))),
+                  if (died != null)
+                    Text(strings.personDied(formatMediumDay(context, died))),
+                  if (detail.placeOfBirth case final place?)
+                    Text(strings.personPlace(plain(place))),
+                ],
+              ),
+            ),
+          ],
+        ),
         if (detail.biography case final biography?) ...[
           const SizedBox(height: 16),
           Semantics(

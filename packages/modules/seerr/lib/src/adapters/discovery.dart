@@ -128,8 +128,20 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
     }
   }
 
-  ServiceResult<PersonDetail> person(int id) =>
-      readRecord(_api, 'person/$id', personDetail);
+  ServiceResult<PersonDetail> person(int id) async {
+    final answer = await readRecord(_api, 'person/$id', (object) => object);
+    switch (answer) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        final cacheImages = await _cacheImages([
+          {'posterPath': value['profilePath']},
+        ]);
+        return reading(
+          () => personDetail(value, server: _server, cacheImages: cacheImages),
+        );
+    }
+  }
 
   ServiceResult<PersonCredits> credits(int id) async {
     final answer = await readRecord(
@@ -293,7 +305,11 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
       case Err(:final error):
         return Err(error);
       case Ok(:final value):
-        final cacheImages = await _cacheImages([value], backdrop: true);
+        final cacheImages = await _cacheImages(
+          [value],
+          backdrop: true,
+          people: true,
+        );
         return reading(
           () => TitleDetail(
             title: discoveryTitle(
@@ -302,7 +318,12 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
               server: _server,
               cacheImages: cacheImages,
             ),
-            extras: titleExtras(value, ref.mediaType),
+            extras: titleExtras(
+              value,
+              ref.mediaType,
+              server: _server,
+              cacheImages: cacheImages,
+            ),
             facts: titleFactsOf(
               value,
               ref.mediaType,
@@ -339,11 +360,13 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
   Future<bool?> _cacheImages(
     List<JsonObject> titles, {
     bool backdrop = false,
+    bool people = false,
   }) async {
     if (titles.every(
       (title) =>
           title['posterPath'] == null &&
-          (!backdrop || title['backdropPath'] == null),
+          (!backdrop || title['backdropPath'] == null) &&
+          (!people || !anyPhotoPath(title)),
     )) {
       return null;
     }
