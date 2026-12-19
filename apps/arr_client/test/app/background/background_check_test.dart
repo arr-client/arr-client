@@ -106,7 +106,9 @@ void main() {
 
     notifications.isAllowed = true;
     await check();
-    expect(notifications.shown.map((shown) => shown.body), ['A.Film']);
+    expect(notifications.shown.map((shown) => shown.title), [
+      'A.Film is ready to watch',
+    ]);
   });
 
   test('words a health problem sent as a key as a sentence', () async {
@@ -158,9 +160,9 @@ void main() {
     final shown = [...notifications.shown]
       ..sort((a, b) => a.channel.index.compareTo(b.channel.index));
     expect(shown.map((n) => (n.channel, n.title, n.body, n.instanceName)), [
-      (NotificationChannelId.imported, 'Imported', 'A.Film', 'Films'),
+      (NotificationChannelId.imported, 'A.Film is ready to watch', '', 'Films'),
       (
-        NotificationChannelId.healthIssue,
+        NotificationChannelId.serviceHealth,
         'Server error',
         'The disk is full.',
         'Films',

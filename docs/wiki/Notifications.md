@@ -9,7 +9,7 @@ You can be told about imports, failed downloads, health problems (Sonarr, Radarr
 Prowlarr), new requests waiting for approval, and your own requests being approved, declined or
 available (Seerr), and requests that Seerr could not send to Radarr or Sonarr. Bazarr and qBittorrent give none. Bazarr's health problems show on its Home tile and page, but the app does not offer to notify you of them. Bazarr had no health reading before, so no one had that notification switched on; a health notification that is already on for a service keeps working and can still be turned off. Turning one on starts from what the server
 shows now. A Radarr import or download problem names the movie when Radarr knows it, and the release name
-when it does not; tapping a download problem opens its queue entry. Android's settings have a channel for each kind. Tapping one opens the related screen.
+when it does not; tapping a download problem opens its queue entry. Imports read "{title} is ready to watch". Download problems, health problems and failed requests are listed under **Service health** and share one quiet Android channel: no sound, no vibration and no pop-up. Android's settings have a channel for the content kinds and that quiet one. Tapping one opens the related screen.
 
 Delivery is not immediate and not guaranteed: the app checks at most every 15 minutes, Android
 decides when, battery saving can delay or stop checks, and only the active profile is checked.

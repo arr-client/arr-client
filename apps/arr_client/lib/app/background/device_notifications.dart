@@ -6,6 +6,7 @@ typedef ChannelText = ({
   NotificationChannelId id,
   String name,
   String description,
+  bool quiet,
 });
 
 typedef ShownNotification = ({
@@ -96,12 +97,20 @@ final class LocalNotifications implements DeviceNotifications {
 
   @override
   Future<void> createChannels(List<ChannelText> channels) async {
+    for (final retired in NotificationChannelId.retired) {
+      await _android?.deleteNotificationChannel(channelId: retired);
+    }
     for (final channel in channels) {
       await _android?.createNotificationChannel(
         AndroidNotificationChannel(
           channel.id.name,
           channel.name,
           description: channel.description,
+          importance: channel.quiet
+              ? Importance.low
+              : Importance.defaultImportance,
+          playSound: !channel.quiet,
+          enableVibration: !channel.quiet,
         ),
       );
     }
@@ -124,13 +133,21 @@ final class LocalNotifications implements DeviceNotifications {
   Future<void> show(ShownNotification notification) => _plugin.show(
     id: notification.id,
     title: notification.title,
-    body: notification.body,
+    body: notification.body.isEmpty ? null : notification.body,
     payload: notification.payload,
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         notification.channel.name,
         notification.channelName,
         subText: notification.instanceName,
+        importance: notification.channel.quiet
+            ? Importance.low
+            : Importance.defaultImportance,
+        priority: notification.channel.quiet
+            ? Priority.low
+            : Priority.defaultPriority,
+        playSound: !notification.channel.quiet,
+        enableVibration: !notification.channel.quiet,
         styleInformation: BigTextStyleInformation(notification.body),
       ),
     ),

@@ -4028,6 +4028,10 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 - [ ] **Each count opens its list.** On the Seerr page with waiting, processing, available and failed requests, tap each count and the line "N requests are waiting for your approval": Requests opens with that chip selected, the rows are the same requests (own or everyone's, as the page says), and back returns to the page, which reads its counts again. A count of nothing and **Declined** are not buttons. The line "N issues are open" opens Issues on Open. Change a request on the web page before opening the list: the line above the filters says how many the page counted and how many the list shows. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("3, Waiting for approval, button, opens the list"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 
+## Quiet notifications (discovery-first slice 2): device checklist
+
+- [ ] **Trouble is quiet, content is not.** Update over an install that had notifications on, then open Settings, Notifications: download problems, health problems and (Seerr) failed requests sit under a "Service health" heading below the other switches, with the line "Quiet: no sound and no pop-up.", and every switch you had left off is still off. Turn on "Download failed or needs attention" and have a download fail: Android's app notification settings list one channel "Service health" with importance Low, the old channels "Download problems", "Server health" and "Failed requests" are gone, and the notification arrives without a sound or a pop-up. Switch on "Item imported" and import something: the notification reads "<title> is ready to watch" with no release name, and Imports keeps its sound as before.
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in

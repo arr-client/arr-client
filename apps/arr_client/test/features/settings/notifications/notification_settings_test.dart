@@ -98,6 +98,21 @@ void main() {
     await _app.stop(tester);
   });
 
+  testWidgets('trouble kinds sit under a quiet Service health heading, below '
+      'the content kinds', (tester) async {
+    await _start(tester);
+    await _app.add(_module, 'Films');
+    _device.isAllowed = true;
+    await _showAll(tester);
+
+    final heading = tester.getTopLeft(find.text('Service health')).dy;
+    expect(find.text('Quiet: no sound and no pop-up.'), findsOneWidget);
+    expect(tester.getTopLeft(_switch(_imported)).dy, lessThan(heading));
+    expect(tester.getTopLeft(_switch(_problem)).dy, greaterThan(heading));
+    expect(tester.getTopLeft(_switch(_health)).dy, greaterThan(heading));
+    await _app.stop(tester);
+  });
+
   testWidgets('delivery is explained as periodic and possibly delayed', (
     tester,
   ) async {

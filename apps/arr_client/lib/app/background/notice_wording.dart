@@ -21,17 +21,15 @@ List<ChannelText> channelTexts(AppLocalizations strings) => [
     (
       id: id,
       name: _channelName(strings, id),
+      quiet: id.quiet,
       description: switch (id) {
         NotificationChannelId.imported => strings.channelImportedAbout,
-        NotificationChannelId.downloadProblem =>
-          strings.channelDownloadProblemAbout,
-        NotificationChannelId.healthIssue => strings.channelHealthAbout,
+        NotificationChannelId.serviceHealth =>
+          strings.channelServiceHealthAbout,
         NotificationChannelId.pendingRequest =>
           strings.channelPendingRequestAbout,
         NotificationChannelId.ownRequestUpdate =>
           strings.channelOwnRequestAbout,
-        NotificationChannelId.failedRequest =>
-          strings.channelFailedRequestAbout,
         NotificationChannelId.summary => strings.channelSummaryAbout,
       },
     ),
@@ -40,11 +38,9 @@ List<ChannelText> channelTexts(AppLocalizations strings) => [
 String _channelName(AppLocalizations strings, NotificationChannelId id) =>
     switch (id) {
       NotificationChannelId.imported => strings.channelImported,
-      NotificationChannelId.downloadProblem => strings.channelDownloadProblem,
-      NotificationChannelId.healthIssue => strings.channelHealth,
+      NotificationChannelId.serviceHealth => strings.channelServiceHealth,
       NotificationChannelId.pendingRequest => strings.channelPendingRequest,
       NotificationChannelId.ownRequestUpdate => strings.channelOwnRequest,
-      NotificationChannelId.failedRequest => strings.channelFailedRequest,
       NotificationChannelId.summary => strings.channelSummary,
     };
 
@@ -96,8 +92,8 @@ Future<_Words> _words(
       return (
         channel: NotificationChannelId.imported,
         key: event.id,
-        title: strings.notificationImported,
-        body: _importedName(event),
+        title: strings.notificationImported(_importedName(event)),
+        body: '',
         place: event.itemRef == null
             ? NotificationPlace.history
             : NotificationPlace.item,
@@ -105,7 +101,7 @@ Future<_Words> _words(
       );
     case DownloadProblemNotice(:final title, :final downloadId, :final subject):
       return (
-        channel: NotificationChannelId.downloadProblem,
+        channel: NotificationChannelId.serviceHealth,
         key: downloadId ?? title,
         title: strings.notificationDownloadProblem,
         body: subject ?? title,
@@ -114,7 +110,7 @@ Future<_Words> _words(
       );
     case HealthNotice(:final issue):
       return (
-        channel: NotificationChannelId.healthIssue,
+        channel: NotificationChannelId.serviceHealth,
         key: [issue.source, issue.message],
         title: issue.level == HealthLevel.error
             ? strings.notificationHealthError
@@ -158,7 +154,7 @@ Future<_Words> _words(
       );
     case FailedRequestNotice(:final request):
       return (
-        channel: NotificationChannelId.failedRequest,
+        channel: NotificationChannelId.serviceHealth,
         key: request.id,
         title: strings.notificationRequestFailed,
         body: strings.notificationRequestFailedBody(
@@ -183,10 +179,7 @@ Future<_Words> _words(
   }
 }
 
-String _importedName(HistoryEvent event) =>
-    (event.itemRef?.kind == MediaKind.movie ||
-            event.itemRef?.kind == MediaKind.book) &&
-        (event.seriesTitle ?? '').isNotEmpty
+String _importedName(HistoryEvent event) => (event.seriesTitle ?? '').isNotEmpty
     ? event.seriesTitle!
     : event.sourceTitle;
 
