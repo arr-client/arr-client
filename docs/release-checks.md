@@ -4050,6 +4050,10 @@ All 4 steps below are unchecked. On a phone, with a release build of the tagged 
 - [ ] **Read, loading and failed.** Stop a server and pull down: its health and disks say they could not be read with Retry, never "No problems reported". While a read runs the heading shows a loading bar. A saved answer shows the age. Traffic: [ ].
 - [ ] **Large text and a narrow phone.** At 320 dp wide and 300% text nothing is cut off or overlaps, every row can be reached and tapped (at least 48 dp), and the page reads on with TalkBack in order. Watch the traffic while the page is shown: it asks for the health checks and disks of each service once when opened and again only on a refresh, and for nothing that Home does not ask. TalkBack: [ ]. Traffic: [ ].
 
+## Cinematic dark surfaces (discovery-first slice 3): device checklist
+
+- [ ] **Darker surfaces, same screens.** Open Home, a service page, a library list, a title page and Settings in the dark theme and in true black: the background is near black (pure black in true black), cards and sheets are a step lighter and still separate from the background, all text is readable, and every state keeps its word and its icon beside its colour. Light is unchanged. With dynamic colour on, the surfaces are the wallpaper's as before. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
