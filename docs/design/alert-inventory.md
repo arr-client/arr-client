@@ -109,7 +109,7 @@ purpose), but it leads with content and trouble moves to a single quiet "Service
 | L9 | `StateScaffold`: full-screen `error_outline` message, Retry, `AutoRetry`; with stale data a `StaleNotice` up to half the height above the content | `ui/widgets/state_scaffold.dart` (about 44 screens) | detail reads | always | **Quiet**: failed keeps the words and Retry (the screen has nothing else to show), icon in `textMuted`; stale becomes the dot and stamp in the app bar. |
 | L10 | Other `StaleNotice` uses | `radarr:movie_collection.dart`, `readarr:book_series.dart`, `app/features/wanted/wanted_view.dart` | reads | always | **Quiet**. |
 | A1 | **Activity badge on the bottom bar and rail**, on every screen: count, red if any error, else orange | `app/app/navigation/shell.dart` (`FrameBadge`), `ui/layout/navigation_frame.dart`, count `queueAlertsProvider` in `app/features/activity/queue/queue_view_controller.dart` | queue entries needing attention, not seen | always when > 0 | **Remove**. The UI standard already says no badges on things that are not new or actionable; for the owner a stalled torrent is neither. |
-| A2 | **Queue alerts bar**: filled orange or red box, `notification_important`, live region, "N queue entries need attention", "Mark as seen", "Show again" | `app/features/activity/queue/queue_tab.dart` (`_AlertsBar`), `seen_alerts_controller.dart` | same | always when > 0 | **Remove** the box; keep a plain "Needs a look" filter chip with the count. |
+| A2 | **Queue alerts bar**: filled orange or red box, `notification_important`, live region, "N queue entries need attention", "Mark as seen", "Show again" | `app/features/activity/queue/queue_tab.dart` (`_AlertsBar`), `seen_alerts_controller.dart` | same | always when > 0 | **Remove** the box; **add** a quiet "Needs a look" chip with a plain count above the list (none exists today; it applies the existing `QueueStatusFilter.warning` of the filter sheet in `queue_controls.dart`), and move "Mark as seen" and "Show again" to a quiet row shown while that filter is on (discovery-first section 7.1). |
 | A3 | Queue rows: accent, tint, `StateBadge`, severity icon in `colorScheme.error` or tertiary, "Error · Failed" / "Warning · …", first server message (download client unavailable, stalled, import blocked…) | `queue_tab.dart`, `queue_leading.dart`, `queue_labels.dart`, `queue_entry_summary.dart`, rule `packages/core/lib/src/models/queue_effect.dart` | queue state | always | **Quiet**: progress first, the problem in `textMuted` words; full detail stays in the entry. |
 | A4 | Queue entry detail: severity icon, "Reasons", "needs manual import" | `queue_details_screen.dart` | entry | when opened | **Keep** (the user asked for it by opening it); calmer icon colour. |
 | A5 | History: failed red `error_outline`, "Import incomplete" orange, accents, `StaleNotice` | `app/features/activity/history/history_kinds.dart`, `history_event_tile.dart`, `feed_list.dart` | events | always | **Quiet**. |
@@ -199,8 +199,9 @@ download stuck as "Needs manual import" or "Import blocked", and for "why is Hom
 deliberate. What remains, so the owner can always find why content is missing (discovery-first
 section 7.1, slices 5 and 6):
 
-- Activity keeps a quiet "Needs a look" filter chip with a plain count, first in the filter row when
-  above 0, counting what A2 counts today.
+- Activity adds a quiet "Needs a look" chip with a plain count above the queue list when above 0,
+  built on the existing `QueueStatusFilter.warning` filter and counting what A2 counts today; "Mark
+  as seen" and "Show again" move to a quiet row shown while that filter is on.
 - A title whose download needs attention says so in words on its page ("Not moving: needs manual
   import").
 - The Tonight feed shows one quiet line per unreachable or untrusted-certificate service with the
