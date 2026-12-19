@@ -2270,7 +2270,7 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 43 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 44 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
@@ -2279,7 +2279,7 @@ and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
 4. **Queue**, **Manual import** (one download that Lidarr will not import), **History and blocklist**, **History album covers**.
-5. **Wanted**, **Calendar**, **Home and health**, **Notifications**, **Retry after a lost network**.
+5. **Wanted**, **Calendar**, **Recently added after a multi-album import**, **Home and health**, **Notifications**, **Retry after a lost network**.
 6. **Selection**, **Selection actions**, **Server commands**.
 7. **Change quality**, **Change edition**, **Preview rename**, **Preview retag**, **Delete a track file**,
    on files you can lose.
@@ -2475,6 +2475,14 @@ rename**, **Preview retag** and **Delete a track file**.
   Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Calendar.** Albums appear on their release day with cover and state; one that is not out yet reads
   Unreleased. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Recently added after a multi-album import.** Import at least ten albums of ten or more tracks each
+  (on 3.1.6.5079 and on 2.0.7.3849), then open Home and the Lidarr page. Expect one tile or card for each
+  album, newest first, with its cover, not only the last four or five; the app reads at most 5 pages of
+  history. With fewer than ten albums in the last week and more history than five pages hold, a line says
+  "Showing the latest N albums. Older albums are not shown." With the server stopped after the first page
+  (or a proxy that fails the second), the albums read stay with the age, the failure and **Retry**, never an
+  empty list. Pull down reads again. With artwork off: placeholders. Themes: [ ], [ ], [ ]. TalkBack
+  reads the line: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Home and health.** Home lists the health issues Lidarr reports, in Lidarr's words; a failing read
   says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Notifications.** After the switches are on, a failed or stuck Lidarr download and an import raise a

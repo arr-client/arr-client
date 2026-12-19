@@ -46,7 +46,7 @@ class RecentlyAddedSection extends ConsumerWidget {
       children: [
         ...homeServiceStates(
           context,
-          answers,
+          withInterruptions(answers),
           onRetry: (id) => unawaited(
             ref.read(recentlyAddedProvider.notifier).reload(instanceId: id),
           ),
@@ -56,6 +56,7 @@ class RecentlyAddedSection extends ConsumerWidget {
             HomeSubheading(heading(days[index])),
           ImportTile(entry: entry, showService: answers.length > 1),
         ],
+        ...partialImportNotes(context, answers, capped),
         if (imports.isEmpty && answers.anyRead)
           HomeNote(
             answers.allRead

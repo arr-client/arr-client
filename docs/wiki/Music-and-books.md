@@ -164,6 +164,13 @@ against one.
   This week (what came out, how much is downloaded, unmonitored albums included) and Your music (artists, monitored, albums, tracks on
   disk, missing tracks and downloading), then the shortcuts. Missing is red, downloading purple,
   downloaded green and needs attention orange, each with an icon and a word.
+- **Recently added** on Home and on the Lidarr page lists the albums that arrived, one tile for each, newest
+  first, not only the last tracks. Lidarr records one import for every track, so the app reads its history
+  page by page, at most 5 pages of 50 events one after the other, until it holds 10 albums or reaches an
+  import older than 7 days. When it stops at the fifth page with fewer albums, the section says "Showing the
+  latest N albums. Older albums are not shown." When a later page cannot be read, the albums already read stay,
+  the section says it is partial and offers **Retry**. Pull down reads again; it is not read in the
+  background. With third-party artwork off, a plain placeholder stands in for the cover.
 - **Missing** on the Lidarr page lists the monitored albums that are out and not on disk, newest release
   first, up to 8 cards, with a line that says how many are missing in all and **See all missing**, which
   opens the Wanted list. Each card has the square cover (a plain placeholder when third-party artwork is
