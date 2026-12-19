@@ -120,7 +120,9 @@ setting up an emulator.
 - [Verification matrix](docs/verification-matrix.md) and [release checks](docs/release-checks.md):
   what has been checked, on which versions
 - [Release notes](docs/release-notes/): what each pre-release holds
-- [Design](docs/design/sonarr-ux-direction.md): the look the app is going for
+- [Design](docs/design/discovery-first.md): the look the app is going for, discovery first, and
+  [what happens to every alert](docs/design/alert-inventory.md); the earlier
+  [TV guide direction](docs/design/sonarr-ux-direction.md)
 - [Wiki](https://github.com/arr-client/arr-client/wiki): guides
 
 ## Get involved
