@@ -38,6 +38,7 @@ void main() {
     test('shows the title and the progress of the grid and the overview', () {
       expect(LibraryDisplay.defaultsFor(LibraryLayout.grid).shown, {
         LibraryDetail.title,
+        LibraryDetail.next,
         LibraryDetail.progress,
       });
       expect(
@@ -63,6 +64,18 @@ void main() {
       expect(off.shows(LibraryDetail.network), isFalse);
       expect(off.shows(LibraryDetail.path), isTrue);
       expect(off.posterSize, base.posterSize);
+    });
+
+    test('keeps what is next off in a layout saved before it existed', () {
+      final saved = LibraryDisplays.fromJson({
+        'grid': {
+          'posterSize': 'medium',
+          'shown': ['title', 'progress'],
+        },
+      });
+
+      expect(saved.of(LibraryLayout.grid).shows(LibraryDetail.next), isFalse);
+      expect(saved.of(LibraryLayout.list).shows(LibraryDetail.next), isTrue);
     });
 
     test('round trips through JSON', () {
@@ -186,18 +199,48 @@ void main() {
       );
       expect(LibraryDisplay.defaultsFor(LibraryLayout.grid).shown, {
         LibraryDetail.title,
+        LibraryDetail.next,
         LibraryDetail.progress,
       });
       expect(LibraryDisplay.captionDetails(LibraryLayout.grid), [
         LibraryDetail.monitored,
+        LibraryDetail.next,
         LibraryDetail.qualityProfile,
         LibraryDetail.tags,
       ]);
       expect(LibraryDisplay.captionDetails(LibraryLayout.list), [
         LibraryDetail.monitored,
+        LibraryDetail.next,
         LibraryDetail.qualityProfile,
         LibraryDetail.tags,
       ]);
+    });
+
+    test('offers what is next to series and movies only', () {
+      for (final layout in LibraryLayout.values) {
+        expect(LibraryDisplay.offered(layout), contains(LibraryDetail.next));
+        expect(
+          LibraryDisplay.offered(layout, kind: movie),
+          contains(LibraryDetail.next),
+        );
+        for (final kind in [
+          MediaKind.artist,
+          MediaKind.author,
+          MediaKind.book,
+        ]) {
+          expect(
+            LibraryDisplay.offered(layout, kind: kind),
+            isNot(contains(LibraryDetail.next)),
+          );
+          expect(
+            LibraryDisplay.defaultsFor(
+              layout,
+              kind: kind,
+            ).shows(LibraryDetail.next),
+            isFalse,
+          );
+        }
+      }
     });
 
     test('puts the title, the search and the bar outside the caption', () {
@@ -213,16 +256,17 @@ void main() {
     test('starts with the title in the grid and nothing in the list', () {
       expect(
         LibraryDisplay.defaultsFor(LibraryLayout.grid, kind: movie).shown,
-        {LibraryDetail.title},
+        {LibraryDetail.title, LibraryDetail.next},
       );
       expect(
         LibraryDisplay.defaultsFor(LibraryLayout.list, kind: movie).shown,
-        isEmpty,
+        {LibraryDetail.next},
       );
       expect(
         LibraryDisplay.defaultsFor(LibraryLayout.overview, kind: movie).shown,
         {
           LibraryDetail.monitored,
+          LibraryDetail.next,
           LibraryDetail.runtime,
           LibraryDetail.qualityProfile,
         },

@@ -310,6 +310,12 @@ double _detailSlot(BuildContext context) => math.max(
   tileIconSize(context),
 );
 
+double _nextSlot(BuildContext context) => math.max(
+  _factLines(context) *
+      tileLine(context, Theme.of(context).textTheme.bodySmall!),
+  tileIconSize(context),
+);
+
 class LibraryGridTile extends StatelessWidget {
   const LibraryGridTile({
     required this.entry,
@@ -330,6 +336,7 @@ class LibraryGridTile extends StatelessWidget {
     this.current = false,
     this.display = _gridDefaults,
     this.names = const LibraryNames(),
+    this.now,
     super.key,
   });
 
@@ -364,6 +371,8 @@ class LibraryGridTile extends StatelessWidget {
 
   final LibraryNames names;
 
+  final DateTime? now;
+
   static double height(
     BuildContext context,
     double width, {
@@ -394,10 +403,11 @@ class LibraryGridTile extends StatelessWidget {
     required LibraryDisplay display,
   }) {
     final text = Theme.of(context).textTheme;
-    final slots = LibraryDisplay.captionDetails(
+    final shown = LibraryDisplay.captionDetails(
       LibraryLayout.grid,
       kind: kind,
-    ).where(display.shows).length;
+    ).where(display.shows);
+    final slots = shown.where((detail) => detail != LibraryDetail.next).length;
     return (display.shows(LibraryDetail.title)
             ? 2 * tileLine(context, text.bodyMedium!)
             : 0) +
@@ -411,6 +421,7 @@ class LibraryGridTile extends StatelessWidget {
             ? _factLines(context) * tileLine(context, text.bodySmall!)
             : 0) +
         slots * _detailSlot(context) +
+        (shown.contains(LibraryDetail.next) ? _nextSlot(context) : 0) +
         (showsInstance ? tileLine(context, text.labelSmall!) : 0);
   }
 
@@ -427,6 +438,7 @@ class LibraryGridTile extends StatelessWidget {
         LibraryLayout.grid,
         kind: item.ref.kind,
       ),
+      now: now,
     );
     final progress = tileProgress(item, display, downloading, download);
     final searching = onSearch != null && selected == null;
@@ -521,14 +533,18 @@ class LibraryGridTile extends StatelessWidget {
                 ))
                   if (display.shows(detail))
                     SizedBox(
-                      height: _detailSlot(context),
+                      height: detail == LibraryDetail.next
+                          ? _nextSlot(context)
+                          : _detailSlot(context),
                       child: lines
                           .where((line) => line.detail == detail)
                           .map(
                             (line) => DetailRow(
                               icon: line.icon,
                               text: line.text,
-                              lines: tileStateLines(context),
+                              lines: detail == LibraryDetail.next
+                                  ? _factLines(context)
+                                  : tileStateLines(context),
                             ),
                           )
                           .firstOrNull,
@@ -580,6 +596,7 @@ class LibraryListTile extends StatelessWidget {
     this.current = false,
     this.display = _listDefaults,
     this.names = const LibraryNames(),
+    this.now,
     super.key,
   });
 
@@ -610,6 +627,8 @@ class LibraryListTile extends StatelessWidget {
   final LibraryDisplay display;
 
   final LibraryNames names;
+
+  final DateTime? now;
 
   static const _posterWidth = 56.0;
 
@@ -659,6 +678,7 @@ class LibraryListTile extends StatelessWidget {
         LibraryLayout.list,
         kind: item.ref.kind,
       ),
+      now: now,
     );
     final progress = tileProgress(item, display, downloading, download);
     final searching = onSearch != null && selected == null;

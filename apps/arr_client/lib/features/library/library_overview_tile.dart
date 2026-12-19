@@ -26,6 +26,7 @@ class LibraryOverviewTile extends StatelessWidget {
     this.downloading = 0,
     this.download,
     this.current = false,
+    this.now,
     super.key,
   });
 
@@ -44,6 +45,7 @@ class LibraryOverviewTile extends StatelessWidget {
   final int downloading;
   final MovieDownload? download;
   final bool current;
+  final DateTime? now;
 
   static double posterWidth(PosterSize size) => switch (size) {
     PosterSize.small => 64,
@@ -65,6 +67,7 @@ class LibraryOverviewTile extends StatelessWidget {
         LibraryLayout.overview,
         kind: item.ref.kind,
       ),
+      now: now,
     );
     final progress = tileProgress(item, display, downloading, download);
     final plot = item.overview?.trim();
