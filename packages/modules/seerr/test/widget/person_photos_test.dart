@@ -654,7 +654,7 @@ void main() {
         await expectAccessibleThroughout(tester, bothThemes: false);
         expect(tester.takeException(), isNull);
 
-        router.push('/instances/i1/seerr/people/525');
+        unawaited(router.push('/instances/i1/seerr/people/525'));
         await settle(tester);
         expect(tester.takeException(), isNull);
         expect(
