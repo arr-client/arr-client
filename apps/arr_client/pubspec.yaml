@@ -13,7 +13,7 @@ dependencies:
   connectivity_plus: ^7.3.2
   core:
     path: ../../packages/core
-  drift: ^2.35.4
+  drift: ^2.36.0
   dynamic_color: ^2.1.0
   file_selector: ^1.0.4
   flutter:
