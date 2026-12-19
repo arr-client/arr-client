@@ -28,6 +28,7 @@ import '../../features/settings/notifications/notification_settings_screen.dart'
 import '../../features/settings/profiles/profiles_screen.dart';
 import '../../features/statistics/statistics_screen.dart';
 import '../../features/status/events_screen.dart';
+import '../../features/status/service_health_screen.dart';
 import '../../features/status/status_screen.dart';
 import '../../features/status/tasks_screen.dart';
 import '../../features/status/updates_screen.dart';
@@ -133,6 +134,11 @@ GoRouter createRouter(ModuleRegistry modules) {
                         path: notificationSettingsPath,
                         builder: (context, state) =>
                             const NotificationSettingsScreen(),
+                      ),
+                      GoRoute(
+                        path: serviceHealthPath,
+                        builder: (context, state) =>
+                            const ServiceHealthScreen(),
                       ),
                       GoRoute(
                         path: diagnosticLogPath,

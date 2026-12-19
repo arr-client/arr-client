@@ -4028,6 +4028,15 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 - [ ] **Each count opens its list.** On the Seerr page with waiting, processing, available and failed requests, tap each count and the line "N requests are waiting for your approval": Requests opens with that chip selected, the rows are the same requests (own or everyone's, as the page says), and back returns to the page, which reads its counts again. A count of nothing and **Declined** are not buttons. The line "N issues are open" opens Issues on Open. Change a request on the web page before opening the list: the line above the filters says how many the page counted and how many the list shows. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("3, Waiting for approval, button, opens the list"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 
+## Service health page (discovery-first slice 1): device checklist
+
+All 4 steps below are unchecked. On a phone, with a release build of the tagged commit and a Sonarr, a Radarr, a qBittorrent, one service switched off at its port and one with a wrong key in one profile.
+
+- [ ] **Reached from Settings.** More, Settings: the entry **Service health** with a monitor icon sits under Notifications and opens the page, which says what it is in one line and has a refresh button. Home is unchanged by it. TalkBack: [ ].
+- [ ] **A section for each service.** Each enabled service has its own heading (name, then kind), a dot with the words Reachable, Not reachable, Signed out or Checking, its health checks with the level in words and an icon (Error, Warning, Notice), its disks, and for a client or a library the downloads that need attention and the torrents with an error or not moving. Two services of one kind are two sections. The unreachable one offers **Try again**, the signed out one **Sign in again**. Themes: [ ], [ ], [ ].
+- [ ] **Read, loading and failed.** Stop a server and pull down: its health and disks say they could not be read with Retry, never "No problems reported". While a read runs the heading shows a loading bar. A saved answer shows the age. Traffic: [ ].
+- [ ] **Large text and a narrow phone.** At 320 dp wide and 300% text nothing is cut off or overlaps, every row can be reached and tapped (at least 48 dp), and the page reads on with TalkBack in order. Leave the page and watch the traffic: nothing more is asked while it is not shown. TalkBack: [ ]. Traffic: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
