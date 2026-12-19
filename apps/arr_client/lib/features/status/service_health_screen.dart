@@ -15,7 +15,6 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../activity/queue/queue_controller.dart';
 import '../activity/queue/queue_view_controller.dart';
-import '../activity/queue/queue_watch.dart';
 import '../calendar/service_answer.dart';
 import '../home/dashboard/client_board_data.dart';
 import '../home/disk_space_section.dart';
@@ -60,25 +59,23 @@ class ServiceHealthScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: QueueWatch(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final margin = screenMargin(constraints.maxWidth);
-            final rows = _rows(context, ref, services);
-            return ListTileTheme.merge(
-              contentPadding: EdgeInsets.symmetric(horizontal: margin),
-              child: RefreshIndicator(
-                onRefresh: () => _refresh(ref, torrentClients),
-                child: ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 24),
-                  itemCount: rows.length,
-                  itemBuilder: (context, index) => rows[index],
-                ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final margin = screenMargin(constraints.maxWidth);
+          final rows = _rows(context, ref, services);
+          return ListTileTheme.merge(
+            contentPadding: EdgeInsets.symmetric(horizontal: margin),
+            child: RefreshIndicator(
+              onRefresh: () => _refresh(ref, torrentClients),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 24),
+                itemCount: rows.length,
+                itemBuilder: (context, index) => rows[index],
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -159,7 +156,7 @@ class ServiceHealthScreen extends ConsumerWidget {
           title: Text(strings.serviceHealthSignIn),
           onTap: () => context.go(editInstanceLocation(id)),
         ),
-      if (offline) _Retry(instanceId: id, checking: checking),
+      if (offline) _Retry(instanceId: id),
       if (healthAnswers.isNotEmpty) ...[
         _Subheading(strings.homeHealth),
         ...homeServiceStates(
@@ -171,9 +168,12 @@ class ServiceHealthScreen extends ConsumerWidget {
         ),
         for (final answer in healthAnswers) ...[
           for (final issue in _ordered(answer.value)) _IssueTile(issue: issue),
-          if (answer.value != null && answer.value!.isEmpty)
+          if (answer.value != null &&
+              answer.value!.isEmpty &&
+              answer.failure == null &&
+              !answer.loading)
             HomeNote(strings.homeNoProblems),
-          if (answer.fetchedAt case final at?)
+          if (answer.fetchedAt case final at? when !answer.loading)
             HomeNote(strings.serviceHealthReadAt(formatTime(context, at))),
         ],
       ],
@@ -239,9 +239,9 @@ class ServiceHealthScreen extends ConsumerWidget {
     final tally = QueueTally.of(items, instanceId: queue.instance.instance.id);
     final stuck = tally.errors + tally.warnings;
     return [
-      if (stuck == 0)
-        HomeNote(strings.serviceHealthDownloadsClear)
-      else
+      if (stuck == 0) ...[
+        if (!queue.isStale) HomeNote(strings.serviceHealthDownloadsClear),
+      ] else
         ListTile(
           minVerticalPadding: 12,
           leading: const Icon(Icons.report_problem_outlined),
@@ -384,10 +384,9 @@ class _Dot extends StatelessWidget {
 }
 
 class _Retry extends ConsumerWidget {
-  const _Retry({required this.instanceId, required this.checking});
+  const _Retry({required this.instanceId});
 
   final String instanceId;
-  final bool checking;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -397,10 +396,9 @@ class _Retry extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: TextButton(
-          onPressed: checking
-              ? null
-              : () => ref.read(appServicesProvider).prober.probe(instanceId),
-          child: Text(checking ? strings.checkingAgain : strings.tryAgain),
+          onPressed: () =>
+              ref.read(appServicesProvider).prober.probe(instanceId),
+          child: Text(strings.tryAgain),
         ),
       ),
     );

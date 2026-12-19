@@ -112,9 +112,12 @@ class _Qbit extends FakeModule {
   }
 }
 
+GoRouter _router(WidgetTester tester) =>
+    tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
+        as GoRouter;
+
 String _location(WidgetTester tester) {
-  final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-  final router = app.routerConfig! as GoRouter;
+  final router = _router(tester);
   return router.routerDelegate.currentConfiguration.last.matchedLocation;
 }
 
@@ -324,8 +327,99 @@ void main() {
     await _show(app, tester);
     final reads = films.spec('Films').reads;
 
+    unawaited(_router(tester).push<void>('/search'));
+    await tester.pumpAndSettle();
+    expect(_location(tester), '/search');
     await tester.pump(queuePollInterval * 5);
     expect(films.spec('Films').reads, reads);
+    await app.stop(tester);
+  });
+
+  testWidgets('does not say there are no problems when the latest read '
+      'failed, nor show a read time while it runs', (tester) async {
+    usePhone(tester, const Size(400, 2400));
+    final app = await start(tester);
+    await app.add(films, 'Films');
+    await _show(app, tester);
+    expect(find.text('No problems reported.'), findsOneWidget);
+    expect(find.textContaining('Health read at'), findsOneWidget);
+
+    final gate = films.spec('Films').gate = Completer<void>();
+    films.spec('Films').failure = const ServerError(statusCode: 500);
+    await tester.tap(find.byTooltip('Check again'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('No problems reported.'), findsNothing);
+    expect(find.textContaining('Health read at'), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('No problems reported.'), findsNothing);
+    expect(find.text('Retry'), findsWidgets);
+    await app.stop(tester);
+  });
+
+  testWidgets('does not call an old queue clear', (tester) async {
+    usePhone(tester, const Size(400, 2400));
+    final app = await start(tester);
+    await app.add(films, 'Films');
+    await _show(app, tester);
+    expect(find.text('No downloads need attention.'), findsOneWidget);
+
+    films.spec('Films').queue.failure = const Unreachable();
+    await tester.tap(find.byTooltip('Check again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No downloads need attention.'), findsNothing);
+    expect(find.text('The download queue is old.'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('offers a help link only for a web address', (tester) async {
+    usePhone(tester, const Size(400, 2400));
+    final app = await start(tester);
+    await app.add(films, 'Films');
+    films.spec('Films').issues = [
+      HealthIssue(
+        source: 'A',
+        level: HealthLevel.warning,
+        message: 'Safe one',
+        helpUrl: Uri.parse('https://wiki.example.org/help'),
+      ),
+      HealthIssue(
+        source: 'B',
+        level: HealthLevel.warning,
+        message: 'Script one',
+        helpUrl: Uri.parse('javascript:alert(1)'),
+      ),
+      HealthIssue(
+        source: 'C',
+        level: HealthLevel.warning,
+        message: 'Intent one',
+        helpUrl: Uri.parse('intent://x#Intent;end'),
+      ),
+    ];
+    await _show(app, tester);
+
+    expect(find.byTooltip('Open help for: Safe one'), findsOneWidget);
+    expect(find.byTooltip('Open help for: Script one'), findsNothing);
+    expect(find.byTooltip('Open help for: Intent one'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('builds only the sections that are near the screen', (
+    tester,
+  ) async {
+    useScreenSize(tester, 400, 640);
+    final app = await start(tester);
+    for (var index = 0; index < 40; index++) {
+      await app.add(films, 'Server ${index.toString().padLeft(2, '0')}');
+    }
+    await _show(app, tester);
+
+    expect(find.text('Server 00'), findsOneWidget);
+    expect(find.text('Server 39'), findsNothing);
+    expect(find.byType(ListTile).evaluate().length, lessThan(40));
     await app.stop(tester);
   });
 
