@@ -288,6 +288,27 @@ void main() {
       'A Series is ready to watch',
     );
     expect((await shown()).title, 'Dune.2021.1080p is ready to watch');
+    expect(
+      (await shown(title: 'An Author - A Book', kind: MediaKind.book)).title,
+      'An Author - A Book was imported',
+    );
+    expect(
+      (await shown(title: 'An Artist - An Album', kind: MediaKind.album)).title,
+      'An Artist - An Album was imported',
+    );
+  });
+
+  test('a summary of trouble only is quiet, any other is not', () async {
+    final instance = await _instance();
+    Future<NotificationChannelId> channel(bool troubleOnly) async =>
+        (await wordNotice(
+          SummaryNotice(instanceId: 'a', count: 6, troubleOnly: troubleOnly),
+          instance,
+          strings,
+        )).channel;
+
+    expect(await channel(true), NotificationChannelId.serviceHealth);
+    expect(await channel(false), NotificationChannelId.summary);
   });
 
   test('every trouble kind is on the one quiet channel', () async {

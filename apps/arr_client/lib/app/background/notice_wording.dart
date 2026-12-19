@@ -92,7 +92,16 @@ Future<_Words> _words(
       return (
         channel: NotificationChannelId.imported,
         key: event.id,
-        title: strings.notificationImported(_importedName(event)),
+        title: switch (event.itemRef?.kind) {
+          MediaKind.artist ||
+          MediaKind.album ||
+          MediaKind.track ||
+          MediaKind.author ||
+          MediaKind.book => strings.notificationImportedOther(
+            _importedName(event),
+          ),
+          _ => strings.notificationImported(_importedName(event)),
+        },
         body: '',
         place: event.itemRef == null
             ? NotificationPlace.history
@@ -167,9 +176,11 @@ Future<_Words> _words(
         place: NotificationPlace.requests,
         item: null,
       );
-    case SummaryNotice(:final count):
+    case SummaryNotice(:final count, :final troubleOnly):
       return (
-        channel: NotificationChannelId.summary,
+        channel: troubleOnly
+            ? NotificationChannelId.serviceHealth
+            : NotificationChannelId.summary,
         key: '',
         title: strings.notificationSummary(count),
         body: strings.notificationSummaryBody,

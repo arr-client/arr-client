@@ -72,7 +72,13 @@ final class FailedRequestNotice extends Notice {
 enum RequestChange { approved, declined, available, completed, partlyAvailable }
 
 final class SummaryNotice extends Notice {
-  const SummaryNotice({required super.instanceId, required this.count});
+  const SummaryNotice({
+    required super.instanceId,
+    required this.count,
+    this.troubleOnly = false,
+  });
 
   final int count;
+
+  final bool troubleOnly;
 }

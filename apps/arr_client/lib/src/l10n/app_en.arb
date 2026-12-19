@@ -3217,6 +3217,8 @@
   "@channelSummaryAbout": {"description": "Description of a notification channel."},
   "notificationImported": "{title} is ready to watch",
   "@notificationImported": {"description": "Title of a notification: an item was imported and can be watched.", "placeholders": {"title": {"type": "String"}}},
+  "notificationImportedOther": "{title} was imported",
+  "@notificationImportedOther": {"description": "Title of a notification: an album or a book was imported.", "placeholders": {"title": {"type": "String"}}},
   "notificationDownloadProblem": "Download needs attention",
   "@notificationDownloadProblem": {"description": "Title of a notification; the release's name follows."},
   "notificationHealthWarning": "Server warning",
