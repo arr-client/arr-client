@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../../app/fake_library.dart';
 import '../../app/navigation_test.dart' show open, usePhone;
@@ -267,14 +268,17 @@ void main() {
     await pumpSome(tester);
 
     expect(find.text('Saved'), findsOneWidget);
-    expect(find.text('Saved data from 2 hours ago'), findsOneWidget);
+    expect(find.byType(StaleNotice), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(ReadStamp), findsOneWidget);
+    expect(find.textContaining('Read at'), findsOneWidget);
 
     library.gate!.complete();
     await tester.pumpAndSettle();
 
     expect(find.text('Fresh'), findsOneWidget);
     expect(find.text('Saved'), findsNothing);
-    expect(find.textContaining('Saved data'), findsNothing);
+    expect(find.byType(ReadStamp), findsNothing);
     await app.stop(tester);
   });
 
@@ -289,6 +293,11 @@ void main() {
 
     expect(find.text('Visible'), findsOneWidget);
     expect(find.textContaining('did not answer'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.cloud_off)).color,
+      CinemaColors.of(tester.element(find.text('Attic').first)).textMuted,
+    );
     expect(find.text('Attic'), findsNWidgets(2));
 
     broken.failure = null;
@@ -477,8 +486,20 @@ void main() {
     await openLibrary(tester, app);
 
     expect(find.text('Saved'), findsOneWidget);
-    expect(find.text('Saved data from 3 days ago'), findsOneWidget);
+    final handle = tester.ensureSemantics();
+    expect(find.byType(StaleNotice), findsNothing);
+    expect(find.byType(ReadStamp), findsOneWidget);
+    expect(find.textContaining('Read at'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Last read at ')), findsOneWidget);
     expect(find.textContaining('did not answer'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
+    final cloud = tester.widget<Icon>(find.byIcon(Icons.cloud_off));
+    expect(
+      cloud.color,
+      isNot(Theme.of(tester.element(find.byType(ReadStamp))).colorScheme.error),
+    );
+    expect(find.byIcon(Icons.history), findsNothing);
+    handle.dispose();
     await app.stop(tester);
   });
 

@@ -79,7 +79,6 @@ class LibraryOverviewTile extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: TileFrame(
-            state: tileState(item, download),
             label: [
               item.title,
               ...tileCredits(item),

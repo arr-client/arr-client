@@ -32,7 +32,6 @@ int tileStateLines(BuildContext context) =>
 
 class TileFrame extends StatelessWidget {
   const TileFrame({
-    required this.state,
     required this.label,
     required this.onTap,
     required this.onLongPress,
@@ -41,8 +40,6 @@ class TileFrame extends StatelessWidget {
     required this.child,
     super.key,
   });
-
-  final ItemState state;
 
   final List<String?> label;
   final VoidCallback? onTap;
@@ -66,20 +63,67 @@ class TileFrame extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       excludeSemantics: true,
-      child: StateAccent(
-        state: state,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: current
-                  ? Theme.of(context).colorScheme.secondaryContainer
-                  : StateAccent.tint(context, state),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: current
+                ? Theme.of(context).colorScheme.secondaryContainer
+                : null,
+          ),
+          child: Opacity(opacity: barred ? 0.4 : 1, child: child),
+        ),
+      ),
+    );
+  }
+}
+
+class StateCornerChip extends StatelessWidget {
+  const StateCornerChip({
+    required this.state,
+    required this.word,
+    required this.limit,
+    super.key,
+  });
+
+  final ItemState state;
+  final String word;
+  final double limit;
+
+  @override
+  Widget build(BuildContext context) {
+    const cinema = CinemaColors.dark;
+    final tone = ItemStateColors.dark.of(state);
+    return ExcludeSemantics(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: math.max(limit, 0)),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: cinema.scrim,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(state.icon, size: 14, color: tone.accent),
+                  const SizedBox(width: 4),
+                  Text(
+                    word,
+                    maxLines: 1,
+                    textScaler: TextScaler.noScaling,
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: cinema.text),
+                  ),
+                ],
+              ),
             ),
-            child: Opacity(opacity: barred ? 0.4 : 1, child: child),
           ),
         ),
       ),
@@ -93,6 +137,9 @@ class MarkedPoster extends StatelessWidget {
     required this.poster,
     this.news,
     this.progress,
+    this.state,
+    this.word,
+    this.width = 0,
     super.key,
   });
 
@@ -100,6 +147,9 @@ class MarkedPoster extends StatelessWidget {
   final Widget poster;
   final SeriesNews? news;
   final TileProgress? progress;
+  final ItemState? state;
+  final String? word;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -131,12 +181,26 @@ class MarkedPoster extends StatelessWidget {
               ),
             ),
           ),
-        if (news case SeriesNews(hasNew: true, :final newCount))
+        if (state != null || (news?.hasNew ?? false))
           Align(
             alignment: AlignmentDirectional.topEnd,
             child: Padding(
               padding: const EdgeInsets.all(4),
-              child: NewMarker(count: newCount),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 4,
+                children: [
+                  if (state case final state? when word != null)
+                    StateCornerChip(
+                      state: state,
+                      word: word!,
+                      limit: width - 8,
+                    ),
+                  if (news case SeriesNews(hasNew: true, :final newCount))
+                    NewMarker(count: newCount),
+                ],
+              ),
             ),
           ),
       ],
@@ -411,10 +475,6 @@ class LibraryGridTile extends StatelessWidget {
     return (display.shows(LibraryDetail.title)
             ? 2 * tileLine(context, text.bodyMedium!)
             : 0) +
-        math.max(
-          tileStateLines(context) * tileLine(context, text.bodySmall!),
-          tileIconSize(context),
-        ) +
         (showsStatus ? tileStatusHeight(context) : 0) +
         _creditSlots(kind) * tileLine(context, text.bodySmall!) +
         (showsFact
@@ -442,13 +502,13 @@ class LibraryGridTile extends StatelessWidget {
     );
     final progress = tileProgress(item, display, downloading, download);
     final searching = onSearch != null && selected == null;
+    final state = tileState(item, download);
     final tile = TileFrame(
-      state: tileState(item, download),
       label: [
         item.title,
         ...tileCredits(item),
         if (item.year case final year?) tileYear(context, year),
-        tileStateWord(context, tileState(item, download), news),
+        tileStateWord(context, state, news),
         if (showsStatus) tileStatusSpoken(context, item),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker.spoken(UiLocalizations.of(context), newCount),
@@ -469,6 +529,9 @@ class LibraryGridTile extends StatelessWidget {
               selected: selected,
               news: news,
               progress: progress,
+              state: state,
+              word: tileStateWord(context, state, news),
+              width: width,
               poster: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: ArtworkPoster(
@@ -477,6 +540,7 @@ class LibraryGridTile extends StatelessWidget {
                   artwork: artwork,
                   width: width,
                   title: item.title,
+                  typographic: !display.shows(LibraryDetail.title),
                 ),
               ),
             ),
@@ -508,11 +572,6 @@ class LibraryGridTile extends StatelessWidget {
                         tileLine(context, theme.textTheme.bodySmall!),
                     child: TileCredits(item),
                   ),
-                TileStateLine(
-                  tileState(item, download),
-                  lines: tileStateLines(context),
-                  caughtUp: news?.caughtUp ?? false,
-                ),
                 if (showsStatus)
                   SizedBox(
                     height: tileStatusHeight(context),
@@ -630,7 +689,7 @@ class LibraryListTile extends StatelessWidget {
 
   final DateTime? now;
 
-  static const _posterWidth = 56.0;
+  static const _posterWidth = 64.0;
 
   static double height(
     BuildContext context, {
@@ -691,7 +750,6 @@ class LibraryListTile extends StatelessWidget {
     ];
     final spokenDetails = [for (final line in lines) line.spoken];
     final tile = TileFrame(
-      state: tileState(item, download),
       label: [
         item.title,
         ...tileCredits(item),
