@@ -48,7 +48,7 @@ void main() {
     await app.stop(tester);
   });
 
-  testWidgets('says why a service cannot be reached, and retries', (
+  testWidgets('says quietly that a service cannot be reached, and why', (
     tester,
   ) async {
     usePhone(tester);
@@ -59,19 +59,11 @@ void main() {
     await _pump(tester, app);
     await settle(tester);
 
-    final retry = find.descendant(
-      of: _row('Films'),
-      matching: find.widgetWithText(TextButton, 'Retry'),
-    );
-    expect(retry, findsOneWidget);
+    expect(find.text('Films is not reachable'), findsOneWidget);
+    expect(find.text('No answer'), findsOneWidget);
+    expect(_within('Films', 'Not reachable'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
     expect(_within('Films', 'Connected to movies 1'), findsNothing);
-
-    module.failure = null;
-    await _tap(tester, retry);
-    await settle(tester);
-    await tester.pumpAndSettle();
-
-    expect(_within('Films', 'Connected to movies 1'), findsOneWidget);
     await app.stop(tester);
   });
 
@@ -247,17 +239,22 @@ void main() {
     await _pump(tester, app);
     await settle(tester);
 
-    expect(find.text('A film server with a rather long name'), findsOneWidget);
+    final scrollable = find
+        .descendant(
+          of: find.byType(CustomScrollView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('A film server with a rather long name'),
+      200,
+      scrollable: scrollable,
+    );
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await tester.scrollUntilVisible(
       _row('Activity'),
       200,
-      scrollable: find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+      scrollable: scrollable,
     );
     expect(tester.takeException(), isNull);
     await app.stop(tester);

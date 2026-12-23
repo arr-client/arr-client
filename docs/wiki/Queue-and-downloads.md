@@ -1,7 +1,7 @@
 # The queue and downloads
 
 **Activity** shows the **Queue** of every service that has one, with **History** beside it (see
-[History and blocklist](History-and-blocklist)). Home shows active downloads too, each with the same cover and state badge as its row in the Queue (a placeholder when the entry has no picture or third-party artwork is off), and a title's
+[History and blocklist](History-and-blocklist)). Home no longer lists downloads; a title's
 detail screen shows its queue entries. The page of a movie, series, episode, artist, album, author or book shows the same figures in an **In the queue** card with **Open in queue**, whether or not a qBittorrent is in the profile; if the queue cannot be read the card says so and offers **Retry**.
 
 ## The queue
@@ -66,8 +66,11 @@ A Sonarr row also shows the protocol, indexer and languages, and when the entry 
 it is expected to finish. The entry page adds the series, custom format score, size and the output
 path.
 
-The **Activity** entry of the navigation shows a badge with the number of queue entries that need
-attention, by the same rule as the **Warning** filter and the colour of a row. An entry needs
+Nothing in the app pushes you to look at a stuck download: the **Activity** entry of the navigation
+has no badge and Home shows no count. When some downloads need a look, the first chip above the
+queue list says **Needs a look: N**, with the number as plain text. Tap it to list only those
+downloads (the **Warning** filter, the same set the number counts); tap it again to see the whole
+queue. The chip is there only when something needs a look or was marked as seen. An entry needs
 attention when the import is blocked, the download failed or is failing, a finished download waiting
 to be imported has a warning or an error, or the download is still going but it will not finish well:
 your download client reports it with a warning and a message (for example a stalled torrent with no
@@ -75,19 +78,18 @@ connections), the download failed, the download client could not be reached, or 
 cannot import it (for example it cannot read the episode from the title). Such a row is orange, with a
 warning icon and the word Warning (a failed download is red, with the word Error), the same words are
 on its page, and the message is there too. A release held back as a fallback is not counted. A healthy
-download is purple and is not counted. The badge is orange when the entries only have warnings and
-red when any has an error, and it is also spoken: for example "2 queue entries need attention, 1 of
-them is an error". The count is as fresh as the last time the queue was read, which happens on every
-screen and every Activity tab while the app is open, so the badge is the same on Home, Library,
-Queue, History and the rest. A service whose last read failed is left out of the count, and the
-badge is hidden only when every service's last read failed
-([#336](https://github.com/arr-client/arr-client/issues/336)).
+download is purple and is not counted. The chip is also spoken: for example "Needs a look, 2
+downloads". The count is as fresh as the last time the queue was read. A service whose last read
+failed is left out of the count
+([#336](https://github.com/arr-client/arr-client/issues/336)). Everything that is wrong with a
+service, including these downloads, is also listed on the **Service health** page in Settings.
 
-**Mark all as seen**, above the queue, asks first and then leaves the entries that need attention out
-of the badge. Sonarr and Radarr have no such thing, so it is kept on your device only: nothing is sent to a server, the
-entries stay in the queue with their warning or error, and the bar says "N entries marked as seen".
-A new entry that needs attention, or a marked entry whose state changes (a warning that turns into an
-error, say), counts again, and so does one that left the queue and came back. **Show again** counts
-the marked entries again. The marks are kept for each profile.
+While the **Needs a look** chip is on, a quiet row at the top of the list offers **Mark these as
+seen**, which asks first and then leaves the entries that need a look out of the count. Sonarr and
+Radarr have no such thing, so it is kept on your device only: nothing is sent to a server and the
+entries stay in the queue with their warning or error. After it the row offers **Show N seen
+again**. A new entry that needs a look, or a marked entry whose state changes (a warning that turns
+into an error, say), counts again, and so does one that left the queue and came back. **Show N seen
+again** counts the marked entries again. The marks are kept for each profile.
 
 Next: [History and blocklist](History-and-blocklist).

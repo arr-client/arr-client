@@ -93,7 +93,17 @@ class _QueueListState extends ConsumerState<_QueueList> {
     final controlled = queues.any(
       (queue) => queueControls(queue.instance) != null,
     );
-    final rows = controlled ? view.apply(all, (row) => row.$2) : all;
+    final looking = view.filter.statuses.contains(QueueStatusFilter.warning);
+    final rows = controlled
+        ? view.apply(all, (row) => row.$2)
+        : looking
+        ? [
+            for (final row in all)
+              if (QueueStatusFilter.of(row.$2)
+                  .contains(QueueStatusFilter.warning))
+                row,
+          ]
+        : all;
     final notices = [
       for (final queue in queues)
         if (queue.items == null || queue.isStale) queue,
@@ -111,14 +121,14 @@ class _QueueListState extends ConsumerState<_QueueList> {
 
     final alerts = ref.watch(queueAlertsProvider);
     final head = <Widget>[
-      if (alerts.count > 0 || alerts.seen > 0)
-        _AlertsBar(
+      if (all.isNotEmpty) QueueControlsBar(view: view, onlyLook: !controlled),
+      if (all.isNotEmpty && looking && (alerts.count > 0 || alerts.seen > 0))
+        _SeenRow(
           alerts: alerts,
           onMarkSeen: () => unawaited(_markSeen(alerts.count)),
           onShowAgain: () =>
               unawaited(ref.read(seenAlertsProvider.notifier).showAgain()),
         ),
-      if (controlled && all.isNotEmpty) QueueControlsBar(view: view),
       if (all.isNotEmpty)
         DownloadTotalsLine(
           totals: DownloadTotals.of(all, progress),
@@ -228,8 +238,8 @@ class _QueueListState extends ConsumerState<_QueueList> {
       (instanceId: queue.instance.instance.id, id: item.id);
 }
 
-class _AlertsBar extends StatelessWidget {
-  const _AlertsBar({
+class _SeenRow extends StatelessWidget {
+  const _SeenRow({
     required this.alerts,
     required this.onMarkSeen,
     required this.onShowAgain,
@@ -244,81 +254,22 @@ class _AlertsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final margin = screenMargin(MediaQuery.sizeOf(context).width);
-    final tone = ItemStateColors.ofContext(context)
-        .of(alerts.errors > 0 ? ItemState.missing : ItemState.needsAttention);
     return Padding(
-      padding: EdgeInsets.fromLTRB(margin, 8, margin, 0),
-      child: Material(
-        color: tone.container,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: DefaultTextStyle.merge(
-            style: TextStyle(color: tone.onContainer),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (alerts.count > 0)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.notification_important_outlined,
-                        color: tone.onContainer,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            strings.queueAlertsAttention(alerts.count),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                if (alerts.seen > 0)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.visibility_off_outlined,
-                        color: tone.onContainer,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Text(strings.queueAlertsSeen(alerts.seen)),
-                        ),
-                      ),
-                    ],
-                  ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    if (alerts.count > 0)
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          foregroundColor: tone.onContainer,
-                        ),
-                        onPressed: onMarkSeen,
-                        child: Text(strings.queueAlertsMarkSeen),
-                      ),
-                    if (alerts.seen > 0)
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          foregroundColor: tone.onContainer,
-                        ),
-                        onPressed: onShowAgain,
-                        child: Text(strings.queueAlertsShowAgain),
-                      ),
-                  ],
-                ),
-              ],
+      padding: EdgeInsets.fromLTRB(margin - 8, 4, margin, 0),
+      child: Wrap(
+        spacing: 8,
+        children: [
+          if (alerts.count > 0)
+            TextButton(
+              onPressed: onMarkSeen,
+              child: Text(strings.queueMarkTheseSeen),
             ),
-          ),
-        ),
+          if (alerts.seen > 0)
+            TextButton(
+              onPressed: onShowAgain,
+              child: Text(strings.queueShowSeenAgain(alerts.seen)),
+            ),
+        ],
       ),
     );
   }

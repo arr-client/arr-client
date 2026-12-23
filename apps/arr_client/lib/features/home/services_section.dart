@@ -11,6 +11,7 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../settings/instances/status.dart';
 import 'home_section.dart';
+import 'quiet_service_lines.dart';
 
 class ServicesSection extends ConsumerWidget {
   const ServicesSection({required this.instances, super.key});
@@ -21,6 +22,7 @@ class ServicesSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final modules = ref.watch(appServicesProvider).modules;
+    final scope = ref.watch(scopeProvider);
     final enabled = [
       for (final instance in instances)
         if (instance.enabled) instance,
@@ -30,7 +32,12 @@ class ServicesSection extends ConsumerWidget {
       children: [
         if (enabled.isEmpty) ListTile(title: Text(strings.allServicesDisabled)),
         for (final instance in enabled)
-          _tile(context, instance, modules[instance.serviceType]),
+          _tile(
+            context,
+            instance,
+            modules[instance.serviceType],
+            serviceReach(scope?.instance(instance.id), instance),
+          ),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Padding(
@@ -49,13 +56,25 @@ class ServicesSection extends ConsumerWidget {
     BuildContext context,
     Instance instance,
     ServiceModule? module,
+    ServiceReach reach,
   ) => ListTile(
     key: ValueKey(instance.id),
     leading: Icon(module?.descriptor.icon ?? Icons.help_outline),
     title: Text(instance.name),
     subtitle: module == null
         ? Text(AppLocalizations.of(context).serviceUnsupported)
-        : InstanceStatus(instance: instance, module: module),
+        : switch (reach) {
+            ServiceReach.reachable => InstanceStatus(
+              instance: instance,
+              module: module,
+            ),
+            ServiceReach.signedOut => Text(
+              AppLocalizations.of(context).tileSignInAgain,
+            ),
+            ServiceReach.unreachable => Text(
+              AppLocalizations.of(context).tileNotReachable,
+            ),
+          },
     onTap: module == null
         ? null
         : () => unawaited(context.push(editInstanceLocation(instance.id))),

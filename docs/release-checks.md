@@ -3979,10 +3979,14 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 ## Missing count on the Home tile (#678): device checklist
 
+Superseded: discovery-first slice 5 removed the count from the tile. Do not run these steps; see "Quiet Home and Activity" below.
+
 - [ ] **Missing on a Sonarr, Radarr, Lidarr and Readarr tile.** Expect a red "N missing" chip with an icon while the service has missing items, none when it has none, and the number the Wanted screen shows. Pull down on Home and the number is read again. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("12 missing" is in the tile's sentence). 200%: [ ]. 300%: [ ].
 - [ ] **A service that is down.** Its tile shows no missing count and no error of its own; the other tiles still show theirs. TalkBack: [ ].
 
 ## Queue split on the Home tile (#724): device checklist
+
+Superseded: discovery-first slice 5 removed the counts and the badge. Do not run these steps; see "Quiet Home and Activity" below.
 
 - [ ] **Downloading, needs attention and waiting.** With a queue holding a moving download, a paused one, a failed one and an import blocked one, the tile of Sonarr, Radarr, Lidarr and Readarr says "N downloading" (purple, downloading icon), "N need attention" (red with an error icon, orange with a warning icon when none failed) and "N waiting" (clock icon); five failed entries never read "downloading". The numbers match the Activity badge. TalkBack: [ ].
 - [ ] **Marked as seen and the tap.** After Mark all as seen on Activity the tile leaves the attention count out and says "N marked as seen"; a tap on the attention count opens Activity with the Warning filter on, a tap elsewhere opens the service. Themes: [ ], [ ], [ ]. At 320 dp and 300% text nothing is cut off. TalkBack: [ ].
@@ -4012,6 +4016,8 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Third-party artwork off.** The results show the poster placeholder, keep their state chip, and no image is requested. Traffic: [ ].
 
 ## Needs attention band on Home (#725): device checklist
+
+Superseded: discovery-first slice 5 removed the band. Do not run these steps; see "Quiet Home and Activity" below.
 
 - [ ] **The band with a service down, one signed out and one with a health error.** On Home, above the tiles, a band says Needs attention with the number of rows; each row has an icon, words and the service's name, red before orange, then by name. Cannot be reached has Try again; Signed out says Fix sign-in and opens that service's settings; a health row opens the service page, where the same number of errors is listed. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the heading is announced when the number of rows changes, not on every refresh; a row is read as what is wrong, then the service). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 - [ ] **Downloads, requests and torrents.** With a failed download in Sonarr and another in Radarr, one row says "2 downloads need attention" with both names and opens Activity with the Warning filter on, listing exactly those two. With Seerr as an account that approves requests, "N requests waiting for approval" opens its request list; with an errored torrent in qBittorrent, "N torrents with an error" opens its page. TalkBack: [ ].
@@ -4061,6 +4067,15 @@ All 4 steps below are unchecked. On a phone, with a release build of the tagged 
 ## Poster rail, poster card, typographic tile and read stamp (discovery-first slice 4): device checklist
 
 - [ ] **A rail of posters.** Run this once a screen shows a poster rail (the Tonight feed, discovery-first slice 6). Swipe a rail sideways: it scrolls smoothly, a part of the next poster always shows at the edge, and a long rail does not stutter. Posters are 104 dp wide on a phone. A poster in the library shows a small corner chip with an icon and, from 104 dp, its word. With third-party artwork off, or a picture that does not load, the tile shows the title in bold, the year and kind under it and a thin bar at the top, never a blank box. With a keyboard or switch access, Tab goes to See all, then each poster in order, and Enter opens one. A rail whose data is old shows a dim dot and "Read at 20:04" under its heading. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Recently added, 12 titles", then "The Bear, In library, 3 of 12, button"; the stamp reads "Last read at 20:04"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
+## Quiet Home and Activity (discovery-first slice 5): device checklist
+
+All 4 steps below are unchecked. On a phone, with a release build of the tagged commit, a Sonarr with a download that needs a manual import, a qBittorrent with a stalled torrent, a Seerr with a request waiting, one service switched off at its port, one with an untrusted certificate and one with a wrong key. The Needs attention band, the Activity badge, the queue alerts box and the trouble counters of the tiles belong to older sections above and are gone.
+
+- [ ] **Home is quiet.** On both views of Home there is no Needs attention band, no banner, no Health, Disk space or Active downloads section, no count of problems, stalled torrents, missing items or waiting requests on a tile, and no red or orange on a tile. The Activity entry of the bottom bar has no badge. The switched-off service has one line with a cloud icon, "<name> is not reachable" and the reason below; the one with the untrusted certificate says so and has **Review certificate**, which opens the review; the one with the wrong key has the row **Sign in again to <name>** and "Sign in again" on its tile. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the lines are read as buttons with their reason, none is announced by itself). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **The trouble is one tap away.** Activity, Queue: the first chip of the row is **Needs a look: N** with the number of downloads that need a look, and it appears only when there is one (or one marked as seen). Tap it: only those downloads are listed, the same N, including "Needs manual import" and "Import blocked". Tap it again: the whole queue returns. Settings, **Service health** lists the unreachable and signed out services, the stalled torrents and the same downloads. TalkBack: [ ] ("Needs a look, N downloads", selected or not).
+- [ ] **Mark these as seen, and show them again.** With the chip on, a quiet row at the top of the list has **Mark these as seen**; it asks first and says that it only hides the count on this device; after it the chip says 0 and the row offers **Show N seen again**, which brings the count back. The downloads stay listed and nothing is sent to a server. TalkBack: [ ].
+- [ ] **Large text and a narrow phone.** At 320 dp wide and 300% text, the chip, the row, the lines on Home and the tiles are not cut off or overlapping and can all be reached and tapped (48 dp). With third-party artwork off nothing differs. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 
 ## How to run them
 
