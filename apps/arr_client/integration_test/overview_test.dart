@@ -209,7 +209,7 @@ void main() {
         app.inSection(heading, find.text(shared.failureUnreachable)),
       );
     }
-    await app.waitFor(find.text(strings.homeNotReachable(attic)));
+    await app.show(find.text(strings.homeNotReachable(attic)));
 
     final services = strings.moreServices;
     await app.showTop(app.sectionHeading(services));
