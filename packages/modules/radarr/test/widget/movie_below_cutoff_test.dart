@@ -131,7 +131,7 @@ void main() {
         );
 
         expect(_chip, findsOneWidget);
-        await expectAccessibleThroughout(tester, pages: 60);
+        await expectAccessibleThroughout(tester, pages: 160);
         semantics.dispose();
       });
     }

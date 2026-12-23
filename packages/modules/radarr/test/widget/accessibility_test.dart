@@ -76,7 +76,7 @@ void main() {
     required double scale,
     Harness? harness,
   }) async {
-    useScreenSize(tester, width);
+    useScreenSize(tester, width, 680);
     final used = harness ?? Harness(_server());
     final context = used.context;
     final instance = InstanceContext(

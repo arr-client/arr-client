@@ -111,17 +111,19 @@ void main() {
   testWidgets('the size and file count, the airings with exact date on tap', (
     tester,
   ) async {
+    useScreenSize(tester, 412, 1600);
     final screens = _screens((series) {
       series['nextAiring'] = _iso(const Duration(days: 3));
       series['previousAiring'] = _iso(const Duration(days: -2));
     });
     await _open(tester, screens);
 
-    expect(find.textContaining('3 episode files'), findsOneWidget);
-    expect(find.textContaining('on disk'), findsOneWidget);
+    expect(find.textContaining('on disk · 3 episode files'), findsOneWidget);
     expect(find.text('Next airing: in 3 days'), findsOneWidget);
     expect(find.text('Previous airing: 2 days ago'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Next airing: in 3 days'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Next airing: in 3 days'));
     await tester.pumpAndSettle();
     expect(find.text('Next airing: in 3 days'), findsNothing);

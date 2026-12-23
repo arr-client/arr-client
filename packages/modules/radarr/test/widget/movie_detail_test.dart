@@ -146,9 +146,6 @@ void main() {
 
     for (final text in [
       'The Long Voyage Home and Other Stories',
-      '2008',
-      '136 min',
-      'PG-13',
       'Details',
       'Downloaded',
       'Monitored',
@@ -175,6 +172,7 @@ void main() {
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
+    expect(find.text('2008 · 136 min · PG-13'), findsOneWidget);
     expect(find.textContaining('IMDb: 6.4 · 2,269 votes'), findsOneWidget);
     expect(find.text('Physical release'), findsNothing);
     final profile =

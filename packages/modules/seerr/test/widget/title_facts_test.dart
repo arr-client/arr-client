@@ -9,6 +9,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:seerr/src/screens/title_facts.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/testing/text_fits.dart';
+import 'package:ui/ui.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -487,8 +488,11 @@ void main() {
         backdrop.single.instancePath ?? backdrop.single.remoteUrl?.path,
         endsWith(recorded('movie_credits')['backdropPath']! as String),
       );
-      expect(find.byType(TitleBackdrop), findsOneWidget);
-      expect(find.byType(RaisedPoster), findsOneWidget);
+      expect(find.byType(TitleHeader), findsOneWidget);
+      expect(
+        tester.widget<TitleHeader>(find.byType(TitleHeader)).backdrop,
+        isNotNull,
+      );
     });
 
     testWidgets('with artwork off shows no banner and asks for no picture', (
@@ -497,8 +501,11 @@ void main() {
       final artwork = RecordingArtwork(on: false);
       await _open(tester, _server(), artwork: artwork);
 
-      expect(find.byType(TitleBackdrop), findsNothing);
-      expect(find.byType(RaisedPoster), findsNothing);
+      expect(find.byType(TitleHeader), findsOneWidget);
+      expect(
+        tester.widget<TitleHeader>(find.byType(TitleHeader)).backdrop,
+        isNull,
+      );
       expect(_images(), findsNothing);
       expect(
         find.text(recorded('movie_credits')['overview']! as String),
@@ -517,7 +524,10 @@ void main() {
           artwork: artwork,
         );
 
-        expect(find.byType(TitleBackdrop), findsNothing);
+        expect(
+          tester.widget<TitleHeader>(find.byType(TitleHeader)).backdrop,
+          isNull,
+        );
         expect(
           artwork.asked.where((image) => image.type == MediaImageType.fanart),
           isEmpty,
@@ -540,7 +550,10 @@ void main() {
           artwork: artwork,
         );
 
-        expect(find.byType(TitleBackdrop), findsNothing);
+        expect(
+          tester.widget<TitleHeader>(find.byType(TitleHeader)).backdrop,
+          isNull,
+        );
         expect(
           artwork.asked.where((image) => image.type == MediaImageType.fanart),
           isEmpty,
@@ -549,7 +562,7 @@ void main() {
     );
 
     for (final scale in [1.0, 2.0, 3.0]) {
-      testWidgets('banner and poster fit 320 dp at $scale', (tester) async {
+      testWidgets('the header fits 320 dp at $scale', (tester) async {
         await _open(
           tester,
           _server(),
@@ -559,26 +572,19 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
-        final banner = tester.getRect(find.byType(TitleBackdrop));
-        final poster = tester.getRect(
-          find
-              .descendant(
-                of: find.byType(RaisedPoster),
-                matching: find.byType(DecoratedBox),
-              )
-              .first,
+        final header = tester.getRect(find.byType(TitleHeader));
+        expect(header.left, greaterThanOrEqualTo(0));
+        expect(header.right, lessThanOrEqualTo(320));
+        final title = tester.getRect(
+          find.text(recorded('movie_credits')['title']! as String).last,
         );
-        expect(banner.left, greaterThanOrEqualTo(0));
-        expect(banner.right, lessThanOrEqualTo(320));
-        expect(poster.left, greaterThanOrEqualTo(0));
-        expect(poster.right, lessThanOrEqualTo(320));
-        expect(poster.top, lessThan(banner.bottom));
-        expect(poster.top, greaterThan(banner.top));
-        expect(banner.height, lessThanOrEqualTo(200));
+        expect(title.left, greaterThanOrEqualTo(header.left));
+        expect(title.right, lessThanOrEqualTo(header.right));
+        expect(title.bottom, lessThanOrEqualTo(header.bottom));
       });
     }
 
-    testWidgets('keeps the banner at 200 dp on a wide screen', (tester) async {
+    testWidgets('caps the banner at 420 dp on a wide screen', (tester) async {
       await _open(
         tester,
         _server(),
@@ -586,9 +592,9 @@ void main() {
         artwork: RecordingArtwork(on: true),
       );
 
-      final banner = tester.getRect(find.byType(TitleBackdrop));
+      final banner = tester.getRect(find.byType(Image).first);
       expect(banner.width, greaterThan(800));
-      expect(banner.height, 200);
+      expect(banner.height, TitleHeader.maxBackdropHeight);
     });
 
     testWidgets('is decorative: no image in the screen reader tree', (

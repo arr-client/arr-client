@@ -146,22 +146,20 @@ class _ContentState extends ConsumerState<_Content> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 32),
           children: [
-            MovieBackdrop(movie: movie, artwork: source.instance.artwork),
-            const SizedBox(height: 16),
-            inset(
-              MovieHeader(
-                movie: movie,
-                instanceName: source.instance.instance.name,
-                artwork: source.instance.artwork,
-              ),
+            MovieHeader(
+              source: source,
+              movie: movie,
+              isStale: isStale,
+              inset: margin,
             ),
             inset(
               Padding(
-                padding: const EdgeInsets.only(top: 16),
+                padding: EdgeInsets.zero,
                 child: MovieActions(
                   source: source,
                   movie: movie,
                   isStale: isStale,
+                  searchInHeader: MovieHeader.offersSearch(source, movie),
                 ),
               ),
             ),

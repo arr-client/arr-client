@@ -123,13 +123,24 @@ class _SeriesBody extends ConsumerWidget {
       slivers: [
         SliverList.list(
           children: [
-            _Header(sources: sources, series: series, news: news),
+            const SizedBox(height: 16),
+            SeriesHeader(
+              sources: sources,
+              series: series,
+              news: news,
+              isStale: isStale,
+            ),
             const SizedBox(height: 16),
             SonarrActions(
               sources: sources,
               target: MediaTarget(series.ref),
               monitored: series.monitored,
               isStale: isStale,
+              searchInHeader: SeriesHeader.offersSearch(
+                sources,
+                series,
+                now: DateTime.now(),
+              ),
             ),
             DetailSlot(DetailSlotName.downloadProgress, item: series.ref),
             DetailSlot(
@@ -282,147 +293,5 @@ class _SeriesBody extends ConsumerWidget {
       if (tags.isNotEmpty) (strings.tags, tags.join(strings.listSeparator)),
       if (series.path case final path?) (strings.path, path),
     ];
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.sources,
-    required this.series,
-    required this.news,
-  });
-
-  final SonarrSources sources;
-  final Series series;
-  final SeriesNews? news;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = SonarrLocalizations.of(context);
-    final theme = Theme.of(context);
-    final years = runningYears(series);
-    final yearsText = switch (years) {
-      (:final start, :final end?, open: _) => strings.yearsRange(
-        '$start',
-        '$end',
-      ),
-      (:final start, end: null, open: true) => strings.yearsOpen('$start'),
-      (:final start, end: null, open: false) => '$start',
-      null => null,
-    };
-    final runtime = series.runtime;
-    final facts = [
-      ?yearsText,
-      ?series.network,
-      if (runtime != null) strings.minutes(runtime.inMinutes),
-      ?series.certification,
-    ];
-    final rating = series.ratings.firstOrNull;
-    final oneDecimal = NumberFormat.decimalPatternDigits(
-      locale: strings.localeName,
-      decimalDigits: 1,
-    );
-    final sizeFacts = [
-      if (series.sizeOnDisk > 0)
-        strings.sizeOnDisk(formatBytes(context, series.sizeOnDisk)),
-      if (series.episodeFileCount > 0)
-        strings.episodeFiles(series.episodeFileCount),
-    ];
-    final title = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(series.title, style: theme.textTheme.headlineSmall),
-        ),
-        if (facts.isNotEmpty) Text(facts.join(strings.separator)),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            SeriesStatusChip(series.status),
-            ItemStateLine(series.state, caughtUp: news?.caughtUp ?? false),
-            if (news case SeriesNews(hasNew: true, :final newCount))
-              NewMarker(count: newCount),
-          ],
-        ),
-        if (rating != null)
-          MergeSemantics(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const ExcludeSemantics(child: Icon(Icons.star, size: 18)),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    '${strings.rating} ${oneDecimal.format(rating.value)}',
-                  ),
-                ),
-              ],
-            ),
-          ),
-        if (series.genres.isNotEmpty)
-          Text(
-            series.genres.take(3).join(strings.listSeparator),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        if (sizeFacts.isNotEmpty) Text(sizeFacts.join(strings.separator)),
-      ],
-    );
-    final poster = SizedBox(
-      width: 112,
-      height: 168,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: ArtworkPoster(
-          kind: MediaKind.series,
-          images: series.images,
-          artwork: sources.artwork,
-          width: 112,
-          title: series.title,
-          full: true,
-        ),
-      ),
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final beside =
-            width - 128 >= MediaQuery.textScalerOf(context).scale(160);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
-            Center(
-              child: Artwork(
-                images: series.images,
-                types: const [MediaImageType.fanart, MediaImageType.banner],
-                loader: sources.artwork,
-                width: width < 480 ? width : 480,
-                aspectRatio: 16 / 9,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (beside)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  poster,
-                  const SizedBox(width: 16),
-                  Expanded(child: title),
-                ],
-              )
-            else ...[
-              poster,
-              const SizedBox(height: 16),
-              title,
-            ],
-          ],
-        );
-      },
-    );
   }
 }

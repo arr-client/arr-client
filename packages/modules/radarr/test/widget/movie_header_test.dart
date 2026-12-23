@@ -301,6 +301,7 @@ void main() {
         findsOneWidget,
       );
       for (final name in ['TMDb', 'IMDb', 'Trakt', 'Trailer']) {
+        await _scrollTo(tester, find.text(name));
         await tester.tap(find.text(name));
         await tester.pumpAndSettle();
       }
@@ -365,6 +366,7 @@ void main() {
       final browser = _browser()..works = false;
       await _show(tester, _harness(_movie({'tmdbId': 653})));
 
+      await _scrollTo(tester, find.text('TMDb'));
       await tester.tap(find.text('TMDb'));
       await tester.pumpAndSettle();
 
