@@ -184,44 +184,11 @@ void main() {
       find.text(strings.homeYesterdayDate(words.day(yesterday))),
     );
 
-    await app.show(find.text(strings.homeActiveDownloads));
-    for (final (title, service) in [
-      ('Anchor.Active', films),
-      ('Harbor.Active', shows),
-    ]) {
-      await app.show(find.text(title));
-      await app.waitFor(
-        find.descendant(
-          of: find.widgetWithText(ListTile, title),
-          matching: find.textContaining(service),
-        ),
-      );
-    }
-
-    await app.showTop(find.text(strings.homeHealth));
-    await app.waitFor(find.text('Indexers are unavailable'));
-    await app.waitFor(find.text('No download client is available'));
-    expect(
-      app.tester.getTopLeft(find.text('No download client is available')).dy,
-      lessThan(app.tester.getTopLeft(find.text('Indexers are unavailable')).dy),
-      reason: 'the error above the warning',
-    );
-    await app.waitFor(find.text('${strings.homeHealthError} · $shows'));
-    await app.waitFor(find.text('${strings.homeHealthWarning} · $films'));
-    expect(
-      find.byTooltip(strings.homeHealthHelp('Indexers are unavailable')),
-      findsOneWidget,
-    );
-    expect(
-      find.byTooltip(strings.homeHealthHelp('No download client is available')),
-      findsNothing,
-    );
-
-    await app.show(find.text(strings.homeDiskSpace));
-    await app.show(find.text('/fake/movies'));
-    await app.waitFor(find.text(words.disk(50000000000, 200000000000)));
-    await app.show(find.text('/fake/shows'));
-    await app.waitFor(find.text(words.disk(100000000000, 400000000000)));
+    expect(find.text(strings.homeActiveDownloads), findsNothing);
+    expect(find.text(strings.homeHealth), findsNothing);
+    expect(find.text(strings.homeDiskSpace), findsNothing);
+    expect(find.text('Indexers are unavailable'), findsNothing);
+    expect(find.text('Anchor.Active'), findsNothing);
 
     await app.show(find.text(strings.homePendingRequests));
     await app.show(find.widgetWithText(ListTile, 'Amber Comet'));
@@ -234,9 +201,6 @@ void main() {
       (strings.homeUpcoming, find.text('Attic Premiere')),
       (strings.calendarDownloadedToday, find.text('Attic Landing')),
       (strings.homeRecentlyAdded, find.text('Attic Landing')),
-      (strings.homeActiveDownloads, find.text('Attic.Active')),
-      (strings.homeHealth, find.text('The attic fan is slow')),
-      (strings.homeDiskSpace, find.text('/fake/attic')),
     ];
     for (final (heading, _) in sections) {
       await app.showTop(find.text(heading));
@@ -245,7 +209,7 @@ void main() {
         app.inSection(heading, find.text(shared.failureUnreachable)),
       );
     }
-    expect(find.text('The attic fan is slow'), findsNothing);
+    await app.waitFor(find.text(strings.homeNotReachable(attic)));
 
     final services = strings.moreServices;
     await app.showTop(app.sectionHeading(services));
@@ -254,7 +218,7 @@ void main() {
       (shows, strings.testPassed('Sonarr', '4.0.9.2000')),
       ('Approvals', strings.testPassed('Seerr', FakeSeerr.version)),
       ('Mine', strings.testPassed('Seerr', FakeSeerr.version)),
-      (attic, strings.testUnreachableTitle),
+      (attic, strings.tileNotReachable),
     ]) {
       await app.waitFor(
         find.descendant(
@@ -302,11 +266,7 @@ void main() {
         of: notice,
         matching: app.button(shared.retry),
       );
-      if (heading == strings.homeActiveDownloads) {
-        await app.tapIfPresent(retry);
-      } else {
-        await app.tap(retry);
-      }
+      await app.tap(retry);
       await app.waitUntilGone(notice);
       await app.waitFor(app.inSection(heading, arrives));
       expect(
@@ -315,7 +275,6 @@ void main() {
       );
       if (index < sections.length - 1) {
         final (next, _) = sections[index + 1];
-        if (next == strings.homeActiveDownloads) continue;
         await app.showTop(find.text(next));
         expect(app.noticeIn(next, atticId), findsOneWidget);
       }
