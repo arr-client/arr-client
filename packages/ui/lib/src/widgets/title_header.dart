@@ -45,6 +45,7 @@ class TitleHeader extends StatelessWidget {
     this.heroTag,
     this.bleed = false,
     this.inset = 0,
+    this.compact = false,
     this.blurBackdrop = false,
     super.key,
   });
@@ -71,6 +72,8 @@ class TitleHeader extends StatelessWidget {
 
   final double inset;
 
+  final bool compact;
+
   final bool blurBackdrop;
 
   static const blurSigma = 24.0;
@@ -92,6 +95,12 @@ class TitleHeader extends StatelessWidget {
   static const _belowGap = 28.0;
 
   static const _bottomGap = 24.0;
+
+  static const _compactBelowGap = 16.0;
+
+  static const _compactBottomGap = 8.0;
+
+  static const _compactActionGap = 8.0;
 
   static const _target = 48.0;
 
@@ -122,7 +131,12 @@ class TitleHeader extends StatelessWidget {
                     child: art,
                   ),
             Padding(
-              padding: EdgeInsets.fromLTRB(inset, _belowGap, inset, _bottomGap),
+              padding: EdgeInsets.fromLTRB(
+                inset,
+                compact ? _compactBelowGap : _belowGap,
+                inset,
+                compact ? _compactBottomGap : _bottomGap,
+              ),
               child: _below(context, cinema, canPose),
             ),
           ],
@@ -351,7 +365,7 @@ class TitleHeader extends StatelessWidget {
               child: _actionOf(context, cinema, act),
             ),
           ),
-          const SizedBox(height: _gap + 8),
+          SizedBox(height: compact ? _compactActionGap : _gap + 8),
         ],
         top,
       ],
