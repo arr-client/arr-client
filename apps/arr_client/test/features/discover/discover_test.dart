@@ -197,7 +197,13 @@ void main() {
       isEmpty,
     );
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
+    await tester.drag(
+      find.descendant(
+        of: find.byType(DiscoverPage),
+        matching: find.byType(CustomScrollView),
+      ),
+      const Offset(0, -2000),
+    );
     await tester.pumpAndSettle();
 
     expect(

@@ -1,6 +1,7 @@
 library;
 
 import 'package:arr_client/features/calendar/calendar_range.dart';
+import 'package:arr_client/features/home/services_strip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -20,18 +21,18 @@ const attic = 'Attic';
 const reelsToday = 'Anchor Landing';
 const reelsYesterday = 'Badger Landing';
 const boxesToday = 'Orchard Landing - S01E01 - Pilot';
-const boxesYesterday = 'Orchard Landing - S01E02 - Pilot';
 
 const helpPage = 'https://wiki.example.org/radarr/health#indexers';
 
 final shared = lookupUiLocalizations(const Locale('en'));
 
 void main() {
-  appTest('shows every section of Home, and an unreachable server does not '
-      'hide the others', (app) async {
+  appTest('shows the Tonight feed from every service, with the services at '
+      'the bottom, and an unreachable server does not hide the others', (
+    app,
+  ) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final yesterday = DateTime(now.year, now.month, now.day - 1);
     final imported = DateTime(now.year, now.month, now.day, 12);
     final radarr = FakeOverview.movies(apiKey: key)
       ..release(1, 'Amber Anchor', day: today)
@@ -60,12 +61,6 @@ void main() {
         1,
         'Orchard Landing',
         imported.add(const Duration(minutes: 30)),
-      )
-      ..imported(
-        2,
-        'Orchard Landing',
-        DateTime(now.year, now.month, now.day - 1, 12, 30),
-        itemId: 2,
       )
       ..problem('error', 'No download client is available')
       ..disk('/fake/shows', free: 100000000000, total: 400000000000);
@@ -104,19 +99,15 @@ void main() {
     await app.connect('radarr', films, radarrServer, apiKey: key);
     final sonarrServer = await app.serve(sonarr.call);
     await app.connect('sonarr', shows, sonarrServer, apiKey: key);
-    final atticId = await app.connect('radarr', attic, farServer, apiKey: key);
+    await app.connect('radarr', attic, farServer, apiKey: key);
     await farServer.close();
     await app.restart();
-    await app.goToOverview();
-    final words = app.words;
+    await app.goTo(strings.navHome);
 
-    final airs = DateTime(now.year, now.month, now.day + 2, 12, 30);
-    await app.show(find.text(strings.homeUpcoming));
+    await app.show(find.text(strings.homeRailTonight));
     await app.show(find.text('Amber Anchor'));
-    await app.waitFor(find.text('${strings.calendarInCinemas} · $films'));
-    await app.show(find.text(words.day(airs)));
-    await app.waitFor(find.text('Harbor Lights - S01E02 - Second Light'));
-    await app.waitFor(find.textContaining(words.time(airs)));
+    await app.show(find.text(strings.homeRailComingSoon));
+    await app.waitFor(find.text('Harbor Lights'));
     expect(find.text('Distant Dune'), findsNothing);
     final window = (
       start: today.subtract(const Duration(days: 1)).toUtc().toIso8601String(),
@@ -138,35 +129,10 @@ void main() {
       'end': [window.end],
     });
 
-    final downloaded = strings.calendarDownloadedToday;
-    await app.showTop(find.text(downloaded));
-    await app.waitFor(app.inSection(downloaded, find.text(boxesToday)));
-    await app.waitFor(app.inSection(downloaded, find.text(reelsToday)));
-    expect(
-      app.tester
-          .getTopLeft(app.inSection(downloaded, find.text(boxesToday)))
-          .dy,
-      lessThan(
-        app.tester
-            .getTopLeft(app.inSection(downloaded, find.text(reelsToday)))
-            .dy,
-      ),
-      reason: 'the newer import above the older',
-    );
-    await app.waitFor(
-      app.inSection(
-        downloaded,
-        find.text('${words.time(imported)} · Bluray-1080p · $films'),
-      ),
-    );
-    expect(app.inSection(downloaded, find.text(reelsYesterday)), findsNothing);
-    expect(radarr.lastQuery(radarrServer, 'history/since'), {
-      'includeMovie': ['true'],
-      'date': [
-        today.subtract(const Duration(seconds: 1)).toUtc().toIso8601String(),
-      ],
-      'eventType': ['3'],
-    });
+    await app.show(find.text(strings.homeRecentlyAdded));
+    await app.waitFor(find.text(boxesToday));
+    await app.waitFor(find.text(reelsToday));
+    await app.waitFor(find.text(reelsYesterday));
     expect(radarr.lastQuery(radarrServer, 'history'), {
       'includeMovie': ['true'],
       'page': ['1'],
@@ -176,122 +142,59 @@ void main() {
       'eventType': ['3'],
     });
 
-    final added = strings.homeRecentlyAdded;
-    await app.showTop(find.text(added));
-    await app.waitFor(app.inSection(added, find.text(reelsYesterday)));
-    await app.waitFor(app.inSection(added, find.text(reelsToday)));
-    await app.waitFor(
-      find.text(strings.homeYesterdayDate(words.day(yesterday))),
-    );
-
-    expect(find.text(strings.homeActiveDownloads), findsNothing);
-    expect(find.text(strings.homeHealth), findsNothing);
-    expect(find.text(strings.homeDiskSpace), findsNothing);
-    expect(find.text('Indexers are unavailable'), findsNothing);
-    expect(find.text('Anchor.Active'), findsNothing);
-
-    await app.show(find.text(strings.homePendingRequests));
-    await app.show(find.widgetWithText(ListTile, 'Amber Comet'));
-    await app.waitFor(find.textContaining(strings.homeRequestedBy('Member')));
-    await app.show(find.text(strings.homeOwnRequests));
-    await app.show(find.widgetWithText(ListTile, 'Dune Lantern'));
-    await app.waitFor(find.textContaining(strings.homeRequestPending));
-
-    final sections = [
-      (strings.homeUpcoming, find.text('Attic Premiere')),
-      (strings.calendarDownloadedToday, find.text('Attic Landing')),
-      (strings.homeRecentlyAdded, find.text('Attic Landing')),
-    ];
-    for (final (heading, _) in sections) {
-      await app.showTop(find.text(heading));
-      await app.waitFor(app.noticeIn(heading, atticId));
-      await app.waitFor(
-        app.inSection(heading, find.text(shared.failureUnreachable)),
-      );
-    }
-    await app.show(find.text(strings.homeNotReachable(attic)));
-
-    final services = strings.moreServices;
-    await app.showTop(app.sectionHeading(services));
-    for (final (name, status) in [
-      (films, strings.testPassed('Radarr', '5.20.0.1000')),
-      (shows, strings.testPassed('Sonarr', '4.0.9.2000')),
-      ('Approvals', strings.testPassed('Seerr', FakeSeerr.version)),
-      ('Mine', strings.testPassed('Seerr', FakeSeerr.version)),
-      (attic, strings.tileNotReachable),
+    for (final gone in [
+      strings.homeActiveDownloads,
+      strings.homeHealth,
+      strings.homeDiskSpace,
+      'Requests to approve',
+      'Your requests',
+      'Go to',
+      'Overview',
+      'Indexers are unavailable',
+      'Anchor.Active',
     ]) {
-      await app.waitFor(
-        find.descendant(
-          of: app.inSection(services, find.widgetWithText(ListTile, name)),
-          matching: find.text(status),
-        ),
-      );
+      expect(find.text(gone), findsNothing, reason: gone);
     }
-    await app.tap(
-      app.inSection(services, find.widgetWithText(ListTile, attic)),
+
+    await app.show(find.text(strings.homeNotReachable(attic)));
+    await app.showTop(find.text(strings.homeServicesHeading));
+    Finder inStrip(String text) => find.descendant(
+      of: find.byType(ServicesStrip),
+      matching: find.text(text),
     );
-    await app.waitFor(find.byKey(const ValueKey('address')));
-    expect(
-      app.tester
-          .widget<EditableText>(
-            find.descendant(
-              of: find.byKey(const ValueKey('address')),
-              matching: find.byType(EditableText),
-            ),
-          )
-          .controller
-          .text,
-      farServer.address,
+    for (final name in [films, shows, 'Approvals', 'Mine', attic]) {
+      await app.waitFor(inStrip(name));
+    }
+    await app.waitFor(inStrip(strings.tileNotReachable));
+
+    await app.tap(inStrip(attic));
+    await app.waitFor(
+      find.descendant(of: find.byType(AppBar), matching: find.text(attic)),
     );
+    await app.goTo(strings.navHome);
+    await app.showTop(find.text(strings.homeServicesHeading));
+
+    await app.show(app.button(strings.serviceHealthTitle));
+    await app.tap(app.button(strings.serviceHealthTitle));
+    await app.waitFor(find.text(strings.serviceHealthIntro));
+    await app.waitFor(find.text('Indexers are unavailable'));
     await app.back();
-    await app.showTop(app.sectionHeading(services));
+
+    await app.showTop(find.text(strings.homeServicesHeading));
+    await app.show(app.button(strings.manageServices));
     await app.tap(app.button(strings.manageServices));
     await app.waitFor(find.byTooltip(strings.manageProfiles));
-    await app.goToOverview();
+    await app.goTo(strings.navHome);
 
-    await app.showTop(find.text(downloaded));
-    await app.tap(app.inSection(downloaded, find.text(reelsToday)));
-    await app.reveal(find.text('An overview of Amber Anchor.'));
-    await app.back();
     await app.show(find.text('Amber Anchor'));
-    await app.tap(find.text('Amber Anchor'));
+    await app.tap(find.text('Amber Anchor').first);
     await app.reveal(find.text('An overview of Amber Anchor.'));
     await app.back();
 
     await farServer.reopen();
-    for (final (index, (heading, arrives)) in sections.indexed) {
-      await app.showTop(find.text(heading));
-      final notice = app.noticeIn(heading, atticId);
-      final retry = find.descendant(
-        of: notice,
-        matching: app.button(shared.retry),
-      );
-      await app.tap(retry);
-      await app.waitUntilGone(notice);
-      await app.waitFor(app.inSection(heading, arrives));
-      expect(
-        app.inSection(heading, find.text(shared.failureUnreachable)),
-        findsNothing,
-      );
-      if (index < sections.length - 1) {
-        final (next, _) = sections[index + 1];
-        await app.showTop(find.text(next));
-        expect(app.noticeIn(next, atticId), findsOneWidget);
-      }
-    }
-
-    final areas = strings.homeAreas;
-    await app.showTop(find.text(areas));
-    for (final area in [strings.navLibrary, strings.navDiscover]) {
-      await app.waitFor(
-        app.inSection(areas, find.widgetWithText(ListTile, area)),
-      );
-    }
-    await app.tap(
-      app.inSection(areas, find.widgetWithText(ListTile, strings.navActivity)),
-    );
-    await app.waitFor(find.text('Anchor.Active'));
-    expect(find.text(areas), findsNothing);
+    await app.tap(find.byTooltip(strings.homeRefresh));
+    await app.waitFor(find.text('Attic Premiere'));
+    await app.waitFor(find.text('Attic Landing'));
   });
 
   appTest('merges the calendar of the services, filters it by service and '
@@ -538,11 +441,6 @@ final class _Words {
   String day(DateTime date) => formatDay(context, date);
 
   String time(DateTime instant) => formatTime(context, instant);
-
-  String disk(int free, int total) => strings.homeDiskFreeOf(
-    formatBytes(context, free),
-    formatBytes(context, total),
-  );
 }
 
 extension on AppHarness {
@@ -596,7 +494,7 @@ extension on AppHarness {
       if (finder.evaluate().isNotEmpty) break;
       if (DateTime.now().isAfter(end)) await waitFor(finder);
     }
-    await tester.ensureVisible(finder);
+    await tester.ensureVisible(finder.first);
     await settle();
   }
 
@@ -608,21 +506,4 @@ extension on AppHarness {
     );
     await settle();
   }
-
-  Finder sectionHeading(String heading) => find.descendant(
-    of: find.byType(CustomScrollView),
-    matching: find.text(heading),
-  );
-
-  Finder inSection(String heading, Finder finder) => find.descendant(
-    of: find.ancestor(
-      of: find.text(heading),
-      matching: find.byType(SliverToBoxAdapter),
-    ),
-    matching: finder,
-    skipOffstage: false,
-  );
-
-  Finder noticeIn(String heading, String instanceId) =>
-      inSection(heading, find.byKey(ValueKey(instanceId)));
 }

@@ -1,6 +1,6 @@
 # The Radarr page
 
-Open a Radarr service from its tile on Home. The tile is quiet: it shows what is downloading, new today and coming up as plain numbers, and says "Not reachable" or "Sign in again" when that is so. It has no counts of trouble; downloads that need a look are the chip on Activity (see [The queue and downloads](Queue-and-downloads)). Pulling Home down reads it again. Its page shows, from the top:
+Open a Radarr service from the services strip at the bottom of Home. The strip is quiet: each service has its name and a word, and says "Not reachable" or "Sign in again" when that is so. It has no counts; downloads that need a look are the chip on Activity (see [The queue and downloads](Queue-and-downloads)). Pulling Home down reads it again. Its page shows, from the top:
 
 - **Needs attention**: shown only when there is something. Each download that will not import or has
   failed is a row with its title, what is wrong, and the state Needs attention (icon, word and

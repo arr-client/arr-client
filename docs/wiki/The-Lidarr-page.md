@@ -1,6 +1,6 @@
 # The Lidarr page
 
-Open a Lidarr service from its tile on Home. The page starts with covers and ends with the figures. Artists, albums, the library, Wanted and the other screens of music are in [Music and books](Music-and-books).
+Open a Lidarr service from the services strip at the bottom of Home. The page starts with covers and ends with the figures. Artists, albums, the library, Wanted and the other screens of music are in [Music and books](Music-and-books).
 
 - **New for you**: a row of square album covers, the albums that arrived in the last 7 days, newest first, at most the 10 or so the recent-imports read returns (Lidarr's read stops at 10 albums or at the first page that holds an older event, so an album imported 8 days ago or more is not here). Under each cover are the artist and album, and the day it arrived ("Today", "Mon"). A small chip in the corner of the cover has an icon and, from 104 dp wide, the word Downloaded. A cover is 104 dp wide on a phone and 128 dp from 600 dp. Tap a cover for the album. **See all** opens the library.
 - **Coming soon**: the same row for the albums that come out in the next 14 days, soonest first, at most 20. Each cover says the day, and its chip says the state in an icon and a word: Unreleased, Missing or Downloaded. Tap a cover for the album. **See all** opens the calendar.

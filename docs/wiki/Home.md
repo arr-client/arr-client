@@ -14,14 +14,25 @@ say what it holds and what was checked. You can also
 
 ## The Home screen
 
-Home is quiet. It has no band of warnings, no banner, no badge on the Activity entry and no counts of problems on the service tiles, and nothing on it is red or orange. A tile shows its service and the plain numbers of content (what is downloading, what is new today, what is coming up).
+Home is the Tonight feed: rows of posters, drawn from the services of the active profile, and nothing else. There are no views to choose between. From the top:
+
+- **Tonight**: what airs or comes out today, soonest first.
+- **Coming soon**: shows, films and books for the next 30 days.
+- **Recently added**: what was imported in the last 14 days, newest first.
+- **New music**: albums imported in the last 7 days, as square covers.
+- **Music coming soon**: albums out in the next 14 days.
+- **Your services**: at the bottom, one small item for each service. A tap opens its page. A service that is not reachable or needs its sign-in says so in words under its name. **Manage services** and **Service health** are below the items.
+
+A row appears only when there is something in it, holds at most 20 posters, and opens a title with a tap; **See all** opens the calendar or the library. Each poster says in words what it is (Downloaded, Downloading and so on) and when. A row that could not be read or was read some time ago says "Read at" with the time in a quiet line; the posters read before stay. While the first read runs, grey blocks stand in for posters. With third-party artwork switched off no picture is asked for and each poster is a plain tile with the title. With nothing to show, Home says so and offers **Open calendar**; with no service at all it offers **Add service**.
+
+Home is quiet. It has no band of warnings, no banner, no badge on the Activity entry and no counts of problems, and nothing on it is red or orange. Requests are no longer on Home; they are in Discover, under Requests.
 
 Two things are still said on Home, in plain words, because without them you could not tell why something is missing:
 
-- a service that does not answer has one line with a cloud icon, "<service> is not reachable", and the reason below it (no answer, server name not found, certificate not trusted, certificate changed). A tap opens the service page; for a certificate the line has **Review certificate**. If you have other profiles, they are offered as **Switch to <profile>**. The tile of that service says "Not reachable";
+- a service that does not answer has one line with a cloud icon, "<service> is not reachable", and the reason below it (no answer, server name not found, certificate not trusted, certificate changed). A tap opens the service page; for a certificate the line has **Review certificate**. If you have other profiles, they are offered as **Switch to <profile>**. Its item in **Your services** says "Not reachable";
 - a service that refuses its key or sign-in has the row **Sign in again to <service>**, which opens its settings, because nothing loads from it until you do.
 
-Everything else that is wrong is one tap away: downloads that need a look are the **Needs a look** chip on Activity (see [The queue and downloads](Queue-and-downloads)), and health checks, disks and torrents in trouble are on the **Service health** page in Settings (see [Settings](Settings)). Home reads nothing more than before and changes nothing on any server.
+Everything else that is wrong is one tap away: downloads that need a look are the **Needs a look** chip on Activity (see [The queue and downloads](Queue-and-downloads)), and health checks, disks and torrents in trouble are on the **Service health** page in Settings (see [Settings](Settings)). Home reads the calendar and the recently added list of each service, and changes nothing on any server.
 
 ## Guides
 

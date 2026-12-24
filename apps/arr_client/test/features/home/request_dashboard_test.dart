@@ -4,7 +4,7 @@ import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/home/service_page.dart';
-import 'package:arr_client/features/home/service_tiles.dart';
+import 'package:arr_client/features/home/services_strip.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +16,7 @@ import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
 import '../../text_fits.dart';
+import 'support.dart' show pumpHomeOf;
 
 final _noon = DateTime(2026, 11, 26, 12);
 
@@ -130,18 +131,16 @@ const _manager = {
 };
 
 class _Harness {
-  _Harness._(this.app, this.server, this.health, this.id, this.tiles);
+  _Harness._(this.app, this.server, this.health, this.id);
 
   final TestApp app;
   final _Server server;
   final _Health health;
   final String id;
-  final bool tiles;
 
   static Future<_Harness> start(
     WidgetTester tester, {
     required Size size,
-    bool tiles = false,
     Set<ServicePermission> permissions = _manager,
   }) async {
     tester.view
@@ -153,7 +152,7 @@ class _Harness {
     final module = _Module(server, health, permissions);
     final app = await TestApp.start(tester, modules: [module]);
     final id = await app.add(module, 'Requests');
-    return _Harness._(app, server, health, id, tiles);
+    return _Harness._(app, server, health, id);
   }
 
   Future<void> pump(
@@ -167,20 +166,7 @@ class _Harness {
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => tiles
-              ? Scaffold(
-                  body: Consumer(
-                    builder: (context, ref, _) => ServiceTiles(
-                      instances: [
-                        for (final active
-                            in ref.watch(scopeProvider)?.instances ??
-                                const <ActiveInstance>[])
-                          active.instance,
-                      ],
-                    ),
-                  ),
-                )
-              : ServicePage(instanceId: id),
+          builder: (context, state) => ServicePage(instanceId: id),
         ),
         GoRoute(
           path: '/instances/:id/:path(.*)',
@@ -233,6 +219,36 @@ ItemStateColors _states(WidgetTester tester, String label) =>
     ItemStateColors.ofContext(tester.element(find.text(label)));
 
 void main() {
+  testWidgets('Home says Sign in again when the request board is refused', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 1200));
+    harness.server.failure = const AuthFailed();
+    await pumpHomeOf(tester, harness.app, _noon);
+
+    expect(find.text('Sign in again to Requests'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ServicesStrip),
+        matching: find.text('Sign in again'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('pending'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('Home adds no sign-in line for another failure of the board', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 1200));
+    harness.server.failure = const Unreachable();
+    await pumpHomeOf(tester, harness.app, _noon);
+
+    expect(find.textContaining('Sign in again'), findsNothing);
+    await harness.stop(tester);
+  });
+
   testWidgets('the page counts the requests by state, in words and icons', (
     tester,
   ) async {
@@ -751,162 +767,6 @@ void main() {
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile shows the counts in words with icons', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1400),
-      tiles: true,
-    );
-    await harness.pump(tester);
-
-    expect(find.text('3 pending'), findsNothing);
-    expect(find.text('2 approved or processing'), findsOneWidget);
-    expect(find.text('7 available'), findsOneWidget);
-    expect(find.text('1 declined'), findsNothing);
-    expect(find.text('2 failed'), findsNothing);
-    expect(find.byIcon(Icons.schedule), findsNothing);
-    expect(find.byIcon(Icons.block), findsNothing);
-    expect(find.byIcon(Icons.error_outline), findsNothing);
-    expect(
-      find.bySemanticsLabel(
-        RegExp(r'^seerr, Requests, 2 approved or processing, 7 available$'),
-      ),
-      findsOneWidget,
-    );
-    expect(harness.server.reads, 1);
-    semantics.dispose();
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile counts each state on its own', (tester) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1400),
-      tiles: true,
-    );
-    harness.server.answer = _board(
-      counts: const RequestCounts(
-        pending: 9,
-        processing: 2,
-        available: 0,
-        declined: 0,
-        failed: 0,
-      ),
-    );
-    await harness.pump(tester);
-
-    expect(find.text('9 pending'), findsNothing);
-    expect(find.text('2 approved or processing'), findsOneWidget);
-    expect(find.text('0 available'), findsOneWidget);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile hides orange and red counts of nothing', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1400),
-      tiles: true,
-    );
-    harness.server.answer = _board(
-      counts: const RequestCounts(
-        pending: 0,
-        processing: 1,
-        available: 4,
-        declined: 0,
-        failed: 0,
-      ),
-    );
-    await harness.pump(tester);
-
-    expect(find.textContaining('pending'), findsNothing);
-    expect(find.textContaining('declined'), findsNothing);
-    expect(find.textContaining('failed'), findsNothing);
-    expect(find.text('1 approved or processing'), findsOneWidget);
-    expect(find.text('4 available'), findsOneWidget);
-    expect(find.text('Connected'), findsNothing);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile stays calm while requests wait for a manager', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1400),
-      tiles: true,
-    );
-    await harness.pump(tester);
-
-    expect(find.text('Warning'), findsNothing);
-    expect(find.text('Connected'), findsNothing);
-    expect(find.textContaining('pending'), findsNothing);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile stays calm for a member with waiting requests', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1400),
-      tiles: true,
-      permissions: const {},
-    );
-    harness.server.answer = _board(scope: RequestScope.own);
-    await harness.pump(tester);
-
-    expect(find.text('3 pending'), findsNothing);
-    expect(find.text('Connected'), findsNothing);
-    expect(find.text('Warning'), findsNothing);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile says nothing of a server Seerr cannot reach', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1400),
-      tiles: true,
-      permissions: const {},
-    );
-    harness.server.answer = _board(scope: RequestScope.own);
-    harness.health.issues = const [
-      HealthIssue(
-        source: 'Seerr',
-        level: HealthLevel.warning,
-        message: 'Seerr cannot reach Radarr Main',
-      ),
-    ];
-    await harness.pump(tester);
-
-    expect(find.text('Warning'), findsNothing);
-    expect(find.textContaining('problem'), findsNothing);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile shows no count that could not be read', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1400),
-      tiles: true,
-    );
-    harness.server.failure = const Unreachable();
-    await harness.pump(tester);
-
-    expect(find.textContaining('pending'), findsNothing);
-    expect(find.textContaining('available'), findsNothing);
-    expect(find.text('Problem'), findsNothing);
-    await harness.stop(tester);
-  });
-
   testWidgets('wraps long text on a small phone at 300% text', (tester) async {
     final harness = await _Harness.start(tester, size: const Size(320, 2400));
     await harness.pump(tester, textScale: 3);
@@ -1021,112 +881,50 @@ void main() {
       await harness.stop(tester);
     });
 
-    testWidgets('the Home tile does not count the open issues', (tester) async {
-      final harness = await _Harness.start(
-        tester,
-        size: const Size(400, 1400),
-        tiles: true,
-      );
-      harness.server.answer = _board(issues: everyone);
-      await harness.pump(tester);
-
-      expect(find.text('4 open issues'), findsNothing);
-      expect(find.textContaining('issues'), findsNothing);
-      expect(harness.server.reads, 1);
-      await harness.stop(tester);
-    });
-
-    testWidgets('the Home tile of a member does not count their issues', (
-      tester,
-    ) async {
-      final harness = await _Harness.start(
-        tester,
-        size: const Size(400, 1400),
-        tiles: true,
-        permissions: const {ServicePermission.viewIssues},
-      );
-      harness.server.answer = _board(scope: RequestScope.own, issues: own);
-      await harness.pump(tester);
-
-      expect(find.text('2 of your issues open'), findsNothing);
-      expect(find.textContaining('open issues'), findsNothing);
-      await harness.stop(tester);
-    });
-
-    testWidgets('the Home tile hides a count of nothing and an unread one', (
-      tester,
-    ) async {
-      final harness = await _Harness.start(
-        tester,
-        size: const Size(400, 1400),
-        tiles: true,
-      );
-      harness.server.answer = _board(
-        issues: const OpenIssues(open: 0, scope: RequestScope.everyone),
-      );
-      await harness.pump(tester);
-
-      expect(find.textContaining('issue'), findsNothing);
-      expect(find.text('7 available'), findsOneWidget);
-      await harness.stop(tester);
-    });
-
-    for (final tiles in [false, true]) {
-      for (final (name, trueBlack) in [
-        ('light and dark', false),
-        ('light and true black', true),
-      ]) {
-        for (final scale in [1.0, 2.0, 3.0]) {
-          testWidgets('is accessible at 320 dp and ${scale * 100}% text, '
-              '${tiles ? 'Home tile' : 'service page'}, $name theme', (
-            tester,
-          ) async {
-            final semantics = tester.ensureSemantics();
-            final harness = await _Harness.start(
-              tester,
-              size: const Size(320, 640),
-              tiles: tiles,
-              permissions: const {ServicePermission.viewIssues},
-            );
-            harness.server.answer = _board(
-              scope: RequestScope.own,
-              issues: own,
-            );
-            await harness.pump(tester, textScale: scale, trueBlack: trueBlack);
-
-            expect(tester.takeException(), isNull);
-            if (!tiles) {
-              expectTextFits(find.text('2 of your issues are open'));
-            }
-            await expectAccessibleThroughout(tester, pages: 200);
-            semantics.dispose();
-            await harness.stop(tester);
-          });
-        }
-      }
-    }
-  });
-
-  for (final tiles in [false, true]) {
-    for (final trueBlack in [false, true]) {
-      for (final scale in [2.0, 3.0]) {
+    for (final (name, trueBlack) in [
+      ('light and dark', false),
+      ('light and true black', true),
+    ]) {
+      for (final scale in [1.0, 2.0, 3.0]) {
         testWidgets('is accessible at 320 dp and ${scale * 100}% text, '
-            '${tiles ? 'Home tile' : 'service page'}, '
-            '${trueBlack ? 'true black' : 'regular'} themes', (tester) async {
+            'service page, $name theme', (tester) async {
           final semantics = tester.ensureSemantics();
           final harness = await _Harness.start(
             tester,
             size: const Size(320, 640),
-            tiles: tiles,
+            permissions: const {ServicePermission.viewIssues},
           );
+          harness.server.answer = _board(scope: RequestScope.own, issues: own);
           await harness.pump(tester, textScale: scale, trueBlack: trueBlack);
 
           expect(tester.takeException(), isNull);
+          expectTextFits(find.text('2 of your issues are open'));
           await expectAccessibleThroughout(tester, pages: 200);
           semantics.dispose();
           await harness.stop(tester);
         });
       }
+    }
+  });
+
+  for (final trueBlack in [false, true]) {
+    for (final scale in [2.0, 3.0]) {
+      testWidgets('is accessible at 320 dp and ${scale * 100}% text, '
+          'service page, ${trueBlack ? 'true black' : 'regular'} themes', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        final harness = await _Harness.start(
+          tester,
+          size: const Size(320, 640),
+        );
+        await harness.pump(tester, textScale: scale, trueBlack: trueBlack);
+
+        expect(tester.takeException(), isNull);
+        await expectAccessibleThroughout(tester, pages: 200);
+        semantics.dispose();
+        await harness.stop(tester);
+      });
     }
   }
 }

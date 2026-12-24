@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../activity/queue/support.dart' show entry;
-import 'service_tiles_test.dart' show noon, tile;
+import 'services_strip_test.dart' show noon, tile;
 import 'support.dart';
 
 void main() {
@@ -20,7 +20,7 @@ void main() {
       entry(2, 'Second film download'),
     ];
     home.server('Shows').queue.items = [entry(3, 'Show download')];
-    await home.pump(tester, overview: false);
+    await home.pump(tester);
 
     expect(find.text('Active downloads'), findsNothing);
     expect(find.text('Film download'), findsNothing);
@@ -49,7 +49,7 @@ void main() {
       size: const Size(400, 2400),
     );
     home.server('Shows').queue.items = [entry(3, 'Show download')];
-    await home.pump(tester, overview: false);
+    await home.pump(tester);
 
     await tester.tap(tile('Films').first);
     await tester.pumpAndSettle();
