@@ -356,7 +356,7 @@ class PreferencesRepository {
   Future<CoversLayout> booksLayout(String profileId) => _coversLayout(
     profileId,
     _booksLayoutLibrary,
-    fallback: CoversLayout.list,
+    fallback: CoversLayout.covers,
   );
 
   Future<void> saveBooksLayout(String profileId, CoversLayout layout) =>
@@ -366,7 +366,7 @@ class PreferencesRepository {
     this,
     profileId,
     _booksLayoutLibrary,
-    CoversLayout.list,
+    CoversLayout.covers,
   );
 
   Future<CoversLayout> _coversLayout(

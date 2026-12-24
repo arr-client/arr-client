@@ -53,18 +53,36 @@ String _detail(
   bookCoverYear(context, entry.$1),
 ].where((part) => part.isNotEmpty).join(strings.listSeparator);
 
+const _wordBelowFrom = 1.3;
+
+const _titleLinesLarge = 3;
+
+const _titleLines = 2;
+
+const _largeText = 2.0;
+
+bool bookWordBelow(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(14) / 14 >= _wordBelowFrom;
+
+int bookTitleLines(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(14) / 14 >= _largeText
+    ? _titleLinesLarge
+    : _titleLines;
+
 double _textHeight(
   String text,
   TextStyle style,
   TextScaler scaler,
   TextDirection direction,
-  double width,
-) {
+  double width, {
+  int? maxLines,
+}) {
   if (text.isEmpty) return 0;
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),
     textDirection: direction,
     textScaler: scaler,
+    maxLines: maxLines,
   )..layout(maxWidth: math.max(1, width));
   final height = painter.height;
   painter.dispose();
@@ -94,6 +112,7 @@ double bookCaptionHeight(
         scaler,
         direction,
         tileWidth,
+        maxLines: bookTitleLines(context),
       ),
     );
     detail = math.max(
@@ -108,7 +127,10 @@ double bookCaptionHeight(
     );
   }
   var chip = 0.0;
-  for (final state in {for (final entry in entries) entry.$1.state}) {
+  for (final state in {
+    if (bookWordBelow(context))
+      for (final entry in entries) entry.$1.state,
+  }) {
     chip = math.max(
       chip,
       math.max(
@@ -127,8 +149,7 @@ double bookCaptionHeight(
   return _captionPad +
       title +
       (detail > 0 ? _captionGap + detail : 0) +
-      _captionGap +
-      chip;
+      (chip > 0 ? _captionGap + chip : 0);
 }
 
 class BookCoverGrid extends StatefulWidget {
@@ -219,7 +240,69 @@ class _BookCoverGridState extends State<BookCoverGrid> {
 
 enum _CoverAction { monitor, search }
 
-class BookCoverTile extends ConsumerWidget {
+class BookCoverChip extends StatelessWidget {
+  const BookCoverChip({
+    required this.state,
+    required this.word,
+    required this.width,
+    required this.withWord,
+    super.key,
+  });
+
+  final ItemState state;
+
+  final String word;
+
+  final double width;
+
+  final bool withWord;
+
+  static const widthShare = 0.6;
+
+  @override
+  Widget build(BuildContext context) {
+    const cinema = CinemaColors.dark;
+    final tone = ItemStateColors.dark.of(state);
+    final style = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: cinema.text, letterSpacing: 0);
+    return Tooltip(
+      message: word,
+      excludeFromSemantics: true,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width * widthShare),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: cinema.scrim,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(state.stateIcon, size: 14, color: tone.accent),
+                  if (withWord) ...[
+                    const SizedBox(width: 4),
+                    Text(
+                      word,
+                      maxLines: 1,
+                      textScaler: TextScaler.noScaling,
+                      style: style,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class BookCoverTile extends ConsumerStatefulWidget {
   const BookCoverTile({
     required this.sources,
     required this.book,
@@ -246,7 +329,26 @@ class BookCoverTile extends ConsumerWidget {
   final double width;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BookCoverTile> createState() => _BookCoverTileState();
+}
+
+class _BookCoverTileState extends ConsumerState<BookCoverTile> {
+  final _menuKey = GlobalKey<PopupMenuButtonState<_CoverAction>>();
+
+  ReadarrSources get sources => widget.sources;
+  Book get book => widget.book;
+  String? get position => widget.position;
+  ItemRef get author => widget.author;
+  String get authorName => widget.authorName;
+  bool get isStale => widget.isStale;
+  double get width => widget.width;
+
+  void _showMenu() {
+    if (!isStale) _menuKey.currentState?.showButtonMenu();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final strings = ReadarrLocalizations.of(context);
     final ui = UiLocalizations.of(context);
     final theme = Theme.of(context);
@@ -267,112 +369,135 @@ class BookCoverTile extends ConsumerWidget {
       base,
       if (position case final place?) strings.seriesPosition(place),
     ].join(strings.listSeparator);
-    return StateAccent(
-      state: book.state,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Semantics(
-              button: true,
-              label: label,
+    final wordBelow = bookWordBelow(context);
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Semantics(
+            button: true,
+            label: label,
+            onTap: open,
+            onLongPress: isStale ? null : _showMenu,
+            excludeSemantics: true,
+            child: InkWell(
+              key: ValueKey('book-cover-${book.ref.remoteId}'),
+              borderRadius: BorderRadius.circular(8),
               onTap: open,
-              excludeSemantics: true,
-              child: InkWell(
-                key: ValueKey('book-cover-${book.ref.remoteId}'),
-                borderRadius: BorderRadius.circular(8),
-                onTap: open,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      width: width,
-                      height: width / bookCoverRatio,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: ArtworkPoster(
-                          kind: MediaKind.book,
-                          images: book.images,
-                          artwork: sources.artwork,
-                          width: width,
-                          title: book.title,
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: _captionPad),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              onLongPress: isStale ? null : _showMenu,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: width,
+                    height: width / bookCoverRatio,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          Text(book.title, style: theme.textTheme.bodyMedium),
-                          if (detail.isNotEmpty) ...[
-                            const SizedBox(height: _captionGap),
-                            Text(
-                              detail,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
+                          ArtworkPoster(
+                            kind: MediaKind.book,
+                            images: book.images,
+                            artwork: sources.artwork,
+                            width: width,
+                            title: book.title,
+                          ),
+                          PositionedDirectional(
+                            start: 4,
+                            bottom: 4,
+                            child: BookCoverChip(
+                              state: book.state,
+                              word: stateWord,
+                              width: width,
+                              withWord: !wordBelow,
                             ),
-                          ],
-                          const SizedBox(height: _captionGap),
-                          ItemStateLine(book.state),
+                          ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            top: 0,
-            end: 0,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface.withValues(alpha: 0.85),
-                shape: BoxShape.circle,
-              ),
-              child: PopupMenuButton<_CoverAction>(
-                key: ValueKey('book-menu-${book.ref.remoteId}'),
-                tooltip: strings.bookCoverMenu(book.title),
-                padding: const EdgeInsets.all((_menuSize - 24) / 2),
-                enabled: !isStale,
-                onSelected: (action) => unawaited(switch (action) {
-                  _CoverAction.monitor => setBookMonitored(
-                    context,
-                    ref,
-                    sources,
-                    book,
-                    author,
-                    monitored: !monitored,
                   ),
-                  _CoverAction.search => searchBook(
-                    context,
-                    ref,
-                    sources,
-                    book,
-                    author,
-                    authorName,
-                  ),
-                }),
-                itemBuilder: (context) => [
-                  CheckedPopupMenuItem(
-                    value: _CoverAction.monitor,
-                    checked: monitored,
-                    enabled: !state.saving,
-                    child: Text(strings.bookMonitorSwitch(book.title)),
-                  ),
-                  if (canSearch)
-                    PopupMenuItem(
-                      value: _CoverAction.search,
-                      enabled: !state.searching,
-                      child: Text(strings.bookSearchTooltip(book.title)),
+                  Padding(
+                    padding: const EdgeInsets.only(top: _captionPad),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          book.title,
+                          maxLines: bookTitleLines(context),
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        if (detail.isNotEmpty) ...[
+                          const SizedBox(height: _captionGap),
+                          Text(
+                            detail,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        if (wordBelow) ...[
+                          const SizedBox(height: _captionGap),
+                          ItemStateLine(book.state),
+                        ],
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),
           ),
-        ],
-      ),
+        ),
+        PositionedDirectional(
+          top: 0,
+          end: 0,
+          child: DecoratedBox(
+            key: ValueKey('book-menu-${book.ref.remoteId}'),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface.withValues(alpha: 0.85),
+              shape: BoxShape.circle,
+            ),
+            child: PopupMenuButton<_CoverAction>(
+              key: _menuKey,
+              tooltip: strings.bookCoverMenu(book.title),
+              padding: const EdgeInsets.all((_menuSize - 24) / 2),
+              enabled: !isStale,
+              onSelected: (action) => unawaited(switch (action) {
+                _CoverAction.monitor => setBookMonitored(
+                  context,
+                  ref,
+                  sources,
+                  book,
+                  author,
+                  monitored: !monitored,
+                ),
+                _CoverAction.search => searchBook(
+                  context,
+                  ref,
+                  sources,
+                  book,
+                  author,
+                  authorName,
+                ),
+              }),
+              itemBuilder: (context) => [
+                CheckedPopupMenuItem(
+                  value: _CoverAction.monitor,
+                  checked: monitored,
+                  enabled: !state.saving,
+                  child: Text(strings.bookMonitorSwitch(book.title)),
+                ),
+                if (canSearch)
+                  PopupMenuItem(
+                    value: _CoverAction.search,
+                    enabled: !state.searching,
+                    child: Text(strings.bookSearchTooltip(book.title)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

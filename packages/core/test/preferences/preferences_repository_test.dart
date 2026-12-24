@@ -739,17 +739,29 @@ void main() {
 
     test('keeps the books apart from the albums', () async {
       await addProfile('home');
-      expect(await repository.booksLayout('home'), CoversLayout.list);
-
-      await repository.saveBooksLayout('home', CoversLayout.covers);
-
       expect(await repository.booksLayout('home'), CoversLayout.covers);
       expect(await repository.albumsLayout('home'), CoversLayout.covers);
-      final scope = repository.booksLayoutScope('home');
-      await scope.save(CoversLayout.list);
-      expect(await scope.read(), CoversLayout.list);
-      await repository.saveAlbumsLayout('home', CoversLayout.covers);
+
+      await repository.saveBooksLayout('home', CoversLayout.list);
+
       expect(await repository.booksLayout('home'), CoversLayout.list);
+      expect(await repository.albumsLayout('home'), CoversLayout.covers);
+      final scope = repository.booksLayoutScope('home');
+      expect(await scope.read(), CoversLayout.list);
+      await scope.save(CoversLayout.covers);
+      expect(await scope.read(), CoversLayout.covers);
+      await repository.saveAlbumsLayout('home', CoversLayout.list);
+      expect(await repository.booksLayout('home'), CoversLayout.covers);
+    });
+
+    test('opens the books as covers through the scope when nothing was '
+        'saved', () async {
+      await addProfile('home');
+
+      expect(
+        await repository.booksLayoutScope('home').read(),
+        CoversLayout.covers,
+      );
     });
 
     test('falls back to the list for a name that is unknown', () {
