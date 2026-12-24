@@ -45,6 +45,18 @@ class RecordingNavigator extends Fake implements AppNavigator {
   }
 }
 
+class SavedLayout implements CoversLayoutScope {
+  SavedLayout([this.saved = CoversLayout.list]);
+
+  CoversLayout saved;
+
+  @override
+  Future<CoversLayout> read() async => saved;
+
+  @override
+  Future<void> save(CoversLayout layout) async => saved = layout;
+}
+
 class Screens {
   Screens({
     FakeReadarr? server,

@@ -60,7 +60,7 @@ void main() {
 
       setUp(() {
         server = _held(version: version);
-        screens = Screens(server: server);
+        screens = Screens(server: server, booksLayout: SavedLayout());
       });
 
       testWidgets('shows status, rating, genres, books and a link button', (
@@ -187,7 +187,7 @@ void main() {
 
     setUp(() {
       server = _held();
-      screens = Screens(server: server);
+      screens = Screens(server: server, booksLayout: SavedLayout());
     });
 
     testWidgets('says why the series are missing and keeps the books', (
@@ -265,7 +265,7 @@ void main() {
 
     setUp(() {
       server = _held();
-      screens = Screens(server: server);
+      screens = Screens(server: server, booksLayout: SavedLayout());
     });
 
     testWidgets('shows release date, rating, pages, genres, series and a '
