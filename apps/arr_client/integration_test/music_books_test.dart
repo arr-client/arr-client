@@ -158,9 +158,8 @@ void main() {
 
     await app.reveal(find.text('Copper Almanac'), up: true);
     await app.tap(find.text('Copper Almanac'));
-    await app.waitFor(find.text('An overview of Copper Almanac.'));
+    await app.waitFor(find.byIcon(Icons.person_outline));
     await app.waitForPoster(find.byType(CustomScrollView).hitTestable());
-    expect(find.text('Tidewater #1'), findsOneWidget);
     expect(find.textContaining('2011'), findsWidgets);
     expect(find.text(shared.stateDownloaded), findsWidgets);
     await app.reveal(find.text('Tidewater'));
@@ -170,8 +169,9 @@ void main() {
     expect(within(strip, find.text('This book')), findsOneWidget);
     expect(within(strip, find.text(shared.stateDownloaded)), findsOneWidget);
     for (final fact in [
+      find.text('Tidewater #1'),
       find.text('/fake/books/Ada Quill/Copper Almanac.epub'),
-      find.textContaining('EPUB'),
+      find.text('EPUB'),
       find.text('Copper Almanac, first edition'),
       find.textContaining('Hardcover'),
       find.textContaining('321 pages'),
@@ -186,7 +186,7 @@ void main() {
 
     await app.reveal(find.text('Distant Shore'), up: true);
     await app.tap(find.text('Distant Shore'));
-    await app.waitFor(find.text('An overview of Distant Shore.'));
+    await app.waitFor(find.byIcon(Icons.person_outline));
     expect(find.text(shared.stateMissing), findsWidgets);
     await app.reveal(find.text('Tidewater'));
     expect(
@@ -487,7 +487,7 @@ void main() {
       await app.waitFor(
         fake.music
             ? find.text('1. Opening')
-            : find.text('An overview of ${fake.childName(1)}.'),
+            : find.byIcon(Icons.person_outline),
       );
       await app.reveal(all);
       expect(find.text('Cedar.First.Grab'), findsNothing);
@@ -880,7 +880,7 @@ void main() {
       await app.reveal(find.widgetWithText(ListTile, child), up: true);
       await app.tap(find.widgetWithText(ListTile, child));
       await app.waitFor(
-        music ? find.text('1. Opening') : find.text('An overview of $child.'),
+        music ? find.text('1. Opening') : find.byIcon(Icons.person_outline),
       );
       await app.reveal(monitor);
       await app.tap(monitor);
@@ -1174,7 +1174,7 @@ void main() {
       await app.waitFor(
         fake.music
             ? find.text('1. Opening')
-            : find.text('An overview of ${fake.childName(1)}.'),
+            : find.byIcon(Icons.person_outline),
       );
       await app.back();
     }
