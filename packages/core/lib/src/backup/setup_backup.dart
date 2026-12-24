@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 
+import '../background/notification_event_type.dart';
 import '../instances/credential.dart';
 import '../instances/credential_json.dart';
 import '../instances/instance.dart';
@@ -683,14 +684,16 @@ class SetupBackup {
         _database.notificationSubscriptions,
       )..where((row) => row.instanceId.equals(instance.id))).go();
     }
+    final kinds = NotificationEventType.values.asNameMap();
     for (final subscription in content.subscriptions) {
+      final trouble = kinds[subscription.eventType]?.isTrouble ?? false;
       await _database
           .into(_database.notificationSubscriptions)
           .insert(
             NotificationSubscriptionsCompanion.insert(
               instanceId: subscription.instanceId,
               eventType: subscription.eventType,
-              enabled: Value(subscription.enabled),
+              enabled: Value(subscription.enabled && !trouble),
             ),
           );
     }
