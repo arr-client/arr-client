@@ -26,7 +26,7 @@ class AlbumsLayoutController extends Notifier<CoversLayout> {
   @override
   CoversLayout build() {
     unawaited(_load());
-    return CoversLayout.list;
+    return CoversLayout.covers;
   }
 
   Future<void> _load() async {

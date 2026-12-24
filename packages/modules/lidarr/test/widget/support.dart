@@ -46,17 +46,35 @@ class RecordingNavigator extends Fake implements AppNavigator {
   }
 }
 
+class SavedLayout implements CoversLayoutScope {
+  SavedLayout([this.saved = CoversLayout.list]);
+
+  CoversLayout saved;
+
+  final writes = <CoversLayout>[];
+
+  @override
+  Future<CoversLayout> read() async => saved;
+
+  @override
+  Future<void> save(CoversLayout layout) async {
+    writes.add(layout);
+    saved = layout;
+  }
+}
+
 class Screens {
   Screens({
     FakeLidarr? server,
     ArtworkLoader? artwork,
     CoversLayoutScope? albumsLayout,
+    bool remembers = true,
   }) : navigator = RecordingNavigator() {
     harness = Harness(
       server: server,
       artwork: artwork ?? _NoArtwork(),
       navigator: navigator,
-      albumsLayout: albumsLayout,
+      albumsLayout: remembers ? albumsLayout ?? SavedLayout() : null,
     );
   }
 

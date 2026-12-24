@@ -697,23 +697,33 @@ void main() {
   group('albums layout', () {
     openInMemory();
 
-    test('is the list until chosen, then kept for each profile', () async {
+    test('is the covers until chosen, then kept for each profile', () async {
       await addProfile('home');
       await addProfile('work');
-      expect(await repository.albumsLayout('home'), CoversLayout.list);
-
-      await repository.saveAlbumsLayout('home', CoversLayout.covers);
-
       expect(await repository.albumsLayout('home'), CoversLayout.covers);
-      expect(await repository.albumsLayout('work'), CoversLayout.list);
+
       await repository.saveAlbumsLayout('home', CoversLayout.list);
+
       expect(await repository.albumsLayout('home'), CoversLayout.list);
+      expect(await repository.albumsLayout('work'), CoversLayout.covers);
+      await repository.saveAlbumsLayout('home', CoversLayout.covers);
+      expect(await repository.albumsLayout('home'), CoversLayout.covers);
+    });
+
+    test('keeps a saved list when the scope is read', () async {
+      await addProfile('home');
+      final scope = repository.albumsLayoutScope('home');
+      expect(await scope.read(), CoversLayout.covers);
+
+      await scope.save(CoversLayout.list);
+
+      expect(await scope.read(), CoversLayout.list);
     });
 
     test('goes with its profile and is copied with the views', () async {
       await addProfile('home');
       await addProfile('copy');
-      await repository.saveAlbumsLayout('home', CoversLayout.covers);
+      await repository.saveAlbumsLayout('home', CoversLayout.list);
 
       await repository.copyViews(
         fromProfileId: 'home',
@@ -721,11 +731,11 @@ void main() {
         instanceIds: const {},
       );
 
-      expect(await repository.albumsLayout('copy'), CoversLayout.covers);
+      expect(await repository.albumsLayout('copy'), CoversLayout.list);
       await (database.delete(
         database.profiles,
       )..where((row) => row.id.equals('home'))).go();
-      expect(await repository.albumsLayout('home'), CoversLayout.list);
+      expect(await repository.albumsLayout('home'), CoversLayout.covers);
     });
 
     test('is read and saved through the scope of a profile', () async {
@@ -744,11 +754,11 @@ void main() {
       await repository.saveBooksLayout('home', CoversLayout.covers);
 
       expect(await repository.booksLayout('home'), CoversLayout.covers);
-      expect(await repository.albumsLayout('home'), CoversLayout.list);
+      expect(await repository.albumsLayout('home'), CoversLayout.covers);
       final scope = repository.booksLayoutScope('home');
       await scope.save(CoversLayout.list);
       expect(await scope.read(), CoversLayout.list);
-      await repository.saveAlbumsLayout('home', CoversLayout.covers);
+      await repository.saveAlbumsLayout('home', CoversLayout.list);
       expect(await repository.booksLayout('home'), CoversLayout.list);
     });
 
