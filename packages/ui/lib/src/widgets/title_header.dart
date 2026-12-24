@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -45,6 +46,7 @@ class TitleHeader extends StatelessWidget {
     this.bleed = false,
     this.inset = 0,
     this.compact = false,
+    this.blurBackdrop = false,
     super.key,
   });
 
@@ -71,6 +73,10 @@ class TitleHeader extends StatelessWidget {
   final double inset;
 
   final bool compact;
+
+  final bool blurBackdrop;
+
+  static const blurSigma = 24.0;
 
   static const maxBackdropHeight = 420.0;
 
@@ -196,7 +202,21 @@ class TitleHeader extends StatelessWidget {
       children: [
         Positioned.fill(
           child: ExcludeSemantics(
-            child: ColoredBox(color: dark.raised, child: picture),
+            child: ColoredBox(
+              color: dark.raised,
+              child: blurBackdrop
+                  ? ClipRect(
+                      child: ImageFiltered(
+                        imageFilter: ui.ImageFilter.blur(
+                          sigmaX: blurSigma,
+                          sigmaY: blurSigma,
+                          tileMode: ui.TileMode.mirror,
+                        ),
+                        child: picture,
+                      ),
+                    )
+                  : picture,
+            ),
           ),
         ),
         ConstrainedBox(

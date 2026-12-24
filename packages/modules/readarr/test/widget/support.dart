@@ -156,7 +156,12 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
     finder,
     200,
-    scrollable: find.byType(Scrollable).last,
+    maxScrolls: 400,
+    scrollable: find
+        .byWidgetPredicate(
+          (widget) => widget is Scrollable && widget.axis == Axis.vertical,
+        )
+        .last,
   );
   await tester.pumpAndSettle();
 }

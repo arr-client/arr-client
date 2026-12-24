@@ -39,8 +39,10 @@ TitleHeader _header({
   Widget? poster,
   Object? heroTag,
   bool bleed = false,
+  bool blurBackdrop = false,
 }) => TitleHeader(
   title: _title,
+  blurBackdrop: blurBackdrop,
   backdrop: backdrop,
   logo: logo,
   poster: poster,
@@ -77,6 +79,23 @@ void main() {
     expect(box.bottom, lessThanOrEqualTo(backdropBox.bottom));
     expect(backdropBox.height, closeTo(narrowWidth * 9 / 16, 200));
     expect(find.text('Search for it'), findsOneWidget);
+  });
+
+  testWidgets('a blurred backdrop is blurred, and a plain one is not', (
+    tester,
+  ) async {
+    useScreenSize(tester, narrowWidth);
+    final picture = await _solid(tester, const Color(0xFF336699));
+    await tester.pumpWidget(_page(_header(backdrop: picture)));
+    await tester.pump();
+    expect(find.byType(ImageFiltered), findsNothing);
+
+    await tester.pumpWidget(
+      _page(_header(backdrop: picture, blurBackdrop: true)),
+    );
+    await tester.pump();
+    expect(find.byType(ImageFiltered), findsOneWidget);
+    expect(find.text(_title), findsOneWidget);
   });
 
   testWidgets('the backdrop is 16:9 of the width, capped on wide screens', (
