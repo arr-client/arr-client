@@ -52,17 +52,8 @@ void main() {
     await app.waitForPoster(tile);
 
     await app.tap(tile);
-    await app.waitFor(find.text('An overview of Amber Choir.'));
     await app.waitForPoster(find.byType(CustomScrollView).hitTestable());
-    for (final fact in [
-      shared.statePartial,
-      'Standard Quality',
-      'Standard Metadata',
-      'family',
-      '/fake/music/Amber Choir',
-    ]) {
-      await app.reveal(find.text(fact).first);
-    }
+    await app.albumsAsRows();
     for (final (type, album, state) in [
       (lidarr.typeAlbum, 'Cedar Songs', shared.statePartial),
       (lidarr.typeEp, 'Dusk Signals', shared.stateMissing),
@@ -77,6 +68,15 @@ void main() {
         reason: type,
       );
       await app.waitForPoster(row);
+    }
+    await app.reveal(find.text('An overview of Amber Choir.'));
+    for (final fact in [
+      'Standard Quality',
+      'Standard Metadata',
+      'family',
+      '/fake/music/Amber Choir',
+    ]) {
+      await app.reveal(find.text(fact).first);
     }
     expectAsked(server, [
       '/api/v1/mediacover/artist/1/poster.jpg',
@@ -478,6 +478,7 @@ void main() {
       await app.goTo(strings.navLibrary);
       await app.openTab(music ? strings.tabMusic : strings.tabBooks);
       await app.tap(app.libraryTile(fake.parentName(1)));
+      if (music) await app.albumsAsRows();
       await app.reveal(find.widgetWithText(ListTile, fake.childName(1)));
       await app.tap(find.widgetWithText(ListTile, fake.childName(1)));
       final all = app.button(
@@ -753,15 +754,16 @@ void main() {
         music ? lidarr.moreActions : readarr.moreActions,
       );
       await app.tap(app.libraryTile(parent));
-      final automaticAuthor = music
-          ? automatic
+      final artistSearch = music
+          ? app.button(lidarr.searchMissingAlbums)
           : app.button(readarr.authorSearchMissing);
-      await app.waitFor(
-        music ? find.text('An overview of $parent.') : automaticAuthor,
-      );
-
       final monitor = find.byType(SwitchListTile);
-      if (!music) await app.reveal(monitor);
+      if (music) {
+        await app.albumsAsRows();
+      } else {
+        await app.waitFor(artistSearch);
+      }
+      await app.reveal(monitor);
       await app.tap(monitor);
       await app.expectWrite(
         fake,
@@ -787,8 +789,8 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.textContaining('Not allowed here'));
 
-      if (!music) await app.reveal(automaticAuthor, up: true);
-      await app.tap(automaticAuthor);
+      await app.reveal(artistSearch, up: true);
+      await app.tap(artistSearch);
       await app.expectWrite(
         fake,
         'POST command',
@@ -852,11 +854,7 @@ void main() {
       );
       expect(edit.body!['tags'], unorderedEquals([1, 2]));
       await app.waitFor(find.text(strings.editAccepted(name, parent)));
-      if (music) {
-        await app.waitFor(find.text('Extended Metadata'));
-      } else {
-        await app.reveal(find.text('Extended Metadata'));
-      }
+      await app.reveal(find.text('Extended Metadata'));
 
       await app.tap(more);
       await app.tap(find.text(music ? lidarr.editArtist : readarr.editAuthor));
@@ -879,7 +877,7 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.text(strings.editTitle(parent)));
 
-      await app.reveal(find.widgetWithText(ListTile, child), up: !music);
+      await app.reveal(find.widgetWithText(ListTile, child), up: true);
       await app.tap(find.widgetWithText(ListTile, child));
       await app.waitFor(
         music ? find.text('1. Opening') : find.text('An overview of $child.'),
@@ -1283,6 +1281,13 @@ extension on AppHarness {
       (widget) => widget is LibraryGridTile || widget is LibraryListTile,
     ),
   );
+
+  Future<void> albumsAsRows() async {
+    final toggle = find.byKey(const ValueKey('albums-layout-toggle'));
+    await waitFor(toggle);
+    await reveal(toggle);
+    await tap(toggle);
+  }
 
   bool switchValue(Finder finder) =>
       tester.widget<SwitchListTile>(finder).value;

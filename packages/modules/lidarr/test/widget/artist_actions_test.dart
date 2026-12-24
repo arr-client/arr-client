@@ -162,7 +162,7 @@ void main() {
       _artistScreen,
       'ArtistSearch',
       {'artistId': 1},
-      'Search automatically',
+      'Search for missing albums',
     ),
     (
       'album',

@@ -191,6 +191,58 @@ class Artwork extends StatelessWidget {
   }
 }
 
+class ExpandableOverview extends StatefulWidget {
+  const ExpandableOverview(this.text, {this.collapsedLines = 3, super.key});
+
+  final String text;
+
+  final int collapsedLines;
+
+  @override
+  State<ExpandableOverview> createState() => _ExpandableOverviewState();
+}
+
+class _ExpandableOverviewState extends State<ExpandableOverview> {
+  var _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = LidarrLocalizations.of(context);
+    final style = DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: widget.collapsedLines,
+        )..layout(maxWidth: constraints.maxWidth);
+        final overflows = painter.didExceedMaxLines;
+        painter.dispose();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.text,
+              maxLines: _expanded || !overflows ? null : widget.collapsedLines,
+              overflow: _expanded ? TextOverflow.clip : TextOverflow.ellipsis,
+            ),
+            if (overflows)
+              TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => setState(() => _expanded = !_expanded),
+                child: Text(
+                  _expanded ? strings.overviewLess : strings.overviewMore,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 const _shownEvents = 5;
 
 class HistorySection extends StatelessWidget {
