@@ -358,6 +358,7 @@ class TestApp {
     FakeDeviceLock? deviceLock,
     DeviceLock? device,
     QueryExecutor? database,
+    AppThemeMode? themeMode = AppThemeMode.system,
   }) async {
     final sharer = FakeSharer();
     final documents = FakeDocuments();
@@ -378,6 +379,7 @@ class TestApp {
       notifications: notifications,
       periodicCheck: periodicCheck,
     );
+    if (themeMode != null) await services.preferences.setThemeMode(themeMode);
     return TestApp._(services, sharer, documents, secrets, lock);
   }
 

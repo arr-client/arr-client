@@ -4066,6 +4066,10 @@ All 4 steps below are unchecked. On a phone, with a release build of the tagged 
 
 - [ ] **Trouble switches go off once, content stays.** On a build from before this change, turn on "Download failed or needs attention", the health switch and (Seerr) failed requests for a service, and "Item imported", then update over it. Open Settings, Notifications: the three trouble switches under "Service health" are off for every service and "Item imported" is still on, with no message about it. Turn one trouble switch back on, close the app and open it again: it stays on. Restore a backup file made before the update: the content switches come back as they were and the three trouble switches stay off.
 
+## Dark by default (discovery-first): device checklist
+
+- [ ] **Dark on a light phone, light still choosable.** On a fresh install with the phone set to its light theme, the app opens in the dark theme, including Settings. Settings, Theme offers Follow system, Light, Dark and the True black switch with Dark selected; Light turns the whole app light at once and Follow system follows the phone. After an update over an install that had Follow system stored, the app still follows the phone. TalkBack: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in

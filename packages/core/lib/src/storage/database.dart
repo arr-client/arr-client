@@ -102,7 +102,9 @@ class AppPreferences extends Table {
     #id,
     onDelete: KeyAction.setNull,
   )();
-  TextColumn get themeMode => text().withDefault(const Constant('system'))();
+  TextColumn get themeMode => text()
+      .withDefault(const Constant('system'))
+      .clientDefault(() => 'dark')();
   BoolColumn get trueBlack => boolean().withDefault(const Constant(false))();
   BoolColumn get dynamicColor => boolean().withDefault(const Constant(true))();
   BoolColumn get loadThirdPartyArtwork =>
