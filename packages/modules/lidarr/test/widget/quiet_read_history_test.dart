@@ -25,7 +25,19 @@ class _Spy implements ArtworkLoader {
 
 const _stamp = r'^Last read at ';
 
-const _pageLine = 'This page could not be read again. Try again.';
+const _plainLine = 'This page could not be read again. Try again.';
+
+const _pageLine =
+    'The server cannot be reached, so this page cannot be read again.';
+
+const _signInLine = 'Sign in again to read this page.';
+
+const _permissionLine =
+    'This app is not allowed to use the local network, so this page cannot be '
+    'read.';
+
+Result<ServiceResponse, HttpError> _failing(ServiceFailure failure) =>
+    Err(HttpError(failure));
 
 Future<Screens> _offline(
   WidgetTester tester,
@@ -34,6 +46,7 @@ Future<Screens> _offline(
   bool trueBlack = false,
   ArtworkLoader? artwork,
   bool artworkOff = false,
+  Result<ServiceResponse, HttpError>? answer,
 }) async {
   useScreenSize(tester, narrowWidth, 640);
   final server = named();
@@ -47,7 +60,11 @@ Future<Screens> _offline(
   final route = screens.harness.library.detailRoute(ref);
   await screens.open(tester, route, textScale: textScale);
   await screens.back(tester);
-  server.goOffline();
+  if (answer == null) {
+    server.goOffline();
+  } else {
+    server.always = answer;
+  }
   await screens.open(tester, route, textScale: textScale);
   return screens;
 }
@@ -115,6 +132,7 @@ void main() {
         expect(size.width, greaterThanOrEqualTo(48));
 
         screens.server.always = null;
+        await tester.ensureVisible(retry);
         await tester.tap(retry);
         await tester.pumpAndSettle();
 
@@ -156,6 +174,82 @@ void main() {
         }
       }
     });
+  }
+
+  for (final isArtist in [true, false]) {
+    final page = isArtist ? 'artist' : 'album';
+    ItemRef ref() => isArtist ? artistRef(1) : albumRef(1);
+
+    group(
+      'the $page page whose re-read fails for a reason the user acts on',
+      () {
+        final cases = <(String, ServiceFailure, String, String)>[
+          (
+            'the sign-in is rejected',
+            const AuthFailed(),
+            _signInLine,
+            'The sign-in was rejected',
+          ),
+          ('the sign-in is not allowed', const Forbidden(), _signInLine, ''),
+          (
+            'the local network is not allowed',
+            const PermissionDenied(),
+            _permissionLine,
+            'local network',
+          ),
+          (
+            'the server does not answer',
+            const Unreachable(),
+            _pageLine,
+            'The server did not answer',
+          ),
+          ('the host name is not found', const DnsFailure(), _pageLine, ''),
+        ];
+        for (final (name, failure, lead, reason) in cases) {
+          testWidgets('says plainly that $name, quietly, with the reason and a '
+              '48 dp Retry', (tester) async {
+            final handle = tester.ensureSemantics();
+            await _offline(tester, ref(), answer: _failing(failure));
+
+            expect(find.text(lead), findsOneWidget);
+            expect(find.text(_plainLine), findsNothing);
+            if (reason.isNotEmpty) {
+              expect(find.textContaining(reason), findsWidgets);
+            }
+            final line = tester.getSemantics(
+              find.bySemanticsLabel(RegExp('^${RegExp.escape(lead)}')),
+            );
+            expect(line.flagsCollection.isLiveRegion, isTrue);
+            final context = tester.element(find.text(lead));
+            expect(_iconColor(tester), CinemaColors.of(context).textMuted);
+            expect(
+              tester.widget<Text>(find.text(lead)).style?.color,
+              CinemaColors.of(context).textMuted,
+            );
+            expect(
+              tester.getSize(find.widgetWithText(TextButton, 'Retry')).height,
+              greaterThanOrEqualTo(48),
+            );
+            expect(find.bySemanticsLabel(RegExp(_stamp)), findsOneWidget);
+            handle.dispose();
+          });
+        }
+
+        testWidgets('keeps the plain lead for a read that merely failed', (
+          tester,
+        ) async {
+          await _offline(
+            tester,
+            ref(),
+            answer: FakeLidarr.body('{}', status: 500),
+          );
+
+          expect(find.text(_plainLine), findsOneWidget);
+          expect(find.text(_pageLine), findsNothing);
+          expect(find.text(_signInLine), findsNothing);
+        });
+      },
+    );
   }
 
   group('a section that could not be read', () {
@@ -229,7 +323,10 @@ void main() {
             ),
           );
 
-          expect(find.text('History could not be loaded.'), findsOneWidget);
+          expect(
+            find.text('History could not be read. Try again.'),
+            findsOneWidget,
+          );
           final context = tester.element(find.byIcon(Icons.cloud_off));
           expect(_iconColor(tester), CinemaColors.of(context).textMuted);
           final retry = find.widgetWithText(TextButton, 'Retry history');
@@ -239,32 +336,66 @@ void main() {
           await tester.tap(retry);
           await tester.pumpAndSettle();
 
-          expect(find.text('History could not be loaded.'), findsNothing);
+          expect(
+            find.text('History could not be read. Try again.'),
+            findsNothing,
+          );
         },
       );
     }
 
-    for (final scale in [1.0, 2.0, 3.0]) {
-      testWidgets('fit at 320 dp and ${(scale * 100).round()}% text', (
-        tester,
-      ) async {
-        useScreenSize(tester, narrowWidth, 900);
-        final server = named();
-        server.overrides['album'] = FakeLidarr.body('{}', status: 500);
-        final screens = Screens(server: server);
-        await screens.open(
-          tester,
-          screens.harness.library.detailRoute(artistRef(1)),
-          textScale: scale,
-        );
+    final sections = <(String, ItemRef, String, String)>[
+      ('albums', artistRef(1), 'album', 'Albums could not be read. Try again.'),
+      ('tracks', albumRef(1), 'track', 'Tracks could not be read. Try again.'),
+      (
+        'artist history',
+        artistRef(1),
+        'history/artist',
+        'History could not be read. Try again.',
+      ),
+      (
+        'album history',
+        albumRef(1),
+        'history',
+        'History could not be read. Try again.',
+      ),
+    ];
+    for (final (name, ref, path, line) in sections) {
+      for (final trueBlack in [false, true]) {
+        for (final scale in [1.0, 2.0, 3.0]) {
+          testWidgets('the $name failure fits at 320 dp and '
+              '${(scale * 100).round()}% text'
+              '${trueBlack ? ', in true black' : ', in light and dark'}', (
+            tester,
+          ) async {
+            final handle = tester.ensureSemantics();
+            useScreenSize(tester, narrowWidth, 900);
+            final server = named();
+            server.overrides[path] = FakeLidarr.body('{}', status: 500);
+            final screens = Screens(server: server);
+            if (trueBlack) {
+              screens
+                ..theme = ArrTheme.dark(trueBlack: true)
+                ..darkTheme = ArrTheme.dark(trueBlack: true);
+            }
+            await screens.open(
+              tester,
+              screens.harness.library.detailRoute(ref),
+              textScale: scale,
+            );
 
-        await scrollTo(
-          tester,
-          find.text('Albums could not be read. Try again.'),
-        );
-        expectTextFits(find.text('Albums could not be read. Try again.'));
-        expect(tester.takeException(), isNull);
-      });
+            await scrollTo(tester, find.text(line));
+            expectTextFits(find.text(line));
+            await expectAccessibleThroughout(
+              tester,
+              bothThemes: !trueBlack,
+              pages: 60,
+            );
+            expect(tester.takeException(), isNull);
+            handle.dispose();
+          });
+        }
+      }
     }
   });
 }

@@ -136,6 +136,13 @@ class QuietFailure extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = CinemaColors.of(context).textMuted;
     final style = theme.textTheme.bodyMedium?.copyWith(color: muted);
+    final strings = LidarrLocalizations.of(context);
+    final heading = switch (failure) {
+      AuthFailed() || Forbidden() => strings.readNeedsSignIn,
+      PermissionDenied() => strings.readNeedsPermission,
+      Unreachable() || DnsFailure() => strings.readNotReachable,
+      _ => lead,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -155,7 +162,7 @@ class QuietFailure extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(lead, style: style),
+                    Text(heading, style: style),
                     Text(failureMessage(context, failure), style: style),
                   ],
                 ),
