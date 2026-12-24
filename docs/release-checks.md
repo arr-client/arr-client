@@ -2777,14 +2777,14 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   the last. Expect **Previous author** and **Next author** under the header, in sort name order, left out
   at the ends, each opening the neighbour with Back returning to where you came from; a phone that never
   opened the library shows none. Themes: [ ], [ ], [ ]. TalkBack names the author: [ ]. 200%: [ ].
-- [ ] **Books as covers.** On an author with a few books, tap **Covers** beside the order choice. Expect
-  the same books, in the same order (**By release date** or **By series**, with the series name above
-  its covers and the position in the series on each cover), as a shelf of portrait covers (two columns on a
-  narrow phone, more on a tablet, one at large text), each with its title in full, the year and the state as
-  an icon, a word and a colour (Missing red, Downloading purple, Downloaded green); a tap opens that book,
-  and the three-dot button on a cover has the monitored switch and the search for that book. **List** goes
-  back, and the choice is still there after the app is closed and an author opened again. With artwork
-  switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads the book, author, year
+- [ ] **Books as covers.** Open an author with a few books: the books are already a shelf of portrait
+  covers (two columns on a narrow phone, more on a tablet, one at large text), in the order chosen
+  (**By release date** or **By series**, with the series name above its covers and the position in the
+  series, "2 of 5", under each cover), each with its title in two lines, the year and the state as a small
+  chip in the bottom corner with an icon, a word and a colour (Missing red, Downloading purple, Downloaded
+  green); a tap opens that book, and a long press or the three-dot button on a cover has the monitored
+  switch and the search for that book. **List** switches to rows, and the choice is still there after the
+  app is closed and an author opened again. With artwork switched off the covers show a placeholder. Themes: [ ], [ ], [ ]. TalkBack reads the book, author, year
   and state as one button: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Filter the books.** On an author with many books of mixed state, look at the chips above the books.
   Expect All, Missing, Monitored and Unmonitored, each with its count ("Missing 4"), at least 48 dp high and
@@ -4099,6 +4099,13 @@ All 2 steps below are unchecked. On a phone, with a release build of the tagged 
 
 - [ ] **New for you and Coming soon come first, and no Needs attention.** Open the Lidarr service page: the first block is New for you, a row of square covers 104 dp wide (128 dp on a tablet) with the day under each title and a small chip in the corner of each cover with an icon and the word Downloaded (the icon green); Coming soon follows with the next releases, each chip saying Unreleased, Missing or Downloaded with its icon. Then Downloading now (only while something downloads), the red Missing shelf with its Search button, This week and Your music. There is no Needs attention block and the stuck download is not on the page; it is under Service health in Settings. A tap on a cover opens the album, See all opens the library and the calendar. A row with nothing in it is not shown and no line says nothing is there. With third-party artwork off every cover is a tile with the title in type. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Air - Moon Safari, Downloaded, Today, 1 of 2, button"; the heading reads "New for you, 2 titles"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 - [ ] **Old or failed reads say so quietly.** Stop the server and pull to refresh the page: the rows read before stay, with a dim dot and "Read at 20:04" under the heading and a Retry button, and no red strip. With nothing read before, the heading stays with the failure in words and Retry, and no covers. While a row is being read for the first time, a progress bar says it is loading. Retry reads again. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the stamp reads "Last read at 20:04"; Retry says which service). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
+## Books shelf is the default (#840): device checklist
+
+All 2 steps below are unchecked. On a phone, with a release build of the tagged commit, a Readarr or Bookshelf with an author who has books missing, downloading and downloaded, one book in a series, a fresh install (nothing saved) and a second profile that chose rows before the update.
+
+- [ ] **An author opens as a shelf of covers with the state in a corner.** Open an author on a fresh install: the books are covers two to a row at 320 dp, each with a small chip in the bottom corner (icon in red, purple or green, and the word), the title in two lines and the place in the series ("2 of 5") under the cover. At 130% text and above the chip keeps its icon and the word is written under the cover. The chip is small and never hides the cover. Missing, Monitored and Unmonitored still filter the shelf. A long press on a cover, or its three-dot button, offers Monitor and Search. **List** switches to rows and the choice stays after the app is closed; a profile that chose rows before the update still opens rows. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Book 3, Author, 2012, Missing, button"; the chip is not read twice; long press offers the menu). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Artwork off and old data.** Turn third-party artwork off: every cover is the plain placeholder with the title, and no picture is requested. Stop the server and pull to refresh: the shelf stays, the page says its data may be old as before, and the long press and the menu are off until it reads again. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 
 ## How to run them
 
