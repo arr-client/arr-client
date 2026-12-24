@@ -953,5 +953,21 @@
   "bookSeriesStripLabel": "Books of the series {name}",
   "@bookSeriesStripLabel": {"description": "Spoken name of the strip of the books of a series.", "placeholders": {"name": {"type": "String"}}},
   "bookSeriesOpenHint": "Opens the book page",
-  "@bookSeriesOpenHint": {"description": "Spoken hint of a book of the series strip that can be opened."}
+  "@bookSeriesOpenHint": {"description": "Spoken hint of a book of the series strip that can be opened."},
+  "onDiskFact": "On disk",
+  "@onDiskFact": {"description": "Name of a fact about a book: the space its files take on the server."},
+  "bookSeriesSearch": "Search",
+  "@bookSeriesSearch": {"description": "Button under a missing book of the series strip that searches for that book."},
+  "bookSearchForIt": "Search for it",
+  "@bookSearchForIt": {"description": "The one button of a book that is not on the shelf; it sends the existing book search."},
+  "bookOnYourShelf": "On your shelf",
+  "@bookOnYourShelf": {"description": "The state line of a book that has a file, when the format of the files is not one."},
+  "bookOnYourShelfFormat": "On your shelf, {format}",
+  "@bookOnYourShelfFormat": {"description": "The state line of a book that has a file, with the format all its files share.", "placeholders": {"format": {"type": "String"}}},
+  "bookOutOn": "Out {date}",
+  "@bookOutOn": {"description": "The state line of a book that is not released yet.", "placeholders": {"date": {"type": "String"}}},
+  "overviewMore": "More",
+  "@overviewMore": {"description": "Button that expands a long description of a book."},
+  "overviewLess": "Less",
+  "@overviewLess": {"description": "Button that collapses a long description of a book."}
 }

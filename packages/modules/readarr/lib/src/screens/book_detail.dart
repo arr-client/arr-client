@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
-import '../readarr_routes.dart';
 import 'book_changes.dart';
 import 'book_file_card.dart';
+import 'book_header.dart';
 import 'book_series.dart';
 import 'book_series_controller.dart';
 import 'detail_parts.dart';
@@ -126,23 +125,32 @@ class _BookBody extends ConsumerWidget {
     );
     final locked = isStale || busy;
     final screen = context;
-    final facts = bookFacts(context, strings, book);
+    final facts = [
+      ...bookFacts(context, strings, book),
+      if (book.sizeOnDisk > 0)
+        (strings.onDiskFact, formatBytes(context, book.sizeOnDisk)),
+    ];
 
     return DetailScroll(
       slivers: [
         SliverList.list(
           children: [
-            const SizedBox(height: 16),
-            if (author != null)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.person_outline),
-                title: Text(book.parentTitle ?? strings.openAuthor),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () =>
-                    unawaited(context.push<void>(itemRoute(author).location)),
-              ),
-            _Header(sources: sources, book: book),
+            BookHeader(
+              sources: sources,
+              book: book,
+              files: files,
+              isStale: isStale,
+            ),
+            DetailSlot(
+              DetailSlotName.downloadProgress,
+              item: book.ref,
+              parent: author,
+            ),
+            BookSeriesSection(sources: sources, book: book, isStale: isStale),
+            if (overview != null && overview.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              ExpandableOverview(overview),
+            ],
             BookUpgradeLine(
               sources: sources,
               book: book,
@@ -156,15 +164,6 @@ class _BookBody extends ConsumerWidget {
               monitored: book.monitored,
               isStale: isStale,
             ),
-            DetailSlot(
-              DetailSlotName.downloadProgress,
-              item: book.ref,
-              parent: author,
-            ),
-            if (overview != null && overview.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text(overview),
-            ],
             if (facts.isNotEmpty) ...[
               SectionTitle(strings.details),
               FactList(facts),
@@ -173,7 +172,6 @@ class _BookBody extends ConsumerWidget {
               SectionTitle(strings.linksTitle),
               ExternalLinks(book.links),
             ],
-            BookSeriesSection(sources: sources, book: book),
             SectionTitle(strings.files),
           ],
         ),
@@ -269,46 +267,6 @@ class _BookBody extends ConsumerWidget {
         itemBuilder: (context, index) => _EditionRow(sorted[index]),
       ),
     ];
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.sources, required this.book});
-
-  final ReadarrSources sources;
-  final Book book;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = ReadarrLocalizations.of(context);
-    final theme = Theme.of(context);
-    return CoverBeside(
-      cover: Artwork(
-        images: book.images,
-        types: const [MediaImageType.cover],
-        loader: sources.artwork,
-        width: coverWidth,
-        aspectRatio: 2 / 3,
-        placeholder: Icons.menu_book_outlined,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(book.title, style: theme.textTheme.headlineSmall),
-          ),
-          if (book.releaseDate case final date?)
-            Text(strings.bookReleased(releaseDay(context, date))),
-          const SizedBox(height: 8),
-          ItemStateLine(book.state),
-          if (book.sizeOnDisk > 0) ...[
-            const SizedBox(height: 4),
-            Text(strings.sizeOnDisk(formatBytes(context, book.sizeOnDisk))),
-          ],
-        ],
-      ),
-    );
   }
 }
 
