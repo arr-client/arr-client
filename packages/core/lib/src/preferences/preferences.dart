@@ -5,7 +5,7 @@ import 'display_preferences.dart';
 final class Preferences {
   const Preferences({
     this.activeProfileId,
-    this.themeMode = AppThemeMode.system,
+    this.themeMode = AppThemeMode.dark,
     this.trueBlack = false,
     this.dynamicColor = true,
     this.loadThirdPartyArtwork = true,

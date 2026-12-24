@@ -266,7 +266,7 @@ Map<String, Object?> instanceJson(
 };
 
 const defaultPreferences = <String, Object?>{
-  'themeMode': 'system',
+  'themeMode': 'dark',
   'trueBlack': false,
   'dynamicColor': true,
   'loadThirdPartyArtwork': true,

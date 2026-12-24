@@ -4070,6 +4070,10 @@ All 3 steps below are unchecked. On a phone, with a release build of the tagged 
 - [ ] **Radarr movie page.** The same on a movie: **Search automatically** while there is no file; **Available, Bluray-1080p** (the quality of the file) once there is one; year, runtime, certification, rating and two genres under the picture. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 - [ ] **Seerr title page.** A title that can be requested shows one wide **Request** button under the picture that opens the request page as before; a title that cannot be requested shows no button there, its state staying in the section below; a 4K variant keeps its own button lower down. Seerr shows no logo and no rating. A title with no backdrop, or artwork off, opens with the title in large letters on a plain panel. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 
+## Dark by default (discovery-first): device checklist
+
+- [ ] **Dark on a light phone, light still choosable.** On a fresh install with the phone set to its light theme, the app opens in the dark theme, including Settings. Settings, Theme offers Follow system, Light, Dark and the True black switch with Dark selected; Light turns the whole app light at once and Follow system follows the phone. After an update over an install that had Follow system stored, the app still follows the phone. TalkBack: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
