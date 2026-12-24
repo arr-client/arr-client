@@ -90,7 +90,7 @@ void main() {
       final preferences = await repository.read();
 
       expect(preferences.activeProfileId, isNull);
-      expect(preferences.themeMode, AppThemeMode.system);
+      expect(preferences.themeMode, AppThemeMode.dark);
       expect(preferences.trueBlack, isFalse);
       expect(preferences.dynamicColor, isTrue);
       expect(preferences.loadThirdPartyArtwork, isTrue);
@@ -187,6 +187,36 @@ void main() {
         () => repository.setAppLock(const AppLock(delaySeconds: -1)),
         throwsRangeError,
       );
+    });
+
+    test('open in dark when another choice created the row', () async {
+      await addProfile('home');
+      await repository.setActiveProfile('home');
+
+      expect((await repository.read()).themeMode, AppThemeMode.dark);
+    });
+
+    test('keep a deliberate choice of the system theme', () async {
+      await repository.setThemeMode(AppThemeMode.system);
+      await repository.setTrueBlack(true);
+
+      expect((await repository.read()).themeMode, AppThemeMode.system);
+    });
+
+    test('keep a deliberate choice of the light theme', () async {
+      await repository.setThemeMode(AppThemeMode.light);
+      await repository.setTrueBlack(true);
+
+      expect((await repository.read()).themeMode, AppThemeMode.light);
+    });
+
+    test('keep the system theme of a row stored before the change', () async {
+      await database.customInsert(
+        'INSERT INTO app_preferences (id, theme_mode) VALUES (0, ?)',
+        variables: [Variable.withString('system')],
+      );
+
+      expect((await repository.read()).themeMode, AppThemeMode.system);
     });
 
     test('read an unknown theme as the system theme', () async {

@@ -4069,6 +4069,10 @@ All 2 steps below are unchecked. On a phone, with a release build of the tagged 
 - [ ] **A tile with no file is not red.** Open a library with titles that have no file: no tile has a red or coloured fill or side bar. Each poster carries a small chip with an icon and the word (Missing, Downloading, Downloaded and the rest), the icon coloured red, purple or green and the word in light text, readable over a bright poster too. The grid has no state line under the poster; list and overview rows keep theirs. Posters are larger than before, and with third-party artwork off every tile shows the title in type. Tiles in a row are the same height at the largest text. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Alien, 1979, Missing, button"; the chip is not read twice). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 - [ ] **Old or failed library data is quiet.** Stop the server and pull to refresh a library that was read before: the list stays, with a dim dot and "Read at 20:04" (or the day and time) above it, the failure in words ("The server did not answer") with a muted cloud icon and a Retry button, and no grey strip, no progress bar and no red. Retry reads again and the failure goes. With nothing saved, the failure says what happened with Retry and no red icon. While a saved library is read again, only the stamp shows. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the stamp reads "Last read at 20:04"; Retry is reachable by swiping). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 
+## Dark by default (discovery-first): device checklist
+
+- [ ] **Dark on a light phone, light still choosable.** On a fresh install with the phone set to its light theme, the app opens in the dark theme, including Settings. Settings, Theme offers Follow system, Light, Dark and the True black switch with Dark selected; Light turns the whole app light at once and Follow system follows the phone. After an update over an install that had Follow system stored, the app still follows the phone. TalkBack: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in

@@ -37,10 +37,50 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     final app = await TestApp.start(tester);
+    await app.services.preferences.setThemeMode(AppThemeMode.system);
 
     await app.pump(tester);
 
     expect(themeOf(tester).brightness, Brightness.dark);
+    await app.stop(tester);
+  });
+
+  testWidgets('a deliberate system choice follows a light phone', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final app = await TestApp.start(tester);
+    await app.services.preferences.setThemeMode(AppThemeMode.system);
+
+    await app.pump(tester);
+
+    expect(themeOf(tester).brightness, Brightness.light);
+    await app.stop(tester);
+  });
+
+  testWidgets('opens in dark when the phone is light and nothing was chosen', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final app = await TestApp.start(tester, themeMode: null);
+
+    await app.pump(tester);
+
+    expect(themeOf(tester).brightness, Brightness.dark);
+    await app.stop(tester);
+  });
+
+  testWidgets('a chosen light theme is kept on a dark phone', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final app = await TestApp.start(tester);
+    await app.services.preferences.setThemeMode(AppThemeMode.light);
+
+    await app.pump(tester);
+
+    expect(themeOf(tester).brightness, Brightness.light);
     await app.stop(tester);
   });
 
