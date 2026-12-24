@@ -884,8 +884,11 @@ void main() {
         () => !app.switchValue(monitor),
         reason: 'monitoring off',
       );
-      if (music) await app.reveal(find.text('1. Opening'), up: true);
-      await app.tap(music ? app.button(lidarr.albumSearchForIt) : automatic);
+      final searchAlbum = music
+          ? app.button(lidarr.albumSearchForIt)
+          : automatic;
+      if (music) await app.reveal(searchAlbum, up: true);
+      await app.tap(searchAlbum);
       await app.expectWrite(
         fake,
         'POST command',
