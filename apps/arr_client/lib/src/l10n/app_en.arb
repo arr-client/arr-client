@@ -5133,5 +5133,21 @@
   "tileLabelPlain": "{service}, {name}",
   "@tileLabelPlain": {"description": "Start of what a screen reader says for a service tile with nothing to report; the counters follow, separated by commas.", "placeholders": {"service": {"type": "String"}, "name": {"type": "String"}}},
   "queueNothingNeedsLook": "Nothing needs a look.",
-  "@queueNothingNeedsLook": {"description": "Quiet line in the Activity queue while the Needs a look filter is on and no download needs a look."}
+  "@queueNothingNeedsLook": {"description": "Quiet line in the Activity queue while the Needs a look filter is on and no download needs a look."},
+  "homeRailTonight": "Tonight",
+  "@homeRailTonight": {"description": "Heading of the row on Home of shows, films and books that air or come out today."},
+  "homeRailComingSoon": "Coming soon",
+  "@homeRailComingSoon": {"description": "Heading of the row on Home of shows, films and books that air or come out in the next weeks."},
+  "homeRailNewMusic": "New music",
+  "@homeRailNewMusic": {"description": "Heading of the row on Home of albums that were imported lately."},
+  "homeRailMusicComing": "Music coming soon",
+  "@homeRailMusicComing": {"description": "Heading of the row on Home of albums that come out in the next two weeks."},
+  "homeServicesHeading": "Your services",
+  "@homeServicesHeading": {"description": "Heading of the quiet strip of services at the bottom of Home."},
+  "homeStripUnread": "Could not read titles",
+  "@homeStripUnread": {"description": "Under a service in the strip at the bottom of Home when its last read of titles failed."},
+  "homeFeedEmptyTitle": "Nothing to show yet",
+  "@homeFeedEmptyTitle": {"description": "Heading on Home when no service has a title that airs tonight, comes out soon or was added lately."},
+  "homeFeedEmptyBody": "Shows, films, books and albums that air tonight, come out soon or were just added appear here once a service has them.",
+  "@homeFeedEmptyBody": {"description": "Under the heading on Home when there is nothing to show; the buttons below add a service or open the calendar."}
 }

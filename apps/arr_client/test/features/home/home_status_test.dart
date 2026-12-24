@@ -51,14 +51,14 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('keeps the content sections', (tester) async {
+  testWidgets('keeps the content rails', (tester) async {
     final home = await HomeHarness.start(tester, now: noon);
     home.release('Films', 'A film', DateTime(2026, 11, 27));
     home.imported('Films', 'A film', DateTime(2026, 11, 26, 9));
 
     await home.pump(tester);
 
-    for (final shown in ['Coming up', 'Recently added']) {
+    for (final shown in ['Coming soon', 'Recently added']) {
       expect(find.text(shown), findsOneWidget, reason: shown);
     }
     await home.stop(tester);
@@ -90,9 +90,7 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('has only the sections that some service provides', (
-    tester,
-  ) async {
+  testWidgets('has only the rails that some service provides', (tester) async {
     final home = await HomeHarness.start(
       tester,
       now: noon,
@@ -101,11 +99,13 @@ void main() {
 
     await home.pump(tester);
 
-    expect(find.text('Services'), findsNWidgets(2));
+    expect(find.text('Your services'), findsOneWidget);
+    expect(find.text('Nothing to show yet'), findsOneWidget);
     for (final absent in [
       'Health',
       'Disk space',
-      'Coming up',
+      'Tonight',
+      'Coming soon',
       'Downloaded today',
       'Recently added',
       'Active downloads',
@@ -139,21 +139,26 @@ void main() {
         )
         .first;
     await tester.scrollUntilVisible(
-      find.text('Coming up'),
+      find.text('Coming soon'),
       300,
       scrollable: scrollable,
     );
     expect(
-      tester.getSemantics(find.text('Coming up')),
-      isSemantics(label: 'Coming up', isHeader: true),
+      tester.getSemantics(find.text('Coming soon')),
+      isSemantics(label: 'Coming soon', isHeader: true),
     );
-    for (var i = 0; i < 40 && find.text('Go to').evaluate().isEmpty; i++) {
+    for (
+      var i = 0;
+      i < 40 && find.text('Service health').evaluate().isEmpty;
+      i++
+    ) {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.drag(scrollable, const Offset(0, -300));
       await step(tester);
     }
-    expect(find.text('Go to'), findsOneWidget);
+    expect(find.text('Service health'), findsOneWidget);
+    expect(find.text('Manage services'), findsOneWidget);
     expect(tester.takeException(), isNull);
     semantics.dispose();
     await home.stop(tester);

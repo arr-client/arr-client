@@ -6,6 +6,7 @@ import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/navigation/router.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/home/tonight_feed.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,13 @@ import 'package:ui/ui.dart';
 import '../../app/fake_library.dart';
 import '../../app/support.dart';
 import '../activity/queue/support.dart' show FakeQueue, step;
+
+Finder pageCards() => find.byElementPredicate(
+  (element) =>
+      element.widget is PosterCard &&
+      element.findAncestorWidgetOfExactType<TonightFeed>() == null,
+  skipOffstage: false,
+);
 
 class ArtworkSpy {
   final asked = <Uri>[];
@@ -514,7 +522,6 @@ class HomeHarness {
   Future<void> pump(
     WidgetTester tester, {
     double textScale = 1,
-    bool overview = true,
     bool trueBlack = false,
     DisplayPreferences display = const DisplayPreferences(),
     List<Override> overrides = const [],
@@ -547,40 +554,8 @@ class HomeHarness {
       ),
     );
     await settle(tester);
-    if (overview) {
-      await tester.tap(find.text('Overview'));
-      await settle(tester);
-    }
     await step(tester);
   }
 
   Future<void> stop(WidgetTester tester) => app.stop(tester);
-}
-
-List<String> rowsOf(WidgetTester tester, String section) {
-  double top(Finder finder) => tester.getTopLeft(finder).dy;
-  final start = top(find.text(section).first);
-  final ends = [
-    for (final heading in const [
-      'Coming up',
-      'Downloaded today',
-      'Recently added',
-      'Active downloads',
-      'Health',
-      'Disk space',
-      'Services',
-      'Go to',
-    ])
-      if (heading != section)
-        for (final element in find.text(heading).evaluate())
-          if (top(find.byWidget(element.widget)) > start)
-            top(find.byWidget(element.widget)),
-  ]..sort();
-  return [
-    for (final element in find.byType(ListTile).evaluate())
-      if (element.widget case ListTile(title: Text(:final data?)))
-        if (top(find.byWidget(element.widget)) > start &&
-            (ends.isEmpty || top(find.byWidget(element.widget)) < ends.first))
-          data,
-  ];
 }

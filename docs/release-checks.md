@@ -4001,6 +4001,8 @@ Superseded: discovery-first slice 5 removed the counts and the badge. Do not run
 
 ## Home remembers its view (#730): device checklist
 
+Replaced by the Tonight feed (discovery-first slice 6): Home has no Services and Overview views any more, so the two steps below no longer apply; the section stays as the record of what was checked before.
+
 - [ ] **Services or Overview, kept.** On Home choose Overview, close the app from the recents list and open it again: Home opens on Overview with Overview selected, and never shows Services first. Choose Services, close and open again: Services. A new profile opens on Services. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the selected view is announced as selected). 200%: [ ]. 300%: [ ].
 - [ ] **Each profile has its own.** With two profiles, choose Overview on one and leave the other on Services; switch with the profile button: each shows its own view. A profile made as a copy starts on the view of the one it was copied from. TalkBack: [ ].
 
@@ -4084,6 +4086,15 @@ All 4 steps below are unchecked. On a phone, with a release build of the tagged 
 - [ ] **The trouble is one tap away.** Activity, Queue: the first chip of the row is **Needs a look: N** with the number of downloads that need a look, and it appears only when there is one (or one marked as seen). Tap it: only those downloads are listed, the same N, including "Needs manual import" and "Import blocked". Tap it again: the whole queue returns. Settings, **Service health** lists the unreachable and signed out services, the stalled torrents and the same downloads. TalkBack: [ ] ("Needs a look, N downloads", selected or not).
 - [ ] **Mark these as seen, and show them again.** With the chip on, a quiet row at the top of the list has **Mark these as seen**; it asks first and says that it only hides the count on this device; after it the chip says 0 and the row offers **Show N seen again**, which brings the count back. The downloads stay listed and nothing is sent to a server. TalkBack: [ ].
 - [ ] **Large text and a narrow phone.** At 320 dp wide and 300% text, the chip, the row, the lines on Home and the tiles are not cut off or overlapping and can all be reached and tapped (48 dp). With third-party artwork off nothing differs. Themes: [ ], [ ], [ ]. TalkBack: [ ].
+
+## Tonight feed is Home (discovery-first slice 6): device checklist
+
+All 4 steps below are unchecked. On a phone, with a release build of the tagged commit, a Sonarr, a Radarr and a Lidarr that each have something airing today, something out in the next weeks and something imported in the last days, one service switched off at its port and one with a wrong key in one profile.
+
+- [ ] **Home is the feed, with the services at the bottom.** Open Home: there is no Services and Overview switch. From the top come rows of posters headed Tonight, Coming soon, Recently added, New music and Music coming soon, each only when it has something in it, with the services (**Your services**, **Manage services**, **Service health**) after the last row. Swipe a row sideways: it scrolls smoothly and part of the next poster shows at the edge. Tap a poster: its title page opens; **See all** opens the calendar or the library. Themes: [ ], [ ], [ ]
+- [ ] **Posters say what they are.** Each poster carries the title, a chip with an icon and a word (Downloaded, Downloading) where the state is known, and when it airs or was added ("Today", a weekday or a date). Nothing is red or orange. TalkBack reads each poster as title, state, day and place in the row ("1 of 12"), and each row heading as a heading. TalkBack: [ ].
+- [ ] **Trouble stays reachable, quietly.** The service that is switched off says "Not reachable" under its name in Your services and has its line at the top of Home; the one with a wrong key says "Sign in again" and a tap opens its settings. **Service health** opens the health page. There is no banner. Stop one server and pull to refresh: its posters read before stay with "Read at" and a dim dot; the other rows are unchanged. Traffic: [ ].
+- [ ] **Artwork off, large text, a narrow phone and nothing to show.** With third-party artwork off no poster picture is asked for and each poster is a plain tile with its title (watch the traffic). At 320 dp wide and 300% text no title or word is cut off or overlaps, every item can be tapped (48 dp), and the services strip scrolls sideways. A profile with no service keeps its first-run screen with **Add service**; one whose services have nothing to show says "Nothing to show yet" with **Open calendar**. Themes: [ ], [ ], [ ]
 
 ## Shared title header (discovery-first slice 8): device checklist
 

@@ -45,9 +45,8 @@ void main() {
     final server = await app.serve(seerr.call);
 
     await app.addSeerr(server, as: member);
-    await app.goToOverview();
-    await app.waitFor(find.text(strings.homeOwnRequests));
-    await app.waitFor(homeRequest(lantern.name));
+    await app.goTo(strings.navHome);
+    expect(find.text(strings.homeOwnRequests), findsNothing);
     expect(find.text(strings.homePendingRequests), findsNothing);
 
     await app.openDiscover();
@@ -119,20 +118,7 @@ void main() {
     await app.waitUntilGone(requestRow(unwanted));
     await app.back();
 
-    await app.goToOverview();
-    await app.waitUntilGone(homeRequest(lantern.name));
-    await app.waitFor(homeRequest(comet.name, strings.homeRequestPending));
-
     await app.useAdmin(server);
-    await app.goToOverview();
-    await app.waitFor(find.text(strings.homePendingRequests));
-    for (final title in [comet, valley]) {
-      await app.waitFor(
-        homeRequest(title.name, strings.homeRequestedBy(member.name)),
-      );
-    }
-    expect(homeRequest(harbor.name), findsNothing);
-    expect(find.text(strings.homeOwnRequests), findsNothing);
 
     await app.openDiscover();
     await app.tap(find.text(peak.name));
@@ -189,12 +175,6 @@ void main() {
     await app.waitUntilGone(requestRow(valleyRequest));
     await app.back();
 
-    await app.goToOverview();
-    await app.waitFor(find.text(strings.homeNothingPending));
-
-    await app.switchProfile('Default');
-    await app.waitFor(homeRequest(comet.name, strings.homeRequestApproved));
-    expect(homeRequest(valley.name), findsNothing);
     expect(seerr.writes, hasLength(8));
   });
 
@@ -538,12 +518,6 @@ void main() {
 }
 
 Finder tile(String title) => find.widgetWithText(SearchTile, title);
-
-Finder homeRequest(String title, [String? detail]) {
-  final row = find.widgetWithText(ListTile, title);
-  if (detail == null) return row;
-  return find.ancestor(of: find.textContaining(detail), matching: row);
-}
 
 Finder requestRow(FakeRequest request) => find.byKey(ValueKey<int>(request.id));
 

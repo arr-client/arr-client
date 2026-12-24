@@ -35,15 +35,9 @@ ServiceReach serviceReach(
 }
 
 class QuietServiceLines extends ConsumerWidget {
-  const QuietServiceLines({
-    required this.instances,
-    this.statuses = const {},
-    super.key,
-  });
+  const QuietServiceLines({required this.instances, super.key});
 
   final List<Instance> instances;
-
-  final Map<String, TileStatus> statuses;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,9 +50,11 @@ class QuietServiceLines extends ConsumerWidget {
       if (!instance.enabled) continue;
       final active = scope?.instance(instance.id);
       final name = instance.name;
-      final reach = statuses[instance.id] == TileStatus.signedOut
-          ? ServiceReach.signedOut
-          : serviceReach(active, instance, failure: failures[instance.id]);
+      final reach = serviceReach(
+        active,
+        instance,
+        failure: failures[instance.id],
+      );
       switch (reach) {
         case ServiceReach.reachable:
           break;

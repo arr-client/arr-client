@@ -122,7 +122,7 @@ Left, in one place:
 | Calendar of releases | One event per in cinemas, digital, physical date, in device time. | Done | `overview.dart` calendar adapter; `test/contract/calendar_test.dart`; `apps/arr_client/test/features/calendar/calendar_status_test.dart` | none | |
 | Calendar options: Show unmonitored, tag filter | Sent to the server and applied on the phone. | Done | `overview.dart`; `calendar_test.dart`; `calendar_status_test.dart` (movies); #357 | #347 (closed) | |
 | Service page dashboard | Needs attention, upcoming releases, downloading now, recently added, this week, your movies. | Done | `apps/arr_client/lib/features/home/dashboard/movie_dashboard.dart`; `apps/arr_client/test/features/home/movie_dashboard_test.dart`, `movie_logic_test.dart`; #370 | #353 (closed) | |
-| Downloaded today and recently added on Home | History since, `eventType=3`. | Done | `overview.dart` `recentlyAdded`, `importedOn`; `test/contract/imports_test.dart` | none | |
+| Downloaded today and recently added on Home | History since, `eventType=3`. Home shows the recent imports of the last 14 days as the Recently added rail of posters, newest first, at most 20 (discovery-first slice 6); the Downloaded today section of the old Overview is gone, the Downloaded tab of the calendar still lists each day. | Done | `overview.dart` `recentlyAdded`, `importedOn`; `apps/arr_client/lib/features/home/rails_data.dart`, `tonight_feed.dart`; `test/contract/imports_test.dart`; `apps/arr_client/test/features/home/tonight_feed_test.dart` | none | `docs/decisions/2026-12-24-tonight-feed-home.md`. |
 
 ### System and statistics
 

@@ -8,7 +8,6 @@ import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/home/dashboard/client_board_data.dart';
 import 'package:arr_client/features/home/dashboard/speed_graph.dart';
 import 'package:arr_client/features/home/service_page.dart';
-import 'package:arr_client/features/home/service_tiles.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,14 +106,7 @@ class _Module extends FakeModule {
 }
 
 class _Harness {
-  _Harness._(
-    this.app,
-    this.server,
-    this.health,
-    this.id,
-    this.tiles,
-    this.module,
-  );
+  _Harness._(this.app, this.server, this.health, this.id, this.module);
 
   final _Module module;
   var now = _noon;
@@ -123,12 +115,10 @@ class _Harness {
   final _Server server;
   final _Health health;
   final String id;
-  final bool tiles;
 
   static Future<_Harness> start(
     WidgetTester tester, {
     required Size size,
-    bool tiles = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -139,7 +129,7 @@ class _Harness {
     final module = _Module(server, health);
     final app = await TestApp.start(tester, modules: [module]);
     final id = await app.add(module, 'Seedbox');
-    return _Harness._(app, server, health, id, tiles, module);
+    return _Harness._(app, server, health, id, module);
   }
 
   Future<void> pump(
@@ -154,20 +144,7 @@ class _Harness {
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => tiles
-              ? Scaffold(
-                  body: Consumer(
-                    builder: (context, ref, _) => ServiceTiles(
-                      instances: [
-                        for (final active
-                            in ref.watch(scopeProvider)?.instances ??
-                                const <ActiveInstance>[])
-                          active.instance,
-                      ],
-                    ),
-                  ),
-                )
-              : ServicePage(instanceId: pageId ?? id),
+          builder: (context, state) => ServicePage(instanceId: pageId ?? id),
         ),
         GoRoute(
           path: '/instances/:id/:path(.*)',
@@ -527,102 +504,6 @@ void main() {
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile shows speeds and counts in words with icons', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    await harness.pump(tester);
-
-    expect(find.text('2 downloading'), findsOneWidget);
-    expect(find.text('5 completed'), findsOneWidget);
-    expect(find.text('1 stalled'), findsNothing);
-    expect(find.text('3 paused or stopped'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(ServiceTile),
-        matching: find.text('1 torrent with an error'),
-      ),
-      findsNothing,
-    );
-    expect(find.text('Download 1.5 MiB/s'), findsOneWidget);
-    expect(find.text('Upload 256.0 KiB/s'), findsOneWidget);
-    expect(
-      find.bySemanticsLabel(
-        RegExp(
-          r'^qbittorrent, Seedbox, 2 downloading, 5 completed, '
-          r'Download 1\.5 MiB/s, Upload 256\.0 KiB/s$',
-        ),
-      ),
-      findsOneWidget,
-    );
-    expect(harness.server.reads, 1);
-    semantics.dispose();
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile leaves out the states with nothing in them', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.server.summaryValue = _with();
-    await harness.pump(tester);
-
-    expect(find.text('2 downloading'), findsOneWidget);
-    expect(find.textContaining('stalled'), findsNothing);
-    expect(find.textContaining('paused or stopped'), findsNothing);
-    expect(find.textContaining('with an error'), findsNothing);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile says nothing of a connection warning', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.health.issues = const [
-      HealthIssue(
-        source: 'qBittorrent',
-        level: HealthLevel.warning,
-        message: 'TorrentClientFirewalledMessage',
-      ),
-    ];
-    await harness.pump(tester);
-
-    expect(find.text('Warning'), findsNothing);
-    expect(find.textContaining('problem'), findsNothing);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile shows no count that could not be read', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.server.failure = const Unreachable();
-    await harness.pump(tester);
-
-    expect(find.textContaining('downloading'), findsNothing);
-    expect(find.textContaining('Download '), findsNothing);
-    expect(find.text('Problem'), findsNothing);
-    expect(find.text('Connected'), findsNothing);
-    await harness.stop(tester);
-  });
-
   testWidgets('says it collects readings until two exist, with no axes', (
     tester,
   ) async {
@@ -955,21 +836,6 @@ void main() {
       expect(other.reads, 0);
       await harness.stop(tester);
     });
-
-    testWidgets('the Home tile reads on its own too', (tester) async {
-      final harness = await _Harness.start(
-        tester,
-        size: const Size(400, 2400),
-        tiles: true,
-      );
-      await harness.pump(tester);
-      final first = harness.server.reads;
-      await wait(tester, harness, 4);
-      expect(harness.server.reads, first + 1);
-      await wait(tester, harness, 4);
-      expect(harness.server.reads, first + 2);
-      await harness.stop(tester);
-    });
   });
 
   testWidgets('wraps long text on a small phone at 300% text', (tester) async {
@@ -1020,22 +886,14 @@ void main() {
     connection: ClientConnection.disconnected,
     freeSpace: 1073741824,
   );
-  final cases = <(String, bool, void Function(_Server))>[
-    for (final tiles in [false, true]) ...[
-      (
-        '${tiles ? 'Home tile' : 'service page'} firewalled',
-        tiles,
-        (server) => server.summaryValue = firewalled,
-      ),
-      (
-        '${tiles ? 'Home tile' : 'service page'} disconnected',
-        tiles,
-        (server) => server.summaryValue = disconnected,
-      ),
-    ],
+  final cases = <(String, void Function(_Server))>[
+    ('service page firewalled', (server) => server.summaryValue = firewalled),
+    (
+      'service page disconnected',
+      (server) => server.summaryValue = disconnected,
+    ),
     (
       'service page with a failed read',
-      false,
       (server) => server.failure = const Unreachable(),
     ),
   ];
@@ -1088,7 +946,7 @@ void main() {
       }
     }
   }
-  for (final (label, tiles, setup) in cases) {
+  for (final (label, setup) in cases) {
     for (final scale in [1.0, 2.0, 3.0]) {
       for (final (theme, dark, trueBlack) in [
         ('light', false, false),
@@ -1107,7 +965,6 @@ void main() {
           final harness = await _Harness.start(
             tester,
             size: const Size(320, 640),
-            tiles: tiles,
           );
           setup(harness.server);
           await harness.pump(tester, textScale: scale, trueBlack: trueBlack);
