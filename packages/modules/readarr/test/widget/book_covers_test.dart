@@ -1,6 +1,9 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:readarr/src/screens/book_covers.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
@@ -11,7 +14,7 @@ import 'support.dart';
 const _route = ModuleRoute(instanceId: instanceId, path: 'readarr/authors/1');
 
 class _Layout implements CoversLayoutScope {
-  CoversLayout saved = CoversLayout.list;
+  CoversLayout saved = CoversLayout.covers;
 
   final writes = <CoversLayout>[];
 
@@ -89,38 +92,30 @@ void main() {
 
   Future<void> covers(WidgetTester tester, {double textScale = 1}) async {
     await screens.open(tester, _route, textScale: textScale);
-    if (_toggle.evaluate().isEmpty) await scrollTo(tester, _toggle);
-    await tester.tap(_toggle);
-    await tester.pumpAndSettle();
   }
 
   group('the toggle', () {
-    testWidgets('starts on the list beside the order and says what it '
+    testWidgets('starts on the covers beside the order and says what it '
         'switches to', (tester) async {
       _screen(tester, 400);
       final handle = tester.ensureSemantics();
       await screens.open(tester, _route);
 
-      expect(find.byType(MonitorToggle), findsNWidgets(14));
-      expect(_cover(1), findsNothing);
-      expect(find.text('By release date'), findsOneWidget);
-      expect(find.text('Covers'), findsOneWidget);
-      expect(find.byIcon(Icons.grid_view), findsOneWidget);
-      expect(find.byTooltip('Show the books as covers'), findsOneWidget);
-      expect(tester.getSize(_toggle).height, greaterThanOrEqualTo(48));
-      expect(find.bySemanticsLabel('Show the books as covers'), findsOneWidget);
-      handle.dispose();
-    });
-
-    testWidgets('switches to covers and back', (tester) async {
-      _screen(tester, 400);
-      await covers(tester);
-
       expect(_cover(1), findsOneWidget);
       expect(find.byType(MonitorToggle), findsNothing);
+      expect(find.text('By release date'), findsOneWidget);
       expect(find.text('List'), findsOneWidget);
       expect(find.byIcon(Icons.view_list_outlined), findsOneWidget);
       expect(find.byTooltip('Show the books as a list'), findsOneWidget);
+      expect(tester.getSize(_toggle).height, greaterThanOrEqualTo(48));
+      expect(find.bySemanticsLabel('Show the books as a list'), findsOneWidget);
+      expect(layout.writes, isEmpty);
+      handle.dispose();
+    });
+
+    testWidgets('switches to the list and back', (tester) async {
+      _screen(tester, 400);
+      await covers(tester);
 
       await tester.tap(_toggle);
       await tester.pumpAndSettle();
@@ -128,33 +123,34 @@ void main() {
       expect(_cover(1), findsNothing);
       expect(find.byType(MonitorToggle), findsNWidgets(14));
       expect(find.text('Covers'), findsOneWidget);
+      expect(find.byIcon(Icons.grid_view), findsOneWidget);
+      expect(find.byTooltip('Show the books as covers'), findsOneWidget);
+
+      await tester.tap(_toggle);
+      await tester.pumpAndSettle();
+
+      expect(_cover(1), findsOneWidget);
+      expect(find.byType(MonitorToggle), findsNothing);
     });
 
-    testWidgets('is remembered, and opens the covers when it was saved', (
-      tester,
-    ) async {
+    testWidgets('is remembered, and a saved list is honoured', (tester) async {
       _screen(tester, 400);
       await covers(tester);
 
-      expect(layout.writes, [CoversLayout.covers]);
       await tester.tap(_toggle);
       await tester.pumpAndSettle();
-      expect(layout.writes, [CoversLayout.covers, CoversLayout.list]);
+      expect(layout.writes, [CoversLayout.list]);
+      await tester.tap(_toggle);
+      await tester.pumpAndSettle();
+      expect(layout.writes, [CoversLayout.list, CoversLayout.covers]);
 
-      layout.saved = CoversLayout.covers;
+      layout.saved = CoversLayout.list;
       screens = Screens(server: server, booksLayout: layout);
       await screens.open(tester, _route);
 
-      expect(_cover(1), findsOneWidget);
-      expect(find.text('List'), findsOneWidget);
-    });
-
-    testWidgets('stays the list when nothing is saved', (tester) async {
-      _screen(tester, 400);
-      await screens.open(tester, _route);
-
       expect(_cover(1), findsNothing);
-      expect(layout.writes, isEmpty);
+      expect(find.byType(MonitorToggle), findsNWidgets(14));
+      expect(find.text('Covers'), findsOneWidget);
     });
 
     testWidgets('works when no place to keep the choice is given', (
@@ -165,7 +161,35 @@ void main() {
       await covers(tester);
 
       expect(_cover(1), findsOneWidget);
+      await tester.tap(_toggle);
+      await tester.pumpAndSettle();
+      expect(_cover(1), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('the filter on the shelf', () {
+    testWidgets('keeps Missing working with its count', (tester) async {
+      _screen(tester, 400);
+      await covers(tester);
+      expect(_tiles.evaluate().length, 14);
+
+      await tester.tap(find.byKey(const ValueKey('book-filter-missing')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Missing 9'), findsOneWidget);
+      expect(_tiles.evaluate().length, 9);
+      for (final element in _tiles.evaluate()) {
+        final id = (element.widget.key! as ValueKey<String>).value;
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey(id)),
+            matching: find.text('Missing'),
+          ),
+          findsOneWidget,
+          reason: id,
+        );
+      }
     });
   });
 
@@ -251,26 +275,138 @@ void main() {
       }
     });
 
-    testWidgets('names its state in its colour, with an icon and a word', (
-      tester,
-    ) async {
+    testWidgets('carries its state in a corner chip of its colour, with an '
+        'icon, the word and a tooltip', (tester) async {
       _screen(tester, 400);
       await covers(tester);
-      final colors = ItemStateColors.ofContext(tester.element(_cover(1)));
 
       for (final (id, state, icon, word) in [
         (1, ItemState.downloaded, Icons.check_circle, 'Downloaded'),
         (3, ItemState.missing, Icons.error_outline, 'Missing'),
       ]) {
-        final chip = tester.widget<StateChip>(
-          _inCover(id, find.byType(StateChip)),
+        final chip = _inCover(id, find.byType(BookCoverChip));
+        expect(chip, findsOneWidget, reason: word);
+        expect(tester.widget<BookCoverChip>(chip).state, state);
+        final glyph = tester.widget<Icon>(
+          find.descendant(of: chip, matching: find.byIcon(icon)),
         );
-        expect(chip.tone.accent, colors.of(state).accent, reason: word);
-        expect(chip.tone.container, colors.of(state).container, reason: word);
-        expect(chip.icon, icon, reason: word);
-        expect(chip.text, word, reason: word);
-        expect(_inCover(id, find.byIcon(icon)), findsOneWidget);
+        expect(glyph.color, ItemStateColors.dark.of(state).accent);
+        expect(find.descendant(of: chip, matching: find.text(word)), findsOne);
+        expect(
+          find.descendant(
+            of: chip,
+            matching: find.byWidgetPredicate(
+              (widget) => widget is Tooltip && widget.message == word,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: _cover(id), matching: find.byType(StateChip)),
+          findsNothing,
+        );
       }
+    });
+
+    testWidgets('sits in the corner of the cover and never dominates it', (
+      tester,
+    ) async {
+      _screen(tester, 320);
+      await covers(tester);
+
+      for (final id in [1, 2, 3]) {
+        final poster = tester.getRect(_inCover(id, find.byType(ArtworkPoster)));
+        final chip = tester.getRect(_inCover(id, find.byType(BookCoverChip)));
+        expect(chip.left, closeTo(poster.left + 4, 1), reason: '$id');
+        expect(chip.bottom, closeTo(poster.bottom - 4, 1), reason: '$id');
+        expect(chip.width, lessThanOrEqualTo(poster.width * 0.6 + 0.5));
+        expect(
+          chip.width * chip.height,
+          lessThan(poster.width * poster.height * 0.15),
+          reason: '$id',
+        );
+      }
+    });
+
+    for (final scale in [1.0, 1.2, 1.3, 2.0, 3.0]) {
+      testWidgets('writes the state word under the cover only from 130% '
+          'text, at ${scale * 100}%', (tester) async {
+        _screen(tester, 320);
+        useTextScale(tester, scale);
+        await covers(tester, textScale: scale);
+
+        final below = scale >= 1.3;
+        final tile = _tiles.first;
+        final line = find.descendant(
+          of: tile,
+          matching: find.byType(StateChip),
+        );
+        expect(line, below ? findsOneWidget : findsNothing);
+        final chip = find.descendant(
+          of: tile,
+          matching: find.byType(BookCoverChip),
+        );
+        final word = tester.widget<BookCoverChip>(chip).word;
+        expect(tester.widget<BookCoverChip>(chip).withWord, !below);
+        expect(
+          find.descendant(of: chip, matching: find.text(word)),
+          below ? findsNothing : findsOneWidget,
+        );
+        if (below) {
+          expect(
+            find.descendant(of: line, matching: find.text(word)),
+            findsOneWidget,
+          );
+        }
+      });
+    }
+
+    testWidgets('has no menu and no long press while the books are saved '
+        'ones', (tester) async {
+      _screen(tester, 400);
+      final handle = tester.ensureSemantics();
+      await covers(tester);
+      await screens.back(tester);
+      server.goOffline();
+      await screens.open(tester, _route);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Saved data from'), findsOneWidget);
+      expect(_cover(12), findsOneWidget);
+
+      final button = tester.widget<PopupMenuButton<Object?>>(
+        find.descendant(
+          of: find.byKey(const ValueKey('book-menu-12')),
+          matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
+        ),
+      );
+      expect(button.enabled, isFalse);
+      final semantics = tester.getSemantics(
+        find.bySemanticsLabel(RegExp('^Book 12, ')),
+      );
+      expect(
+        semantics.getSemanticsData().hasAction(SemanticsAction.longPress),
+        isFalse,
+      );
+      expect(
+        semantics.getSemanticsData().hasAction(SemanticsAction.tap),
+        isTrue,
+      );
+      await tester.longPress(_cover(12));
+      await tester.pumpAndSettle();
+      expect(find.text('Monitor Book 12'), findsNothing);
+      expect(find.text('Search for Book 12'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('opens the menu of the book on a long press', (tester) async {
+      _screen(tester, 400);
+      await covers(tester);
+
+      await tester.longPress(_cover(2));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Monitor Book 2'), findsOneWidget);
+      expect(find.text('Search for Book 2'), findsOneWidget);
     });
 
     testWidgets('says the book, its author, year and state as one button', (
@@ -290,7 +426,12 @@ void main() {
         expect(found, findsOneWidget, reason: label);
         expect(
           tester.getSemantics(found),
-          matchesSemantics(label: label, isButton: true, hasTapAction: true),
+          matchesSemantics(
+            label: label,
+            isButton: true,
+            hasTapAction: true,
+            hasLongPressAction: true,
+          ),
           reason: label,
         );
       }
@@ -413,6 +554,7 @@ void main() {
       await covers(tester);
 
       expect(pictures.given, isEmpty);
+      expect(find.byType(Image, skipOffstage: false), findsNothing);
       for (final id in [1, 2, 3]) {
         expect(_inCover(id, find.byType(Image)), findsNothing);
         expect(_inCover(id, find.byIcon(Icons.book_outlined)), findsOneWidget);
@@ -476,8 +618,20 @@ void main() {
       await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
       await tester.pumpAndSettle();
 
-      expect(_tiles.evaluate().length, lessThan(30));
-      expect(_tiles, findsWidgets);
+      final everywhere = find.byWidgetPredicate((widget) {
+        final key = widget.key;
+        return key is ValueKey<String> && key.value.startsWith('book-cover-');
+      }, skipOffstage: false);
+      expect(everywhere.evaluate().length, lessThan(30));
+      expect(everywhere, findsWidgets);
+      expect(
+        find.byKey(const ValueKey('book-cover-399'), skipOffstage: false),
+        findsNothing,
+      );
+      expect(
+        find.byType(BookCoverChip, skipOffstage: false).evaluate().length,
+        lessThan(30),
+      );
     });
   });
 
@@ -488,7 +642,43 @@ void main() {
       byId(server.books, 3)['title'] = 'Supercalifragilisticexpialidocious';
     }
 
-    for (final scale in [1.0, 2.0, 3.0]) {
+    for (final scale in [1.0, 1.3, 1.5, 2.0, 2.5, 3.0]) {
+      for (final theme in ['light', 'dark', 'true black']) {
+        testWidgets('fit without overflow at ${scale * 100}% in $theme', (
+          tester,
+        ) async {
+          _screen(tester, 320);
+          useTextScale(tester, scale);
+          longTitles();
+          if (theme != 'light') {
+            screens.darkTheme = ArrTheme.dark(trueBlack: theme == 'true black');
+            tester.platformDispatcher.platformBrightnessTestValue =
+                Brightness.dark;
+            addTearDown(
+              tester.platformDispatcher.clearPlatformBrightnessTestValue,
+            );
+          }
+          await covers(tester, textScale: scale);
+
+          expect(tester.takeException(), isNull);
+          expect(_tiles, findsWidgets);
+          for (final element in find.byType(BookCoverChip).evaluate()) {
+            final chip = tester.getRect(
+              find.byElementPredicate((e) => e == element),
+            );
+            final tile = tester.getRect(
+              find
+                  .ancestor(
+                    of: find.byElementPredicate((e) => e == element),
+                    matching: find.byType(ClipRRect),
+                  )
+                  .first,
+            );
+            expect(chip.width, lessThanOrEqualTo(tile.width * 0.6 + 0.5));
+          }
+        });
+      }
+
       testWidgets('show every title and state in full at ${scale * 100}%', (
         tester,
       ) async {

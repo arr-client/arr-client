@@ -307,6 +307,7 @@ void main() {
 
     testWidgets('only the covers near the screen are built', (tester) async {
       _screen(tester, 400, 800);
+      screens = Screens(server: server, booksLayout: SavedLayout());
       final template = byId(server.books, 1);
       for (var id = 100; id < 400; id++) {
         server.books.add({...template, 'id': id, 'title': 'Book $id'});
