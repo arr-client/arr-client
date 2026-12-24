@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lidarr/src/screens/album_track_row.dart';
 import 'package:lidarr/src/screens/track_file_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -93,12 +94,27 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  Future<void> open(WidgetTester tester, {double textScale = 1}) =>
-      screens.open(
-        tester,
-        screens.harness.library.detailRoute(albumRef(1)),
-        textScale: textScale,
-      );
+  final fileRows = find.byWidgetPredicate(
+    (widget) => widget is AlbumTrackRow && widget.track.file != null,
+  );
+
+  Future<void> open(
+    WidgetTester tester, {
+    double textScale = 1,
+    bool files = true,
+  }) async {
+    await screens.open(
+      tester,
+      screens.harness.library.detailRoute(albumRef(1)),
+      textScale: textScale,
+    );
+    if (!files) return;
+    final count = fileRows.evaluate().length;
+    for (var index = 0; index < count; index++) {
+      await tester.tap(fileRows.at(index));
+      await tester.pumpAndSettle();
+    }
+  }
 
   List<String> written() => [
     for (final request in server.writes)
@@ -578,8 +594,11 @@ void main() {
             ..theme = ArrTheme.dark(trueBlack: true)
             ..darkTheme = ArrTheme.dark(trueBlack: true);
         }
-        await open(tester, textScale: largestTextScale);
+        await open(tester, textScale: largestTextScale, files: false);
 
+        await scrollTo(tester, find.text('1. Song 1'));
+        await tester.tap(find.text('1. Song 1'));
+        await tester.pumpAndSettle();
         await expectAccessibleThroughout(
           tester,
           bothThemes: !trueBlack,
@@ -605,7 +624,7 @@ void main() {
 
         await tester.scrollUntilVisible(
           editionButton(),
-          -200,
+          200,
           scrollable: find.byType(Scrollable).last,
         );
         await tester.pumpAndSettle();

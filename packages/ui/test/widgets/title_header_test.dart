@@ -199,6 +199,39 @@ void main() {
     );
   });
 
+  testWidgets('a compact header is shorter by its gaps and keeps the order, '
+      'the button size and the words', (tester) async {
+    useScreenSize(tester, narrowWidth, 640);
+    Future<(double, Rect, double)> measure(bool compact) async {
+      await tester.pumpWidget(
+        _page(
+          TitleHeader(
+            title: 'First',
+            compact: compact,
+            factLine: '2019 · Album',
+            action: _button,
+          ),
+        ),
+      );
+      await tester.pump();
+      return (
+        tester.getSize(find.byType(TitleHeader)).height,
+        tester.getRect(find.byType(FilledButton)),
+        tester.getTopLeft(find.text('2019 · Album')).dy,
+      );
+    }
+
+    final roomy = await measure(false);
+    final tight = await measure(true);
+
+    expect(tight.$1, roomy.$1 - 12 - 16 - 16);
+    expect(tight.$2.height, 48);
+    expect(tight.$2.width, roomy.$2.width);
+    expect(tight.$3, greaterThan(tight.$2.bottom));
+    expect(find.text('First'), findsOneWidget);
+    await expectAccessible(tester);
+  });
+
   testWidgets('the primary button is full width, 48 dp high and taps', (
     tester,
   ) async {
