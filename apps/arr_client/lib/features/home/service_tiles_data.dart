@@ -55,6 +55,25 @@ final class ServiceTileInfo {
   final List<TileCounter> counters;
 }
 
+Map<String, ServiceFailure> homeReadFailures(
+  WidgetRef ref,
+  List<Instance> instances,
+) {
+  final today = ref.watch(todayProvider);
+  final queues = ref.watch(queueProvider);
+  final upcoming = ref.watch(calendarEventsProvider(upcomingRange(today)));
+  final imports = ref.watch(importedOnProvider(today));
+  ServiceFailure? failureOf<T>(ServiceAnswers<T>? answers, String id) =>
+      answers?.where((answer) => answer.instanceId == id).firstOrNull?.failure;
+  return {
+    for (final instance in instances)
+      instance.id:
+          ?(queues.queue(instance.id)?.failure ??
+          failureOf(upcoming, instance.id) ??
+          failureOf(imports, instance.id)),
+  };
+}
+
 List<ServiceTileInfo> serviceTiles(WidgetRef ref, List<Instance> instances) {
   final scope = ref.watch(scopeProvider);
   final modules = ref.watch(appServicesProvider).modules;

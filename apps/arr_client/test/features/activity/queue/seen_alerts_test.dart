@@ -197,6 +197,46 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('turning it off clears a Warning set in the sheet with another '
+        'status', (tester) async {
+      await start(tester);
+      module.queue.items = [
+        entry(1, 'Moving'),
+        entry(2, 'Stopped', status: QueueStatus.paused),
+        _stuck(3),
+      ];
+      await open(tester);
+      await tester.tap(find.textContaining('Filters:'));
+      await step(tester);
+      for (final label in ['Warning', 'Paused']) {
+        final option = find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(label),
+        );
+        await tester.ensureVisible(option);
+        await step(tester);
+        await tester.tap(option);
+        await step(tester);
+      }
+      final show = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.textContaining('Show'),
+      );
+      await tester.ensureVisible(show);
+      await step(tester);
+      await tester.tap(show);
+      await step(tester);
+      expect(find.text('Moving'), findsNothing);
+
+      await lookAt(tester, 'Needs a look: 1');
+
+      expect(find.text('Moving'), findsOneWidget);
+      expect(find.text('Stopped'), findsOneWidget);
+      expect(find.text('Stuck 3'), findsOneWidget);
+      expect(find.text('Filters: none in use'), findsOneWidget);
+      await app.stop(tester);
+    });
+
     testWidgets('works for a service without sort and filter controls', (
       tester,
     ) async {
@@ -216,6 +256,75 @@ void main() {
       expect(seenRow(), findsOneWidget);
       await lookAt(tester, 'Needs a look: 2');
       expect(find.text('Fine'), findsOneWidget);
+      await app.stop(tester);
+    });
+
+    testWidgets(
+      'says that nothing needs a look, for a service without controls, '
+      'when the filter is on and nothing is left',
+      (tester) async {
+        await start(tester, controlled: false);
+        module.queue.items = [_stuck(1), entry(2, 'Fine')];
+        await open(tester);
+        await lookAt(tester, 'Needs a look: 1');
+        expect(find.text('Nothing needs a look.'), findsNothing);
+
+        module.queue.items = [entry(2, 'Fine')];
+        await later(tester);
+
+        expect(find.text('Nothing needs a look.'), findsOneWidget);
+        expect(find.text('Fine'), findsNothing);
+        expect(chip('Needs a look: 0'), findsOneWidget);
+        await lookAt(tester, 'Needs a look: 0');
+        expect(find.text('Nothing needs a look.'), findsNothing);
+        expect(find.text('Fine'), findsOneWidget);
+        await app.stop(tester);
+      },
+    );
+
+    testWidgets('turning it on replaces the status filters and turning it off '
+        'clears them, so the list is the whole queue again', (tester) async {
+      await start(tester);
+      module.queue.items = [
+        entry(1, 'Moving'),
+        entry(2, 'Stopped one', status: QueueStatus.paused),
+        entry(3, 'Stopped two', status: QueueStatus.paused),
+        _stuck(4),
+      ];
+      await open(tester);
+
+      await tester.tap(find.textContaining('Filters:'));
+      await step(tester);
+      final paused = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Paused'),
+      );
+      await tester.ensureVisible(paused);
+      await step(tester);
+      await tester.tap(paused);
+      await step(tester);
+      final show = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Show 2 entries'),
+      );
+      await tester.ensureVisible(show);
+      await step(tester);
+      await tester.tap(show);
+      await step(tester);
+      expect(find.text('Moving'), findsNothing);
+      expect(find.text('Stopped one'), findsOneWidget);
+
+      await lookAt(tester, 'Needs a look: 1');
+      expect(find.text('Stopped one'), findsNothing);
+      expect(find.text('Stuck 4'), findsOneWidget);
+      expect(find.text('Filters: 1 in use'), findsOneWidget);
+
+      await lookAt(tester, 'Needs a look: 1');
+      expect(find.text('Filters: none in use'), findsOneWidget);
+      expect(find.text('Moving'), findsOneWidget);
+      expect(find.text('Stopped one'), findsOneWidget);
+      expect(find.text('Stopped two'), findsOneWidget);
+      expect(find.text('Stuck 4'), findsOneWidget);
       await app.stop(tester);
     });
 

@@ -142,6 +142,14 @@ class _QueueListState extends ConsumerState<_QueueList> {
           onClear: () =>
               ref.read(queueViewProvider.notifier).filter(const QueueFilter()),
         ),
+      if (!controlled && looking && all.isNotEmpty && rows.isEmpty)
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: screenMargin(MediaQuery.sizeOf(context).width),
+            vertical: 16,
+          ),
+          child: Text(AppLocalizations.of(context).queueNothingNeedsLook),
+        ),
       if (rows.isNotEmpty)
         _SelectionBar(
           count: selected?.length,

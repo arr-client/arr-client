@@ -12,6 +12,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../settings/instances/status.dart';
 import 'home_section.dart';
 import 'quiet_service_lines.dart';
+import 'service_tiles_data.dart';
 
 class ServicesSection extends ConsumerWidget {
   const ServicesSection({required this.instances, super.key});
@@ -27,6 +28,7 @@ class ServicesSection extends ConsumerWidget {
       for (final instance in instances)
         if (instance.enabled) instance,
     ];
+    final failures = homeReadFailures(ref, enabled);
     return HomeSection(
       title: strings.moreServices,
       children: [
@@ -36,7 +38,11 @@ class ServicesSection extends ConsumerWidget {
             context,
             instance,
             modules[instance.serviceType],
-            serviceReach(scope?.instance(instance.id), instance),
+            serviceReach(
+              scope?.instance(instance.id),
+              instance,
+              failure: failures[instance.id],
+            ),
           ),
         Align(
           alignment: AlignmentDirectional.centerStart,

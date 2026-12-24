@@ -12,36 +12,54 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../onboarding/failure_text.dart';
 import '../settings/profiles/switch_profile.dart';
+import 'service_tiles_data.dart';
 
 enum ServiceReach { reachable, signedOut, unreachable }
 
-ServiceReach serviceReach(ActiveInstance? active, Instance instance) {
+ServiceReach serviceReach(
+  ActiveInstance? active,
+  Instance instance, {
+  ServiceFailure? failure,
+}) {
   if (instance.authFailed) return ServiceReach.signedOut;
   return switch (active?.connection) {
     ConnectionOffline(failure: AuthFailed() || PermissionDenied()) =>
       ServiceReach.signedOut,
     ConnectionOffline(failure: UnsupportedVersion()) => ServiceReach.reachable,
     ConnectionOffline() => ServiceReach.unreachable,
+    ConnectionOnline()
+        when failure is AuthFailed || failure is PermissionDenied =>
+      ServiceReach.signedOut,
     _ => ServiceReach.reachable,
   };
 }
 
 class QuietServiceLines extends ConsumerWidget {
-  const QuietServiceLines({required this.instances, super.key});
+  const QuietServiceLines({
+    required this.instances,
+    this.statuses = const {},
+    super.key,
+  });
 
   final List<Instance> instances;
+
+  final Map<String, TileStatus> statuses;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scope = ref.watch(scopeProvider);
     final modules = ref.watch(appServicesProvider).modules;
+    final failures = homeReadFailures(ref, instances);
     final lines = <Widget>[];
     var unreachable = 0;
     for (final instance in instances) {
       if (!instance.enabled) continue;
       final active = scope?.instance(instance.id);
       final name = instance.name;
-      switch (serviceReach(active, instance)) {
+      final reach = statuses[instance.id] == TileStatus.signedOut
+          ? ServiceReach.signedOut
+          : serviceReach(active, instance, failure: failures[instance.id]);
+      switch (reach) {
         case ServiceReach.reachable:
           break;
         case ServiceReach.signedOut:

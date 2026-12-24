@@ -5125,5 +5125,7 @@
   "tileSignInAgain": "Sign in again",
   "@tileSignInAgain": {"description": "Status of a service tile on Home when the service refuses the key or the sign-in."},
   "tileLabelPlain": "{service}, {name}",
-  "@tileLabelPlain": {"description": "Start of what a screen reader says for a service tile with nothing to report; the counters follow, separated by commas.", "placeholders": {"service": {"type": "String"}, "name": {"type": "String"}}}
+  "@tileLabelPlain": {"description": "Start of what a screen reader says for a service tile with nothing to report; the counters follow, separated by commas.", "placeholders": {"service": {"type": "String"}, "name": {"type": "String"}}},
+  "queueNothingNeedsLook": "Nothing needs a look.",
+  "@queueNothingNeedsLook": {"description": "Quiet line in the Activity queue while the Needs a look filter is on and no download needs a look."}
 }

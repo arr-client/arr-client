@@ -66,7 +66,13 @@ class ServiceTiles extends ConsumerWidget {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(margin, 8, margin, 24),
                     children: [
-                      QuietServiceLines(instances: instances),
+                      QuietServiceLines(
+                        instances: instances,
+                        statuses: {
+                          for (final tile in tiles)
+                            tile.instance.id: tile.status,
+                        },
+                      ),
                       if (tiles.isEmpty)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 24),

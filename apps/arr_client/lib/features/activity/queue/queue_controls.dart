@@ -51,9 +51,7 @@ class QueueControlsBar extends ConsumerWidget {
                 selected: looking,
                 onSelected: (on) => controller.filter(
                   view.filter.copyWith(
-                    statuses: on
-                        ? {QueueStatusFilter.warning}
-                        : statuses.difference({QueueStatusFilter.warning}),
+                    statuses: on ? {QueueStatusFilter.warning} : const {},
                   ),
                 ),
               ),
