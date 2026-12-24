@@ -97,6 +97,12 @@ against one.
   albums, No new albums or Only newer albums. No new albums is orange with a warning icon and says new
   albums will not be monitored, so they will not reach Wanted, with an **Edit artist** button. A server that
   does not send the setting reads Not read. The saved copy shows the saved words and cannot be edited.
+- When an artist or album page shows what was saved, because it is being read again or the server did not
+  answer, a dim dot and "Read at 20:04" (with the day when it was not today) sit at the top, with the line
+  "Showing what was saved. Changes are off until it is read again." If the read failed, the reason is written
+  beside a cloud icon in the quiet text colour, with a **Retry** button. Nothing turns red and no grey strip
+  covers the page. Albums, tracks or history that could not be read say so the same way ("Albums could not
+  be read. Try again.") with their own Retry; whatever was read before stays.
 - **Delete** an artist or an album names it; Delete files and the import list exclusion start off, and
   cancelling sends nothing.
 - **Select** several artists in the library to set their monitoring (all, future, missing, existing,
