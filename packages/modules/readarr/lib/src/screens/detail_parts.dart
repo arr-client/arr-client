@@ -76,13 +76,15 @@ class DetailScroll extends StatelessWidget {
 }
 
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key});
+  const SectionTitle(this.text, {this.top = 24, super.key});
 
   final String text;
 
+  final double top;
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 24, bottom: 8),
+    padding: EdgeInsets.only(top: top, bottom: 8),
     child: Semantics(
       header: true,
       child: Text(text, style: Theme.of(context).textTheme.titleMedium),
@@ -90,33 +92,56 @@ class SectionTitle extends StatelessWidget {
   );
 }
 
-const coverWidth = 112.0;
+class ExpandableOverview extends StatefulWidget {
+  const ExpandableOverview(this.text, {this.collapsedLines = 4, super.key});
 
-class CoverBeside extends StatelessWidget {
-  const CoverBeside({required this.cover, required this.child, super.key});
+  final String text;
 
-  final Widget cover;
-
-  final Widget child;
+  final int collapsedLines;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) =>
-        constraints.maxWidth - coverWidth - 16 >=
-            MediaQuery.textScalerOf(context).scale(160)
-        ? Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              cover,
-              const SizedBox(width: 16),
-              Expanded(child: child),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [cover, const SizedBox(height: 16), child],
-          ),
-  );
+  State<ExpandableOverview> createState() => _ExpandableOverviewState();
+}
+
+class _ExpandableOverviewState extends State<ExpandableOverview> {
+  var _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = ReadarrLocalizations.of(context);
+    final style = DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: widget.collapsedLines,
+        )..layout(maxWidth: constraints.maxWidth);
+        final overflows = painter.didExceedMaxLines;
+        painter.dispose();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.text,
+              maxLines: _expanded || !overflows ? null : widget.collapsedLines,
+              overflow: _expanded ? TextOverflow.clip : TextOverflow.ellipsis,
+            ),
+            if (overflows)
+              TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => setState(() => _expanded = !_expanded),
+                child: Text(
+                  _expanded ? strings.overviewLess : strings.overviewMore,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 class Artwork extends StatelessWidget {
