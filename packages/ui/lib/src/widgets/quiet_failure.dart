@@ -26,7 +26,8 @@ class QuietFailure extends StatelessWidget {
 
   static IconData iconOf(ServiceFailure failure) => switch (failure) {
     Unreachable() || DnsFailure() => Icons.cloud_off,
-    AuthFailed() || Forbidden() => Icons.lock_outline,
+    AuthFailed() => Icons.lock_outline,
+    Forbidden() => Icons.block,
     _ => Icons.info_outline,
   };
 

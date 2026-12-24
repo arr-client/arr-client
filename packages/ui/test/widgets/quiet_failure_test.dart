@@ -40,6 +40,20 @@ void main() {
     expect(find.byIcon(Icons.error_outline), findsNothing);
   });
 
+  testWidgets('a forbidden account is a permission, not a sign-in', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(QuietFailure(failure: const Forbidden(), onRetry: () {})),
+    );
+    expect(find.byIcon(Icons.block), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsNothing);
+    final text = tester.widget<Text>(find.byType(Text).first).data!;
+    expect(text, startsWith('The server does not allow this account'));
+    expect(text.toLowerCase(), isNot(contains('sign in')));
+    expect(text.toLowerCase(), isNot(contains('sign-in')));
+  });
+
   testWidgets('the heading goes before the reason in one announcement', (
     tester,
   ) async {
