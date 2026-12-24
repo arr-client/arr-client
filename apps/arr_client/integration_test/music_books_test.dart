@@ -743,10 +743,13 @@ void main() {
         music ? lidarr.moreActions : readarr.moreActions,
       );
       await app.tap(app.libraryTile(parent));
-      if (music) await app.albumsAsRows();
-      await app.reveal(find.text('An overview of $parent.'));
-
       final monitor = find.byType(SwitchListTile);
+      if (music) {
+        await app.albumsAsRows();
+        await app.reveal(monitor);
+      } else {
+        await app.waitFor(find.text('An overview of $parent.'));
+      }
       await app.tap(monitor);
       await app.expectWrite(
         fake,
@@ -772,11 +775,11 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.textContaining('Not allowed here'));
 
-      await app.tap(
-        music
-            ? app.button(lidarr.searchMissingAlbums)
-            : app.button(readarr.automaticSearch),
+      final artistSearch = app.button(
+        music ? lidarr.searchMissingAlbums : readarr.automaticSearch,
       );
+      if (music) await app.reveal(artistSearch, up: true);
+      await app.tap(artistSearch);
       await app.expectWrite(
         fake,
         'POST command',
@@ -840,7 +843,11 @@ void main() {
       );
       expect(edit.body!['tags'], unorderedEquals([1, 2]));
       await app.waitFor(find.text(strings.editAccepted(name, parent)));
-      await app.waitFor(find.text('Extended Metadata'));
+      if (music) {
+        await app.reveal(find.text('Extended Metadata'));
+      } else {
+        await app.waitFor(find.text('Extended Metadata'));
+      }
 
       await app.tap(more);
       await app.tap(find.text(music ? lidarr.editArtist : readarr.editAuthor));
@@ -863,7 +870,7 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.text(strings.editTitle(parent)));
 
-      await app.reveal(find.widgetWithText(ListTile, child));
+      await app.reveal(find.widgetWithText(ListTile, child), up: music);
       await app.tap(find.widgetWithText(ListTile, child));
       await app.waitFor(find.text('An overview of $child.'));
       await app.tap(monitor);
