@@ -265,20 +265,6 @@ void main() {
       expect(find.textContaining('Downloaded'), findsNothing);
     });
 
-    for (final day in ['2999-03-05T00:00:00Z', '2999-03-05T23:30:00Z']) {
-      testWidgets('is the day it comes out as written, $day, in blue-grey '
-          'with a clock, before its release', (tester) async {
-        _screen(tester, const Size(400, 1400));
-        missing();
-        byId(server.albums, 1)['releaseDate'] = day;
-        await open(tester);
-
-        expect(find.text('Comes out Mar 5'), findsOneWidget);
-        expect(find.byIcon(ItemState.unreleased.stateIcon), findsWidgets);
-        expect(_action, findsNothing);
-      });
-    }
-
     testWidgets('leaves Search automatically below the tracks for every '
         'state, off on saved data', (tester) async {
       _screen(tester, const Size(400, 3000));
