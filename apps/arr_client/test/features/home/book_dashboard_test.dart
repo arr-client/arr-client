@@ -10,7 +10,7 @@ import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry;
-import 'service_tiles_test.dart' show location, noon, tapTile;
+import 'services_strip_test.dart' show location, noon, tapTile;
 import 'support.dart';
 
 const _offers = {
@@ -66,7 +66,6 @@ Future<HomeHarness> _open(
   }
   await home.pump(
     tester,
-    overview: false,
     textScale: textScale,
     trueBlack: trueBlack,
     overrides: [?spy?.override],
@@ -339,7 +338,7 @@ void main() {
       },
     );
 
-    final built = find.byType(PosterCard, skipOffstage: false);
+    final built = pageCards();
     expect(built, findsWidgets);
     expect(built.evaluate().length, lessThan(20));
     expect(find.text('Book 20', skipOffstage: false), findsNothing);

@@ -167,9 +167,9 @@ older**. If a read fails, the events already read stay with how old they are, an
 Reading only: nothing is marked as failed or removed, and the addresses Prowlarr records for each
 request are not shown, because they can hold an indexer's key.
 
-## The Prowlarr page and its Home tile
+## The Prowlarr page
 
-Open Prowlarr from Home. The page counts your indexers in words, with an icon and a colour each:
+Open Prowlarr from the services strip at the bottom of Home. The page counts your indexers in words, with an icon and a colour each:
 
 - **Turned on** (green): on and not paused.
 - **Paused after failures** (orange): on, but Prowlarr has paused it until a time that has not passed.
@@ -178,8 +178,8 @@ Open Prowlarr from Home. The page counts your indexers in words, with an icon an
 Under **The last 24 hours** it shows how many queries were sent to the indexers and how many grabs were made. This is a rolling window, from 24 hours ago to now, not a calendar day. Health
 messages and shortcuts to Indexer search and Statistics follow.
 
-The Home tile shows the same counts. Nothing is sent when you open the page or Home: the app only reads the
-indexers, their status and their figures, once for the page and the tile together. If a read fails, the last
+Home shows no counts. Nothing is sent when you open the page: the app only reads the
+indexers, their status and their figures. If a read fails, the last
 counts stay with their age, and a count that was never read is not shown.
 
 ## Setup

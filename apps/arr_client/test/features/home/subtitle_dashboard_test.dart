@@ -5,9 +5,8 @@ import 'dart:async';
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
-import 'package:arr_client/features/home/dashboard/subtitle_board_data.dart';
 import 'package:arr_client/features/home/service_page.dart';
-import 'package:arr_client/features/home/service_tiles.dart';
+import 'package:arr_client/features/home/services_strip.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +18,7 @@ import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
 import '../../text_fits.dart';
+import 'support.dart' show pumpHomeOf;
 
 final _noon = DateTime(2026, 11, 26, 12);
 
@@ -120,19 +120,17 @@ class _Module extends FakeModule {
 }
 
 class _Harness {
-  _Harness._(this.app, this.server, this.health, this.id, this.tiles);
+  _Harness._(this.app, this.server, this.health, this.id);
 
   final TestApp app;
   final _Server server;
   final _Health health;
   final String id;
-  final bool tiles;
   DateTime clock = _noon;
 
   static Future<_Harness> start(
     WidgetTester tester, {
     required Size size,
-    bool tiles = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -143,7 +141,7 @@ class _Harness {
     final module = _Module(server, health);
     final app = await TestApp.start(tester, modules: [module]);
     final id = await app.add(module, 'Subs');
-    return _Harness._(app, server, health, id, tiles);
+    return _Harness._(app, server, health, id);
   }
 
   Future<void> pump(
@@ -158,20 +156,7 @@ class _Harness {
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => tiles
-              ? Scaffold(
-                  body: Consumer(
-                    builder: (context, ref, _) => ServiceTiles(
-                      instances: [
-                        for (final active
-                            in ref.watch(scopeProvider)?.instances ??
-                                const <ActiveInstance>[])
-                          active.instance,
-                      ],
-                    ),
-                  ),
-                )
-              : ServicePage(instanceId: id),
+          builder: (context, state) => ServicePage(instanceId: id),
         ),
         GoRoute(
           path: '/instances/:id/:path(.*)',
@@ -232,6 +217,35 @@ void main() {
     expect(find.text('Radarr 7.0.3.10918'), findsOneWidget);
     expect(find.byIcon(Icons.link), findsNWidgets(2));
     semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('Home says Sign in again when the summary is refused', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 1200));
+    harness.server.failure = const AuthFailed();
+    await pumpHomeOf(tester, harness.app, _noon);
+
+    expect(find.text('Sign in again to Subs'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ServicesStrip),
+        matching: find.text('Sign in again'),
+      ),
+      findsOneWidget,
+    );
+    await harness.stop(tester);
+  });
+
+  testWidgets('Home adds no sign-in line for another failure of the summary', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 1200));
+    harness.server.failure = const Unreachable();
+    await pumpHomeOf(tester, harness.app, _noon);
+
+    expect(find.textContaining('Sign in again'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -337,61 +351,6 @@ void main() {
       expect(opened.last, location);
       await harness.pump(tester, onOpen: opened.add);
     }
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile counts nothing that lacks subtitles', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    await harness.pump(tester);
-
-    expect(find.textContaining('without subtitles'), findsNothing);
-    expect(find.byIcon(Icons.subtitles_off_outlined), findsNothing);
-    expect(find.bySemanticsLabel(RegExp(r'^bazarr, Subs$')), findsOneWidget);
-    expect(harness.server.reads, 0);
-    semantics.dispose();
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile says nothing of a health warning', (tester) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.health.issues = const [
-      HealthIssue(
-        source: 'Sonarr',
-        level: HealthLevel.warning,
-        message: 'not reachable',
-      ),
-    ];
-    await harness.pump(tester);
-
-    expect(find.text('Warning'), findsNothing);
-    expect(find.textContaining('problem'), findsNothing);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile shows no count that could not be read', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.server.failure = const Unreachable();
-    await harness.pump(tester);
-
-    expect(find.textContaining('without subtitles'), findsNothing);
-    expect(find.text('Problem'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -542,58 +501,6 @@ void main() {
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile drops its provider line when the read is old', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.server.providersValue = const SubtitleProviderCounts(
-      active: 1,
-      throttled: 2,
-      failing: 0,
-    );
-    await harness.pump(tester);
-    expect(find.text('2 providers throttled'), findsNothing);
-
-    harness.clock = _noon.add(const Duration(minutes: 2));
-    await tester.pump(const Duration(seconds: 31));
-
-    expect(find.textContaining('provider'), findsNothing);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile drops its provider line after a failed read', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.server.providersValue = const SubtitleProviderCounts(
-      active: 1,
-      throttled: 2,
-      failing: 0,
-    );
-    await harness.pump(tester);
-    expect(find.text('2 providers throttled'), findsNothing);
-
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(ServiceTiles)),
-    );
-    harness.server.providersFailure = const Unreachable();
-    await container
-        .read(subtitleProvidersProvider(harness.id).notifier)
-        .reload();
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('provider'), findsNothing);
-    await harness.stop(tester);
-  });
-
   testWidgets('names providers whose state is unknown, never as active', (
     tester,
   ) async {
@@ -706,64 +613,6 @@ void main() {
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile says nothing about providers that all work', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    await harness.pump(tester);
-
-    expect(find.textContaining('provider'), findsNothing);
-    expect(find.bySemanticsLabel(RegExp(r'^bazarr, Subs$')), findsOneWidget);
-    semantics.dispose();
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile has one line for throttled or failing providers', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.server.providersValue = const SubtitleProviderCounts(
-      active: 1,
-      throttled: 3,
-      failing: 1,
-    );
-    await harness.pump(tester);
-
-    expect(find.text('3 providers throttled'), findsNothing);
-    expect(find.text('1 provider not working'), findsNothing);
-    expect(find.byIcon(Icons.pause_circle_outline), findsNothing);
-    expect(find.byIcon(Icons.error_outline), findsNothing);
-    expect(harness.server.providerReads, 0);
-    semantics.dispose();
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile shows no provider line for a failed read', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.server.providersFailure = const Unreachable();
-    await harness.pump(tester);
-
-    expect(find.textContaining('provider'), findsNothing);
-    expect(find.text('3 movies without subtitles'), findsNothing);
-    await harness.stop(tester);
-  });
-
   for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
     testWidgets(
       'the providers row is accessible at 320 dp and ${scale * 100}% text',
@@ -805,26 +654,17 @@ void main() {
     await harness.stop(tester);
   });
 
-  for (final tiles in [false, true]) {
-    for (final trueBlack in [false, true]) {
-      testWidgets(
-        'is accessible at 320 dp and 300% text, '
-        '${tiles ? 'Home tile' : 'service page'}${trueBlack ? ', true black' : ''}',
-        (tester) async {
-          final semantics = tester.ensureSemantics();
-          final harness = await _Harness.start(
-            tester,
-            size: const Size(320, 640),
-            tiles: tiles,
-          );
-          await harness.pump(tester, textScale: 3, trueBlack: trueBlack);
+  for (final trueBlack in [false, true]) {
+    testWidgets('is accessible at 320 dp and 300% text, '
+        'service page${trueBlack ? ', true black' : ''}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await _Harness.start(tester, size: const Size(320, 640));
+      await harness.pump(tester, textScale: 3, trueBlack: trueBlack);
 
-          expect(tester.takeException(), isNull);
-          await expectAccessibleThroughout(tester, pages: 200);
-          semantics.dispose();
-          await harness.stop(tester);
-        },
-      );
-    }
+      expect(tester.takeException(), isNull);
+      await expectAccessibleThroughout(tester, pages: 200);
+      semantics.dispose();
+      await harness.stop(tester);
+    });
   }
 }

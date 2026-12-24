@@ -10,7 +10,7 @@ import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry, step;
-import 'service_tiles_test.dart' show location, noon, tapTile;
+import 'services_strip_test.dart' show location, noon, tapTile;
 import 'support.dart';
 
 const _offers = {
@@ -47,7 +47,6 @@ Future<HomeHarness> _open(
   seed?.call(home);
   await home.pump(
     tester,
-    overview: false,
     textScale: textScale,
     display: display,
     trueBlack: trueBlack,
