@@ -46,6 +46,9 @@ class LidarrActions extends ConsumerWidget {
     required this.target,
     required this.monitored,
     required this.isStale,
+    this.searchInHeader = false,
+    this.showControls = true,
+    this.showProgress = true,
     super.key,
   });
 
@@ -57,6 +60,12 @@ class LidarrActions extends ConsumerWidget {
 
   final bool isStale;
 
+  final bool searchInHeader;
+
+  final bool showControls;
+
+  final bool showProgress;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = LidarrLocalizations.of(context);
@@ -66,51 +75,55 @@ class LidarrActions extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MonitorSwitch(
-          value: state.monitored ?? monitored,
-          saving: state.savingMonitored,
-          onChanged: isStale
-              ? null
-              : (value) => unawaited(_setMonitored(context, ref, value)),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (sources.commands.supports(CommandAction.search, target))
-              FilledButton.icon(
-                icon: const Icon(Icons.search),
-                label: Text(strings.automaticSearch),
-                onPressed:
-                    isStale ||
-                        (state.commands[CommandAction.search]?.busy ?? false)
+        if (showControls) ...[
+          MonitorSwitch(
+            value: state.monitored ?? monitored,
+            saving: state.savingMonitored,
+            onChanged: isStale
+                ? null
+                : (value) => unawaited(_setMonitored(context, ref, value)),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (!searchInHeader &&
+                  sources.commands.supports(CommandAction.search, target))
+                FilledButton.icon(
+                  icon: const Icon(Icons.search),
+                  label: Text(strings.automaticSearch),
+                  onPressed:
+                      isStale ||
+                          (state.commands[CommandAction.search]?.busy ?? false)
+                      ? null
+                      : () => unawaited(
+                          startCommand(context, ref, key, CommandAction.search),
+                        ),
+                ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.manage_search),
+                label: Text(strings.interactiveSearch),
+                onPressed: isStale
                     ? null
                     : () => unawaited(
-                        _startCommand(context, ref, key, CommandAction.search),
+                        _openFlow(
+                          ref,
+                          key,
+                          () => sources.navigator.openReleases(target),
+                        ),
                       ),
               ),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.manage_search),
-              label: Text(strings.interactiveSearch),
-              onPressed: isStale
-                  ? null
-                  : () => unawaited(
-                      _openFlow(
-                        ref,
-                        key,
-                        () => sources.navigator.openReleases(target),
-                      ),
-                    ),
-            ),
-          ],
-        ),
-        for (final action in CommandAction.values)
-          if (state.commands[action] case final progress?)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: CommandProgressView(action: action, progress: progress),
-            ),
+            ],
+          ),
+        ],
+        if (showProgress)
+          for (final action in CommandAction.values)
+            if (state.commands[action] case final progress?)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: CommandProgressView(action: action, progress: progress),
+              ),
       ],
     );
   }
@@ -179,7 +192,7 @@ class AlbumUpgradeLine extends ConsumerWidget {
       onSearch: !canSearch || isStale || busy
           ? null
           : () => unawaited(
-              _startCommand(context, ref, key, CommandAction.search),
+              startCommand(context, ref, key, CommandAction.search),
             ),
     );
   }
@@ -190,12 +203,12 @@ Future<void> searchAlbum(
   WidgetRef ref,
   LidarrSources sources,
   ItemRef album,
-) => _startCommand(context, ref, (
+) => startCommand(context, ref, (
   sources,
   MediaTarget(album),
 ), CommandAction.search);
 
-Future<void> _startCommand(
+Future<void> startCommand(
   BuildContext context,
   WidgetRef ref,
   TargetKey key,
@@ -357,13 +370,13 @@ class LidarrMenu extends ConsumerWidget {
       enabled: !isStale,
       onSelected: (chosen) => unawaited(switch (chosen) {
         _MenuEntry.edit => _openFlow(ref, key, () => navigator.openEdit(item)),
-        _MenuEntry.refresh => _startCommand(
+        _MenuEntry.refresh => startCommand(
           context,
           ref,
           key,
           CommandAction.refresh,
         ),
-        _MenuEntry.rescan => _startCommand(
+        _MenuEntry.rescan => startCommand(
           context,
           ref,
           key,

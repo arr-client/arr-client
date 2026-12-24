@@ -459,7 +459,8 @@ void main() {
       await screens.open(tester, _route);
 
       expect(find.text('Downloading'), findsNWidgets(2));
-      expect(find.byIcon(Icons.downloading), findsNWidgets(2));
+      expect(find.text('Downloading 1 album'), findsOneWidget);
+      expect(find.byIcon(Icons.downloading), findsNWidgets(3));
     });
 
     testWidgets('says how many tracks an album that wants none has', (

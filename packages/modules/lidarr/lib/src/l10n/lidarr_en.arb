@@ -1126,5 +1126,42 @@
   "listMonitorEntireArtist": "All albums",
   "@listMonitorEntireArtist": {
     "description": "What an import list monitors when it adds an artist: every album of the artist."
+  },
+  "searchMissingAlbums": "Search for missing albums",
+  "@searchMissingAlbums": {
+    "description": "Main button at the top of an artist page that has albums without files: starts an automatic search."
+  },
+  "artistUpToDate": "Up to date",
+  "@artistUpToDate": {
+    "description": "Status at the top of an artist page whose albums all have files."
+  },
+  "artistDownloadingAlbums": "{count, plural, one{Downloading 1 album} other{Downloading {count} albums}}",
+  "@artistDownloadingAlbums": {
+    "description": "Status at the top of an artist page: how many albums are downloading.",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "statusAsLastRead": "{status}, as last read",
+  "@statusAsLastRead": {
+    "description": "A status at the top of an artist page when the data on screen is old and the server could not be read again.",
+    "placeholders": {
+      "status": {"type": "String"}
+    }
+  },
+  "artistLastAlbumYear": "Latest album {year}",
+  "@artistLastAlbumYear": {
+    "description": "In the line under the artist name: the year of the latest album.",
+    "placeholders": {
+      "year": {"type": "String"}
+    }
+  },
+  "overviewMore": "More",
+  "@overviewMore": {
+    "description": "Button that expands a long biography."
+  },
+  "overviewLess": "Less",
+  "@overviewLess": {
+    "description": "Button that collapses a long biography."
   }
 }
