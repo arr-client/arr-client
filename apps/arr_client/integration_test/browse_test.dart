@@ -484,7 +484,8 @@ Finder savedAge() {
     for (var minutes = 1; minutes <= 5; minutes++) shared.staleMinutes(minutes),
   };
   return find.byWidgetPredicate(
-    (widget) => widget is Text && ages.contains(widget.data),
+    (widget) =>
+        widget is ReadStamp || (widget is Text && ages.contains(widget.data)),
   );
 }
 
