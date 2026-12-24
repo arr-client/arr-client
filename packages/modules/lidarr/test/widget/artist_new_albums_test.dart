@@ -152,7 +152,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No new albums'), findsOneWidget);
-      expect(find.byType(StaleNotice), findsOneWidget);
+      expect(find.byType(ReadStamp), findsOneWidget);
       final button = tester.widget<TextButton>(
         find.widgetWithText(TextButton, 'Edit artist'),
       );
