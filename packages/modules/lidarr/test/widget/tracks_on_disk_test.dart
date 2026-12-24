@@ -140,6 +140,15 @@ void main() {
                 textScale: scale,
               );
 
+              if (!isArtist) {
+                await tester.scrollUntilVisible(
+                  find.text('5 of 12 tracks on disk'),
+                  200,
+                  maxScrolls: 200,
+                  scrollable: find.byType(Scrollable).last,
+                );
+                await tester.pumpAndSettle();
+              }
               expect(find.text('5 of 12 tracks on disk'), findsOneWidget);
               await expectAccessibleThroughout(
                 tester,

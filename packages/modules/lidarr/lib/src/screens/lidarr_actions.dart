@@ -185,6 +185,16 @@ class AlbumUpgradeLine extends ConsumerWidget {
   }
 }
 
+Future<void> searchAlbum(
+  BuildContext context,
+  WidgetRef ref,
+  LidarrSources sources,
+  ItemRef album,
+) => _startCommand(context, ref, (
+  sources,
+  MediaTarget(album),
+), CommandAction.search);
+
 Future<void> _startCommand(
   BuildContext context,
   WidgetRef ref,

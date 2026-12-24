@@ -1,6 +1,7 @@
 library;
 
 import 'package:arr_client/features/library/library_tiles.dart';
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lidarr/lidarr_module.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,29 +85,32 @@ void main() {
 
     await app.reveal(find.text('Cedar Songs'), up: true);
     await app.tap(find.text('Cedar Songs'));
-    await app.waitFor(find.text('An overview of Cedar Songs.'));
+    await app.waitFor(find.text('1. Opening'));
     await app.waitForPoster(find.byType(CustomScrollView).hitTestable());
     expect(
       find.textContaining('${lidarr.oneAlbum}${lidarr.separator}'),
       findsOneWidget,
     );
-    expect(find.textContaining('March 4, 2011'), findsOneWidget);
     for (final (track, state) in [
-      ('1. Opening', shared.stateDownloaded),
-      ('2. Closing', shared.stateMissing),
+      ('1. Opening', ItemState.downloaded),
+      ('2. Closing', ItemState.missing),
     ]) {
       await app.reveal(find.text(track));
       expect(
-        within(trackRow(track), find.text(state)),
+        within(trackRow(track), find.byIcon(state.stateIcon)),
         findsOneWidget,
         reason: track,
       );
     }
     await app.reveal(find.text('1. Opening'), up: true);
     final first = trackRow('1. Opening');
+    expect(find.text(lidarr.changeQuality), findsNothing);
+    await app.tap(find.text('1. Opening'));
     await app.reveal(within(first, find.textContaining('01 Opening.flac')));
     expect(within(first, find.text('FLAC')), findsNWidgets(2));
     expect(within(first, find.text('2.0')), findsOneWidget);
+    await app.reveal(find.text(lidarr.releaseDateFact));
+    expect(find.textContaining('March 4, 2011'), findsOneWidget);
     expect(find.text(shared.retry), findsNothing);
     expect(music.writes, isEmpty);
   });
@@ -479,7 +483,11 @@ void main() {
       final all = app.button(
         music ? lidarr.showAllHistory : readarr.showAllHistory,
       );
-      await app.waitFor(find.text('An overview of ${fake.childName(1)}.'));
+      await app.waitFor(
+        fake.music
+            ? find.text('1. Opening')
+            : find.text('An overview of ${fake.childName(1)}.'),
+      );
       await app.reveal(all);
       expect(find.text('Cedar.First.Grab'), findsNothing);
       final read = server.requests.length;
@@ -873,7 +881,10 @@ void main() {
 
       await app.reveal(find.widgetWithText(ListTile, child), up: !music);
       await app.tap(find.widgetWithText(ListTile, child));
-      await app.waitFor(find.text('An overview of $child.'));
+      await app.waitFor(
+        music ? find.text('1. Opening') : find.text('An overview of $child.'),
+      );
+      await app.reveal(monitor);
       await app.tap(monitor);
       await app.expectWrite(
         fake,
@@ -887,7 +898,11 @@ void main() {
         () => !app.switchValue(monitor),
         reason: 'monitoring off',
       );
-      await app.tap(automatic);
+      final searchAlbum = music
+          ? app.button(lidarr.albumSearchForIt)
+          : automatic;
+      if (music) await app.reveal(searchAlbum, up: true);
+      await app.tap(searchAlbum);
       await app.expectWrite(
         fake,
         'POST command',
@@ -911,11 +926,11 @@ void main() {
         body: {'name': music ? 'RefreshAlbum' : 'RefreshBook', fake.childId: 1},
       );
 
-      await app.tap(
-        app.button(
-          music ? lidarr.interactiveSearch : readarr.interactiveSearch,
-        ),
+      final interactive = app.button(
+        music ? lidarr.interactiveSearch : readarr.interactiveSearch,
       );
+      await app.reveal(interactive);
+      await app.tap(interactive);
       Finder release(String title) => find.widgetWithText(ReleaseRow, title);
       final good = release('Good.Release');
       final poor = release('Poor.Release');
@@ -978,6 +993,10 @@ void main() {
       final deleteFile = music
           ? lidarr.deleteFileOf('Opening')
           : readarr.deleteFileOf('Copper Almanac.epub');
+      if (music) {
+        await app.reveal(find.text('1. Opening'), up: true);
+        await app.tap(find.text('1. Opening'));
+      }
       await app.reveal(find.byTooltip(deleteFile));
       await app.tap(find.byTooltip(deleteFile));
       app.expectNoMoreWrites(fake);
@@ -1154,7 +1173,11 @@ void main() {
 
     for (final fake in [music, books]) {
       await app.tap(download(fake, 1));
-      await app.waitFor(find.text('An overview of ${fake.childName(1)}.'));
+      await app.waitFor(
+        fake.music
+            ? find.text('1. Opening')
+            : find.text('An overview of ${fake.childName(1)}.'),
+      );
       await app.back();
     }
 
