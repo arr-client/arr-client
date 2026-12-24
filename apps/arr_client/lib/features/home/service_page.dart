@@ -155,6 +155,15 @@ class ServicePage extends ConsumerWidget {
             context.push<void>(serviceDiscoverLocation(instanceId)),
           ),
         ),
+      if (bookBoard)
+        if (active.capability(CapabilityKind.library) is LibraryShelves)
+          (
+            Icons.explore_outlined,
+            strings.bookDiscoverTitle,
+            () => unawaited(
+              context.push<void>(serviceDiscoverLocation(instanceId)),
+            ),
+          ),
       if (movieBoard)
         if (active.capability(CapabilityKind.library)
             case final MovieCollectionsEntry collections)

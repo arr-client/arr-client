@@ -233,6 +233,17 @@ and no Calibre library was tried. Both are listed as partly verified in
 - **Library** has a **Books** tab with two views, **Authors** and **Books**; the app remembers which one you
   used last. Both have a grid, a list and an overview, **Display options**, search, filters and saved filters,
   and show each state with an icon and a word as well as a colour.
+- **Discover books** (a button on the Readarr page; Seerr is not needed, and Seerr has no books) suggests
+  what to read from what your Readarr already lists, in rows that are left out when empty: **Next in your
+  series** (the book after the highest one you have on disk, only where Readarr gives the order of the
+  series and lists that book, with Search when it is missing or Monitor when it is not monitored),
+  **New from your authors** (books released in the last 90 days that are not monitored, each with
+  Monitor), **Coming soon** (listed books out in the next 90 days) and **By genre** chips that open a grid
+  of the books of that genre. The series order costs one request for each author, so the row reads the 12
+  authors whose books were added most recently and says so when there are more; an author whose series
+  could not be read is counted with Retry. A search field at the top opens the search that adds an author
+  or a book. A saved copy shows "Read at" with Retry; third-party artwork off shows plain tiles and loads
+  no picture. Not checked on a device or with TalkBack.
 - **Authors** show whether each author is Continuing or Ended and a progress bar with the books on disk of the
   books wanted. They sort by first or last name, monitored status, quality profile, metadata profile, next
   book, last book, date added, books, book progress, size on disk, rating, path and tags, and filter by
