@@ -20,6 +20,21 @@ const booksName = 'Shelf';
 Finder trackRow(String title) =>
     find.ancestor(of: find.text(title), matching: find.byType(Column)).first;
 
+Future<void> showBooksAsRows(AppHarness app) async {
+  final toggle = find.byKey(const ValueKey('books-layout-toggle'));
+  await app.waitFor(find.byType(CustomScrollView).hitTestable());
+  if (toggle.hitTestable().evaluate().isEmpty) {
+    try {
+      await app.reveal(toggle, up: true);
+    } on StateError {
+      await app.reveal(toggle);
+    }
+  }
+  if (find.text(readarr.booksShowCovers).evaluate().isNotEmpty) return;
+  await app.tap(toggle);
+  await app.waitFor(find.text(readarr.booksShowCovers));
+}
+
 late LidarrLocalizations lidarr;
 late ReadarrLocalizations readarr;
 final shared = lookupUiLocalizations(const Locale('en'));
@@ -136,6 +151,7 @@ void main() {
     ]) {
       await app.reveal(find.text(fact));
     }
+    await showBooksAsRows(app);
     for (final (book, series, state) in [
       ('Distant Shore', 'Tidewater #2', shared.stateMissing),
       ('Copper Almanac', 'Tidewater #1', shared.stateDownloaded),
@@ -471,6 +487,7 @@ void main() {
       await app.goTo(strings.navLibrary);
       await app.openTab(music ? strings.tabMusic : strings.tabBooks);
       await app.tap(app.libraryTile(fake.parentName(1)));
+      if (!music) await showBooksAsRows(app);
       await app.reveal(find.widgetWithText(ListTile, fake.childName(1)));
       await app.tap(find.widgetWithText(ListTile, fake.childName(1)));
       final all = app.button(
@@ -857,6 +874,7 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.text(strings.editTitle(parent)));
 
+      if (!music) await showBooksAsRows(app);
       await app.reveal(find.widgetWithText(ListTile, child));
       await app.tap(find.widgetWithText(ListTile, child));
       await app.waitFor(find.text('An overview of $child.'));
