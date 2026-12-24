@@ -68,6 +68,7 @@ class TonightFeed extends ConsumerWidget {
       music,
     ].any((rail) => rail.isNotEmpty);
     final loading = anyStillLoading(events) || anyStillLoading(read);
+    final failed = anyFailedUnread(events) || anyFailedUnread(read);
     final strings = AppLocalizations.of(context);
 
     void seeCalendar() => unawaited(
@@ -144,7 +145,7 @@ class TonightFeed extends ConsumerWidget {
                   if (!shown && loading)
                     const _SkeletonRail()
                   else if (!shown)
-                    _EmptyFeed(instances: instances),
+                    _EmptyFeed(instances: instances, failed: failed),
                   Padding(
                     padding: EdgeInsets.only(
                       top: 32,
@@ -353,9 +354,11 @@ class _SkeletonRail extends StatelessWidget {
 }
 
 class _EmptyFeed extends StatelessWidget {
-  const _EmptyFeed({required this.instances});
+  const _EmptyFeed({required this.instances, required this.failed});
 
   final List<Instance> instances;
+
+  final bool failed;
 
   @override
   Widget build(BuildContext context) {
@@ -374,12 +377,15 @@ class _EmptyFeed extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              strings.homeFeedEmptyTitle,
+              failed ? strings.homeFeedFailedTitle : strings.homeFeedEmptyTitle,
               style: CinemaText.railHeading(context),
             ),
           ),
           const SizedBox(height: 8),
-          Text(strings.homeFeedEmptyBody, style: CinemaText.reason(context)),
+          Text(
+            failed ? strings.homeFeedFailedBody : strings.homeFeedEmptyBody,
+            style: CinemaText.reason(context),
+          ),
           const SizedBox(height: 8),
           Wrap(
             children: [

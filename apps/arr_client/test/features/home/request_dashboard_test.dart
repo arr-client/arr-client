@@ -4,6 +4,7 @@ import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/home/service_page.dart';
+import 'package:arr_client/features/home/services_strip.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
 import '../../text_fits.dart';
+import 'support.dart' show pumpHomeOf;
 
 final _noon = DateTime(2026, 11, 26, 12);
 
@@ -217,6 +219,36 @@ ItemStateColors _states(WidgetTester tester, String label) =>
     ItemStateColors.ofContext(tester.element(find.text(label)));
 
 void main() {
+  testWidgets('Home says Sign in again when the request board is refused', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 1200));
+    harness.server.failure = const AuthFailed();
+    await pumpHomeOf(tester, harness.app, _noon);
+
+    expect(find.text('Sign in again to Requests'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ServicesStrip),
+        matching: find.text('Sign in again'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('pending'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('Home adds no sign-in line for another failure of the board', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 1200));
+    harness.server.failure = const Unreachable();
+    await pumpHomeOf(tester, harness.app, _noon);
+
+    expect(find.textContaining('Sign in again'), findsNothing);
+    await harness.stop(tester);
+  });
+
   testWidgets('the page counts the requests by state, in words and icons', (
     tester,
   ) async {

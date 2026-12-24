@@ -333,6 +333,23 @@ void main() {
     await _finish(tester, home);
   });
 
+  testWidgets('says the read failed, not that there is nothing to show', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) {
+        home.server('Films').failure = const Unreachable();
+        home.server('Shows').failure = const Unreachable();
+      },
+    );
+
+    expect(find.text('Could not read what to show'), findsOneWidget);
+    expect(find.text('Nothing to show yet'), findsNothing);
+    expect(find.text('Your services'), findsOneWidget);
+    await _finish(tester, home);
+  });
+
   testWidgets('leaves out a rail with nothing in it, and invites to act', (
     tester,
   ) async {

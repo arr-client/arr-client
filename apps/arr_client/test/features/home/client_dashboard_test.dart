@@ -8,6 +8,7 @@ import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/home/dashboard/client_board_data.dart';
 import 'package:arr_client/features/home/dashboard/speed_graph.dart';
 import 'package:arr_client/features/home/service_page.dart';
+import 'package:arr_client/features/home/services_strip.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,7 @@ import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
 import '../../text_fits.dart';
+import 'support.dart' show pumpHomeOf;
 
 final _noon = DateTime(2026, 11, 26, 12);
 
@@ -440,6 +442,35 @@ void main() {
 
     expect(find.text('Completed or seeding'), findsOneWidget);
     expect(find.textContaining('Saved data from'), findsWidgets);
+    await harness.stop(tester);
+  });
+
+  testWidgets('Home says Sign in again when the client summary is refused', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 1200));
+    harness.server.failure = const AuthFailed();
+    await pumpHomeOf(tester, harness.app, _noon);
+
+    expect(find.text('Sign in again to Seedbox'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ServicesStrip),
+        matching: find.text('Sign in again'),
+      ),
+      findsOneWidget,
+    );
+    await harness.stop(tester);
+  });
+
+  testWidgets('Home adds no sign-in line for another failure of the client', (
+    tester,
+  ) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 1200));
+    harness.server.failure = const Unreachable();
+    await pumpHomeOf(tester, harness.app, _noon);
+
+    expect(find.textContaining('Sign in again'), findsNothing);
     await harness.stop(tester);
   });
 

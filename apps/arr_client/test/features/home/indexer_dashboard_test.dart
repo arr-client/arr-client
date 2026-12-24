@@ -1,10 +1,10 @@
 library;
 
 import 'package:arr_client/app/localization.dart';
-import 'package:arr_client/app/navigation/router.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/home/service_page.dart';
+import 'package:arr_client/features/home/services_strip.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +16,7 @@ import 'package:ui/ui.dart';
 
 import '../../app/support.dart';
 import '../../text_fits.dart';
+import 'support.dart' show pumpHomeOf;
 
 final _noon = DateTime(2026, 11, 26, 12);
 
@@ -273,36 +274,36 @@ void main() {
     await harness.stop(tester);
   });
 
-  testWidgets('Home reads neither the indexers nor their figures', (
+  testWidgets('Home shows no figures, and says Sign in again when the read '
+      'is refused', (tester) async {
+    final harness = await _Harness.start(tester, size: const Size(400, 1200));
+    _seed(harness.server);
+    harness.server.indexerFailure = const AuthFailed();
+    await pumpHomeOf(tester, harness.app, _noon);
+
+    expect(find.textContaining('queries'), findsNothing);
+    expect(find.text('3 on'), findsNothing);
+    expect(find.text('Sign in again to Finder'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ServicesStrip),
+        matching: find.text('Sign in again'),
+      ),
+      findsOneWidget,
+    );
+    await harness.stop(tester);
+  });
+
+  testWidgets('Home adds no sign-in line for another failure of the read', (
     tester,
   ) async {
     final harness = await _Harness.start(tester, size: const Size(400, 1200));
     _seed(harness.server);
-    final router = createRouter(harness.app.services.modules);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appServicesProvider.overrideWithValue(harness.app.services),
-          clockProvider.overrideWithValue(() => _noon),
-        ],
-        retry: (_, _) => null,
-        child: MaterialApp.router(
-          routerConfig: router,
-          theme: ArrTheme.light(),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-        ),
-      ),
-    );
-    await settle(tester);
-    await tester.pumpAndSettle();
+    harness.server.indexerFailure = const Unreachable();
+    await pumpHomeOf(tester, harness.app, _noon);
 
-    expect(find.text('Finder'), findsWidgets);
-    expect(find.textContaining('queries'), findsNothing);
-    expect(find.text('3 on'), findsNothing);
-    expect(harness.server.indexerReads, 0);
-    expect(harness.server.statsReads, 0);
+    expect(find.textContaining('Sign in again'), findsNothing);
+    expect(find.text('Could not read titles'), findsNothing);
     await harness.stop(tester);
   });
 

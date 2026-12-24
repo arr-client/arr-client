@@ -19,6 +19,29 @@ import '../../app/fake_library.dart';
 import '../../app/support.dart';
 import '../activity/queue/support.dart' show FakeQueue, step;
 
+Future<void> pumpHomeOf(WidgetTester tester, TestApp app, DateTime now) async {
+  final router = createRouter(app.services.modules);
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appServicesProvider.overrideWithValue(app.services),
+        clockProvider.overrideWithValue(() => now),
+      ],
+      retry: (_, _) => null,
+      child: MaterialApp.router(
+        theme: ArrTheme.light(),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ),
+  );
+  await settle(tester);
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(seconds: 10));
+}
+
 Finder pageCards() => find.byElementPredicate(
   (element) =>
       element.widget is PosterCard &&

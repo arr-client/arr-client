@@ -123,6 +123,10 @@ ItemState? posterStateOf(ItemState state) => switch (state) {
   ItemState.missing || ItemState.unreleased || ItemState.unmonitored => null,
 };
 
+bool anyFailedUnread<T>(ServiceAnswers<T>? answers) =>
+    answers != null &&
+    answers.any((answer) => answer.failure != null && answer.value == null);
+
 bool anyStillLoading<T>(ServiceAnswers<T>? answers) =>
     answers != null &&
     answers.any((answer) => answer.loading && answer.value == null);

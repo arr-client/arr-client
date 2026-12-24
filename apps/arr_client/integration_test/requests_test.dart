@@ -46,8 +46,8 @@ void main() {
 
     await app.addSeerr(server, as: member);
     await app.goTo(strings.navHome);
-    expect(find.text(strings.homeOwnRequests), findsNothing);
-    expect(find.text(strings.homePendingRequests), findsNothing);
+    expect(find.text('Your requests'), findsNothing);
+    expect(find.text('Requests to approve'), findsNothing);
 
     await app.openDiscover();
     await app.tap(find.text(comet.name));

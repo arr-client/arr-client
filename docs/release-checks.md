@@ -1059,7 +1059,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 ### Sonarr page and dashboard
 
-- [ ] **Dashboard.** Open the Sonarr tile on Home. Expect: now and next cards, downloading now, new
+- [ ] **Dashboard.** Open Sonarr from the services strip at the bottom of Home (Home has no tiles since discovery-first slice 6). Expect: now and next cards, downloading now, new
   for you, this week (counts, sentence and a pair of bars for each day), and the shortcuts. Pull down
   to read again. Switch off the network: the part that fails says so and offers **Retry**, the others
   stay. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -1536,7 +1536,7 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
 
 ### Radarr page and dashboard
 
-- [ ] **Dashboard.** Open the Radarr tile on Home. Expect, from the top: Needs attention (only when
+- [ ] **Dashboard.** Open Radarr from the services strip at the bottom of Home (Home has no tiles since discovery-first slice 6). Expect, from the top: Needs attention (only when
   something needs it, with a count of server errors that opens Status), Upcoming releases (a card for
   each of in cinemas, digital and physical), Downloading now, Recently added, This week (counts, a
   sentence, a bar split by state, a pair of bars for each day), Your movies, then Missing movies and
@@ -2323,7 +2323,7 @@ rename**, **Preview retag** and **Delete a track file**.
 
 ### Lidarr page and library
 
-- [ ] **Lidarr page.** Open the Lidarr tile on Home. Expect Needs attention (only when something needs it),
+- [ ] **Lidarr page.** Open Lidarr from the services strip at the bottom of Home (Home has no tiles since discovery-first slice 6). Expect Needs attention (only when something needs it),
   Upcoming releases with album covers, Downloading now with live progress, Recently added, This week, Your
   music and the shortcuts. Pull to read again; a part that fails says so and offers **Retry**. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
@@ -2512,7 +2512,7 @@ rename**, **Preview retag** and **Delete a track file**.
   (or a proxy that fails the second), the albums read stay with the age, the failure and **Retry**, never an
   empty list. Pull down reads again. With artwork off: placeholders. Themes: [ ], [ ], [ ]. TalkBack
   reads the line: [ ]. 200%: [ ]. 300%: [ ].
-- [ ] **Home and health.** Home lists the health issues Lidarr reports, in Lidarr's words; a failing read
+- [ ] **Home and health.** No longer applies (discovery-first slices 5 and 6): Home lists no health issues; they are on the Service health page. Was: Home lists the health issues Lidarr reports, in Lidarr's words; a failing read
   says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 - [ ] **Notifications.** After the switches are on, a failed or stuck Lidarr download and an import raise a
   notification that opens the right entry. TalkBack: [ ].
@@ -2738,11 +2738,11 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
 
 ### Readarr page and library
 
-- [ ] **Readarr page.** Open the Readarr tile on Home. Expect Needs attention (only when something needs
+- [ ] **Readarr page.** Open Readarr from the services strip at the bottom of Home (Home has no tiles since discovery-first slice 6). Expect Needs attention (only when something needs
   it), Upcoming books with covers, Downloading now with live progress, Recently added, This week, Your
   books and the shortcuts. A part that fails says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
-- [ ] **Books page rails.** Open the Readarr tile on Home with new books and releases to come. Expect the page
+- [ ] **Books page rails.** Open Readarr from the services strip at the bottom of Home with new books and releases to come. Expect the page
   to start with **Recently added** (books that arrived in the last 14 days) and **Coming soon** as rows of
   covers, each cover with a corner chip that has an icon and a word and a line under the title; a row with
   nothing in it is left out; there is no Needs attention block (a stuck download and a server error are on
@@ -2871,7 +2871,7 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   selected**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Calendar.** The month and week, with **Show unmonitored**. Themes: [ ], [ ], [ ]. TalkBack: [ ].
   200%: [ ].
-- [ ] **Home and health.** Needs attention on a server problem; Coming up with a book that is not out yet.
+- [ ] **Home and health.** No longer applies (discovery-first slices 5 and 6): Home has no Needs attention and no Coming up; a book not out yet is in Coming soon on the Tonight feed. Was: Needs attention on a server problem; Coming up with a book that is not out yet.
 - [ ] **Notifications.** Grab and import of a book; the notification names the author and book. Notifications
   need a physical phone.
 
@@ -3036,7 +3036,7 @@ The steps that only a real server can answer are **Grab one** to **An expired re
 
 ### Prowlarr page and indexers
 
-- [ ] **Prowlarr tile on Home.** Expect the counts of indexers turned on, paused and turned off, in words, an icon and a colour each, and health.
+- [ ] **Prowlarr tile on Home.** No longer applies (discovery-first slice 6): Home has no tiles and shows no counts; the counts are on the page. Was: expect the counts of indexers turned on, paused and turned off, in words, an icon and a colour each, and health.
   Nothing is sent when Home opens beyond reads. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Prowlarr page.** The same counts, **The last 24 hours** (queries and grabs), health messages and the shortcuts to Indexer search and
   Statistics, and Status. A part that fails says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
@@ -3109,7 +3109,7 @@ The steps that only a real server can answer are **Grab one** to **An expired re
 
 ### Connection, upgrade, notifications
 
-- [ ] **A server that is down.** Stop Prowlarr: Home, the page and each tab keep the last data with its age and offer **Retry**; the app does not
+- [ ] **A server that is down.** Stop Prowlarr: the page and each tab keep the last data with its age and offer **Retry**; the app does not
   freeze. Start it and expect it to read again by itself. TalkBack: [ ].
 - [ ] **An old Prowlarr.** Add a Prowlarr older than 1.17.2.4511 (for example 1.15): expect the test to refuse it as too old, with its version, and
   no search or grab offered. TalkBack: [ ].
@@ -3348,12 +3348,12 @@ The steps that only a real server and a working provider can answer are **Search
 
 ### Home, the page and the tabs
 
-- [ ] **Bazarr tile on Home.** Expect the number of movies and of episodes without subtitles, in words, an icon and a colour, and Bazarr's health.
+- [ ] **Bazarr tile on Home.** No longer applies (discovery-first slice 6): Home has no tiles and shows no counts; the counts are on the page. Was: expect the number of movies and of episodes without subtitles, in words, an icon and a colour, and Bazarr's health.
   Nothing is sent when Home opens beyond reads. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Bazarr service page.** The same two counts, the versions of Sonarr and Radarr Bazarr is connected to (or "not connected"), health messages,
   and the shortcuts to Wanted, History, Browse, the providers and Status. A part that fails says so and offers **Retry**. Themes: [ ], [ ], [ ].
   TalkBack: [ ]. 200%: [ ]. 300%: [ ].
-- [ ] **Provider counts on the page and the tile.** Under the two counts the page has "Subtitle providers" with Active (green, check),
+- [ ] **Provider counts on the page (the Home tile part no longer applies, discovery-first slice 6).** Under the two counts the page has "Subtitle providers" with Active (green, check),
   Throttled (orange, pause) and Not working (red, error icon) as tiles with a number, a word and an icon; with every provider active it reads "All N
   providers active". Throttle a provider in Bazarr (or break one provider's account) and pull to refresh: the tile of Home shows one line, "N providers
   throttled" or "N providers not working", and the quiet case shows none. A tile opens the Providers screen. Stop Bazarr and pull: the wanted counts
@@ -3487,7 +3487,7 @@ The steps that only a real server and a working provider can answer are **Search
 
 - [ ] **The Subtitles block on a series, an episode and a film.** On the Sonarr and Radarr screens of a linked Bazarr: the missing languages, the
   files and **Manage in Bazarr**, and the same writes with the same confirmations. It is absent where Bazarr is not linked. TalkBack: [ ]. 200%: [ ].
-- [ ] **A server that is down.** Stop Bazarr: Home, the page and each tab keep the last data with its age and offer **Retry**; the app does not
+- [ ] **A server that is down.** Stop Bazarr: the page and each tab keep the last data with its age and offer **Retry**; the app does not
   freeze. Start it and expect it to read again by itself. TalkBack: [ ].
 - [ ] **Bazarr 1.5.** Add Bazarr 1.5.0: it is accepted; a search or a download is answered inside the request; there is no jobs queue; a blacklist add
   whose file is gone is refused and may leave the row. A Bazarr older than 1.5 (for example 1.4.5) is refused as too old, with its version. TalkBack: [ ].
@@ -3729,7 +3729,7 @@ services** and **A long list**.
 
 - [ ] **Add qBittorrent.** With a user name and password: **Test connection** says "Connected to qBittorrent 5.3.1"; **Add service** keeps it. A server
   of 5.x newer than the tested version shows the version note. Nothing is changed in qBittorrent. TalkBack: [ ].
-- [ ] **qBittorrent tile on Home.** The number of torrents downloading, completed or seeding, stalled, paused or stopped and in error, each with a word
+- [ ] **qBittorrent tile on Home.** No longer applies (discovery-first slice 6): Home has no tiles and shows no counts; the counts are on the page. Was: the number of torrents downloading, completed or seeding, stalled, paused or stopped and in error, each with a word
   and an icon as well as its colour, the download and upload speed, and the connection. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **qBittorrent service page.** The same counts, the speed limits as numbers, the connection, the free disk space (5.3 and later only), the
   totals downloaded and uploaded and the share ratio, and a **Torrents** button. A part that fails says so and offers **Retry**. Themes: [ ], [ ], [ ].
@@ -3774,9 +3774,9 @@ services** and **A long list**.
 
 ### Health and what the library services show
 
-- [ ] **Health and Disk space on Home.** A disconnected qBittorrent shows a warning "disconnected", a firewalled one "firewalled", free space under 5 GiB
+- [ ] **Health and Disk space on Home.** No longer applies (discovery-first slices 5 and 6): Home has no Health or Disk space section; they are on the page and the Service health page. Was: a disconnected qBittorrent shows a warning "disconnected", a firewalled one "firewalled", free space under 5 GiB
   a warning; on 4.4 to 5.2 no disk space is shown, because qBittorrent does not send it. No notification is sent for them. TalkBack: [ ].
-- [ ] **Disconnected and firewalled.** The connection line on the page and the tile in words and an icon for **Connected**, **Firewalled** and
+- [ ] **Disconnected and firewalled.** The connection line on the page (the tile no longer applies, discovery-first slice 6) in words and an icon for **Connected**, **Firewalled** and
   **Disconnected**. TalkBack: [ ].
 - [ ] **Queue rows of the library services.** On the Sonarr, Radarr, Lidarr and Readarr queue rows and queue entries of a download that qBittorrent holds:
   "qBittorrent: 56% - Downloading, 138 KiB/s, under 1 min", and the torrent's state in words. A row whose torrent qBittorrent does not have shows no
@@ -3786,7 +3786,7 @@ services** and **A long list**.
 
 ### Failures and other servers
 
-- [ ] **A server that is down.** Stop qBittorrent: Home, the page and the board keep the last data with its age and offer **Retry**; the app does not
+- [ ] **A server that is down.** Stop qBittorrent: the page and the board keep the last data with its age and offer **Retry**; the app does not
   freeze. Start it and expect it to read again by itself. TalkBack: [ ].
 - [ ] **A wrong password and a wrong address.** The messages for a rejected password, a closed port, the address of another service, a sub-path with no
   qBittorrent, and a host name qBittorrent refuses (the message names the host name). After a few wrong tries qBittorrent bans your address: the message
@@ -3799,7 +3799,7 @@ services** and **A long list**.
   reads, and a proxy's own page is named as such. TalkBack: [ ].
 - [ ] **Update over the previous release.** Install this build over the one before it with your services in it: they, their sign-ins (the user name
   and password of qBittorrent) and accepted certificates are kept.
-- [ ] **Light, dark and true black, and 300%.** The board, the torrent screen's three tabs, the page and the tile in each theme and at the largest text
+- [ ] **Light, dark and true black, and 300%.** The board, the torrent screen's three tabs, and the page (the tile no longer applies, discovery-first slice 6) in each theme and at the largest text
   size: nothing cut, overlapped or unreadable. TalkBack reads every control's name and state. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ].
 - [ ] **Speed graph.** Open the qBittorrent service page while a torrent downloads and another seeds: after two readings a solid purple line (download) and
   a dashed green line (upload) appear with the speed now and the highest as text, a down and an up arrow in the legend, and **Show as table** gives the same
@@ -3950,14 +3950,14 @@ version and the commit beside it; leave a box empty if you did not run the step.
 - [ ] **Approve, decline, retry and delete.** Each asks first and names the status the server returned. TalkBack: [ ].
 - [ ] **A request whose answer is lost.** Request a movie, cut the connection as the answer would arrive, then refresh: the screen says the request arrived and shows the status; a request of another account is not called yours. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **A failed request.** Stop Radarr, request as an administrator, and see the failed request and the notice. TalkBack: [ ].
-- [ ] **Seerr page and Home tile.** The request counts, and, on Seerr only, whether a stopped Radarr or Sonarr shows as a server Seerr cannot reach (stop it, restart Seerr, then open the page: a warm cache shows nothing; Jellyseerr and Overseerr never show it; #639). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Seerr page (the Home tile no longer applies, discovery-first slice 6).** The request counts, and, on Seerr only, whether a stopped Radarr or Sonarr shows as a server Seerr cannot reach (stop it, restart Seerr, then open the page: a warm cache shows nothing; Jellyseerr and Overseerr never show it; #639). Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Requests list.** Colour, word and icon of each state, the filters by state, type and owner, and the sort. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Seerr requests keep updating (#774).** As an administrator open Requests with a waiting request, then approve that request from the Seerr web page: within about 30 seconds the row changes from orange "Waiting for approval" to purple "Approved" by itself, its Approve and Decline buttons go, and the place in the list, the filter and the sort stay. Delete a request on the web page: its row leaves. Open the Approve question and wait a minute: nothing is read behind it. Open a title from the list, wait a minute, come back: it reads again. Put the app in the background for two minutes: no request leaves the phone. With the server unreachable the rows stay with "Saved data from ..." and Retry, and Approve is off; with the server back it recovers by itself. After a read is more than a minute old the line "Read N minutes ago" shows (words and a clock icon). On Issues, resolve an issue on the web page: its word changes. Press Approve, approve the same request on the web page while the app's question is open, then confirm: the app says it is no longer waiting and sends nothing. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the age line is plain text; a failed read is said once). 200%: [ ]. 300%: [ ]. Traffic: [ ].
 - [ ] **Title page.** The state of each season, its episodes and the requests of the title; as a member, other accounts' requesters are not shown. TalkBack: [ ]. 200%: [ ].
 - [ ] **Server and quality profile.** As an account with the advanced request right, choose them by name in the form; as a member, no choice is offered. TalkBack: [ ].
 - [ ] **Quality profile of a request.** As an account with the advanced request right, request a movie with a chosen profile, then as an administrator open the request list: the row says "Quality profile: ..." and so does the question before Approve; a request made with the defaults says none. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Issues.** Open, Resolved and All with counts, a report on a series with a season and an episode, resolve and reopen. As a member the counts are the account's own and a line says so. TalkBack: [ ]. 200%: [ ].
-- [ ] **Home rows with poster and state colour (#679).** Overview with a waiting and an own request and an active download of a movie, an episode, an album and a book: each row shows its poster or cover, the request's standing as a chip with colour, icon and word, and the download's state badge; third-party artwork off gives the placeholder. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Home rows with poster and state colour (#679).** No longer applies (discovery-first slice 6): Home has no Overview and no request or download rows. Was: Overview with a waiting and an own request and an active download of a movie, an episode, an album and a book: each row shows its poster or cover, the request's standing as a chip with colour, icon and word, and the download's state badge; third-party artwork off gives the placeholder. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Account page.** Who is signed in and what the account may do; with an API key the page says it is the first administrator. TalkBack: [ ].
 - [ ] **Second request over a quota.** Compare the form's block with the server's refusal (#641). TalkBack: [ ].
 - [ ] **Discover rows (#703).** On Upcoming movies and Upcoming series, then Trending and a search: each row shows a calendar icon with the release date (the first air date of a series) and, on Upcoming only, "today", "tomorrow" or "in N days"; up to two lines of the synopsis with an ellipsis; the first two genre names; and the request state chip as before. A title already out shows only its date. A title without a synopsis or date shows no empty line, and turning the server off after the list loaded leaves the rows readable without genres. Themes: [ ], [ ], [ ]. TalkBack reads the name, the date and the state: [ ]. 200%: [ ]. 300%: [ ].
@@ -3978,11 +3978,11 @@ version and the commit beside it; leave a box empty if you did not run the step.
 
 ## Search from a calendar row (#714): device checklist
 
-- [ ] **Search from a calendar row (#714).** In the agenda, the month list, the week guide and Upcoming on Home, press and hold a missing episode: a menu offers Search and Interactive search; Search says the service accepted it, Interactive search opens the release page; a downloaded, unaired or not monitored episode offers no menu; a missing movie of Radarr does the same. With the server stopped, Search says why it failed. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Search from a calendar row (#714).** In the agenda, the month list, and the week guide (Upcoming on Home no longer applies, discovery-first slice 6), press and hold a missing episode: a menu offers Search and Interactive search; Search says the service accepted it, Interactive search opens the release page; a downloaded, unaired or not monitored episode offers no menu; a missing movie of Radarr does the same. With the server stopped, Search says why it failed. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 
 ## Service picker: device checklist
 
-- [ ] **Add service.** With a new profile, Home shows a card for each service (its coloured mark, its name and its category) under the sentence and the **Add service** button. **Add service** opens the picker: cards under Library, Downloads, Requests, Subtitles and Indexers, each with the mark, the name, the category, what the service is for and what the form asks for. Tap one: the form of that service opens (title "Add" and its name). Themes: [ ], [ ], [ ]. TalkBack: [ ] (each card is one button read as name, category, what it is for, what it asks for). 200%: [ ], 300%: [ ] (one column, nothing cut off).
+- [ ] **Add service.** With a new profile, Home shows the first-run screen with the **Add service** button (the cards under it no longer apply, discovery-first slice 6). **Add service** opens the picker: cards under Library, Downloads, Requests, Subtitles and Indexers, each with the mark, the name, the category, what the service is for and what the form asks for. Tap one: the form of that service opens (title "Add" and its name). Themes: [ ], [ ], [ ]. TalkBack: [ ] (each card is one button read as name, category, what it is for, what it asks for). 200%: [ ], 300%: [ ] (one column, nothing cut off).
 - [ ] **Services list.** Each service shows its coloured mark beside its name; a service whose type this build lacks shows the grey mark and "Not supported by this version". Themes: [ ], [ ], [ ]. TalkBack: [ ].
 
 ## Missing count on the Home tile (#678): device checklist
@@ -4050,7 +4050,7 @@ Superseded: discovery-first slice 5 removed the band. Do not run these steps; se
 
 ## Download totals and client figures on Home (#728): device checklist
 
-- [ ] **Speed, time left and the totals line.** With a Sonarr or Radarr and a qBittorrent in one profile and two torrents downloading, Home's Overview shows, above the Active downloads rows, "N downloading" (purple, downloading icon), the speed of both added up with "in all" and "first done in about M min" (the shortest time the client gives). Each row that matches a torrent shows the same "qBittorrent: 56% · Downloading" and speed lines as the Activity queue; a row no torrent matches shows the server's figures only. The same line heads the Activity queue. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the count is announced when it changes, the speed is not). 200%: [ ]. 300% at 320 dp (the line wraps): [ ].
+- [ ] **Speed, time left and the totals line.** With a Sonarr or Radarr and a qBittorrent in one profile and two torrents downloading, the part about Home's Overview no longer applies (discovery-first slice 6: Home has no Overview and no Active downloads rows), and the same line heads the Activity queue, which shows, above the rows, "N downloading" (purple, downloading icon), the speed of both added up with "in all" and "first done in about M min" (the shortest time the client gives). Each row that matches a torrent shows the same "qBittorrent: 56% · Downloading" and speed lines as the Activity queue; a row no torrent matches shows the server's figures only. The same line heads the Activity queue. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the count is announced when it changes, the speed is not). 200%: [ ]. 300% at 320 dp (the line wraps): [ ].
 - [ ] **Stuck, failed and an unreadable client.** A failed entry is counted in "N need attention" (red with an error icon, orange with a warning icon when none failed) and not in "downloading". Stop qBittorrent: the rows keep the server's figures, the speed and time are gone from the line (never "0 B/s in all", also when a torrent reports no speed), and a notice says the live progress is unavailable with Retry. With no qBittorrent in the profile there is no speed word anywhere. TalkBack: [ ].
 
 ## Seerr counts open the list (#810): device checklist
@@ -4080,7 +4080,7 @@ All 4 steps below are unchecked. On a phone, with a release build of the tagged 
 
 ## Quiet Home and Activity (discovery-first slice 5): device checklist
 
-All 4 steps below are unchecked. On a phone, with a release build of the tagged commit, a Sonarr with a download that needs a manual import, a qBittorrent with a stalled torrent, a Seerr with a request waiting, one service switched off at its port, one with an untrusted certificate and one with a wrong key. The Needs attention band, the Activity badge, the queue alerts box and the trouble counters of the tiles belong to older sections above and are gone.
+All 4 steps below are unchecked. On a phone, with a release build of the tagged commit, a Sonarr with a download that needs a manual import, a qBittorrent with a stalled torrent, a Seerr with a request waiting, one service switched off at its port, one with an untrusted certificate and one with a wrong key. The Needs attention band, the Activity badge, the queue alerts box and the trouble counters of the tiles belong to older sections above and are gone. Home has no Services and Overview views and no tiles since discovery-first slice 6: where a step below says "both views of Home" or "tile", read the Tonight feed and its services strip (see "Tonight feed is Home" below).
 
 - [ ] **Home is quiet.** On both views of Home there is no Needs attention band, no banner, no Health, Disk space or Active downloads section, no count of problems, stalled torrents, missing items or waiting requests on a tile, and no red or orange on a tile. The Activity entry of the bottom bar has no badge. The switched-off service has one line with a cloud icon, "<name> is not reachable" and the reason below; the one with the untrusted certificate says so and has **Review certificate**, which opens the review; the one with the wrong key has the row **Sign in again to <name>** and "Sign in again" on its tile. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the lines are read as buttons with their reason, none is announced by itself). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 - [ ] **The trouble is one tap away.** Activity, Queue: the first chip of the row is **Needs a look: N** with the number of downloads that need a look, and it appears only when there is one (or one marked as seen). Tap it: only those downloads are listed, the same N, including "Needs manual import" and "Import blocked". Tap it again: the whole queue returns. Settings, **Service health** lists the unreachable and signed out services, the stalled torrents and the same downloads. TalkBack: [ ] ("Needs a look, N downloads", selected or not).

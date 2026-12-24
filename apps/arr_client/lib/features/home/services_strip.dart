@@ -33,6 +33,7 @@ class ServicesStrip extends ConsumerWidget {
         if (instance.enabled) instance,
     ];
     final failures = homeReadFailures(ref, enabled);
+    final feedFailures = homeReadFailures(ref, enabled, boards: false);
     final items = [
       for (final instance in enabled)
         _StripItem(
@@ -49,7 +50,7 @@ class ServicesStrip extends ConsumerWidget {
                   ServiceReach.signedOut => StripStatus.signedOut,
                   ServiceReach.unreachable => StripStatus.unreachable,
                   ServiceReach.reachable =>
-                    failures[instance.id] == null
+                    feedFailures[instance.id] == null
                         ? StripStatus.ready
                         : StripStatus.unread,
                 },
