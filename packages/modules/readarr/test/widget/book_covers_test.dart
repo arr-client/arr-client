@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -358,6 +360,43 @@ void main() {
         }
       });
     }
+
+    testWidgets('has no menu and no long press while the books are saved '
+        'ones', (tester) async {
+      _screen(tester, 400);
+      final handle = tester.ensureSemantics();
+      await covers(tester);
+      await screens.back(tester);
+      server.goOffline();
+      await screens.open(tester, _route);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Saved data from'), findsOneWidget);
+      expect(_cover(12), findsOneWidget);
+
+      final button = tester.widget<PopupMenuButton<Object?>>(
+        find.descendant(
+          of: find.byKey(const ValueKey('book-menu-12')),
+          matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
+        ),
+      );
+      expect(button.enabled, isFalse);
+      final semantics = tester.getSemantics(
+        find.bySemanticsLabel(RegExp('^Book 12, ')),
+      );
+      expect(
+        semantics.getSemanticsData().hasAction(SemanticsAction.longPress),
+        isFalse,
+      );
+      expect(
+        semantics.getSemanticsData().hasAction(SemanticsAction.tap),
+        isTrue,
+      );
+      await tester.longPress(_cover(12));
+      await tester.pumpAndSettle();
+      expect(find.text('Monitor Book 12'), findsNothing);
+      expect(find.text('Search for Book 12'), findsNothing);
+      handle.dispose();
+    });
 
     testWidgets('opens the menu of the book on a long press', (tester) async {
       _screen(tester, 400);
