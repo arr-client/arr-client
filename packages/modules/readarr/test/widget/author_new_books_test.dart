@@ -149,7 +149,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No new books'), findsOneWidget);
-      expect(find.byType(StaleNotice), findsOneWidget);
+      expect(find.byType(QuietStaleNotice), findsOneWidget);
       final button = tester.widget<TextButton>(
         find.widgetWithText(TextButton, 'Edit author'),
       );

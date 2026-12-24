@@ -16,7 +16,9 @@ Widget scaffold(
   VoidCallback? onGone,
   Object? itemId = 'alien',
   String? emptyMessage,
+  bool quietStale = false,
 }) => StateScaffold<List<String>>(
+  quietStale: quietStale,
   state: state,
   onRetry: onRetry ?? () {},
   itemId: itemId,
@@ -357,6 +359,38 @@ void main() {
 
     expect(find.text('List'), findsOneWidget);
     expect(find.text(gone), findsNothing);
+  });
+
+  testWidgets('quiet old data shows the read-at stamp, not the notice', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        scaffold(
+          ViewData(const ['Alien'], staleness: stale(Duration.zero, null)),
+          quietStale: true,
+        ),
+      ),
+    );
+
+    expect(find.byType(StaleNotice), findsNothing);
+    expect(find.byType(QuietStaleNotice), findsOneWidget);
+    expect(find.byType(ReadStamp), findsOneWidget);
+    expect(find.text('Alien'), findsOneWidget);
+    expect(searchEnabled(tester), isFalse);
+  });
+
+  testWidgets('the shared notice stays for pages that did not ask', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        scaffold(ViewData(const ['Alien'], staleness: stale(Duration.zero))),
+      ),
+    );
+
+    expect(find.byType(StaleNotice), findsOneWidget);
+    expect(find.byType(QuietStaleNotice), findsNothing);
   });
 
   testWidgets('works at 200% text on a small screen', (tester) async {

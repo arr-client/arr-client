@@ -83,29 +83,18 @@ class BookSeriesSection extends ConsumerWidget {
         SectionTitle(strings.bookSeries, top: 8),
         switch (view) {
           ViewLoading() => LinearProgressIndicator(semanticsLabel: ui.loading),
-          ViewError(:final failure) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                liveRegion: true,
-                child: Text(failureMessage(context, failure)),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(_target, _target),
-                ),
-                onPressed: () => unawaited(controller.refresh()),
-                child: Text(ui.retry),
-              ),
-            ],
+          ViewError(:final failure) => QuietFailure(
+            failure: failure,
+            onRetry: () => unawaited(controller.refresh()),
           ),
           ViewData(:final value, :final staleness) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (staleness != null)
-                StaleNotice(
+                QuietStaleNotice(
                   staleness: staleness,
                   source: strings.bookSeries,
+                  actionsOff: true,
                   onRetry: () => unawaited(controller.refresh()),
                 ),
               _Strip(

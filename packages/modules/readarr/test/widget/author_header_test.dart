@@ -221,7 +221,7 @@ void main() {
       await tester.tap(find.byTooltip('Refresh'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(StaleNotice), findsOneWidget);
+      expect(find.byType(QuietStaleNotice), findsOneWidget);
       expect(tester.widget<FilledButton>(_search).onPressed, isNull);
     });
 

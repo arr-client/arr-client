@@ -263,6 +263,12 @@ and no Calibre library was tried. Both are listed as partly verified in
   cutoff is met, the date added, the size and the audio facts the server sends. When a file is below the
   quality cutoff an orange line under the state line says so ("1 file below the quality cutoff") with
   **Search for upgrades**, which starts the book search; it is left out while the files are not read.
+- On the author and book pages a read that failed or is old is said quietly. A part that could not be read
+  (the books, the series, the files, the history, the series strip) shows one muted line with a small icon and
+  the reason in words, and a **Retry** button (a cloud when the server did not answer, a lock when the key was
+  refused); nothing is red. A page that shows saved data keeps showing it, with a dim dot and "Read at 20:04"
+  (read aloud as "Last read at 20:04"), a line saying that changes and searches wait until it is read again,
+  the reason and **Retry**; the buttons that need fresh data stay off until a read works.
 - A book that belongs to a series shows a **Series** section on its page: the series name, **Book N of M**
   and a strip of portrait covers in series order, each with its place, title and state in a word, an icon and
   its colour, the open book marked **This book** in its place. A missing book has a **Search** button under its

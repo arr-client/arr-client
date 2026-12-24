@@ -83,6 +83,7 @@ class BookScreen extends ConsumerWidget {
         body: StateScaffold<Book>(
           state: shown,
           itemId: item,
+          quietStale: true,
           onRetry: () => unawaited(refresh()),
           builder: (context, book, {required isStale}) => _BookBody(
             sources: sources,
@@ -219,8 +220,11 @@ class _BookBody extends ConsumerWidget {
         return part([LinearProgressIndicator(semanticsLabel: strings.files)]);
       case ViewError(:final failure):
         return part([
-          Text(failureMessage(context, failure)),
-          TextButton(onPressed: onRetry, child: Text(strings.retryFiles)),
+          QuietFailure(
+            failure: failure,
+            onRetry: onRetry,
+            retryLabel: strings.retryFiles,
+          ),
         ]);
       case ViewData(:final value) when value.isEmpty:
         return part([Text(strings.noFiles)]);

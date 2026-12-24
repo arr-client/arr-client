@@ -49,6 +49,8 @@ export 'src/widgets/open_web_page.dart';
 export 'src/widgets/poster_card.dart';
 export 'src/widgets/poster_rail.dart';
 export 'src/widgets/progress_message.dart';
+export 'src/widgets/quiet_failure.dart';
+export 'src/widgets/quiet_stale_notice.dart';
 export 'src/widgets/read_stamp.dart';
 export 'src/widgets/route_current_listener.dart';
 export 'src/widgets/row_actions.dart';

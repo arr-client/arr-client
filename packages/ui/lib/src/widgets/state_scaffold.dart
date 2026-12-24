@@ -5,6 +5,7 @@ import '../l10n/generated/ui_localizations.dart';
 import 'auto_retry.dart';
 import 'failure_message.dart';
 import 'item_gone_view.dart';
+import 'quiet_stale_notice.dart';
 import 'stale_notice.dart';
 import 'state_message.dart';
 import 'view_state.dart';
@@ -18,8 +19,11 @@ class StateScaffold<T> extends StatelessWidget {
     this.emptyMessage,
     this.itemId,
     this.onGone,
+    this.quietStale = false,
     super.key,
   }) : assert(onGone == null || itemId != null);
+
+  final bool quietStale;
 
   final ViewState<T> state;
 
@@ -86,7 +90,14 @@ class StateScaffold<T> extends StatelessWidget {
                 ? const SizedBox.shrink()
                 : SingleChildScrollView(
                     primary: false,
-                    child: StaleNotice(staleness: staleness, onRetry: onRetry),
+                    child: quietStale
+                        ? QuietStaleNotice(
+                            staleness: staleness,
+                            onRetry: onRetry,
+                            actionsOff: true,
+                            padded: true,
+                          )
+                        : StaleNotice(staleness: staleness, onRetry: onRetry),
                   ),
           ),
           Expanded(child: content),

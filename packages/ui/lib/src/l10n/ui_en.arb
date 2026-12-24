@@ -619,6 +619,8 @@
     "description": "Spoken form of the quiet note saying when the data was last read from the server.",
     "placeholders": {"time": {"type": "String"}}
   },
+  "quietStaleActionsOff": "Changes and searches wait until this is read again.",
+  "@quietStaleActionsOff": {"description": "Quiet line under the read-at stamp of a page that shows saved data, saying why its changes and searches are off."},
   "linkFailed": "The page {url} could not be opened",
   "@linkFailed": {
     "description": "Shown when a link of an item could not be opened.",

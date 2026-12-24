@@ -135,7 +135,7 @@ void main() {
     server.goOffline();
     await screens.open(tester, screens.harness.library.detailRoute(bookRef(1)));
 
-    expect(find.textContaining('Saved data from'), findsOneWidget);
+    expect(find.textContaining('Read at'), findsOneWidget);
     expect(_any, findsNothing);
   });
 
@@ -150,7 +150,7 @@ void main() {
     await tester.tap(find.byTooltip('Refresh'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Saved data from'), findsOneWidget);
+    expect(find.textContaining('Read at'), findsOneWidget);
     expect(find.text('Title 5'), findsOneWidget);
     expect(_any, findsNothing);
   });
@@ -166,7 +166,7 @@ void main() {
     await tester.tap(find.byTooltip('Refresh'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Saved data from'), findsOneWidget);
+    expect(find.textContaining('Read at'), findsOneWidget);
     expect(find.text('Title 5'), findsOneWidget);
     expect(_any, findsNothing);
   });
