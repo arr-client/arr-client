@@ -288,7 +288,7 @@ void main() {
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile shows the same counts in words with icons', (
+  testWidgets('the Home tile shows the counts in words, without the paused', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -301,15 +301,15 @@ void main() {
     await harness.pump(tester);
 
     expect(find.text('3 on'), findsOneWidget);
-    expect(find.text('2 paused'), findsOneWidget);
+    expect(find.text('2 paused'), findsNothing);
     expect(find.text('1 off'), findsOneWidget);
     expect(find.text('36 queries in the last 24 hours'), findsOneWidget);
     expect(find.text('3 grabs in the last 24 hours'), findsOneWidget);
-    expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
+    expect(find.byIcon(Icons.pause_circle_outline), findsNothing);
     expect(
       find.bySemanticsLabel(
         RegExp(
-          r'^prowlarr, Finder, Connected, 3 on, 2 paused, 1 off, '
+          r'^prowlarr, Finder, 3 on, 1 off, '
           r'36 queries in the last 24 hours, 3 grabs in the last 24 hours$',
         ),
       ),
@@ -337,7 +337,7 @@ void main() {
 
     expect(find.textContaining(' on'), findsNothing);
     expect(find.textContaining('queries'), findsNothing);
-    expect(find.text('Problem'), findsOneWidget);
+    expect(find.text('Problem'), findsNothing);
     await harness.stop(tester);
   });
 
