@@ -2969,7 +2969,7 @@ servers that the release notes say:
 ### Not run in round 1
 
 - **Every screen, the release build and any device**: this round ran adapters, not widgets. Nothing was looked at: not the Prowlarr page and its
-  Home tile, the Indexers board, the Search, History, Statistics and Setup screens, the grab confirmations, the batch bar, nothing at 200% or 300% text,
+  (the Home tile no longer applies, discovery-first slice 6), the Indexers board, the Search, History, Statistics and Setup screens, the grab confirmations, the batch bar, nothing at 200% or 300% text,
   in the dark theme or with TalkBack.
 - **An application that syncs**: no Sonarr, Radarr, Lidarr or Readarr was set up in Prowlarr, so the Applications list was empty and a row with a
   health problem or a tag was not read.
@@ -3248,7 +3248,7 @@ fixed here, and one gap was filed:
 ### Not run in round 1
 
 - **Every screen, the release build and any device**: this round ran adapters, not widgets. Nothing was looked at: not the Subtitles page and its tabs, the
-  Browse and Wanted boards, the title and search screens, the confirmations, the Bazarr service page and its Home tile, the providers and profiles
+  Browse and Wanted boards, the title and search screens, the confirmations, the Bazarr service page (its Home tile no longer applies, discovery-first slice 6), the providers and profiles
   screens, nothing at 200% or 300% text, in a dark theme or with TalkBack.
 - **A real provider**: no subtitle came from a provider's website. Not run: a search that finds on a real provider, a score that differs from 100, a
   provider's daily limit, a throttle for `TooManyRequests`, an account that fails, an anti-captcha, the wording of a provider's error in a search, and
@@ -3334,7 +3334,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 All 49 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Bazarr tile on Home**, **Bazarr service page**, **Provider counts on the page and the tile**, **Subtitles page and its tabs**.
+1. **Bazarr tile on Home** (no longer applies), **Bazarr service page**, **Provider counts on the page**, **Subtitles page and its tabs**.
 2. **Wanted board**, **Search from a Wanted row**, **Search several titles**, **Browse board**, **Posters on Browse and Wanted**, **A title with no language profile**.
 3. **A title and its files**, **Search and download**, **Manual search**, **Match words, release names and the order**, **Download one candidate**, **Replace a file**, **Synchronize**, **Delete a
    file**, **Upload a subtitle file**, **Upload that is refused before it is sent**, **Upload when Bazarr cannot save it**, **The uploaded file is not kept**, **Blacklist and delete**, **Remove from the blacklist**, **Waiting for an answer**, **Leaving while it waits**.
@@ -3355,8 +3355,7 @@ The steps that only a real server and a working provider can answer are **Search
   TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Provider counts on the page (the Home tile part no longer applies, discovery-first slice 6).** Under the two counts the page has "Subtitle providers" with Active (green, check),
   Throttled (orange, pause) and Not working (red, error icon) as tiles with a number, a word and an icon; with every provider active it reads "All N
-  providers active". Throttle a provider in Bazarr (or break one provider's account) and pull to refresh: the tile of Home shows one line, "N providers
-  throttled" or "N providers not working", and the quiet case shows none. A tile opens the Providers screen. Stop Bazarr and pull: the wanted counts
+  providers active". Throttle a provider in Bazarr (or break one provider's account) and pull to refresh: Home shows nothing of them (the Home tile line no longer applies, discovery-first slice 6). A tile opens the Providers screen. Stop Bazarr and pull: the wanted counts
   stay, the providers row says it could not be read or shows the last counts with their age and never "All N providers active". TalkBack reads a tile as
   "3 providers throttled, button". No recording of a provider throttled by its own limit exists yet (the recorded ones are a ConfigurationError and a
   ConnectionError with a wait): note the status words Bazarr shows for the provider you throttled. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
@@ -3655,7 +3654,7 @@ and the Getting-started note on which Servarr cannot sign in to 5.x (Readarr 0.4
 ### Not run in round 1
 
 - **Every screen, the release build and any device**: this round ran adapters, not widgets. Nothing was looked at: not the Torrents board and its chips, sort
-  and search, the torrent screen and its three tabs, the qBittorrent page and Home tile, the Health and Disk space rows, the status and log pages, nothing
+  and search, the torrent screen and its three tabs, the qBittorrent page (its Home tile no longer applies, discovery-first slice 6), the Health and Disk space rows, the status and log pages, nothing
   at 200% or 300% text, in a dark theme or with TalkBack.
 - **A real download**: no torrent was downloaded from a peer. The seeding, checking and moving torrents were local data; the downloading ones were made-up
   torrents with a tracker that refuses and a magnet link with no source. Not run: real speeds, an ETA that moves, a ratio that grows, a private tracker
@@ -3714,7 +3713,7 @@ Do not read a box here as a result. A step that fails is a new issue, not an edi
 
 All 30 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Add qBittorrent**, **qBittorrent tile on Home**, **qBittorrent service page**.
+1. **Add qBittorrent**, **qBittorrent tile on Home** (no longer applies), **qBittorrent service page**.
 2. **Torrents board**, **Filter, sort and search**, **Paused or stopped**, **Refresh**, **Keeps updating**, **Torrents board shows speeds and connection (#777)**.
 3. **A torrent and its Details**, **Files and Trackers**, **Nothing private is shown**, **A torrent removed meanwhile**.
 4. **Health and Disk space on Home**, **Disconnected and firewalled**.
@@ -3750,7 +3749,7 @@ services** and **A long list**.
   ones are small). The list keeps its place. TalkBack: [ ].
 - [ ] **Keeps updating.** Open the Torrents board while a torrent downloads: its percent, speed and time left move by themselves about every 4 seconds
   without a pull; the list keeps its place, the search text, the filters and the sort. Open a torrent: the same on its screen. Open the qBittorrent
-  page and the tile on Home: the counts and the speeds move and the speed graph fills at about 15 readings a minute. Switch to another app for a
+  page (the tile on Home no longer applies, discovery-first slice 6): the counts and the speeds move and the speed graph fills at about 15 readings a minute. Switch to another app for a
   minute and come back: it reads again at once and no reading was taken meanwhile. Stop qBittorrent: the last data stays with its age and the wait
   grows to 30 seconds; start it and the readings come back. TalkBack: [ ]. 300%: [ ].
 - [ ] **Torrents board shows speeds and connection (#777).** Open the Torrents board while a torrent downloads: above the filter chips a strip reads "Down 4.2 MiB/s (limit 10.0 MiB/s)" with a purple down arrow, "Up 120 KiB/s (no limit)" with a green up arrow, and a badge with an icon and a word: **Connected** (green), **Firewalled** (orange) or **Disconnected** (red). With qBittorrent's network interface made unavailable so that it is disconnected, and every torrent Stalled, one sentence under the badge says "qBittorrent has no connection; torrents cannot download or seed." The numbers move about every 4 seconds without a pull. Stop qBittorrent: the strip stays, goes grey, keeps the last numbers and says "As read N minutes ago", never a zero speed; start it and the colours come back. The list and the filter chips below are unchanged. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one sentence, "Connected. Down ..., up ...", not announced again at every update). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
@@ -4044,7 +4043,7 @@ Superseded: discovery-first slice 5 removed the band. Do not run these steps; se
 
 ## Wanted counts (#765): device checklist
 
-- [ ] **Counts on the headers and tabs.** On Wanted with a Sonarr and a Radarr holding more than one page of missing items, each service header says "N episodes missing" or "N movies missing" (a chip with an icon and words), the tabs read "Missing N" and "Cutoff unmet N" with the sum of the services, and "Showing 20 of N" sits beside Show more, which reads "Show more of Name, M remain". Switch to Unmonitored: the numbers change to the unmonitored lists. The Home tile still counts monitored items only. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Missing, 412"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Counts on the headers and tabs.** On Wanted with a Sonarr and a Radarr holding more than one page of missing items, each service header says "N episodes missing" or "N movies missing" (a chip with an icon and words), the tabs read "Missing N" and "Cutoff unmet N" with the sum of the services, and "Showing 20 of N" sits beside Show more, which reads "Show more of Name, M remain". Switch to Unmonitored: the numbers change to the unmonitored lists. (The Home tile that counted monitored items only no longer exists.) Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Missing, 412"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 - [ ] **A service that fails after a good read.** Stop the server and pull down: the count says "as last read", the tab shows a history icon and the stale notice gives the age; a service that never answered shows no count. TalkBack: [ ].
 - [ ] **Select mode.** Select, tick two rows: the bar says "2 selected of N". TalkBack: [ ].
 
