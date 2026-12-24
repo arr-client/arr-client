@@ -46,7 +46,7 @@ void main() {
 
   setUp(() {
     server = named();
-    screens = Screens(server: server);
+    screens = Screens(server: server, booksLayout: SavedLayout());
   });
 
   test('authors and books have screens of their own', () {
