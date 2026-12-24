@@ -407,7 +407,7 @@ void main() {
       await tester.tap(find.byTooltip('Refresh'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(StaleNotice), findsOneWidget);
+      expect(find.byType(ReadStamp), findsOneWidget);
       for (final (id, title) in [(1, 'First'), (2, 'Second'), (3, 'Third')]) {
         final cover = find.byKey(
           ValueKey('album-cover-$id'),

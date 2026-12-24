@@ -126,6 +126,22 @@
   "@noAlbums": {
     "description": "Shown for an artist without albums."
   },
+  "albumsNotRead": "Albums could not be read. Try again.",
+  "@albumsNotRead": {
+    "description": "Quiet line shown in place of the albums when they could not be read, above the reason."
+  },
+  "tracksNotRead": "Tracks could not be read. Try again.",
+  "@tracksNotRead": {
+    "description": "Quiet line shown in place of the tracks when they could not be read, above the reason."
+  },
+  "pageNotRead": "This page could not be read again. Try again.",
+  "@pageNotRead": {
+    "description": "Quiet line shown under the time of the last read when the artist or album could not be read again, above the reason."
+  },
+  "savedReadOnly": "Showing what was saved. Changes are off until it is read again.",
+  "@savedReadOnly": {
+    "description": "Quiet line shown with the time of the last read, saying why nothing can be changed while the page shows saved data."
+  },
   "retryAlbums": "Retry albums",
   "@retryAlbums": {
     "description": "Button that tries to load the albums again."
