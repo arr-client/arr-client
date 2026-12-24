@@ -51,17 +51,8 @@ void main() {
     await app.waitForPoster(tile);
 
     await app.tap(tile);
-    await app.waitFor(find.text('An overview of Amber Choir.'));
     await app.waitForPoster(find.byType(CustomScrollView).hitTestable());
-    for (final fact in [
-      shared.statePartial,
-      'Standard Quality',
-      'Standard Metadata',
-      'family',
-      '/fake/music/Amber Choir',
-    ]) {
-      await app.reveal(find.text(fact).first);
-    }
+    await app.albumsAsRows();
     for (final (type, album, state) in [
       (lidarr.typeAlbum, 'Cedar Songs', shared.statePartial),
       (lidarr.typeEp, 'Dusk Signals', shared.stateMissing),
@@ -76,6 +67,15 @@ void main() {
         reason: type,
       );
       await app.waitForPoster(row);
+    }
+    await app.reveal(find.text('An overview of Amber Choir.'));
+    for (final fact in [
+      'Standard Quality',
+      'Standard Metadata',
+      'family',
+      '/fake/music/Amber Choir',
+    ]) {
+      await app.reveal(find.text(fact).first);
     }
     expectAsked(server, [
       '/api/v1/mediacover/artist/1/poster.jpg',
@@ -471,6 +471,7 @@ void main() {
       await app.goTo(strings.navLibrary);
       await app.openTab(music ? strings.tabMusic : strings.tabBooks);
       await app.tap(app.libraryTile(fake.parentName(1)));
+      if (music) await app.albumsAsRows();
       await app.reveal(find.widgetWithText(ListTile, fake.childName(1)));
       await app.tap(find.widgetWithText(ListTile, fake.childName(1)));
       final all = app.button(
@@ -742,7 +743,8 @@ void main() {
         music ? lidarr.moreActions : readarr.moreActions,
       );
       await app.tap(app.libraryTile(parent));
-      await app.waitFor(find.text('An overview of $parent.'));
+      if (music) await app.albumsAsRows();
+      await app.reveal(find.text('An overview of $parent.'));
 
       final monitor = find.byType(SwitchListTile);
       await app.tap(monitor);
@@ -770,7 +772,11 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.textContaining('Not allowed here'));
 
-      await app.tap(automatic);
+      await app.tap(
+        music
+            ? app.button(lidarr.searchMissingAlbums)
+            : app.button(readarr.automaticSearch),
+      );
       await app.expectWrite(
         fake,
         'POST command',
@@ -1246,6 +1252,13 @@ extension on AppHarness {
       (widget) => widget is LibraryGridTile || widget is LibraryListTile,
     ),
   );
+
+  Future<void> albumsAsRows() async {
+    final toggle = find.byKey(const ValueKey('albums-layout-toggle'));
+    await waitFor(toggle);
+    await reveal(toggle);
+    await tap(toggle);
+  }
 
   bool switchValue(Finder finder) =>
       tester.widget<SwitchListTile>(finder).value;
