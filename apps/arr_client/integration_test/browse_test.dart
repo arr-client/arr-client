@@ -76,7 +76,7 @@ void main() {
     final shared = lookupUiLocalizations(const Locale('en'));
     await app.tap(app.tile('Amber Anchor'));
     await app.waitFor(find.text('An overview of the anchor.'));
-    expect(find.text('2001'), findsOneWidget);
+    expect(find.textContaining('2001 · '), findsOneWidget);
     for (final fact in [
       '7.5',
       'Drama',
@@ -282,7 +282,6 @@ void main() {
     await app.tap(app.tile('Amber Anchor'));
     await app.waitFor(unreachable);
     expect(age, findsOneWidget);
-    expect(find.text('An overview of the anchor.'), findsOneWidget);
     expect(
       app.tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
       isNull,
@@ -291,12 +290,15 @@ void main() {
       movie.movieAutomaticSearch,
       movie.movieInteractiveSearch,
     ]) {
+      await app.reveal(app.button(label));
       expect(
         app.tester.widget<ButtonStyleButton>(app.button(label)).onPressed,
         isNull,
         reason: label,
       );
     }
+    await app.reveal(find.text('An overview of the anchor.'));
+    expect(find.text('An overview of the anchor.'), findsOneWidget);
     await app.reveal(find.text('HD'));
     await app.back();
 

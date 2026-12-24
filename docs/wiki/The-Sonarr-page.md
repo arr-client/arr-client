@@ -40,6 +40,8 @@ stay. Pull down to read everything again. The page does not read on a timer.
 
 ## A series
 
+The page opens with the series' fanart across the width, darkened at the bottom so the title is easy to read: the series' logo where Sonarr has one, otherwise the title in large letters. With third-party artwork turned off, or where there is no fanart, the page opens with the title in large letters on a plain panel and the app asks for no picture. Right under it one main button chosen by what the series needs, then the poster, the years, network, runtime and certification, the rating and up to two genres. The button is: **Search automatically** when episodes are missing (the same automatic search as before), or, as words with an icon and no button, **Downloading**, **Airs tonight at 20:30**, **Available** or **Unreleased**. Monitoring and interactive search are still under it. With animations turned off in Android the picture appears at once.
+
 The top of a series shows what Sonarr's own header shows: a status chip (Continuing, Ended,
 Upcoming or Deleted, each with an icon and a word; tap it for what it means), the years it ran
 (`2008 - 2013`, or `2019 -` while it continues), network, runtime, certification, rating, size on

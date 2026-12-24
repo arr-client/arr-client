@@ -107,7 +107,6 @@ class _Title extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = SeerrLocalizations.of(context);
-    final theme = Theme.of(context);
     final title = page.title;
     final user = page.user;
     final offer = _offer(ref, is4k: false);
@@ -126,33 +125,17 @@ class _Title extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.all(screenMargin(constraints.maxWidth)),
         children: [
-          if (backdrop != null) TitleBackdrop(source: backdrop),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (backdrop != null)
-                RaisedPoster(title: title, artwork: source.artwork, width: 112)
-              else
-                TitlePoster(title: title, artwork: source.artwork, width: 112),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      container: true,
-                      header: true,
-                      child: Text(
-                        title.title,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(titleFacts(strings, title)),
-                  ],
-                ),
-              ),
-            ],
+          TitleHeader(
+            title: title.title,
+            backdrop: backdrop,
+            poster: TitlePoster(
+              title: title,
+              artwork: source.artwork,
+              width: TitleHeader.posterWidth,
+            ),
+            heroTag: ('title-poster', title.mediaType, title.tmdbId),
+            factLine: titleFacts(strings, title),
+            action: _primary(context, offer),
           ),
           TitleFactsBlock(
             facts: page.facts,
@@ -232,6 +215,25 @@ class _Title extends ConsumerWidget {
     );
   }
 
+  TitleAction? _primary(BuildContext context, _Offer offer) {
+    final strings = SeerrLocalizations.of(context);
+    final title = page.title;
+    if (offer == _Offer.open || offer == _Offer.checking) {
+      return TitleAction.button(
+        label: strings.request,
+        icon: Icons.add,
+        onPressed: isStale || offer == _Offer.checking
+            ? null
+            : () => unawaited(
+                context.push<void>(
+                  source.requests.requestRoute(title, is4k: false).location,
+                ),
+              ),
+      );
+    }
+    return null;
+  }
+
   List<Widget> _variant(
     BuildContext context,
     _Offer offer, {
@@ -278,13 +280,11 @@ class _Title extends ConsumerWidget {
       if (offer == _Offer.noSeasons) ...[
         const SizedBox(height: 8),
         Text(strings.noSeasonsOpen),
-      ] else if (offer != _Offer.none) ...[
+      ] else if (offer != _Offer.none && is4k) ...[
         const SizedBox(height: 8),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: is4k
-              ? OutlinedButton(onPressed: request, child: label)
-              : FilledButton(onPressed: request, child: label),
+          child: OutlinedButton(onPressed: request, child: label),
         ),
       ],
     ];

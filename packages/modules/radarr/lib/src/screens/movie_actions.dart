@@ -19,6 +19,7 @@ class MovieActions extends ConsumerWidget {
     required this.source,
     required this.movie,
     required this.isStale,
+    this.searchInHeader = false,
     super.key,
   });
 
@@ -27,6 +28,8 @@ class MovieActions extends ConsumerWidget {
   final Movie movie;
 
   final bool isStale;
+
+  final bool searchInHeader;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -50,7 +53,8 @@ class MovieActions extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (source.commands.supports(CommandAction.search, target))
+            if (!searchInHeader &&
+                source.commands.supports(CommandAction.search, target))
               FilledButton.icon(
                 icon: const Icon(Icons.search),
                 label: Text(strings.movieAutomaticSearch),

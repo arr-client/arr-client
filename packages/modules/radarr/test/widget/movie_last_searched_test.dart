@@ -60,7 +60,7 @@ Future<void> _show(
   double scale = 1,
   bool trueBlack = false,
 }) async {
-  useScreenSize(tester, width, 900);
+  useScreenSize(tester, width, 1100);
   final context = harness.context;
   final instance = InstanceContext(
     instance: context.instance,

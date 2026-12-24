@@ -1590,5 +1590,18 @@
   "colourKey": "Colour key",
   "@colourKey": {
     "description": "Menu entry and heading of the colour key of a series."
+  },
+  "availableNow": "Available",
+  "@availableNow": {
+    "description": "Status line at the top of a series whose aired episodes all have a file."
+  },
+  "airsTonight": "Airs tonight at {time}",
+  "@airsTonight": {
+    "description": "Status line at the top of a series with an episode airing later today.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

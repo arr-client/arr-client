@@ -60,7 +60,8 @@ void main() {
       expect(find.text('New 2'), findsOneWidget);
       expect(find.byIcon(Icons.fiber_new), findsOneWidget);
       expect(find.bySemanticsLabel('2 new episodes'), findsOneWidget);
-      expect(find.text('Downloaded'), findsOneWidget);
+      expect(find.text('Available'), findsOneWidget);
+      expect(find.text('Downloaded'), findsNothing);
       expect(find.text('Caught up'), findsNothing);
       semantics.dispose();
     });
