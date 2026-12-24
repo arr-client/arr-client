@@ -83,7 +83,7 @@ class BookSeriesSection extends ConsumerWidget {
         SectionTitle(strings.bookSeries, top: 8),
         switch (view) {
           ViewLoading() => LinearProgressIndicator(semanticsLabel: ui.loading),
-          ViewError(:final failure) => QuietFailure(
+          ViewError(:final failure) => QuietReadFailure(
             failure: failure,
             onRetry: () => unawaited(controller.refresh()),
           ),

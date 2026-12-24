@@ -60,7 +60,7 @@ class AuthorBooks extends ConsumerWidget {
         return part([LinearProgressIndicator(semanticsLabel: strings.books)]);
       case ViewError(:final failure):
         return part([
-          QuietFailure(
+          QuietReadFailure(
             failure: failure,
             onRetry: onRetry,
             retryLabel: strings.retryBooks,
@@ -150,7 +150,7 @@ class AuthorBooks extends ConsumerWidget {
       case Err(:final error) when !series.isLoading:
         return [
           part([
-            QuietFailure(
+            QuietReadFailure(
               failure: error,
               heading: strings.seriesFailed,
               onRetry: () => ref.invalidate(seriesProvider(key)),

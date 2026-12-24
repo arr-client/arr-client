@@ -259,7 +259,7 @@ class HistorySection extends StatelessWidget {
               ),
           ],
           Err(:final error) when !isLoading => [
-            QuietFailure(
+            QuietReadFailure(
               failure: error,
               heading: strings.historyFailed,
               onRetry: onRetry,

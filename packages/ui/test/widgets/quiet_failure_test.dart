@@ -13,9 +13,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      testApp(QuietFailure(failure: failure, onRetry: () {})),
+      testApp(QuietReadFailure(failure: failure, onRetry: () {})),
     );
-    final context = tester.element(find.byType(QuietFailure));
+    final context = tester.element(find.byType(QuietReadFailure));
     final muted = CinemaColors.of(context).textMuted;
     final error = Theme.of(context).colorScheme.error;
 
@@ -30,7 +30,7 @@ void main() {
   testWidgets('a refused sign-in has a lock, not a warning', (tester) async {
     await tester.pumpWidget(
       testApp(
-        QuietFailure(
+        QuietReadFailure(
           failure: const AuthFailed(authKind: AuthKind.apiKey),
           onRetry: () {},
         ),
@@ -42,7 +42,7 @@ void main() {
 
   testWidgets('a name that does not resolve has the cloud', (tester) async {
     await tester.pumpWidget(
-      testApp(QuietFailure(failure: const DnsFailure(), onRetry: () {})),
+      testApp(QuietReadFailure(failure: const DnsFailure(), onRetry: () {})),
     );
     expect(find.byIcon(Icons.cloud_off), findsOneWidget);
     expect(find.byIcon(Icons.info_outline), findsNothing);
@@ -56,7 +56,7 @@ void main() {
   ]) {
     testWidgets('${other.runtimeType} has the info mark', (tester) async {
       await tester.pumpWidget(
-        testApp(QuietFailure(failure: other, onRetry: () {})),
+        testApp(QuietReadFailure(failure: other, onRetry: () {})),
       );
       expect(find.byIcon(Icons.info_outline), findsOneWidget);
       expect(find.byIcon(Icons.cloud_off), findsNothing);
@@ -69,7 +69,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      testApp(QuietFailure(failure: const Forbidden(), onRetry: () {})),
+      testApp(QuietReadFailure(failure: const Forbidden(), onRetry: () {})),
     );
     expect(find.byIcon(Icons.block), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsNothing);
@@ -85,7 +85,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       testApp(
-        QuietFailure(
+        QuietReadFailure(
           failure: failure,
           heading: 'Series could not be read',
           onRetry: () {},
@@ -105,7 +105,7 @@ void main() {
     var retries = 0;
     await tester.pumpWidget(
       testApp(
-        QuietFailure(
+        QuietReadFailure(
           failure: failure,
           retryLabel: 'Retry books',
           onRetry: () => retries++,
@@ -121,7 +121,7 @@ void main() {
 
   testWidgets('plain Retry is the default label', (tester) async {
     await tester.pumpWidget(
-      testApp(QuietFailure(failure: failure, onRetry: () {})),
+      testApp(QuietReadFailure(failure: failure, onRetry: () {})),
     );
     expect(find.text('Retry'), findsOneWidget);
   });
@@ -134,7 +134,7 @@ void main() {
       await tester.pumpWidget(
         testApp(
           SingleChildScrollView(
-            child: QuietFailure(failure: failure, onRetry: () {}),
+            child: QuietReadFailure(failure: failure, onRetry: () {}),
           ),
           textScale: scale,
         ),

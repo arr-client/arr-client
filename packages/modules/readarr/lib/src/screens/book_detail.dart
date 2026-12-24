@@ -220,7 +220,7 @@ class _BookBody extends ConsumerWidget {
         return part([LinearProgressIndicator(semanticsLabel: strings.files)]);
       case ViewError(:final failure):
         return part([
-          QuietFailure(
+          QuietReadFailure(
             failure: failure,
             onRetry: onRetry,
             retryLabel: strings.retryFiles,

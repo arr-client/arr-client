@@ -63,7 +63,7 @@ class QuietStaleNotice extends StatelessWidget {
           ),
         ],
         if (failure != null)
-          QuietFailure(failure: failure, onRetry: onRetry)
+          QuietReadFailure(failure: failure, onRetry: onRetry)
         else ...[
           const SizedBox(height: 8),
           LinearProgressIndicator(semanticsLabel: l10n.loading),

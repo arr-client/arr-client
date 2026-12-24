@@ -5,8 +5,8 @@ import '../l10n/generated/ui_localizations.dart';
 import '../theme/cinema_colors.dart';
 import 'failure_message.dart';
 
-class QuietFailure extends StatelessWidget {
-  const QuietFailure({
+class QuietReadFailure extends StatelessWidget {
+  const QuietReadFailure({
     required this.failure,
     required this.onRetry,
     this.heading,

@@ -104,7 +104,7 @@ void main() {
       await _failed(tester, screens, 'book');
       await openAuthor(tester);
 
-      final failure = find.byType(QuietFailure);
+      final failure = find.byType(QuietReadFailure);
       expect(failure, findsOneWidget);
       expect(find.text('Retry books'), findsOneWidget);
       expect(find.textContaining('did not answer'), findsNothing);
@@ -131,7 +131,7 @@ void main() {
       await openAuthor(tester);
 
       final words = find.descendant(
-        of: find.byType(QuietFailure),
+        of: find.byType(QuietReadFailure),
         matching: find.byType(Text),
       );
       final message = tester.widget<Text>(words.first).data!;
@@ -150,7 +150,7 @@ void main() {
       await tester.tap(find.text('Retry books'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(QuietFailure), findsNothing);
+      expect(find.byType(QuietReadFailure), findsNothing);
       expect(find.text('Retry books'), findsNothing);
     });
 
@@ -163,7 +163,7 @@ void main() {
       await tester.tap(find.text('By series'));
       await tester.pumpAndSettle();
 
-      final failure = find.byType(QuietFailure);
+      final failure = find.byType(QuietReadFailure);
       expect(failure, findsOneWidget);
       expect(find.textContaining('The series could not be loaded.'), findsOne);
       expect(find.text('Retry series'), findsOneWidget);
@@ -181,7 +181,7 @@ void main() {
       await openBook(tester);
       await scrollTo(tester, find.text('Retry files'));
 
-      final failure = find.byType(QuietFailure);
+      final failure = find.byType(QuietReadFailure);
       expect(failure, findsOneWidget);
       _expectQuiet(
         tester,
@@ -201,7 +201,7 @@ void main() {
       await openAuthor(tester);
       await scrollTo(tester, find.text('Retry history'));
 
-      final failure = find.byType(QuietFailure);
+      final failure = find.byType(QuietReadFailure);
       expect(failure, findsOneWidget);
       expect(find.textContaining('History could not be loaded.'), findsOne);
       _expectQuiet(
@@ -217,7 +217,7 @@ void main() {
       await openBook(tester);
       await scrollTo(tester, find.text('Retry history'));
 
-      expect(find.byType(QuietFailure), findsOneWidget);
+      expect(find.byType(QuietReadFailure), findsOneWidget);
       expect(find.textContaining('History could not be loaded.'), findsOne);
     });
 
@@ -226,11 +226,11 @@ void main() {
       server.overrides['book'] = FakeReadarr.body('{}', status: 401);
       await openAuthor(tester);
 
-      expect(find.byType(QuietFailure), findsOneWidget);
+      expect(find.byType(QuietReadFailure), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
       expect(find.byIcon(Icons.error_outline), findsNothing);
       final words = find.descendant(
-        of: find.byType(QuietFailure),
+        of: find.byType(QuietReadFailure),
         matching: find.byType(Text),
       );
       expect(
@@ -260,7 +260,7 @@ void main() {
         find.text('Changes and searches wait until this is read again.'),
         findsOneWidget,
       );
-      expect(find.byType(QuietFailure), findsOneWidget);
+      expect(find.byType(QuietReadFailure), findsOneWidget);
       expect(find.byIcon(Icons.history), findsNothing);
       semantics.dispose();
     });
@@ -287,7 +287,7 @@ void main() {
       expect(find.byType(QuietStaleNotice), findsWidgets);
       expect(find.textContaining('Saved data from'), findsNothing);
       expect(find.textContaining('Read at'), findsWidgets);
-      expect(find.byType(QuietFailure), findsWidgets);
+      expect(find.byType(QuietReadFailure), findsWidgets);
     });
 
     testWidgets('only the books near the screen are built', (tester) async {
@@ -351,7 +351,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         final words = find.descendant(
-          of: find.byType(QuietFailure),
+          of: find.byType(QuietReadFailure),
           matching: find.byType(Text),
         );
         expectTextFits(words.first);
