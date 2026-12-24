@@ -96,6 +96,53 @@ void main() {
     });
   }
 
+  for (final (name, dark, black) in [
+    ('light', false, false),
+    ('dark', true, false),
+    ('true black', true, true),
+  ]) {
+    testWidgets('the failed approval check fits 320 dp at 100% and 300% '
+        'text, is a live region and has a 48 dp Retry, $name', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final home = await TabHarness.start(
+        tester,
+        size: const Size(320, 2400),
+        permissions: TabHarness.managing,
+        seed: (seerr) {
+          _seed(seerr);
+          seerr.boardFails = true;
+        },
+      );
+      await home.pump(tester, trueBlack: black, now: DateTime(2026, 12, 24));
+
+      const note = 'Could not check for requests waiting for approval';
+      for (final scale in [1.0, 3.0]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(tester.takeException(), isNull);
+        expectTextFits(find.text(note));
+        final retry = find.widgetWithText(TextButton, 'Retry').first;
+        expectTextFits(
+          find.descendant(of: retry, matching: find.text('Retry')),
+        );
+        final size = tester.getSize(retry);
+        expect(size.height, greaterThanOrEqualTo(48));
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(note)),
+          isSemantics(isLiveRegion: true),
+        );
+      }
+      await home.stop(tester);
+    });
+  }
+
   testWidgets('every poster reads as title, state and position', (
     tester,
   ) async {

@@ -78,7 +78,7 @@ class WaitingApprovalLine extends ConsumerWidget {
                   : () => _open(context, ref, provider, board),
             ),
           if (unread != null) ...[
-            _Row(text: strings.discoverWaitingUnread),
+            _Row(text: strings.discoverWaitingUnread, live: true),
             if (unread.readAt case final at?) ReadStamp(readAt: at),
             TextButton(
               onPressed: () => unawaited(reloadWaiting(ref, instanceId)),
@@ -117,9 +117,11 @@ class WaitingApprovalLine extends ConsumerWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.text, this.onTap});
+  const _Row({required this.text, this.onTap, this.live = false});
 
   final String text;
+
+  final bool live;
 
   final VoidCallback? onTap;
 
@@ -129,6 +131,7 @@ class _Row extends StatelessWidget {
     return Semantics(
       container: true,
       button: onTap != null,
+      liveRegion: live,
       label: text,
       excludeSemantics: true,
       onTap: onTap,
