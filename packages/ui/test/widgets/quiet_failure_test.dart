@@ -40,6 +40,31 @@ void main() {
     expect(find.byIcon(Icons.error_outline), findsNothing);
   });
 
+  testWidgets('a name that does not resolve has the cloud', (tester) async {
+    await tester.pumpWidget(
+      testApp(QuietFailure(failure: const DnsFailure(), onRetry: () {})),
+    );
+    expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+    expect(find.byIcon(Icons.info_outline), findsNothing);
+  });
+
+  for (final other in <ServiceFailure>[
+    const PermissionDenied(),
+    const ServerError(statusCode: 500),
+    const MalformedResponse(),
+    const OutcomeUnknown(),
+  ]) {
+    testWidgets('${other.runtimeType} has the info mark', (tester) async {
+      await tester.pumpWidget(
+        testApp(QuietFailure(failure: other, onRetry: () {})),
+      );
+      expect(find.byIcon(Icons.info_outline), findsOneWidget);
+      expect(find.byIcon(Icons.cloud_off), findsNothing);
+      expect(find.byIcon(Icons.lock_outline), findsNothing);
+      expect(find.byIcon(Icons.block), findsNothing);
+    });
+  }
+
   testWidgets('a forbidden account is a permission, not a sign-in', (
     tester,
   ) async {
