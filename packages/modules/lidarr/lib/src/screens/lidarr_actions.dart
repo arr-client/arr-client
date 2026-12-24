@@ -46,7 +46,6 @@ class LidarrActions extends ConsumerWidget {
     required this.target,
     required this.monitored,
     required this.isStale,
-    this.showAutomaticSearch = true,
     super.key,
   });
 
@@ -57,8 +56,6 @@ class LidarrActions extends ConsumerWidget {
   final bool monitored;
 
   final bool isStale;
-
-  final bool showAutomaticSearch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,8 +78,7 @@ class LidarrActions extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (showAutomaticSearch &&
-                sources.commands.supports(CommandAction.search, target))
+            if (sources.commands.supports(CommandAction.search, target))
               FilledButton.icon(
                 icon: const Icon(Icons.search),
                 label: Text(strings.automaticSearch),

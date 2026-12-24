@@ -165,7 +165,6 @@ class _AlbumBody extends ConsumerWidget {
               target: target,
               monitored: album.monitored,
               isStale: isStale,
-              showAutomaticSearch: false,
             ),
             if (overview != null && overview.isNotEmpty) ...[
               const SizedBox(height: 16),

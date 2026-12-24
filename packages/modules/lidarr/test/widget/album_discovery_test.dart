@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +31,20 @@ class _Pictures implements ArtworkLoader {
     final name = 'picture:${image.instancePath}';
     given.add(name);
     return AssetImage(name);
+  }
+}
+
+class _Held extends FakeLidarr {
+  final gate = Completer<void>();
+
+  @override
+  Future<Result<ServiceResponse, HttpError>> send(
+    ServiceRequest request,
+  ) async {
+    if (request.method == HttpMethod.get && request.path == 'api/v1/track') {
+      await gate.future;
+    }
+    return super.send(request);
   }
 }
 
@@ -128,7 +144,6 @@ void main() {
 
       expect(find.text('Missing'), findsOneWidget);
       expect(find.byIcon(ItemState.missing.stateIcon), findsWidgets);
-      expect(find.text('Search automatically'), findsNothing);
       expect(
         find.widgetWithText(FilledButton, 'Search for it'),
         findsOneWidget,
@@ -182,8 +197,9 @@ void main() {
       );
     });
 
-    testWidgets('says only Downloaded while the files are not read, and not '
-        'a quality they do not share', (tester) async {
+    testWidgets('names no quality when the files do not share one', (
+      tester,
+    ) async {
       _screen(tester, const Size(400, 1400));
       downloaded();
       final files = server.trackFiles.where((file) => file['albumId'] == 1);
@@ -196,16 +212,117 @@ void main() {
       expect(find.textContaining('Downloaded, '), findsNothing);
     });
 
-    testWidgets('is the day it comes out, in blue-grey with a clock, before '
-        'its release', (tester) async {
+    testWidgets('names no quality while the tracks are loading', (
+      tester,
+    ) async {
       _screen(tester, const Size(400, 1400));
-      missing();
-      byId(server.albums, 1)['releaseDate'] = '2999-03-05T00:00:00Z';
+      final held = named(_Held()) as _Held;
+      server = held;
+      screens = Screens(server: held);
+      downloaded();
+      await screens.open(
+        tester,
+        screens.harness.library.detailRoute(albumRef(1)),
+        settle: false,
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(find.text('Downloaded'), findsOneWidget);
+      expect(find.textContaining('Downloaded, '), findsNothing);
+      expect(find.byType(AlbumTrackRow), findsNothing);
+      held.gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Downloaded, MP3-320'), findsOneWidget);
+    });
+
+    testWidgets('names no quality while the tracks failed to load', (
+      tester,
+    ) async {
+      _screen(tester, const Size(400, 1400));
+      downloaded();
+      server.overrides['track'] = FakeLidarr.body('{}', status: 500);
       await open(tester);
 
-      expect(find.text('Comes out Mar 5'), findsOneWidget);
-      expect(find.byIcon(ItemState.unreleased.stateIcon), findsWidgets);
-      expect(_action, findsNothing);
+      expect(find.text('Downloaded'), findsOneWidget);
+      expect(find.textContaining('Downloaded, '), findsNothing);
+      expect(find.text('Retry tracks'), findsOneWidget);
+    });
+
+    testWidgets('is Search for it with the Partly downloaded chip when only '
+        'some tracks have files', (tester) async {
+      _screen(tester, const Size(400, 1400));
+      keepQueue(server, const {});
+      await open(tester);
+
+      expect(
+        server.trackFiles.where((file) => file['albumId'] == 1).length,
+        lessThan(server.tracks.where((t) => t['albumId'] == 1).length),
+      );
+      expect(find.text('Partly downloaded'), findsOneWidget);
+      expect(_action, findsOneWidget);
+      expect(find.textContaining('Downloaded'), findsNothing);
+    });
+
+    for (final day in ['2999-03-05T00:00:00Z', '2999-03-05T23:30:00Z']) {
+      testWidgets('is the day it comes out as written, $day, in blue-grey '
+          'with a clock, before its release', (tester) async {
+        _screen(tester, const Size(400, 1400));
+        missing();
+        byId(server.albums, 1)['releaseDate'] = day;
+        await open(tester);
+
+        expect(find.text('Comes out Mar 5'), findsOneWidget);
+        expect(find.byIcon(ItemState.unreleased.stateIcon), findsWidgets);
+        expect(_action, findsNothing);
+      });
+    }
+
+    testWidgets('leaves Search automatically below the tracks for every '
+        'state, off on saved data', (tester) async {
+      _screen(tester, const Size(400, 3000));
+      final automatic = find.widgetWithText(
+        FilledButton,
+        'Search automatically',
+      );
+      for (final prepare in <void Function()>[
+        downloaded,
+        () => server.queue.forEach(makeHealthy),
+        () {
+          missing();
+          byId(server.albums, 1)['releaseDate'] = '2999-03-05T00:00:00Z';
+        },
+        missing,
+      ]) {
+        server = named();
+        screens = Screens(server: server);
+        prepare();
+        await open(tester);
+
+        expect(automatic, findsOneWidget);
+        expect(tester.widget<FilledButton>(automatic).onPressed, isNotNull);
+        expect(
+          tester.getTopLeft(automatic).dy,
+          greaterThan(tester.getBottomLeft(_rows.last).dy),
+        );
+        await tester.tap(automatic);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(sentBody(server.writes.single), {
+          'name': 'AlbumSearch',
+          'albumIds': [1],
+        });
+      }
+
+      server = named();
+      screens = Screens(server: server);
+      downloaded();
+      await open(tester);
+      await screens.back(tester);
+      server.goOffline();
+      await open(tester);
+      expect(tester.widget<FilledButton>(automatic).onPressed, isNull);
     });
 
     testWidgets('is off while the page shows saved data', (tester) async {

@@ -50,11 +50,11 @@ against one.
   of itself, then its title, type and year, its artist as a button, and one action by state: **Search for it**
   while it is missing (it sends the album search and says the server took it; it is off while the page shows
   saved data), a quiet "Downloading" line, "Downloaded, FLAC" with a check (the quality only when every file
-  has it), or "Comes out 5 Mar", each with an icon and a word. The tracks come next, by disc, as a numbered list
+  has it), or "Comes out Mar 5", each with an icon and a word. The tracks come next, by disc, as a numbered list
   with the length and a small state icon (a screen reader says the state in words); tap a track that has a file
   to open its card (quality, size, **Change quality**, delete) and tap again to close it. Below them are the
-  files ("N of M tracks on disk" with a bar and the quality upgrade line), the monitored switch and **Interactive
-  search**, the overview, the genres, rating, total length, size, the edition in use, a button for each link to
+  files ("N of M tracks on disk" with a bar and the quality upgrade line), the monitored switch, **Search automatically** (for every album, whatever
+  its state) and **Interactive search**, the overview, the genres, rating, total length, size, the edition in use, a button for each link to
   another site (what the server does not send is left out), and its history. With third-party artwork off the
   cover is a plain placeholder and the app asks for no picture.
 - **Below the quality cutoff.** When at least one track file of the album is below the quality cutoff,
