@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:core/src/background/notification_engine.dart';
+import 'package:core/src/background/notification_event_type.dart';
 import 'package:core/src/instances/auth_kind.dart';
 import 'package:core/src/instances/instance_link_type.dart';
+import 'package:core/src/logging/diagnostic_log.dart';
 import 'package:core/src/models/item_state.dart';
 import 'package:core/src/models/media_kind.dart';
 import 'package:core/src/preferences/app_theme_mode.dart';
@@ -63,7 +66,7 @@ void main() {
         );
       final database = AppDatabase(schema.newConnection());
       addTearDown(database.close);
-      await verifier.migrateAndValidate(database, 6);
+      await verifier.migrateAndValidate(database, 7);
 
       final profiles = await database.select(database.profiles).get();
       final instances = await database.select(database.instances).get();
@@ -89,7 +92,7 @@ void main() {
       );
       final database = AppDatabase(schema.newConnection());
       addTearDown(database.close);
-      await verifier.migrateAndValidate(database, 6);
+      await verifier.migrateAndValidate(database, 7);
 
       final row = await database.select(database.appPreferences).getSingle();
       expect(row.trueBlack, isTrue);
@@ -106,7 +109,7 @@ void main() {
       );
       final database = AppDatabase(schema.newConnection());
       addTearDown(database.close);
-      await verifier.migrateAndValidate(database, 6);
+      await verifier.migrateAndValidate(database, 7);
 
       final row = await database.select(database.appPreferences).getSingle();
       expect(row.trueBlack, isTrue);
@@ -457,6 +460,137 @@ void main() {
       Timer(const Duration(milliseconds: 500), () => holder.execute('COMMIT'));
 
       expect(await read, isEmpty);
+    });
+  });
+
+  group('the trouble notifications', () {
+    const troubleKinds = ['downloadProblem', 'healthIssue', 'failedRequest'];
+    const contentKinds = ['imported', 'pendingRequest', 'ownRequestUpdate'];
+
+    Future<(SchemaVerifier, InitializedSchema)> upgradable() async {
+      final verifier = SchemaVerifier(GeneratedHelper());
+      final schema = await verifier.schemaAt(6);
+      schema.rawDatabase.execute(
+        "INSERT INTO profiles (id, name) VALUES ('home', 'Home')",
+      );
+      for (final id in ['shows', 'films']) {
+        schema.rawDatabase.execute(
+          'INSERT INTO instances (id, profile_id, name, service_type, url, '
+          "auth_kind, created_at, updated_at) VALUES ('$id', 'home', "
+          "'$id', 'sonarr', 'http://nas.test/$id', 'apiKey', "
+          "'2026-01-02T03:04:05.000Z', '2026-01-02T03:04:05.000Z')",
+        );
+        for (final kind in [...troubleKinds, ...contentKinds]) {
+          schema.rawDatabase.execute(
+            'INSERT INTO notification_subscriptions (instance_id, '
+            "event_type, enabled) VALUES ('$id', '$kind', 1)",
+          );
+        }
+      }
+      return (verifier, schema);
+    }
+
+    Future<Map<String, bool>> stored(AppDatabase database, String id) async => {
+      for (final row in await (database.select(
+        database.notificationSubscriptions,
+      )..where((row) => row.instanceId.equals(id))).get())
+        row.eventType: row.enabled,
+    };
+
+    test('are switched off by the upgrade from version 6, once', () async {
+      final (verifier, schema) = await upgradable();
+      final database = AppDatabase(schema.newConnection());
+      addTearDown(database.close);
+      await verifier.migrateAndValidate(database, 7);
+
+      for (final id in ['shows', 'films']) {
+        final kinds = await stored(database, id);
+        expect(kinds.keys, unorderedEquals([...troubleKinds, ...contentKinds]));
+        for (final kind in troubleKinds) {
+          expect(kinds[kind], isFalse, reason: kind);
+        }
+        for (final kind in contentKinds) {
+          expect(kinds[kind], isTrue, reason: kind);
+        }
+      }
+    });
+
+    test('are not switched off again by the next start', () async {
+      final (_, schema) = await upgradable();
+      final directory = Directory.systemTemp.createTempSync('trouble');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final file = File('${directory.path}/app.db');
+      schema.rawDatabase.execute("VACUUM INTO '${file.path}'");
+
+      final first = AppDatabase(NativeDatabase(file));
+      expect((await stored(first, 'shows'))['healthIssue'], isFalse);
+      await (first.update(first.notificationSubscriptions)..where(
+            (row) =>
+                row.instanceId.equals('shows') &
+                row.eventType.equals('healthIssue'),
+          ))
+          .write(
+            const NotificationSubscriptionsCompanion(enabled: Value(true)),
+          );
+      await first.close();
+
+      final second = AppDatabase(NativeDatabase(file));
+      addTearDown(second.close);
+      expect((await stored(second, 'shows'))['healthIssue'], isTrue);
+      expect((await stored(second, 'shows'))['downloadProblem'], isFalse);
+    });
+
+    test('are off for a new subscription row', () async {
+      final database = _inMemory();
+      addTearDown(database.close);
+      await database.customStatement(
+        "INSERT INTO profiles (id, name) VALUES ('home', 'Home')",
+      );
+      await database.customStatement(
+        'INSERT INTO instances (id, profile_id, name, service_type, url, '
+        "auth_kind, created_at, updated_at) VALUES ('shows', 'home', "
+        "'Shows', 'sonarr', 'http://nas.test/shows', 'apiKey', "
+        "'2026-01-02T03:04:05.000Z', '2026-01-02T03:04:05.000Z')",
+      );
+      await database
+          .into(database.notificationSubscriptions)
+          .insert(
+            NotificationSubscriptionsCompanion.insert(
+              instanceId: 'shows',
+              eventType: 'healthIssue',
+            ),
+          );
+
+      expect(await stored(database, 'shows'), {'healthIssue': false});
+    });
+
+    test('are not read by the engine after the upgrade', () async {
+      final (verifier, schema) = await upgradable();
+      final database = AppDatabase(schema.newConnection());
+      addTearDown(database.close);
+      await verifier.migrateAndValidate(database, 7);
+
+      final engine = NotificationEngine(
+        database: database,
+        log: DiagnosticLog(),
+      );
+
+      expect(await engine.subscribed('shows'), {
+        NotificationEventType.imported,
+        NotificationEventType.pendingRequest,
+        NotificationEventType.ownRequestUpdate,
+      });
+      final watched = await engine.watchSubscriptions().first;
+      expect(
+        watched['films'],
+        isNot(
+          anyOf(
+            contains(NotificationEventType.downloadProblem),
+            contains(NotificationEventType.healthIssue),
+            contains(NotificationEventType.failedRequest),
+          ),
+        ),
+      );
     });
   });
 }
