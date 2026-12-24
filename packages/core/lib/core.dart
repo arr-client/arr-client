@@ -216,6 +216,7 @@ export 'src/module/capabilities/system_reports.dart';
 export 'src/module/capabilities/torrent_board_entry.dart';
 export 'src/module/capabilities/torrent_client_overview.dart';
 export 'src/module/capabilities/unmapped_files_entry.dart';
+export 'src/module/capabilities/unmonitored_albums.dart';
 export 'src/module/capabilities/wanted_provider.dart';
 export 'src/module/capability.dart';
 export 'src/module/capability_kind.dart';

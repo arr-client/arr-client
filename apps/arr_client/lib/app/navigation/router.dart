@@ -8,6 +8,7 @@ import '../../features/activity/manual_import/manual_import_screen.dart';
 import '../../features/activity/queue/queue_details_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
 import '../../features/discover/discover_page.dart';
+import '../../features/discover/music_genre_page.dart';
 import '../../features/home/service_page.dart';
 import '../../features/import_existing/import_screen.dart';
 import '../../features/import_lists/import_lists_screen.dart';
@@ -93,6 +94,19 @@ GoRouter createRouter(ModuleRegistry modules) {
                       final id = state.pathParameters['instanceId'] ?? '';
                       return DiscoverPage(key: ValueKey(id), instanceId: id);
                     },
+                    routes: [
+                      GoRoute(
+                        path: serviceDiscoverGenrePath,
+                        builder: (context, state) => MusicGenrePage(
+                          key: ValueKey((
+                            state.pathParameters['instanceId'],
+                            state.uri.queryParameters['name'],
+                          )),
+                          instanceId: state.pathParameters['instanceId'] ?? '',
+                          genre: state.uri.queryParameters['name'] ?? '',
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

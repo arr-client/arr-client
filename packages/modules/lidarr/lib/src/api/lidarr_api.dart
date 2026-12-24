@@ -72,6 +72,9 @@ final class LidarrApi {
   ServiceResult<List<JsonObject>> albums(int artistId) =>
       shared.read('album', asObjects, query: _ofArtist(artistId));
 
+  ServiceResult<List<JsonObject>> allAlbums() =>
+      shared.read('album', asObjects);
+
   ServiceResult<Map<String, int>> albumTypeCounts() async {
     switch (await _http.send(
       ServiceRequest(HttpMethod.get, '$_apiPath/album'),
