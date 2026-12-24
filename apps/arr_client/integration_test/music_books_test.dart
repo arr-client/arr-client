@@ -1252,7 +1252,6 @@ extension on AppHarness {
 
   Future<void> showAlbumRows(LidarrLocalizations lidarr) async {
     final list = find.text(lidarr.albumsShowList);
-    await waitFor(list);
     await reveal(list);
     await tap(list);
   }
