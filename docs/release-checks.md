@@ -2718,9 +2718,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 38 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 39 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **New books fact**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Books below the cutoff**, **Series of a book**.
+1. **Readarr page**, **Books page rails**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **New books fact**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Books below the cutoff**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2742,6 +2742,14 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   it), Upcoming books with covers, Downloading now with live progress, Recently added, This week, Your
   books and the shortcuts. A part that fails says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
+- [ ] **Books page rails.** Open the Readarr tile on Home with new books and releases to come. Expect the page
+  to start with **Recently added** (books that arrived in the last 14 days) and **Coming soon** as rows of
+  covers, each cover with a corner chip that has an icon and a word and a line under the title; a row with
+  nothing in it is left out; there is no Needs attention block (a stuck download and a server error are on
+  the Service health page in Settings). **See all** opens the library or the calendar. Turn the server off
+  and pull down: the rows stay with a dim dot and "Read at" and the reason in words, with **Retry**. With
+  third-party artwork off the covers are typographic tiles and the capture shows no image request. Themes:
+  [ ], [ ], [ ]. TalkBack: [ ] (each cover read as title, state, line and place). 200%: [ ]. 300%: [ ].
 - [ ] **Missing shelf.** With a Readarr that has released books it does not have, open its page. Expect a
   Missing block after Downloading now with up to 8 red cards (portrait cover, "Author - Book", the series
   when known, the release year, the word Missing), the total, and **See all missing** opening Wanted. Tap
