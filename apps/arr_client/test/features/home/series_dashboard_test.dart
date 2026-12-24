@@ -8,7 +8,7 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../activity/queue/support.dart' show entry;
-import 'service_tiles_test.dart' show location, noon, tapTile, tile;
+import 'services_strip_test.dart' show location, noon, tapTile, tile;
 import 'support.dart';
 
 const _offers = {
@@ -35,7 +35,7 @@ Future<HomeHarness> _open(
     offers: _offers,
   );
   seed?.call(home);
-  await home.pump(tester, overview: false, textScale: textScale);
+  await home.pump(tester, textScale: textScale);
   await tapTile(tester, open);
   await tester.pumpAndSettle();
   return home;

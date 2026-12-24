@@ -10,7 +10,7 @@ import 'package:ui/testing/accessibility.dart';
 
 import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry;
-import 'service_tiles_test.dart' show location, noon, tapTile;
+import 'services_strip_test.dart' show location, noon, tapTile;
 import 'support.dart';
 
 const _offers = {
@@ -44,12 +44,7 @@ Future<HomeHarness> _open(
     offers: _offers,
   );
   seed?.call(home);
-  await home.pump(
-    tester,
-    overview: false,
-    textScale: textScale,
-    trueBlack: trueBlack,
-  );
+  await home.pump(tester, textScale: textScale, trueBlack: trueBlack);
   home.server('Music').held = hold;
   await tapTile(tester, 'Music');
   if (settled) {

@@ -1,8 +1,8 @@
 # Service tiles on Home
 
-Being replaced: since 2026-12-19 Home is a discovery feed and the tiles become a quiet strip; see
+Replaced: since discovery-first slice 6 Home is the Tonight feed with a quiet services strip at the bottom and has no tiles; see
 [discovery-first.md](discovery-first.md) and [alert-inventory.md](alert-inventory.md). This page
-describes what is built until those slices land.
+is kept as the record of what the tiles were.
 
 Home opens on a choice of service: one tile for each enabled instance of the
 active profile, in the profile's order. The overview that Home had before (the

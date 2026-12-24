@@ -7,7 +7,6 @@ import 'package:ui/ui.dart';
 import '../activity/queue/queue_controller.dart';
 import '../calendar/today.dart';
 import 'refresh_home.dart';
-import 'requests_data.dart';
 
 const homeReturnInterval = Duration(seconds: 10);
 
@@ -15,15 +14,6 @@ class HomeFreshness extends ConsumerStatefulWidget {
   const HomeFreshness({required this.child, super.key});
 
   final Widget child;
-
-  static void readRequestsOnReturn(
-    BuildContext context,
-    HomeRequests which,
-    String instanceId,
-  ) => context.findAncestorStateOfType<_HomeFreshnessState>()?._left.add((
-    which: which,
-    instanceId: instanceId,
-  ));
 
   @override
   ConsumerState<HomeFreshness> createState() => _HomeFreshnessState();
@@ -36,8 +26,6 @@ class _HomeFreshnessState extends ConsumerState<HomeFreshness> {
 
   final _reading = <String>{};
   final _again = <String>{};
-
-  final _left = <({HomeRequests which, String instanceId})>{};
 
   var _away = false;
   var _first = true;
@@ -87,7 +75,7 @@ class _HomeFreshnessState extends ConsumerState<HomeFreshness> {
         ShellCurrent.of(context) && (ModalRoute.isCurrentOf(context) ?? true);
     final first = _first;
     _first = false;
-    if (!visible || (!onTop && _left.isNotEmpty)) {
+    if (!visible) {
       _away = true;
     } else if (onTop && (first || _away)) {
       _away = false;
@@ -96,12 +84,9 @@ class _HomeFreshnessState extends ConsumerState<HomeFreshness> {
   }
 
   void _shown({required bool first}) {
-    final left = {..._left};
-    _left.clear();
     final now = ref.read(clockProvider)();
     final last = _readAt;
     if (last != null && now.difference(last).abs() < homeReturnInterval) {
-      if (left.isNotEmpty) scheduleMicrotask(() => _readRequests(left));
       return;
     }
     _readAt = now;
@@ -109,17 +94,6 @@ class _HomeFreshnessState extends ConsumerState<HomeFreshness> {
     scheduleMicrotask(() {
       if (mounted) unawaited(reloadHome(ref));
     });
-  }
-
-  void _readRequests(Set<({HomeRequests which, String instanceId})> left) {
-    if (!mounted) return;
-    for (final (:which, :instanceId) in left) {
-      unawaited(
-        ref
-            .read(homeRequestsProvider(which).notifier)
-            .reload(instanceId: instanceId),
-      );
-    }
   }
 
   @override

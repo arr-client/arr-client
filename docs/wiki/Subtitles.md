@@ -197,7 +197,7 @@ example a candidate it no longer holds). The app then says that Bazarr took the 
 not mean it worked, and offers **Check Tasks**: the tasks page lists the last failed and completed
 jobs. The app does not match a failed job to a title; it lists the jobs.
 
-- **Home** has a tile for Bazarr and a page behind it. The tile and the page count the movies and
+- **Home** has a Bazarr item in the services strip, and a page behind it. The page counts the movies and
   the episodes that lack a subtitle, in words and with an icon (orange while there are some, green
   when there are none). The page also names the versions of Sonarr and Radarr that Bazarr is
   connected to, or says "not connected", and shows what Bazarr reports as a problem, such as a
@@ -207,8 +207,7 @@ jobs. The app does not match a failed job to a title; it lists the jobs.
 - The Bazarr page also has a **Subtitle providers** block: how many providers are **Active** (green,
   check), **Throttled** (orange, pause icon) and **Not working** (red, error icon), and **Status
   unknown** when Bazarr does not say. It reads "All 3 providers active" only while the read is
-  current. A tile opens the providers list. The Home tile adds a line such as "2 providers
-  throttled" only when something is throttled or not working and the read is under a minute old. If the providers could not be read
+  current. A tile opens the providers list. Home shows nothing of them. If the providers could not be read
   the page says so with **Retry**, the counts of titles stay, and an old count shows its age and is
   never called "all active". The wait of a throttled provider is on the providers list, not here.
 

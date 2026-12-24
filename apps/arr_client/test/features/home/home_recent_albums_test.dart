@@ -1,6 +1,5 @@
 library;
 
-import 'package:arr_client/features/calendar/calendar_tiles.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,8 +7,7 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
-import '../activity/queue/support.dart' show step;
-import 'service_tiles_test.dart' show noon, tapTile;
+import 'services_strip_test.dart' show noon, tapTile;
 import 'support.dart';
 
 const _offers = {
@@ -82,115 +80,60 @@ Future<HomeHarness> _page(
   home.server('Music')
     ..importCoverage = coverage
     ..importInterruption = interruption;
-  await home.pump(tester, overview: false, trueBlack: trueBlack);
+  await home.pump(tester, trueBlack: trueBlack);
   await tapTile(tester, 'Music');
   await tester.pumpAndSettle();
   return home;
 }
 
 void main() {
-  group('Home, Recently added', () {
-    testWidgets('says the list is cut short when the read hit its limit', (
+  group('Home, New music', () {
+    testWidgets('puts the albums in the New music rail as square cards', (
       tester,
     ) async {
       final home = await _home(tester, coverage: ImportCoverage.capped);
 
-      expect(find.text(_capped), findsOneWidget);
-      expect(find.text('Artist - Album 3'), findsOneWidget);
+      expect(find.text('New music'), findsOneWidget);
+      expect(find.text('Artist - Album 3'), findsWidgets);
+      expect(find.text(_capped), findsNothing);
+      final card = tester.getSize(find.byType(PosterCard).first);
+      expect(card.width, 104);
       await home.stop(tester);
     });
 
-    testWidgets('says nothing of the sort when the read was complete', (
+    testWidgets('keeps the albums read when a later page failed', (
       tester,
     ) async {
-      final home = await _home(tester, coverage: ImportCoverage.complete);
-
-      expect(find.textContaining('Older albums are not shown'), findsNothing);
-      expect(find.text('Artist - Album 3'), findsOneWidget);
-      await home.stop(tester);
-    });
-
-    testWidgets('says nothing of the sort for a service that reads one page', (
-      tester,
-    ) async {
-      final home = await _home(tester);
-
-      expect(find.textContaining('Older albums are not shown'), findsNothing);
-      await home.stop(tester);
-    });
-
-    testWidgets('names the one count of a single album', (tester) async {
-      final home = await _home(
-        tester,
-        albums: 1,
-        coverage: ImportCoverage.capped,
-      );
-
-      expect(
-        find.text('Showing the latest album. Older albums are not shown.'),
-        findsOneWidget,
-      );
-      await home.stop(tester);
-    });
-
-    testWidgets('keeps the albums read and offers Retry when a later page '
-        'failed', (tester) async {
       final home = await _home(
         tester,
         coverage: ImportCoverage.interrupted,
         interruption: const ServerError(statusCode: 500),
       );
 
-      expect(find.text('Artist - Album 1'), findsOneWidget);
-      expect(find.text('Artist - Album 3'), findsOneWidget);
-      expect(find.text(_capped), findsOneWidget);
-      expect(find.text('Nothing has been added yet.'), findsNothing);
-      final retry = find.widgetWithText(TextButton, 'Retry');
-      expect(retry, findsOneWidget);
-
-      final server = home.server('Music');
-      final before = server.recentReads;
-      server
-        ..importCoverage = ImportCoverage.complete
-        ..importInterruption = null;
-      await tester.tap(retry);
-      await step(tester);
-
-      expect(server.recentReads, before + 1);
-      expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
-      expect(find.text(_capped), findsNothing);
-      expect(find.text('Artist - Album 3'), findsOneWidget);
+      expect(find.text('Artist - Album 1'), findsWidgets);
+      expect(find.text('Artist - Album 3'), findsWidgets);
+      expect(find.text('Nothing to show yet'), findsNothing);
       await home.stop(tester);
     });
 
-    testWidgets('builds only the rows it shows, with many albums read', (
-      tester,
-    ) async {
-      final home = await _home(
-        tester,
-        albums: 40,
-        coverage: ImportCoverage.capped,
-      );
+    testWidgets(
+      'builds only the cards near the screen, with many albums read',
+      (tester) async {
+        final home = await _home(
+          tester,
+          albums: 40,
+          coverage: ImportCoverage.capped,
+          size: const Size(320, 500),
+        );
 
-      expect(find.byType(ImportTile, skipOffstage: false), findsNWidgets(5));
-      expect(
-        find.text(
-          'Showing the latest 5 albums. Older albums are not shown.',
-          skipOffstage: false,
-        ),
-        findsOneWidget,
-      );
-      await home.stop(tester);
-    });
-
-    testWidgets('reads the note aloud as one label', (tester) async {
-      final semantics = tester.ensureSemantics();
-      final home = await _home(tester, coverage: ImportCoverage.capped);
-
-      expect(find.bySemanticsLabel(_capped), findsOneWidget);
-      semantics.dispose();
-      await home.stop(tester);
-    });
+        final built = tester
+            .widgetList(find.byType(PosterCard, skipOffstage: false))
+            .length;
+        expect(built, greaterThan(0));
+        expect(built, lessThan(20));
+        await home.stop(tester);
+      },
+    );
   });
 
   group('Music page, Recently added', () {
@@ -236,9 +179,7 @@ void main() {
         coverage: ImportCoverage.capped,
       );
 
-      final built = tester
-          .widgetList(find.byType(PosterCard, skipOffstage: false))
-          .length;
+      final built = tester.widgetList(pageCards()).length;
       expect(built, greaterThan(0));
       expect(built, lessThan(10));
       await home.stop(tester);
@@ -286,8 +227,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
 
         expect(tester.takeException(), isNull);
-        expectTextFits(find.text(_capped));
-        expectTextFits(find.text('Artist - Album 1'));
+        if (!onHome) expectTextFits(find.text(_capped));
       }
       await expectAccessibleThroughout(
         tester,

@@ -11,7 +11,6 @@ import 'dashboard/missing_board_data.dart';
 import 'dashboard/request_board_data.dart';
 import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
-import 'requests_data.dart';
 
 Future<void> refreshHome(WidgetRef ref) =>
     Future.wait([ref.read(queueProvider.notifier).refresh(), reloadHome(ref)]);
@@ -21,8 +20,6 @@ Future<void> reloadHome(WidgetRef ref) {
   return Future.wait([
     ref.read(calendarEventsProvider(upcomingRange(today)).notifier).reload(),
     reloadImports(ref),
-    for (final which in HomeRequests.values)
-      ref.read(homeRequestsProvider(which).notifier).reload(),
     reloadBoardCounts(ref),
   ]);
 }

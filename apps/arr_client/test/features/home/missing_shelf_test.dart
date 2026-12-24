@@ -12,7 +12,7 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
-import 'service_tiles_test.dart' show location, noon, tapTile;
+import 'services_strip_test.dart' show location, noon, tapTile;
 import 'support.dart';
 
 const _offers = {
@@ -83,7 +83,6 @@ Future<HomeHarness> _open(
   }
   await home.pump(
     tester,
-    overview: false,
     textScale: textScale,
     trueBlack: trueBlack,
     overrides: [?spy?.override],

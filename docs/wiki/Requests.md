@@ -138,18 +138,18 @@ older than 2.6 cannot narrow by type, and Jellyseerr older than 2.2 cannot list 
 controls are not offered there. If a server rejects a choice, the screen says so and offers **Show all
 requests**.
 
-## The Seerr page and tile
+## The Seerr page
 
-The Seerr page and its tile on Home count the requests in words with icons: waiting for approval (orange),
+The Seerr page counts the requests in words with icons: waiting for approval (orange),
 approved or processing (purple), available (green), declined and failed (red). An account that may see
 every request gets the numbers of the whole server; any other account gets the numbers of its own
 requests, and the page says which. An account that approves requests is warned while some wait. An
 account that may view issues also sees how many issues are open (orange, with an alert icon): for an
 account that sees every issue that is the number on the whole server, and for an account that sees only the
-issues it reported the page and the tile say "your issues" and count only those. An account that may not
+issues it reported the page says "your issues" and count only those. An account that may not
 see issues sees no such count, and if the count cannot be read the rest of the page stays as it is. The page
 also shows your request quota and opens Requests, Issues and Discover. If Seerr cannot reach one of its
-Radarr or Sonarr servers, the page and the tile show a warning with the server's name (only Seerr
+Radarr or Sonarr servers, the page shows a warning with the server's name (only Seerr
 reports this, and only when its own list of quality profiles has just been emptied, for example right after Seerr restarts; Overseerr and Jellyseerr never do). No notification is offered for it.
 
 Seerr can also notify you; see [Notifications](Notifications).

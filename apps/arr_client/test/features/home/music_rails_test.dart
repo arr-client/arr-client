@@ -12,7 +12,7 @@ import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry;
-import 'service_tiles_test.dart' show location, noon, tapTile;
+import 'services_strip_test.dart' show location, noon, tapTile;
 import 'support.dart';
 
 const _offers = {
@@ -117,7 +117,6 @@ Future<HomeHarness> _open(
   }
   await home.pump(
     tester,
-    overview: false,
     textScale: textScale,
     trueBlack: trueBlack,
     overrides: [?spy?.override],
@@ -133,10 +132,7 @@ Future<HomeHarness> _open(
 }
 
 Finder _card(String title) => find
-    .ancestor(
-      of: find.text(title, skipOffstage: false),
-      matching: find.byType(PosterCard, skipOffstage: false),
-    )
+    .ancestor(of: find.text(title, skipOffstage: false), matching: pageCards())
     .first;
 
 Future<void> _finish(WidgetTester tester, HomeHarness home) async {
@@ -349,9 +345,7 @@ void main() {
       },
     );
 
-    final built = tester
-        .widgetList(find.byType(PosterCard, skipOffstage: false))
-        .length;
+    final built = tester.widgetList(pageCards()).length;
     expect(built, greaterThan(0));
     expect(built, lessThan(20));
     expect(find.text('Artist - Album 20', skipOffstage: false), findsNothing);

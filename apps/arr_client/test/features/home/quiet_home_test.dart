@@ -87,7 +87,6 @@ void main() {
   Future<TestApp> start(
     WidgetTester tester, {
     Size size = const Size(400, 2400),
-    bool overview = false,
     List<FakeModule> extra = const [],
   }) async {
     usePhone(tester, size);
@@ -118,10 +117,6 @@ void main() {
         message: 'Indexers are down',
       ),
     ];
-    if (overview) {
-      final profile = await app.activeProfile;
-      await app.services.preferences.saveHomeView(profile, HomeView.overview);
-    }
     return app;
   }
 
@@ -159,22 +154,13 @@ void main() {
 
   group('Home, with services in trouble', () {
     testWidgets('has no band, banner, badge, trouble counter or health '
-        'section on the tiles', (tester) async {
+        'section in the feed or the services strip', (tester) async {
       final app = await start(tester);
       await app.add(attic, 'Attic');
       await show(app, tester);
 
       expect(find.text('Films'), findsWidgets);
-      expectQuiet();
-      await app.stop(tester);
-    });
-
-    testWidgets('has none of them on the Overview either', (tester) async {
-      final app = await start(tester, overview: true);
-      await app.add(attic, 'Attic');
-      await show(app, tester);
-
-      expect(find.text('Services'), findsWidgets);
+      expect(find.text('Your services'), findsOneWidget);
       expectQuiet();
       await app.stop(tester);
     });
@@ -226,7 +212,7 @@ void main() {
       expect(find.text('Attic is not reachable'), findsOneWidget);
       expect(find.text('No answer'), findsOneWidget);
       expect(find.text('Not reachable'), findsOneWidget);
-      expect(find.byIcon(Icons.cloud_off_outlined), findsNWidgets(2));
+      expect(find.byIcon(Icons.cloud_off_outlined), findsNWidgets(1));
       expect(find.text('Review certificate'), findsNothing);
 
       await tester.tap(find.text('Attic is not reachable'));
@@ -276,10 +262,10 @@ void main() {
       await app.stop(tester);
     });
 
-    testWidgets('is also said by the Overview, in the list of services', (
+    testWidgets('is also said by the services strip, with a dot and in words', (
       tester,
     ) async {
-      final app = await start(tester, overview: true);
+      final app = await start(tester);
       await app.add(attic, 'Attic');
       await show(app, tester);
 
@@ -435,30 +421,22 @@ void main() {
   });
 
   group('at 320 dp', () {
-    for (final overview in [false, true]) {
-      for (final scale in [for (var step = 4; step <= 12; step++) step / 4]) {
-        testWidgets(
-          '${overview ? 'the Overview' : 'the tiles'} fit and read at '
-          '${scale * 100}% text',
-          (tester) async {
-            useTextScale(tester, scale);
-            final app = await start(
-              tester,
-              size: const Size(narrowWidth, 640),
-              overview: overview,
-            );
-            await app.add(attic, 'Attic');
-            await app.add(cellar, 'Cellar');
-            await app.add(vault, 'Vault');
-            await app.addProfile('Away');
-            await show(app, tester);
+    for (final scale in [for (var step = 4; step <= 12; step++) step / 4]) {
+      testWidgets('the feed fits and reads at ${scale * 100}% text', (
+        tester,
+      ) async {
+        useTextScale(tester, scale);
+        final app = await start(tester, size: const Size(narrowWidth, 640));
+        await app.add(attic, 'Attic');
+        await app.add(cellar, 'Cellar');
+        await app.add(vault, 'Vault');
+        await app.addProfile('Away');
+        await show(app, tester);
 
-            expect(tester.takeException(), isNull);
-            await expectAccessibleThroughout(tester, pages: 150);
-            await app.stop(tester);
-          },
-        );
-      }
+        expect(tester.takeException(), isNull);
+        await expectAccessibleThroughout(tester, pages: 150);
+        await app.stop(tester);
+      });
     }
   });
 }

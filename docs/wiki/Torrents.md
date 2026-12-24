@@ -4,16 +4,17 @@ A qBittorrent service has a **Torrents** button on its page (Home, then the serv
 every torrent qBittorrent has. It is read only: the app does not pause, remove or add a torrent,
 change a limit, a category or a tag, or touch qBittorrent's settings.
 
-## The service page and the Home tile
+## The service page
 
-The tile of a qBittorrent service on Home, and its page, count the torrents in words and icons:
+The page of a qBittorrent service counts the torrents in words and icons:
 purple for downloading, green for completed or seeding, orange for stalled and for paused or
 stopped, red for an error. They show the download and upload speed, the speed limits qBittorrent
 has set (as numbers; the app cannot change them), whether qBittorrent is connected, firewalled or
 disconnected, the free disk space, the totals it has downloaded and uploaded, and the share ratio.
-**Firewalled**, **Disconnected** and free space under 5 GiB are warnings: the tile turns to
-Warning, and they appear under Health and Disk space on Home. No notification is sent for them.
-Everything comes from the same read as the Torrents screen, so it costs no extra request. While the page, or the qBittorrent tile and counters on Home, is on screen and the app is in front, that read repeats about every 4 seconds (up to 30 seconds after a failure), so the counts and speeds stay current and the graph below gets a reading each time.
+**Firewalled**, **Disconnected** and free space under 5 GiB are warnings: they appear on the page and
+on the Service health page. No notification is sent for them. Home shows no counts of qBittorrent;
+its strip item only says when you need to sign in again.
+Everything comes from the same read as the Torrents screen, so it costs no extra request. While the page is on screen and the app is in front, that read repeats about every 4 seconds (up to 30 seconds after a failure), so the counts and speeds stay current and the graph below gets a reading each time.
 
 Under the counts, **Speed over the last minutes** draws two lines of what the app read while the page
 was open, up to the last 10 minutes: download as a solid line in purple with a down arrow, upload as a
