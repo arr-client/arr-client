@@ -383,6 +383,59 @@ void main() {
     });
   });
 
+  group('square covers', () {
+    Widget rail({bool square = true}) => PosterRail(
+      title: 'New for you',
+      itemCount: 3,
+      square: square,
+      itemBuilder: (context, index, width) => PosterCard(
+        kind: MediaKind.album,
+        images: const [],
+        artwork: null,
+        title: 'Album $index',
+        width: width,
+        square: square,
+        chip: const PosterChip(
+          icon: Icons.check_circle,
+          label: 'Downloaded',
+          color: Color(0xFF00AA00),
+        ),
+      ),
+    );
+
+    testWidgets('a square cover is as tall as it is wide', (tester) async {
+      useScreenSize(tester, narrowWidth);
+      await tester.pumpWidget(_page(rail()));
+      final cover = tester.getSize(find.byType(ArtworkPoster).first);
+      expect(cover.width, 104);
+      expect(cover.height, 104);
+    });
+
+    testWidgets('a poster is still two thirds', (tester) async {
+      useScreenSize(tester, narrowWidth);
+      await tester.pumpWidget(_page(rail(square: false)));
+      final cover = tester.getSize(find.byType(ArtworkPoster).first);
+      expect(cover.height, 156);
+    });
+
+    testWidgets('the rail is only as tall as its square cards', (tester) async {
+      useScreenSize(tester, narrowWidth);
+      await tester.pumpWidget(_page(rail()));
+      final card = tester.getSize(find.byType(PosterCard).first);
+      final list = tester.getSize(find.byType(ListView));
+      expect(list.height, greaterThanOrEqualTo(card.height));
+      expect(list.height, lessThan(card.height + 8));
+    });
+
+    testWidgets('the chip icon takes the colour it is given', (tester) async {
+      useScreenSize(tester, narrowWidth);
+      await tester.pumpWidget(_page(rail()));
+      final icon = tester.widget<Icon>(find.byIcon(Icons.check_circle).first);
+      expect(icon.color, const Color(0xFF00AA00));
+      expect(find.text('Downloaded'), findsWidgets);
+    });
+  });
+
   group('accessible', () {
     for (var step = 0; step <= 8; step++) {
       final scale = 1.0 + step * 0.25;

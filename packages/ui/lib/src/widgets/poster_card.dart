@@ -8,9 +8,11 @@ import 'artwork_poster.dart';
 
 @immutable
 class PosterChip {
-  const PosterChip({required this.icon, required this.label});
+  const PosterChip({required this.icon, required this.label, this.color});
 
   final IconData icon;
+
+  final Color? color;
 
   final String label;
 }
@@ -28,6 +30,7 @@ class PosterCard extends StatelessWidget {
     this.onTap,
     this.index,
     this.count,
+    this.square = false,
     super.key,
   });
 
@@ -53,9 +56,13 @@ class PosterCard extends StatelessWidget {
 
   final int? count;
 
+  final bool square;
+
   static const gap = 8.0;
 
   static const _aspect = 1.5;
+
+  static const _squareAspect = 1.0;
 
   static const _cornerRadius = 8.0;
 
@@ -69,6 +76,7 @@ class PosterCard extends StatelessWidget {
     BuildContext context, {
     required double width,
     bool reason = false,
+    bool square = false,
   }) {
     final scaler = MediaQuery.textScalerOf(context);
     final style = Theme.of(context).textTheme;
@@ -82,7 +90,7 @@ class PosterCard extends StatelessWidget {
     final large = scaler.scale(14) / 14 >= _largeText;
     final titleLines = large ? 3 : 2;
     final reasonLines = reason ? (large ? 2 : 1) : 0;
-    return width * _aspect +
+    return width * (square ? _squareAspect : _aspect) +
         gap +
         titleLines * line(titleStyle) +
         reasonLines * line(reasonStyle) +
@@ -122,7 +130,7 @@ class PosterCard extends StatelessWidget {
             children: [
               SizedBox(
                 width: width,
-                height: width * _aspect,
+                height: width * (square ? _squareAspect : _aspect),
                 child: ClipRRect(
                   borderRadius: radius,
                   child: Stack(
@@ -214,7 +222,7 @@ class _Chip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(chip.icon, size: 14, color: cinema.text),
+                Icon(chip.icon, size: 14, color: chip.color ?? cinema.text),
                 if (withWord) ...[
                   const SizedBox(width: 4),
                   Text(

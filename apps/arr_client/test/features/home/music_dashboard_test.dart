@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 
+import 'package:arr_client/features/home/dashboard/movie_attention_block.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,20 +159,25 @@ void main() {
 
     expect(location(tester), '/service/${home.ids['Music']}');
     for (final heading in [
-      'Needs attention',
-      'Upcoming releases',
+      'New for you',
+      'Coming soon',
       'Downloading now',
-      'Recently added',
       'This week',
       'Your music',
     ]) {
       expect(find.text(heading), findsWidgets, reason: heading);
     }
+    expect(find.byType(MovieAttentionBlock), findsNothing);
+    final top = [
+      for (final heading in ['New for you', 'Coming soon', 'Downloading now'])
+        tester.getTopLeft(find.text(heading)).dy,
+    ];
+    expect(top, [...top]..sort());
     expect(find.textContaining('movie', findRichText: true), findsNothing);
     expect(find.textContaining('episode'), findsNothing);
-    expect(find.text('Daft Punk - Discovery'), findsOneWidget);
+    expect(find.text('Daft Punk - Discovery'), findsWidgets);
     expect(find.text('Old Band - Old Album'), findsNothing);
-    expect(find.text('Air - Moon Safari'), findsOneWidget);
+    expect(find.text('Air - Moon Safari'), findsWidgets);
     expect(find.text('Missing albums'), findsOneWidget);
     await home.stop(tester);
   });
@@ -229,19 +235,11 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('puts a stuck download under Needs attention', (tester) async {
+  testWidgets('leaves the stuck download off the page', (tester) async {
     final home = await _open(tester, seed: _seed);
 
-    final stuck = find.widgetWithText(ListTile, 'Blocked.Album.FLAC');
-    expect(stuck, findsOneWidget);
-    expect(
-      find.descendant(of: stuck, matching: find.text('Needs attention')),
-      findsOneWidget,
-    );
-    await tester.ensureVisible(stuck);
-    await tester.tap(stuck);
-    await tester.pumpAndSettle();
-    expect(location(tester), '/instances/${home.ids['Music']}/queue/2');
+    expect(find.text('Blocked.Album.FLAC', skipOffstage: false), findsNothing);
+    expect(find.byType(MovieAttentionBlock, skipOffstage: false), findsNothing);
     await home.stop(tester);
   });
 
@@ -270,14 +268,17 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('says that nothing comes out, and nothing is new', (
+  testWidgets('leaves out the rails that have nothing, with no empty note', (
     tester,
   ) async {
     final home = await _open(tester);
 
-    expect(find.text('Nothing coming up in the next 30 days.'), findsOneWidget);
-    expect(find.text('Nothing new in the last 7 days.'), findsOneWidget);
-    expect(find.text('Nothing is in the queue.'), findsOneWidget);
+    expect(find.text('New for you'), findsNothing);
+    expect(find.text('Coming soon'), findsNothing);
+    expect(find.text('Downloading now'), findsNothing);
+    expect(find.textContaining('Nothing coming up'), findsNothing);
+    expect(find.textContaining('Nothing new'), findsNothing);
+    expect(find.text('Nothing is in the queue.'), findsNothing);
     expect(find.text('No release has come out this week yet.'), findsOneWidget);
     await home.stop(tester);
   });
