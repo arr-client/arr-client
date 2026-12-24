@@ -37,7 +37,7 @@ Widget _app(Widget body) => MaterialApp(
 );
 
 void main() {
-  testWidgets('rows and cards wear the colour, icon and word of their state', (
+  testWidgets('cards carry the colour key as a small chip with icon and word', (
     tester,
   ) async {
     useScreenSize(tester, 400, 1600);
@@ -79,36 +79,19 @@ void main() {
       ),
     );
 
-    const colours = ItemStateColors.light;
     for (final state in ItemState.values) {
-      final tone = colours.of(state);
-      for (final tile in [LibraryListTile, LibraryGridTile]) {
-        final finder = find.ancestor(
-          of: find.text('Film ${state.name}'),
-          matching: find.byType(tile),
-        );
-        expect(finder, findsOneWidget, reason: '$tile $state');
-        final accent = find.descendant(
-          of: find.ancestor(
-            of: find.text('Film ${state.name}'),
-            matching: find.byType(StateAccent),
-          ),
-          matching: find.byWidgetPredicate(
-            (widget) => widget is ColoredBox && widget.color == tone.accent,
-          ),
-        );
-        expect(accent, findsWidgets, reason: 'bar of $tile $state');
-        final tinted = find.descendant(
-          of: finder,
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Ink &&
-                (widget.decoration as BoxDecoration?)?.color == tone.container,
-          ),
-        );
-        expect(tinted, findsWidgets, reason: 'tint of $tile $state');
-      }
+      final tone = ItemStateColors.dark.of(state);
+      final chip = find.ancestor(
+        of: find.byIcon(state.stateIcon),
+        matching: find.byType(StateCornerChip),
+      );
+      expect(chip, findsOneWidget, reason: 'chip of $state');
+      final icon = tester.widget<Icon>(
+        find.descendant(of: chip, matching: find.byType(Icon)),
+      );
+      expect(icon.color, tone.accent, reason: 'chip icon of $state');
       expect(find.byIcon(state.stateIcon), findsWidgets, reason: '$state');
     }
+    expect(find.byType(StateAccent), findsNothing);
   });
 }
