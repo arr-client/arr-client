@@ -138,7 +138,8 @@ class QuietFailure extends StatelessWidget {
     final style = theme.textTheme.bodyMedium?.copyWith(color: muted);
     final strings = LidarrLocalizations.of(context);
     final heading = switch (failure) {
-      AuthFailed() || Forbidden() => strings.readNeedsSignIn,
+      AuthFailed() => strings.readNeedsSignIn,
+      Forbidden() => strings.readForbidden,
       PermissionDenied() => strings.readNeedsPermission,
       Unreachable() || DnsFailure() => strings.readNotReachable,
       _ => lead,

@@ -32,6 +32,8 @@ const _pageLine =
 
 const _signInLine = 'Sign in again to read this page.';
 
+const _forbiddenLine = 'This account is not allowed to read this page.';
+
 const _permissionLine =
     'This app is not allowed to use the local network, so this page cannot be '
     'read.';
@@ -190,7 +192,12 @@ void main() {
             _signInLine,
             'The sign-in was rejected',
           ),
-          ('the sign-in is not allowed', const Forbidden(), _signInLine, ''),
+          (
+            'the account may not read it',
+            const Forbidden(),
+            _forbiddenLine,
+            'does not allow this account',
+          ),
           (
             'the local network is not allowed',
             const PermissionDenied(),
@@ -251,6 +258,59 @@ void main() {
       },
     );
   }
+
+  group('a section that could not be read for a reason the user acts on', () {
+    final sections = <(String, ItemRef, String, String)>[
+      ('albums', artistRef(1), 'album', 'Retry albums'),
+      ('tracks', albumRef(1), 'track', 'Retry tracks'),
+      ('artist history', artistRef(1), 'history/artist', 'Retry history'),
+      ('album history', albumRef(1), 'history', 'Retry history'),
+    ];
+    final kinds = <(String, ServiceFailure, String, String)>[
+      ('a rejected sign-in', const AuthFailed(), _signInLine, 'was rejected'),
+      (
+        'an account that may not read it',
+        const Forbidden(),
+        _forbiddenLine,
+        'does not allow this account',
+      ),
+      (
+        'a server that does not answer',
+        const Unreachable(),
+        _pageLine,
+        'did not answer',
+      ),
+    ];
+    for (final (name, ref, path, retryLabel) in sections) {
+      for (final (kind, failure, lead, reason) in kinds) {
+        testWidgets('$name with $kind says so plainly and quietly', (
+          tester,
+        ) async {
+          final handle = tester.ensureSemantics();
+          useScreenSize(tester, narrowWidth, 4000);
+          final server = named();
+          server.overrides[path] = _failing(failure);
+          final screens = Screens(server: server);
+          await screens.open(tester, screens.harness.library.detailRoute(ref));
+
+          expect(find.text(lead), findsOneWidget);
+          expect(find.text(_plainLine), findsNothing);
+          expect(find.textContaining(reason), findsWidgets);
+          final context = tester.element(find.text(lead));
+          final muted = CinemaColors.of(context).textMuted;
+          expect(_iconColor(tester), muted);
+          expect(tester.widget<Text>(find.text(lead)).style?.color, muted);
+          final line = tester.getSemantics(
+            find.bySemanticsLabel(RegExp(RegExp.escape(lead))),
+          );
+          expect(line.flagsCollection.isLiveRegion, isTrue);
+          final retry = find.widgetWithText(TextButton, retryLabel);
+          expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
+          handle.dispose();
+        });
+      }
+    }
+  });
 
   group('a section that could not be read', () {
     testWidgets('albums say so quietly and can be asked for again', (

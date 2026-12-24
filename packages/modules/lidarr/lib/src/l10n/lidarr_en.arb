@@ -142,6 +142,10 @@
   "@readNeedsSignIn": {
     "description": "Quiet lead shown above the reason when the server refused the sign-in while reading."
   },
+  "readForbidden": "This account is not allowed to read this page.",
+  "@readForbidden": {
+    "description": "Quiet lead shown above the reason when the server accepted the sign-in but the account may not read this."
+  },
   "readNeedsPermission": "This app is not allowed to use the local network, so this page cannot be read.",
   "@readNeedsPermission": {
     "description": "Quiet lead shown above the reason when the system refused local network access while reading."
