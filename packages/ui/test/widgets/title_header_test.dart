@@ -39,8 +39,10 @@ TitleHeader _header({
   Widget? poster,
   Object? heroTag,
   bool bleed = false,
+  bool blurBackdrop = false,
 }) => TitleHeader(
   title: _title,
+  blurBackdrop: blurBackdrop,
   backdrop: backdrop,
   logo: logo,
   poster: poster,
@@ -77,6 +79,23 @@ void main() {
     expect(box.bottom, lessThanOrEqualTo(backdropBox.bottom));
     expect(backdropBox.height, closeTo(narrowWidth * 9 / 16, 200));
     expect(find.text('Search for it'), findsOneWidget);
+  });
+
+  testWidgets('a blurred backdrop is blurred, and a plain one is not', (
+    tester,
+  ) async {
+    useScreenSize(tester, narrowWidth);
+    final picture = await _solid(tester, const Color(0xFF336699));
+    await tester.pumpWidget(_page(_header(backdrop: picture)));
+    await tester.pump();
+    expect(find.byType(ImageFiltered), findsNothing);
+
+    await tester.pumpWidget(
+      _page(_header(backdrop: picture, blurBackdrop: true)),
+    );
+    await tester.pump();
+    expect(find.byType(ImageFiltered), findsOneWidget);
+    expect(find.text(_title), findsOneWidget);
   });
 
   testWidgets('the backdrop is 16:9 of the width, capped on wide screens', (
@@ -197,6 +216,39 @@ void main() {
       tester.getTopLeft(find.text('2019 · 45 min · TV-MA')).dy,
       greaterThan(button.bottom),
     );
+  });
+
+  testWidgets('a compact header is shorter by its gaps and keeps the order, '
+      'the button size and the words', (tester) async {
+    useScreenSize(tester, narrowWidth, 640);
+    Future<(double, Rect, double)> measure(bool compact) async {
+      await tester.pumpWidget(
+        _page(
+          TitleHeader(
+            title: 'First',
+            compact: compact,
+            factLine: '2019 · Album',
+            action: _button,
+          ),
+        ),
+      );
+      await tester.pump();
+      return (
+        tester.getSize(find.byType(TitleHeader)).height,
+        tester.getRect(find.byType(FilledButton)),
+        tester.getTopLeft(find.text('2019 · Album')).dy,
+      );
+    }
+
+    final roomy = await measure(false);
+    final tight = await measure(true);
+
+    expect(tight.$1, roomy.$1 - 12 - 16 - 16);
+    expect(tight.$2.height, 48);
+    expect(tight.$2.width, roomy.$2.width);
+    expect(tight.$3, greaterThan(tight.$2.bottom));
+    expect(find.text('First'), findsOneWidget);
+    await expectAccessible(tester);
   });
 
   testWidgets('the primary button is full width, 48 dp high and taps', (

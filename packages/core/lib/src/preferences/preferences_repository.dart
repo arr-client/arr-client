@@ -353,8 +353,11 @@ class PreferencesRepository {
     CoversLayout.covers,
   );
 
-  Future<CoversLayout> booksLayout(String profileId) =>
-      _coversLayout(profileId, _booksLayoutLibrary);
+  Future<CoversLayout> booksLayout(String profileId) => _coversLayout(
+    profileId,
+    _booksLayoutLibrary,
+    fallback: CoversLayout.list,
+  );
 
   Future<void> saveBooksLayout(String profileId, CoversLayout layout) =>
       _saveCoversLayout(profileId, _booksLayoutLibrary, layout);
@@ -369,7 +372,7 @@ class PreferencesRepository {
   Future<CoversLayout> _coversLayout(
     String profileId,
     String library, {
-    CoversLayout fallback = CoversLayout.list,
+    required CoversLayout fallback,
   }) async {
     final row =
         await (_database.select(_database.viewPreferences)..where(

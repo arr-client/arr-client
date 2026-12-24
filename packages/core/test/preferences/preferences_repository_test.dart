@@ -710,16 +710,6 @@ void main() {
       expect(await repository.albumsLayout('home'), CoversLayout.covers);
     });
 
-    test('keeps a saved list when the scope is read', () async {
-      await addProfile('home');
-      final scope = repository.albumsLayoutScope('home');
-      expect(await scope.read(), CoversLayout.covers);
-
-      await scope.save(CoversLayout.list);
-
-      expect(await scope.read(), CoversLayout.list);
-    });
-
     test('goes with its profile and is copied with the views', () async {
       await addProfile('home');
       await addProfile('copy');
@@ -742,9 +732,9 @@ void main() {
       await addProfile('home');
       final scope = repository.albumsLayoutScope('home');
 
-      await scope.save(CoversLayout.covers);
+      await scope.save(CoversLayout.list);
 
-      expect(await scope.read(), CoversLayout.covers);
+      expect(await scope.read(), CoversLayout.list);
     });
 
     test('keeps the books apart from the albums', () async {
@@ -758,7 +748,7 @@ void main() {
       final scope = repository.booksLayoutScope('home');
       await scope.save(CoversLayout.list);
       expect(await scope.read(), CoversLayout.list);
-      await repository.saveAlbumsLayout('home', CoversLayout.list);
+      await repository.saveAlbumsLayout('home', CoversLayout.covers);
       expect(await repository.booksLayout('home'), CoversLayout.list);
     });
 

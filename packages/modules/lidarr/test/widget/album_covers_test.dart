@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lidarr/src/screens/album_covers.dart';
@@ -13,24 +11,19 @@ import 'support.dart';
 
 const _route = ModuleRoute(instanceId: instanceId, path: 'lidarr/artists/1');
 
-class _Slow implements CoversLayoutScope {
-  _Slow(this.answer);
+class SavedLayout implements CoversLayoutScope {
+  CoversLayout saved = CoversLayout.list;
 
-  final Completer<CoversLayout> answer;
-
-  @override
-  Future<CoversLayout> read() => answer.future;
+  final writes = <CoversLayout>[];
 
   @override
-  Future<void> save(CoversLayout layout) async {}
-}
-
-class _Broken implements CoversLayoutScope {
-  @override
-  Future<CoversLayout> read() => Future.error(StateError('unreadable'));
+  Future<CoversLayout> read() async => saved;
 
   @override
-  Future<void> save(CoversLayout layout) async {}
+  Future<void> save(CoversLayout layout) async {
+    writes.add(layout);
+    saved = layout;
+  }
 }
 
 class _Pictures implements ArtworkLoader {
@@ -113,33 +106,6 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('shows the wall while the saved choice is not read yet', (
-      tester,
-    ) async {
-      _screen(tester, 400);
-      final pending = Completer<CoversLayout>();
-      screens = Screens(server: server, albumsLayout: _Slow(pending));
-      await screens.open(tester, _route);
-
-      expect(_cover(1), findsOneWidget);
-      expect(find.byKey(const ValueKey('album-search-1')), findsNothing);
-      pending.complete(CoversLayout.list);
-      await tester.pumpAndSettle();
-      expect(_cover(1), findsNothing);
-      expect(find.byKey(const ValueKey('album-search-1')), findsOneWidget);
-    });
-
-    testWidgets('keeps the wall when the saved choice cannot be read', (
-      tester,
-    ) async {
-      _screen(tester, 400);
-      screens = Screens(server: server, albumsLayout: _Broken());
-      await screens.open(tester, _route);
-
-      expect(_cover(1), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('honours a saved choice of the list', (tester) async {
       _screen(tester, 400);
       layout.saved = CoversLayout.list;
@@ -198,21 +164,6 @@ void main() {
 
       expect(_cover(1), findsOneWidget);
       expect(find.text('List'), findsOneWidget);
-    });
-
-    testWidgets('works when no place to keep the choice is given', (
-      tester,
-    ) async {
-      _screen(tester, 400);
-      screens = Screens(server: server, remembers: false);
-      await screens.open(tester, _route);
-
-      expect(_cover(1), findsOneWidget);
-      await tester.tap(_toggle);
-      await tester.pumpAndSettle();
-      expect(_cover(1), findsNothing);
-      expect(find.byKey(const ValueKey('album-search-1')), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   });
 

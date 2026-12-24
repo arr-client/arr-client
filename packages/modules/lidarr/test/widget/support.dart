@@ -16,6 +16,16 @@ class _NoArtwork implements ArtworkLoader {
   ImageProvider<Object>? image(MediaImage image) => null;
 }
 
+class ListLayout implements CoversLayoutScope {
+  CoversLayout saved = CoversLayout.list;
+
+  @override
+  Future<CoversLayout> read() async => saved;
+
+  @override
+  Future<void> save(CoversLayout layout) async => saved = layout;
+}
+
 class RecordingNavigator extends Fake implements AppNavigator {
   final histories = <ItemRef>[];
 
@@ -46,35 +56,17 @@ class RecordingNavigator extends Fake implements AppNavigator {
   }
 }
 
-class SavedLayout implements CoversLayoutScope {
-  SavedLayout([this.saved = CoversLayout.list]);
-
-  CoversLayout saved;
-
-  final writes = <CoversLayout>[];
-
-  @override
-  Future<CoversLayout> read() async => saved;
-
-  @override
-  Future<void> save(CoversLayout layout) async {
-    writes.add(layout);
-    saved = layout;
-  }
-}
-
 class Screens {
   Screens({
     FakeLidarr? server,
     ArtworkLoader? artwork,
     CoversLayoutScope? albumsLayout,
-    bool remembers = true,
   }) : navigator = RecordingNavigator() {
     harness = Harness(
       server: server,
       artwork: artwork ?? _NoArtwork(),
       navigator: navigator,
-      albumsLayout: remembers ? albumsLayout ?? SavedLayout() : null,
+      albumsLayout: albumsLayout ?? ListLayout(),
     );
   }
 
@@ -173,7 +165,8 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
     finder,
     200,
-    scrollable: find.byType(Scrollable).last,
+    scrollable: find.byType(Scrollable).first,
+    maxScrolls: 400,
   );
   await tester.pumpAndSettle();
 }

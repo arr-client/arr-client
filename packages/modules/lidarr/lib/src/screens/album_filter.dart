@@ -107,9 +107,7 @@ class AlbumFilterBar extends StatelessWidget {
           Semantics(
             container: true,
             label: strings.albumFilterGroup,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            child: _Chips(
               children: [
                 for (final filter in AlbumFilter.values)
                   _chip(
@@ -174,6 +172,31 @@ class AlbumFilterBar extends StatelessWidget {
             ? Icon(ItemState.missing.stateIcon, color: tone.accent)
             : null,
         onSelected: (_) => onChoose(filter),
+      ),
+    );
+  }
+}
+
+class _Chips extends StatelessWidget {
+  const _Chips({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    if (scale >= 1.3) {
+      return Wrap(spacing: 8, runSpacing: 8, children: children);
+    }
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final (index, child) in children.indexed) ...[
+            if (index > 0) const SizedBox(width: 8),
+            child,
+          ],
+        ],
       ),
     );
   }

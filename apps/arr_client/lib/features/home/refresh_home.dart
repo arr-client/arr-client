@@ -21,8 +21,6 @@ Future<void> reloadHome(WidgetRef ref) {
   return Future.wait([
     ref.read(calendarEventsProvider(upcomingRange(today)).notifier).reload(),
     reloadImports(ref),
-    ref.read(healthProvider.notifier).reload(),
-    ref.read(diskSpaceProvider.notifier).reload(),
     for (final which in HomeRequests.values)
       ref.read(homeRequestsProvider(which).notifier).reload(),
     reloadBoardCounts(ref),

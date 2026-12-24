@@ -14,10 +14,10 @@ Status: product owner reading of `main` at 805d572d (2026-12-09). Nothing was ru
 
 | Status | Rows |
 |---|---|
-| Done | 42 |
+| Done | 41 |
 | Partial | 1 |
 | Missing | 0 |
-| Out of scope | 11 |
+| Out of scope | 12 |
 | Total | 54 |
 
 Left, in one place:
@@ -96,10 +96,10 @@ Left, in one place:
 | Applications and their sync | A Setup tab lists each application with kind, sync level, on or off, tags and a health problem that names it. | Done | `lib/src/screens/setup_tab.dart`; `models/setup_records.dart`; `test/contract/setup_test.dart`, `secrets_test.dart` | none | `GET applications` (plural) carries API keys in `fields`: only name, kind, sync level, enabled and tags are kept. |
 | Download clients | The Setup tab lists name, protocol, on or off and priority. | Done | `setup_tab.dart`; `setup_records.dart`; `setup_test.dart` | none | `GET downloadclient` carries passwords in `fields`, never read. The grab error still names none (#513, #522). |
 | Tags | The Setup tab lists each tag with what uses it, and the Indexers tab shows an indexer's tags. | Done | `setup_tab.dart`; `indexers_tab.dart`; `setup_test.dart` | none | `GET tag/detail`. |
-| Health | Read only, on Home, the service page and notifications; no disk space asked. | Done | `prowlarr_module.dart` (`ServarrHealth`, `providesDiskSpace: false`); `test/contract/health_test.dart` | none | |
+| Health | Read only, on the service page, the Service health page and notifications, not on Home (discovery-first slice 5); no disk space asked. | Done | `prowlarr_module.dart` (`ServarrHealth`, `providesDiskSpace: false`); `test/contract/health_test.dart` | none | |
 | Notifications: health problems | Shared engine fed by health. | Done | `docs/wiki/Notifications.md`; `packages/core/lib/src/background/notification_engine.dart` | none | |
-| Service page and Home tile | A page and a tile with counts of indexers turned on, paused and turned off, the queries and grabs of the last 24 hours, health and shortcuts. | Done | `apps/arr_client/lib/features/home/service_page.dart`; `docs/design/service-tiles.md` | #519 | |
-| Needs attention band on Home | A band at the top of both views of Home with one row for each cause across the services (signed out, cannot be reached, health errors and warnings, downloads that failed or are stuck, requests waiting, errored torrents), red or orange with an icon and words, at most five rows then "N more", and a green "Everything is working" line only once every service has answered. Prowlarr contributes its connection and its health. | Done | `apps/arr_client/lib/features/home/attention_band.dart`, `attention_data.dart`; `apps/arr_client/test/features/home/attention_band_test.dart`, `attention_data_test.dart` | #725 | Reads only what the tiles read; no write. `docs/decisions/2026-12-16-home-needs-attention-band.md`. |
+| Service page and Home tile | A page and a tile with counts of indexers turned on, paused and turned off, the queries and grabs of the last 24 hours, health and shortcuts; the tile has no health state or warning colours (discovery-first slice 5). | Done | `apps/arr_client/lib/features/home/service_page.dart`; `docs/design/service-tiles.md` | #519 | |
+| Needs attention band on Home | A band at the top of both views of Home with one row for each cause across the services (signed out, cannot be reached, health errors and warnings, downloads that failed or are stuck, requests waiting, errored torrents), red or orange with an icon and words, at most five rows then "N more", and a green "Everything is working" line only once every service has answered. Prowlarr contributes its connection and its health. | Out of scope | Owner decision 2026-12-19, "all the alerts need to stop": the band is gone (discovery-first slice 5, alert-inventory H1). Its content is on the Service health page and the Needs a look chip of Activity; a signed out or unreachable service has a quiet line on Home (`apps/arr_client/lib/features/home/quiet_service_lines.dart`). `docs/decisions/2026-12-23-quiet-home-and-activity.md`; was `docs/decisions/2026-12-16-home-needs-attention-band.md`. | #725 | Removed. |
 | Status, tasks, updates, logs (System pages) | The Status entry of the service page and the shared four screens (status, tasks, updates, events) through `ProwlarrSystemAdapter`; no root folders or disk space; log lines redacted. | Done | `packages/modules/prowlarr/lib/src/adapters/system.dart`; `test/contract/system_test.dart`; `apps/arr_client/test/features/status/prowlarr_system_test.dart` | #521 | |
 | Writes limited to the allow-list | Two writes, the grab and the bulk grab (`guid`, `indexerId`, and for one grab `downloadClientId`); every other write is refused and tested as refused. | Done | `test/allow_list.dart`; `test/contract/allow_list_test.dart` ("lists two writes, the grab and the bulk grab") | none | FR-019. |
 | Applications sync command, backup, restart, shutdown, update, log files | Not offered. | Out of scope | FR-019; constitution principle I | none | `ApplicationIndexerSync` changes other apps' configuration. |
