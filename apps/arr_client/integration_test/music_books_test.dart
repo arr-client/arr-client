@@ -152,6 +152,7 @@ void main() {
       '/api/v1/mediacover/book/1/cover.jpg',
     ]);
 
+    await app.reveal(find.text('Copper Almanac'), up: true);
     await app.tap(find.text('Copper Almanac'));
     await app.waitFor(find.text('An overview of Copper Almanac.'));
     await app.waitForPoster(find.byType(CustomScrollView).hitTestable());
@@ -179,6 +180,7 @@ void main() {
     }
     await app.back();
 
+    await app.reveal(find.text('Distant Shore'), up: true);
     await app.tap(find.text('Distant Shore'));
     await app.waitFor(find.text('An overview of Distant Shore.'));
     expect(find.text(shared.stateMissing), findsWidgets);
