@@ -132,6 +132,7 @@ Artist singer(
   String name, {
   List<String> genres = const [],
   bool monitored = true,
+  List<MediaImage> images = const [],
 }) => Artist(
   ref: ItemRef(instanceId: instanceId, kind: MediaKind.artist, remoteId: id),
   title: name,
@@ -139,6 +140,7 @@ Artist singer(
   monitored: monitored,
   state: ItemState.downloaded,
   genres: genres,
+  images: images,
 );
 
 Album record(

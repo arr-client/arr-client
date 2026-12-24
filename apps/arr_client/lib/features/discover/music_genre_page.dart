@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/calendar_tiles.dart';
+import '../home/dashboard/music_rails.dart' show albumChip;
 import 'music_discover_data.dart';
 import 'music_discover_parts.dart';
 
@@ -141,10 +142,7 @@ class _Grid extends ConsumerWidget {
                         artwork: artwork,
                         title: artist.title,
                         width: width,
-                        chip: PosterChip(
-                          icon: Icons.check_circle_outline,
-                          label: strings.musicInLibrary,
-                        ),
+                        chip: albumChip(context, artist.state),
                         index: index,
                         count: artists.length,
                         onTap: () =>

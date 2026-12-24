@@ -65,7 +65,7 @@ final class LidarrLibraryAdapter
   @override
   ServiceResult<List<Album>> unmonitoredAlbums() async {
     final List<JsonObject> records;
-    switch (await _api.allAlbums()) {
+    switch (await _api.unmonitoredAlbumRecords()) {
       case Ok(:final value):
         records = value;
       case Err(:final error):
@@ -75,13 +75,12 @@ final class LidarrLibraryAdapter
       final now = DateTime.now().toUtc();
       return [
         for (final record in records)
-          if (record['monitored'] != true)
-            _album(
-              record,
-              artistName: embeddedArtistName(record),
-              queue: QueueEffect.none,
-              now: now,
-            ).$1,
+          _album(
+            record,
+            artistName: embeddedArtistName(record),
+            queue: QueueEffect.none,
+            now: now,
+          ).$1,
       ];
     });
   }

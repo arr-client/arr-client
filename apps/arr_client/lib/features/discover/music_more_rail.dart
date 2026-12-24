@@ -53,6 +53,9 @@ class _MusicMoreRailState extends ConsumerState<MusicMoreRail> {
           SnackBar(content: Text(strings.musicMonitoring(album.title))),
         );
       case Err(:final error):
+        if (error is OutcomeUnknown) {
+          ref.invalidate(unmonitoredAlbumsProvider(widget.instanceId));
+        }
         messenger.showSnackBar(
           SnackBar(
             content: Text(
@@ -117,6 +120,7 @@ class _MusicMoreRailState extends ConsumerState<MusicMoreRail> {
         }
         final more = moreFromFollowed(value, artists.value.artists);
         if (more.shown.isEmpty) return const SizedBox.shrink();
+        final stale = artists.value.staleSince;
         final capped = more.total > more.shown.length;
         final width = PosterCard.widthFor(MediaQuery.sizeOf(context).width);
         const button = PosterCard.gap + musicTarget;
@@ -133,6 +137,13 @@ class _MusicMoreRailState extends ConsumerState<MusicMoreRail> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             heading,
+            if (stale != null)
+              MusicNotice(
+                message: strings.musicMoreOld,
+                staleSince: stale,
+                retryLabel: strings.musicRetryGenres,
+                onRetry: () => ref.invalidate(musicLibraryProvider(id)),
+              ),
             if (capped)
               Padding(
                 padding: musicMargin(context)
@@ -166,7 +177,8 @@ class _MusicMoreRailState extends ConsumerState<MusicMoreRail> {
                         artwork: artwork,
                         index: index,
                         count: more.shown.length,
-                        busy: _busy.contains(album.ref.remoteId),
+                        busy:
+                            stale != null || _busy.contains(album.ref.remoteId),
                         onOpen: () =>
                             openItem(context, ref, album.ref, album.title),
                         onMonitor: () => unawaited(_monitor(album)),

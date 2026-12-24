@@ -72,8 +72,18 @@ final class LidarrApi {
   ServiceResult<List<JsonObject>> albums(int artistId) =>
       shared.read('album', asObjects, query: _ofArtist(artistId));
 
-  ServiceResult<List<JsonObject>> allAlbums() =>
-      shared.read('album', asObjects);
+  ServiceResult<List<JsonObject>> unmonitoredAlbumRecords() async {
+    switch (await _http.send(
+      ServiceRequest(HttpMethod.get, '$_apiPath/album'),
+    )) {
+      case Err(:final error):
+        return Err(error.failure);
+      case Ok(:final value):
+        final bytes = value.bytes;
+        final records = await Isolate.run(() => unmonitoredRecords(bytes));
+        return records == null ? const Err(MalformedResponse()) : Ok(records);
+    }
+  }
 
   ServiceResult<Map<String, int>> albumTypeCounts() async {
     switch (await _http.send(
@@ -521,6 +531,21 @@ ServarrRefs _refs(String instanceId, JsonObject record) {
     item: ref(MediaKind.album, albumId),
     parent: ref(MediaKind.artist, record['artistId']),
   );
+}
+
+List<JsonObject>? unmonitoredRecords(List<int> bytes) {
+  try {
+    final json = jsonDecode(utf8.decode(bytes, allowMalformed: true));
+    if (json is! List<Object?>) return null;
+    final kept = <JsonObject>[];
+    for (final record in json) {
+      if (record is! Map<String, Object?>) return null;
+      if (record['monitored'] != true) kept.add(record);
+    }
+    return kept;
+  } on FormatException {
+    return null;
+  }
 }
 
 Map<String, int>? countAlbumTypes(List<int> bytes) {

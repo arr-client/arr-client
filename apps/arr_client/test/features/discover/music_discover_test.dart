@@ -229,7 +229,7 @@ void main() {
   });
 
   testWidgets('a genre chip says its count and opens that genre\'s artists '
-      'marked In library', (tester) async {
+      'with their state in words', (tester) async {
     final semantics = tester.ensureSemantics();
     final opened = await openMusicDiscover(tester, seed: _seed);
 
@@ -246,14 +246,11 @@ void main() {
     expect(find.text('No Genre Band'), findsNothing);
     final card = _card('Air');
     expect(
-      find.descendant(of: card, matching: find.text('In library')),
+      find.descendant(of: card, matching: find.text('Downloaded')),
       findsOneWidget,
     );
     expect(
-      find.descendant(
-        of: card,
-        matching: find.byIcon(Icons.check_circle_outline),
-      ),
+      find.descendant(of: card, matching: find.byIcon(Icons.check_circle)),
       findsOneWidget,
     );
     semantics.dispose();
@@ -456,7 +453,7 @@ void main() {
     );
 
     expect(_chip('Electronic'), findsOneWidget);
-    expect(find.textContaining('Read at'), findsOneWidget);
+    expect(find.textContaining('Read at'), findsNWidgets(2));
     expect(find.textContaining('last time they were read'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Retry'), findsWidgets);
     await finishMusic(tester, opened);

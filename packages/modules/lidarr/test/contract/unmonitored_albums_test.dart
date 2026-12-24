@@ -91,6 +91,39 @@ void main() {
       );
     });
 
+    test(
+      'an answer over the size the app accepts is said as too large',
+      () async {
+        final harness = _library();
+        harness.server.overrides['album'] = const Err(
+          HttpError(MalformedResponse(tooLarge: true)),
+        );
+
+        final failure = await failureOf(
+          _unmonitored(harness).unmonitoredAlbums(),
+        );
+
+        expect(failure, isA<MalformedResponse>());
+        expect((failure as MalformedResponse).tooLarge, isTrue);
+      },
+    );
+
+    test('reads a synthetic library of 6000 albums', () async {
+      final harness = _library();
+      final raw = records('album_library');
+      harness.server.albums
+        ..clear()
+        ..addAll([
+          for (var i = 0; i < 6000; i++)
+            {...raw[i % raw.length], 'id': i + 1, 'monitored': i.isEven},
+        ]);
+
+      final albums = await ok(_unmonitored(harness).unmonitoredAlbums());
+
+      expect(albums, hasLength(3000));
+      expect(harness.server.requests, hasLength(1));
+    });
+
     test('a library with no album has none', () async {
       final harness = _library();
       harness.server.albums.clear();
