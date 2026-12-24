@@ -19,24 +19,29 @@ String? ratingText(ReadarrLocalizations strings, List<Rating> ratings) {
   };
 }
 
-List<(String, String)> bookFacts(
-  BuildContext context,
-  ReadarrLocalizations strings,
-  Book book,
-) {
+int? bookPagesOf(Book book) {
   final pages =
       book.editions
           .where((edition) => edition.monitored)
           .firstOrNull
           ?.pageCount ??
       book.pageCount;
+  return pages != null && pages > 0 ? pages : null;
+}
+
+List<(String, String)> bookFacts(
+  BuildContext context,
+  ReadarrLocalizations strings,
+  Book book,
+) {
+  final pages = bookPagesOf(book);
   final genres = book.genres.join(strings.listSeparator);
   return [
     if (book.releaseDate case final date?)
       (strings.releaseDateFact, releaseDay(context, date)),
     if (ratingText(strings, book.ratings) case final rating?)
       (strings.ratingFact, rating),
-    if (pages != null && pages > 0) (strings.pagesFact, '$pages'),
+    if (pages != null) (strings.pagesFact, '$pages'),
     if (genres.isNotEmpty) (strings.genresFact, genres),
     if (book.seriesTitle case final series?) (strings.seriesFact, series),
     if (book.disambiguation case final text?)

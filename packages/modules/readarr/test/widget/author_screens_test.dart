@@ -110,9 +110,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('The Series #8'), findsOneWidget);
-    expect(find.text('Downloaded'), findsOneWidget);
+    expect(find.text('On your shelf, EPUB'), findsOneWidget);
     expect(find.text(filePath), findsOneWidget);
-    expect(find.textContaining('EPUB'), findsOneWidget);
+    expect(find.text('EPUB'), findsOneWidget);
     expect(find.byTooltip('Delete the file 40.epub'), findsOneWidget);
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('Files'), lessThan(top(filePath)));
@@ -131,7 +131,7 @@ void main() {
       {(DetailSlotName.downloadProgress, bookRef(8), authorRef(1))},
     );
 
-    await tester.tap(find.widgetWithText(ListTile, _author));
+    await tester.tap(find.widgetWithText(InkWell, _author));
     await tester.pumpAndSettle();
     expect(find.text('Books'), findsOneWidget);
   });
