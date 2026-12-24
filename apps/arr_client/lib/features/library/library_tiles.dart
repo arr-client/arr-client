@@ -93,10 +93,15 @@ class StateCornerChip extends StatelessWidget {
   final String word;
   final double limit;
 
+  static const stackBelow = 112.0;
+
   @override
   Widget build(BuildContext context) {
     const cinema = CinemaColors.dark;
     final tone = ItemStateColors.dark.of(state);
+    final stacked = limit + 8 < stackBelow;
+    final style = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: cinema.text, letterSpacing: 0);
     return ExcludeSemantics(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: math.max(limit, 0)),
@@ -106,24 +111,38 @@ class StateCornerChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(state.icon, size: 14, color: tone.accent),
-                  const SizedBox(width: 4),
-                  Text(
-                    word,
-                    maxLines: 1,
-                    textScaler: TextScaler.noScaling,
-                    style: Theme.of(context).textTheme.labelSmall
-                        ?.copyWith(color: cinema.text),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+            child: stacked
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(state.icon, size: 14, color: tone.accent),
+                      Text(
+                        word,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        textScaler: TextScaler.noScaling,
+                        style: style,
+                      ),
+                    ],
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(state.icon, size: 14, color: tone.accent),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          word,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textScaler: TextScaler.noScaling,
+                          style: style,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
           ),
         ),
       ),

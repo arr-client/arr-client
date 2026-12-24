@@ -294,6 +294,16 @@ void main() {
     expect(find.text('Visible'), findsOneWidget);
     expect(find.textContaining('did not answer'), findsOneWidget);
     expect(find.byIcon(Icons.error_outline), findsNothing);
+    final semantics = tester.ensureSemantics();
+    await tester.pump();
+    expect(
+      tester
+          .getSemantics(find.textContaining('did not answer'))
+          .flagsCollection
+          .isLiveRegion,
+      isTrue,
+    );
+    semantics.dispose();
     expect(
       tester.widget<Icon>(find.byIcon(Icons.cloud_off)).color,
       CinemaColors.of(tester.element(find.text('Attic').first)).textMuted,
@@ -493,6 +503,13 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Last read at ')), findsOneWidget);
     expect(find.textContaining('did not answer'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(find.textContaining('did not answer'))
+          .flagsCollection
+          .isLiveRegion,
+      isTrue,
+    );
     final cloud = tester.widget<Icon>(find.byIcon(Icons.cloud_off));
     expect(
       cloud.color,

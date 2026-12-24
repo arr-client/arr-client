@@ -150,9 +150,12 @@ class _QuietFailure extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                failureMessage(context, failure),
-                style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  failureMessage(context, failure),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                ),
               ),
             ),
           ],
@@ -198,10 +201,7 @@ class _FailureNotice extends StatelessWidget {
             children: [
               if (name case final name?)
                 Text(name, style: theme.textTheme.titleSmall),
-              Semantics(
-                liveRegion: true,
-                child: _QuietFailure(failure: failure, onRetry: onRetry),
-              ),
+              _QuietFailure(failure: failure, onRetry: onRetry),
             ],
           ),
         ),

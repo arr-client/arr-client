@@ -9,5 +9,10 @@ enum NotificationEventType {
 
   ownRequestUpdate,
 
-  failedRequest,
+  failedRequest;
+
+  bool get isTrouble => switch (this) {
+    downloadProblem || healthIssue || failedRequest => true,
+    imported || pendingRequest || ownRequestUpdate => false,
+  };
 }

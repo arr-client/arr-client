@@ -173,6 +173,66 @@ void main() {
     expect(tester.getSize(chip).height, lessThan(32));
   });
 
+  for (final width in [88.0, 112.0, 144.0]) {
+    testWidgets('the chip keeps its whole word at 10 sp or more on a '
+        '${width.round()} dp tile, for every state', (tester) async {
+      useScreenSize(tester, 400, 800);
+      await tester.pumpWidget(
+        _app(
+          Align(
+            alignment: Alignment.topLeft,
+            child: Column(
+              children: [
+                for (final state in ItemState.values)
+                  SizedBox(
+                    width: width,
+                    child: Align(
+                      alignment: AlignmentDirectional.topEnd,
+                      child: Builder(
+                        builder: (context) => StateCornerChip(
+                          state: state,
+                          word: state.label(AppLocalizations.of(context)),
+                          limit: width - 8,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      for (final state in ItemState.values) {
+        final chip = find.ancestor(
+          of: find.byIcon(state.icon),
+          matching: find.byType(StateCornerChip),
+        );
+        expect(chip, findsOneWidget, reason: '$state');
+        expect(tester.getSize(chip).width, lessThanOrEqualTo(width - 8));
+        final word = find.descendant(of: chip, matching: find.byType(Text));
+        final text = tester.widget<Text>(word);
+        expect(
+          text.style!.fontSize!,
+          greaterThanOrEqualTo(10),
+          reason: '$state',
+        );
+        expect(text.textScaler, TextScaler.noScaling);
+        expect(text.maxLines, 2);
+        expect(
+          find.descendant(of: chip, matching: find.byType(FittedBox)),
+          findsNothing,
+          reason: '$state is never shrunk to fit',
+        );
+        expect(
+          find.descendant(of: chip, matching: find.byType(Column)),
+          width < StateCornerChip.stackBelow ? findsOneWidget : findsNothing,
+          reason: '$state stacks only on the narrow tile',
+        );
+      }
+    });
+  }
+
   testWidgets('the grid tile drops the state line under the poster', (
     tester,
   ) async {
