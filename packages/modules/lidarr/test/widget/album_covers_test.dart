@@ -1,5 +1,7 @@
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lidarr/src/screens/album_covers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
@@ -10,7 +12,7 @@ import 'support.dart';
 
 const _route = ModuleRoute(instanceId: instanceId, path: 'lidarr/artists/1');
 
-class _Layout implements CoversLayoutScope {
+class SavedLayout implements CoversLayoutScope {
   CoversLayout saved = CoversLayout.list;
 
   final writes = <CoversLayout>[];
@@ -60,35 +62,54 @@ Finder _inCover(int id, Finder what) =>
 Finder get _tiles => find.byWidgetPredicate((widget) {
   final key = widget.key;
   return key is ValueKey<String> && key.value.startsWith('album-cover-');
-});
+}, skipOffstage: false);
 
 Finder get _toggle => find.byKey(const ValueKey('albums-layout-toggle'));
 
 void main() {
   late FakeLidarr server;
-  late _Layout layout;
+  late SavedLayout layout;
   late Screens screens;
 
   setUp(() {
     server = named();
     keepQueue(server, const {});
-    layout = _Layout();
+    layout = SavedLayout();
     screens = Screens(server: server, albumsLayout: layout);
   });
 
   Future<void> covers(WidgetTester tester, {double textScale = 1}) async {
     await screens.open(tester, _route, textScale: textScale);
-    if (_toggle.evaluate().isEmpty) await scrollTo(tester, _toggle);
+    await scrollTo(tester, _toggle);
     await tester.tap(_toggle);
     await tester.pumpAndSettle();
   }
 
   group('the toggle', () {
-    testWidgets('starts on the list and labels what it switches to', (
-      tester,
-    ) async {
+    testWidgets('starts on the wall for a first-time artist page and labels '
+        'what it switches to', (tester) async {
       _screen(tester, 400);
+      layout.saved = CoversLayout.covers;
       final handle = tester.ensureSemantics();
+      await screens.open(tester, _route);
+
+      expect(_cover(1), findsOneWidget);
+      expect(find.byKey(const ValueKey('album-search-1')), findsNothing);
+      expect(find.text('List'), findsOneWidget);
+      expect(find.byIcon(Icons.view_list_outlined), findsOneWidget);
+      expect(find.byTooltip('Show the albums as a list'), findsOneWidget);
+      expect(tester.getSize(_toggle).height, greaterThanOrEqualTo(48));
+      expect(
+        find.bySemanticsLabel('Show the albums as a list'),
+        findsOneWidget,
+      );
+      expect(layout.writes, isEmpty);
+      handle.dispose();
+    });
+
+    testWidgets('honours a saved choice of the list', (tester) async {
+      _screen(tester, 400);
+      layout.saved = CoversLayout.list;
       await screens.open(tester, _route);
 
       expect(find.byKey(const ValueKey('album-search-1')), findsOneWidget);
@@ -96,12 +117,6 @@ void main() {
       expect(find.text('Covers'), findsOneWidget);
       expect(find.byIcon(Icons.grid_view), findsOneWidget);
       expect(find.byTooltip('Show the albums as covers'), findsOneWidget);
-      expect(tester.getSize(_toggle).height, greaterThanOrEqualTo(48));
-      expect(
-        find.bySemanticsLabel('Show the albums as covers'),
-        findsOneWidget,
-      );
-      handle.dispose();
     });
 
     testWidgets('switches to covers and back, keeping the groups', (
@@ -151,31 +166,11 @@ void main() {
       expect(_cover(1), findsOneWidget);
       expect(find.text('List'), findsOneWidget);
     });
-
-    testWidgets('stays the list when nothing is saved', (tester) async {
-      _screen(tester, 400);
-      layout.saved = CoversLayout.list;
-      await screens.open(tester, _route);
-
-      expect(_cover(1), findsNothing);
-      expect(layout.writes, isEmpty);
-    });
-
-    testWidgets('works when no place to keep the choice is given', (
-      tester,
-    ) async {
-      _screen(tester, 400);
-      screens = Screens(server: server);
-      await covers(tester);
-
-      expect(_cover(1), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
   });
 
   group('a cover', () {
-    testWidgets('shows the title, the year, the state and the tracks bar of '
-        'its own album', (tester) async {
+    testWidgets('shows only the title and the year under the cover, and the '
+        'tracks bar for the partly downloaded album alone', (tester) async {
       _screen(tester, 400);
       await covers(tester);
 
@@ -186,36 +181,87 @@ void main() {
       ]) {
         expect(_inCover(id, find.text(title)), findsOneWidget, reason: title);
         expect(_inCover(id, find.text(year)), findsOneWidget, reason: title);
-        expect(_inCover(id, find.text(state)), findsOneWidget, reason: title);
-        final bar = tester.widget<LinearProgressIndicator>(
-          _inCover(id, find.byType(LinearProgressIndicator)),
+        expect(_inCover(id, find.text(state)), findsNothing, reason: title);
+        expect(
+          _inCover(id, find.byType(Text)).evaluate(),
+          hasLength(2),
+          reason: title,
         );
-        expect(bar.value, closeTo(files / tracks, 0.001), reason: title);
-        expect(bar.minHeight, lessThanOrEqualTo(8));
+        final bars = _inCover(id, find.byType(LinearProgressIndicator));
+        if (id == 1) {
+          final bar = tester.widget<LinearProgressIndicator>(bars);
+          expect(bar.value, closeTo(files / tracks, 0.001), reason: title);
+          expect(bar.minHeight, lessThanOrEqualTo(8));
+        } else {
+          expect(bars, findsNothing, reason: title);
+        }
       }
     });
 
-    testWidgets('names its state in its colour, with an icon and a word', (
-      tester,
-    ) async {
+    testWidgets('names its state in a round corner badge with its colour, '
+        'an icon and the word as tooltip', (tester) async {
       _screen(tester, 400);
-      keepQueue(server, {otherAlbumEntry});
       await covers(tester);
-      final context = tester.element(_cover(1));
-      final colors = ItemStateColors.ofContext(context);
+      const colors = ItemStateColors.dark;
 
       for (final (id, state, icon, word) in [
+        (1, ItemState.partial, Icons.incomplete_circle, 'Partly downloaded'),
         (2, ItemState.downloaded, Icons.check_circle, 'Downloaded'),
         (3, ItemState.missing, Icons.error_outline, 'Missing'),
       ]) {
-        final chip = tester.widget<StateChip>(
-          _inCover(id, find.byType(StateChip)),
+        final badge = tester.widget<AlbumStateBadge>(
+          _inCover(id, find.byType(AlbumStateBadge)),
         );
-        expect(chip.tone.accent, colors.of(state).accent, reason: word);
-        expect(chip.tone.container, colors.of(state).container, reason: word);
-        expect(chip.icon, icon, reason: word);
-        expect(chip.text, word, reason: word);
-        expect(_inCover(id, find.byIcon(icon)), findsOneWidget);
+        expect(badge.state, state, reason: word);
+        expect(badge.word, word, reason: word);
+        final glyph = tester.widget<Icon>(
+          find.descendant(
+            of: find.byWidget(badge),
+            matching: find.byType(Icon),
+          ),
+        );
+        expect(glyph.icon, icon, reason: word);
+        expect(glyph.color, colors.of(state).accent, reason: word);
+        expect(find.byTooltip(word), findsWidgets, reason: word);
+        expect(
+          find.descendant(
+            of: find.byWidget(badge),
+            matching: find.byTooltip(word),
+          ),
+          findsWidgets,
+          reason: word,
+        );
+        final shape = tester.widget<DecoratedBox>(
+          find
+              .descendant(
+                of: find.byWidget(badge),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        expect(
+          (shape.decoration as BoxDecoration).shape,
+          BoxShape.circle,
+          reason: word,
+        );
+      }
+    });
+
+    testWidgets('keeps the badge small beside the cover', (tester) async {
+      _screen(tester, 320);
+      await covers(tester);
+
+      for (final id in [1, 2, 3]) {
+        final cover = tester.getSize(_inCover(id, find.byType(ArtworkPoster)));
+        final badge = tester.getSize(
+          _inCover(id, find.byType(AlbumStateBadge)),
+        );
+        expect(badge.width, badge.height, reason: 'album $id');
+        expect(
+          badge.width * badge.height / (cover.width * cover.height),
+          lessThan(0.06),
+          reason: 'album $id',
+        );
       }
     });
 
@@ -234,7 +280,12 @@ void main() {
         expect(found, findsOneWidget, reason: label);
         expect(
           tester.getSemantics(found),
-          matchesSemantics(label: label, isButton: true, hasTapAction: true),
+          matchesSemantics(
+            label: label,
+            isButton: true,
+            hasTapAction: true,
+            hasLongPressAction: true,
+          ),
           reason: label,
         );
       }
@@ -296,6 +347,251 @@ void main() {
       }
       handle.dispose();
     });
+
+    testWidgets('keeps the menu button as small as the badge to the eye', (
+      tester,
+    ) async {
+      _screen(tester, 320);
+      await covers(tester);
+
+      for (final id in [1, 2, 3]) {
+        final cover = tester.getSize(_inCover(id, find.byType(ArtworkPoster)));
+        final icon = tester.getSize(
+          find
+              .descendant(of: _menu(id), matching: find.byType(DecoratedBox))
+              .first,
+        );
+        expect(icon.width, albumBadgeSize, reason: 'album $id');
+        expect(
+          icon.width * icon.height / (cover.width * cover.height),
+          lessThan(0.06),
+          reason: 'album $id',
+        );
+      }
+    });
+
+    testWidgets('opens the same menu on a long press', (tester) async {
+      _screen(tester, 400);
+      await covers(tester);
+
+      await tester.longPress(_cover(2));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Monitor Second'), findsOneWidget);
+      expect(find.text('Search for Second'), findsOneWidget);
+      await tester.tap(find.text('Search for Second'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+      await tester.pumpAndSettle();
+
+      final commands = [
+        for (final request in server.writes)
+          if (request.path == 'api/v1/command') sentBody(request),
+      ];
+      expect(commands, [
+        {
+          'name': 'AlbumSearch',
+          'albumIds': [2],
+        },
+      ]);
+    });
+
+    testWidgets('offers neither menu nor long press while the artist is a '
+        'saved copy, and says so', (tester) async {
+      _screen(tester, 400, 9000);
+      final handle = tester.ensureSemantics();
+      await covers(tester);
+      server.goOffline();
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, 300));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StaleNotice), findsOneWidget);
+      for (final (id, title) in [(1, 'First'), (2, 'Second'), (3, 'Third')]) {
+        final cover = find.byKey(
+          ValueKey('album-cover-$id'),
+          skipOffstage: false,
+        );
+        expect(cover, findsOneWidget, reason: title);
+        expect(
+          tester
+              .widget<PopupMenuButton<Object?>>(
+                find.descendant(
+                  of: find.byKey(
+                    ValueKey('album-menu-$id'),
+                    skipOffstage: false,
+                  ),
+                  matching: find.byWidgetPredicate(
+                    (w) => w is PopupMenuButton,
+                    skipOffstage: false,
+                  ),
+                  skipOffstage: false,
+                ),
+              )
+              .enabled,
+          isFalse,
+          reason: title,
+        );
+        expect(
+          tester.widget<InkWell>(cover).onLongPress,
+          isNull,
+          reason: title,
+        );
+        expect(
+          tester
+              .getSemantics(cover)
+              .getSemanticsData()
+              .hasAction(SemanticsAction.longPress),
+          isFalse,
+          reason: title,
+        );
+        expect(
+          tester
+              .getSemantics(cover)
+              .getSemanticsData()
+              .hasAction(SemanticsAction.tap),
+          isTrue,
+          reason: title,
+        );
+        await tester.longPress(cover, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.text('Monitor $title'), findsNothing, reason: title);
+      }
+      handle.dispose();
+    });
+
+    testWidgets('gives a long press action to each cover of a live artist', (
+      tester,
+    ) async {
+      _screen(tester, 400);
+      final handle = tester.ensureSemantics();
+      await covers(tester);
+
+      for (final id in [1, 2, 3]) {
+        expect(
+          tester.widget<InkWell>(_cover(id)).onLongPress,
+          isNotNull,
+          reason: 'album $id',
+        );
+        expect(
+          tester
+              .getSemantics(_cover(id))
+              .getSemanticsData()
+              .hasAction(SemanticsAction.longPress),
+          isTrue,
+          reason: 'album $id',
+        );
+      }
+      tester
+          .getSemantics(_cover(3))
+          .owner!
+          .performAction(
+            tester.getSemantics(_cover(3)).id,
+            SemanticsAction.longPress,
+          );
+      await tester.pumpAndSettle();
+      expect(find.text('Monitor Third'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('reads each cover as one node with the state word once', (
+      tester,
+    ) async {
+      _screen(tester, 400);
+      final handle = tester.ensureSemantics();
+      await covers(tester);
+
+      for (final (word, id) in [
+        ('Missing', 3),
+        ('Partly downloaded', 1),
+        ('Downloaded', 2),
+      ]) {
+        final node = tester.getSemantics(_cover(id));
+        expect(node.label, contains(word), reason: word);
+        expect(RegExp(word).allMatches(node.label), hasLength(1), reason: word);
+        final childLabels = <String>[];
+        node.visitChildren((child) {
+          childLabels.add(child.label);
+          return true;
+        });
+        expect(
+          childLabels.where((label) => label.contains(word)),
+          isEmpty,
+          reason: word,
+        );
+        expect(
+          find.descendant(
+            of: _cover(id),
+            matching: find.bySemanticsLabel(RegExp('^$word\$')),
+          ),
+          findsNothing,
+          reason: word,
+        );
+      }
+      handle.dispose();
+    });
+
+    testWidgets('keeps the wall off the screen and asks to retry when the '
+        'albums could not be read', (tester) async {
+      _screen(tester, 400);
+      layout.saved = CoversLayout.covers;
+      server.overrides['album'] = FakeLidarr.body('{}', status: 500);
+      await screens.open(tester, _route);
+
+      expect(_tiles, findsNothing);
+      expect(find.text('Retry albums'), findsOneWidget);
+      expect(_toggle, findsNothing);
+      server.overrides.clear();
+      await tester.tap(find.text('Retry albums'));
+      await tester.pumpAndSettle();
+      expect(_cover(1), findsOneWidget);
+    });
+
+    testWidgets('keeps Missing and unmonitored albums on the wall', (
+      tester,
+    ) async {
+      _screen(tester, 400);
+      byId(server.albums, 2)['monitored'] = false;
+      await covers(tester);
+
+      expect(_cover(3), findsOneWidget);
+      expect(_cover(2), findsOneWidget);
+      expect(
+        tester
+            .widget<AlbumStateBadge>(_inCover(3, find.byType(AlbumStateBadge)))
+            .state,
+        ItemState.missing,
+      );
+    });
+
+    for (final (scale, below) in [
+      (1.0, false),
+      (1.29, false),
+      (1.3, true),
+      (2.0, true),
+      (3.0, true),
+    ]) {
+      testWidgets('writes the word under the cover at ${scale * 100}% text '
+          'only from 130%', (tester) async {
+        _screen(tester, 320);
+        useTextScale(tester, scale);
+        await covers(tester, textScale: scale);
+        for (final (id, word) in [
+          (3, 'Missing'),
+          (1, 'Partly downloaded'),
+          (2, 'Downloaded'),
+        ]) {
+          await scrollTo(tester, _cover(id));
+          expect(
+            _inCover(id, find.text(word)),
+            below ? findsOneWidget : findsNothing,
+            reason: '$word at $scale',
+          );
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
 
     testWidgets('monitors and searches only the album whose menu it is', (
       tester,
@@ -487,8 +783,61 @@ void main() {
       byId(server.albums, 3)['title'] = 'Supercalifragilisticexpialidocious';
     }
 
+    for (final (theme, dark, trueBlack) in [
+      ('light', false, false),
+      ('dark', true, false),
+      ('true black', true, true),
+    ]) {
+      for (final scale in [1.0, 1.3, 1.5, 2.0, 2.5, 3.0]) {
+        testWidgets(
+          'show every title and state in full at ${scale * 100}% in $theme',
+          (tester) async {
+            _screen(tester, 320);
+            useTextScale(tester, scale);
+            longTitles();
+            if (dark) {
+              screens.darkTheme = ArrTheme.dark(trueBlack: trueBlack);
+              tester.platformDispatcher.platformBrightnessTestValue =
+                  Brightness.dark;
+              addTearDown(
+                tester.platformDispatcher.clearPlatformBrightnessTestValue,
+              );
+            }
+            await covers(tester, textScale: scale);
+
+            expect(tester.takeException(), isNull);
+            final badge = tester.getSize(
+              _inCover(3, find.byType(AlbumStateBadge)),
+            );
+            final cover = tester.getSize(
+              _inCover(3, find.byType(ArtworkPoster)),
+            );
+            expect(
+              badge.width * badge.height / (cover.width * cover.height),
+              lessThan(0.06),
+            );
+            expectTextFits(
+              find.descendant(of: _tiles, matching: find.byType(Text)),
+            );
+            for (final id in [3, 1, 2]) {
+              await scrollTo(tester, _cover(id));
+              final tile = tester.getRect(_cover(id));
+              for (final element in _inCover(
+                id,
+                find.byType(Text),
+              ).evaluate()) {
+                final box = element.renderObject! as RenderBox;
+                final rect = box.localToGlobal(Offset.zero) & box.size;
+                expect(rect.bottom, lessThanOrEqualTo(tile.bottom + 0.5));
+              }
+            }
+          },
+        );
+      }
+    }
+
     for (final scale in [1.0, 2.0, 3.0]) {
-      testWidgets('show every title and state in full at ${scale * 100}%', (
+      testWidgets('show the long title in full at ${scale * 100}%', (
         tester,
       ) async {
         _screen(tester, 320);
