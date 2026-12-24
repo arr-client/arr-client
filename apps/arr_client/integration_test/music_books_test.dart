@@ -126,16 +126,8 @@ void main() {
     await app.waitForPoster(tile);
 
     await app.tap(tile);
-    await app.waitFor(find.text('An overview of Ada Quill.'));
+    await app.waitFor(find.text(readarr.authorSearchMissing));
     await app.waitForPoster(find.byType(CustomScrollView).hitTestable());
-    for (final fact in [
-      'Standard Quality',
-      'Standard Metadata',
-      'family',
-      '/fake/books/Ada Quill',
-    ]) {
-      await app.reveal(find.text(fact));
-    }
     for (final (book, series, state) in [
       ('Distant Shore', 'Tidewater #2', shared.stateMissing),
       ('Copper Almanac', 'Tidewater #1', shared.stateDownloaded),
@@ -145,6 +137,15 @@ void main() {
       expect(within(row, find.text(series)), findsOneWidget, reason: book);
       expect(within(row, find.text(state)), findsOneWidget, reason: book);
       await app.waitForPoster(row);
+    }
+    await app.reveal(find.text('An overview of Ada Quill.'));
+    for (final fact in [
+      'Standard Quality',
+      'Standard Metadata',
+      'family',
+      '/fake/books/Ada Quill',
+    ]) {
+      await app.reveal(find.text(fact));
     }
     expectAsked(server, [
       '/api/v1/mediacover/author/1/poster.jpg',
@@ -742,9 +743,15 @@ void main() {
         music ? lidarr.moreActions : readarr.moreActions,
       );
       await app.tap(app.libraryTile(parent));
-      await app.waitFor(find.text('An overview of $parent.'));
+      final automaticAuthor = music
+          ? automatic
+          : app.button(readarr.authorSearchMissing);
+      await app.waitFor(
+        music ? find.text('An overview of $parent.') : automaticAuthor,
+      );
 
       final monitor = find.byType(SwitchListTile);
+      if (!music) await app.reveal(monitor);
       await app.tap(monitor);
       await app.expectWrite(
         fake,
@@ -770,7 +777,8 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.textContaining('Not allowed here'));
 
-      await app.tap(automatic);
+      if (!music) await app.reveal(automaticAuthor, up: true);
+      await app.tap(automaticAuthor);
       await app.expectWrite(
         fake,
         'POST command',
@@ -834,7 +842,11 @@ void main() {
       );
       expect(edit.body!['tags'], unorderedEquals([1, 2]));
       await app.waitFor(find.text(strings.editAccepted(name, parent)));
-      await app.waitFor(find.text('Extended Metadata'));
+      if (music) {
+        await app.waitFor(find.text('Extended Metadata'));
+      } else {
+        await app.reveal(find.text('Extended Metadata'));
+      }
 
       await app.tap(more);
       await app.tap(find.text(music ? lidarr.editArtist : readarr.editAuthor));
@@ -857,7 +869,7 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.text(strings.editTitle(parent)));
 
-      await app.reveal(find.widgetWithText(ListTile, child));
+      await app.reveal(find.widgetWithText(ListTile, child), up: !music);
       await app.tap(find.widgetWithText(ListTile, child));
       await app.waitFor(find.text('An overview of $child.'));
       await app.tap(monitor);
