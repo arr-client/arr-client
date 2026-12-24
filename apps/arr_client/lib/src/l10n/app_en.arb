@@ -5058,6 +5058,10 @@
   "@discoverNetworks": {"description": "Heading of the network tiles that list series on Discover."},
   "discoverOtherServers": "More servers",
   "@discoverOtherServers": {"description": "Heading of the list of further discovery services on the Browse tab of Discover."},
+  "discoverWaitingUnread": "Could not check for requests waiting for approval",
+  "@discoverWaitingUnread": {"description": "Quiet line on Discover, for an account that approves requests, when the number of requests waiting for approval could not be read."},
+  "discoverWaitingRetry": "Retry checking for requests waiting for approval",
+  "@discoverWaitingRetry": {"description": "Spoken label of the Retry button under the line that says the requests waiting for approval could not be checked."},
   "discoverBrowseServer": "Browse {name}",
   "@discoverBrowseServer": {"description": "Row that opens the full browse screen of one more discovery service.", "placeholders": {"name": {"type": "String"}}}
 }

@@ -89,7 +89,10 @@ class TabSeerr implements DiscoveryProvider, RequestOverview {
   }
 
   @override
-  ServiceResult<RequestBoard> board() async => Ok(waiting);
+  ServiceResult<RequestBoard> board() async =>
+      boardFails ? const Err(Unreachable()) : Ok(waiting);
+
+  bool boardFails = false;
 
   @override
   Stream<RequestSend> get sends => const Stream.empty();

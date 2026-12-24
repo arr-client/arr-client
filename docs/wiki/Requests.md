@@ -19,7 +19,8 @@ best-effort basis; add them as Seerr (see
   plain tile with the title. If your account may not request titles, you still browse, and there is no Requests
   tab and no button. If your account approves requests and some wait, a quiet line at the top of Browse says
   how many are waiting for your approval and opens them, and the same number is under the service on the
-  **Requests** tab.
+  **Requests** tab. If that cannot be read, the line says "Could not check for requests waiting for approval"
+  with **Retry** instead of staying silent.
 - The full Seerr list behind **See all** has the five categories and a search.
 - The **Genres** chip under the lists opens two rows of genre chips, Movie genres and Series genres, read from the
   server once when you open them. Choose one to list its titles in the same rows or grid, with the same state

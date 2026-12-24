@@ -212,14 +212,8 @@ class _RequestServicesTab extends ConsumerWidget {
               ListTile(
                 minTileHeight: 48,
                 title: Text(active.instance.name),
-                subtitle:
-                    tab == DiscoverTab.requests &&
-                        waitingApprovals(ref, active.instance.id) != null
-                    ? Text(
-                        AppLocalizations.of(context).requestBoardNeedsApproval(
-                          waitingApprovals(ref, active.instance.id)!,
-                        ),
-                      )
+                subtitle: tab == DiscoverTab.requests
+                    ? _waitingNote(context, ref, active.instance.id)
                     : null,
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => unawaited(() async {
@@ -237,6 +231,20 @@ class _RequestServicesTab extends ConsumerWidget {
       ],
     );
   }
+}
+
+Widget? _waitingNote(BuildContext context, WidgetRef ref, String instanceId) {
+  final strings = AppLocalizations.of(context);
+  final pending = waitingApprovals(ref, instanceId);
+  final unread = waitingUnread(ref, instanceId);
+  if (pending == null && unread == null) return null;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (pending != null) Text(strings.requestBoardNeedsApproval(pending)),
+      if (unread != null) Text(strings.discoverWaitingUnread),
+    ],
+  );
 }
 
 class ActivityScreen extends ConsumerWidget {

@@ -29,6 +29,7 @@ Future<TabHarness> _open(
   WidgetTester tester, {
   required Set<ServicePermission> permissions,
   RequestBoard? board,
+  bool fails = false,
 }) async {
   final home = await TabHarness.start(
     tester,
@@ -36,6 +37,7 @@ Future<TabHarness> _open(
     seed: (seerr) {
       _seed(seerr);
       if (board != null) seerr.waiting = board;
+      seerr.boardFails = fails;
     },
   );
   await home.pump(tester, now: DateTime(2026, 12, 24, 12));
@@ -61,6 +63,98 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.textContaining('item requests-pending-3'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('an approver whose board cannot be read is told so, quietly, '
+      'and can retry', (tester) async {
+    final home = await _open(
+      tester,
+      permissions: TabHarness.managing,
+      fails: true,
+    );
+
+    const note = 'Could not check for requests waiting for approval';
+    expect(find.text(note), findsOneWidget);
+    expect(find.textContaining('Read at'), findsNothing);
+    expect(find.textContaining('waiting for your approval'), findsNothing);
+    final retry = find.bySemanticsLabel(
+      'Retry checking for requests waiting for approval',
+    );
+    expect(retry, findsOneWidget);
+
+    home.seerr
+      ..boardFails = false
+      ..waiting = _waiting;
+    await tester.tap(retry);
+    await settle(tester);
+
+    expect(find.text(note), findsNothing);
+    expect(
+      find.text('3 requests are waiting for your approval'),
+      findsOneWidget,
+    );
+    await home.stop(tester);
+  });
+
+  testWidgets('an approver with an older count keeps it and sees when it was '
+      'read', (tester) async {
+    final home = await _open(
+      tester,
+      permissions: TabHarness.managing,
+      board: _waiting,
+    );
+    expect(
+      find.text('3 requests are waiting for your approval'),
+      findsOneWidget,
+    );
+
+    home.seerr.boardFails = true;
+    await tester.tap(find.text('3 requests are waiting for your approval'));
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 400));
+    home.router.pop();
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(
+      find.text('3 requests are waiting for your approval'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Could not check for requests waiting for approval'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Read at'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('a failed read says nothing to a user who may only request or '
+      'may not request', (tester) async {
+    for (final permissions in [TabHarness.browsing, <ServicePermission>{}]) {
+      final home = await _open(tester, permissions: permissions, fails: true);
+
+      expect(find.textContaining('Could not check'), findsNothing);
+      expect(find.textContaining('waiting for approval'), findsNothing);
+      await home.stop(tester);
+    }
+  });
+
+  testWidgets('a failed read is also said on the Requests tab', (tester) async {
+    final home = await _open(
+      tester,
+      permissions: TabHarness.managing,
+      fails: true,
+    );
+
+    await tester.tap(find.widgetWithText(Tab, 'Requests'));
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(
+      find.text('Could not check for requests waiting for approval'),
+      findsOneWidget,
+    );
     await home.stop(tester);
   });
 
