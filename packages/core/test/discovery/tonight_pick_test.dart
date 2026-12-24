@@ -1,0 +1,243 @@
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _now = DateTime(2026, 11, 26, 12);
+
+ItemRef _ref(int id, {MediaKind kind = MediaKind.episode}) =>
+    ItemRef(instanceId: 'a', kind: kind, remoteId: id);
+
+CalendarEvent _event(
+  int id,
+  DateTime date, {
+  ItemState state = ItemState.missing,
+  MediaKind kind = MediaKind.episode,
+  bool timed = true,
+}) => CalendarEvent(
+  itemRef: _ref(id, kind: kind),
+  title: 'Event $id',
+  date: date,
+  dateKind: CalendarDateKind.airDate,
+  state: state,
+  slot: timed
+      ? EpisodeSlot(
+          hasFile: state == ItemState.downloaded,
+          downloading: false,
+          monitored: true,
+          runtime: const Duration(minutes: 30),
+        )
+      : null,
+);
+
+ImportedItem _import(
+  int id,
+  DateTime at, {
+  MediaKind kind = MediaKind.movie,
+  bool linked = true,
+}) => ImportedItem(
+  title: 'Import $id',
+  importedAt: at,
+  itemRef: linked ? _ref(id, kind: kind) : null,
+);
+
+List<TonightPick> _picks({
+  List<CalendarEvent> events = const [],
+  List<ImportedItem> imports = const [],
+}) => tonightPicks(
+  events: [for (final event in events) (instanceId: 'a', event: event)],
+  imports: [for (final item in imports) (instanceId: 'a', item: item)],
+  now: _now,
+);
+
+List<String> _titles(List<TonightPick> picks) => [
+  for (final pick in picks) pick.title,
+];
+
+void main() {
+  test('a downloaded episode of today leads, then arrivals, then airings', () {
+    final picks = _picks(
+      events: [
+        _event(1, DateTime(2026, 11, 26, 21).toUtc()),
+        _event(
+          2,
+          DateTime(2026, 11, 26, 8).toUtc(),
+          state: ItemState.downloaded,
+        ),
+      ],
+      imports: [
+        _import(3, DateTime(2026, 11, 26, 9)),
+        _import(4, DateTime(2026, 11, 20, 9)),
+      ],
+    );
+
+    expect(_titles(picks), ['Event 2', 'Import 3', 'Event 1', 'Import 4']);
+    expect(
+      [for (final pick in picks) pick.reason],
+      [
+        TonightReason.newEpisode,
+        TonightReason.arrivedToday,
+        TonightReason.airsTonight,
+        TonightReason.addedDaysAgo,
+      ],
+    );
+    expect(
+      [for (final pick in picks) pick.available],
+      [true, true, false, true],
+    );
+    expect(picks.last.days, 6);
+  });
+
+  test('yesterday is yesterday and an old import is left out', () {
+    final picks = _picks(
+      imports: [
+        _import(1, DateTime(2026, 11, 25, 23, 59)),
+        _import(2, DateTime(2026, 11, 12, 11)),
+        _import(3, DateTime(2026, 11, 11, 23)),
+      ],
+    );
+
+    expect(_titles(picks), ['Import 1', 'Import 2']);
+    expect(picks.first.reason, TonightReason.arrivedYesterday);
+    expect(picks.last.days, 14);
+  });
+
+  test('an item that is both airing today and imported is listed once', () {
+    final picks = _picks(
+      events: [
+        _event(
+          1,
+          DateTime(2026, 11, 26, 8).toUtc(),
+          state: ItemState.downloaded,
+        ),
+      ],
+      imports: [_import(1, DateTime(2026, 11, 26, 9), kind: MediaKind.episode)],
+    );
+
+    expect(picks, hasLength(1));
+    expect(picks.single.fromImport, isFalse);
+  });
+
+  test('music, books, unmonitored and unlinked items are never picked', () {
+    final picks = _picks(
+      events: [
+        _event(1, DateTime(2026, 11, 26, 20).toUtc(), kind: MediaKind.album),
+        _event(
+          2,
+          DateTime(2026, 11, 26, 20).toUtc(),
+          state: ItemState.unmonitored,
+        ),
+        _event(3, DateTime(2026, 11, 27, 20).toUtc()),
+      ],
+      imports: [
+        _import(4, DateTime(2026, 11, 26, 9), kind: MediaKind.album),
+        _import(5, DateTime(2026, 11, 26, 9), linked: false),
+      ],
+    );
+
+    expect(picks, isEmpty);
+    expect(tonightHero(picks, 5), isNull);
+  });
+
+  test('a date-only film of today is a release, not an air time', () {
+    final picks = _picks(
+      events: [
+        _event(1, DateTime(2026, 11, 26), kind: MediaKind.movie, timed: false),
+      ],
+    );
+
+    expect(picks.single.reason, TonightReason.releasesToday);
+    expect(picks.single.at, isNull);
+    expect(picks.single.available, isFalse);
+  });
+
+  test('airings run soonest first, arrivals newest first', () {
+    final picks = _picks(
+      events: [
+        _event(1, DateTime(2026, 11, 26, 22).toUtc()),
+        _event(2, DateTime(2026, 11, 26, 19).toUtc()),
+      ],
+      imports: [
+        _import(3, DateTime(2026, 11, 26, 7)),
+        _import(4, DateTime(2026, 11, 26, 10)),
+      ],
+    );
+
+    expect(_titles(picks), ['Import 4', 'Import 3', 'Event 2', 'Event 1']);
+  });
+
+  test('the filter keeps kind and what is downloaded', () {
+    final picks = _picks(
+      events: [
+        _event(1, DateTime(2026, 11, 26, 21).toUtc()),
+        _event(2, DateTime(2026, 11, 26), kind: MediaKind.movie, timed: false),
+      ],
+      imports: [_import(3, DateTime(2026, 11, 26, 9))],
+    );
+
+    expect(_titles(tonightFiltered(picks, kind: TonightKind.movies)), [
+      'Import 3',
+      'Event 2',
+    ]);
+    expect(_titles(tonightFiltered(picks, kind: TonightKind.series)), [
+      'Event 1',
+    ]);
+    expect(_titles(tonightFiltered(picks, availableOnly: true)), ['Import 3']);
+    expect(
+      tonightFiltered(picks, kind: TonightKind.series, availableOnly: true),
+      isEmpty,
+    );
+  });
+
+  test('the hero is stable for a seed and rotates within the best tier', () {
+    final picks = _picks(
+      imports: [
+        _import(1, DateTime(2026, 11, 26, 10)),
+        _import(2, DateTime(2026, 11, 26, 9)),
+        _import(3, DateTime(2026, 11, 20, 9)),
+      ],
+    );
+
+    expect(tonightHero(picks, 0)!.title, 'Import 1');
+    expect(tonightHero(picks, 1)!.title, 'Import 2');
+    expect(tonightHero(picks, 2)!.title, 'Import 1');
+    expect(tonightHero(picks, 1)!.title, tonightHero(picks, 1)!.title);
+  });
+
+  test('the hero never falls to an older reason for the sake of variety', () {
+    final picks = _picks(
+      imports: [
+        _import(1, DateTime(2026, 11, 26, 9)),
+        _import(2, DateTime(2026, 11, 25, 22)),
+      ],
+    );
+
+    for (var seed = 0; seed < 4; seed++) {
+      expect(tonightHero(picks, seed)!.title, 'Import 1');
+    }
+  });
+
+  test('the seed changes with the local day and not within it', () {
+    expect(tonightSeed(DateTime(2026, 11, 26, 0, 1)), tonightSeed(_now));
+    expect(
+      tonightSeed(DateTime(2026, 11, 27)),
+      tonightSeed(DateTime(2026, 11, 26)) + 1,
+    );
+  });
+
+  test('something else steps on and wraps, capped at six', () {
+    final picks = _picks(
+      imports: [
+        for (var i = 1; i <= 8; i++) _import(i, DateTime(2026, 11, 26, i)),
+      ],
+    );
+    final all = tonightFiltered(picks);
+
+    expect(tonightSuggestions(all, step: 0), hasLength(6));
+    expect(tonightSuggestions(all, step: 1).first.title, all[1].title);
+    expect(tonightSuggestions(all, step: 8).first.title, all[0].title);
+    expect(tonightSuggestions(const [], step: 3), isEmpty);
+    expect(
+      tonightSuggestions(all.take(2).toList(), step: 1).map((p) => p.title),
+      [all[1].title, all[0].title],
+    );
+  });
+}

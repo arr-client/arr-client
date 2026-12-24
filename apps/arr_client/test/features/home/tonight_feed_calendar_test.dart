@@ -43,7 +43,7 @@ Future<void> _finish(WidgetTester tester, HomeHarness home) async {
 }
 
 double _top(WidgetTester tester, String text) =>
-    tester.getTopLeft(find.text(text).first).dy;
+    tester.getTopLeft(find.text(text).last).dy;
 
 DateTime _dateOnly(int year, int month, int day) => DateTime(year, month, day);
 
