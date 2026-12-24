@@ -81,6 +81,7 @@ void main() {
   testWidgets('an album lists its tracks with their files, and opens from its '
       'artist and back', (tester) async {
     _tall(tester);
+    final handle = tester.ensureSemantics();
     server.queue.clear();
     await screens.open(tester, _route(screens, artistRef(1)));
     screens.slots.clear();
@@ -92,7 +93,12 @@ void main() {
     expect(find.textContaining('Albums · '), findsNothing);
     expect(find.text('1. Song 1'), findsOneWidget);
     expect(find.text('4:42'), findsOneWidget);
-    expect(find.textContaining('MP3-320'), findsNWidgets(3));
+    expect(find.byType(TrackFileCard), findsNothing);
+    expect(find.byTooltip('Delete the file of Song 1'), findsNothing);
+    await tester.tap(find.text('1. Song 1'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TrackFileCard), findsOneWidget);
+    expect(find.textContaining('MP3-320'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(TrackFileCard).first,
@@ -102,7 +108,7 @@ void main() {
     );
     expect(find.byTooltip('Delete the file of Song 1'), findsOneWidget);
     expect(find.byTooltip('Delete the file of Song 4'), findsNothing);
-    expect(find.text('Missing'), findsNWidgets(2));
+    expect(find.bySemanticsLabel(RegExp(r', Missing$')), findsNWidgets(2));
     expect(
       {
         for (final slot in screens.slots)
@@ -112,28 +118,37 @@ void main() {
       {(DetailSlotName.downloadProgress, albumRef(1), artistRef(1))},
     );
 
-    await tester.tap(find.widgetWithText(ListTile, _artist));
+    await tester.tap(find.widgetWithText(InkWell, _artist));
     await tester.pumpAndSettle();
     expect(find.text('Albums'), findsOneWidget);
+    handle.dispose();
   });
 
   testWidgets('a track without a file shows as downloading while its album is '
       'queued', (tester) async {
     _tall(tester);
     server.queue.forEach(makeHealthy);
+    final handle = tester.ensureSemantics();
     await screens.open(tester, _route(screens, albumRef(1)));
 
-    expect(find.text('Downloading'), findsNWidgets(3));
-    expect(find.text('Downloaded'), findsNWidgets(3));
+    expect(find.bySemanticsLabel(RegExp(r', Downloading$')), findsNWidgets(2));
+    expect(find.bySemanticsLabel(RegExp(r', Downloaded$')), findsNWidgets(3));
+    expect(find.text('Downloading'), findsOneWidget);
+    handle.dispose();
   });
 
   testWidgets('a track without a file needs attention while the download of '
       'its album is stuck', (tester) async {
     _tall(tester);
+    final handle = tester.ensureSemantics();
     await screens.open(tester, _route(screens, albumRef(1)));
 
-    expect(find.text('Needs attention'), findsNWidgets(3));
+    expect(
+      find.bySemanticsLabel(RegExp(r', Needs attention$')),
+      findsNWidgets(2),
+    );
     expect(find.text('Downloading'), findsNothing);
+    handle.dispose();
   });
 
   testWidgets('the tracks of several discs are under a heading for each', (
@@ -160,6 +175,8 @@ void main() {
 
     expect(find.textContaining('Saved data from'), findsOneWidget);
     expect(find.text('1. Song 1'), findsOneWidget);
+    await tester.tap(find.text('1. Song 1'));
+    await tester.pumpAndSettle();
     expect(
       tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged,
       isNull,

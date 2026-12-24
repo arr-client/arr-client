@@ -540,24 +540,21 @@ void main() {
 
     expect(find.text('2 downloading'), findsOneWidget);
     expect(find.text('5 completed'), findsOneWidget);
-    expect(find.text('1 stalled'), findsOneWidget);
-    expect(find.text('3 paused or stopped'), findsOneWidget);
+    expect(find.text('1 stalled'), findsNothing);
+    expect(find.text('3 paused or stopped'), findsNothing);
     expect(
       find.descendant(
         of: find.byType(ServiceTile),
         matching: find.text('1 torrent with an error'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(find.text('Download 1.5 MiB/s'), findsOneWidget);
     expect(find.text('Upload 256.0 KiB/s'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
     expect(
       find.bySemanticsLabel(
         RegExp(
-          r'^qbittorrent, Seedbox, Connected, 2 downloading, 5 completed, '
-          r'1 stalled, 3 paused or stopped, 1 torrent with an error, '
+          r'^qbittorrent, Seedbox, 2 downloading, 5 completed, '
           r'Download 1\.5 MiB/s, Upload 256\.0 KiB/s$',
         ),
       ),
@@ -586,7 +583,7 @@ void main() {
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile turns amber for a connection warning', (
+  testWidgets('the Home tile says nothing of a connection warning', (
     tester,
   ) async {
     final harness = await _Harness.start(
@@ -603,8 +600,8 @@ void main() {
     ];
     await harness.pump(tester);
 
-    expect(find.text('Warning'), findsOneWidget);
-    expect(find.text('1 problem'), findsOneWidget);
+    expect(find.text('Warning'), findsNothing);
+    expect(find.textContaining('problem'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -621,7 +618,8 @@ void main() {
 
     expect(find.textContaining('downloading'), findsNothing);
     expect(find.textContaining('Download '), findsNothing);
-    expect(find.text('Problem'), findsOneWidget);
+    expect(find.text('Problem'), findsNothing);
+    expect(find.text('Connected'), findsNothing);
     await harness.stop(tester);
   });
 

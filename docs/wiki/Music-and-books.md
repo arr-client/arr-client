@@ -28,7 +28,7 @@ against one.
 
 ## Music (Lidarr)
 
-- **Home**: the tile of a Lidarr or Readarr service shows a red "N missing" with an icon while albums or books are missing, and nothing when none are or it cannot be read. Its queue reads as downloading, needs attention and waiting (see [The queue and downloads](Queue-and-downloads)).
+- **Home**: the tile of a Lidarr or Readarr service is quiet: plain numbers of what is downloading, new today and coming up, and "Not reachable" or "Sign in again" when that is so. Downloads that need a look are the chip on Activity (see [The queue and downloads](Queue-and-downloads)).
 - **Library** has a **Music** tab with one tile for each artist: its state (Downloaded, Partly
   downloaded, Missing, Unmonitored, Unreleased, Downloading), each with an icon and a word as well as a
   colour, whether the artist is Continuing or Ended, and a progress bar with the tracks you have of the
@@ -46,10 +46,17 @@ against one.
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
   own switch monitors that album, and its search button asks first and then searches for that album. The three-dot **More actions** button has **Edit artist**, **Refresh
   metadata**, **Rescan files**, **Preview rename**, **Preview retag** and **Delete artist**.
-- **An album** shows its artist, a bar and "N of M tracks on disk" like the artist's, the monitored switch, the same two searches, its genres, rating, total
-  length, the edition in use and a button for each link to another
-  site (what the server does not send is left out), its tracks by disc with number, length and state, and
-  its history.
+- **An album** opens with a large square cover (about 60% of the width, at most 320 dp) over a faint blurred copy
+  of itself, then its title, type and year, its artist as a button, and one action by state: **Search for it**
+  while it is missing (it sends the album search and says the server took it; it is off while the page shows
+  saved data), a quiet "Downloading" line, "Downloaded, FLAC" with a check (the quality only when every file
+  has it), or "Comes out Mar 5", each with an icon and a word. The tracks come next, by disc, as a numbered list
+  with the length and a small state icon (a screen reader says the state in words); tap a track that has a file
+  to open its card (quality, size, **Change quality**, delete) and tap again to close it. Below them are the
+  files ("N of M tracks on disk" with a bar and the quality upgrade line), the monitored switch, **Search automatically** (for every album, whatever
+  its state) and **Interactive search**, the overview, the genres, rating, total length, size, the edition in use, a button for each link to
+  another site (what the server does not send is left out), and its history. With third-party artwork off the
+  cover is a plain placeholder and the app asks for no picture.
 - **Below the quality cutoff.** When at least one track file of the album is below the quality cutoff,
   an orange line with an upgrade icon under the state line says "3 of 12 files below the quality cutoff"
   (the files the page already read, no new request), with **Search for upgrades**, which starts the same

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lidarr/src/screens/album_track_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -170,7 +171,7 @@ void main() {
       {
         'albumIds': [1],
       },
-      'Search automatically',
+      'Search for it',
     ),
   ]) {
     testWidgets('the $screen screen searches automatically', (tester) async {
@@ -293,6 +294,14 @@ void main() {
   group('deleting a file', () {
     Future<void> ask(WidgetTester tester) async {
       await open(tester, _albumScreen);
+      final rows = find.byWidgetPredicate(
+        (widget) => widget is AlbumTrackRow && widget.track.file != null,
+      );
+      final count = rows.evaluate().length;
+      for (var index = 0; index < count; index++) {
+        await tester.tap(rows.at(index));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.byTooltip(_delete));
       await tester.pumpAndSettle();
     }
