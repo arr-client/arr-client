@@ -12,6 +12,8 @@ import '../../features/activity/history/blocklist_screen.dart';
 import '../../features/activity/history/history_tab.dart';
 import '../../features/activity/queue/queue_tab.dart';
 import '../../features/calendar/calendar_screen.dart';
+import '../../features/discover/discover_browse.dart';
+import '../../features/discover/discover_waiting.dart';
 import '../../features/home/home_body.dart';
 import '../../features/home/profile_switcher.dart';
 import '../../features/home/refresh_home.dart';
@@ -183,32 +185,10 @@ class DiscoverScreen extends ConsumerWidget {
       views: [
         for (final tab in tabs)
           switch (tab) {
-            DiscoverTab.browse => const _BrowseTab(),
+            DiscoverTab.browse => const DiscoverBrowse(),
             DiscoverTab.requests ||
             DiscoverTab.issues => _RequestServicesTab(tab: tab),
           },
-      ],
-    );
-  }
-}
-
-class _BrowseTab extends ConsumerWidget {
-  const _BrowseTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scope = ref.watch(scopeProvider);
-    return ListView(
-      children: [
-        if (scope != null)
-          for (final (active, provider) in scope.providers(
-            CapabilityKind.discovery,
-          ))
-            ListTile(
-              title: Text(active.instance.name),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(provider.entryRoute().location),
-            ),
       ],
     );
   }
@@ -230,14 +210,29 @@ class _RequestServicesTab extends ConsumerWidget {
           ))
             if (offersTab(tab, active.permissions))
               ListTile(
+                minTileHeight: 48,
                 title: Text(active.instance.name),
+                subtitle:
+                    tab == DiscoverTab.requests &&
+                        waitingApprovals(ref, active.instance.id) != null
+                    ? Text(
+                        AppLocalizations.of(context).requestBoardNeedsApproval(
+                          waitingApprovals(ref, active.instance.id)!,
+                        ),
+                      )
+                    : null,
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(
-                  (tab == DiscoverTab.issues
-                          ? provider.issuesRoute()
-                          : provider.requestsRoute())
-                      .location,
-                ),
+                onTap: () => unawaited(() async {
+                  await context.push<void>(
+                    (tab == DiscoverTab.issues
+                            ? provider.issuesRoute()
+                            : provider.requestsRoute())
+                        .location,
+                  );
+                  if (context.mounted) {
+                    await reloadWaiting(ref, active.instance.id);
+                  }
+                }()),
               ),
       ],
     );

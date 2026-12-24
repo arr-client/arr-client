@@ -6,7 +6,21 @@ best-effort basis; add them as Seerr (see
 
 ## Ask for a title
 
-- **Discover**, **Browse** lists Trending, Popular and Upcoming titles and has a search.
+- **Discover** is one of the places at the bottom of the screen whenever the active profile has a Seerr.
+  **Browse** opens on a search field and rows of posters: Trending, Popular movies, Popular series, Upcoming movies
+  and Upcoming series, up to 20 titles each. A row is read only when you scroll near it. Each poster says in words,
+  with an icon, **Available**, **Partly available** or **Requested** where Seerr says so, and under the title
+  its kind and year (on the upcoming rows, the day it comes out). Tap a poster for its title page, where the
+  **Request** button is; **See all** opens the full list of that row. Below the rows are tiles for movie genres,
+  series genres, studios and networks; a tile opens the list of that genre, studio or network. While a row is
+  read for the first time grey blocks stand in for the posters and the row says it is loading; a row that cannot
+  be read says so with **Retry** and the other rows stay; a row that was read before and fails again keeps its
+  posters with "Read at" and the time. With third-party artwork off no picture is asked for and each poster is a
+  plain tile with the title. If your account may not request titles, you still browse, and there is no Requests
+  tab and no button. If your account approves requests and some wait, a quiet line at the top of Browse says
+  how many are waiting for your approval and opens them, and the same number is under the service on the
+  **Requests** tab.
+- The full Seerr list behind **See all** has the five categories and a search.
 - The **Genres** chip under the lists opens two rows of genre chips, Movie genres and Series genres, read from the
   server once when you open them. Choose one to list its titles in the same rows or grid, with the same state
   chips and **Show more**; a selected chip such as "Genre: Drama" takes you back to the usual lists. On a title page

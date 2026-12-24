@@ -159,6 +159,23 @@ void main() {
       '/instances/i1/seerr/titles/movie/19',
     );
     expect(
+      discovery(http).categoryRoute(DiscoveryCategory.upcomingSeries).location,
+      '/instances/i1/seerr/discover?category=upcomingSeries',
+    );
+    expect(
+      discovery(http)
+          .facetRoute(
+            DiscoveryMediaType.movie,
+            const DiscoveryFacet(
+              kind: DiscoveryFacetKind.studio,
+              id: 3,
+              name: 'Pixar',
+            ),
+          )
+          .location,
+      '/instances/i1/seerr/discover?type=movie&facet=studio&id=3&name=Pixar',
+    );
+    expect(
       requests(http).requestRoute(series, is4k: true).location,
       '/instances/i1/seerr/titles/series/1100/request?is4k=true',
     );

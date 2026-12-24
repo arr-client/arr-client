@@ -381,6 +381,14 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
       ModuleRoute(instanceId: _instanceId, path: discoverPattern);
 
   @override
+  ModuleRoute categoryRoute(DiscoveryCategory category) =>
+      browseCategoryRoute(_instanceId, category);
+
+  @override
+  ModuleRoute facetRoute(DiscoveryMediaType mediaType, DiscoveryFacet facet) =>
+      facetStartRoute(_instanceId, mediaType, facet);
+
+  @override
   ModuleRoute detailRoute(DiscoveryTitle title) => ModuleRoute(
     instanceId: _instanceId,
     path: titlePath(titlePattern, title),
