@@ -260,7 +260,7 @@ void main() {
 
     expect(find.text('See all missing'), findsNothing);
     expect(find.text('Retry'), findsNothing);
-    expect(find.text('Downloading now'), findsOneWidget);
+    expect(find.text('Downloading now'), findsNothing);
     await _finish(tester, home);
   });
 
@@ -446,7 +446,7 @@ void main() {
     expect(find.textContaining('missing'), findsNothing);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.byType(DashboardCard), findsNothing);
-    expect(find.text('Downloading now'), findsOneWidget);
+    expect(find.text('Downloading now'), findsNothing);
 
     server.missingFailure = null;
     await tester.tap(find.text('Retry'));
@@ -467,7 +467,7 @@ void main() {
     );
     final server = home.server('Music');
 
-    expect(find.text('Downloading now'), findsOneWidget);
+    expect(find.text('Downloading now'), findsNothing);
     expect(find.text('Band 1 - Record 1'), findsNothing);
     expect(find.textContaining('missing'), findsNothing);
     expect(find.text('Retry'), findsNothing);

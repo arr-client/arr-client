@@ -19,6 +19,7 @@ class PosterRail extends StatelessWidget {
     this.onSeeAll,
     this.readAt,
     this.withReason = false,
+    this.square = false,
     super.key,
   });
 
@@ -34,6 +35,8 @@ class PosterRail extends StatelessWidget {
 
   final bool withReason;
 
+  final bool square;
+
   static const margin = 16.0;
 
   static const _largeText = 2.0;
@@ -46,6 +49,7 @@ class PosterRail extends StatelessWidget {
       context,
       width: width,
       reason: withReason,
+      square: square,
     );
     final stacked =
         MediaQuery.textScalerOf(context).scale(14) / 14 >= _largeText;

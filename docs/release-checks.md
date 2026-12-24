@@ -4093,6 +4093,13 @@ All 2 steps below are unchecked. On a phone, with a release build of the tagged 
 
 - [ ] **Dark on a light phone, light still choosable.** On a fresh install with the phone set to its light theme, the app opens in the dark theme, including Settings. Settings, Theme offers Follow system, Light, Dark and the True black switch with Dark selected; Light turns the whole app light at once and Follow system follows the phone. After an update over an install that had Follow system stored, the app still follows the phone. TalkBack: [ ].
 
+## Music page leads with rails (#834): device checklist
+
+All 2 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr with albums imported in the last week and one imported ten days ago, albums that come out in the next two weeks, one download stuck as import blocked, and the server stopped for the second step.
+
+- [ ] **New for you and Coming soon come first, and no Needs attention.** Open the Lidarr service page: the first block is New for you, a row of square covers 104 dp wide (128 dp on a tablet) with the day under each title and a small chip in the corner of each cover with an icon and the word Downloaded (the icon green); Coming soon follows with the next releases, each chip saying Unreleased, Missing or Downloaded with its icon. Then Downloading now (only while something downloads), the red Missing shelf with its Search button, This week and Your music. There is no Needs attention block and the stuck download is not on the page; it is under Service health in Settings. A tap on a cover opens the album, See all opens the library and the calendar. A row with nothing in it is not shown and no line says nothing is there. With third-party artwork off every cover is a tile with the title in type. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Air - Moon Safari, Downloaded, Today, 1 of 2, button"; the heading reads "New for you, 2 titles"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Old or failed reads say so quietly.** Stop the server and pull to refresh the page: the rows read before stay, with a dim dot and "Read at 20:04" under the heading and a Retry button, and no red strip. With nothing read before, the heading stays with the failure in words and Retry, and no covers. While a row is being read for the first time, a progress bar says it is loading. Retry reads again. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the stamp reads "Last read at 20:04"; Retry says which service). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in
