@@ -10,6 +10,7 @@ import 'album_covers.dart';
 import 'album_filter.dart';
 import 'album_row.dart';
 import 'albums_layout.dart';
+import 'artist_header.dart';
 import 'artist_steps.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
@@ -123,21 +124,53 @@ class _ArtistBody extends ConsumerWidget {
       slivers: [
         SliverList.list(
           children: [
-            _Header(sources: sources, artist: artist),
+            const SizedBox(height: 16),
+            ArtistHeader(
+              sources: sources,
+              artist: artist,
+              albums: albums,
+              isStale: isStale,
+            ),
+            LidarrActions(
+              sources: sources,
+              target: MediaTarget(artist.ref),
+              monitored: artist.monitored,
+              isStale: isStale,
+              showControls: false,
+            ),
+            DetailSlot(DetailSlotName.downloadProgress, item: artist.ref),
+          ],
+        ),
+        ..._albums(
+          context,
+          ref,
+          strings,
+          ref.watch(albumsLayoutProvider(sources)),
+        ),
+        SliverList.list(
+          children: [
             const SizedBox(height: 16),
             LidarrActions(
               sources: sources,
               target: MediaTarget(artist.ref),
               monitored: artist.monitored,
               isStale: isStale,
+              searchInHeader: ArtistHeader.offersSearch(sources, artist),
+              showProgress: false,
             ),
-            ArtistSteps(sourcesKey: key),
-            DetailSlot(DetailSlotName.downloadProgress, item: artist.ref),
             if (overview != null && overview.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(overview),
+              ExpandableOverview(overview),
             ],
             SectionTitle(strings.details),
+            if (artist.trackCount > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TracksOnDisk(
+                  files: artist.trackFileCount,
+                  tracks: artist.trackCount,
+                ),
+              ),
             if (facts.isNotEmpty) FactList(facts),
             NewItemsFact(
               name: strings.newAlbumsFact,
@@ -155,23 +188,16 @@ class _ArtistBody extends ConsumerWidget {
               SectionTitle(strings.linksTitle),
               ExternalLinks(artist.links),
             ],
+            HistorySection(
+              history: history.value,
+              isLoading: history.isLoading,
+              onRetry: () => ref.invalidate(historyProvider(key)),
+              onShowAll: () =>
+                  unawaited(sources.navigator.openHistory(artist.ref)),
+              albumOf: (item) => titles[item],
+            ),
+            ArtistSteps(sourcesKey: key),
           ],
-        ),
-        ..._albums(
-          context,
-          ref,
-          strings,
-          ref.watch(albumsLayoutProvider(sources)),
-        ),
-        SliverToBoxAdapter(
-          child: HistorySection(
-            history: history.value,
-            isLoading: history.isLoading,
-            onRetry: () => ref.invalidate(historyProvider(key)),
-            onShowAll: () =>
-                unawaited(sources.navigator.openHistory(artist.ref)),
-            albumOf: (item) => titles[item],
-          ),
         ),
       ],
     );
@@ -351,72 +377,5 @@ class _ArtistBody extends ConsumerWidget {
       if (tags.isNotEmpty) (strings.tags, tags.join(strings.listSeparator)),
       if (artist.path case final path?) (strings.path, path),
     ];
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.sources, required this.artist});
-
-  final LidarrSources sources;
-  final Artist artist;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = LidarrLocalizations.of(context);
-    final theme = Theme.of(context);
-    final title = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(artist.title, style: theme.textTheme.headlineSmall),
-        ),
-        const SizedBox(height: 8),
-        ItemStateLine(artist.state),
-        if (artist.sizeOnDisk > 0) ...[
-          const SizedBox(height: 4),
-          Text(strings.sizeOnDisk(formatBytes(context, artist.sizeOnDisk))),
-        ],
-      ],
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
-            Center(
-              child: Artwork(
-                images: artist.images,
-                types: const [MediaImageType.fanart, MediaImageType.banner],
-                loader: sources.artwork,
-                width: width < 480 ? width : 480,
-                aspectRatio: 16 / 9,
-              ),
-            ),
-            const SizedBox(height: 16),
-            CoverBeside(
-              cover: Artwork(
-                images: artist.images,
-                types: const [MediaImageType.poster, MediaImageType.cover],
-                loader: sources.artwork,
-                width: coverWidth,
-                aspectRatio: 1,
-                placeholder: Icons.person_outline,
-              ),
-              child: title,
-            ),
-            if (artist.trackCount > 0) ...[
-              const SizedBox(height: 12),
-              TracksOnDisk(
-                files: artist.trackFileCount,
-                tracks: artist.trackCount,
-              ),
-            ],
-          ],
-        );
-      },
-    );
   }
 }

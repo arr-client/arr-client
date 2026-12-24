@@ -155,8 +155,14 @@ void main() {
     }
   });
 
-  for (final (screen, route, command, ids) in [
-    ('artist', _artistScreen, 'ArtistSearch', {'artistId': 1}),
+  for (final (screen, route, command, ids, label) in [
+    (
+      'artist',
+      _artistScreen,
+      'ArtistSearch',
+      {'artistId': 1},
+      'Search for missing albums',
+    ),
     (
       'album',
       _albumScreen,
@@ -164,13 +170,14 @@ void main() {
       {
         'albumIds': [1],
       },
+      'Search automatically',
     ),
   ]) {
     testWidgets('the $screen screen searches automatically', (tester) async {
       server.command = record(commandFixtures[command]!);
       await open(tester, route);
 
-      await tester.tap(find.text('Search automatically'));
+      await tester.tap(find.text(label));
       await step(tester);
 
       expect(sentBody(server.writes.single), {'name': command, ...ids});

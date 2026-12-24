@@ -302,6 +302,7 @@ void main() {
             textScale: scale,
           );
 
+          await scrollTo(tester, find.text('Previous artist'));
           expect(find.text('Previous artist'), findsOneWidget);
           expect(find.text('Next artist'), findsOneWidget);
           expect(tester.takeException(), isNull);

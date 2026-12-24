@@ -440,7 +440,7 @@ void main() {
       expect(find.text('0 of 23 tracks'), findsOneWidget);
       expect(find.textContaining('Released '), findsNWidgets(3));
       expect(find.textContaining('1997'), findsOneWidget);
-      expect(find.text('Partly downloaded'), findsNWidgets(2));
+      expect(find.text('Partly downloaded'), findsOneWidget);
       expect(find.text('Downloaded'), findsOneWidget);
       expect(find.text('Missing'), findsOneWidget);
     });
@@ -458,7 +458,8 @@ void main() {
       );
       await screens.open(tester, _route);
 
-      expect(find.text('Downloading'), findsNWidgets(2));
+      expect(find.text('Downloading'), findsOneWidget);
+      expect(find.text('Downloading 1 album'), findsOneWidget);
       expect(find.byIcon(Icons.downloading), findsNWidgets(2));
     });
 

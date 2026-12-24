@@ -362,7 +362,11 @@ class PreferencesRepository {
                   row.profileId.equals(profileId) & row.library.equals(library),
             ))
             .getSingleOrNull();
-    if (row == null) return CoversLayout.list;
+    if (row == null) {
+      return library == _albumsLayoutLibrary
+          ? CoversLayout.covers
+          : CoversLayout.list;
+    }
     return CoversLayout.decode(_view(row).sort.field);
   }
 

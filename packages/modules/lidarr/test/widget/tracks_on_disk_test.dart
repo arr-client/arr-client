@@ -140,6 +140,7 @@ void main() {
                 textScale: scale,
               );
 
+              await scrollTo(tester, find.text('5 of 12 tracks on disk'));
               expect(find.text('5 of 12 tracks on disk'), findsOneWidget);
               await expectAccessibleThroughout(
                 tester,
