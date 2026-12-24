@@ -74,9 +74,6 @@ Future<void> _resume(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Finder _inOffer(String text) =>
-    find.descendant(of: find.byType(MaterialBanner), matching: find.text(text));
-
 void main() {
   late TestApp app;
 
@@ -88,7 +85,7 @@ void main() {
     final id = await app.add(_flaky, 'Lan films');
     await app.addProfile('Away');
     await app.pump(tester);
-    expect(find.textContaining('Cannot reach'), findsOneWidget);
+    expect(find.textContaining('is not reachable'), findsOneWidget);
     _flaky.probed.clear();
     return id;
   }
@@ -314,17 +311,19 @@ void main() {
     await app.add(_flaky, 'Films', profileId: away);
     await app.pump(tester);
 
-    expect(find.textContaining('Cannot reach Lan films.'), findsOneWidget);
+    expect(find.text('Lan films is not reachable'), findsOneWidget);
     expect(await app.activeProfile, home);
 
     await app.add(_flaky, 'Lan shows');
     await tester.pumpAndSettle();
-    expect(find.textContaining('Cannot reach 2 services.'), findsOneWidget);
+    expect(find.text('Lan films is not reachable'), findsOneWidget);
+    expect(find.text('Lan shows is not reachable'), findsOneWidget);
+    expect(find.text('Switch to Away'), findsOneWidget);
 
     await _tap(tester, find.text('Switch to Away'));
 
     expect(await app.activeProfile, away);
-    expect(find.textContaining('Cannot reach'), findsNothing);
+    expect(find.textContaining('is not reachable'), findsNothing);
     await app.stop(tester);
   });
 
@@ -334,59 +333,28 @@ void main() {
     await start(tester);
     await app.add(_flaky, 'Lan films');
     await app.pump(tester);
-    expect(find.textContaining('Cannot reach'), findsNothing);
+    expect(find.text('Lan films is not reachable'), findsOneWidget);
+    expect(find.textContaining('Switch to'), findsNothing);
 
     final away = await app.addProfile('Away');
     await app.add(_flaky, 'Locked', profileId: away);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Cannot reach'), findsOneWidget);
+    expect(find.text('Switch to Away'), findsOneWidget);
     await _tap(tester, find.text('Switch to Away'));
 
-    expect(find.textContaining('Cannot reach'), findsNothing);
+    expect(find.textContaining('is not reachable'), findsNothing);
+    expect(find.text('Sign in again to Locked'), findsOneWidget);
+    expect(find.textContaining('Switch to'), findsNothing);
     await app.stop(tester);
   });
 
-  testWidgets('trying again finds that a service is back', (tester) async {
+  testWidgets('shows no banner, and the other profile is offered in a '
+      'line', (tester) async {
     await startUnreachable(tester);
 
-    await _tap(tester, _inOffer('Try again'));
-    expect(_flaky.probed, ['Lan films']);
-    expect(find.textContaining('Cannot reach'), findsOneWidget);
-
-    _flaky.back = true;
-    await _tap(tester, _inOffer('Try again'));
-
-    expect(_flaky.probed, ['Lan films', 'Lan films']);
-    expect(find.textContaining('Cannot reach'), findsNothing);
-    await app.stop(tester);
-  });
-
-  testWidgets('the offer stays while a service is checked again', (
-    tester,
-  ) async {
-    await startUnreachable(tester);
-    final hold = _flaky.hold = Completer<void>();
-
-    await _tap(tester, _inOffer('Try again'));
-
-    expect(find.textContaining('Cannot reach'), findsOneWidget);
+    expect(find.byType(MaterialBanner), findsNothing);
     expect(find.text('Switch to Away'), findsOneWidget);
-    expect(
-      tester
-          .widget<TextButton>(
-            find.descendant(
-              of: find.byType(MaterialBanner),
-              matching: find.widgetWithText(TextButton, 'Checking'),
-            ),
-          )
-          .onPressed,
-      isNull,
-    );
-
-    _flaky.back = true;
-    hold.complete();
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Cannot reach'), findsNothing);
+    expect(find.text('Try again'), findsNothing);
     await app.stop(tester);
   });
 
@@ -398,13 +366,13 @@ void main() {
 
     await _resume(tester);
     expect(_flaky.probed, ['Lan films']);
-    expect(find.textContaining('Cannot reach'), findsOneWidget);
+    expect(find.textContaining('is not reachable'), findsOneWidget);
 
     _flaky.back = true;
     await _resume(tester);
 
     expect(_flaky.probed, ['Lan films', 'Lan films']);
-    expect(find.textContaining('Cannot reach'), findsNothing);
+    expect(find.textContaining('is not reachable'), findsNothing);
     await app.stop(tester);
   });
 

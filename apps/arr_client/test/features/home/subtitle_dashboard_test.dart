@@ -340,7 +340,7 @@ void main() {
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile shows the same counts in words with icons', (
+  testWidgets('the Home tile counts nothing that lacks subtitles', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -351,44 +351,15 @@ void main() {
     );
     await harness.pump(tester);
 
-    expect(find.text('3 movies without subtitles'), findsOneWidget);
-    expect(find.text('12 episodes without subtitles'), findsOneWidget);
-    expect(find.byIcon(Icons.subtitles_off_outlined), findsNWidgets(2));
-    expect(
-      find.bySemanticsLabel(
-        RegExp(
-          r'^bazarr, Subs, Connected, 3 movies without subtitles, '
-          r'12 episodes without subtitles$',
-        ),
-      ),
-      findsOneWidget,
-    );
-    expect(harness.server.reads, 1);
+    expect(find.textContaining('without subtitles'), findsNothing);
+    expect(find.byIcon(Icons.subtitles_off_outlined), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'^bazarr, Subs$')), findsOneWidget);
+    expect(harness.server.reads, 0);
     semantics.dispose();
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile says so when nothing lacks subtitles', (
-    tester,
-  ) async {
-    final harness = await _Harness.start(
-      tester,
-      size: const Size(400, 1200),
-      tiles: true,
-    );
-    harness.server.summaryValue = const SubtitleSummary(
-      wantedMovies: 0,
-      wantedEpisodes: 0,
-    );
-    await harness.pump(tester);
-
-    expect(find.text('No movies without subtitles'), findsOneWidget);
-    expect(find.text('No episodes without subtitles'), findsOneWidget);
-    expect(find.byIcon(Icons.subtitles_off_outlined), findsNothing);
-    await harness.stop(tester);
-  });
-
-  testWidgets('the Home tile turns amber for a health warning', (tester) async {
+  testWidgets('the Home tile says nothing of a health warning', (tester) async {
     final harness = await _Harness.start(
       tester,
       size: const Size(400, 1200),
@@ -403,8 +374,8 @@ void main() {
     ];
     await harness.pump(tester);
 
-    expect(find.text('Warning'), findsOneWidget);
-    expect(find.text('1 problem'), findsOneWidget);
+    expect(find.text('Warning'), findsNothing);
+    expect(find.textContaining('problem'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -420,7 +391,7 @@ void main() {
     await harness.pump(tester);
 
     expect(find.textContaining('without subtitles'), findsNothing);
-    expect(find.text('Problem'), findsOneWidget);
+    expect(find.text('Problem'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -585,7 +556,7 @@ void main() {
       failing: 0,
     );
     await harness.pump(tester);
-    expect(find.text('2 providers throttled'), findsOneWidget);
+    expect(find.text('2 providers throttled'), findsNothing);
 
     harness.clock = _noon.add(const Duration(minutes: 2));
     await tester.pump(const Duration(seconds: 31));
@@ -608,7 +579,7 @@ void main() {
       failing: 0,
     );
     await harness.pump(tester);
-    expect(find.text('2 providers throttled'), findsOneWidget);
+    expect(find.text('2 providers throttled'), findsNothing);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(ServiceTiles)),
@@ -747,15 +718,7 @@ void main() {
     await harness.pump(tester);
 
     expect(find.textContaining('provider'), findsNothing);
-    expect(
-      find.bySemanticsLabel(
-        RegExp(
-          r'^bazarr, Subs, Connected, 3 movies without subtitles, '
-          r'12 episodes without subtitles$',
-        ),
-      ),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel(RegExp(r'^bazarr, Subs$')), findsOneWidget);
     semantics.dispose();
     await harness.stop(tester);
   });
@@ -776,17 +739,11 @@ void main() {
     );
     await harness.pump(tester);
 
-    expect(find.text('3 providers throttled'), findsOneWidget);
-    expect(find.text('1 provider not working'), findsOneWidget);
-    expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsWidgets);
-    expect(
-      find.bySemanticsLabel(
-        RegExp(r'1 provider not working, 3 providers throttled$'),
-      ),
-      findsOneWidget,
-    );
-    expect(harness.server.providerReads, 1);
+    expect(find.text('3 providers throttled'), findsNothing);
+    expect(find.text('1 provider not working'), findsNothing);
+    expect(find.byIcon(Icons.pause_circle_outline), findsNothing);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
+    expect(harness.server.providerReads, 0);
     semantics.dispose();
     await harness.stop(tester);
   });
@@ -803,7 +760,7 @@ void main() {
     await harness.pump(tester);
 
     expect(find.textContaining('provider'), findsNothing);
-    expect(find.text('3 movies without subtitles'), findsOneWidget);
+    expect(find.text('3 movies without subtitles'), findsNothing);
     await harness.stop(tester);
   });
 

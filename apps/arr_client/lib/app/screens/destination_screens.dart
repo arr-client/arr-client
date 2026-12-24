@@ -15,7 +15,6 @@ import '../../features/calendar/calendar_screen.dart';
 import '../../features/home/home_body.dart';
 import '../../features/home/profile_switcher.dart';
 import '../../features/home/refresh_home.dart';
-import '../../features/home/unreachable_offer.dart';
 import '../../features/library/books_section.dart';
 import '../../features/library/library_controller.dart';
 import '../../features/library/library_request.dart';
@@ -57,7 +56,7 @@ class HomeScreen extends ConsumerWidget {
       ),
       body: switch (saved) {
         AsyncData(value: final active?) when active.instances.isNotEmpty =>
-          UnreachableOffer(child: HomeBody(instances: active.instances)),
+          HomeBody(instances: active.instances),
         AsyncData() => const EmptyHome(),
         AsyncError() => StateMessage(
           icon: Icons.error_outline,

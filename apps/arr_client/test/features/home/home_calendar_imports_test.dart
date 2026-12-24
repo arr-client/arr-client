@@ -183,17 +183,15 @@ void main() {
     expect(rowsOf(tester, 'Downloaded today'), ['A film']);
     expect(rowsOf(tester, 'Recently added'), ['A film']);
     final retries = find.bySemanticsLabel('Retry Shows');
-    expect(find.widgetWithText(TextButton, 'Retry'), findsNWidgets(5));
+    expect(find.widgetWithText(TextButton, 'Retry'), findsNWidgets(3));
     expect(find.bySemanticsLabel('Retry Films'), findsNothing);
 
     home.server('Shows').failure = null;
-    final healthReads = home.server('Shows').healthReads;
     await _tap(tester, retries.at(1));
 
     expect(rowsOf(tester, 'Downloaded today'), ['An episode', 'A film']);
     expect(rowsOf(tester, 'Recently added'), ['A film']);
-    expect(home.server('Shows').healthReads, healthReads);
-    expect(find.widgetWithText(TextButton, 'Retry'), findsNWidgets(4));
+    expect(find.widgetWithText(TextButton, 'Retry'), findsNWidgets(2));
     await home.stop(tester);
   });
 

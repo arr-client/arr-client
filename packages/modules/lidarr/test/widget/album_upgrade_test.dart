@@ -178,17 +178,30 @@ void main() {
     tester,
   ) async {
     size(tester, const Size(400, 600));
+    for (var id = 100; id < 130; id++) {
+      server.tracks.add({
+        ...server.tracks.first,
+        'id': id,
+        'trackFileId': 0,
+        'hasFile': false,
+        'trackFile': null,
+        'title': 'Extra $id',
+        'trackNumber': '$id',
+        'absoluteTrackNumber': id,
+      });
+    }
     await open(tester);
 
-    final last = find.textContaining('Song 5', skipOffstage: false);
+    final last = find.textContaining('Extra 129', skipOffstage: false);
+    final line = find.byType(AlbumUpgradeLine, skipOffstage: false);
     expect(last, findsNothing);
-    expect(find.byType(AlbumUpgradeLine, skipOffstage: false), findsOneWidget);
-    for (var i = 0; i < 60 && last.evaluate().isEmpty; i++) {
+    expect(line, findsNothing);
+    for (var i = 0; i < 60 && line.evaluate().isEmpty; i++) {
       await tester.drag(find.byType(Scrollable).last, const Offset(0, -250));
       await tester.pumpAndSettle();
     }
     expect(last, findsOneWidget);
-    expect(find.byType(AlbumUpgradeLine, skipOffstage: false), findsNothing);
+    expect(line, findsOneWidget);
   });
 
   for (final trueBlack in [false, true]) {

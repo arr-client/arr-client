@@ -28,7 +28,7 @@ against one.
 
 ## Music (Lidarr)
 
-- **Home**: the tile of a Lidarr or Readarr service shows a red "N missing" with an icon while albums or books are missing, and nothing when none are or it cannot be read. Its queue reads as downloading, needs attention and waiting (see [The queue and downloads](Queue-and-downloads)).
+- **Home**: the tile of a Lidarr or Readarr service is quiet: plain numbers of what is downloading, new today and coming up, and "Not reachable" or "Sign in again" when that is so. Downloads that need a look are the chip on Activity (see [The queue and downloads](Queue-and-downloads)).
 - **Library** has a **Music** tab with one tile for each artist: its state (Downloaded, Partly
   downloaded, Missing, Unmonitored, Unreleased, Downloading), each with an icon and a word as well as a
   colour, whether the artist is Continuing or Ended, and a progress bar with the tracks you have of the
@@ -38,18 +38,25 @@ against one.
   tags (an empty value last), has quick filters for Monitored, Missing, Continuing and Ended, and
   filters by artist type, genre, metadata profile, quality profile and tag. With more than one server, the
   profiles and tags are listed under each server.
-- **An artist** shows its header with a bar and "N of M tracks on disk" (green when every track has a file, orange otherwise, left out when there are no tracks), the monitored switch, **Search automatically** and **Interactive
-  search**, the overview, its type, status, genres, rating, next and last album (what the server does not
+- **An artist** opens on its fanart across the top with the name over the lower part (a dark panel with the name in type when there is no picture or third-party artwork is off), one line with its type, genres and the year of the latest album, the size on disk and the rating, and one main action: the button **Search for missing albums** (it asks first) while albums are missing, the words "Downloading N albums" while any download runs, or "Up to date" with a green check when every album has its files. When the page shows a saved copy the words say "as last read" and the button is off. The discography comes next, grouped into albums, EPs, singles, broadcasts and other releases (newest
+  first). Below it are the monitored switch, **Search automatically** (when the button above is not shown) and **Interactive
+  search**, the overview (three lines, **More** for the rest), a bar and "N of M tracks on disk" (green when every track has a file, orange otherwise, left out when there are no tracks), its type, status, genres, rating, next and last album (what the server does not
   send is left out), the quality profile, metadata profile, tags and path, a button for each link to
-  another site (more than six are behind **Show N links**, N being how many there are; links of one name also say their site), the discography grouped into albums, EPs, singles, broadcasts and other releases (newest
-  first), and the history of the artist. **Previous artist** and **Next artist** under the header open the artist before and after this one in your library, in sort name order (the order of the library's sort by name), and are left out at the ends. They read the library the app saved on the phone and ask the server for nothing; until the Music tab has been opened once on this phone they are not shown. They replace the page, so **Back** returns to where you came from. The **Covers** button above the first group (and **List** to go back) shows the albums as a wall of large covers instead of rows, in the same groups, and the app remembers the choice: each cover shows the title, the year, the state in a word, an icon and its colour, and a thin bar of the tracks you have; tapping it opens the album, and the three-dot button on the cover has the monitored switch and the search. Chips above the discography filter it to **All**, **Missing**, **Monitored** or **Unmonitored**, each with how many albums it holds ("Missing 4"); Missing is the albums that are released, monitored and not all on disk, and its chip is red with an icon and the word when selected. It also lists albums that are partly downloaded or downloading (their rows are orange or purple, not red), so it can count more than the server's Wanted list for that artist. A group with no matching album is left out, a line says "N of M albums" while a filter is on, and the filter applies to the rows and to the covers alike. When nothing matches, the page says "No missing albums" (or the same for the other two) with a **Show all** button; if the albums are saved ones that could not be read again, it says they may be out of date instead. The filter belongs to the artist you are on and is not kept after you close the app. Each album in the discography shows its secondary types (Live,
+  another site (more than six are behind **Show N links**, N being how many there are; links of one name also say their site), and the history of the artist. **Previous artist** and **Next artist** at the end of the page open the artist before and after this one in your library, in sort name order (the order of the library's sort by name), and are left out at the ends. They read the library the app saved on the phone and ask the server for nothing; until the Music tab has been opened once on this phone they are not shown. They replace the page, so **Back** returns to where you came from. The albums are shown as a wall of large covers; the **List** button above the first group (and **Covers** to go back) shows rows instead, in the same groups, and the app remembers the choice: each cover shows the title, the year, the state in a word, an icon and its colour, and a thin bar of the tracks you have; tapping it opens the album, and the three-dot button on the cover has the monitored switch and the search. Chips above the discography filter it to **All**, **Missing**, **Monitored** or **Unmonitored**, each with how many albums it holds ("Missing 4"); Missing is the albums that are released, monitored and not all on disk, and its chip is red with an icon and the word when selected. It also lists albums that are partly downloaded or downloading (their rows are orange or purple, not red), so it can count more than the server's Wanted list for that artist. A group with no matching album is left out, a line says "N of M albums" while a filter is on, and the filter applies to the rows and to the covers alike. When nothing matches, the page says "No missing albums" (or the same for the other two) with a **Show all** button; if the albums are saved ones that could not be read again, it says they may be out of date instead. The filter belongs to the artist you are on and is not kept after you close the app. Each album in the discography shows its secondary types (Live,
   Compilation and so on), its release date, the tracks you have of the tracks wanted, and its state; its
   own switch monitors that album, and its search button asks first and then searches for that album. The three-dot **More actions** button has **Edit artist**, **Refresh
   metadata**, **Rescan files**, **Preview rename**, **Preview retag** and **Delete artist**.
-- **An album** shows its artist, a bar and "N of M tracks on disk" like the artist's, the monitored switch, the same two searches, its genres, rating, total
-  length, the edition in use and a button for each link to another
-  site (what the server does not send is left out), its tracks by disc with number, length and state, and
-  its history.
+- **An album** opens with a large square cover (about 60% of the width, at most 320 dp) over a faint blurred copy
+  of itself, then its title, type and year, its artist as a button, and one action by state: **Search for it**
+  while it is missing (it sends the album search and says the server took it; it is off while the page shows
+  saved data), a quiet "Downloading" line, "Downloaded, FLAC" with a check (the quality only when every file
+  has it), or "Comes out Mar 5", each with an icon and a word. The tracks come next, by disc, as a numbered list
+  with the length and a small state icon (a screen reader says the state in words); tap a track that has a file
+  to open its card (quality, size, **Change quality**, delete) and tap again to close it. Below them are the
+  files ("N of M tracks on disk" with a bar and the quality upgrade line), the monitored switch, **Search automatically** (for every album, whatever
+  its state) and **Interactive search**, the overview, the genres, rating, total length, size, the edition in use, a button for each link to
+  another site (what the server does not send is left out), and its history. With third-party artwork off the
+  cover is a plain placeholder and the app asks for no picture.
 - **Below the quality cutoff.** When at least one track file of the album is below the quality cutoff,
   an orange line with an upgrade icon under the state line says "3 of 12 files below the quality cutoff"
   (the files the page already read, no new request), with **Search for upgrades**, which starts the same
@@ -195,8 +202,7 @@ against one.
 
 Lidarr 2.0.7 lists no images for the artists in its library, although it holds their posters. For an artist
 with no listed image the app asks the server for its poster, and shows the placeholder when there is none
-([#460](https://github.com/arr-client/arr-client/issues/460)). The artist page has no wide picture above the
-poster for such an artist. This was tested against recordings and the server's answers, not looked at on a
+([#460](https://github.com/arr-client/arr-client/issues/460)). The artist page has no backdrop for such an artist, so it opens on the dark panel with the name in type. This was tested against recordings and the server's answers, not looked at on a
 screen.
 
 ### What Lidarr in the app does not do

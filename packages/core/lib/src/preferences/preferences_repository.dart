@@ -337,19 +337,26 @@ class PreferencesRepository {
   DiscoverLayoutScope discoverLayoutScope(String profileId) =>
       _ProfileDiscoverLayout(this, profileId);
 
-  Future<CoversLayout> albumsLayout(String profileId) =>
-      _coversLayout(profileId, _albumsLayoutLibrary);
+  Future<CoversLayout> albumsLayout(String profileId) => _coversLayout(
+    profileId,
+    _albumsLayoutLibrary,
+    fallback: CoversLayout.covers,
+  );
 
   Future<void> saveAlbumsLayout(String profileId, CoversLayout layout) =>
       _saveCoversLayout(profileId, _albumsLayoutLibrary, layout);
 
-  CoversLayoutScope albumsLayoutScope(String profileId) =>
-      _ProfileCoversLayout(this, profileId, _albumsLayoutLibrary);
+  CoversLayoutScope albumsLayoutScope(String profileId) => _ProfileCoversLayout(
+    this,
+    profileId,
+    _albumsLayoutLibrary,
+    CoversLayout.covers,
+  );
 
   Future<CoversLayout> booksLayout(String profileId) => _coversLayout(
     profileId,
     _booksLayoutLibrary,
-    unsaved: CoversLayout.covers,
+    fallback: CoversLayout.covers,
   );
 
   Future<void> saveBooksLayout(String profileId, CoversLayout layout) =>
@@ -359,13 +366,13 @@ class PreferencesRepository {
     this,
     profileId,
     _booksLayoutLibrary,
-    unsaved: CoversLayout.covers,
+    CoversLayout.covers,
   );
 
   Future<CoversLayout> _coversLayout(
     String profileId,
     String library, {
-    CoversLayout unsaved = CoversLayout.list,
+    required CoversLayout fallback,
   }) async {
     final row =
         await (_database.select(_database.viewPreferences)..where(
@@ -373,7 +380,7 @@ class PreferencesRepository {
                   row.profileId.equals(profileId) & row.library.equals(library),
             ))
             .getSingleOrNull();
-    if (row == null) return unsaved;
+    if (row == null) return fallback;
     return CoversLayout.decode(_view(row).sort.field);
   }
 
@@ -795,18 +802,18 @@ final class _ProfileCoversLayout implements CoversLayoutScope {
   _ProfileCoversLayout(
     this._repository,
     this._profileId,
-    this._library, {
-    this.unsaved = CoversLayout.list,
-  });
+    this._library,
+    this._fallback,
+  );
 
   final PreferencesRepository _repository;
   final String _profileId;
   final String _library;
-  final CoversLayout unsaved;
+  final CoversLayout _fallback;
 
   @override
   Future<CoversLayout> read() =>
-      _repository._coversLayout(_profileId, _library, unsaved: unsaved);
+      _repository._coversLayout(_profileId, _library, fallback: _fallback);
 
   @override
   Future<void> save(CoversLayout layout) =>

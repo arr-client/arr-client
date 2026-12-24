@@ -762,22 +762,17 @@ void main() {
     );
     await harness.pump(tester);
 
-    expect(find.text('3 pending'), findsOneWidget);
+    expect(find.text('3 pending'), findsNothing);
     expect(find.text('2 approved or processing'), findsOneWidget);
     expect(find.text('7 available'), findsOneWidget);
-    expect(find.text('1 declined'), findsOneWidget);
-    expect(find.text('2 failed'), findsOneWidget);
-    expect(find.byIcon(Icons.schedule), findsOneWidget);
-    expect(find.byIcon(Icons.downloading), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_outline), findsWidgets);
-    expect(find.byIcon(Icons.block), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.text('1 declined'), findsNothing);
+    expect(find.text('2 failed'), findsNothing);
+    expect(find.byIcon(Icons.schedule), findsNothing);
+    expect(find.byIcon(Icons.block), findsNothing);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
     expect(
       find.bySemanticsLabel(
-        RegExp(
-          r'^seerr, Requests, Warning, 3 pending, 2 approved or processing, '
-          r'7 available, 1 declined, 2 failed$',
-        ),
+        RegExp(r'^seerr, Requests, 2 approved or processing, 7 available$'),
       ),
       findsOneWidget,
     );
@@ -803,7 +798,7 @@ void main() {
     );
     await harness.pump(tester);
 
-    expect(find.text('9 pending'), findsOneWidget);
+    expect(find.text('9 pending'), findsNothing);
     expect(find.text('2 approved or processing'), findsOneWidget);
     expect(find.text('0 available'), findsOneWidget);
     await harness.stop(tester);
@@ -833,11 +828,11 @@ void main() {
     expect(find.textContaining('failed'), findsNothing);
     expect(find.text('1 approved or processing'), findsOneWidget);
     expect(find.text('4 available'), findsOneWidget);
-    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('Connected'), findsNothing);
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile turns amber while requests wait for a manager', (
+  testWidgets('the Home tile stays calm while requests wait for a manager', (
     tester,
   ) async {
     final harness = await _Harness.start(
@@ -847,8 +842,9 @@ void main() {
     );
     await harness.pump(tester);
 
-    expect(find.text('Warning'), findsOneWidget);
+    expect(find.text('Warning'), findsNothing);
     expect(find.text('Connected'), findsNothing);
+    expect(find.textContaining('pending'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -864,13 +860,13 @@ void main() {
     harness.server.answer = _board(scope: RequestScope.own);
     await harness.pump(tester);
 
-    expect(find.text('3 pending'), findsOneWidget);
-    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('3 pending'), findsNothing);
+    expect(find.text('Connected'), findsNothing);
     expect(find.text('Warning'), findsNothing);
     await harness.stop(tester);
   });
 
-  testWidgets('the Home tile turns amber for a server Seerr cannot reach', (
+  testWidgets('the Home tile says nothing of a server Seerr cannot reach', (
     tester,
   ) async {
     final harness = await _Harness.start(
@@ -889,8 +885,8 @@ void main() {
     ];
     await harness.pump(tester);
 
-    expect(find.text('Warning'), findsOneWidget);
-    expect(find.text('1 problem'), findsOneWidget);
+    expect(find.text('Warning'), findsNothing);
+    expect(find.textContaining('problem'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -907,7 +903,7 @@ void main() {
 
     expect(find.textContaining('pending'), findsNothing);
     expect(find.textContaining('available'), findsNothing);
-    expect(find.text('Problem'), findsOneWidget);
+    expect(find.text('Problem'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -1025,9 +1021,7 @@ void main() {
       await harness.stop(tester);
     });
 
-    testWidgets('the Home tile shows the server count in words and orange', (
-      tester,
-    ) async {
+    testWidgets('the Home tile does not count the open issues', (tester) async {
       final harness = await _Harness.start(
         tester,
         size: const Size(400, 1400),
@@ -1036,13 +1030,13 @@ void main() {
       harness.server.answer = _board(issues: everyone);
       await harness.pump(tester);
 
-      expect(find.text('4 open issues'), findsOneWidget);
-      expect(find.byIcon(Icons.error_outline), findsNWidgets(2));
+      expect(find.text('4 open issues'), findsNothing);
+      expect(find.textContaining('issues'), findsNothing);
       expect(harness.server.reads, 1);
       await harness.stop(tester);
     });
 
-    testWidgets('the Home tile of a member says the issues are their own', (
+    testWidgets('the Home tile of a member does not count their issues', (
       tester,
     ) async {
       final harness = await _Harness.start(
@@ -1054,7 +1048,7 @@ void main() {
       harness.server.answer = _board(scope: RequestScope.own, issues: own);
       await harness.pump(tester);
 
-      expect(find.text('2 of your issues open'), findsOneWidget);
+      expect(find.text('2 of your issues open'), findsNothing);
       expect(find.textContaining('open issues'), findsNothing);
       await harness.stop(tester);
     });
