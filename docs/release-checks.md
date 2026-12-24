@@ -2299,11 +2299,11 @@ scan of a new artist is undone by Lidarr when the scan ends, and
 
 ### Lidarr: what is left to run
 
-All 44 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
+All 45 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr 3.1.6.5079
 and a Lidarr 2.0.7.3849, the order that covers the most with the fewest steps is:
 
 1. **Lidarr page**, **Music library**, **Sort, filter and display**, **Artist posters and covers**,
-   **Artist page**, **New albums fact**, **Previous and next artist**, **Filter the albums**, **Album page**, **Albums below the cutoff**, **Track file card**.
+   **Artist page**, **New albums fact**, **Previous and next artist**, **Filter the albums**, **Album page**, **Old or failed read on the artist and album pages**, **Albums below the cutoff**, **Track file card**.
 2. **Monitoring**, **Search automatically and interactive search**.
 3. **Search and add an artist**, **Add an album**, **Search for it now**, **Add an album during the first
    scan**, then **Edit artist** and **Delete** on an artist you can lose.
@@ -2387,6 +2387,15 @@ rename**, **Preview retag** and **Delete a track file**.
   and secondary types, where the server sends them), the links, **Change edition** when there is more than
   one edition, the tracks by disc with number, length and state, and the history of the album. Themes: [ ],
   [ ], [ ]. TalkBack: [ ]. 200%: [ ].
+- [ ] **Old or failed read on the artist and album pages.** Open an artist and an album, go back, stop
+  Lidarr (or turn the phone offline) and open them again. Expect at the top a dim dot and "Read at"
+  with the time, spoken by TalkBack as "Last read at" and the time without being announced, the line
+  "Showing what was saved. Changes are off until it is read again.", a cloud icon with the reason in
+  grey text (announced once) and a **Retry** of at least 48 dp; no red, no grey strip, the saved
+  albums or tracks still shown and the monitor switch, the searches and the edits off. Start Lidarr and
+  tap **Retry**: the stamp goes. With only the albums, tracks or history failing, that section says
+  "Albums could not be read. Try again." (or the tracks or history) with its own Retry. Themes: [ ], [ ],
+  [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ].
 - [ ] **Track file card.** A track with a file shows whether the quality cutoff is met (icon and words),
   quality, codec, bit rate, sample rate, bit depth, channels, size, date added, release group, scene name
   and path, leaving out what the server does not send, with **Change quality** and the delete button.

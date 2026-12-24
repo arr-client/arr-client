@@ -126,6 +126,38 @@
   "@noAlbums": {
     "description": "Shown for an artist without albums."
   },
+  "albumsNotRead": "Albums could not be read. Try again.",
+  "@albumsNotRead": {
+    "description": "Quiet line shown in place of the albums when they could not be read, above the reason."
+  },
+  "tracksNotRead": "Tracks could not be read. Try again.",
+  "@tracksNotRead": {
+    "description": "Quiet line shown in place of the tracks when they could not be read, above the reason."
+  },
+  "pageNotRead": "This page could not be read again. Try again.",
+  "@pageNotRead": {
+    "description": "Quiet line shown under the time of the last read when the artist or album could not be read again, above the reason."
+  },
+  "readNeedsSignIn": "Sign in again to read this page.",
+  "@readNeedsSignIn": {
+    "description": "Quiet lead shown above the reason when the server refused the sign-in while reading."
+  },
+  "readForbidden": "This account is not allowed to read this page.",
+  "@readForbidden": {
+    "description": "Quiet lead shown above the reason when the server accepted the sign-in but the account may not read this."
+  },
+  "readNeedsPermission": "This app is not allowed to use the local network, so this page cannot be read.",
+  "@readNeedsPermission": {
+    "description": "Quiet lead shown above the reason when the system refused local network access while reading."
+  },
+  "readNotReachable": "The server cannot be reached, so this page cannot be read again.",
+  "@readNotReachable": {
+    "description": "Quiet lead shown above the reason when the server did not answer while reading."
+  },
+  "savedReadOnly": "Showing what was saved. Changes are off until it is read again.",
+  "@savedReadOnly": {
+    "description": "Quiet line shown with the time of the last read, saying why nothing can be changed while the page shows saved data."
+  },
   "retryAlbums": "Retry albums",
   "@retryAlbums": {
     "description": "Button that tries to load the albums again."
@@ -363,7 +395,7 @@
   "@noHistory": {
     "description": "Shown for an item without history."
   },
-  "historyFailed": "History could not be loaded.",
+  "historyFailed": "History could not be read. Try again.",
   "@historyFailed": {
     "description": "Shown instead of history, above the reason."
   },

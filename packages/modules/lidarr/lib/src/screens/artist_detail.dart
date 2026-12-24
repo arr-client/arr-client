@@ -17,6 +17,7 @@ import 'labels.dart';
 import 'lidarr_actions.dart';
 import 'lidarr_controllers.dart';
 import 'lidarr_sources.dart';
+import 'quiet_read.dart';
 import 'tracks_on_disk.dart';
 
 class ArtistScreen extends ConsumerWidget {
@@ -73,7 +74,7 @@ class ArtistScreen extends ConsumerWidget {
             ),
           _ => null,
         },
-        body: StateScaffold<Artist>(
+        body: QuietReadScaffold<Artist>(
           state: shown,
           itemId: item,
           onRetry: () => unawaited(refresh()),
@@ -224,8 +225,12 @@ class _ArtistBody extends ConsumerWidget {
       case ViewError(:final failure):
         return [
           part([
-            Text(failureMessage(context, failure)),
-            TextButton(onPressed: onRetry, child: Text(strings.retryAlbums)),
+            QuietFailure(
+              lead: strings.albumsNotRead,
+              failure: failure,
+              retryLabel: strings.retryAlbums,
+              onRetry: onRetry,
+            ),
           ]),
         ];
       case ViewData(:final value) when value.isEmpty:

@@ -346,7 +346,7 @@ void main() {
       await screens.open(tester, _route);
       await goStale(tester);
 
-      expect(find.byType(StaleNotice), findsOneWidget);
+      expect(find.byType(ReadStamp), findsOneWidget);
       expect(find.text('Up to date, as last read'), findsOneWidget);
       expect(find.text('Up to date'), findsNothing);
     });
