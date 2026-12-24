@@ -260,14 +260,25 @@ and no Calibre library was tried. Both are listed as partly verified in
   order (the order of the library's sort by name), and are left out at the ends. They read the library the
   app saved on the phone and ask the server for nothing; until the Authors tab has been opened once on this
   phone they are not shown. They replace the page, so **Back** returns to where you came from.
-- The **book page** shows the release date, rating, pages, genres, series, disambiguation and links, and the
+- The **book page** opens with a large portrait cover (about half the width, at most 200 dp) over a faint blurred
+  copy of itself, then the title, the year and page count, the author as a button, and one action by state:
+  **Search for it** while the book is missing (it sends the book search and says the server took it; it is off
+  while the page shows saved data), a quiet "Downloading" line, "On your shelf, EPUB" with a check (the format
+  only when every file has it), or "Out Mar 5", each with an icon and a word. The series strip comes right under
+  it. The description follows, cut at four lines with **More**; below are the monitored switch, **Search
+  automatically** (for every book, whatever its state) and **Interactive search**, the upgrade line, the
+  details, the links, the files with their cards, the history and the editions. With third-party artwork off the
+  cover is a plain placeholder and the app asks for no picture. The page shows the release date, rating, pages,
+  genres, series, disambiguation, size on disk and links, and the
   description of the monitored edition when the book has none. Each file shows its quality with whether the
   cutoff is met, the date added, the size and the audio facts the server sends. When a file is below the
   quality cutoff an orange line under the state line says so ("1 file below the quality cutoff") with
   **Search for upgrades**, which starts the book search; it is left out while the files are not read.
 - A book that belongs to a series shows a **Series** section on its page: the series name, **Book N of M**
   and a strip of portrait covers in series order, each with its place, title and state in a word, an icon and
-  its colour, the open book marked **This book** in its place. A tap on a book opens it; a book this
+  its colour, the open book marked **This book** in its place. A missing book has a **Search** button under its
+  cover that asks first and then searches for that book (left out when the saved states are over a day old or
+  the page shows saved data). A tap on a book opens it; a book this
   phone has not saved shows its place and **State not read** and still opens. The series is one
   request, made when the page opens (the author's series list); the books come from what the phone saved,
   so books saved more than a day ago show no state, with a line saying so. If the request fails the

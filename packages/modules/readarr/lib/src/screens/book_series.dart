@@ -11,6 +11,8 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
 import '../readarr_routes.dart';
+import 'book_row.dart';
+import 'book_row_controller.dart';
 import 'book_series_controller.dart';
 import 'detail_parts.dart';
 import 'readarr_sources.dart';
@@ -48,12 +50,15 @@ class BookSeriesSection extends ConsumerWidget {
   const BookSeriesSection({
     required this.sources,
     required this.book,
+    required this.isStale,
     super.key,
   });
 
   final ReadarrSources sources;
 
   final Book book;
+
+  final bool isStale;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,7 +80,7 @@ class BookSeriesSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionTitle(strings.bookSeries),
+        SectionTitle(strings.bookSeries, top: 8),
         switch (view) {
           ViewLoading() => LinearProgressIndicator(semanticsLabel: ui.loading),
           ViewError(:final failure) => Column(
@@ -103,7 +108,12 @@ class BookSeriesSection extends ConsumerWidget {
                   source: strings.bookSeries,
                   onRetry: () => unawaited(controller.refresh()),
                 ),
-              _Strip(strip: value, book: book, sources: sources),
+              _Strip(
+                strip: value,
+                book: book,
+                sources: sources,
+                canSearch: !isStale && staleness == null,
+              ),
             ],
           ),
         },
@@ -117,6 +127,7 @@ class _Strip extends StatelessWidget {
     required this.strip,
     required this.book,
     required this.sources,
+    required this.canSearch,
   });
 
   final SeriesStrip strip;
@@ -124,6 +135,19 @@ class _Strip extends StatelessWidget {
   final Book book;
 
   final ReadarrSources sources;
+
+  final bool canSearch;
+
+  bool _searchable(SeriesStripEntry entry) =>
+      canSearch &&
+      !entry.current &&
+      entry.state == ItemState.missing &&
+      entry.book != null &&
+      (entry.book!.parent ?? book.parent) != null &&
+      sources.commands.supports(
+        CommandAction.search,
+        MediaTarget(entry.book!.ref),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -145,10 +169,15 @@ class _Strip extends StatelessWidget {
     final looks = [
       for (final entry in entries) _Look.of(context, entry, book.state),
     ];
-    final height = looks.fold<double>(
-      0,
-      (tallest, look) => max(tallest, look.height(context, tileWidth)),
-    );
+    final searchHeight = entries.any(_searchable)
+        ? _searchButtonHeight(context, strings.bookSeriesSearch, tileWidth)
+        : 0.0;
+    final height =
+        looks.fold<double>(
+          0,
+          (tallest, look) => max(tallest, look.height(context, tileWidth)),
+        ) +
+        searchHeight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -182,6 +211,16 @@ class _Strip extends StatelessWidget {
                   look: looks[index],
                   width: tileWidth,
                   artwork: sources.artwork,
+                  search: _searchable(entry)
+                      ? _TileSearch(
+                          key: ValueKey('series-search-${entry.bookId}'),
+                          sources: sources,
+                          book: entry.book!,
+                          author: (entry.book!.parent ?? book.parent)!,
+                          authorName:
+                              entry.book!.parentTitle ?? book.parentTitle ?? '',
+                        )
+                      : null,
                   onOpen: opens
                       ? () => unawaited(
                           GoRouter.of(context).push<void>(
@@ -326,6 +365,7 @@ class _Tile extends StatelessWidget {
     required this.look,
     required this.width,
     required this.artwork,
+    required this.search,
     required this.onOpen,
   });
 
@@ -336,6 +376,8 @@ class _Tile extends StatelessWidget {
   final double width;
 
   final ArtworkLoader artwork;
+
+  final Widget? search;
 
   final VoidCallback? onOpen;
 
@@ -407,19 +449,78 @@ class _Tile extends StatelessWidget {
     );
     return SizedBox(
       width: width,
-      child: Semantics(
-        button: onOpen != null,
-        label: look.spoken,
-        hint: onOpen == null ? null : strings.bookSeriesOpenHint,
-        excludeSemantics: true,
-        onTap: onOpen,
-        child: onOpen == null
-            ? framed
-            : InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: onOpen,
-                child: framed,
-              ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: onOpen != null,
+            label: look.spoken,
+            hint: onOpen == null ? null : strings.bookSeriesOpenHint,
+            excludeSemantics: true,
+            onTap: onOpen,
+            child: onOpen == null
+                ? framed
+                : InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: onOpen,
+                    child: framed,
+                  ),
+          ),
+          ?search,
+        ],
+      ),
+    );
+  }
+}
+
+double _searchButtonHeight(BuildContext context, String label, double width) {
+  final painter = TextPainter(
+    text: TextSpan(text: label, style: Theme.of(context).textTheme.labelLarge),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout(maxWidth: max(width - 24, 1));
+  final height = painter.height;
+  painter.dispose();
+  return max(_target, height + 16);
+}
+
+class _TileSearch extends ConsumerWidget {
+  const _TileSearch({
+    required this.sources,
+    required this.book,
+    required this.author,
+    required this.authorName,
+    super.key,
+  });
+
+  final ReadarrSources sources;
+
+  final Book book;
+
+  final ItemRef author;
+
+  final String authorName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ReadarrLocalizations.of(context);
+    final searching = ref.watch(
+      bookRowProvider((sources, book.ref, author))
+          .select((state) => state.searching),
+    );
+    void search() =>
+        unawaited(searchBook(context, ref, sources, book, author, authorName));
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      enabled: !searching,
+      label: strings.bookSearchTooltip(book.title),
+      onTap: searching ? null : search,
+      child: TextButton(
+        style: TextButton.styleFrom(minimumSize: const Size(_target, _target)),
+        onPressed: searching ? null : search,
+        child: Text(strings.bookSeriesSearch),
       ),
     );
   }
