@@ -7,6 +7,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/readarr_localizations.dart';
 import 'author_books.dart';
+import 'author_header.dart';
 import 'author_steps.dart';
 import 'detail_parts.dart';
 import 'page_facts.dart';
@@ -130,16 +131,43 @@ class _AuthorBody extends ConsumerWidget {
         SliverList.list(
           children: [
             const SizedBox(height: 16),
-            _Header(sources: sources, author: author),
+            AuthorHeader(
+              sources: sources,
+              author: author,
+              books: books,
+              isStale: isStale,
+            ),
+            AuthorCommandProgress(sources, MediaTarget(author.ref)),
+            DetailSlot(DetailSlotName.downloadProgress, item: author.ref),
+          ],
+        ),
+        AuthorBooks(
+          sources: sources,
+          author: author,
+          books: books,
+          isStale: isStale,
+          onRetry: onRetry,
+        ),
+        SliverList.list(
+          children: [
             const SizedBox(height: 16),
             ReadarrActions(
               sources: sources,
               target: MediaTarget(author.ref),
               monitored: author.monitored,
               isStale: isStale,
+              searchInHeader: AuthorHeader.offersSearch(sources, author),
+              showProgress: false,
             ),
             AuthorSteps(sourcesKey: key),
-            DetailSlot(DetailSlotName.downloadProgress, item: author.ref),
+            if (author.sizeOnDisk > 0) ...[
+              const SizedBox(height: 16),
+              Text(strings.sizeOnDisk(formatBytes(context, author.sizeOnDisk))),
+            ],
+            if (author.bookCount > 0) ...[
+              const SizedBox(height: 8),
+              _BooksOnDisk(author: author),
+            ],
             if (overview != null && overview.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(overview),
@@ -163,13 +191,6 @@ class _AuthorBody extends ConsumerWidget {
               ExternalLinks(author.links),
             ],
           ],
-        ),
-        AuthorBooks(
-          sources: sources,
-          author: author,
-          books: books,
-          isStale: isStale,
-          onRetry: onRetry,
         ),
         SliverToBoxAdapter(
           child: HistorySection(
@@ -211,72 +232,6 @@ class _AuthorBody extends ConsumerWidget {
       if (tags.isNotEmpty) (strings.tags, tags.join(strings.listSeparator)),
       if (author.path case final path?) (strings.path, path),
     ];
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.sources, required this.author});
-
-  final ReadarrSources sources;
-  final Author author;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = ReadarrLocalizations.of(context);
-    final theme = Theme.of(context);
-    final wide = author.images.any(
-      (image) =>
-          image.type == MediaImageType.fanart ||
-          image.type == MediaImageType.banner,
-    );
-    final header = CoverBeside(
-      cover: Artwork(
-        images: author.images,
-        types: const [MediaImageType.poster, MediaImageType.cover],
-        loader: sources.artwork,
-        width: coverWidth,
-        aspectRatio: 2 / 3,
-        placeholder: Icons.person_outline,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(author.title, style: theme.textTheme.headlineSmall),
-          ),
-          const SizedBox(height: 8),
-          ItemStateLine(author.state),
-          if (author.sizeOnDisk > 0) ...[
-            const SizedBox(height: 4),
-            Text(strings.sizeOnDisk(formatBytes(context, author.sizeOnDisk))),
-          ],
-          if (author.bookCount > 0) ...[
-            const SizedBox(height: 8),
-            _BooksOnDisk(author: author),
-          ],
-        ],
-      ),
-    );
-    if (!wide) return header;
-    return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Artwork(
-              images: author.images,
-              types: const [MediaImageType.fanart, MediaImageType.banner],
-              loader: sources.artwork,
-              width: constraints.maxWidth < 480 ? constraints.maxWidth : 480,
-              aspectRatio: 16 / 9,
-            ),
-          ),
-          const SizedBox(height: 16),
-          header,
-        ],
-      ),
-    );
   }
 }
 

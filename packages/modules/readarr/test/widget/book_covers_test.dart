@@ -473,6 +473,8 @@ void main() {
         server.books.add({...template, 'id': id, 'title': 'Book $id'});
       }
       await covers(tester);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
+      await tester.pumpAndSettle();
 
       expect(_tiles.evaluate().length, lessThan(30));
       expect(_tiles, findsWidgets);
