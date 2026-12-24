@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry;
@@ -46,6 +47,8 @@ Future<HomeHarness> _open(
   Size size = const Size(400, 3600),
   double textScale = 1,
   bool trueBlack = false,
+  bool artwork = true,
+  ArtworkSpy? spy,
   void Function(HomeHarness home)? seed,
 }) async {
   final home = await HomeHarness.start(
@@ -58,16 +61,24 @@ Future<HomeHarness> _open(
     offers: _offers,
   );
   seed?.call(home);
+  if (!artwork) {
+    await home.app.services.preferences.setLoadThirdPartyArtwork(false);
+  }
   await home.pump(
     tester,
     overview: false,
     textScale: textScale,
     trueBlack: trueBlack,
+    overrides: [?spy?.override],
   );
   await tapTile(tester, 'Books');
   await tester.pumpAndSettle();
   return home;
 }
+
+Finder _card(String title) => find.byWidgetPredicate(
+  (widget) => widget is PosterCard && widget.title == title,
+);
 
 Finder _section(String heading) =>
     find.ancestor(of: find.text(heading), matching: find.byType(Column)).first;
@@ -155,20 +166,21 @@ void main() {
 
       expect(location(tester), '/service/${home.ids['Books']}');
       for (final heading in [
-        'Needs attention',
-        'Upcoming books',
-        'Downloading now',
         'Recently added',
+        'Coming soon',
+        'Downloading now',
         'This week',
         'Your books',
       ]) {
         expect(find.text(heading), findsWidgets, reason: heading);
       }
+      expect(find.text('Needs attention'), findsNothing);
+      expect(find.text('Upcoming books'), findsNothing);
       for (final other in ['movie', 'episode', 'album', 'artist']) {
         expect(find.textContaining(other), findsNothing, reason: other);
       }
-      expect(find.text('Mary Shelley - Valperga'), findsOneWidget);
-      expect(find.text('Jane Austen - Emma'), findsOneWidget);
+      expect(_card('Mary Shelley - Valperga'), findsOneWidget);
+      expect(_card('Jane Austen - Emma'), findsOneWidget);
       expect(find.text('Missing books'), findsWidgets);
       await home.stop(tester);
     },
@@ -198,12 +210,7 @@ void main() {
       ('Mary Shelley - Valperga', 'valperga'),
       ('Jane Austen - Emma', 'emma'),
     ]) {
-      final cover = tester.widget<PosterThumbnail>(
-        find.descendant(
-          of: find.widgetWithText(StateCard, title),
-          matching: find.byType(PosterThumbnail),
-        ),
-      );
+      final cover = tester.widget<PosterCard>(_card(title));
       expect(cover.kind, MediaKind.book, reason: title);
       expect(cover.images, _cover(name), reason: title);
     }
@@ -254,19 +261,150 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('puts a stuck download under Needs attention', (tester) async {
+  testWidgets('a stuck download is not on the page', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) {
+        _seed(home);
+        home.server('Books').issues = [
+          const HealthIssue(
+            source: 'IndexerCheck',
+            message: 'No indexers',
+            level: HealthLevel.error,
+          ),
+        ];
+      },
+    );
+
+    expect(find.text('Needs attention'), findsNothing);
+    expect(find.text('Blocked.Book.EPUB'), findsNothing);
+    expect(find.textContaining('errors reported'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('the covers open their book and See all opens the library', (
+    tester,
+  ) async {
     final home = await _open(tester, seed: _seed);
 
-    final stuck = find.widgetWithText(ListTile, 'Blocked.Book.EPUB');
-    expect(stuck, findsOneWidget);
-    expect(
-      find.descendant(of: stuck, matching: find.text('Needs attention')),
-      findsOneWidget,
-    );
-    await tester.ensureVisible(stuck);
-    await tester.tap(stuck);
+    await tester.tap(_card('Jane Austen - Emma'));
     await tester.pumpAndSettle();
-    expect(location(tester), '/instances/${home.ids['Books']}/queue/2');
+    expect(location(tester), '/instances/${home.ids['Books']}/item');
+    await home.stop(tester);
+  });
+
+  testWidgets('See all of Recently added opens the library', (tester) async {
+    final home = await _open(tester, seed: _seed);
+
+    await tester.tap(find.text('See all').first);
+    await tester.pumpAndSettle();
+    expect(location(tester), '/library');
+    await home.stop(tester);
+  });
+
+  testWidgets('a rail with nothing in it is left out', (tester) async {
+    final home = await _open(tester);
+
+    expect(find.text('Recently added'), findsNothing);
+    expect(find.text('Coming soon'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('books arrived long ago are not on the rail', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home
+        ..imported('Books', 'New Book', DateTime(2026, 11, 20))
+        ..imported('Books', 'Old Book', DateTime(2026, 10, 1), id: 2),
+    );
+
+    expect(_card('New Book'), findsOneWidget);
+    expect(find.text('Old Book'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('builds only the covers near the screen', (tester) async {
+    final home = await _open(
+      tester,
+      size: const Size(320, 3600),
+      seed: (home) {
+        for (var i = 1; i <= 20; i++) {
+          home.imported(
+            'Books',
+            'Book $i',
+            DateTime(2026, 11, 26, 11).subtract(Duration(minutes: i)),
+            id: i,
+          );
+        }
+      },
+    );
+
+    final built = find.byType(PosterCard, skipOffstage: false);
+    expect(built, findsWidgets);
+    expect(built.evaluate().length, lessThan(20));
+    expect(find.text('Book 20', skipOffstage: false), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('with artwork off a typographic tile shows and nothing is asked '
+      'for', (tester) async {
+    final spy = ArtworkSpy();
+    final home = await _open(
+      tester,
+      spy: spy,
+      artwork: false,
+      seed: (home) => home
+        ..premiere(
+          'Books',
+          'Mary Shelley - Valperga',
+          DateTime(2026, 11, 28),
+          kind: CalendarDateKind.releaseDate,
+          images: _cover('valperga'),
+        )
+        ..imported(
+          'Books',
+          'Jane Austen - Emma',
+          DateTime(2026, 11, 26, 8),
+          id: 2,
+          images: _cover('emma'),
+        ),
+    );
+
+    expect(spy.served, isEmpty);
+    expect(find.byType(Image), findsNothing);
+    expect(find.byType(PosterCard), findsNWidgets(2));
+    expect(find.text('Jane Austen - Emma'), findsWidgets);
+    expect(find.text('Downloaded'), findsWidgets);
+    await home.stop(tester);
+  });
+
+  testWidgets('a stale rail says when it was read and why', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) {
+        _seed(home);
+        home.server('Books')
+          ..importCoverage = ImportCoverage.interrupted
+          ..importInterruption = const Unreachable();
+      },
+    );
+
+    expect(find.textContaining('Read at'), findsOneWidget);
+    expect(find.bySemanticsLabel('Retry Books'), findsWidgets);
+    expect(_card('Jane Austen - Emma'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('a rail that could not be read says so and can be retried', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (home) => home.server('Books').failure = const Unreachable(),
+    );
+
+    expect(find.bySemanticsLabel('Retry Books'), findsWidgets);
+    expect(find.byType(PosterCard), findsNothing);
     await home.stop(tester);
   });
 
@@ -297,8 +435,6 @@ void main() {
   ) async {
     final home = await _open(tester);
 
-    expect(find.text('Nothing coming up in the next 30 days.'), findsOneWidget);
-    expect(find.text('Nothing new in the last 7 days.'), findsOneWidget);
     expect(find.text('Nothing is in the queue.'), findsOneWidget);
     expect(find.text('No release has come out this week yet.'), findsOneWidget);
     await home.stop(tester);
@@ -309,39 +445,47 @@ void main() {
     ('dark', true, false),
     ('true black', true, true),
   ]) {
-    testWidgets('is accessible at 320dp and 200% text, $name', (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      tester.platformDispatcher.platformBrightnessTestValue = dark
-          ? Brightness.dark
-          : Brightness.light;
-      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      final semantics = tester.ensureSemantics();
-      final home = await _open(
+    for (final scale in [1.0, 2.0, 3.0]) {
+      testWidgets('is accessible at 320dp and ${scale * 100}% text, $name', (
         tester,
-        size: const Size(320, 568),
-        textScale: 2,
-        trueBlack: black,
-        seed: (home) {
-          _seed(home);
-          home.premiere(
-            'Books',
-            _long,
-            DateTime(2026, 11, 27),
-            id: 9,
-            kind: CalendarDateKind.releaseDate,
-            state: ItemState.unreleased,
-          );
-        },
-      );
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        tester.platformDispatcher.platformBrightnessTestValue = dark
+            ? Brightness.dark
+            : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        final semantics = tester.ensureSemantics();
+        final home = await _open(
+          tester,
+          size: const Size(320, 568),
+          textScale: scale,
+          trueBlack: black,
+          seed: (home) {
+            _seed(home);
+            home.premiere(
+              'Books',
+              _long,
+              DateTime(2026, 11, 27),
+              id: 9,
+              kind: CalendarDateKind.releaseDate,
+              state: ItemState.unreleased,
+            );
+          },
+        );
 
-      expect(tester.takeException(), isNull);
-      expectTextFits(
-        find.textContaining('Long Named Writer', skipOffstage: false),
-      );
-      await expectAccessibleThroughout(tester, scrollable: _scrollable());
-      semantics.dispose();
-      await home.stop(tester);
-    });
+        expect(tester.takeException(), isNull);
+        expectTextFits(
+          find.textContaining('Long Named Writer', skipOffstage: false),
+        );
+        await expectAccessibleThroughout(
+          tester,
+          scrollable: _scrollable(),
+          pages: 80,
+        );
+        semantics.dispose();
+        await home.stop(tester);
+      });
+    }
   }
 }
