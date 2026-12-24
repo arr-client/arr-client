@@ -333,15 +333,15 @@ void main() {
     expect(
       tester.getSemantics(find.text('Fantasy, 3')),
       allOf(
-        containsSemantics(hasExpandedState: true),
-        isNot(containsSemantics(isExpanded: true)),
+        isSemantics(hasExpandedState: true),
+        isNot(isSemantics(isExpanded: true)),
       ),
     );
     await tester.tap(find.text('Fantasy, 3'));
     await tester.pumpAndSettle();
     expect(
       tester.getSemantics(find.text('Fantasy, 3')),
-      containsSemantics(hasExpandedState: true, isExpanded: true),
+      isSemantics(hasExpandedState: true, isExpanded: true),
     );
     expect(find.text('Fantasy, 3 books'), findsOneWidget);
 
