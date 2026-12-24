@@ -57,6 +57,9 @@ Album _album(int id, ItemState state) => Album(
   state: state,
 );
 
+Finder _inHeader(Finder what) =>
+    find.descendant(of: find.byType(TitleHeader), matching: what);
+
 Finder _covers({bool skipOffstage = true}) => find.byWidgetPredicate((widget) {
   final key = widget.key;
   return key is ValueKey<String> && key.value.startsWith('album-cover-');
@@ -90,11 +93,39 @@ void main() {
   }
 
   group('the primary action by state', () {
-    test('missing, partial, unmonitored and attention offer the search', () {
+    test('an unmonitored artist offers the search only for missing albums', () {
+      final artist = _artist(ItemState.unmonitored);
+      expect(artistPrimaryOf(artist, canSearch: true), isNull);
+      expect(
+        artistPrimaryOf(artist, canSearch: true, hasMissingAlbums: true),
+        ArtistPrimary.search,
+      );
+      expect(
+        artistPrimaryOf(artist, canSearch: false, hasMissingAlbums: true),
+        isNull,
+      );
+    });
+
+    test('albums are missing when one is missing or partly downloaded', () {
+      expect(hasMissingAlbums(const ViewLoading()), isNull);
+      expect(
+        hasMissingAlbums(ViewData([_album(1, ItemState.downloaded)])),
+        isFalse,
+      );
+      expect(
+        hasMissingAlbums(ViewData([_album(1, ItemState.partial)])),
+        isTrue,
+      );
+      expect(
+        hasMissingAlbums(ViewData([_album(1, ItemState.missing)])),
+        isTrue,
+      );
+    });
+
+    test('missing, partial and attention offer the search', () {
       for (final state in [
         ItemState.missing,
         ItemState.partial,
-        ItemState.unmonitored,
         ItemState.needsAttention,
       ]) {
         expect(
@@ -143,7 +174,7 @@ void main() {
   group('the artist page opens on the picture', () {
     testWidgets('the first screen at 320 dp has the name, the facts, one '
         'action and the top of the albums', (tester) async {
-      useScreenSize(tester, narrowWidth, 900);
+      useScreenSize(tester, narrowWidth, 640);
       files(0, 12);
       await screens.open(tester, _route);
 
@@ -155,7 +186,50 @@ void main() {
       final action = tester.getTopLeft(find.text('Search for missing albums'));
       final wall = tester.getTopLeft(_covers().first);
       expect(action.dy, lessThan(wall.dy));
-      expect(wall.dy, lessThan(900));
+      expect(wall.dy, lessThan(640));
+    });
+
+    testWidgets('a partly downloaded artist shows its state word beside the '
+        'search', (tester) async {
+      useScreenSize(tester, 400, 4000);
+      files(5, 12);
+      await screens.open(tester, _route);
+
+      expect(find.text('Search for missing albums'), findsOneWidget);
+      expect(_inHeader(find.text('Partly downloaded')), findsOneWidget);
+      expect(
+        _inHeader(find.byIcon(ItemState.partial.stateIcon)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an unmonitored artist with albums missing keeps the search '
+        'and says Unmonitored', (tester) async {
+      useScreenSize(tester, 400, 4000);
+      artist()['monitored'] = false;
+      files(0, 12);
+      await screens.open(tester, _route);
+
+      expect(find.text('Search for missing albums'), findsOneWidget);
+      expect(_inHeader(find.text('Unmonitored')), findsOneWidget);
+    });
+
+    testWidgets('an unmonitored artist with every album downloaded offers no '
+        'search and says Unmonitored', (tester) async {
+      useScreenSize(tester, 400, 4000);
+      artist()['monitored'] = false;
+      files(0, 12);
+      for (final album in server.albums) {
+        album['monitored'] = true;
+        (album['statistics']! as Map<String, Object?>)
+          ..['trackFileCount'] = 5
+          ..['trackCount'] = 5
+          ..['totalTrackCount'] = 5;
+      }
+      await screens.open(tester, _route);
+
+      expect(find.text('Search for missing albums'), findsNothing);
+      expect(_inHeader(find.text('Unmonitored')), findsOneWidget);
     });
 
     testWidgets('the details come after the albums', (tester) async {

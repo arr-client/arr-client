@@ -17,16 +17,28 @@ const _posterFromWidth = 360.0;
 
 enum ArtistPrimary { search, downloading, upToDate, unreleased }
 
-ArtistPrimary? artistPrimaryOf(Artist artist, {required bool canSearch}) =>
-    switch (artist.state) {
-      ItemState.downloading => ArtistPrimary.downloading,
-      ItemState.downloaded => ArtistPrimary.upToDate,
-      ItemState.unreleased => ArtistPrimary.unreleased,
-      ItemState.needsAttention ||
-      ItemState.partial ||
-      ItemState.unmonitored ||
-      ItemState.missing => canSearch ? ArtistPrimary.search : null,
-    };
+ArtistPrimary? artistPrimaryOf(
+  Artist artist, {
+  required bool canSearch,
+  bool hasMissingAlbums = false,
+}) => switch (artist.state) {
+  ItemState.downloading => ArtistPrimary.downloading,
+  ItemState.downloaded => ArtistPrimary.upToDate,
+  ItemState.unreleased => ArtistPrimary.unreleased,
+  ItemState.needsAttention ||
+  ItemState.partial ||
+  ItemState.missing => canSearch ? ArtistPrimary.search : null,
+  ItemState.unmonitored =>
+    canSearch && hasMissingAlbums ? ArtistPrimary.search : null,
+};
+
+bool? hasMissingAlbums(ViewState<List<Album>> albums) => switch (albums) {
+  ViewData(:final value) => value.any(
+    (album) =>
+        album.state == ItemState.missing || album.state == ItemState.partial,
+  ),
+  ViewLoading() || ViewError() => null,
+};
 
 int? downloadingAlbumCount(ViewState<List<Album>> albums) => switch (albums) {
   ViewData(:final value) =>
@@ -52,13 +64,18 @@ class ArtistHeader extends ConsumerWidget {
   final ViewState<List<Album>> albums;
   final bool isStale;
 
-  static bool offersSearch(LidarrSources sources, Artist artist) =>
+  static bool offersSearch(
+    LidarrSources sources,
+    Artist artist,
+    ViewState<List<Album>> albums,
+  ) =>
       artistPrimaryOf(
         artist,
         canSearch: sources.commands.supports(
           CommandAction.search,
           MediaTarget(artist.ref),
         ),
+        hasMissingAlbums: hasMissingAlbums(albums) ?? false,
       ) ==
       ArtistPrimary.search;
 
@@ -71,6 +88,7 @@ class ArtistHeader extends ConsumerWidget {
     final primary = artistPrimaryOf(
       artist,
       canSearch: sources.commands.supports(CommandAction.search, target),
+      hasMissingAlbums: hasMissingAlbums(albums) ?? false,
     );
     final searching = primary == ArtistPrimary.search
         ? ref.watch(
@@ -156,7 +174,7 @@ class ArtistHeader extends ConsumerWidget {
       rating: rating == null
           ? null
           : '${strings.ratingFact} ${oneDecimal.format(rating.value)}',
-      chips: [if (primary == null) ItemStateLine(artist.state)],
+      chips: [ItemStateLine(artist.state)],
       action: action,
     );
   }

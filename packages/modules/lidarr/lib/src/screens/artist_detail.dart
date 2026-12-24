@@ -155,7 +155,11 @@ class _ArtistBody extends ConsumerWidget {
               target: MediaTarget(artist.ref),
               monitored: artist.monitored,
               isStale: isStale,
-              searchInHeader: ArtistHeader.offersSearch(sources, artist),
+              searchInHeader: ArtistHeader.offersSearch(
+                sources,
+                artist,
+                albums,
+              ),
               showProgress: false,
             ),
             if (overview != null && overview.isNotEmpty) ...[

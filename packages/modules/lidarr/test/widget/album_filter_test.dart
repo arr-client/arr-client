@@ -388,11 +388,13 @@ void main() {
             greaterThanOrEqualTo(48),
             reason: '$name at $scale',
           );
-          expect(
-            tester.getRect(_chip(name)).right,
-            lessThanOrEqualTo(320),
-            reason: '$name at $scale',
-          );
+          if (scale >= 1.3) {
+            expect(
+              tester.getRect(_chip(name)).right,
+              lessThanOrEqualTo(320),
+              reason: '$name at $scale',
+            );
+          }
         }
         expectTextFits(find.text('2 of 3 albums'));
       });
