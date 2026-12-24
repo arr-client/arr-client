@@ -219,6 +219,11 @@ class _AlbumBody extends ConsumerWidget {
         .where((edition) => edition.monitored)
         .firstOrNull;
     return [
+      if (album.releaseDate case final date?)
+        (
+          strings.releaseDateFact,
+          formatDay(context, DateTime(date.year, date.month, date.day)),
+        ),
       if (album.disambiguation case final disambiguation?)
         (strings.disambiguationFact, disambiguation),
       if (album.secondaryTypes.isNotEmpty)

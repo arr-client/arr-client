@@ -301,6 +301,10 @@
   "@albumTrackFileHint": {
     "description": "The hint of a track row that has a file."
   },
+  "releaseDateFact": "Release date",
+  "@releaseDateFact": {
+    "description": "Label of the full release date of an album, in the Details of its page."
+  },
   "albumFilesTitle": "Files",
   "@albumFilesTitle": {
     "description": "Heading, under the tracks of an album, of how many tracks are on disk and of the quality upgrade line."

@@ -210,6 +210,7 @@ void main() {
     await open(tester);
 
     for (final text in [
+      'Release date',
       'Trip hop, Electronic',
       '8.2 out of 10, 21 votes',
       '50:32',
