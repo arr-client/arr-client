@@ -3,11 +3,13 @@ library;
 import 'package:arr_client/features/home/tonight_pick.dart';
 import 'package:arr_client/features/home/tonight_sheet.dart';
 import 'package:core/core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
+import '../../app/support.dart' show FakeModule;
 import '../../text_fits.dart';
 import 'services_strip_test.dart' show location, noon;
 import 'support.dart';
@@ -53,13 +55,18 @@ Future<HomeHarness> _open(
   bool artwork = true,
   ArtworkSpy? spy,
   void Function(HomeHarness home)? seed,
+  Map<String, FakeModule> extra = const {},
 }) async {
   final home = await HomeHarness.start(
     tester,
     now: noon,
     size: size,
     offers: _offers,
+    extra: [...extra.values],
   );
+  for (final MapEntry(:key, :value) in extra.entries) {
+    await home.app.add(value, key);
+  }
   (seed ?? _seed)(home);
   if (!artwork) {
     await home.app.services.preferences.setLoadThirdPartyArtwork(false);
@@ -288,6 +295,101 @@ void main() {
 
     expect(find.byType(TonightHero), findsOneWidget);
     expect(find.text('Your services'), findsOneWidget);
+    await _finish(tester, home);
+  });
+
+  testWidgets('the first screen at 320 by 640 shows both buttons with the '
+      'quiet lines above', (tester) async {
+    final home = await _open(
+      tester,
+      size: const Size(320, 640),
+      extra: {
+        'Attic': FakeModule('attic', offers: {CapabilityKind.health})
+          ..failure = const Unreachable(),
+        'Cellar': FakeModule('cellar', offers: {CapabilityKind.health})
+          ..failure = const AuthFailed(),
+      },
+    );
+
+    expect(find.text('Attic is not reachable'), findsOneWidget);
+    expect(find.textContaining('Sign in again'), findsWidgets);
+    for (final button in [_openButton(), _more()]) {
+      final rect = tester.getRect(button);
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(640));
+      expect(rect.height, greaterThanOrEqualTo(48));
+    }
+    expect(
+      tester.getTopLeft(find.text('Attic is not reachable')).dy,
+      lessThan(tester.getTopLeft(find.byType(TonightHero)).dy),
+    );
+    await _finish(tester, home);
+  });
+
+  testWidgets('the sheet at 300% text and 320 dp scrolls, reaches every pick '
+      'and Something else, takes focus and is dismissed', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final home = await _open(
+      tester,
+      size: const Size(320, 640),
+      seed: (home) {
+        for (var id = 1; id <= 8; id++) {
+          home.imported(
+            'Films',
+            'Pick $id',
+            DateTime(2026, 11, 26, id),
+            id: id,
+          );
+        }
+      },
+    );
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.scrollUntilVisible(_more(), 200, scrollable: _scrollable());
+    await tester.tap(_more());
+    await tester.pumpAndSettle();
+    expect(find.byType(TonightSheet), findsOneWidget);
+
+    final inSheet = find.descendant(
+      of: find.byType(TonightSheet),
+      matching: find.byType(Scrollable),
+    );
+    final sheetScroll = inSheet.first;
+    final shown = [for (var i = 8; i >= 3; i--) 'Pick $i'];
+    for (final title in shown) {
+      await tester.scrollUntilVisible(
+        find.descendant(
+          of: find.byType(TonightSheet),
+          matching: find.text(title),
+        ),
+        100,
+        scrollable: sheetScroll,
+      );
+      expect(tester.takeException(), isNull);
+    }
+    final else_ = find.widgetWithText(FilledButton, 'Something else');
+    await tester.scrollUntilVisible(else_, 100, scrollable: sheetScroll);
+    expect(tester.getSize(else_).height, greaterThanOrEqualTo(48));
+    expect(tester.getRect(else_).bottom, lessThanOrEqualTo(640));
+
+    await tester.tap(else_);
+    await tester.pumpAndSettle();
+    expect(find.byType(TonightSheet), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    final focused = FocusManager.instance.primaryFocus;
+    expect(focused, isNotNull);
+    expect(
+      focused!.context!.findAncestorWidgetOfExactType<TonightSheet>(),
+      isNotNull,
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(TonightSheet), findsNothing);
     await _finish(tester, home);
   });
 

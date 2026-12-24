@@ -35,7 +35,10 @@ String tonightReasonText(BuildContext context, TonightPick pick) {
       pick.at == null
           ? strings.homeHeroReasonAirsTonight
           : strings.homeHeroReasonAirsTonightAt(formatTime(context, pick.at!)),
+    TonightReason.airedToday => strings.homeHeroReasonAiredToday,
     TonightReason.releasesToday => strings.homeHeroReasonReleasesToday,
+    TonightReason.outDownloaded => strings.homeHeroReasonOutDownloaded,
+    TonightReason.stillDownloading => strings.homeHeroReasonStillDownloading,
     TonightReason.addedDaysAgo => strings.homeHeroReasonAdded(pick.days),
   };
 }

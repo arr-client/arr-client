@@ -10,7 +10,10 @@ enum TonightReason {
   arrivedToday,
   arrivedYesterday,
   airsTonight,
+  airedToday,
   releasesToday,
+  outDownloaded,
+  stillDownloading,
   addedDaysAgo,
 }
 
@@ -65,10 +68,13 @@ final class TonightPick {
 
 extension on TonightReason {
   int get tier => switch (this) {
-    TonightReason.newEpisode => 0,
+    TonightReason.newEpisode || TonightReason.outDownloaded => 0,
     TonightReason.arrivedToday => 1,
     TonightReason.arrivedYesterday => 2,
-    TonightReason.airsTonight || TonightReason.releasesToday => 3,
+    TonightReason.airsTonight ||
+    TonightReason.airedToday ||
+    TonightReason.releasesToday ||
+    TonightReason.stillDownloading => 3,
     TonightReason.addedDaysAgo => 4,
   };
 }
@@ -108,11 +114,16 @@ List<TonightPick> tonightPicks({
       continue;
     }
     final downloaded = event.state == ItemState.downloaded;
+    final dated = ref.kind == MediaKind.movie || event.slot == null;
     final reason = downloaded
-        ? TonightReason.newEpisode
-        : ref.kind == MediaKind.movie
+        ? (dated ? TonightReason.outDownloaded : TonightReason.newEpisode)
+        : event.state == ItemState.downloading
+        ? TonightReason.stillDownloading
+        : dated
         ? TonightReason.releasesToday
-        : TonightReason.airsTonight;
+        : event.date.isAfter(now)
+        ? TonightReason.airsTonight
+        : TonightReason.airedToday;
     if (event.state == ItemState.unmonitored) {
       order++;
       continue;

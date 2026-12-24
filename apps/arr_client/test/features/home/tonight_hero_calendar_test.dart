@@ -58,7 +58,7 @@ void main() {
     );
 
     expect(_hero(tester), 'Today Date Film');
-    expect(find.text('Comes out today, not downloaded yet'), findsOneWidget);
+    expect(find.text('Out today, not downloaded yet'), findsOneWidget);
     await _finish(tester, home);
   });
 
@@ -107,6 +107,57 @@ void main() {
     expect(_hero(tester), 'Early Film');
     expect(find.text('Arrived today'), findsOneWidget);
     expect(find.text('Arrived yesterday'), findsNothing);
+    await _finish(tester, home);
+  });
+
+  testWidgets('an episode that aired this morning is not said to air tonight', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      kind: MediaKind.episode,
+      seed: (home) =>
+          home.airing('Films', 'Early Show', DateTime(2026, 11, 26, 8)),
+    );
+
+    expect(_hero(tester), 'Early Show');
+    expect(
+      find.text('Aired earlier today, not downloaded yet'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Airs tonight'), findsNothing);
+    await _finish(tester, home);
+  });
+
+  testWidgets('an episode later today still airs tonight, at its time', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      kind: MediaKind.episode,
+      seed: (home) =>
+          home.airing('Films', 'Evening Show', DateTime(2026, 11, 26, 20)),
+    );
+
+    expect(find.textContaining('Airs tonight at'), findsOneWidget);
+    expect(find.textContaining('Aired earlier'), findsNothing);
+    await _finish(tester, home);
+  });
+
+  testWidgets('an episode being downloaded says so and not that it is queued '
+      'for tonight', (tester) async {
+    final home = await _open(
+      tester,
+      kind: MediaKind.episode,
+      seed: (home) => home.airing(
+        'Films',
+        'Coming Show',
+        DateTime(2026, 11, 26, 8),
+        state: ItemState.downloading,
+      ),
+    );
+
+    expect(find.text('Still downloading'), findsOneWidget);
     await _finish(tester, home);
   });
 

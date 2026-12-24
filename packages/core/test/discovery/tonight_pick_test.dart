@@ -149,6 +149,53 @@ void main() {
     expect(picks.single.available, isFalse);
   });
 
+  test('the tense follows the air time against now, on both sides', () {
+    TonightReason reasonAt(DateTime at) =>
+        _picks(events: [_event(1, at.toUtc())]).single.reason;
+
+    expect(reasonAt(DateTime(2026, 11, 26, 8)), TonightReason.airedToday);
+    expect(reasonAt(DateTime(2026, 11, 26, 11, 59)), TonightReason.airedToday);
+    expect(reasonAt(DateTime(2026, 11, 26, 12)), TonightReason.airedToday);
+    expect(reasonAt(DateTime(2026, 11, 26, 12, 1)), TonightReason.airsTonight);
+    expect(reasonAt(DateTime(2026, 11, 26, 22)), TonightReason.airsTonight);
+  });
+
+  test('a download under way is called that, not an air time', () {
+    final picks = _picks(
+      events: [
+        _event(
+          1,
+          DateTime(2026, 11, 26, 8).toUtc(),
+          state: ItemState.downloading,
+        ),
+        _event(2, DateTime(2026, 11, 26, 20).toUtc(), state: ItemState.partial),
+      ],
+    );
+
+    expect(picks.first.reason, TonightReason.stillDownloading);
+    expect(picks.last.reason, TonightReason.airsTonight);
+    expect(picks.every((pick) => !pick.available), isTrue);
+  });
+
+  test('a film dated today has no time to speak of, downloaded or not', () {
+    final picks = _picks(
+      events: [
+        _event(1, DateTime(2026, 11, 26), kind: MediaKind.movie, timed: false),
+        _event(
+          2,
+          DateTime(2026, 11, 26),
+          kind: MediaKind.movie,
+          timed: false,
+          state: ItemState.downloaded,
+        ),
+      ],
+    );
+
+    expect(picks.first.reason, TonightReason.outDownloaded);
+    expect(picks.last.reason, TonightReason.releasesToday);
+    expect(picks.last.at, isNull);
+  });
+
   test('airings run soonest first, arrivals newest first', () {
     final picks = _picks(
       events: [
