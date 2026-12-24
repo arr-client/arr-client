@@ -47,7 +47,12 @@ void _seed(HomeHarness home) {
       id: 2,
       images: _cover('sexuality'),
     )
-    ..imported('Music', 'Old Band - Old Album', DateTime(2026, 10, 1), id: 3)
+    ..imported(
+      'Music',
+      'Old Band - Old Album',
+      DateTime(2026, 11, 16, 12),
+      id: 3,
+    )
     ..premiere(
       'Music',
       'Daft Punk - Discovery',
@@ -174,14 +179,15 @@ void main() {
       expect(shown.map((e) => e.title), ['Album 2', 'Album 5', 'Album 1']);
     });
 
-    test('new albums keep the last 14 days, newest first', () {
+    test('new albums keep the last 7 days, newest first', () {
       ImportedItem item(String title, DateTime at) =>
           ImportedItem(title: title, importedAt: at);
       final now = DateTime(2026, 11, 26, 12);
 
       final shown = newAlbums([
-        item('old', DateTime(2026, 11, 11, 11)),
-        item('edge', DateTime(2026, 11, 12, 12)),
+        item('ten days', DateTime(2026, 11, 16, 12)),
+        item('old', DateTime(2026, 11, 19, 11)),
+        item('edge', DateTime(2026, 11, 19, 12)),
         item('new', DateTime(2026, 11, 26, 8)),
       ], now);
 

@@ -7,7 +7,7 @@ import '../../calendar/today.dart';
 import 'dashboard_logic.dart';
 import 'movie_logic.dart';
 
-const newAlbumDays = 14;
+const newAlbumDays = 7;
 
 const comingSoonDays = 14;
 

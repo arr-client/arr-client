@@ -170,6 +170,27 @@ void main() {
         expect(items.length, lessThan(10));
       });
 
+      test('edited copy of a recorded fixture: an album imported ten days ago '
+          'is not the read\'s business, the read stops at seven days and '
+          'says complete', () async {
+        final (server, items) = await _read(version, [
+          ..._imports(albums: 3, tracksEach: 2, newest: now),
+          _Track(9, now.subtract(const Duration(days: 10))),
+        ]);
+
+        expect(server.pagesAsked, [1]);
+        final recent = items as RecentImports;
+        expect(recent.coverage, ImportCoverage.complete);
+        final newest = items
+            .map((item) => item.importedAt)
+            .reduce((a, b) => a.isAfter(b) ? a : b);
+        expect(now.difference(newest.toUtc()).inDays, lessThan(7));
+        final oldest = items
+            .map((item) => item.importedAt)
+            .reduce((a, b) => a.isBefore(b) ? a : b);
+        expect(now.difference(oldest.toUtc()).inDays, 10);
+      });
+
       test('edited copy of a recorded fixture: a failed second page keeps '
           'the albums of the first and says so', () async {
         final (server, items) = await _read(
