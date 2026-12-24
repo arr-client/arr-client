@@ -26,7 +26,7 @@ The failed request notification names the title and says Seerr could not send it
 
 Bazarr and qBittorrent give no notifications.
 
-Download problems, health problems and failed requests are listed under **Service health** on the settings screen. They are quiet: one Android channel named "Service health", with no sound, no vibration and no pop-up, so a stalled download does not interrupt you. When more than five notices of one service arrive in one check and all are of these kinds, the single summary is quiet too. Everything stays off until you turn it on, and nothing is switched off for you. Turning one on starts from what the server shows now: older events are not reported. Android's
+Download problems, health problems and failed requests are listed under **Service health** on the settings screen. They are quiet: one Android channel named "Service health", with no sound, no vibration and no pop-up, so a stalled download does not interrupt you. When more than five notices of one service arrive in one check and all are of these kinds, the single summary is quiet too. Everything is off until you turn it on. The first time you open the app after the update that made them quiet, any of these three you had turned on is switched off, once, so the app stops alerting you; turn one back on and it stays on. Restoring a backup file brings back the content switches as they were but never turns these three on. Turning one on starts from what the server shows now: older events are not reported. Android's
 settings list a channel for each kind of content (imports, requests to approve, your requests, several events) and the one quiet channel, where you can change sound and importance. Tapping a
 notification opens the related screen.
 

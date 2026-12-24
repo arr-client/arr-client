@@ -278,6 +278,38 @@ void main() {
     expect(await device.subscriptions(), {(local.id, 'healthIssue', false)});
   });
 
+  test('a file never switches a trouble notification on', () async {
+    final local = await device.add('Movies');
+
+    await device.import(
+      plainFile(
+        bodyOf(
+          [replacing(local)],
+          subscriptions: [
+            for (final type in [
+              'imported',
+              'pendingRequest',
+              'ownRequestUpdate',
+              'downloadProblem',
+              'healthIssue',
+              'failedRequest',
+            ])
+              {'instanceId': local.id, 'eventType': type, 'enabled': true},
+          ],
+        ),
+      ),
+    );
+
+    expect(await device.subscriptions(), {
+      (local.id, 'imported', true),
+      (local.id, 'pendingRequest', true),
+      (local.id, 'ownRequestUpdate', true),
+      (local.id, 'downloadProblem', false),
+      (local.id, 'healthIssue', false),
+      (local.id, 'failedRequest', false),
+    });
+  });
+
   test('an instance cannot move to another profile', () async {
     final local = await device.add('Movies');
     final before = await device.snapshot();
