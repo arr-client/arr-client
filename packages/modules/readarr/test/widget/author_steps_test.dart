@@ -347,6 +347,8 @@ void main() {
             textScale: scale,
           );
 
+          await scrollTo(tester, find.text('Previous author'));
+
           expect(find.text('Previous author'), findsOneWidget);
           expect(find.text('Next author'), findsOneWidget);
           expect(tester.takeException(), isNull);
