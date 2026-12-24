@@ -346,10 +346,10 @@ void main() {
         matching: find.text(text),
       );
       expect(inTile('Samples'), findsOneWidget);
-      expect(inTile('Warning'), findsOneWidget);
+      expect(inTile('Warning'), findsNothing);
       await tester.tap(find.text('Overview'));
       await tester.pumpAndSettle();
-      expect(find.text(_unwell), findsOneWidget);
+      expect(find.text(_unwell), findsNothing);
 
       await tester.tap(find.byTooltip('Search'));
       await tester.pumpAndSettle();

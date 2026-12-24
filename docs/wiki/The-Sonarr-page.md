@@ -1,6 +1,6 @@
 # The Sonarr page
 
-Open a Sonarr service from its tile on Home. While episodes are missing, the tile shows a red "N missing" with an icon; with none, or when the service cannot be read, it shows nothing. The queue on the tile reads as downloading, needs attention and waiting (see [The queue and downloads](Queue-and-downloads)). Pulling Home down reads it again. Its page shows, from the top:
+Open a Sonarr service from its tile on Home. The tile is quiet: it shows what is downloading, new today and coming up as plain numbers, and says "Not reachable" or "Sign in again" when that is so. It has no counts of trouble; downloads that need a look are the chip on Activity (see [The queue and downloads](Queue-and-downloads)). Pulling Home down reads it again. Its page shows, from the top:
 
 - **Now and next**: a row of cards for what is on air at this moment and what airs next, soonest
   first. An episode is on air from its air time until its runtime is over (an hour when Sonarr does

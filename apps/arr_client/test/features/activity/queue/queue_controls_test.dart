@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
-import 'package:ui/ui.dart';
 
 import '../../../app/support.dart';
 import '../../../text_fits.dart';
@@ -549,11 +548,14 @@ void main() {
     await app.stop(tester);
   });
 
-  group('the badge on Activity', () {
+  group('the Needs a look chip of Activity', () {
     Finder badge() => find.descendant(
       of: find.byType(NavigationBar),
       matching: find.byType(Badge),
     );
+
+    Finder chip(String count) =>
+        find.widgetWithText(FilterChip, 'Needs a look: $count');
 
     testWidgets('is absent while nothing has a warning or an error', (
       tester,
@@ -564,14 +566,14 @@ void main() {
       await open(tester);
 
       expect(badge(), findsNothing);
+      expect(find.textContaining('Needs a look'), findsNothing);
       await app.stop(tester);
     });
 
-    testWidgets('counts warnings in the needs-attention colour', (
+    testWidgets('counts warnings and errors, and a stalled download', (
       tester,
     ) async {
-      final semantics = tester.ensureSemantics();
-      await start(tester);
+      await start(tester, size: const Size(400, 1800));
       shows.items = [
         entry(1, 'Fine'),
         entry(
@@ -586,177 +588,26 @@ void main() {
           severity: QueueSeverity.warning,
           trackedState: TrackedState.importPending,
         ),
-      ];
-
-      await open(tester);
-
-      final shown = tester.widget<Badge>(badge());
-      final tone = ItemStateColors.light.needsAttention;
-      expect(shown.backgroundColor, tone.container);
-      expect(shown.textColor, tone.onContainer);
-      expect(
-        find.descendant(of: badge(), matching: find.text('2')),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel(
-          RegExp('2 queue entries need attention, none of them errors'),
-        ),
-        findsOneWidget,
-      );
-      semantics.dispose();
-      await app.stop(tester);
-    });
-
-    testWidgets('turns red when an entry has an error', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await start(tester);
-      shows.items = [
         entry(
-          1,
-          'One',
-          severity: QueueSeverity.warning,
-          trackedState: TrackedState.importBlocked,
-        ),
-        entry(
-          2,
-          'Two',
-          severity: QueueSeverity.error,
-          trackedState: TrackedState.failed,
-        ),
-      ];
-
-      await open(tester);
-
-      final shown = tester.widget<Badge>(badge());
-      final tone = ItemStateColors.light.missing;
-      expect(shown.backgroundColor, tone.container);
-      expect(shown.textColor, tone.onContainer);
-      expect(
-        find.descendant(of: badge(), matching: find.text('2')),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel(
-          RegExp('2 queue entries need attention, 1 of them is an error'),
-        ),
-        findsOneWidget,
-      );
-      semantics.dispose();
-      await app.stop(tester);
-    });
-
-    testWidgets('counts a stalled download in the needs-attention colour', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await start(tester);
-      shows.items = [
-        entry(1, 'Healthy'),
-        entry(
-          2,
+          4,
           'Stalled',
           status: QueueStatus.warning,
           messages: ['The download is stalled with no connections'],
         ),
+        entry(5, 'Refused', status: QueueStatus.failed),
       ];
 
       await open(tester);
 
-      final shown = tester.widget<Badge>(badge());
-      final tone = ItemStateColors.light.needsAttention;
-      expect(shown.backgroundColor, tone.container);
-      expect(
-        find.bySemanticsLabel(
-          RegExp('1 queue entry needs attention, none of them errors'),
-        ),
-        findsOneWidget,
-      );
-      semantics.dispose();
-      await app.stop(tester);
-    });
-
-    testWidgets('reads the count and the errors in one message', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await start(tester);
-      shows.items = [entry(1, 'Fine')];
-      await open(tester);
-
-      Future<void> expectLabel(int attention, int errors, String label) async {
-        shows.items = [
-          for (var i = 0; i < attention; i++)
-            entry(
-              i + 1,
-              'Entry $i',
-              severity: i < errors
-                  ? QueueSeverity.error
-                  : QueueSeverity.warning,
-              trackedState: TrackedState.importBlocked,
-            ),
-        ];
-        await tester.pump(const Duration(seconds: 4));
-        await step(tester);
-        expect(
-          find.bySemanticsLabel(RegExp(label)),
-          findsOneWidget,
-          reason: label,
-        );
-      }
-
-      await expectLabel(
-        1,
-        0,
-        '1 queue entry needs attention, none of them errors',
-      );
-      await expectLabel(
-        1,
-        1,
-        '1 queue entry needs attention, 1 of them is an error',
-      );
-      await expectLabel(
-        3,
-        0,
-        '3 queue entries need attention, none of them errors',
-      );
-      await expectLabel(
-        3,
-        1,
-        '3 queue entries need attention, 1 of them is an error',
-      );
-      await expectLabel(
-        3,
-        2,
-        '3 queue entries need attention, 2 of them are errors',
-      );
-      shows.items = [entry(1, 'Fine')];
-      await tester.pump(const Duration(seconds: 4));
-      await step(tester);
+      expect(chip('4'), findsOneWidget);
       expect(badge(), findsNothing);
-      semantics.dispose();
-      await app.stop(tester);
-    });
-
-    testWidgets('turns red and counts an error for a failed download', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await start(tester);
-      shows.items = [entry(1, 'Refused', status: QueueStatus.failed)];
-
-      await open(tester);
-
-      final shown = tester.widget<Badge>(badge());
-      expect(shown.backgroundColor, ItemStateColors.light.missing.container);
-      expect(
-        find.bySemanticsLabel(
-          RegExp('1 queue entry needs attention, 1 of them is an error'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Error · Failed'), findsOneWidget);
-      semantics.dispose();
+      await tester.tap(chip('4'));
+      await step(tester);
+      expect(find.text('Fine'), findsNothing);
+      expect(find.text('One'), findsOneWidget);
+      expect(find.text('Two'), findsOneWidget);
+      expect(find.text('Stalled'), findsOneWidget);
+      expect(find.text('Refused'), findsOneWidget);
       await app.stop(tester);
     });
 
@@ -773,11 +624,11 @@ void main() {
 
       await open(tester);
 
-      expect(badge(), findsNothing);
+      expect(find.textContaining('Needs a look'), findsNothing);
       await app.stop(tester);
     });
 
-    testWidgets('is hidden when the queue could not be read again', (
+    testWidgets('is left out when the queue could not be read again', (
       tester,
     ) async {
       await start(tester);
@@ -790,31 +641,14 @@ void main() {
         ),
       ];
       await open(tester);
-      expect(badge(), findsOneWidget);
+      expect(chip('1'), findsOneWidget);
 
       shows.failure = const Unreachable();
       await tester.pump(const Duration(seconds: 4));
       await step(tester);
 
       expect(find.textContaining('Saved data from'), findsOneWidget);
-      expect(badge(), findsNothing);
-      await app.stop(tester);
-    });
-
-    testWidgets('does not need the controls of Sonarr', (tester) async {
-      await start(tester, controlled: false);
-      shows.items = [
-        entry(
-          1,
-          'One',
-          severity: QueueSeverity.error,
-          trackedState: TrackedState.failed,
-        ),
-      ];
-
-      await open(tester);
-
-      expect(badge(), findsOneWidget);
+      expect(find.textContaining('Needs a look'), findsNothing);
       await app.stop(tester);
     });
 
@@ -829,13 +663,13 @@ void main() {
         ),
       ];
       await open(tester);
-      expect(badge(), findsOneWidget);
+      expect(chip('1'), findsOneWidget);
 
       shows.items = [entry(1, 'One')];
       await tester.pump(const Duration(seconds: 5));
       await step(tester);
 
-      expect(badge(), findsNothing);
+      expect(find.textContaining('Needs a look'), findsNothing);
       await app.stop(tester);
     });
   });

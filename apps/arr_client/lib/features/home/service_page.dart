@@ -24,6 +24,7 @@ import 'dashboard/series_dashboard.dart';
 import 'dashboard/subtitle_dashboard.dart';
 import 'downloaded_today_section.dart';
 import 'health_section.dart';
+import 'home_data.dart';
 import 'home_freshness.dart';
 import 'recently_added_section.dart';
 import 'refresh_home.dart';
@@ -91,11 +92,14 @@ class ServicePage extends ConsumerWidget {
         descriptor.category == ModuleCategory.requests &&
         active.capability(CapabilityKind.request) is RequestOverview;
     final dashboard = seriesBoard || movieBoard || musicBoard || bookBoard;
-    Future<void> refresh() => seriesBoard
-        ? refreshSeriesPage(context, ref, instanceId)
-        : movieBoard || musicBoard || bookBoard
-        ? refreshMoviePage(context, ref, instanceId)
-        : refreshHome(ref);
+    Future<void> refresh() => Future.wait([
+      ref.read(healthProvider.notifier).reload(),
+      seriesBoard
+          ? refreshSeriesPage(context, ref, instanceId)
+          : movieBoard || musicBoard || bookBoard
+          ? refreshMoviePage(context, ref, instanceId)
+          : refreshHome(ref),
+    ]);
 
     final shortcuts = <(IconData, String, VoidCallback)>[
       if (offered.contains(CapabilityKind.library))

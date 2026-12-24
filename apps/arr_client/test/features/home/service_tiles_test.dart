@@ -75,9 +75,9 @@ void main() {
     expect(find.text('2 downloading'), findsOneWidget);
     expect(find.text('1 new today'), findsOneWidget);
     expect(find.text('1 coming up'), findsOneWidget);
-    expect(find.text('Connected'), findsOneWidget);
-    expect(find.text('Warning'), findsOneWidget);
-    expect(find.text('1 problem'), findsOneWidget);
+    expect(find.text('Connected'), findsNothing);
+    expect(find.text('Warning'), findsNothing);
+    expect(find.text('1 problem'), findsNothing);
     expect(find.text('Coming up'), findsNothing);
     await home.stop(tester);
   });
@@ -98,13 +98,11 @@ void main() {
     await home.pump(tester, overview: false);
     await tester.pump(const Duration(seconds: 10));
 
-    expect(
-      tester.getSemantics(tile('Shows').first).label,
-      'home, Shows, Problem',
-    );
+    expect(tester.getSemantics(tile('Shows').first).label, 'home, Shows');
+    expect(find.text('Problem'), findsNothing);
     expect(
       tester.getSemantics(tile('Films').first).label,
-      'home, Films, Connected, 1 downloading, 1 new today, 0 coming up',
+      'home, Films, 1 downloading, 1 new today, 0 coming up',
     );
     expect(find.textContaining(': loading'), findsNothing);
     semantics.dispose();
@@ -126,10 +124,12 @@ void main() {
     await settle(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('Problem'), findsOneWidget);
-    expect(find.text('Unauthorised'), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
-    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(inTiles('Not reachable'), findsOneWidget);
+    expect(inTiles('Sign in again'), findsOneWidget);
+    expect(find.text('Problem'), findsNothing);
+    expect(find.text('Unauthorised'), findsNothing);
+    expect(find.byIcon(Icons.cloud_off_outlined), findsWidgets);
+    expect(find.byIcon(Icons.lock_outline), findsWidgets);
     await app.stop(tester);
   });
 
@@ -202,8 +202,7 @@ void main() {
     expect(
       tester.getSemantics(tile('Films').first),
       isSemantics(
-        label:
-            'home, Films, Connected, 2 downloading, 1 new today, 0 coming up',
+        label: 'home, Films, 2 downloading, 1 new today, 0 coming up',
         isButton: true,
         hasTapAction: true,
       ),

@@ -28,7 +28,7 @@ against one.
 
 ## Music (Lidarr)
 
-- **Home**: the tile of a Lidarr or Readarr service shows a red "N missing" with an icon while albums or books are missing, and nothing when none are or it cannot be read. Its queue reads as downloading, needs attention and waiting (see [The queue and downloads](Queue-and-downloads)).
+- **Home**: the tile of a Lidarr or Readarr service is quiet: plain numbers of what is downloading, new today and coming up, and "Not reachable" or "Sign in again" when that is so. Downloads that need a look are the chip on Activity (see [The queue and downloads](Queue-and-downloads)).
 - **Library** has a **Music** tab with one tile for each artist: its state (Downloaded, Partly
   downloaded, Missing, Unmonitored, Unreleased, Downloading), each with an icon and a word as well as a
   colour, whether the artist is Continuing or Ended, and a progress bar with the tracks you have of the

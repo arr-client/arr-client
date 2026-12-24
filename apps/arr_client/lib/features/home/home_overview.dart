@@ -3,14 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import 'active_downloads_section.dart';
 import 'areas_section.dart';
-import 'attention_band.dart';
 import 'dashboard/client_board_poll.dart';
-import 'disk_space_section.dart';
 import 'downloaded_today_section.dart';
-import 'health_section.dart';
 import 'home_freshness.dart';
+import 'quiet_service_lines.dart';
 import 'recently_added_section.dart';
 import 'refresh_home.dart';
 import 'requests_data.dart';
@@ -52,15 +49,12 @@ class HomeOverview extends ConsumerWidget {
                               screenMargin(constraints.maxWidth),
                               0,
                             ),
-                            child: AttentionBand(instances: instances),
+                            child: QuietServiceLines(instances: instances),
                           ),
                         ),
                         const UpcomingSection(),
                         const DownloadedTodaySection(),
                         const RecentlyAddedSection(),
-                        const ActiveDownloadsSection(),
-                        const HealthSection(),
-                        const DiskSpaceSection(),
                         const RequestsSection(which: HomeRequests.pending),
                         const RequestsSection(which: HomeRequests.own),
                         ServicesSection(instances: instances),
