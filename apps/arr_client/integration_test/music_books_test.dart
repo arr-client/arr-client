@@ -62,6 +62,7 @@ void main() {
     ]) {
       await app.reveal(find.text(fact).first);
     }
+    await app.showAlbumRows(lidarr);
     for (final (type, album, state) in [
       (lidarr.typeAlbum, 'Cedar Songs', shared.statePartial),
       (lidarr.typeEp, 'Dusk Signals', shared.stateMissing),
@@ -471,6 +472,7 @@ void main() {
       await app.goTo(strings.navLibrary);
       await app.openTab(music ? strings.tabMusic : strings.tabBooks);
       await app.tap(app.libraryTile(fake.parentName(1)));
+      if (music) await app.showAlbumRows(lidarr);
       await app.reveal(find.widgetWithText(ListTile, fake.childName(1)));
       await app.tap(find.widgetWithText(ListTile, fake.childName(1)));
       final all = app.button(
@@ -857,6 +859,7 @@ void main() {
       await app.tap(find.byTooltip('Close'));
       await app.waitUntilGone(find.text(strings.editTitle(parent)));
 
+      if (music) await app.showAlbumRows(lidarr);
       await app.reveal(find.widgetWithText(ListTile, child));
       await app.tap(find.widgetWithText(ListTile, child));
       await app.waitFor(find.text('An overview of $child.'));
@@ -1246,6 +1249,13 @@ extension on AppHarness {
       (widget) => widget is LibraryGridTile || widget is LibraryListTile,
     ),
   );
+
+  Future<void> showAlbumRows(LidarrLocalizations lidarr) async {
+    final list = find.text(lidarr.albumsShowList);
+    await waitFor(list);
+    await reveal(list);
+    await tap(list);
+  }
 
   bool switchValue(Finder finder) =>
       tester.widget<SwitchListTile>(finder).value;
