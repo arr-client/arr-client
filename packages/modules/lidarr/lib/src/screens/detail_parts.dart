@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/lidarr_localizations.dart';
 import 'labels.dart';
+import 'quiet_read.dart';
 
 class DetailPage extends StatelessWidget {
   const DetailPage({
@@ -286,9 +287,12 @@ class HistorySection extends StatelessWidget {
               ),
           ],
           Err(:final error) when !isLoading => [
-            Text(strings.historyFailed),
-            Text(failureMessage(context, error)),
-            TextButton(onPressed: onRetry, child: Text(strings.retryHistory)),
+            QuietFailure(
+              lead: strings.historyFailed,
+              failure: error,
+              retryLabel: strings.retryHistory,
+              onRetry: onRetry,
+            ),
           ],
           _ => [LinearProgressIndicator(semanticsLabel: strings.history)],
         },

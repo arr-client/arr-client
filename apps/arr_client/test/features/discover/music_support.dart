@@ -133,12 +133,13 @@ Artist singer(
   List<String> genres = const [],
   bool monitored = true,
   List<MediaImage> images = const [],
+  ItemState state = ItemState.downloaded,
 }) => Artist(
   ref: ItemRef(instanceId: instanceId, kind: MediaKind.artist, remoteId: id),
   title: name,
   sortTitle: name,
   monitored: monitored,
-  state: ItemState.downloaded,
+  state: state,
   genres: genres,
   images: images,
 );

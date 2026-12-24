@@ -276,6 +276,61 @@ void main() {
     await finishMusic(tester, opened);
   });
 
+  testWidgets('a genre card says the artist\'s own state in icon and word', (
+    tester,
+  ) async {
+    final opened = await openMusicDiscover(
+      tester,
+      seed: (opened) => opened.library.items = [
+        singer(opened.id, 1, 'Whole', genres: ['Rock']),
+        singer(
+          opened.id,
+          2,
+          'Absent',
+          genres: ['Rock'],
+          state: ItemState.missing,
+        ),
+        singer(
+          opened.id,
+          3,
+          'Half',
+          genres: ['Rock'],
+          state: ItemState.partial,
+        ),
+      ],
+    );
+
+    await tester.tap(_chip('Rock'));
+    await tester.pumpAndSettle();
+
+    Finder card(String name) => find
+        .ancestor(of: find.text(name), matching: find.byType(PosterCard))
+        .first;
+    expect(
+      find.descendant(of: card('Absent'), matching: find.text('Missing')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card('Absent'),
+        matching: find.byIcon(Icons.error_outline),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card('Half'),
+        matching: find.text('Partly downloaded'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card('Whole'), matching: find.text('Downloaded')),
+      findsOneWidget,
+    );
+    await finishMusic(tester, opened);
+  });
+
   testWidgets('a genre nobody has says so', (tester) async {
     final opened = await openMusicDiscover(tester, seed: _seed);
 

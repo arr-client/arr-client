@@ -319,7 +319,7 @@ void main() {
       server.goOffline();
       await open(tester);
 
-      expect(find.textContaining('Saved data from'), findsOneWidget);
+      expect(find.textContaining('Read at'), findsOneWidget);
       expect(tester.widget<FilledButton>(_action).onPressed, isNull);
       expect(server.writes, isEmpty);
     });
