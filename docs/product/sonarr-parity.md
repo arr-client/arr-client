@@ -198,7 +198,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Keyboard shortcuts | Page shortcuts. | Out of scope | No keyboard on a phone | none | Touch equivalents: next row. |
 | Touch equivalents of hover and shortcut actions (swipe, long press) | Hover buttons. | Done | `packages/ui/lib/src/widgets/row_actions.dart`, `screens/episode_row.dart`; #328 | #285 (closed) | Swipe on episode rows of a season, screen reader actions on episode and wanted rows, long press selects in the library and Wanted. |
 | Notifications and health messages | Toasts, sidebar badges, health list. | Done | `features/settings/notifications/*`, `features/home/health_section.dart`, `app/health_wording.dart` | none | Push-style notifications through the background check (#134). |
-| Theme, dark and light | Theme setting. | Done | `features/settings/theme/*` | none | A light and dark pass of every screen on a device is T168 and is not done (section 9). |
+| Theme, dark and light | Theme setting. | Done | `features/settings/theme/*` | none | Dark is the default for a new install and for a phone that never stored a theme, whatever the phone is set to; Follow system, Light, Dark and True black stay in Settings (see `docs/decisions/2026-12-23-dark-by-default.md`). A light and dark pass of every screen on a device is T168 and is not done (section 9). |
 | Colour semantics: red missing, purple downloading, green complete, orange warning | Colours. | Done | #250 (`packages/ui/lib/src/theme/item_state_colors.dart`), #300 (on air), #340 (Continuing and Ended words), #355 (`service_status_colors.dart`) | #255 (closed) | `ServiceStatusColors` is a view over `ItemStateColors`: one palette. See section 5. |
 
 ## 4. Backlog status

@@ -4077,6 +4077,10 @@ All 4 steps below are unchecked. On a phone, with a release build of the tagged 
 - [ ] **Mark these as seen, and show them again.** With the chip on, a quiet row at the top of the list has **Mark these as seen**; it asks first and says that it only hides the count on this device; after it the chip says 0 and the row offers **Show N seen again**, which brings the count back. The downloads stay listed and nothing is sent to a server. TalkBack: [ ].
 - [ ] **Large text and a narrow phone.** At 320 dp wide and 300% text, the chip, the row, the lines on Home and the tiles are not cut off or overlapping and can all be reached and tapped (48 dp). With third-party artwork off nothing differs. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 
+## Dark by default (discovery-first): device checklist
+
+- [ ] **Dark on a light phone, light still choosable.** On a fresh install with the phone set to its light theme, the app opens in the dark theme, including Settings. Settings, Theme offers Follow system, Light, Dark and the True black switch with Dark selected; Light turns the whole app light at once and Follow system follows the phone. After an update over an install that had Follow system stored, the app still follows the phone. TalkBack: [ ].
+
 ## How to run them
 
 On NixOS or x86_64 Linux, from the repository root, in

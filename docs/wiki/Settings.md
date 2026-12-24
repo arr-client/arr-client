@@ -2,8 +2,11 @@
 
 **More**, **Settings** has:
 
-- **Theme**: follow the system, light or dark; a true black dark theme; and colours from your
-  wallpaper where the device offers them.
+- **Theme**: **Follow system**, **Light** or **Dark**; a true black dark theme; and colours from your
+  wallpaper where the device offers them. A new install opens in **Dark**, even when the phone is set
+  to light. So does an install that has never stored a theme choice. If you chose **Follow system**
+  yourself before, it stays; pick **Dark** here to change it, and **Light** or **Follow system** to
+  go back.
 - **Dates and times**: **Relative dates** say 'in 3 days' or 'yesterday' instead of the full date;
   **Time format** follows the device, or is 12 hour or 24 hour; **First day of the week** follows the
   device language, or is Monday, Sunday or Saturday. The calendar and the week on the Sonarr page start
