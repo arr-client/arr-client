@@ -59,7 +59,6 @@ class MovieHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = RadarrLocalizations.of(context);
     final ui = UiLocalizations.of(context);
-    final theme = Theme.of(context);
     final artwork = source.instance.artwork;
     final primary = moviePrimaryOf(
       movie,
@@ -124,9 +123,6 @@ class MovieHeader extends ConsumerWidget {
       ),
       null => null,
     };
-    final quiet = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
     return TitleHeader(
       title: movie.title,
       backdrop: backdrop,
@@ -142,17 +138,44 @@ class MovieHeader extends ConsumerWidget {
       heroTag: ('title-poster', movie.ref),
       bleed: true,
       inset: inset,
-      bottomGap: 0,
       factLine: facts.isEmpty ? null : facts.join(strings.movieSeparator),
       rating: rating == null
           ? null
           : '${strings.movieRating} ${oneDecimal.format(rating.value)}',
       chips: [
         MovieStatusChip(movie.status),
-        ItemStateLine(movie.state),
+        if (primary == null || primary == MoviePrimary.search)
+          ItemStateLine(movie.state),
         if (movie.belowCutoff) const BelowCutoffChip(),
         for (final genre in movie.genres.take(2))
           Chip(visualDensity: VisualDensity.compact, label: Text(genre)),
+      ],
+      action: action,
+    );
+  }
+}
+
+class MovieSourceLines extends StatelessWidget {
+  const MovieSourceLines({
+    required this.source,
+    required this.movie,
+    super.key,
+  });
+
+  final MovieDetailSource source;
+
+  final Movie movie;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = RadarrLocalizations.of(context);
+    final theme = Theme.of(context);
+    final quiet = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         if (movie.originalLanguage case final language?)
           Text(strings.movieOriginalLanguageLine(language)),
         if (movie.collection case final collection?)
@@ -162,7 +185,6 @@ class MovieHeader extends ConsumerWidget {
           style: quiet,
         ),
       ],
-      action: action,
     );
   }
 }

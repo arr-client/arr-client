@@ -187,7 +187,12 @@ class SeriesHeader extends ConsumerWidget {
           : '${strings.rating} ${oneDecimal.format(rating.value)}',
       chips: [
         SeriesStatusChip(series.status),
-        ItemStateLine(series.state, caughtUp: news?.caughtUp ?? false),
+        if (switch (primary) {
+          SeriesPrimary.downloading || SeriesPrimary.unreleased => false,
+          SeriesPrimary.available => news?.caughtUp ?? false,
+          SeriesPrimary.search || SeriesPrimary.airsTonight || null => true,
+        })
+          ItemStateLine(series.state, caughtUp: news?.caughtUp ?? false),
         if (news case SeriesNews(hasNew: true, :final newCount))
           NewMarker(count: newCount),
         for (final genre in series.genres.take(2))

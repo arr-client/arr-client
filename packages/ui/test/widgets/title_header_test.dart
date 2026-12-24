@@ -169,6 +169,36 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the action sits under the picture, above a tall facts column', (
+    tester,
+  ) async {
+    useScreenSize(tester, 360, 640);
+    final picture = await _solid(tester, const Color(0xFFFFFFFF));
+    await tester.pumpWidget(
+      _page(
+        TitleHeader(
+          title: _title,
+          backdrop: picture,
+          poster: const SizedBox(),
+          factLine: '2019 · 45 min · TV-MA',
+          chips: [
+            for (var i = 0; i < 12; i++) Chip(label: Text('Chip number $i')),
+          ],
+          action: _button,
+        ),
+      ),
+    );
+    await tester.pump();
+    final button = tester.getRect(find.byType(FilledButton));
+    final artBox = tester.getRect(find.byType(Image).first);
+    expect(button.top, greaterThan(artBox.bottom));
+    expect(button.bottom, lessThanOrEqualTo(520));
+    expect(
+      tester.getTopLeft(find.text('2019 · 45 min · TV-MA')).dy,
+      greaterThan(button.bottom),
+    );
+  });
+
   testWidgets('the primary button is full width, 48 dp high and taps', (
     tester,
   ) async {

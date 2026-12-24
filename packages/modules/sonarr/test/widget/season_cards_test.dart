@@ -481,7 +481,7 @@ void main() {
         ) async {
           final semantics = tester.ensureSemantics();
           screens.theme = theme;
-          useScreenSize(tester, width, 700);
+          useScreenSize(tester, width);
           await screens.open(tester, _series, textScale: scale);
           await scrollTo(tester, find.text('Expand all'));
           await tester.tap(find.text('Expand all'));

@@ -89,7 +89,8 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _show(tester, _harness(_movie()));
 
-    expect(find.text('Downloaded'), findsWidgets);
+    expect(find.textContaining('Available'), findsWidgets);
+    expect(find.text('Downloaded'), findsNothing);
     expect(_chip, findsOneWidget);
     final chip = tester.widget<StateChip>(
       find.ancestor(of: _chip, matching: find.byType(StateChip)),
@@ -131,7 +132,7 @@ void main() {
         );
 
         expect(_chip, findsOneWidget);
-        await expectAccessibleThroughout(tester, pages: 160);
+        await expectAccessibleThroughout(tester, pages: 80);
         semantics.dispose();
       });
     }

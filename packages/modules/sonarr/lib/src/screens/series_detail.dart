@@ -130,7 +130,7 @@ class _SeriesBody extends ConsumerWidget {
               news: news,
               isStale: isStale,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 23),
             SonarrActions(
               sources: sources,
               target: MediaTarget(series.ref),

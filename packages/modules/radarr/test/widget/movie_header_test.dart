@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,15 @@ import '../contract/library_support.dart';
 class _NoArtwork implements ArtworkLoader {
   @override
   ImageProvider<Object>? image(MediaImage image) => null;
+}
+
+class _Pictures implements ArtworkLoader {
+  @override
+  ImageProvider<Object>? image(MediaImage image) => MemoryImage(
+    base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==',
+    ),
+  );
 }
 
 class _Browser extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
@@ -65,15 +76,17 @@ Future<void> _show(
   WidgetTester tester,
   Harness harness, {
   double width = 412,
+  double height = 800,
   double scale = 1,
   ThemeData? theme,
+  ArtworkLoader? artwork,
 }) async {
-  useScreenSize(tester, width, 800);
+  useScreenSize(tester, width, height);
   final context = harness.context;
   final instance = InstanceContext(
     instance: context.instance,
     http: context.http,
-    artwork: _NoArtwork(),
+    artwork: artwork ?? _NoArtwork(),
     navigator: context.navigator,
     cache: context.cache,
     logger: context.logger,
@@ -113,6 +126,28 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  for (final (name, artwork) in [
+    ('with a backdrop', _Pictures() as ArtworkLoader),
+    ('without one', _NoArtwork()),
+  ]) {
+    testWidgets('the search button is in the first 640 dp, $name', (
+      tester,
+    ) async {
+      await _show(
+        tester,
+        _harness(_movie({'hasFile': false, 'movieFile': null})),
+        width: 360,
+        height: 640,
+        artwork: artwork,
+      );
+
+      final button = tester.getRect(
+        find.widgetWithText(FilledButton, 'Search automatically'),
+      );
+      expect(button.bottom, lessThanOrEqualTo(520));
+    });
+  }
+
   for (final (wire, word, icon, meaning, tone) in [
     (
       'tba',

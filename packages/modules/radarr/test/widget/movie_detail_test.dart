@@ -147,7 +147,7 @@ void main() {
     for (final text in [
       'The Long Voyage Home and Other Stories',
       'Details',
-      'Downloaded',
+      'Available, Bluray-1080p',
       'Monitored',
       'On Home',
       'A crew far from port.',

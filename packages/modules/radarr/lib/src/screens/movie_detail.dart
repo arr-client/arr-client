@@ -152,15 +152,14 @@ class _ContentState extends ConsumerState<_Content> {
               isStale: isStale,
               inset: margin,
             ),
+            inset(MovieSourceLines(source: source, movie: movie)),
+            const SizedBox(height: 20),
             inset(
-              Padding(
-                padding: EdgeInsets.zero,
-                child: MovieActions(
-                  source: source,
-                  movie: movie,
-                  isStale: isStale,
-                  searchInHeader: MovieHeader.offersSearch(source, movie),
-                ),
+              MovieActions(
+                source: source,
+                movie: movie,
+                isStale: isStale,
+                searchInHeader: MovieHeader.offersSearch(source, movie),
               ),
             ),
             if (movie.awaitsSearch)

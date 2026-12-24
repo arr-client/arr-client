@@ -44,7 +44,6 @@ class TitleHeader extends StatelessWidget {
     this.heroTag,
     this.bleed = false,
     this.inset = 0,
-    this.bottomGap = 24,
     super.key,
   });
 
@@ -70,8 +69,6 @@ class TitleHeader extends StatelessWidget {
 
   final double inset;
 
-  final double bottomGap;
-
   static const maxBackdropHeight = 420.0;
 
   static const posterWidth = 112.0;
@@ -87,6 +84,8 @@ class TitleHeader extends StatelessWidget {
   static const _gap = 16.0;
 
   static const _belowGap = 28.0;
+
+  static const _bottomGap = 24.0;
 
   static const _target = 48.0;
 
@@ -117,7 +116,7 @@ class TitleHeader extends StatelessWidget {
                     child: art,
                   ),
             Padding(
-              padding: EdgeInsets.fromLTRB(inset, _belowGap, inset, bottomGap),
+              padding: EdgeInsets.fromLTRB(inset, _belowGap, inset, _bottomGap),
               child: _below(context, cinema, canPose),
             ),
           ],
@@ -324,9 +323,7 @@ class TitleHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        top,
         if (act != null) ...[
-          SizedBox(height: _gap + 8),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ConstrainedBox(
@@ -334,7 +331,9 @@ class TitleHeader extends StatelessWidget {
               child: _actionOf(context, cinema, act),
             ),
           ),
+          const SizedBox(height: _gap + 8),
         ],
+        top,
       ],
     );
   }
