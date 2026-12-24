@@ -26,9 +26,12 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-Future<TestApp> _settings(WidgetTester tester) async {
+Future<TestApp> _settings(
+  WidgetTester tester, {
+  AppThemeMode? themeMode = AppThemeMode.system,
+}) async {
   usePhone(tester);
-  final app = await TestApp.start(tester);
+  final app = await TestApp.start(tester, themeMode: themeMode);
   await app.pump(tester);
   await open(tester, 'More');
   await _tap(tester, find.text('Settings'));
@@ -92,8 +95,8 @@ String _onScreen(WidgetTester tester) =>
 
 void main() {
   testWidgets('the chosen theme is applied at once and kept', (tester) async {
-    final app = await _settings(tester);
-    expect(_themeMode(tester), ThemeMode.system);
+    final app = await _settings(tester, themeMode: null);
+    expect(_themeMode(tester), ThemeMode.dark);
 
     await _tap(tester, find.text('Dark'));
 
@@ -108,6 +111,26 @@ void main() {
 
     await _tap(tester, find.text('Follow system'));
     expect(_themeMode(tester), ThemeMode.system);
+    await app.stop(tester);
+  });
+
+  testWidgets('the four theme choices are offered and Dark is selected', (
+    tester,
+  ) async {
+    final app = await _settings(tester, themeMode: null);
+
+    expect(find.text('Follow system'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('True black dark theme'), findsOneWidget);
+    expect(
+      tester
+          .widget<RadioGroup<AppThemeMode>>(
+            find.byType(RadioGroup<AppThemeMode>),
+          )
+          .groupValue,
+      AppThemeMode.dark,
+    );
     await app.stop(tester);
   });
 

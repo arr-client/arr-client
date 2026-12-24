@@ -27,7 +27,7 @@ void main() {
         plainFile(
           payload(
             preferences: {
-              'themeMode': 'dark',
+              'themeMode': 'light',
               'trueBlack': true,
               'dynamicColor': false,
               'loadThirdPartyArtwork': false,
@@ -39,7 +39,7 @@ void main() {
       expect(
         {for (final c in preview.preferenceChanges) c.setting: (c.from, c.to)},
         {
-          ImportedSetting.themeMode: (AppThemeMode.system, AppThemeMode.dark),
+          ImportedSetting.themeMode: (AppThemeMode.dark, AppThemeMode.light),
           ImportedSetting.dynamicColor: (true, false),
           ImportedSetting.loadThirdPartyArtwork: (true, false),
         },
@@ -49,7 +49,7 @@ void main() {
       ok(await device.backup.apply(preview));
 
       final after = await device.preferences.read();
-      expect(after.themeMode, AppThemeMode.dark);
+      expect(after.themeMode, AppThemeMode.light);
       expect(after.trueBlack, true);
       expect(after.dynamicColor, false);
       expect(after.loadThirdPartyArtwork, false);
