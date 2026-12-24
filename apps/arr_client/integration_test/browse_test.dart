@@ -297,7 +297,7 @@ void main() {
         reason: label,
       );
     }
-    await app.reveal(find.text('An overview of the anchor.'), up: true);
+    await app.reveal(find.text('An overview of the anchor.'));
     expect(find.text('An overview of the anchor.'), findsOneWidget);
     await app.reveal(find.text('HD'));
     await app.back();
