@@ -190,9 +190,19 @@ void main() {
 
     final last = find.textContaining('file-11', skipOffstage: false);
     expect(last, findsNothing);
+    final page = find
+        .byWidgetPredicate(
+          (widget) => widget is Scrollable && widget.axis == Axis.vertical,
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.byType(BookUpgradeLine),
+      200,
+      scrollable: page,
+    );
     expect(find.byType(BookUpgradeLine, skipOffstage: false), findsOneWidget);
     for (var i = 0; i < 80 && last.evaluate().isEmpty; i++) {
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, -250));
+      await tester.drag(page, const Offset(0, -250));
       await tester.pumpAndSettle();
     }
     expect(last, findsOneWidget);
