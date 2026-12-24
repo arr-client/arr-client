@@ -15,10 +15,10 @@ Status: product owner reading of `main` at f47174bc (2026-12-08); the rows of #4
 
 | Status | Rows |
 |---|---|
-| Done | 78 |
+| Done | 79 |
 | Partial | 0 |
 | Missing | 0 |
-| Out of scope | 11 |
+| Out of scope | 10 |
 | Total | 89 |
 
 Left, in one place:
@@ -124,7 +124,7 @@ Other Bookshelf differences that matter to a client: `PUT book` moves every file
 | Added elsewhere meanwhile | Says so and offers to open. | Done | `lookup.dart` `_add`; `add_test.dart` | none | |
 | Import existing books: unmapped files, Add missing authors, match a file | Unmatched files on the service page: Add missing authors, import a file where it is, delete. | Done | `adapters/unmapped.dart`; `screens/unmapped_files_screen.dart`, `match_file_screen.dart`; `test/contract/unmapped_test.dart`; `test/widget/unmapped_files_test.dart` | none | Not for files in a Calibre library or outside every root folder. |
 | Import lists (read only) | Source, automatic add, what it monitors, search, quality and metadata profile and folder, from the Readarr page. | Done | `adapters/lookup.dart` `importLists`; `test/contract/controls_test.dart`; `apps/arr_client/test/features/import_lists/books_import_lists_test.dart` | none | Goodreads, Hardcover (Bookshelf), LazyLibrarian and Readarr lists. |
-| Discover books | Not offered. | Out of scope | `features/discover/discover_page.dart` | none | The discovery source is Seerr, which has no books. |
+| Discover books | A Discover books button on the Readarr page opens rows made from the library itself: Next in your series, New from your authors, Coming soon and By genre chips that open a grid, with a search field that opens the search that adds an author or a book. | Done | `features/discover/book_discover_page.dart`, `book_discover_logic.dart`, `book_discover_data.dart`, `book_discover_rail.dart`; `adapters/library.dart` (`seriesOfAuthor`) | #843 | Library-derived, no Seerr ([decision](../decisions/2026-12-24-readarr-discover-books-from-the-library.md)). Next in your series needs the order of the series from Readarr and lists only a next book Readarr lists, so it reads the series of at most 12 authors (those whose books were added most recently) and says so; New from your authors and Coming soon use a 90 day window of the one list of all books. The Discover tab itself is not changed: it still shows only with Seerr. Not run on a device. |
 | Add import lists, root folders, profiles, metadata source, Calibre | Server configuration. | Out of scope | FR-019 | none | |
 
 ### Activity
