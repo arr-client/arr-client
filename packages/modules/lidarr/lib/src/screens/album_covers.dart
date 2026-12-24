@@ -313,9 +313,7 @@ class _AlbumCoverTileState extends ConsumerState<AlbumCoverTile> {
     final word = album.state.stateLabel(ui);
     final showsBar = album.state == ItemState.partial;
     final wordBelow = albumWordBelow(context);
-    void openMenu() {
-      if (!isStale) _menuKey.currentState?.showButtonMenu();
-    }
+    void openMenu() => _menuKey.currentState?.showButtonMenu();
 
     return Stack(
       children: [
@@ -324,6 +322,7 @@ class _AlbumCoverTileState extends ConsumerState<AlbumCoverTile> {
             button: true,
             label: label,
             onTap: open,
+            onLongPress: isStale ? null : openMenu,
             excludeSemantics: true,
             child: InkWell(
               key: ValueKey('album-cover-${album.ref.remoteId}'),

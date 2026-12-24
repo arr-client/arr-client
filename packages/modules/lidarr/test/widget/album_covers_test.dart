@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lidarr/src/screens/album_covers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -279,7 +280,12 @@ void main() {
         expect(found, findsOneWidget, reason: label);
         expect(
           tester.getSemantics(found),
-          matchesSemantics(label: label, isButton: true, hasTapAction: true),
+          matchesSemantics(
+            label: label,
+            isButton: true,
+            hasTapAction: true,
+            hasLongPressAction: true,
+          ),
           reason: label,
         );
       }
@@ -392,7 +398,8 @@ void main() {
 
     testWidgets('offers neither menu nor long press while the artist is a '
         'saved copy, and says so', (tester) async {
-      _screen(tester, 400);
+      _screen(tester, 400, 9000);
+      final handle = tester.ensureSemantics();
       await covers(tester);
       server.goOffline();
       await tester.drag(find.byType(Scrollable).last, const Offset(0, 300));
@@ -401,21 +408,128 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(StaleNotice), findsOneWidget);
-      expect(_cover(1), findsOneWidget);
-      expect(
-        tester
-            .widget<PopupMenuButton<Object?>>(
-              find.descendant(
-                of: _menu(1),
-                matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
-              ),
-            )
-            .enabled,
-        isFalse,
-      );
-      await tester.longPress(_cover(1));
+      for (final (id, title) in [(1, 'First'), (2, 'Second'), (3, 'Third')]) {
+        final cover = find.byKey(
+          ValueKey('album-cover-$id'),
+          skipOffstage: false,
+        );
+        expect(cover, findsOneWidget, reason: title);
+        expect(
+          tester
+              .widget<PopupMenuButton<Object?>>(
+                find.descendant(
+                  of: find.byKey(
+                    ValueKey('album-menu-$id'),
+                    skipOffstage: false,
+                  ),
+                  matching: find.byWidgetPredicate(
+                    (w) => w is PopupMenuButton,
+                    skipOffstage: false,
+                  ),
+                  skipOffstage: false,
+                ),
+              )
+              .enabled,
+          isFalse,
+          reason: title,
+        );
+        expect(
+          tester.widget<InkWell>(cover).onLongPress,
+          isNull,
+          reason: title,
+        );
+        expect(
+          tester
+              .getSemantics(cover)
+              .getSemanticsData()
+              .hasAction(SemanticsAction.longPress),
+          isFalse,
+          reason: title,
+        );
+        expect(
+          tester
+              .getSemantics(cover)
+              .getSemanticsData()
+              .hasAction(SemanticsAction.tap),
+          isTrue,
+          reason: title,
+        );
+        await tester.longPress(cover, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.text('Monitor $title'), findsNothing, reason: title);
+      }
+      handle.dispose();
+    });
+
+    testWidgets('gives a long press action to each cover of a live artist', (
+      tester,
+    ) async {
+      _screen(tester, 400);
+      final handle = tester.ensureSemantics();
+      await covers(tester);
+
+      for (final id in [1, 2, 3]) {
+        expect(
+          tester.widget<InkWell>(_cover(id)).onLongPress,
+          isNotNull,
+          reason: 'album $id',
+        );
+        expect(
+          tester
+              .getSemantics(_cover(id))
+              .getSemanticsData()
+              .hasAction(SemanticsAction.longPress),
+          isTrue,
+          reason: 'album $id',
+        );
+      }
+      tester
+          .getSemantics(_cover(3))
+          .owner!
+          .performAction(
+            tester.getSemantics(_cover(3)).id,
+            SemanticsAction.longPress,
+          );
       await tester.pumpAndSettle();
-      expect(find.text('Monitor First'), findsNothing);
+      expect(find.text('Monitor Third'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('reads each cover as one node with the state word once', (
+      tester,
+    ) async {
+      _screen(tester, 400);
+      final handle = tester.ensureSemantics();
+      await covers(tester);
+
+      for (final (word, id) in [
+        ('Missing', 3),
+        ('Partly downloaded', 1),
+        ('Downloaded', 2),
+      ]) {
+        final node = tester.getSemantics(_cover(id));
+        expect(node.label, contains(word), reason: word);
+        expect(RegExp(word).allMatches(node.label), hasLength(1), reason: word);
+        final childLabels = <String>[];
+        node.visitChildren((child) {
+          childLabels.add(child.label);
+          return true;
+        });
+        expect(
+          childLabels.where((label) => label.contains(word)),
+          isEmpty,
+          reason: word,
+        );
+        expect(
+          find.descendant(
+            of: _cover(id),
+            matching: find.bySemanticsLabel(RegExp('^$word\$')),
+          ),
+          findsNothing,
+          reason: word,
+        );
+      }
+      handle.dispose();
     });
 
     testWidgets('keeps the wall off the screen and asks to retry when the '
