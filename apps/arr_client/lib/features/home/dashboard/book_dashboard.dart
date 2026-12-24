@@ -3,7 +3,8 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter/widgets.dart';
 
-import 'book_rails.dart';import 'book_stats_block.dart';
+import 'book_rails.dart';
+import 'book_stats_block.dart';
 import 'downloading_block.dart';
 import 'missing_block.dart';
 import 'movie_links_block.dart';
