@@ -45,6 +45,8 @@ class ReadarrActions extends ConsumerWidget {
     required this.target,
     required this.monitored,
     required this.isStale,
+    this.searchInHeader = false,
+    this.showProgress = true,
     super.key,
   });
 
@@ -55,6 +57,10 @@ class ReadarrActions extends ConsumerWidget {
   final bool monitored;
 
   final bool isStale;
+
+  final bool searchInHeader;
+
+  final bool showProgress;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,7 +83,8 @@ class ReadarrActions extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (sources.commands.supports(CommandAction.search, target))
+            if (!searchInHeader &&
+                sources.commands.supports(CommandAction.search, target))
               FilledButton.icon(
                 icon: const Icon(Icons.search),
                 label: Text(strings.automaticSearch),
@@ -104,12 +111,7 @@ class ReadarrActions extends ConsumerWidget {
             ),
           ],
         ),
-        for (final action in CommandAction.values)
-          if (state.commands[action] case final progress?)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: CommandProgressView(action: action, progress: progress),
-            ),
+        if (showProgress) AuthorCommandProgress(sources, target),
       ],
     );
   }
@@ -135,6 +137,40 @@ class ReadarrActions extends ConsumerWidget {
     );
   }
 }
+
+class AuthorCommandProgress extends ConsumerWidget {
+  const AuthorCommandProgress(this.sources, this.target, {super.key});
+
+  final ReadarrSources sources;
+
+  final MediaTarget target;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final commands = ref.watch(
+      readarrActionsProvider((sources, target)).select((s) => s.commands),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final action in CommandAction.values)
+          if (commands[action] case final progress?)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: CommandProgressView(action: action, progress: progress),
+            ),
+      ],
+    );
+  }
+}
+
+Future<void> startReadarrCommand(
+  BuildContext context,
+  WidgetRef ref,
+  ReadarrSources sources,
+  MediaTarget target,
+  CommandAction action,
+) => _startCommand(context, ref, (sources, target), action);
 
 class BookUpgradeLine extends ConsumerWidget {
   const BookUpgradeLine({

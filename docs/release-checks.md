@@ -2718,9 +2718,9 @@ step that moves, rewrites or deletes files on a library you can lose.
 
 ### Readarr: what is left to run
 
-All 38 steps below are unchecked. The order that covers the most with the fewest steps is:
+All 39 steps below are unchecked. The order that covers the most with the fewest steps is:
 
-1. **Readarr page**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **New books fact**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Books below the cutoff**, **Series of a book**.
+1. **Readarr page**, **Books page rails**, **Missing shelf**, **Books library**, **Sort, filter and display**, **Author page**, **New books fact**, **Books as covers**, **Filter the books**, **Previous and next author**, **Book page**, **Books below the cutoff**, **Series of a book**.
 2. **Monitoring**, **Search and interactive search**.
 3. **Search and add**, **Add a book**, **Search for it now**, then **Edit author** and **Delete** on an
    author you can lose.
@@ -2742,6 +2742,14 @@ The steps that only a real server can answer are **Monitoring**, **Add a book**,
   it), Upcoming books with covers, Downloading now with live progress, Recently added, This week, Your
   books and the shortcuts. A part that fails says so and offers **Retry**. Themes: [ ], [ ], [ ]. TalkBack:
   [ ]. 200%: [ ].
+- [ ] **Books page rails.** Open the Readarr tile on Home with new books and releases to come. Expect the page
+  to start with **Recently added** (books that arrived in the last 14 days) and **Coming soon** as rows of
+  covers, each cover with a corner chip that has an icon and a word and a line under the title; a row with
+  nothing in it is left out; there is no Needs attention block (a stuck download and a server error are on
+  the Service health page in Settings). **See all** opens the library or the calendar. Turn the server off
+  and pull down: the rows stay with a dim dot and "Read at" and the reason in words, with **Retry**. With
+  third-party artwork off the covers are typographic tiles and the capture shows no image request. Themes:
+  [ ], [ ], [ ]. TalkBack: [ ] (each cover read as title, state, line and place). 200%: [ ]. 300%: [ ].
 - [ ] **Missing shelf.** With a Readarr that has released books it does not have, open its page. Expect a
   Missing block after Downloading now with up to 8 red cards (portrait cover, "Author - Book", the series
   when known, the release year, the word Missing), the total, and **See all missing** opening Wanted. Tap
@@ -4077,6 +4085,21 @@ All 4 steps below are unchecked. On a phone, with a release build of the tagged 
 - [ ] **Mark these as seen, and show them again.** With the chip on, a quiet row at the top of the list has **Mark these as seen**; it asks first and says that it only hides the count on this device; after it the chip says 0 and the row offers **Show N seen again**, which brings the count back. The downloads stay listed and nothing is sent to a server. TalkBack: [ ].
 - [ ] **Large text and a narrow phone.** At 320 dp wide and 300% text, the chip, the row, the lines on Home and the tiles are not cut off or overlapping and can all be reached and tapped (48 dp). With third-party artwork off nothing differs. Themes: [ ], [ ], [ ]. TalkBack: [ ].
 
+## Shared title header (discovery-first slice 8): device checklist
+
+All 3 steps below are unchecked. On a phone, with a release build of the tagged commit, a Sonarr, a Radarr and a Seerr that list fanart, one series, one movie and one Seerr title with no fanart, and third-party artwork switched on and off.
+
+- [ ] **Sonarr series page.** Open a series with fanart: the picture fills the width, darkens toward the bottom and the title (or the series' logo, where Sonarr has one) sits over the dark part and is easy to read on a bright picture too. The poster sits beside the years, network and runtime, with the rating and two genres as chips. A series with missing episodes shows one wide **Search automatically** button that starts the same automatic search as before (no second Search button below); a series that is downloading, up to date, not out yet or airing later today shows words with an icon and no button. Scroll: the picture moves with the page, with no parallax. Turn third-party artwork off: the page opens with the title in large letters on a plain panel and no picture. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the title first, as a heading; then the button or status; then the facts). 200%: [ ]. 300%: [ ]. 320 dp: [ ]. Animations off in Android: [ ].
+- [ ] **Radarr movie page.** The same on a movie: **Search automatically** while there is no file; **Available, Bluray-1080p** (the quality of the file) once there is one; year, runtime, certification, rating and two genres under the picture. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Seerr title page.** A title that can be requested shows one wide **Request** button under the picture that opens the request page as before; a title that cannot be requested shows no button there, its state staying in the section below; a 4K variant keeps its own button lower down. Seerr shows no logo and no rating. A title with no backdrop, or artwork off, opens with the title in large letters on a plain panel. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
+## Calm library tiles and quiet old data (discovery-first slice 10): device checklist
+
+All 2 steps below are unchecked. On a phone, with a release build of the tagged commit, a Sonarr or Radarr library that has titles with no file, downloading and downloaded, and the server stopped for the second step.
+
+- [ ] **A tile with no file is not red.** Open a library with titles that have no file: no tile has a red or coloured fill or side bar. Each poster carries a small chip with an icon and the word (Missing, Downloading, Downloaded and the rest), the icon coloured red, purple or green and the word in light text, readable over a bright poster too. The grid has no state line under the poster; list and overview rows keep theirs. Posters are larger than before, and with third-party artwork off every tile shows the title in type. Tiles in a row are the same height at the largest text. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Alien, 1979, Missing, button"; the chip is not read twice). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Old or failed library data is quiet.** Stop the server and pull to refresh a library that was read before: the list stays, with a dim dot and "Read at 20:04" (or the day and time) above it, the failure in words ("The server did not answer") with a muted cloud icon and a Retry button, and no grey strip, no progress bar and no red. Retry reads again and the failure goes. With nothing saved, the failure says what happened with Retry and no red icon. While a saved library is read again, only the stamp shows. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the stamp reads "Last read at 20:04"; Retry is reachable by swiping). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
 ## Trouble notifications off once (discovery-first): device checklist
 
 - [ ] **Trouble switches go off once, content stays.** On a build from before this change, turn on "Download failed or needs attention", the health switch and (Seerr) failed requests for a service, and "Item imported", then update over it. Open Settings, Notifications: the three trouble switches under "Service health" are off for every service and "Item imported" is still on, with no message about it. Turn one trouble switch back on, close the app and open it again: it stays on. Restore a backup file made before the update: the content switches come back as they were and the three trouble switches stay off.
@@ -4084,6 +4107,20 @@ All 4 steps below are unchecked. On a phone, with a release build of the tagged 
 ## Dark by default (discovery-first): device checklist
 
 - [ ] **Dark on a light phone, light still choosable.** On a fresh install with the phone set to its light theme, the app opens in the dark theme, including Settings. Settings, Theme offers Follow system, Light, Dark and the True black switch with Dark selected; Light turns the whole app light at once and Follow system follows the phone. After an update over an install that had Follow system stored, the app still follows the phone. TalkBack: [ ].
+
+## Music page leads with rails (#834): device checklist
+
+All 2 steps below are unchecked. On a phone, with a release build of the tagged commit, a Lidarr with albums imported in the last week and one imported ten days ago, albums that come out in the next two weeks, one download stuck as import blocked, and the server stopped for the second step.
+
+- [ ] **New for you and Coming soon come first, and no Needs attention.** Open the Lidarr service page: the first block is New for you, a row of square covers 104 dp wide (128 dp on a tablet) with the day under each title and a small chip in the corner of each cover with an icon and the word Downloaded (the icon green); Coming soon follows with the next releases, each chip saying Unreleased, Missing or Downloaded with its icon. Then Downloading now (only while something downloads), the red Missing shelf with its Search button, This week and Your music. There is no Needs attention block and the stuck download is not on the page; it is under Service health in Settings. A tap on a cover opens the album, See all opens the library and the calendar. A row with nothing in it is not shown and no line says nothing is there. With third-party artwork off every cover is a tile with the title in type. Themes: [ ], [ ], [ ]. TalkBack: [ ] ("Air - Moon Safari, Downloaded, Today, 1 of 2, button"; the heading reads "New for you, 2 titles"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Old or failed reads say so quietly.** Stop the server and pull to refresh the page: the rows read before stay, with a dim dot and "Read at 20:04" under the heading and a Retry button, and no red strip. With nothing read before, the heading stays with the failure in words and Retry, and no covers. While a row is being read for the first time, a progress bar says it is loading. Retry reads again. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the stamp reads "Last read at 20:04"; Retry says which service). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+
+## Readarr author page opens on a picture (#838): device checklist
+
+All 2 steps below are unchecked. On a phone, with a release build of the tagged commit, a Readarr or Bookshelf with an author that has only a portrait, one with fanart, one with every book on disk and one being downloaded, and the server stopped for the second step.
+
+- [ ] **A picture, the name, one action and the books.** Open an author with a portrait and no fanart: the portrait is blurred behind a dark band that carries the name, the portrait sits beside a line such as "50 books · 3 series", and under the picture is one action: Search for missing books (a button), "Downloading 2 books" (words with the purple icon) or "You have all 50 books" (words with the green icon). The Books heading and the first covers are below it, before Details, the monitor switch, Interactive search and the links, which come after the books. Search for missing books asks the server for the author search and says it was accepted. With third-party artwork off the header is a plain panel with the name in type and no picture is loaded. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the name is a heading, the action is read right after it). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Old data cannot start a search.** Stop the server and pull to refresh the author: the page stays with the old facts, the age of the data is said, and Search for missing books is disabled. Start the server and refresh: it is enabled again. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
 
 ## How to run them
 

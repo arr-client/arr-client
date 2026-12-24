@@ -1,11 +1,11 @@
 library;
 
 import 'package:arr_client/features/calendar/calendar_tiles.dart';
-import 'package:arr_client/features/home/dashboard/dashboard_card.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
 
 import '../../text_fits.dart';
 import '../activity/queue/support.dart' show step;
@@ -200,7 +200,7 @@ void main() {
       final home = await _page(tester, coverage: ImportCoverage.capped);
 
       expect(find.text(_capped), findsOneWidget);
-      expect(find.text('Artist - Album 2'), findsOneWidget);
+      expect(find.text('Artist - Album 2'), findsWidgets);
       await home.stop(tester);
     });
 
@@ -221,20 +221,26 @@ void main() {
         interruption: const ServerError(statusCode: 500),
       );
 
-      expect(find.text('Artist - Album 2'), findsOneWidget);
+      expect(find.text('Artist - Album 2'), findsWidgets);
       expect(find.text(_capped), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
       await home.stop(tester);
     });
 
-    testWidgets('builds at most ten cards of many albums', (tester) async {
+    testWidgets('builds only the covers near the screen, of many albums', (
+      tester,
+    ) async {
       final home = await _page(
         tester,
         albums: 40,
         coverage: ImportCoverage.capped,
       );
 
-      expect(find.byType(StateCard, skipOffstage: false), findsNWidgets(10));
+      final built = tester
+          .widgetList(find.byType(PosterCard, skipOffstage: false))
+          .length;
+      expect(built, greaterThan(0));
+      expect(built, lessThan(10));
       await home.stop(tester);
     });
   });

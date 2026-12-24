@@ -292,7 +292,7 @@ void main() {
     ]) {
       await app.tap(find.widgetWithText(ChoiceChip, category));
       await app.tap(find.text(title.name));
-      await app.waitFor(app.button(words.reportIssue));
+      await app.reveal(app.button(words.reportIssue));
       await app.back();
       await expectRow(title, shown[title]!);
     }
@@ -493,6 +493,7 @@ void main() {
     const problem = 'No sound after ten minutes.';
     await app.openDiscover();
     await app.tap(find.text(quarry.name));
+    await app.reveal(app.button(words.reportIssue));
     await app.tap(app.button(words.reportIssue));
     await app.tap(find.widgetWithText(ChoiceChip, words.issueTypeAudio));
     await app.enterInto(

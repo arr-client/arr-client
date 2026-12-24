@@ -27,22 +27,25 @@ class DownloadingBlock extends StatelessWidget {
   const DownloadingBlock({
     required this.instanceId,
     this.kind = MediaKind.series,
+    this.quiet = false,
     super.key,
   });
 
   final String instanceId;
   final MediaKind kind;
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) =>
-      QueueWatch(child: _Downloading(instanceId, kind));
+      QueueWatch(child: _Downloading(instanceId, kind, quiet));
 }
 
 class _Downloading extends ConsumerWidget {
-  const _Downloading(this.instanceId, this.kind);
+  const _Downloading(this.instanceId, this.kind, this.quiet);
 
   final String instanceId;
   final MediaKind kind;
+  final bool quiet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,6 +61,9 @@ class _Downloading extends ConsumerWidget {
         if (!split || QueueEffect.of(item) != QueueEffect.needsAttention) item,
     ].take(dashboardCardLimit).toList();
     if (split && shown.isEmpty && (items?.isNotEmpty ?? false)) {
+      return const SliverToBoxAdapter();
+    }
+    if (quiet && shown.isEmpty && items != null && !queue.isStale) {
       return const SliverToBoxAdapter();
     }
 

@@ -861,5 +861,9 @@
   "movieExtraLanguages": "Language: {languages}",
   "@movieExtraLanguages": {"description": "The languages the server names for an extra file.", "placeholders": {"languages": {"type": "String"}}},
   "movieRetryExtras": "Retry extra files",
-  "@movieRetryExtras": {"description": "Button that reads the extra files again."}
+  "@movieRetryExtras": {"description": "Button that reads the extra files again."},
+  "movieAvailableNow": "Available",
+  "@movieAvailableNow": {"description": "Status line at the top of a movie that has a file."},
+  "movieAvailableWithQuality": "Available, {quality}",
+  "@movieAvailableWithQuality": {"description": "Status line at the top of a movie that has a file, with the quality of the file.", "placeholders": {"quality": {"type": "String"}}}
 }

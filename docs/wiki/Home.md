@@ -29,6 +29,7 @@ Everything else that is wrong is one tap away: downloads that need a look are th
 - [The Sonarr page](The-Sonarr-page): on air now and next, downloading, new, the week, a series,
   episode files, rename, server commands, import, statistics and status
 - [The Radarr page](The-Radarr-page): the dashboard, the movie library and a movie, statistics, server commands, status, import, import lists, rename, health, disks, tasks, updates and events
+- [The Lidarr page](The-Lidarr-page): the rows of new and coming albums, downloading, missing, and how old or failed data reads
 - [Finding and adding titles](Finding-and-adding-titles)
 - [Wanted](Wanted)
 - [Discover shows and movies](Discover-shows) (Sonarr and Radarr, with Seerr)

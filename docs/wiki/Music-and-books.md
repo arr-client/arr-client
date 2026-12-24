@@ -330,11 +330,15 @@ and no Calibre library was tried. Both are listed as partly verified in
 - A stuck, failed or blocked download reads **Needs attention** (orange) on its author and book, and a
   running one **Downloading** (purple). **Show unmonitored** on the calendar adds unmonitored books and
   the books of unmonitored authors.
-- **The Readarr page** is a dashboard like the Lidarr page: Needs attention (stuck downloads and server
-  errors), Upcoming books with their covers, Downloading now with live progress, Recently added, This week
-  and Your books (authors, monitored, books, books on disk with their size, missing books), then the
-  shortcuts. Missing is red, downloading purple, downloaded green and needs attention orange, each with an
-  icon and a word. Missing books counts the monitored authors, from the figures in the author list, so it
+- **The Readarr page** starts with two rows of covers: Recently added (books that arrived in the last 14
+  days) and Coming soon (releases to come). Each cover has a small corner chip with an icon and a word for
+  its state, a line under the title, and opens the book; See all opens the library or the calendar. A row
+  with nothing in it is left out. When a row could not be read again it keeps what it had, with a dim dot
+  and "Read at" and the reason, and Retry. With third-party artwork off the covers are plain tiles with the
+  title. Below the rows come Downloading now with live progress, Missing, This week and Your books
+  (authors, monitored, books, books on disk with their size, missing books), then the shortcuts. Stuck
+  downloads and server errors are no longer a block on this page: they are on the Service health page in
+  Settings. Missing is red, downloading purple and downloaded green, each with an icon and a word. Missing books counts the monitored authors, from the figures in the author list, so it
   may differ from the Wanted list.
 - **Missing** on the Readarr page, after Downloading now, is a shelf of the books that are out, monitored and
   not on disk, newest release first, up to 8 cards. Each card has the portrait cover (a plain placeholder

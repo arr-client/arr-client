@@ -40,9 +40,9 @@ import 'manage/selection_bar.dart';
 import 'saved_filter_row.dart';
 
 double _gridPosterWidth(PosterSize size) => switch (size) {
-  PosterSize.small => 80,
-  PosterSize.medium => 104,
-  PosterSize.large => 136,
+  PosterSize.small => 88,
+  PosterSize.medium => 112,
+  PosterSize.large => 144,
 };
 
 const _gridSpacing = 8.0;

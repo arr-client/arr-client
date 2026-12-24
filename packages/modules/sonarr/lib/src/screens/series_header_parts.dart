@@ -3,14 +3,205 @@ library;
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../l10n/generated/sonarr_localizations.dart';
 import 'labels.dart';
 import 'series_facts.dart';
+import 'sonarr_actions.dart';
+import 'sonarr_actions_controller.dart';
+import 'sonarr_sources.dart';
 
 const _target = 48.0;
+
+enum SeriesPrimary { search, downloading, airsTonight, available, unreleased }
+
+SeriesPrimary? seriesPrimaryOf(
+  Series series, {
+  required bool canSearch,
+  required DateTime now,
+}) {
+  final next = series.nextAiring?.toLocal();
+  final tonight =
+      next != null &&
+      next.isAfter(now) &&
+      next.year == now.year &&
+      next.month == now.month &&
+      next.day == now.day;
+  return switch (series.state) {
+    ItemState.downloading => SeriesPrimary.downloading,
+    ItemState.downloaded when tonight => SeriesPrimary.airsTonight,
+    ItemState.unreleased when tonight => SeriesPrimary.airsTonight,
+    ItemState.downloaded => SeriesPrimary.available,
+    ItemState.unreleased => SeriesPrimary.unreleased,
+    ItemState.needsAttention ||
+    ItemState.partial ||
+    ItemState.unmonitored ||
+    ItemState.missing => canSearch ? SeriesPrimary.search : null,
+  };
+}
+
+MediaImage? _firstOf(List<MediaImage> images, List<MediaImageType> types) =>
+    [for (final type in types) ...images.where((image) => image.type == type)]
+        .firstOrNull;
+
+class SeriesHeader extends ConsumerWidget {
+  const SeriesHeader({
+    required this.sources,
+    required this.series,
+    required this.news,
+    required this.isStale,
+    super.key,
+  });
+
+  final SonarrSources sources;
+  final Series series;
+  final SeriesNews? news;
+  final bool isStale;
+
+  static bool offersSearch(
+    SonarrSources sources,
+    Series series, {
+    required DateTime now,
+  }) =>
+      seriesPrimaryOf(
+        series,
+        canSearch: sources.commands.supports(
+          CommandAction.search,
+          MediaTarget(series.ref),
+        ),
+        now: now,
+      ) ==
+      SeriesPrimary.search;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = SonarrLocalizations.of(context);
+    final ui = UiLocalizations.of(context);
+    final target = MediaTarget(series.ref);
+    final key = (sources, target);
+    final now = DateTime.now();
+    final primary = seriesPrimaryOf(
+      series,
+      canSearch: sources.commands.supports(CommandAction.search, target),
+      now: now,
+    );
+    final searching = primary == SeriesPrimary.search
+        ? ref.watch(
+            sonarrActionsProvider(key)
+                .select((state) => state.commands[CommandAction.search]?.busy),
+          )
+        : null;
+    final years = runningYears(series);
+    final yearsText = switch (years) {
+      (:final start, :final end?, open: _) => strings.yearsRange(
+        '$start',
+        '$end',
+      ),
+      (:final start, end: null, open: true) => strings.yearsOpen('$start'),
+      (:final start, end: null, open: false) => '$start',
+      null => null,
+    };
+    final runtime = series.runtime;
+    final facts = [
+      ?yearsText,
+      ?series.network,
+      if (runtime != null) strings.minutes(runtime.inMinutes),
+      ?series.certification,
+    ];
+    final sizeFacts = [
+      if (series.sizeOnDisk > 0)
+        strings.sizeOnDisk(formatBytes(context, series.sizeOnDisk)),
+      if (series.episodeFileCount > 0)
+        strings.episodeFiles(series.episodeFileCount),
+    ];
+    final rating = series.ratings.firstOrNull;
+    final oneDecimal = NumberFormat.decimalPatternDigits(
+      locale: strings.localeName,
+      decimalDigits: 1,
+    );
+    final backdropImage = _firstOf(series.images, const [
+      MediaImageType.fanart,
+      MediaImageType.banner,
+    ]);
+    final logoImage = _firstOf(series.images, const [MediaImageType.clearlogo]);
+    final backdrop = backdropImage == null
+        ? null
+        : artworkImageOf(context, sources.artwork, backdropImage);
+    final logo = backdrop == null || logoImage == null
+        ? null
+        : artworkImageOf(context, sources.artwork, logoImage);
+    final action = switch (primary) {
+      SeriesPrimary.search => TitleAction.button(
+        label: strings.automaticSearch,
+        icon: Icons.search,
+        onPressed: isStale || (searching ?? false)
+            ? null
+            : () => unawaited(
+                startCommand(context, ref, key, CommandAction.search),
+              ),
+      ),
+      SeriesPrimary.downloading => TitleAction.status(
+        label: ui.stateDownloading,
+        icon: ItemState.downloading.stateIcon,
+        tone: ItemState.downloading.tone(context),
+      ),
+      SeriesPrimary.airsTonight => TitleAction.status(
+        label: strings.airsTonight(formatTime(context, series.nextAiring!)),
+        icon: Icons.event,
+      ),
+      SeriesPrimary.available => TitleAction.status(
+        label: strings.availableNow,
+        icon: ItemState.downloaded.stateIcon,
+        tone: ItemState.downloaded.tone(context),
+      ),
+      SeriesPrimary.unreleased => TitleAction.status(
+        label: ui.stateUnreleased,
+        icon: ItemState.unreleased.stateIcon,
+        tone: ItemState.unreleased.tone(context),
+      ),
+      null => null,
+    };
+    return TitleHeader(
+      title: series.title,
+      backdrop: backdrop,
+      logo: logo,
+      poster: ArtworkPoster(
+        kind: MediaKind.series,
+        images: series.images,
+        artwork: sources.artwork,
+        width: TitleHeader.posterWidth,
+        title: series.title,
+        full: true,
+      ),
+      heroTag: ('title-poster', series.ref),
+      factLine: [
+        if (facts.isNotEmpty) facts.join(strings.separator),
+        if (sizeFacts.isNotEmpty) sizeFacts.join(strings.separator),
+      ].join('\n'),
+      rating: rating == null
+          ? null
+          : '${strings.rating} ${oneDecimal.format(rating.value)}',
+      chips: [
+        SeriesStatusChip(series.status),
+        if (switch (primary) {
+          SeriesPrimary.downloading || SeriesPrimary.unreleased => false,
+          SeriesPrimary.available => news?.caughtUp ?? false,
+          SeriesPrimary.search || SeriesPrimary.airsTonight || null => true,
+        })
+          ItemStateLine(series.state, caughtUp: news?.caughtUp ?? false),
+        if (news case SeriesNews(hasNew: true, :final newCount))
+          NewMarker(count: newCount),
+        for (final genre in series.genres.take(2))
+          Chip(visualDensity: VisualDensity.compact, label: Text(genre)),
+      ],
+      action: action,
+    );
+  }
+}
 
 class SeriesStatusChip extends StatelessWidget {
   const SeriesStatusChip(this.status, {super.key});

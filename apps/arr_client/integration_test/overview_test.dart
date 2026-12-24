@@ -251,11 +251,11 @@ void main() {
 
     await app.showTop(find.text(downloaded));
     await app.tap(app.inSection(downloaded, find.text(reelsToday)));
-    await app.waitFor(find.text('An overview of Amber Anchor.'));
+    await app.reveal(find.text('An overview of Amber Anchor.'));
     await app.back();
     await app.show(find.text('Amber Anchor'));
     await app.tap(find.text('Amber Anchor'));
-    await app.waitFor(find.text('An overview of Amber Anchor.'));
+    await app.reveal(find.text('An overview of Amber Anchor.'));
     await app.back();
 
     await farServer.reopen();
