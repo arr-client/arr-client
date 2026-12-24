@@ -116,6 +116,39 @@
   "@automaticSearch": {
     "description": "Button: have the server search for the author or book and pick releases itself."
   },
+  "authorSearchMissing": "Search for missing books",
+  "@authorSearchMissing": {
+    "description": "Primary button of an author page: have the server search for the books of the author that have no file."
+  },
+  "authorDownloadingBooks": "{count, plural, one{Downloading 1 book} other{Downloading {count} books}}",
+  "@authorDownloadingBooks": {
+    "description": "Status line of an author page: how many of the author's books are being downloaded.",
+    "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
+  },
+  "authorDownloadingSome": "Downloading",
+  "@authorDownloadingSome": {
+    "description": "Status line of an author page while some books are being downloaded and their number is not known yet."
+  },
+  "authorHaveAllBooks": "{count, plural, one{You have the book} other{You have all {count} books}}",
+  "@authorHaveAllBooks": {
+    "description": "Status line of an author page when every book of the author has a file.",
+    "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
+  },
+  "authorBookCountFact": "{count, plural, one{1 book} other{{count} books}}",
+  "@authorBookCountFact": {
+    "description": "Fact line under an author's name: how many books the author has.",
+    "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
+  },
+  "authorSeriesCountFact": "{count, plural, one{1 series} other{{count} series}}",
+  "@authorSeriesCountFact": {
+    "description": "Fact line under an author's name: how many series the author's books belong to.",
+    "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
+  },
+  "authorLastReleaseFact": "Last book {year}",
+  "@authorLastReleaseFact": {
+    "description": "Fact line under an author's name: the year of the author's most recent book.",
+    "placeholders": {"year": {"type": "String"}}
+  },
   "moreActions": "More actions",
   "@moreActions": {
     "description": "Tooltip of the menu of an author or book screen."

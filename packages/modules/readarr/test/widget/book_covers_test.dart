@@ -615,6 +615,8 @@ void main() {
         server.books.add({...template, 'id': id, 'title': 'Book $id'});
       }
       await covers(tester);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -600));
+      await tester.pumpAndSettle();
 
       final everywhere = find.byWidgetPredicate((widget) {
         final key = widget.key;
