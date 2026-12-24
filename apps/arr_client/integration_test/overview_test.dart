@@ -172,21 +172,23 @@ void main() {
     await app.waitFor(
       find.descendant(of: find.byType(AppBar), matching: find.text(attic)),
     );
-    await app.back();
+    await app.goTo(strings.navHome);
     await app.showTop(find.text(strings.homeServicesHeading));
 
+    await app.show(app.button(strings.serviceHealthTitle));
     await app.tap(app.button(strings.serviceHealthTitle));
     await app.waitFor(find.text(strings.serviceHealthIntro));
     await app.waitFor(find.text('Indexers are unavailable'));
     await app.back();
 
     await app.showTop(find.text(strings.homeServicesHeading));
+    await app.show(app.button(strings.manageServices));
     await app.tap(app.button(strings.manageServices));
     await app.waitFor(find.byTooltip(strings.manageProfiles));
     await app.goTo(strings.navHome);
 
     await app.show(find.text('Amber Anchor'));
-    await app.tap(find.text('Amber Anchor'));
+    await app.tap(find.text('Amber Anchor').first);
     await app.reveal(find.text('An overview of Amber Anchor.'));
     await app.back();
 
@@ -493,7 +495,7 @@ extension on AppHarness {
       if (finder.evaluate().isNotEmpty) break;
       if (DateTime.now().isAfter(end)) await waitFor(finder);
     }
-    await tester.ensureVisible(finder);
+    await tester.ensureVisible(finder.first);
     await settle();
   }
 
