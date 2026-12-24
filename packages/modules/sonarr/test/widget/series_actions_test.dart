@@ -412,7 +412,11 @@ void main() {
       command('manage_command_search_series', 'started');
       size(tester, const Size(400, 500));
       await screens.open(tester, _series);
-      await tester.ensureVisible(find.text('Search automatically'));
+      await tester.scrollUntilVisible(
+        find.text('Search automatically'),
+        100,
+        scrollable: page(),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Search automatically'));
       await step(tester);

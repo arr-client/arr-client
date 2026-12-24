@@ -48,6 +48,7 @@ class SonarrActions extends ConsumerWidget {
     required this.target,
     required this.monitored,
     required this.isStale,
+    this.searchInHeader = false,
     super.key,
   });
 
@@ -58,6 +59,8 @@ class SonarrActions extends ConsumerWidget {
   final bool? monitored;
 
   final bool isStale;
+
+  final bool searchInHeader;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,7 +86,8 @@ class SonarrActions extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (sources.commands.supports(CommandAction.search, target))
+            if (!searchInHeader &&
+                sources.commands.supports(CommandAction.search, target))
               FilledButton.icon(
                 icon: const Icon(Icons.search),
                 label: Text(strings.automaticSearch),

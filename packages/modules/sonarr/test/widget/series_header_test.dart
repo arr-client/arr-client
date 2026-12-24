@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -43,7 +46,39 @@ Future<void> _open(WidgetTester tester, Screens screens) =>
 String _iso(Duration from) =>
     DateTime.now().add(from).toUtc().toIso8601String();
 
+class _Pictures implements ArtworkLoader {
+  @override
+  ImageProvider<Object>? image(MediaImage image) => MemoryImage(
+    base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==',
+    ),
+  );
+}
+
 void main() {
+  for (final (name, artwork) in [
+    ('with a backdrop', _Pictures() as ArtworkLoader?),
+    ('without one', null),
+  ]) {
+    testWidgets('the search button is in the first 640 dp, $name', (
+      tester,
+    ) async {
+      useScreenSize(tester, 360, 640);
+      final screens = Screens(artwork: artwork);
+      final statistics =
+          byId(screens.server.series, 1)['statistics']! as Map<String, Object?>;
+      statistics['episodeCount'] = 3;
+      statistics['episodeFileCount'] = 0;
+      screens.server.queue.clear();
+      await _open(tester, screens);
+
+      final button = tester.getRect(
+        find.widgetWithText(FilledButton, 'Search automatically'),
+      );
+      expect(button.bottom, lessThanOrEqualTo(520));
+    });
+  }
+
   testWidgets('the status shows as a chip with an icon and its word', (
     tester,
   ) async {
@@ -111,17 +146,19 @@ void main() {
   testWidgets('the size and file count, the airings with exact date on tap', (
     tester,
   ) async {
+    useScreenSize(tester, 412, 1600);
     final screens = _screens((series) {
       series['nextAiring'] = _iso(const Duration(days: 3));
       series['previousAiring'] = _iso(const Duration(days: -2));
     });
     await _open(tester, screens);
 
-    expect(find.textContaining('3 episode files'), findsOneWidget);
-    expect(find.textContaining('on disk'), findsOneWidget);
+    expect(find.textContaining('on disk · 3 episode files'), findsOneWidget);
     expect(find.text('Next airing: in 3 days'), findsOneWidget);
     expect(find.text('Previous airing: 2 days ago'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Next airing: in 3 days'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Next airing: in 3 days'));
     await tester.pumpAndSettle();
     expect(find.text('Next airing: in 3 days'), findsNothing);

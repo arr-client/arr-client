@@ -16,8 +16,6 @@ const _target = 48.0;
 
 const _collapsedLines = 4;
 
-const bannerLift = 40.0;
-
 final titleClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
@@ -25,85 +23,6 @@ int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
   to.month,
   to.day,
 ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
-
-class TitleBackdrop extends StatelessWidget {
-  const TitleBackdrop({required this.source, super.key});
-
-  final ImageProvider<Object> source;
-
-  static const _maxHeight = 200.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final placeholder = ColoredBox(color: colors.surfaceContainerHighest);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final image = ResizeImage(
-          source,
-          width: (width * MediaQuery.devicePixelRatioOf(context)).ceil(),
-          policy: ResizeImagePolicy.fit,
-        );
-        return ExcludeSemantics(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              height: min(width * 9 / 16, _maxHeight),
-              width: width,
-              child: Image(
-                image: image,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                excludeFromSemantics: true,
-                gaplessPlayback: true,
-                frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
-                    frame == null && !wasSynchronouslyLoaded
-                    ? placeholder
-                    : child,
-                errorBuilder: (context, error, stackTrace) {
-                  unawaited(image.evict());
-                  return placeholder;
-                },
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class RaisedPoster extends StatelessWidget {
-  const RaisedPoster({
-    required this.title,
-    required this.artwork,
-    required this.width,
-    super.key,
-  });
-
-  final DiscoveryTitle title;
-
-  final ArtworkLoader artwork;
-
-  final double width;
-
-  @override
-  Widget build(BuildContext context) => Transform.translate(
-    offset: const Offset(0, -bannerLift),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.surface,
-          width: 2,
-        ),
-      ),
-      child: TitlePoster(title: title, artwork: artwork, width: width),
-    ),
-  );
-}
 
 class TitleFactsBlock extends StatelessWidget {
   const TitleFactsBlock({
