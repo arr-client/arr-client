@@ -315,7 +315,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -329,6 +329,13 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(appPreferences, appPreferences.firstWeekday);
       }
       if (from < 6) await migrator.createTable(cacheDocuments);
+      if (from < 7) {
+        await customStatement(
+          'UPDATE notification_subscriptions SET enabled = 0 '
+          "WHERE event_type IN ('downloadProblem', 'healthIssue', "
+          "'failedRequest')",
+        );
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
