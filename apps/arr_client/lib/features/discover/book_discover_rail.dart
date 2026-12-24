@@ -44,6 +44,7 @@ class BookRail extends StatelessWidget {
     this.note,
     this.readAt,
     this.busy = const {},
+    this.actionsOff = false,
     this.footer = const [],
     super.key,
   });
@@ -63,6 +64,8 @@ class BookRail extends StatelessWidget {
   final DateTime? readAt;
 
   final Set<ItemRef> busy;
+
+  final bool actionsOff;
 
   final List<Widget> footer;
 
@@ -123,7 +126,7 @@ class BookRail extends StatelessWidget {
                           _ActionButton(
                             book: item.book,
                             action: item.action,
-                            busy: busy.contains(item.book.ref),
+                            busy: actionsOff || busy.contains(item.book.ref),
                             onAct: onAct,
                           ),
                       ],

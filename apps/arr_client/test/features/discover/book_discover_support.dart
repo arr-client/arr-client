@@ -155,6 +155,7 @@ class BookShelfLibrary extends FakeLibrary
   final seriesReads = <int>[];
   final monitored = <ItemRef>[];
   void Function(ItemRef ref)? onMonitor;
+  ServiceFailure? monitorFailure;
 
   @override
   LibraryProvider get shelf => this;
@@ -171,6 +172,7 @@ class BookShelfLibrary extends FakeLibrary
   @override
   ServiceResult<void> setMonitored(MediaTarget target, bool monitored) async {
     this.monitored.add(target.item);
+    if (monitorFailure case final failure?) return Err(failure);
     onMonitor?.call(target.item);
     return const Ok(null);
   }

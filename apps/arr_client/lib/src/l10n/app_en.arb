@@ -5064,6 +5064,8 @@
   "@bookDiscoverFailed": {"description": "Shown on the screen that suggests books when the list of books could not be read and none were kept."},
   "bookDiscoverRefreshFailed": "Your books could not be read again, so these suggestions may be old.",
   "@bookDiscoverRefreshFailed": {"description": "Shown when the list of books could not be read again and the saved one is shown."},
+  "bookDiscoverActionsOff": "This is a saved copy, so Search and Monitor are off until the books are read again.",
+  "@bookDiscoverActionsOff": {"description": "Shown above the rows while they come from a saved copy: says why the Search and Monitor buttons are disabled."},
   "bookDiscoverEmpty": "Nothing to suggest yet. Suggestions come from the books and series Readarr already knows.",
   "@bookDiscoverEmpty": {"description": "Shown when the library gives no suggestion."},
   "bookDiscoverNoShelf": "This service does not list books, so there is nothing to suggest.",

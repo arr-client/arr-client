@@ -124,6 +124,9 @@ class _BookDiscoverPageState extends ConsumerState<BookDiscoverPage> {
           onSubmit: _submit,
           onGenre: (genre) =>
               setState(() => _genre = _genre == genre ? null : genre),
+          onGenreGone: () {
+            if (mounted && _genre != null) setState(() => _genre = null);
+          },
           onOpen: _open,
           onAct: _act,
           onReload: _reload,
@@ -184,6 +187,7 @@ class _Suggestions extends ConsumerWidget {
     required this.monitoring,
     required this.onSubmit,
     required this.onGenre,
+    required this.onGenreGone,
     required this.onOpen,
     required this.onAct,
     required this.onReload,
@@ -204,6 +208,8 @@ class _Suggestions extends ConsumerWidget {
   final ValueChanged<String> onSubmit;
 
   final ValueChanged<String> onGenre;
+
+  final VoidCallback onGenreGone;
 
   final BookRailTap onOpen;
 
@@ -231,6 +237,7 @@ class _Suggestions extends ConsumerWidget {
     final soon = comingSoon(books, today);
     final genres = genreCounts(books);
     final busy = monitoring;
+    final saved = staleness != null;
 
     String when(Book book) {
       final released = book.releaseDate;
@@ -287,6 +294,7 @@ class _Suggestions extends ConsumerWidget {
                 ],
                 artwork: artwork,
                 busy: busy,
+                actionsOff: saved,
                 onOpen: onOpen,
                 onAct: onAct,
                 footer: notes,
@@ -325,6 +333,7 @@ class _Suggestions extends ConsumerWidget {
           ],
           artwork: artwork,
           busy: busy,
+          actionsOff: saved,
           onOpen: onOpen,
           onAct: onAct,
         ),
@@ -350,10 +359,13 @@ class _Suggestions extends ConsumerWidget {
       );
     }
 
-    final chosen = genre;
-    final inGenre = chosen == null
+    final inGenre = genre == null
         ? const <Book>[]
-        : booksOfGenre(books, chosen);
+        : booksOfGenre(books, genre!);
+    final chosen = inGenre.isEmpty ? null : genre;
+    if (genre != null && chosen == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => onGenreGone());
+    }
     final width = PosterCard.widthFor(MediaQuery.sizeOf(context).width);
     final cell = PosterCard.heightFor(context, width: width, reason: true);
     final empty = rails.isEmpty && genres.isEmpty;
@@ -389,6 +401,21 @@ class _Suggestions extends ConsumerWidget {
               ),
             ),
           ),
+          if (staleness != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  PosterRail.margin,
+                  0,
+                  PosterRail.margin,
+                  8,
+                ),
+                child: Text(
+                  strings.bookDiscoverActionsOff,
+                  style: CinemaText.reason(context),
+                ),
+              ),
+            ),
           if (staleness case Staleness(:final failure?))
             SliverToBoxAdapter(
               child: Padding(
@@ -443,16 +470,21 @@ class _Suggestions extends ConsumerWidget {
                       runSpacing: 4,
                       children: [
                         for (final entry in genres)
-                          ChoiceChip(
-                            selected: entry.name == chosen,
-                            showCheckmark: true,
-                            label: Text(
-                              strings.bookDiscoverGenreChip(
-                                entry.name,
-                                entry.count,
+                          MergeSemantics(
+                            child: Semantics(
+                              expanded: entry.name == chosen,
+                              child: ChoiceChip(
+                                selected: entry.name == chosen,
+                                showCheckmark: true,
+                                label: Text(
+                                  strings.bookDiscoverGenreChip(
+                                    entry.name,
+                                    entry.count,
+                                  ),
+                                ),
+                                onSelected: (_) => onGenre(entry.name),
                               ),
                             ),
-                            onSelected: (_) => onGenre(entry.name),
                           ),
                       ],
                     ),

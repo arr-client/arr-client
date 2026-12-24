@@ -320,6 +320,46 @@ void main() {
     await finish(tester, home);
   });
 
+  testWidgets('a chosen genre is announced as expanded and a gone one closes', (
+    tester,
+  ) async {
+    late BookShelfLibrary library;
+    final semantics = tester.ensureSemantics();
+    final home = await openDiscover(
+      tester,
+      library: (id) => library = _library(id),
+    );
+
+    expect(
+      tester.getSemantics(find.text('Fantasy, 3')),
+      allOf(
+        containsSemantics(hasExpandedState: true),
+        isNot(containsSemantics(isExpanded: true)),
+      ),
+    );
+    await tester.tap(find.text('Fantasy, 3'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.text('Fantasy, 3')),
+      containsSemantics(hasExpandedState: true, isExpanded: true),
+    );
+    expect(find.text('Fantasy, 3 books'), findsOneWidget);
+
+    library.items = [
+      for (final item in library.items)
+        if (item is Book && !item.genres.contains('Fantasy')) item,
+    ];
+    await tester.drag(_scrollable, const Offset(0, 500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Fantasy'), findsNothing);
+    expect(find.text('Next in your series'), findsOneWidget);
+    semantics.dispose();
+    await finish(tester, home);
+  });
+
   testWidgets('a genre chip opens a grid and a second tap closes it', (
     tester,
   ) async {
@@ -481,6 +521,86 @@ void main() {
 
       expect(find.byType(ReadStamp), findsNothing);
       expect(find.textContaining('may be old'), findsNothing);
+      await finish(tester, home);
+    });
+
+    testWidgets('a saved copy cannot Search or Monitor and says why', (
+      tester,
+    ) async {
+      late BookShelfLibrary library;
+      final home = await openDiscover(
+        tester,
+        library: (id) {
+          library = _library(id);
+          library
+            ..cached = Cached([
+              ...library.items,
+            ], fetchedAt: DateTime.utc(2026, 11, 24, 8, 30))
+            ..failure = const Unreachable();
+          return library;
+        },
+      );
+
+      expect(find.textContaining('Search and Monitor are off'), findsOneWidget);
+      for (final button in [
+        buttonOf('Wayfarers Three', 'Search'),
+        buttonOf('Orbit Two', 'Monitor'),
+        buttonOf('Fresh Ink', 'Monitor'),
+      ]) {
+        expect(tester.widget<TextButton>(button).onPressed, isNull);
+      }
+
+      library.failure = null;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Search and Monitor are off'), findsNothing);
+      expect(
+        tester
+            .widget<TextButton>(buttonOf('Wayfarers Three', 'Search'))
+            .onPressed,
+        isNotNull,
+      );
+      await finish(tester, home);
+    });
+  });
+
+  group('an answer that may or may not have arrived', () {
+    testWidgets('Monitor reads the books again', (tester) async {
+      late BookShelfLibrary library;
+      final home = await openDiscover(
+        tester,
+        library: (id) {
+          library = _library(id)..monitorFailure = const OutcomeUnknown();
+          return library;
+        },
+      );
+      final reads = library.listed;
+
+      await tester.tap(buttonOf('Fresh Ink', 'Monitor'));
+      await tester.pumpAndSettle();
+
+      expect(library.monitored, hasLength(1));
+      expect(library.listed, greaterThan(reads));
+      await finish(tester, home);
+    });
+
+    testWidgets('Search reads the books again', (tester) async {
+      late BookShelfLibrary library;
+      final home = await openDiscover(
+        tester,
+        library: (id) => library = _library(id),
+      );
+      home.server('Books').searchAnswer = const Err(OutcomeUnknown());
+      final reads = library.listed;
+
+      await tester.tap(buttonOf('Wayfarers Three', 'Search'));
+      await tester.pumpAndSettle();
+
+      expect(home.server('Books').searches, [
+        [3],
+      ]);
+      expect(library.listed, greaterThan(reads));
       await finish(tester, home);
     });
   });
