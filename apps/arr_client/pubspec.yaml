@@ -28,7 +28,7 @@ dependencies:
   lidarr:
     path: ../../packages/modules/lidarr
   local_auth: ^3.0.2
-  local_auth_android: ^2.3.1
+  local_auth_android: ^2.4.0
   material_ui: ^1.11.1
   path_provider: ^2.1.6
   platform_local_network:
