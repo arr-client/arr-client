@@ -246,7 +246,7 @@ void main() {
       await screens.back(tester);
       server.goOffline();
       await screens.open(tester, route);
-      expect(find.textContaining('Saved data from'), findsOneWidget);
+      expect(find.textContaining('Read at'), findsOneWidget);
 
       await tester.tap(find.byTooltip('More actions'));
       await tester.pumpAndSettle();

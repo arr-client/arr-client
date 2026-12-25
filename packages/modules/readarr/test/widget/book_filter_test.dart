@@ -301,7 +301,7 @@ void main() {
       await screens.back(tester);
       server.goOffline();
       await screens.open(tester, _route);
-      expect(find.textContaining('Saved data from'), findsOneWidget);
+      expect(find.textContaining('Read at'), findsOneWidget);
       await _choose(tester, 'missing');
 
       expect(find.text('No missing books'), findsNothing);

@@ -504,7 +504,7 @@ void main() {
       _view(tester);
       final server = _held();
       await _open(tester, server);
-      expect(find.byType(StaleNotice), findsNothing);
+      expect(find.byType(QuietStaleNotice), findsNothing);
 
       server.overrides['series'] = FakeReadarr.body('', status: 500);
       await tester.tap(find.byTooltip('Refresh'));
@@ -512,7 +512,7 @@ void main() {
       await tester.pump();
 
       expect(_title(5), findsOneWidget);
-      expect(find.byType(StaleNotice), findsWidgets);
+      expect(find.byType(QuietStaleNotice), findsWidgets);
       expect(server.writes, isEmpty);
       await tester.pumpWidget(const SizedBox());
     });
