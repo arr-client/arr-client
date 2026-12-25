@@ -1,0 +1,251 @@
+library;
+
+import 'dart:async';
+
+import 'package:arr_client/app/localization.dart';
+import 'package:arr_client/app/navigation/router.dart';
+import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations.dart';
+import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
+
+import '../../app/support.dart';
+
+typedef TabPage = Result<ResultPage<DiscoveryTitle>, ServiceFailure>;
+
+TabPage tabPage(List<DiscoveryTitle> titles) =>
+    Ok(ResultPage(items: titles, page: 1, hasMore: false));
+
+DiscoveryTitle entry(
+  int tmdbId,
+  String name, {
+  DiscoveryMediaType type = DiscoveryMediaType.movie,
+  int? year = 2024,
+  DateTime? releaseDate,
+  Availability availability = Availability.unknown,
+  RequestStatus? requestStatus,
+  String? poster,
+}) => DiscoveryTitle(
+  tmdbId: tmdbId,
+  mediaType: type,
+  title: name,
+  year: year,
+  releaseDate: releaseDate,
+  availability: availability,
+  availability4k: Availability.unknown,
+  requestStatus: requestStatus,
+  poster: poster == null
+      ? null
+      : MediaImage(
+          type: MediaImageType.poster,
+          remoteUrl: Uri.parse('https://images.invalid/$poster.jpg'),
+        ),
+);
+
+class TabSeerr implements DiscoveryProvider, RequestOverview {
+  String instanceId = '';
+  final pages = <DiscoveryCategory, TabPage>{};
+  final asked = <DiscoveryCategory>[];
+  final genreAnswers =
+      <DiscoveryMediaType, Result<List<DiscoveryFacet>, ServiceFailure>>{};
+  final genreAsks = <DiscoveryMediaType>[];
+  Completer<void>? gate;
+  RequestBoard waiting = const RequestBoard(
+    counts: RequestCounts(
+      pending: 0,
+      processing: 0,
+      available: 0,
+      declined: 0,
+      failed: 0,
+    ),
+    scope: RequestScope.everyone,
+  );
+
+  int count(DiscoveryCategory category) =>
+      asked.where((ask) => ask == category).length;
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> discover(
+    DiscoveryCategory category, {
+    int page = 1,
+  }) async {
+    asked.add(category);
+    await gate?.future;
+    return pages[category] ?? tabPage(const []);
+  }
+
+  @override
+  ServiceResult<List<DiscoveryFacet>> genres(
+    DiscoveryMediaType mediaType,
+  ) async {
+    genreAsks.add(mediaType);
+    return genreAnswers[mediaType] ?? const Ok([]);
+  }
+
+  @override
+  ServiceResult<RequestBoard> board() async =>
+      boardFails ? const Err(Unreachable()) : Ok(waiting);
+
+  bool boardFails = false;
+
+  @override
+  Stream<RequestSend> get sends => const Stream.empty();
+
+  @override
+  ModuleRoute entryRoute() =>
+      ModuleRoute(instanceId: instanceId, path: 'seerr/items/discover');
+
+  @override
+  ModuleRoute categoryRoute(DiscoveryCategory category) => ModuleRoute(
+    instanceId: instanceId,
+    path: 'seerr/items/category-${category.name}',
+  );
+
+  @override
+  ModuleRoute facetRoute(
+    DiscoveryMediaType mediaType,
+    DiscoveryFacet facet,
+  ) => ModuleRoute(
+    instanceId: instanceId,
+    path: 'seerr/items/facet-${mediaType.name}-${facet.kind.name}-${facet.id}',
+  );
+
+  @override
+  ModuleRoute detailRoute(DiscoveryTitle title) => ModuleRoute(
+    instanceId: instanceId,
+    path: 'seerr/items/title-${title.tmdbId}',
+  );
+
+  @override
+  ModuleRoute requestsRoute({
+    RequestStateFilter? state,
+    RequestScope? scope,
+    int? counted,
+  }) => ModuleRoute(
+    instanceId: instanceId,
+    path: 'seerr/items/requests-${state?.name}-$counted',
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _SeerrModule extends FakeModule {
+  _SeerrModule(this.seerr, Set<ServicePermission> permissions)
+    : super(
+        'seerr',
+        offers: const {CapabilityKind.discovery, CapabilityKind.request},
+        category: ModuleCategory.requests,
+        permissions: permissions,
+      );
+
+  final TabSeerr seerr;
+
+  @override
+  T? capability<T extends Capability>(InstanceContext context) {
+    seerr.instanceId = context.instance.id;
+    final Capability? found = switch (T) {
+      const (DiscoveryProvider) => seerr,
+      const (RequestProvider) => seerr,
+      _ => null,
+    };
+    return found as T?;
+  }
+}
+
+class TabHarness {
+  TabHarness._(
+    this.app,
+    this.seerr,
+    this.router,
+    this.instanceId,
+    this._semantics,
+  );
+
+  final SemanticsHandle _semantics;
+  final TestApp app;
+  final TabSeerr seerr;
+  final GoRouter router;
+  final String instanceId;
+
+  static const browsing = {
+    ServicePermission.requestMovies,
+    ServicePermission.requestSeries,
+  };
+
+  static const managing = {
+    ServicePermission.requestMovies,
+    ServicePermission.requestSeries,
+    ServicePermission.manageRequests,
+  };
+
+  static Future<TabHarness> start(
+    WidgetTester tester, {
+    Set<ServicePermission> permissions = browsing,
+    Size size = const Size(400, 3200),
+    void Function(TabSeerr seerr)? seed,
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final semantics = tester.ensureSemantics();
+    final seerr = TabSeerr();
+    seed?.call(seerr);
+    final module = _SeerrModule(seerr, permissions);
+    final app = await TestApp.start(tester, modules: [module]);
+    final id = await app.add(module, 'Seerr');
+    final router = createRouter(app.services.modules);
+    addTearDown(router.dispose);
+    return TabHarness._(app, seerr, router, id, semantics);
+  }
+
+  Future<void> pump(
+    WidgetTester tester, {
+    double textScale = 1,
+    bool trueBlack = false,
+    DateTime? now,
+    List<Override> overrides = const [],
+    String at = '/discover',
+  }) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appServicesProvider.overrideWithValue(app.services),
+          if (now != null) clockProvider.overrideWithValue(() => now),
+          ...overrides,
+        ],
+        retry: (_, _) => null,
+        child: MaterialApp.router(
+          theme: ArrTheme.light(),
+          darkTheme: ArrTheme.dark(trueBlack: trueBlack),
+          themeMode: ThemeMode.system,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await settle(tester);
+    router.go(at);
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+
+  Future<void> stop(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 20));
+    _semantics.dispose();
+    await app.stop(tester);
+  }
+}
