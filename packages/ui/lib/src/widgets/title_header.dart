@@ -90,6 +90,8 @@ class TitleHeader extends StatelessWidget {
 
   static const fadeDuration = Duration(milliseconds: 150);
 
+  static const largeTextScale = 2.0;
+
   static const _gap = 16.0;
 
   static const _belowGap = 28.0;
@@ -118,9 +120,10 @@ class TitleHeader extends StatelessWidget {
         final canPose =
             poster != null &&
             width - 2 * inset - posterWidth - _gap >= _besideFrom * scale;
+        final stacked = backdrop != null && scale >= largeTextScale;
         final art = backdrop == null
             ? _typographic(context, cinema)
-            : _pictured(context, cinema, width);
+            : _pictured(context, cinema, width, stacked);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -137,7 +140,7 @@ class TitleHeader extends StatelessWidget {
                 inset,
                 compact ? _compactBottomGap : _bottomGap,
               ),
-              child: _below(context, cinema, canPose),
+              child: _below(context, cinema, canPose, stacked),
             ),
           ],
         );
@@ -166,7 +169,12 @@ class TitleHeader extends StatelessWidget {
     );
   }
 
-  Widget _pictured(BuildContext context, CinemaColors cinema, double width) {
+  Widget _pictured(
+    BuildContext context,
+    CinemaColors cinema,
+    double width,
+    bool stacked,
+  ) {
     final animate = !MediaQuery.disableAnimationsOf(context);
     final dark = CinemaColors.dark;
     final height = min(width * 9 / 16, maxBackdropHeight);
@@ -197,28 +205,28 @@ class TitleHeader extends StatelessWidget {
         return base;
       },
     );
+    final layer = ExcludeSemantics(
+      child: ColoredBox(
+        color: dark.raised,
+        child: blurBackdrop
+            ? ClipRect(
+                child: ImageFiltered(
+                  imageFilter: ui.ImageFilter.blur(
+                    sigmaX: blurSigma,
+                    sigmaY: blurSigma,
+                    tileMode: ui.TileMode.mirror,
+                  ),
+                  child: picture,
+                ),
+              )
+            : picture,
+      ),
+    );
+    if (stacked) return SizedBox(height: height, child: layer);
     final heading = _heading(context, dark, width);
     return Stack(
       children: [
-        Positioned.fill(
-          child: ExcludeSemantics(
-            child: ColoredBox(
-              color: dark.raised,
-              child: blurBackdrop
-                  ? ClipRect(
-                      child: ImageFiltered(
-                        imageFilter: ui.ImageFilter.blur(
-                          sigmaX: blurSigma,
-                          sigmaY: blurSigma,
-                          tileMode: ui.TileMode.mirror,
-                        ),
-                        child: picture,
-                      ),
-                    )
-                  : picture,
-            ),
-          ),
-        ),
+        Positioned.fill(child: layer),
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: height),
           child: Align(
@@ -293,7 +301,12 @@ class TitleHeader extends StatelessWidget {
     );
   }
 
-  Widget _below(BuildContext context, CinemaColors cinema, bool withPoster) {
+  Widget _below(
+    BuildContext context,
+    CinemaColors cinema,
+    bool withPoster,
+    bool stacked,
+  ) {
     final theme = Theme.of(context);
     final line = factLine;
     final stars = rating;
@@ -357,6 +370,14 @@ class TitleHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (stacked) ...[
+          Semantics(
+            header: true,
+            container: true,
+            child: Text(title, style: CinemaText.heroTitle(context)),
+          ),
+          const SizedBox(height: _gap),
+        ],
         if (act != null) ...[
           Align(
             alignment: AlignmentDirectional.centerStart,
