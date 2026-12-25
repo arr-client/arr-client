@@ -12,7 +12,7 @@ monitor option, importing an existing folder, monitoring and editing, interactiv
 history, a manual import, Wanted, the calendar, rename, retag, edition and quality, deletes and the status
 reads. **No screen was opened in that round**, and no real indexer or download over a network was used. The
 record and what was not run are in the
-[release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-against-real-servers).
+[release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks/lidarr-against-real-servers.md#lidarr-against-real-servers).
 Of the 2.0 line only 2.0.7.3849 was run, so the minimum is Lidarr 2.0.7 and the app refuses 2.0.0 to 2.0.6.
 Lidarr 2.0.7.3849 could not sign in to qBittorrent 5.3.1 (4.4.5 worked). One finding stands: a manual import over files whose names are already taken in the
 artist folder deleted the old files and imported nothing on 2.0.7 and on 3.1.6.5079; the app warns before sending and
@@ -20,7 +20,7 @@ reports afterwards but does not prevent it
 ([#593](https://github.com/arr-client/arr-client/issues/593), closed by that warning). Before v0.9.0-beta.1, after the monitor option None a later option
 left the artist unmonitored; that is fixed in that release ([#594](https://github.com/arr-client/arr-client/issues/594)). The device
 checklist, with every box empty, is in the
-[release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#lidarr-screens-device-checklist).
+[release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks/lidarr-screens-device-checklist.md#lidarr-screens-device-checklist).
 For Readarr and Bookshelf, only what the servers do with an added author or book, an edition change, a file
 quality, a rename, a retag, a manual import, unmatched files, the wanted lists, history, blocklist and
 import lists was checked, on throwaway servers with requests of the app's shape; no screen was tried

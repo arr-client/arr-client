@@ -1,0 +1,13 @@
+---
+date: 2026-12-25
+title: "Each release check is a file of its own in docs/release-checks/, so that pull requests stop conflicting"
+---
+
+`docs/release-checks.md` had grown to 4,276 lines and every pull request that built a screen added a section to it, usually at the same place (the end, above "How to run them"), or changed the count and steps of a section that another pull request also changed. Of the 43 commits on `main` since 2026-12-18, 35 touched it. Two pull requests that merged close together conflicted, the second dropped out of the merge queue, and each such conflict cost a builder pass and a full CI run of about 35 minutes.
+
+- **One file for each check.** Each `##` section of the old file is now `docs/release-checks/<slug>.md`, with its text, its ticked and unticked boxes and its counts exactly as they were; the slug is the section heading in lowercase words and hyphens, shortened to about 60 characters. A new check is one new file, and no shared file changes.
+- **The index stays.** `docs/release-checks.md` keeps the introduction, a short "Where the checks are" section and "How to run them", the part that is not a feature check. It links the folder, not each file, so it never has to be edited when a check is added; a reader finds the checks by listing the folder.
+- **The counts are checked.** `.github/scripts/check_repo.py` fails when a file in the folder says "All N steps below are unchecked" and N is not the number of unticked boxes (`- [ ]` at the start of a line) in that file, and says the right number in its message. It also fails for a file in the folder that is not a `.md` file or does not start with a `##` heading, and when the index does not link the folder.
+- **Links.** Links from other documents into a section now name its file (`release-checks/lidarr-against-real-servers.md#round-2-...`); links inside a section to another section name the file too; relative links out of a section start with `../`. Release notes of tagged versions keep their links to the old single file at their tag, which still exists there.
+- **The same idea, not yet the same restructuring, for the parity summaries.** A summary table in `docs/product/*-parity.md` (Done, Partial, Missing, Out of scope, Total) is another place where two pull requests change the same lines. It is not split. `check_repo.py` now counts the rows of the table, fails when a summary is stale and says the number to write, so a builder fixes it after a rebase from the message instead of by hand.
+- **No box is ticked by this change.** The unticked total (393) before and after is the same, no box is ticked, and every section is present once.

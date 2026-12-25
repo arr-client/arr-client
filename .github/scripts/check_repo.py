@@ -43,6 +43,39 @@ for record in sorted((root / "docs" / "decisions").glob("*.md")):
     if not parts.group(2).strip():
         errors.append(f"{name}: the decision text is empty")
 
+index = root / "docs" / "release-checks.md"
+if "](release-checks/)" not in index.read_text(encoding="utf-8"):
+    errors.append("docs/release-checks.md: link the folder with [docs/release-checks/](release-checks/)")
+for check in sorted((root / "docs" / "release-checks").glob("*")):
+    name = check.relative_to(root).as_posix()
+    if check.suffix != ".md" or not check.is_file():
+        errors.append(f"{name}: only .md files belong in docs/release-checks")
+        continue
+    text = check.read_text(encoding="utf-8")
+    if not text.startswith("## "):
+        errors.append(f"{name}: must start with a ## heading")
+    unticked = len(re.findall(r"^- \[ \]", text, re.M))
+    for claimed in re.findall(r"All (\d+) steps below are unchecked", text):
+        if int(claimed) != unticked:
+            errors.append(f"{name}: says All {claimed} steps below are unchecked but has {unticked} unticked boxes; write {unticked}")
+
+STATUSES = ("Done", "Partial", "Missing", "Out of scope")
+for parity in sorted((root / "docs" / "product").glob("*-parity.md")):
+    name = parity.relative_to(root).as_posix()
+    text = parity.read_text(encoding="utf-8")
+    stated = {key: int(value) for key, value in re.findall(r"^\| (Done|Partial|Missing|Out of scope|Total) \| (\d+) \|$", text, re.M)}
+    if "Total" not in stated:
+        continue
+    counted = collections.Counter()
+    for line in text.split("\n"):
+        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line)][1:-1]
+        if len(cells) >= 4 and cells[2] in STATUSES:
+            counted[cells[2]] += 1
+    counted["Total"] = sum(counted[status] for status in STATUSES)
+    for status in (*STATUSES, "Total"):
+        if stated.get(status, 0) != counted[status]:
+            errors.append(f"{name}: the summary says {status} {stated.get(status, 0)} but the table has {counted[status]}; write {counted[status]}")
+
 labels = {item["name"] for item in json.loads((root / ".github/labels.json").read_text())}
 used = set()
 for form in root.glob(".github/ISSUE_TEMPLATE/*.yml"):

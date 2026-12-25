@@ -15,7 +15,7 @@ when the artist is unmonitored and the option is one of those. None is sent as b
 
 Checked on both versions over plain HTTP: `monitored: true` in an `artist[]` element is accepted, each of the
 six options leaves the artist monitored with it and does what it did, and None still unmonitors the artist
-even with it ([record](../release-checks.md#lidarr-a-monitor-option-monitors-the-artist-594)).
+even with it ([record](../release-checks/lidarr-a-monitor-option-monitors-the-artist-594.md#lidarr-a-monitor-option-monitors-the-artist-594)).
 
 The write allow-list of the module now closes the body: `artist` and `monitoringOptions` only, and each
 element of `artist` holds an `id` and at most `monitored: true`.

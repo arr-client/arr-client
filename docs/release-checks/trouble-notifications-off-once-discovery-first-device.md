@@ -1,0 +1,3 @@
+## Trouble notifications off once (discovery-first): device checklist
+
+- [ ] **Trouble switches go off once, content stays.** On a build from before this change, turn on "Download failed or needs attention", the health switch and (Seerr) failed requests for a service, and "Item imported", then update over it. Open Settings, Notifications: the three trouble switches under "Service health" are off for every service and "Item imported" is still on, with no message about it. Turn one trouble switch back on, close the app and open it again: it stays on. Restore a backup file made before the update: the content switches come back as they were and the three trouble switches stay off.
