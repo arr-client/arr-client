@@ -71,10 +71,13 @@ List<ModuleScreen> seerrScreens(
       builder: (context, instance, parameters) {
         final probed = instance.instance.lastProbe?.permissions;
         final start = startOf(parameters);
+        final category = DiscoveryCategory.values
+            .asNameMap()[parameters['category']];
         return DiscoverScreen(
-          key: ValueKey(start),
+          key: ValueKey((start, category)),
           source: sourceOf(instance),
           start: start,
+          category: category,
           name: instance.instance.name,
           offersQuota:
               probed == null || probed.any(_requestPermissions.contains),
