@@ -116,10 +116,11 @@ void main() {
     expect(picks.single.fromImport, isFalse);
   });
 
-  test('music, books, unmonitored and unlinked items are never picked', () {
+  test('artists, tracks, books, unmonitored and unlinked are never picked', () {
     final picks = _picks(
       events: [
-        _event(1, DateTime(2026, 11, 26, 20).toUtc(), kind: MediaKind.album),
+        _event(1, DateTime(2026, 11, 26, 20).toUtc(), kind: MediaKind.artist),
+        _event(6, DateTime(2026, 11, 26, 20).toUtc(), kind: MediaKind.book),
         _event(
           2,
           DateTime(2026, 11, 26, 20).toUtc(),
@@ -128,13 +129,140 @@ void main() {
         _event(3, DateTime(2026, 11, 27, 20).toUtc()),
       ],
       imports: [
-        _import(4, DateTime(2026, 11, 26, 9), kind: MediaKind.album),
+        _import(4, DateTime(2026, 11, 26, 9), kind: MediaKind.track),
+        _import(7, DateTime(2026, 11, 26, 9), kind: MediaKind.author),
         _import(5, DateTime(2026, 11, 26, 9), linked: false),
       ],
     );
 
     expect(picks, isEmpty);
     expect(tonightHero(picks, 5), isNull);
+  });
+
+  group('albums', () {
+    CalendarEvent album(
+      int id,
+      DateTime date, {
+      ItemState state = ItemState.downloaded,
+    }) => _event(id, date, kind: MediaKind.album, state: state, timed: false);
+
+    test('an album imported today or yesterday arrived, older ones are added '
+        'days ago up to a week', () {
+      final picks = _picks(
+        imports: [
+          _import(1, DateTime(2026, 11, 26, 8), kind: MediaKind.album),
+          _import(2, DateTime(2026, 11, 25, 23), kind: MediaKind.album),
+          _import(3, DateTime(2026, 11, 19, 12), kind: MediaKind.album),
+          _import(4, DateTime(2026, 11, 18, 12), kind: MediaKind.album),
+        ],
+      );
+
+      expect(
+        [for (final pick in picks) pick.reason],
+        [
+          TonightReason.arrivedToday,
+          TonightReason.arrivedYesterday,
+          TonightReason.addedDaysAgo,
+        ],
+      );
+      expect(picks.last.days, 7);
+      expect(picks.every((pick) => pick.available), isTrue);
+    });
+
+    test('a film still counts for 14 days while an album stops at 7', () {
+      final picks = _picks(
+        imports: [
+          _import(1, DateTime(2026, 11, 14, 12)),
+          _import(2, DateTime(2026, 11, 14, 12), kind: MediaKind.album),
+        ],
+      );
+
+      expect(_titles(picks), ['Import 1']);
+    });
+
+    test('an album out this week with every track is a pick, with its day '
+        'window', () {
+      final picks = _picks(
+        events: [
+          album(1, DateTime(2026, 11, 26)),
+          album(2, DateTime(2026, 12, 2)),
+          album(3, DateTime(2026, 12, 3)),
+          album(4, DateTime(2026, 11, 25)),
+        ],
+      );
+
+      expect(_titles(picks), ['Event 1', 'Event 2']);
+      expect(picks.first.reason, TonightReason.outThisWeek);
+      expect(picks.first.available, isTrue);
+      expect(picks.first.at, isNull);
+    });
+
+    test('an album that is not all on disk is never a pick', () {
+      final picks = _picks(
+        events: [
+          for (final (id, state) in [
+            (1, ItemState.missing),
+            (2, ItemState.partial),
+            (3, ItemState.downloading),
+            (4, ItemState.unmonitored),
+            (5, ItemState.unreleased),
+            (6, ItemState.needsAttention),
+          ])
+            album(id, DateTime(2026, 11, 27), state: state),
+        ],
+      );
+
+      expect(picks, isEmpty);
+    });
+
+    test('arrivals lead an album out this week and it is listed once', () {
+      final picks = _picks(
+        events: [
+          album(1, DateTime(2026, 11, 28)),
+          album(2, DateTime(2026, 11, 26)),
+        ],
+        imports: [
+          _import(2, DateTime(2026, 11, 26, 9), kind: MediaKind.album),
+          _import(3, DateTime(2026, 11, 26, 10)),
+        ],
+      );
+
+      expect(_titles(picks), ['Import 3', 'Import 2', 'Event 1']);
+    });
+
+    test('the music filter keeps albums only and is empty when none came', () {
+      final picks = _picks(
+        events: [album(1, DateTime(2026, 11, 27))],
+        imports: [_import(3, DateTime(2026, 11, 26, 10))],
+      );
+
+      expect(_titles(tonightFiltered(picks, kind: TonightKind.music)), [
+        'Event 1',
+      ]);
+      expect(_titles(tonightFiltered(picks, kind: TonightKind.movies)), [
+        'Import 3',
+      ]);
+      expect(
+        tonightFiltered(
+          _picks(imports: [_import(3, DateTime(2026, 11, 26, 10))]),
+          kind: TonightKind.music,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('an album can be the hero of the day and steps with the seed', () {
+      final picks = _picks(
+        imports: [
+          _import(1, DateTime(2026, 11, 26, 10), kind: MediaKind.album),
+          _import(2, DateTime(2026, 11, 26, 9)),
+        ],
+      );
+
+      expect(tonightHero(picks, 0)!.title, 'Import 1');
+      expect(tonightHero(picks, 1)!.title, 'Import 2');
+      expect(tonightHero(picks, 2)!.itemRef.kind, MediaKind.album);
+    });
   });
 
   test('a date-only film of today is a release, not an air time', () {
