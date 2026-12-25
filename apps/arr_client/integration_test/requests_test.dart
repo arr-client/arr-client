@@ -556,7 +556,11 @@ extension on AppHarness {
     await tap(find.widgetWithText(ListTile, 'Seerr'));
   }
 
-  Future<void> openDiscover() => _openDiscoverTab(strings.tabBrowse);
+  Future<void> openDiscover() async {
+    await goTo(strings.navDiscover);
+    await tap(find.widgetWithText(Tab, strings.tabBrowse));
+    await tap(find.widgetWithText(TextButton, 'See all').first);
+  }
 
   Future<void> openRequests() => _openDiscoverTab(strings.tabRequests);
 

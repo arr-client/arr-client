@@ -18,7 +18,11 @@ typedef DiscoverQuery = ({
 
 typedef FacetStart = ({DiscoveryMediaType mediaType, DiscoveryFacet facet});
 
-typedef DiscoverScope = ({SeerrSource source, FacetStart? start});
+typedef DiscoverScope = ({
+  SeerrSource source,
+  FacetStart? start,
+  DiscoveryCategory? category,
+});
 
 DiscoverQuery categoryQuery(DiscoveryCategory category, {String term = ''}) =>
     (category: category, term: term, mediaType: null, facet: null);
@@ -201,7 +205,7 @@ final class DiscoverController extends Notifier<DiscoverState> {
     final start = scope.start;
     return DiscoverState(
       query: start == null
-          ? categoryQuery(DiscoveryCategory.trending)
+          ? categoryQuery(scope.category ?? DiscoveryCategory.trending)
           : facetQuery(start.mediaType, start.facet),
       listing: Object(),
       loading: true,
