@@ -15,7 +15,11 @@ import 'monitor_options.dart';
 import 'queued_albums.dart';
 
 final class LidarrLibraryAdapter
-    implements LibraryOrdering, RenameGated, AlbumTypeStatistics {
+    implements
+        LibraryOrdering,
+        RenameGated,
+        AlbumTypeStatistics,
+        UnmonitoredAlbums {
   LidarrLibraryAdapter(this._api, this._cache)
     : _writes = LidarrLibraryWrites(_api, _cache);
 
@@ -57,6 +61,29 @@ final class LidarrLibraryAdapter
         ]),
         Err(:final error) => Err(error),
       };
+
+  @override
+  ServiceResult<List<Album>> unmonitoredAlbums() async {
+    final List<JsonObject> records;
+    switch (await _api.unmonitoredAlbumRecords()) {
+      case Ok(:final value):
+        records = value;
+      case Err(:final error):
+        return Err(error);
+    }
+    return _reading(() async {
+      final now = DateTime.now().toUtc();
+      return [
+        for (final record in records)
+          _album(
+            record,
+            artistName: embeddedArtistName(record),
+            queue: QueueEffect.none,
+            now: now,
+          ).$1,
+      ];
+    });
+  }
 
   @override
   ServiceResult<List<LibraryItem>> list() async {

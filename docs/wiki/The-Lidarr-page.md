@@ -10,6 +10,18 @@ Open a Lidarr service from the services strip at the bottom of Home. The page st
 
 A row with nothing in it is not on the page, and no line says that nothing is there.
 
+## Discover music
+
+**Discover music**, one of the shortcuts on the page, offers music from the library you already have. Nothing outside your Lidarr is asked, so it works without Seerr.
+
+- **Search for an artist to add** at the top opens the search that adds an artist.
+- **Coming soon** and **New for you** are the two rows above, with the same windows.
+- **By genre**: chips made from the genres your artists already have in Lidarr, the 24 most common (the page says so when there are more). An artist with no genre is in none. A chip opens the artists of that genre, each with its state as an icon and a word (Downloaded, Missing and the rest).
+- **More from artists you follow**: albums you do not monitor yet, of artists you monitor, newest first, the newest 20 (the page says "Showing the newest 20 of N" when there are more). Under each cover, **Monitor** starts monitoring the album in one tap and the cover leaves the row; if it fails, the reason is said and the cover stays. The day under a cover is the release day Lidarr holds.
+- A saved list of artists, read before and not readable now, is shown with "Read at" and a Retry button; with none saved, the genres say they could not be read and offer Retry. A row with nothing in it is not shown.
+
+It suggests nothing from outside your library: "not heard from in a while" is not offered because no server tells it.
+
 ## When the data is old, being read or could not be read
 
 - **Old**: if a read failed after an earlier one worked, the row stays and a dim dot with "Read at 20:04" (or the day and time) sits under its heading, with a **Retry** button. There is no red strip.
