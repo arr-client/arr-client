@@ -1,0 +1,8 @@
+## Service health page (discovery-first slice 1): device checklist
+
+All 4 steps below are unchecked. On a phone, with a release build of the tagged commit and a Sonarr, a Radarr, a qBittorrent, one service switched off at its port and one with a wrong key in one profile.
+
+- [ ] **Reached from Settings.** More, Settings: the entry **Service health** with a monitor icon sits under Notifications and opens the page, which says what it is in one line and has a refresh button. Home is unchanged by it. TalkBack: [ ].
+- [ ] **A section for each service.** Each enabled service has its own heading (name, then kind), a dot with the words Reachable, Not reachable, Signed out or Checking, its health checks with the level in words and an icon (Error, Warning, Notice), its disks, and for a client or a library the downloads that need attention and the torrents with an error or not moving. Two services of one kind are two sections. The unreachable one offers **Try again**, the signed out one **Sign in again**. Themes: [ ], [ ], [ ].
+- [ ] **Read, loading and failed.** Stop a server and pull down: its health and disks say they could not be read with Retry, never "No problems reported". While a read runs the heading shows a loading bar. A saved answer shows the age. Traffic: [ ].
+- [ ] **Large text and a narrow phone.** At 320 dp wide and 300% text nothing is cut off or overlaps, every row can be reached and tapped (at least 48 dp), and the page reads on with TalkBack in order. Watch the traffic while the page is shown: it asks for the health checks and disks of each service once when opened and again only on a refresh, and for nothing that Home does not ask. TalkBack: [ ]. Traffic: [ ].

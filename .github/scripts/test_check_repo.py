@@ -34,6 +34,7 @@ class CheckRepoWeightsTest(unittest.TestCase):
             path = root / "apps/arr_client/integration_test" / file
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch()
+        self.write(root, {"docs/release-checks.md": "[checks](release-checks/)\n", "docs/release-checks/a.md": "## A\n"})
         self.write(root, tracked)
         subprocess.run(["git", "init", "-q", str(root)], check=True)
         subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
@@ -81,6 +82,48 @@ class CheckRepoWeightsTest(unittest.TestCase):
         self.assertEqual(status, 1)
         for name in bad:
             self.assertIn(name, out)
+
+    def release_check(self, files):
+        return self.check(self.weights, tracked={f"docs/release-checks/{name}": text for name, text in files.items()})
+
+    def test_a_release_check_with_the_right_count_passes(self):
+        text = "## One\n\nAll 2 steps below are unchecked.\n\n- [ ] a\n- [x] b\n- [ ] c\n"
+        status, out = self.release_check({"one.md": text})
+        self.assertEqual(status, 0, out)
+
+    def test_a_release_check_with_a_wrong_count_says_the_right_one(self):
+        text = "## One\n\nAll 3 steps below are unchecked.\n\n- [ ] a\n- [ ] b\n"
+        status, out = self.release_check({"one.md": text})
+        self.assertEqual(status, 1)
+        self.assertIn("docs/release-checks/one.md: says All 3 steps below are unchecked but has 2 unticked boxes; write 2", out)
+
+    def test_a_release_check_that_is_not_a_markdown_file_with_a_heading_fails(self):
+        status, out = self.release_check({"one.txt": "## One\n", "two.md": "No heading\n"})
+        self.assertEqual(status, 1)
+        self.assertIn("one.txt: only .md files", out)
+        self.assertIn("two.md: must start with a ## heading", out)
+
+    def test_the_index_must_link_the_folder(self):
+        status, out = self.check(self.weights, tracked={"docs/release-checks.md": "No link\n"})
+        self.assertEqual(status, 1)
+        self.assertIn("link the folder", out)
+
+    def parity(self, summary, rows):
+        table = "".join(f"| Row {n} | ours | {status} | files | none | note |\n" for n, status in enumerate(rows))
+        text = "| Status | Rows |\n|---|---|\n" + "".join(f"| {key} | {value} |\n" for key, value in summary.items()) + table
+        return self.check(self.weights, tracked={"docs/product/x-parity.md": text})
+
+    def test_a_parity_summary_that_matches_the_table_passes(self):
+        summary = {"Done": 2, "Partial": 1, "Missing": 0, "Out of scope": 1, "Total": 4}
+        status, out = self.parity(summary, ["Done", "Done", "Partial", "Out of scope"])
+        self.assertEqual(status, 0, out)
+
+    def test_a_stale_parity_count_says_the_right_number(self):
+        summary = {"Done": 2, "Partial": 1, "Missing": 0, "Out of scope": 1, "Total": 4}
+        status, out = self.parity(summary, ["Done", "Done", "Done", "Partial", "Out of scope"])
+        self.assertEqual(status, 1)
+        self.assertIn("x-parity.md: the summary says Done 2 but the table has 3; write 3", out)
+        self.assertIn("the summary says Total 4 but the table has 5; write 5", out)
 
     def test_a_duplicate_key_in_a_tracked_arb_or_json_file_fails(self):
         for name in ["lib/l10n/app_en.arb", "data/some file.json"]:

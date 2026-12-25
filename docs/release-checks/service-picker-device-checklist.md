@@ -1,0 +1,4 @@
+## Service picker: device checklist
+
+- [ ] **Add service.** With a new profile, Home shows the first-run screen with the **Add service** button (the cards under it no longer apply, discovery-first slice 6). **Add service** opens the picker: cards under Library, Downloads, Requests, Subtitles and Indexers, each with the mark, the name, the category, what the service is for and what the form asks for. Tap one: the form of that service opens (title "Add" and its name). Themes: [ ], [ ], [ ]. TalkBack: [ ] (each card is one button read as name, category, what it is for, what it asks for). 200%: [ ], 300%: [ ] (one column, nothing cut off).
+- [ ] **Services list.** Each service shows its coloured mark beside its name; a service whose type this build lacks shows the grey mark and "Not supported by this version". Themes: [ ], [ ], [ ]. TalkBack: [ ].

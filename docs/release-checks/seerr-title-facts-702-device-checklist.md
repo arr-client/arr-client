@@ -1,0 +1,6 @@
+## Seerr title facts (#702): device checklist
+
+- [ ] **Backdrop, name, tagline, genres, running time and release line.** Open a movie and a series from Discover on a Seerr and a Jellyseerr: the backdrop is a banner with the poster raised over it, the name is read as a heading, and the tagline, genre chips, running time and a release line with an icon and words (Released, Releases with the days left, In production, Airing, Ended, Cancelled) follow. A title the server gives no backdrop or no genres shows no empty space or the word "null". Themes: [ ], [ ], [ ]. TalkBack: [ ] (the banner is not read; Synopsis is a heading). 200%: [ ]. 300%: [ ].
+- [ ] **Third-party artwork off.** With third-party artwork turned off, the title page shows no banner and nothing is fetched from image.tmdb.org for it. Traffic: [ ].
+- [ ] **A long synopsis.** The synopsis folds to four lines with **Show more**, opens in full and folds again with **Show less**; at 300% text on a narrow phone nothing is cut off. TalkBack: [ ].
+- [ ] **Trailer and teaser.** On a title whose server lists a YouTube trailer, **Watch the trailer on YouTube** asks first, **Cancel** opens nothing and **Open** opens YouTube or the browser outside the app. A title with no YouTube video shows no button. TalkBack: [ ].

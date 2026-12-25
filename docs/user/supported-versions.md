@@ -79,7 +79,7 @@ automated tests; read the page for the details.
 
 Seven later rounds, on 2026-12-02 to 04 (UTC), checked Sonarr on emulators (Android 16), with real
 servers in containers and a throwaway signing key. Each round names its build and its servers in the
-[release checks](../release-checks.md#sonarr-against-real-servers-t082). By version:
+[release checks](../release-checks/sonarr-against-real-servers-t082.md#sonarr-against-real-servers-t082). By version:
 
 - **Sonarr 4.0.0.748** (the minimum, a stable build of December 2023):
   - Round 1: connecting; a wrong API key; the series, season and episode screens; monitoring; search,
@@ -183,7 +183,7 @@ What only a person or a device can check is not claimed, and "verified" for Sona
 rounds recorded on an Android 16 emulator: a physical phone and TalkBack, real subtitle providers and
 Bazarr's search and download, the update over a release signed with the release key, a second phone
 editing the same series, a time zone with a daylight-saving change on an airing day, other Android
-versions and the arm64 APK. The [release checks](../release-checks.md#sonarr-what-is-left-for-the-owner)
+versions and the arm64 APK. The [release checks](../release-checks/sonarr-against-real-servers-t082.md#sonarr-what-is-left-for-the-owner)
 list them with their reasons.
 
 One round, on 2026-12-04 (UTC), checked Radarr on an emulator (Android 16, a release build of
@@ -193,7 +193,7 @@ whose finished download Radarr will not import reads "Downloading" instead of "N
 ([#235](https://github.com/arr-client/arr-client/issues/235)), and Radarr 7.0.3's own text for one
 health check is a key, shown as is ([#242](https://github.com/arr-client/arr-client/issues/242)). Details
 and the list of what was not run are in the
-[release checks](../release-checks.md#radarr-against-real-servers).
+[release checks](../release-checks/radarr-against-real-servers.md#radarr-against-real-servers).
 
 - **Radarr 5.6.0.8846** (the minimum): connecting, a wrong key, a wrong address and a wrong service;
   HTTPS with a self-signed certificate and a changed one; a proxy with a sign-in page and one with
@@ -226,9 +226,9 @@ of the second round ([#448](https://github.com/arr-client/arr-client/issues/448)
 recordings, not looked at again on a screen. Work merged after that look (rename and retag preview, album
 details and file cards, change of a file's quality and of an album's edition, search on an album add and the
 later fixes) was **not run on the emulator**; the
-[release checks](../release-checks.md#after-round-2-merged-without-an-emulator-run) say which of its requests
+[release checks](../release-checks/lidarr-against-real-servers.md#after-round-2-merged-without-an-emulator-run) say which of its requests
 were tried on a real server. The
-[release checks](../release-checks.md#round-2-the-lidarr-work-merged-since-round-1-and-a-first-look-at-the-screens)
+[release checks](../release-checks/lidarr-against-real-servers.md#round-2-the-lidarr-work-merged-since-round-1-and-a-first-look-at-the-screens)
 list what ran in round 2, the defects it found and what did not run.
 
 A third round, on 2026-12-10 (UTC), ran the app's code without its screens against **both versions again**, over the whole of `main` at that time, with a fake
@@ -239,8 +239,8 @@ retag, edition and quality, deletes, and the system reads. Everything read and w
 imported nothing, on 2.0.7.3849 and (reproduced afterwards) on 3.1.6.5079; the app warns before and reports after, and does not prevent it, and [#594](https://github.com/arr-client/arr-client/issues/594), where an artist set to None stayed unmonitored after a later monitor option (fixed in v0.9.0-beta.1: a monitor option other than None also monitors the artist, as recorded on both versions).
 Of the 2.0 line only **2.0.7.3849** was run, so on 2026-12-11 the minimum was raised from 2.0 to **2.0.7** (the app refuses 2.0.0 to 2.0.6, which were never run). Lidarr 2.0.7.3849 could not sign in to
 qBittorrent 5.3.1 (the only 5.x tried); 4.4.5 worked with it. The [release
-checks](../release-checks.md#round-3-the-whole-lidarr-module-on-main-against-both-versions) have the results, and the device checklist is
-[there too](../release-checks.md#lidarr-screens-device-checklist), every box empty.
+checks](../release-checks/lidarr-against-real-servers.md#round-3-the-whole-lidarr-module-on-main-against-both-versions) have the results, and the device checklist is
+[there too](../release-checks/lidarr-screens-device-checklist.md#lidarr-screens-device-checklist), every box empty.
 
 ## qBittorrent, round 1
 
@@ -254,8 +254,8 @@ A very large list is slow on 4.4: with 20,000 torrents the app measured 2.7 to 3
 Which of your other services can sign in to which qBittorrent (tried with the "Test" of a download client): Sonarr 4.0.20.3014, Sonarr 5.0.0.3041,
 Radarr 7.0.3.10918 and Lidarr 3.1.6.5079 can sign in to 4.4.5 and 5.3.1; **Readarr 0.4.18.2805 cannot sign in to 5.3.1** (4.4.5 works); Lidarr 2.0.7.3849
 and Sonarr 4.0.0.748 cannot sign in to 5.3.1 either (4.4.5 works). Not run: any screen on a phone or emulator, a real download, HTTPS, basic authentication,
-a reverse proxy, other versions. qBittorrent stays **partly verified**; the [release checks](../release-checks.md#qbittorrent-against-real-servers) have the
-results and the device checklist is [there too](../release-checks.md#qbittorrent-screens-device-checklist), every box empty.
+a reverse proxy, other versions. qBittorrent stays **partly verified**; the [release checks](../release-checks/qbittorrent-against-real-servers.md#qbittorrent-against-real-servers) have the
+results and the device checklist is [there too](../release-checks/qbittorrent-screens-device-checklist.md#qbittorrent-screens-device-checklist), every box empty.
 
 ## How Sonarr series are numbered
 

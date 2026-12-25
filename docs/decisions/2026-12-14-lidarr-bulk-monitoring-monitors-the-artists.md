@@ -17,7 +17,7 @@ artists." (singular for one). Nothing is said when every selected artist is moni
 Checked on Lidarr 2.0.7.3849 and 3.1.6.5079 over plain HTTP with three artists, one monitored and two not:
 without the field the two stay unmonitored, with it all three read monitored, the monitored one is not
 harmed, each option gives the albums it says, and None still unmonitors all three
-([record](../release-checks.md#lidarr-bulk-monitoring-monitors-the-artists-648)). The write allow-list of #594
+([record](../release-checks/lidarr-bulk-monitoring-monitors-the-artists-648.md#lidarr-bulk-monitoring-monitors-the-artists-648)). The write allow-list of #594
 (`id` and at most `monitored: true` per artist element) already covers the body.
 
 The count is of the selected artists that the app holds as unmonitored; it is taken from the library the
