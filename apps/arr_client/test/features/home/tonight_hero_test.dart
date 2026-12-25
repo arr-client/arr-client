@@ -410,7 +410,7 @@ void main() {
       final home = await openSheet(tester);
 
       expect(find.byType(TonightSheet), findsOneWidget);
-      expect(find.text('What to watch tonight'), findsOneWidget);
+      expect(find.text('What to watch or hear tonight'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(TonightSheet),
@@ -519,8 +519,8 @@ void main() {
         findsOneWidget,
       );
       expect(
-        tester.getSemantics(find.text('What to watch tonight')),
-        isSemantics(label: 'What to watch tonight', isHeader: true),
+        tester.getSemantics(find.text('What to watch or hear tonight')),
+        isSemantics(label: 'What to watch or hear tonight', isHeader: true),
       );
       semantics.dispose();
       await _finish(tester, home);

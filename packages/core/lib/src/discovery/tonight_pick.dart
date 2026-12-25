@@ -15,17 +15,20 @@ enum TonightReason {
   outDownloaded,
   stillDownloading,
   addedDaysAgo,
+  outThisWeek,
 }
 
 enum TonightKind {
-  both,
+  all,
   movies,
-  series;
+  series,
+  music;
 
   bool admits(MediaKind kind) => switch (this) {
-    TonightKind.both => true,
+    TonightKind.all => true,
     TonightKind.movies => kind == MediaKind.movie,
     TonightKind.series => kind == MediaKind.series || kind == MediaKind.episode,
+    TonightKind.music => kind == MediaKind.album,
   };
 }
 
@@ -74,6 +77,7 @@ extension on TonightReason {
     TonightReason.airsTonight ||
     TonightReason.airedToday ||
     TonightReason.releasesToday ||
+    TonightReason.outThisWeek ||
     TonightReason.stillDownloading => 3,
     TonightReason.addedDaysAgo => 4,
   };
@@ -81,10 +85,16 @@ extension on TonightReason {
 
 const tonightImportDays = 14;
 
+const tonightMusicImportDays = 7;
+
+const tonightMusicWeekDays = 7;
+
 bool _screen(MediaKind kind) =>
     kind == MediaKind.movie ||
     kind == MediaKind.series ||
     kind == MediaKind.episode;
+
+bool _candidate(MediaKind kind) => _screen(kind) || kind == MediaKind.album;
 
 int _dayNumber(DateTime instant) {
   final local = instant.toLocal();
@@ -109,8 +119,32 @@ List<TonightPick> tonightPicks({
 
   for (final (:instanceId, :event) in events) {
     final ref = event.itemRef;
-    if (!_screen(ref.kind) || _dayNumber(event.date) != today) {
+    final ahead = _dayNumber(event.date) - today;
+    final album = ref.kind == MediaKind.album;
+    final inWindow = album
+        ? ahead >= 0 &&
+              ahead < tonightMusicWeekDays &&
+              event.state == ItemState.downloaded
+        : _screen(ref.kind) && ahead == 0;
+    if (!inWindow) {
       order++;
+      continue;
+    }
+    if (album) {
+      found.add((
+        TonightReason.outThisWeek.tier,
+        event.date,
+        order++,
+        TonightPick(
+          instanceId: instanceId,
+          itemRef: ref,
+          title: event.groupTitle ?? event.title,
+          images: event.images,
+          reason: TonightReason.outThisWeek,
+          available: true,
+          fromImport: false,
+        ),
+      ));
       continue;
     }
     final downloaded = event.state == ItemState.downloaded;
@@ -147,12 +181,15 @@ List<TonightPick> tonightPicks({
 
   for (final (:instanceId, :item) in imports) {
     final ref = item.itemRef;
-    if (ref == null || !_screen(ref.kind)) {
+    if (ref == null || !_candidate(ref.kind)) {
       order++;
       continue;
     }
     final age = today - _dayNumber(item.importedAt);
-    if (age < 0 || age > tonightImportDays) {
+    final oldest = ref.kind == MediaKind.album
+        ? tonightMusicImportDays
+        : tonightImportDays;
+    if (age < 0 || age > oldest) {
       order++;
       continue;
     }
@@ -197,7 +234,7 @@ List<TonightPick> tonightPicks({
 
 List<TonightPick> tonightFiltered(
   List<TonightPick> picks, {
-  TonightKind kind = TonightKind.both,
+  TonightKind kind = TonightKind.all,
   bool availableOnly = false,
 }) => [
   for (final pick in picks)
