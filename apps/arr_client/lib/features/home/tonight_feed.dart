@@ -26,6 +26,8 @@ import 'quiet_service_lines.dart';
 import 'rails_data.dart';
 import 'refresh_home.dart';
 import 'services_strip.dart';
+import 'tonight_pick.dart';
+import 'tonight_sheet.dart';
 
 class TonightFeed extends ConsumerWidget {
   const TonightFeed({required this.instances, super.key});
@@ -71,6 +73,15 @@ class TonightFeed extends ConsumerWidget {
     final failed = anyFailedUnread(events) || anyFailedUnread(read);
     final strings = AppLocalizations.of(context);
 
+    final picks = tonightPicks(
+      events: pickEvents(events),
+      imports: pickImports(read),
+      now: now,
+    );
+    final hero = tonightHero(picks, tonightSeed(today));
+    final discoverOffered = Navigation.of(scope).destinations
+        .contains(AppDestination.discover);
+
     void seeCalendar() => unawaited(
       context.push<void>(calendarLocation(CalendarTab.agenda.name)),
     );
@@ -97,6 +108,30 @@ class TonightFeed extends ConsumerWidget {
                     ),
                     child: QuietServiceLines(instances: instances),
                   ),
+                  if (hero != null)
+                    TonightHero(
+                      pick: hero,
+                      artwork: artworkOf(hero.instanceId),
+                      readAt: hero.fromImport
+                          ? (read == null ? null : readSince(read))
+                          : (events == null ? null : readSince(events)),
+                      onOpen: () =>
+                          openItem(context, ref, hero.itemRef, hero.title),
+                      onMore: () => unawaited(
+                        showTonightSheet(
+                          context,
+                          picks: picks,
+                          artworkOf: artworkOf,
+                          onOpen: (pick) =>
+                              openItem(context, ref, pick.itemRef, pick.title),
+                          onDiscover: discoverOffered
+                              ? () => context.go(
+                                  destinationLocation(AppDestination.discover),
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
                   _EventRail(
                     title: strings.homeRailTonight,
                     entries: tonight,

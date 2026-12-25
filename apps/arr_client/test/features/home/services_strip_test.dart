@@ -53,7 +53,7 @@ void main() {
     final home = await HomeHarness.start(
       tester,
       now: noon,
-      size: const Size(400, 800),
+      size: const Size(400, 1400),
     );
     home.server('Films').queue.items = [entry(1, 'One'), entry(2, 'Two')];
     home.imported('Films', 'Anchor', noon);
