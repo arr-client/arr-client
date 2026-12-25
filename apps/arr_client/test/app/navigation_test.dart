@@ -1,5 +1,6 @@
 library;
 
+import 'package:arr_client/features/discover/discover_browse.dart';
 import 'package:arr_client/features/search/search_screen.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -203,21 +204,38 @@ void main() {
     });
   }
 
-  testWidgets('Browse opens the screen of a request service', (tester) async {
+  testWidgets('Browse opens on rails and lists a second discovery service', (
+    tester,
+  ) async {
     usePhone(tester);
     final requests = FakeModule('requests', offers: {CapabilityKind.discovery});
-    final app = await TestApp.start(tester, modules: [requests]);
+    final other = FakeModule('other', offers: {CapabilityKind.discovery});
+    final app = await TestApp.start(tester, modules: [requests, other]);
     await app.add(requests, 'Requests server');
+    await app.add(other, 'Other server');
     await app.pump(tester);
     await open(tester, 'Discover');
 
-    await tester.tap(find.widgetWithText(ListTile, 'Requests server'));
+    expect(find.text('Trending'), findsOneWidget);
+    expect(find.text('Search for a movie or series'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Requests server'), findsNothing);
+    final list = find
+        .descendant(
+          of: find.byType(DiscoverBrowse),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final more = find.widgetWithText(ListTile, 'Browse Other server');
+    for (var i = 0; i < 30 && more.evaluate().isEmpty; i++) {
+      await tester.drag(list, const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
+    await tester.tap(more);
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('Requests server item discover'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Other server item discover'), findsOneWidget);
     await app.stop(tester);
   });
 

@@ -574,6 +574,25 @@ void main() {
       },
     );
 
+    testWidgets('a link that names a category starts on that list', (
+      tester,
+    ) async {
+      final server = _server();
+      await _open(tester, server, at: 'seerr/discover?category=popularMovies');
+
+      expect(server.reads('discover/movies'), hasLength(1));
+      expect(server.reads('discover/trending'), isEmpty);
+    });
+
+    testWidgets('a link with a category that does not exist lists trending', (
+      tester,
+    ) async {
+      final server = _server();
+      await _open(tester, server, at: 'seerr/discover?category=nonsense');
+
+      expect(server.reads('discover/trending'), hasLength(1));
+    });
+
     testWidgets('a link without a name lists the usual lists', (tester) async {
       final server = _server();
       await _open(

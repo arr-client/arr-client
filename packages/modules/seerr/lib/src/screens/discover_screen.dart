@@ -24,12 +24,15 @@ class DiscoverScreen extends ConsumerStatefulWidget {
     required this.name,
     required this.offersQuota,
     this.start,
+    this.category,
     super.key,
   });
 
   final SeerrSource source;
 
   final FacetStart? start;
+
+  final DiscoveryCategory? category;
 
   final String name;
 
@@ -50,7 +53,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     super.dispose();
   }
 
-  DiscoverScope get _scope => (source: widget.source, start: widget.start);
+  DiscoverScope get _scope =>
+      (source: widget.source, start: widget.start, category: widget.category);
 
   DiscoverController get _controller =>
       ref.read(discoverProvider(_scope).notifier);
