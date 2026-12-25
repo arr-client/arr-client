@@ -373,6 +373,7 @@ class HomeHarness {
     ModuleCategory category = ModuleCategory.movies,
     MediaKind itemKind = MediaKind.movie,
     CommandProvider? commands,
+    List<FakeModule> extra = const [],
     Set<CapabilityKind> offers = const {
       CapabilityKind.calendar,
       CapabilityKind.health,
@@ -384,7 +385,7 @@ class HomeHarness {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final module = _HomeModule(offers, category, commands);
-    final app = await TestApp.start(tester, modules: [module]);
+    final app = await TestApp.start(tester, modules: [module, ...extra]);
     final ids = {for (final name in names) name: await app.add(module, name)};
     return HomeHarness._(app, module, ids, now, itemKind);
   }

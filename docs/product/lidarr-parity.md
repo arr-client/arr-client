@@ -14,11 +14,11 @@ Status: product owner reading of `main` at b1d053f7 (2026-12-07), after the merg
 
 | Status | Rows |
 |---|---|
-| Done | 75 |
+| Done | 76 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 11 |
-| Total | 86 |
+| Total | 87 |
 
 Left, in one place:
 
@@ -98,6 +98,7 @@ Left, in one place:
 | Album history | Paged history of the album. | Done | `lidarr_api.dart` `albumHistory`; `history_test.dart` | none | |
 | Preview rename and retag, run them | The artist and album menus offer Preview rename (`GET rename?artistId=` and `albumId=`) and Preview retag (`GET retag`): each file with its track, its path now and the path the server would give it, or each tag with its old and new value; files that need no change are not listed; the ticked files are confirmed (count named; the retag confirmation says the audio files are rewritten), the preview is read again and compared, `RenameFiles` or `RetagFiles` is sent with the artist id and the file ids, followed to its end, and the files are read again. No path is typed or edited. | Done | `adapters/files.dart`; `screens/files_preview_page.dart`; `screens/lidarr_actions.dart` `LidarrMenu`; `test/contract/files_test.dart`; `test/contract/allow_list_test.dart`; `test/widget/files_preview_test.dart` | #418 | Recorded from a throwaway Lidarr 3.1.6.5079 with four tagged files; a file is named by its track and album, or by its track numbers when the app has not read the tracks. |
 | Saved data while the server is down, item deleted elsewhere | Age shown, actions off; an item that is gone leaves the screen. | Done | `screens/cached_item_controller.dart`; `artist_screens_test.dart` ("what was saved stays", "an artist found gone"); `test/contract/library_test.dart` | none | |
+| Old or failed reads on the artist and album pages are quiet | A page showing saved data has the dim dot and "Read at 20:04" (spoken "Last read at 20:04", not a live region) at the top and the line "Showing what was saved. Changes are off until it is read again."; a failed re-read adds a cloud icon and the reason in the muted text colour (a polite live region) and a 48 dp Retry. Albums, tracks and history that could not be read say so the same way ("Albums could not be read. Try again.") with their Retry; nothing is in the error colour and no grey strip. Saved data stays, actions stay off. | Done | `packages/modules/lidarr/lib/src/screens/quiet_read.dart`, `artist_detail.dart`, `album_detail.dart`, `detail_parts.dart`; `packages/modules/lidarr/test/widget/quiet_read_history_test.dart`; `docs/decisions/2026-12-24-lidarr-quiet-reads.md` | #837 | `StaleNotice`, `StateScaffold` and `FailureMessage` are unchanged (shared by other screens). A read that failed with nothing saved still shows the full-page message. Widget tests on fakes only; nothing on a phone or with TalkBack. |
 | Accessibility of the screens | The artist page with its album rows, the edit sheet and the artist library (grid, list, overview) at 320 dp and 200% text, in light, dark and true black. | Done | `test/widget/artist_screens_test.dart`; `test/widget/artist_page_test.dart` group the page at 320 dp and twice the text size; `apps/arr_client/test/features/library/manage_artist_test.dart`, `library_artist_test.dart` (`expectAccessibleThroughout`) | none | |
 
 ### Add and discover

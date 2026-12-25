@@ -26,6 +26,7 @@ export 'src/discovery/discovery_logic.dart';
 export 'src/discovery/discovery_shelf.dart';
 export 'src/discovery/discovery_source.dart';
 export 'src/discovery/provider_discovery_source.dart';
+export 'src/discovery/tonight_pick.dart';
 export 'src/instances/auth_kind.dart';
 export 'src/instances/credential.dart';
 export 'src/instances/instance.dart';

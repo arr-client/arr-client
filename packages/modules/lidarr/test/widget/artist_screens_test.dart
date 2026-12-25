@@ -173,7 +173,7 @@ void main() {
 
     await screens.open(tester, _route(screens, albumRef(1)));
 
-    expect(find.textContaining('Saved data from'), findsOneWidget);
+    expect(find.textContaining('Read at'), findsOneWidget);
     expect(find.text('1. Song 1'), findsOneWidget);
     await tester.tap(find.text('1. Song 1'));
     await tester.pumpAndSettle();
@@ -196,7 +196,7 @@ void main() {
     server.always = null;
     await tester.tap(find.byTooltip('Refresh'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Saved data from'), findsNothing);
+    expect(find.textContaining('Read at'), findsNothing);
   });
 
   testWidgets('tracks that cannot be read can be asked for again', (
