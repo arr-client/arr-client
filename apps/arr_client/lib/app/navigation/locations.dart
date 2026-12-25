@@ -22,6 +22,12 @@ const serviceDiscoverPath = 'discover';
 String serviceDiscoverLocation(String instanceId) =>
     '${serviceLocation(instanceId)}/$serviceDiscoverPath';
 
+const serviceDiscoverGenrePath = 'genre';
+
+String serviceDiscoverGenreLocation(String instanceId, String genre) =>
+    '${serviceDiscoverLocation(instanceId)}/$serviceDiscoverGenrePath'
+    '?name=${Uri.encodeQueryComponent(genre)}';
+
 String morePath(MoreEntry entry) => switch (entry) {
   MoreEntry.calendar => 'calendar',
   MoreEntry.wanted => 'wanted',

@@ -251,7 +251,10 @@ void main() {
       await tester.tap(find.text('By series'));
       await tester.pumpAndSettle();
 
-      expect(find.text('The series could not be loaded.'), findsOneWidget);
+      expect(
+        find.textContaining('The series could not be loaded.'),
+        findsOneWidget,
+      );
       expect(_tiles.evaluate().length, 14);
     });
   });
@@ -370,7 +373,7 @@ void main() {
       server.goOffline();
       await screens.open(tester, _route);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Saved data from'), findsOneWidget);
+      expect(find.textContaining('Read at'), findsOneWidget);
       expect(_cover(12), findsOneWidget);
 
       final button = tester.widget<PopupMenuButton<Object?>>(

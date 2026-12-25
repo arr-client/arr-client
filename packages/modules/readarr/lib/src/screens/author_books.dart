@@ -60,8 +60,11 @@ class AuthorBooks extends ConsumerWidget {
         return part([LinearProgressIndicator(semanticsLabel: strings.books)]);
       case ViewError(:final failure):
         return part([
-          Text(failureMessage(context, failure)),
-          TextButton(onPressed: onRetry, child: Text(strings.retryBooks)),
+          QuietReadFailure(
+            failure: failure,
+            onRetry: onRetry,
+            retryLabel: strings.retryBooks,
+          ),
         ]);
       case ViewData(:final value) when value.isEmpty:
         return part([Text(strings.noBooks)]);
@@ -147,11 +150,11 @@ class AuthorBooks extends ConsumerWidget {
       case Err(:final error) when !series.isLoading:
         return [
           part([
-            Text(strings.seriesFailed),
-            Text(failureMessage(context, error)),
-            TextButton(
-              onPressed: () => ref.invalidate(seriesProvider(key)),
-              child: Text(strings.retrySeries),
+            QuietReadFailure(
+              failure: error,
+              heading: strings.seriesFailed,
+              onRetry: () => ref.invalidate(seriesProvider(key)),
+              retryLabel: strings.retrySeries,
             ),
             const SizedBox(height: 8),
           ]),

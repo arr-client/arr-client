@@ -200,7 +200,10 @@ void main() {
       await tester.tap(find.text('By series'));
       await tester.pumpAndSettle();
 
-      expect(find.text('The series could not be loaded.'), findsOneWidget);
+      expect(
+        find.textContaining('The series could not be loaded.'),
+        findsOneWidget,
+      );
       expect(find.text(_title(server, 11)), findsOneWidget);
 
       server.overrides.remove('series');

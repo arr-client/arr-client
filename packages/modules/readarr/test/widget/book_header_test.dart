@@ -412,7 +412,7 @@ void main() {
         screens.harness.library.detailRoute(bookRef(1)),
       );
 
-      expect(find.textContaining('Saved data from'), findsOneWidget);
+      expect(find.textContaining('Read at'), findsOneWidget);
       expect(tester.widget<FilledButton>(_search).onPressed, isNull);
       expect(tester.widget<FilledButton>(_automatic).onPressed, isNull);
       expect(server.writes, isEmpty);

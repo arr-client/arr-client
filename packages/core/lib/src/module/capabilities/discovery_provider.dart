@@ -33,5 +33,9 @@ abstract interface class DiscoveryProvider implements Capability {
 
   ModuleRoute entryRoute();
 
+  ModuleRoute categoryRoute(DiscoveryCategory category);
+
+  ModuleRoute facetRoute(DiscoveryMediaType mediaType, DiscoveryFacet facet);
+
   ModuleRoute detailRoute(DiscoveryTitle title);
 }

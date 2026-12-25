@@ -356,6 +356,28 @@ void main() {
 
     expect(find.textContaining('Fantasy'), findsNothing);
     expect(find.text('Next in your series'), findsOneWidget);
+
+    final removed = library.items;
+    library.items = [
+      ...removed,
+      bookOf(
+        400,
+        instanceId: removed.first.ref.instanceId,
+        author: 8,
+        title: 'Fantasy Returns',
+        genres: ['Fantasy'],
+      ),
+    ];
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fantasy, 1'), findsOneWidget);
+    expect(find.text('Fantasy, 1 books'), findsNothing);
+    expect(find.text('Fantasy, 1 book'), findsNothing);
+    expect(
+      tester.getSemantics(find.text('Fantasy, 1')),
+      isSemantics(hasExpandedState: true, isExpanded: false),
+    );
     semantics.dispose();
     await finish(tester, home);
   });
@@ -922,6 +944,44 @@ void main() {
           find.textContaining('A Very Long Title', skipOffstage: false),
         );
         expectTextFits(find.text('Next in your series'));
+      }
+      await expectAccessibleThroughout(tester, scrollable: _scrollable);
+      semantics.dispose();
+      await finish(tester, home);
+    });
+
+    testWidgets('the saved copy line fits 320 dp from 100% to 300% text, '
+        '$name', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final semantics = tester.ensureSemantics();
+      final home = await openDiscover(
+        tester,
+        size: const Size(320, 1400),
+        trueBlack: black,
+        library: (id) {
+          final library = _library(id);
+          library
+            ..cached = Cached([
+              ...library.items,
+            ], fetchedAt: DateTime.utc(2026, 11, 24, 8, 30))
+            ..failure = const Unreachable();
+          return library;
+        },
+      );
+
+      for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(tester.takeException(), isNull);
+        final line = find.textContaining('Search and Monitor are off');
+        expect(line, findsOneWidget);
+        expectTextFits(line);
       }
       await expectAccessibleThroughout(tester, scrollable: _scrollable);
       semantics.dispose();

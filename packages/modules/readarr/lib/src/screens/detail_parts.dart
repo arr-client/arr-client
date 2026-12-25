@@ -259,9 +259,12 @@ class HistorySection extends StatelessWidget {
               ),
           ],
           Err(:final error) when !isLoading => [
-            Text(strings.historyFailed),
-            Text(failureMessage(context, error)),
-            TextButton(onPressed: onRetry, child: Text(strings.retryHistory)),
+            QuietReadFailure(
+              failure: error,
+              heading: strings.historyFailed,
+              onRetry: onRetry,
+              retryLabel: strings.retryHistory,
+            ),
           ],
           _ => [LinearProgressIndicator(semanticsLabel: strings.history)],
         },

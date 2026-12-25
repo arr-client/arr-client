@@ -73,6 +73,7 @@ class AuthorScreen extends ConsumerWidget {
         body: StateScaffold<Author>(
           state: shown,
           itemId: item,
+          quietStale: true,
           onRetry: () => unawaited(refresh()),
           builder: (context, author, {required isStale}) => _AuthorBody(
             sources: sources,

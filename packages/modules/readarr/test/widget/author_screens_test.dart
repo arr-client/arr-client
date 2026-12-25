@@ -153,7 +153,7 @@ void main() {
 
     await screens.open(tester, _route(screens, bookRef(8)));
 
-    expect(find.textContaining('Saved data from'), findsOneWidget);
+    expect(find.textContaining('Read at'), findsOneWidget);
     expect(find.text('Digital'), findsOneWidget);
     expect(find.text('Retry files'), findsOneWidget);
     expect(find.byTooltip('Delete the file 40.epub'), findsNothing);
@@ -165,7 +165,7 @@ void main() {
     server.always = null;
     await tester.tap(find.byTooltip('Refresh'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Saved data from'), findsNothing);
+    expect(find.textContaining('Read at'), findsNothing);
     expect(find.text(filePath), findsOneWidget);
   });
 
@@ -178,7 +178,7 @@ void main() {
     await tester.tap(find.byTooltip('Refresh'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Saved data from'), findsOneWidget);
+    expect(find.textContaining('Read at'), findsOneWidget);
     expect(
       tester
           .widget<IconButton>(

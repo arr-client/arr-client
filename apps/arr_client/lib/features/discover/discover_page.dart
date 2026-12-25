@@ -18,6 +18,7 @@ import 'book_discover_page.dart';
 import 'discover_card.dart';
 import 'discover_data.dart';
 import 'discover_facets.dart';
+import 'music_discover_page.dart';
 
 class DiscoverPage extends ConsumerWidget {
   const DiscoverPage({required this.instanceId, super.key});
@@ -26,6 +27,14 @@ class DiscoverPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final music = ref.watch(
+      scopeProvider.select(
+        (scope) =>
+            scope?.instance(instanceId)?.module.descriptor.category ==
+            ModuleCategory.music,
+      ),
+    );
+    if (music) return MusicDiscoverPage(instanceId: instanceId);
     final strings = AppLocalizations.of(context);
     final books = ref.watch(
       scopeProvider.select(
