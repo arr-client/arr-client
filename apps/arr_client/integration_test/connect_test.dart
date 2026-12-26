@@ -51,7 +51,7 @@ void main() {
     );
     await app.waitFor(library);
     expect(activity, findsOneWidget);
-    expect(discover, findsNothing);
+    expect(discover, findsOneWidget);
     expect(find.byTooltip(strings.search), findsOneWidget);
     await app.goTo(strings.navLibrary);
     await app.waitFor(find.text('Example Movie'));
@@ -82,7 +82,7 @@ void main() {
     );
     expect(library, findsOneWidget);
     expect(activity, findsOneWidget);
-    expect(discover, findsNothing);
+    expect(discover, findsOneWidget);
 
     await app.serviceAction('Sonarr', strings.serviceDisable);
     await app.waitFor(find.text(strings.serviceDisabled));
