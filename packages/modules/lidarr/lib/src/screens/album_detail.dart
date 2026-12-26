@@ -67,9 +67,11 @@ class AlbumScreen extends ConsumerWidget {
             ),
           _ => null,
         },
-        body: QuietReadScaffold<Album>(
+        body: StateScaffold<Album>(
           state: shown,
           itemId: item,
+          quietStale: true,
+          quietHeadingOf: quietPageHeading,
           onRetry: () => unawaited(refresh()),
           builder: (context, album, {required isStale}) => _AlbumBody(
             sources: sources,
@@ -276,8 +278,8 @@ class _AlbumBody extends ConsumerWidget {
       case ViewError(:final failure):
         return [
           part([
-            QuietFailure(
-              lead: strings.tracksNotRead,
+            QuietReadFailure(
+              heading: quietHeading(strings, failure, strings.tracksNotRead),
               failure: failure,
               retryLabel: strings.retryTracks,
               onRetry: onRetry,

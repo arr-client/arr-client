@@ -71,8 +71,14 @@ Future<Screens> _offline(
   return screens;
 }
 
-Color _iconColor(WidgetTester tester) =>
-    tester.widget<Icon>(find.byIcon(Icons.cloud_off)).color!;
+Color _iconColor(WidgetTester tester) => tester
+    .widget<Icon>(
+      find.descendant(
+        of: find.byType(QuietReadFailure),
+        matching: find.byType(Icon),
+      ),
+    )
+    .color!;
 
 void main() {
   for (final isArtist in [true, false]) {
@@ -89,12 +95,10 @@ void main() {
         expect(find.textContaining('Read at'), findsOneWidget);
         expect(find.textContaining('Saved data from'), findsNothing);
         expect(
-          find.text(
-            'Showing what was saved. Changes are off until it is read again.',
-          ),
+          find.text('Changes and searches wait until this is read again.'),
           findsOneWidget,
         );
-        expect(find.text(_pageLine), findsOneWidget);
+        expect(find.textContaining(_pageLine), findsOneWidget);
         expect(find.byType(LinearProgressIndicator), findsNothing);
         handle.dispose();
       });
@@ -113,12 +117,15 @@ void main() {
         );
         expect(line.flagsCollection.isLiveRegion, isTrue);
 
-        final context = tester.element(find.text(_pageLine));
+        final context = tester.element(find.textContaining(_pageLine));
         final muted = CinemaColors.of(context).textMuted;
         final error = Theme.of(context).colorScheme.error;
         expect(_iconColor(tester), muted);
         expect(_iconColor(tester), isNot(error));
-        expect(tester.widget<Text>(find.text(_pageLine)).style?.color, muted);
+        expect(
+          tester.widget<Text>(find.textContaining(_pageLine)).style?.color,
+          muted,
+        );
         handle.dispose();
       });
 
@@ -138,7 +145,7 @@ void main() {
         await tester.tap(retry);
         await tester.pumpAndSettle();
 
-        expect(find.text(_pageLine), findsNothing);
+        expect(find.textContaining(_pageLine), findsNothing);
         expect(find.bySemanticsLabel(RegExp(_stamp)), findsNothing);
       });
 
@@ -146,7 +153,7 @@ void main() {
         final spy = _Spy(allowed: false);
         await _offline(tester, ref(), artwork: spy, artworkOff: true);
 
-        expect(find.text(_pageLine), findsOneWidget);
+        expect(find.textContaining(_pageLine), findsOneWidget);
         expect(spy.given, isEmpty);
       });
 
@@ -162,9 +169,9 @@ void main() {
               trueBlack: trueBlack,
             );
 
-            expectTextFits(find.text(_pageLine));
+            expectTextFits(find.textContaining(_pageLine));
             expectTextFits(find.textContaining('Read at'));
-            expect(find.text(_pageLine), findsOneWidget);
+            expect(find.textContaining(_pageLine), findsOneWidget);
             await expectAccessibleThroughout(
               tester,
               bothThemes: !trueBlack,
@@ -218,8 +225,8 @@ void main() {
             final handle = tester.ensureSemantics();
             await _offline(tester, ref(), answer: _failing(failure));
 
-            expect(find.text(lead), findsOneWidget);
-            expect(find.text(_plainLine), findsNothing);
+            expect(find.textContaining(lead), findsOneWidget);
+            expect(find.textContaining(_plainLine), findsNothing);
             if (reason.isNotEmpty) {
               expect(find.textContaining(reason), findsWidgets);
             }
@@ -227,10 +234,10 @@ void main() {
               find.bySemanticsLabel(RegExp('^${RegExp.escape(lead)}')),
             );
             expect(line.flagsCollection.isLiveRegion, isTrue);
-            final context = tester.element(find.text(lead));
+            final context = tester.element(find.textContaining(lead));
             expect(_iconColor(tester), CinemaColors.of(context).textMuted);
             expect(
-              tester.widget<Text>(find.text(lead)).style?.color,
+              tester.widget<Text>(find.textContaining(lead)).style?.color,
               CinemaColors.of(context).textMuted,
             );
             expect(
@@ -251,9 +258,9 @@ void main() {
             answer: FakeLidarr.body('{}', status: 500),
           );
 
-          expect(find.text(_plainLine), findsOneWidget);
-          expect(find.text(_pageLine), findsNothing);
-          expect(find.text(_signInLine), findsNothing);
+          expect(find.textContaining(_plainLine), findsOneWidget);
+          expect(find.textContaining(_pageLine), findsNothing);
+          expect(find.textContaining(_signInLine), findsNothing);
         });
       },
     );
@@ -293,13 +300,16 @@ void main() {
           final screens = Screens(server: server);
           await screens.open(tester, screens.harness.library.detailRoute(ref));
 
-          expect(find.text(lead), findsOneWidget);
-          expect(find.text(_plainLine), findsNothing);
+          expect(find.textContaining(lead), findsOneWidget);
+          expect(find.textContaining(_plainLine), findsNothing);
           expect(find.textContaining(reason), findsWidgets);
-          final context = tester.element(find.text(lead));
+          final context = tester.element(find.textContaining(lead));
           final muted = CinemaColors.of(context).textMuted;
           expect(_iconColor(tester), muted);
-          expect(tester.widget<Text>(find.text(lead)).style?.color, muted);
+          expect(
+            tester.widget<Text>(find.textContaining(lead)).style?.color,
+            muted,
+          );
           final line = tester.getSemantics(
             find.bySemanticsLabel(RegExp(RegExp.escape(lead))),
           );
@@ -325,9 +335,12 @@ void main() {
         screens.harness.library.detailRoute(artistRef(1)),
       );
 
-      expect(find.text('Albums could not be read. Try again.'), findsOneWidget);
+      expect(
+        find.textContaining('Albums could not be read. Try again.'),
+        findsOneWidget,
+      );
       expect(find.textContaining('The server reported error 500'), findsOne);
-      final context = tester.element(find.byIcon(Icons.cloud_off));
+      final context = tester.element(find.byType(QuietReadFailure));
       expect(_iconColor(tester), CinemaColors.of(context).textMuted);
       final retry = find.widgetWithText(TextButton, 'Retry albums');
       expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
@@ -336,7 +349,10 @@ void main() {
       await tester.tap(retry);
       await tester.pumpAndSettle();
 
-      expect(find.text('Albums could not be read. Try again.'), findsNothing);
+      expect(
+        find.textContaining('Albums could not be read. Try again.'),
+        findsNothing,
+      );
       expect(find.text('First'), findsOneWidget);
     });
 
@@ -352,8 +368,11 @@ void main() {
         screens.harness.library.detailRoute(albumRef(1)),
       );
 
-      expect(find.text('Tracks could not be read. Try again.'), findsOneWidget);
-      final context = tester.element(find.byIcon(Icons.cloud_off).first);
+      expect(
+        find.textContaining('Tracks could not be read. Try again.'),
+        findsOneWidget,
+      );
+      final context = tester.element(find.byType(QuietReadFailure).first);
       expect(_iconColor(tester), CinemaColors.of(context).textMuted);
       final retry = find.widgetWithText(TextButton, 'Retry tracks');
       expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
@@ -362,7 +381,10 @@ void main() {
       await tester.tap(retry);
       await tester.pumpAndSettle();
 
-      expect(find.text('Tracks could not be read. Try again.'), findsNothing);
+      expect(
+        find.textContaining('Tracks could not be read. Try again.'),
+        findsNothing,
+      );
       expect(find.text('1. Song 1'), findsOneWidget);
     });
 
@@ -384,10 +406,10 @@ void main() {
           );
 
           expect(
-            find.text('History could not be read. Try again.'),
+            find.textContaining('History could not be read. Try again.'),
             findsOneWidget,
           );
-          final context = tester.element(find.byIcon(Icons.cloud_off));
+          final context = tester.element(find.byType(QuietReadFailure));
           expect(_iconColor(tester), CinemaColors.of(context).textMuted);
           final retry = find.widgetWithText(TextButton, 'Retry history');
           expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
@@ -397,7 +419,7 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            find.text('History could not be read. Try again.'),
+            find.textContaining('History could not be read. Try again.'),
             findsNothing,
           );
         },
@@ -444,8 +466,8 @@ void main() {
               textScale: scale,
             );
 
-            await scrollTo(tester, find.text(line));
-            expectTextFits(find.text(line));
+            await scrollTo(tester, find.textContaining(line));
+            expectTextFits(find.textContaining(line));
             await expectAccessibleThroughout(
               tester,
               bothThemes: !trueBlack,

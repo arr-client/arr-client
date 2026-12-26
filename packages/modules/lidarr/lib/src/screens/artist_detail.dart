@@ -74,9 +74,11 @@ class ArtistScreen extends ConsumerWidget {
             ),
           _ => null,
         },
-        body: QuietReadScaffold<Artist>(
+        body: StateScaffold<Artist>(
           state: shown,
           itemId: item,
+          quietStale: true,
+          quietHeadingOf: quietPageHeading,
           onRetry: () => unawaited(refresh()),
           builder: (context, artist, {required isStale}) => _ArtistBody(
             sources: sources,
@@ -225,8 +227,8 @@ class _ArtistBody extends ConsumerWidget {
       case ViewError(:final failure):
         return [
           part([
-            QuietFailure(
-              lead: strings.albumsNotRead,
+            QuietReadFailure(
+              heading: quietHeading(strings, failure, strings.albumsNotRead),
               failure: failure,
               retryLabel: strings.retryAlbums,
               onRetry: onRetry,

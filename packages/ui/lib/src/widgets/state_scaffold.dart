@@ -20,10 +20,14 @@ class StateScaffold<T> extends StatelessWidget {
     this.itemId,
     this.onGone,
     this.quietStale = false,
+    this.quietHeadingOf,
     super.key,
   }) : assert(onGone == null || itemId != null);
 
   final bool quietStale;
+
+  final String Function(BuildContext context, ServiceFailure failure)?
+  quietHeadingOf;
 
   final ViewState<T> state;
 
@@ -96,6 +100,7 @@ class StateScaffold<T> extends StatelessWidget {
                             onRetry: onRetry,
                             actionsOff: true,
                             padded: true,
+                            headingOf: quietHeadingOf,
                           )
                         : StaleNotice(staleness: staleness, onRetry: onRetry),
                   ),
