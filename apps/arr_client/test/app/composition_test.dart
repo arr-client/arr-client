@@ -125,9 +125,11 @@ void main() {
     expect(navigation.destinations, [
       AppDestination.home,
       AppDestination.library,
+      AppDestination.discover,
       AppDestination.activity,
       AppDestination.more,
     ]);
+    expect(navigation.discoverTabs, [DiscoverTab.browse]);
     expect(navigation.libraryTabs, LibraryTab.values);
     expect(
       navigation.moreEntries,

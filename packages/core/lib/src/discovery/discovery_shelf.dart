@@ -71,6 +71,7 @@ final class DiscoveryEntry {
     this.tvdbId,
     this.year,
     this.poster,
+    this.rating,
     this.becauseOf = const [],
     this.requested = false,
   });
@@ -87,6 +88,8 @@ final class DiscoveryEntry {
 
   final MediaImage? poster;
 
+  final double? rating;
+
   final List<String> becauseOf;
 
   final bool requested;
@@ -98,6 +101,7 @@ final class DiscoveryEntry {
     tvdbId: tvdbId,
     year: year,
     poster: poster,
+    rating: rating,
     becauseOf: titles,
     requested: requested,
   );

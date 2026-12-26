@@ -287,8 +287,8 @@ class HistorySection extends StatelessWidget {
               ),
           ],
           Err(:final error) when !isLoading => [
-            QuietFailure(
-              lead: strings.historyFailed,
+            QuietReadFailure(
+              heading: quietHeading(strings, error, strings.historyFailed),
               failure: error,
               retryLabel: strings.retryHistory,
               onRetry: onRetry,

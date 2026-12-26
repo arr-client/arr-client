@@ -11,7 +11,12 @@ best-effort basis; add them as Seerr (see
   and Upcoming series, up to 20 titles each. A row is read only when you scroll near it. Each poster says in words,
   with an icon, **Available**, **Partly available** or **Requested** where Seerr says so, and under the title
   its kind and year (on the upcoming rows, the day it comes out). Tap a poster for its title page, where the
-  **Request** button is; **See all** opens the full list of that row. Below the rows are tiles for movie genres,
+  **Request** button is; **See all** opens the full list of that row. A poster shows a star and the vote average
+  out of 10 in a corner (and a screen reader says "Rated 7.2 out of 10") only where people have voted; a title
+  nobody voted on shows nothing, and the title page says the same number under the name. When your profile has
+  a Radarr or a Sonarr, the second row is **Because you have these movies** (or **series**): titles Seerr
+  recommends from the titles in your library, the most recommended first, each saying which of yours it follows;
+  what you already have is left out, and the row is left out when your library has nothing to base it on. Below the rows are tiles for movie genres,
   series genres, studios and networks; a tile opens the list of that genre, studio or network. While a row is
   read for the first time grey blocks stand in for the posters and the row says it is loading; a row that cannot
   be read says so with **Retry** and the other rows stay; a row that was read before and fails again keeps its
