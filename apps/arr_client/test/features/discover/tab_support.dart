@@ -190,6 +190,7 @@ class TabHarness {
     Set<ServicePermission> permissions = browsing,
     Size size = const Size(400, 3200),
     void Function(TabSeerr seerr)? seed,
+    List<FakeModule> extra = const [],
   }) async {
     tester.view
       ..physicalSize = size
@@ -199,7 +200,7 @@ class TabHarness {
     final seerr = TabSeerr();
     seed?.call(seerr);
     final module = _SeerrModule(seerr, permissions);
-    final app = await TestApp.start(tester, modules: [module]);
+    final app = await TestApp.start(tester, modules: [module, ...extra]);
     final id = await app.add(module, 'Seerr');
     final router = createRouter(app.services.modules);
     addTearDown(router.dispose);

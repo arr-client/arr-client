@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,6 +52,7 @@ Future<MusicOpened> _openTab(
   bool artwork = true,
   bool trueBlack = false,
   ArtworkSpy? spy,
+  Completer<void>? gate,
   void Function(MusicOpened opened)? seed,
 }) async {
   final opened = await openMusicDiscover(
@@ -61,8 +64,9 @@ Future<MusicOpened> _openTab(
     seed: seed ?? _seed,
     shortcut: false,
   );
+  opened.library.gate = gate;
   await tester.tap(_destination('Discover'));
-  await tester.pumpAndSettle();
+  if (gate == null) await tester.pumpAndSettle();
   await tester.pump(const Duration(milliseconds: 100));
   return opened;
 }
@@ -168,6 +172,24 @@ void main() {
     expect(spy.served, isEmpty);
     expect(find.byType(Image, skipOffstage: false), findsNothing);
     expect(find.byType(ArtworkPlaceholder), findsWidgets);
+    await finishMusic(tester, opened);
+  });
+
+  testWidgets('while the artists are read the tab says Loading genres and '
+      'shows blocks, then the genres', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final gate = Completer<void>();
+    final opened = await _openTab(tester, gate: gate);
+
+    expect(find.bySemanticsLabel('Loading genres'), findsOneWidget);
+    expect(find.text('Electronic', skipOffstage: false), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('Loading genres'), findsNothing);
+    expect(find.text('Electronic', skipOffstage: false), findsWidgets);
+    semantics.dispose();
     await finishMusic(tester, opened);
   });
 
