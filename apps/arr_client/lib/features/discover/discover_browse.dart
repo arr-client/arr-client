@@ -31,10 +31,12 @@ class DiscoverBrowse extends ConsumerWidget {
         : scope.providers(CapabilityKind.discovery);
     if (sources.isEmpty) {
       final music = musicDiscoverInstanceId(scope);
+      final movies = movieImportListInstanceId(scope);
       final books = bookDiscoverInstanceId(scope);
-      if (music != null || books != null) {
+      if (music != null || movies != null || books != null) {
         return LibraryDiscoverTab(
-          key: ValueKey((music, books)),
+          key: ValueKey((movies, music, books)),
+          moviesId: movies,
           musicId: music,
           booksId: books,
         );

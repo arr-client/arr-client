@@ -11,6 +11,7 @@ import '../../app/support.dart';
 import 'book_discover_support.dart';
 import 'books_discover_tab_test.dart' show booksLibrary;
 import 'music_support.dart';
+import 'support.dart' show FakeSonarrLookup;
 import 'tab_support.dart';
 
 class BooksModule extends FakeModule {
@@ -36,6 +37,39 @@ class BooksModule extends FakeModule {
     );
     final Capability? found = switch (T) {
       const (LibraryProvider) => library,
+      _ => null,
+    };
+    return found as T?;
+  }
+}
+
+class _ImportLists extends FakeSonarrLookup implements ImportListMovies {
+  _ImportLists() {
+    kinds = const {MediaKind.movie};
+  }
+
+  @override
+  ServiceResult<ImportListMovieShelf> importListMovies() async =>
+      const Ok(ImportListMovieShelf(movies: [], inLibrary: 0));
+}
+
+class _FilmsModule extends FakeModule {
+  _FilmsModule()
+    : super(
+        'radarr',
+        offers: const {CapabilityKind.library, CapabilityKind.lookup},
+        category: ModuleCategory.movies,
+        itemKind: MediaKind.movie,
+      );
+
+  final lookup = _ImportLists();
+  final films = FakeLibrary(itemKind: MediaKind.movie);
+
+  @override
+  T? capability<T extends Capability>(InstanceContext context) {
+    final Capability? found = switch (T) {
+      const (LookupProvider) => lookup,
+      const (LibraryProvider) => films,
       _ => null,
     };
     return found as T?;
@@ -94,8 +128,12 @@ Future<TabHarness> _withoutSeerr(
   return home;
 }
 
-Finder get _segmented =>
-    find.byWidgetPredicate((widget) => widget is SegmentedButton);
+Finder get _segmented => find.byWidgetPredicate(
+  (widget) =>
+      widget is ChoiceChip &&
+      widget.label is Text &&
+      const {'Movies', 'Music', 'Books'}.contains((widget.label as Text).data),
+);
 
 Finder _segment(String label) =>
     find.descendant(of: _segmented, matching: find.text(label));
@@ -215,7 +253,7 @@ void main() {
     ];
 
     expect(_navigation(home).discoverTabs, [DiscoverTab.browse]);
-    expect(_segmented, findsOneWidget);
+    expect(_segmented, findsNWidgets(2));
     expect(find.text('Search for an artist to add'), findsOneWidget);
     expect(find.text('Next in your series'), findsNothing);
 
@@ -254,6 +292,37 @@ void main() {
     expect(find.text('Dune Night'), findsWidgets);
     expect(_segmented, findsNothing);
     expect(find.text('Next in your series'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('Radarr, Lidarr and Readarr with no Seerr give a Movies, Music '
+      'and Books choice that opens on Movies', (tester) async {
+    final films = _FilmsModule();
+    final music = _MusicModule();
+    final books = BooksModule();
+    final home = await _withoutSeerr(
+      tester,
+      [films, music, books],
+      [(films, 'Films'), (music, 'Songs'), (books, 'Reads')],
+    );
+
+    expect(_navigation(home).discoverTabs, [DiscoverTab.browse]);
+    expect(_segmented, findsNWidgets(3));
+    expect(find.text('From your import lists'), findsOneWidget);
+
+    await tester.tap(_segment('Books'));
+    await tester.pumpAndSettle();
+    expect(find.text('Next in your series'), findsOneWidget);
+    expect(find.text('From your import lists'), findsNothing);
+
+    await tester.tap(_segment('Music'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search for an artist to add'), findsOneWidget);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 11));
     await home.stop(tester);
   });
 }

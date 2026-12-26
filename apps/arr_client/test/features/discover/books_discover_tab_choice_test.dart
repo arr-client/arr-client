@@ -14,12 +14,13 @@ import 'book_discover_support.dart';
 import 'books_discover_tab_mix_test.dart' show BooksModule;
 import 'music_support.dart';
 
-Finder get _segmented =>
-    find.byWidgetPredicate((widget) => widget is SegmentedButton);
+Finder get _segmented => find
+    .ancestor(of: find.byType(ChoiceChip).first, matching: find.byType(Wrap))
+    .first;
 
 Finder _segment(String label) => find.ancestor(
   of: find.descendant(of: _segmented, matching: find.text(label)),
-  matching: find.byType(TextButton),
+  matching: find.byType(ChoiceChip),
 );
 
 Future<HomeHarness> _open(
