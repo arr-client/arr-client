@@ -45,7 +45,7 @@ void _expectMatches(DiscoveryTitle found, Map<String, Object?> wire) {
   final average = wire['voteAverage'];
   expect(
     found.rating,
-    votes is int && votes > 0 && average is num && average > 0
+    votes is int && votes > 0 && average is num && average > 0 && average <= 10
         ? average.toDouble()
         : isNull,
   );
