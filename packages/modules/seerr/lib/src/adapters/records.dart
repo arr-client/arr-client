@@ -114,6 +114,15 @@ String? _text(Object? value) {
 String titleName(JsonObject object, DiscoveryMediaType type) =>
     requireString(object, type == DiscoveryMediaType.movie ? 'title' : 'name');
 
+double? voteRating(JsonObject object) {
+  final average = object['voteAverage'];
+  final count = object['voteCount'];
+  if (average is! num || count is! int || count <= 0) return null;
+  final value = average.toDouble();
+  if (!value.isFinite || value <= 0 || value > 10) return null;
+  return value;
+}
+
 DiscoveryTitle discoveryTitle(
   JsonObject object,
   DiscoveryMediaType type, {
@@ -144,6 +153,7 @@ DiscoveryTitle discoveryTitle(
         ? int.tryParse(date.substring(0, 4))
         : null,
     releaseDate: _day(date),
+    rating: voteRating(object),
     overview: _text(object['overview']),
     genreIds: [
       if (object['genreIds'] case final List<Object?> ids)

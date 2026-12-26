@@ -41,6 +41,27 @@ bool offersTab(DiscoverTab tab, Set<ServicePermission> permissions) =>
       DiscoverTab.issues => permissions.any(_aboutIssues.contains),
     };
 
+String? musicDiscoverInstanceId(ProfileScope? scope) {
+  if (scope == null) return null;
+  for (final (active, _) in scope.providers(CapabilityKind.library)) {
+    if (active.module.descriptor.category == ModuleCategory.music) {
+      return active.instance.id;
+    }
+  }
+  return null;
+}
+
+String? bookDiscoverInstanceId(ProfileScope? scope) {
+  if (scope == null) return null;
+  for (final (active, library) in scope.providers(CapabilityKind.library)) {
+    if (active.module.descriptor.category == ModuleCategory.books &&
+        library is LibraryShelves) {
+      return active.instance.id;
+    }
+  }
+  return null;
+}
+
 final class Navigation {
   factory Navigation.of(ProfileScope? scope) {
     final offered = scope?.capabilities ?? const <CapabilityKind>{};
@@ -62,7 +83,9 @@ final class Navigation {
         if (kinds.contains(MediaKind.author)) LibraryTab.books,
       ],
       discoverTabs: [
-        if (offered.contains(CapabilityKind.discovery)) ...[
+        if (offered.contains(CapabilityKind.discovery) ||
+            musicDiscoverInstanceId(scope) != null ||
+            bookDiscoverInstanceId(scope) != null) ...[
           DiscoverTab.browse,
           if (offersTab(DiscoverTab.requests, permissions))
             DiscoverTab.requests,

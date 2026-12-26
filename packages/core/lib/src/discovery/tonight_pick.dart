@@ -16,19 +16,22 @@ enum TonightReason {
   stillDownloading,
   addedDaysAgo,
   outThisWeek,
+  bookOutThisWeek,
 }
 
 enum TonightKind {
   all,
   movies,
   series,
-  music;
+  music,
+  books;
 
   bool admits(MediaKind kind) => switch (this) {
     TonightKind.all => true,
     TonightKind.movies => kind == MediaKind.movie,
     TonightKind.series => kind == MediaKind.series || kind == MediaKind.episode,
     TonightKind.music => kind == MediaKind.album,
+    TonightKind.books => kind == MediaKind.book,
   };
 }
 
@@ -78,6 +81,7 @@ extension on TonightReason {
     TonightReason.airedToday ||
     TonightReason.releasesToday ||
     TonightReason.outThisWeek ||
+    TonightReason.bookOutThisWeek ||
     TonightReason.stillDownloading => 3,
     TonightReason.addedDaysAgo => 4,
   };
@@ -89,12 +93,17 @@ const tonightMusicImportDays = 7;
 
 const tonightMusicWeekDays = 7;
 
+const tonightBookImportDays = 1;
+
+const tonightBookWeekDays = 7;
+
 bool _screen(MediaKind kind) =>
     kind == MediaKind.movie ||
     kind == MediaKind.series ||
     kind == MediaKind.episode;
 
-bool _candidate(MediaKind kind) => _screen(kind) || kind == MediaKind.album;
+bool _candidate(MediaKind kind) =>
+    _screen(kind) || kind == MediaKind.album || kind == MediaKind.book;
 
 int _dayNumber(DateTime instant) {
   final local = instant.toLocal();
@@ -121,18 +130,23 @@ List<TonightPick> tonightPicks({
     final ref = event.itemRef;
     final ahead = _dayNumber(event.date) - today;
     final album = ref.kind == MediaKind.album;
-    final inWindow = album
+    final book = ref.kind == MediaKind.book;
+    final weekly = album || book;
+    final inWindow = weekly
         ? ahead >= 0 &&
-              ahead < tonightMusicWeekDays &&
+              ahead < (album ? tonightMusicWeekDays : tonightBookWeekDays) &&
               event.state == ItemState.downloaded
         : _screen(ref.kind) && ahead == 0;
     if (!inWindow) {
       order++;
       continue;
     }
-    if (album) {
+    if (weekly) {
+      final weekReason = album
+          ? TonightReason.outThisWeek
+          : TonightReason.bookOutThisWeek;
       found.add((
-        TonightReason.outThisWeek.tier,
+        weekReason.tier,
         event.date,
         order++,
         TonightPick(
@@ -140,7 +154,7 @@ List<TonightPick> tonightPicks({
           itemRef: ref,
           title: event.groupTitle ?? event.title,
           images: event.images,
-          reason: TonightReason.outThisWeek,
+          reason: weekReason,
           available: true,
           fromImport: false,
         ),
@@ -186,9 +200,11 @@ List<TonightPick> tonightPicks({
       continue;
     }
     final age = today - _dayNumber(item.importedAt);
-    final oldest = ref.kind == MediaKind.album
-        ? tonightMusicImportDays
-        : tonightImportDays;
+    final oldest = switch (ref.kind) {
+      MediaKind.album => tonightMusicImportDays,
+      MediaKind.book => tonightBookImportDays,
+      _ => tonightImportDays,
+    };
     if (age < 0 || age > oldest) {
       order++;
       continue;

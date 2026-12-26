@@ -12,10 +12,13 @@ import '../../app/navigation/destinations.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import 'discover_because_data.dart';
+import 'discover_because_rail.dart';
 import 'discover_facet_tiles.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
 import 'discover_waiting.dart';
+import 'library_discover_tab.dart';
 
 class DiscoverBrowse extends ConsumerWidget {
   const DiscoverBrowse({super.key});
@@ -27,6 +30,15 @@ class DiscoverBrowse extends ConsumerWidget {
         ? const <(ActiveInstance, DiscoveryProvider)>[]
         : scope.providers(CapabilityKind.discovery);
     if (sources.isEmpty) {
+      final music = musicDiscoverInstanceId(scope);
+      final books = bookDiscoverInstanceId(scope);
+      if (music != null || books != null) {
+        return LibraryDiscoverTab(
+          key: ValueKey((music, books)),
+          musicId: music,
+          booksId: books,
+        );
+      }
       return StateMessage(
         icon: Icons.explore_off_outlined,
         message: AppLocalizations.of(context).discoverTabNoSource,
@@ -43,13 +55,23 @@ class DiscoverBrowse extends ConsumerWidget {
     final sections = <Widget>[
       if (canSearch) const _SearchRow(),
       for (final id in approvals) WaitingApprovalLine(instanceId: id),
-      for (final category in discoverRailCategories)
+      for (final category in discoverRailCategories) ...[
         DiscoverCategoryRail(
           key: ValueKey((instanceId, category)),
           instanceId: instanceId,
           provider: provider,
           category: category,
         ),
+        if (category == discoverRailCategories.first)
+          for (final (libraryId, mediaType) in becauseLibraries(scope))
+            DiscoverBecauseRail(
+              key: ValueKey((instanceId, libraryId, mediaType)),
+              discoveryId: instanceId,
+              libraryId: libraryId,
+              mediaType: mediaType,
+              provider: provider,
+            ),
+      ],
       DiscoverGenres(
         instanceId: instanceId,
         provider: provider,

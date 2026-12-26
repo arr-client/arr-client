@@ -135,6 +135,10 @@ class _Title extends ConsumerWidget {
             ),
             heroTag: ('title-poster', title.mediaType, title.tmdbId),
             factLine: titleFacts(strings, title),
+            rating: switch (title.rating) {
+              final rating? => strings.titleRating(rating),
+              null => null,
+            },
             action: _primary(context, offer),
           ),
           TitleFactsBlock(

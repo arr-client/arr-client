@@ -208,6 +208,7 @@ final class ProviderDiscoverySource implements DiscoverySource {
           tvdbId: title.tvdbId,
           year: title.year,
           poster: title.poster,
+          rating: title.rating,
           requested: _requested(title),
         ),
   ];
