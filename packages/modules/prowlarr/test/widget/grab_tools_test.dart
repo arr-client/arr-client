@@ -96,6 +96,7 @@ Future<Harness> _open(
   Size size = const Size(400, 4000),
   double textScale = 1,
   int extra = 0,
+  bool openTools = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -108,6 +109,10 @@ Future<Harness> _open(
   await tester.enterText(find.byType(TextField).first, 'a');
   await tester.testTextInput.receiveAction(TextInputAction.search);
   await tester.pumpAndSettle();
+  if (openTools) {
+    await tester.tap(find.text('Filter and select'));
+    await tester.pumpAndSettle();
+  }
   harness.server.requests.clear();
   return harness;
 }

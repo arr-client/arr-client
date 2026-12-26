@@ -324,6 +324,8 @@
   "@resultFilterWordsClear": {"description": "Button that empties the word filter."},
   "resultProtocolAll": "All protocols",
   "@resultProtocolAll": {"description": "Chip that shows results of every protocol."},
+  "resultToolsToggle": "Filter and select",
+  "@resultToolsToggle": {"description": "Button that shows or hides the result filters and the way to select several results."},
   "resultFilterNote": "These filters only hide results already found. Nothing is asked of Prowlarr.",
   "@resultFilterNote": {"description": "Says the result filters do not search."},
   "swarmDead": "No seeders",

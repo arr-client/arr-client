@@ -72,6 +72,7 @@ Future<Harness> _open(
   double scale = 1,
   double height = 8000,
   List<Map<String, Object?>>? results,
+  bool openTools = true,
 }) async {
   useScreenSize(tester, width, height);
   useTextScale(tester, scale);
@@ -100,6 +101,10 @@ Future<Harness> _open(
   await tester.enterText(find.byType(TextField).first, 'a');
   await tester.testTextInput.receiveAction(TextInputAction.search);
   await tester.pumpAndSettle();
+  if (openTools) {
+    await tester.tap(find.text('Filter and select'));
+    await tester.pumpAndSettle();
+  }
   harness.server.requests.clear();
   return harness;
 }
@@ -777,7 +782,7 @@ void main() {
                 : _categories(5040, 'TV/HD'),
           ),
       ];
-      await _open(tester, height: 640, results: many);
+      await _open(tester, height: 640, results: many, openTools: false);
 
       expect(
         find.byType(ReleaseRow, skipOffstage: false).evaluate().length,
@@ -785,6 +790,8 @@ void main() {
       );
       expect(find.byType(ReleaseRow, skipOffstage: false), findsWidgets);
 
+      await tester.tap(find.text('Filter and select'));
+      await tester.pumpAndSettle();
       await _choose(tester, 'movies');
 
       expect(find.text('150 of 300 results shown'), findsOneWidget);

@@ -19,6 +19,8 @@ final class ResultTools {
 
   final bandsOpen = ValueNotifier(false);
 
+  final toolsOpen = ValueNotifier(false);
+
   void clearFilter() {
     words.clear();
     filter.value = const ResultFilter();
@@ -29,6 +31,7 @@ final class ResultTools {
     words.dispose();
     selection.dispose();
     bandsOpen.dispose();
+    toolsOpen.dispose();
   }
 }
 
@@ -75,98 +78,6 @@ class ResultHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: tools.words,
-          onChanged: (text) =>
-              tools.filter.value = tools.filter.value.withWords(text),
-          autocorrect: false,
-          textInputAction: TextInputAction.done,
-          onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-          decoration: InputDecoration(
-            labelText: strings.resultFilterWords,
-            helperText: strings.resultFilterNote,
-            helperMaxLines: 4,
-            isDense: true,
-            border: const OutlineInputBorder(),
-            suffixIcon: filter.words.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.clear),
-                    tooltip: strings.resultFilterWordsClear,
-                    onPressed: () {
-                      tools.words.clear();
-                      tools.filter.value = filter.withWords('');
-                    },
-                  ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            WrappingChip.choice(
-              label: strings.resultProtocolAll,
-              selected: filter.protocol == null,
-              onSelected: (_) => protocol(null),
-            ),
-            WrappingChip.choice(
-              label: ui.releaseTorrent,
-              selected: filter.protocol == DownloadProtocol.torrent,
-              onSelected: (_) => protocol(DownloadProtocol.torrent),
-            ),
-            WrappingChip.choice(
-              label: ui.releaseUsenet,
-              selected: filter.protocol == DownloadProtocol.usenet,
-              onSelected: (_) => protocol(DownloadProtocol.usenet),
-            ),
-            WrappingChip.choice(
-              label: strings.resultHideDead,
-              selected: filter.hideDead,
-              onSelected: (on) =>
-                  tools.filter.value = filter.withHideDead(hide: on),
-            ),
-          ],
-        ),
-        if (kinds.length > 1 || filter.kind != null) ...[
-          const SizedBox(height: 8),
-          Semantics(
-            container: true,
-            label: strings.resultKindGroup,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                WrappingChip.choice(
-                  key: const ValueKey('result-kind-all'),
-                  label: strings.resultKindAll,
-                  selected: filter.kind == null,
-                  onSelected: (_) => tools.filter.value = filter.withKind(null),
-                ),
-                for (final kind in ResultKind.values)
-                  if (kinds.containsKey(kind) || filter.kind == kind)
-                    WrappingChip.choice(
-                      key: ValueKey('result-kind-${kind.name}'),
-                      label: strings.resultKindChip(
-                        kind.word(strings),
-                        kinds[kind] ?? 0,
-                      ),
-                      semanticsLabel: strings.resultKindSpoken(
-                        kind.word(strings),
-                        kinds[kind] ?? 0,
-                      ),
-                      avatar: ExcludeSemantics(child: Icon(kind.icon)),
-                      selected: filter.kind == kind,
-                      onSelected: (_) =>
-                          tools.filter.value = filter.withKind(kind),
-                    ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(strings.resultKindNote),
-        ],
-        const SizedBox(height: 8),
         Text(
           filter.active
               ? strings.searchCountOf(shown, total)
@@ -177,39 +88,166 @@ class ResultHeader extends StatelessWidget {
             liveRegion: true,
             child: Text(strings.resultDeadHidden(deadHidden)),
           ),
-        if (hasTorrents)
-          ValueListenableBuilder<bool>(
-            valueListenable: tools.bandsOpen,
-            builder: (context, open, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: MergeSemantics(
-                    child: Semantics(
-                      expanded: open,
-                      child: TextButton.icon(
-                        onPressed: () => tools.bandsOpen.value = !open,
-                        icon: Icon(
-                          open ? Icons.expand_less : Icons.expand_more,
-                        ),
-                        label: Text(strings.swarmBandsToggle),
-                      ),
+        ValueListenableBuilder<bool>(
+          valueListenable: tools.toolsOpen,
+          builder: (context, open, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: MergeSemantics(
+                  child: Semantics(
+                    expanded: open,
+                    child: TextButton.icon(
+                      onPressed: () => tools.toolsOpen.value = !open,
+                      icon: Icon(open ? Icons.expand_less : Icons.expand_more),
+                      label: Text(strings.resultToolsToggle),
                     ),
                   ),
                 ),
-                if (open)
-                  Text(
-                    strings.swarmBands(
-                      deadSeeders,
-                      deadSeeders + 1,
-                      fewSeedersMax,
-                      wellSeededMin,
+              ),
+              if (open) ...[
+                TextField(
+                  controller: tools.words,
+                  onChanged: (text) =>
+                      tools.filter.value = tools.filter.value.withWords(text),
+                  autocorrect: false,
+                  textInputAction: TextInputAction.done,
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
+                  decoration: InputDecoration(
+                    labelText: strings.resultFilterWords,
+                    helperText: strings.resultFilterNote,
+                    helperMaxLines: 4,
+                    isDense: true,
+                    border: const OutlineInputBorder(),
+                    suffixIcon: filter.words.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.clear),
+                            tooltip: strings.resultFilterWordsClear,
+                            onPressed: () {
+                              tools.words.clear();
+                              tools.filter.value = filter.withWords('');
+                            },
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    WrappingChip.choice(
+                      label: strings.resultProtocolAll,
+                      selected: filter.protocol == null,
+                      onSelected: (_) => protocol(null),
+                    ),
+                    WrappingChip.choice(
+                      label: ui.releaseTorrent,
+                      selected: filter.protocol == DownloadProtocol.torrent,
+                      onSelected: (_) => protocol(DownloadProtocol.torrent),
+                    ),
+                    WrappingChip.choice(
+                      label: ui.releaseUsenet,
+                      selected: filter.protocol == DownloadProtocol.usenet,
+                      onSelected: (_) => protocol(DownloadProtocol.usenet),
+                    ),
+                    WrappingChip.choice(
+                      label: strings.resultHideDead,
+                      selected: filter.hideDead,
+                      onSelected: (on) =>
+                          tools.filter.value = filter.withHideDead(hide: on),
+                    ),
+                  ],
+                ),
+                if (kinds.length > 1 || filter.kind != null) ...[
+                  const SizedBox(height: 8),
+                  Semantics(
+                    container: true,
+                    label: strings.resultKindGroup,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        WrappingChip.choice(
+                          key: const ValueKey('result-kind-all'),
+                          label: strings.resultKindAll,
+                          selected: filter.kind == null,
+                          onSelected: (_) =>
+                              tools.filter.value = filter.withKind(null),
+                        ),
+                        for (final kind in ResultKind.values)
+                          if (kinds.containsKey(kind) || filter.kind == kind)
+                            WrappingChip.choice(
+                              key: ValueKey('result-kind-${kind.name}'),
+                              label: strings.resultKindChip(
+                                kind.word(strings),
+                                kinds[kind] ?? 0,
+                              ),
+                              semanticsLabel: strings.resultKindSpoken(
+                                kind.word(strings),
+                                kinds[kind] ?? 0,
+                              ),
+                              avatar: ExcludeSemantics(child: Icon(kind.icon)),
+                              selected: filter.kind == kind,
+                              onSelected: (_) =>
+                                  tools.filter.value = filter.withKind(kind),
+                            ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(strings.resultKindNote),
+                ],
+                if (hasTorrents)
+                  ValueListenableBuilder<bool>(
+                    valueListenable: tools.bandsOpen,
+                    builder: (context, open, _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: MergeSemantics(
+                            child: Semantics(
+                              expanded: open,
+                              child: TextButton.icon(
+                                onPressed: () => tools.bandsOpen.value = !open,
+                                icon: Icon(
+                                  open ? Icons.expand_less : Icons.expand_more,
+                                ),
+                                label: Text(strings.swarmBandsToggle),
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (open)
+                          Text(
+                            strings.swarmBands(
+                              deadSeeders,
+                              deadSeeders + 1,
+                              fewSeedersMax,
+                              wellSeededMin,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                if (!selecting)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: onSelectAll == null
+                          ? null
+                          : () => tools.selection.value = const {},
+                      icon: const Icon(Icons.checklist),
+                      label: Text(strings.selectStart),
                     ),
                   ),
               ],
-            ),
+            ],
           ),
+        ),
         if (total > 0 && shown == 0) ...[
           const SizedBox(height: 8),
           Semantics(
@@ -227,19 +265,8 @@ class ResultHeader extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 4),
-        if (!selecting)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: onSelectAll == null
-                  ? null
-                  : () => tools.selection.value = const {},
-              icon: const Icon(Icons.checklist),
-              label: Text(strings.selectStart),
-            ),
-          )
-        else ...[
+        if (selecting) ...[
+          const SizedBox(height: 4),
           _SelectBar(tools: tools, chosen: chosen, onSelectAll: onSelectAll),
           if (hiddenChosen > 0)
             Padding(
