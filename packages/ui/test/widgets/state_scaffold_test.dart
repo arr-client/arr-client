@@ -17,8 +17,12 @@ Widget scaffold(
   Object? itemId = 'alien',
   String? emptyMessage,
   bool quietStale = false,
+  String Function(BuildContext, ServiceFailure)? quietHeadingOf,
+  bool quietRereadBar = true,
 }) => StateScaffold<List<String>>(
   quietStale: quietStale,
+  quietHeadingOf: quietHeadingOf,
+  quietRereadBar: quietRereadBar,
   state: state,
   onRetry: onRetry ?? () {},
   itemId: itemId,
@@ -378,6 +382,45 @@ void main() {
     expect(find.byType(ReadStamp), findsOneWidget);
     expect(find.text('Alien'), findsOneWidget);
     expect(searchEnabled(tester), isFalse);
+  });
+
+  testWidgets('quiet old data leads its failure with the heading asked for', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        scaffold(
+          ViewData(const [
+            'Alien',
+          ], staleness: stale(Duration.zero, const Forbidden())),
+          quietStale: true,
+          quietHeadingOf: (context, failure) =>
+              'Lead for ${failure.runtimeType}',
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Lead for Forbidden\n'), findsOneWidget);
+  });
+
+  testWidgets('quiet old data shows a bar while it reads again unless told not '
+      'to', (tester) async {
+    Future<void> show({required bool bar}) => tester.pumpWidget(
+      testApp(
+        scaffold(
+          ViewData(const ['Alien'], staleness: stale(Duration.zero)),
+          quietStale: true,
+          quietRereadBar: bar,
+        ),
+      ),
+    );
+
+    await show(bar: true);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    await show(bar: false);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(ReadStamp), findsOneWidget);
   });
 
   testWidgets('the shared notice stays for pages that did not ask', (

@@ -119,8 +119,11 @@ rename**, **Preview retag** and **Delete a track file**.
 - [ ] **Old or failed read on the artist and album pages.** Open an artist and an album, go back, stop
   Lidarr (or turn the phone offline) and open them again. Expect at the top a dim dot and "Read at"
   with the time, spoken by TalkBack as "Last read at" and the time without being announced, the line
-  "Showing what was saved. Changes are off until it is read again.", a cloud icon with the reason in
-  grey text (announced once) and a **Retry** of at least 48 dp; no red, no grey strip, the saved
+  "Changes and searches wait until this is read again.", an icon by the kind of failure (a cloud with a
+  line through it when the server does not answer, a lock when the sign-in is rejected, a barred circle
+  when the account may not read it) with the reason in grey text (announced once) and a **Retry** of at
+  least 48 dp at the start edge; while the page is read again with no failure there is no progress bar;
+  no red, no grey strip, the saved
   albums or tracks still shown and the monitor switch, the searches and the edits off. Start Lidarr and
   tap **Retry**: the stamp goes. With only the albums, tracks or history failing, that section says
   "Albums could not be read. Try again." (or the tracks or history) with its own Retry. Themes: [ ], [ ],

@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/ui_localizations.dart';
@@ -15,6 +16,8 @@ class QuietStaleNotice extends StatelessWidget {
     this.source,
     this.actionsOff = false,
     this.padded = false,
+    this.rereadBar = true,
+    this.headingOf,
     this.now,
     super.key,
   });
@@ -28,6 +31,11 @@ class QuietStaleNotice extends StatelessWidget {
   final bool actionsOff;
 
   final bool padded;
+
+  final bool rereadBar;
+
+  final String Function(BuildContext context, ServiceFailure failure)?
+  headingOf;
 
   final DateTime? now;
 
@@ -63,8 +71,12 @@ class QuietStaleNotice extends StatelessWidget {
           ),
         ],
         if (failure != null)
-          QuietReadFailure(failure: failure, onRetry: onRetry)
-        else ...[
+          QuietReadFailure(
+            failure: failure,
+            onRetry: onRetry,
+            heading: headingOf?.call(context, failure),
+          )
+        else if (rereadBar) ...[
           const SizedBox(height: 8),
           LinearProgressIndicator(semanticsLabel: l10n.loading),
         ],

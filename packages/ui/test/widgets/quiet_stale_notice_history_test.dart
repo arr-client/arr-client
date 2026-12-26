@@ -14,8 +14,10 @@ void main() {
     ServiceFailure? failure,
     String? source,
     bool actionsOff = false,
+    bool rereadBar = true,
     VoidCallback? onRetry,
   }) => QuietStaleNotice(
+    rereadBar: rereadBar,
     staleness: Staleness(fetchedAt: readAt, failure: failure),
     onRetry: onRetry ?? () {},
     source: source,
@@ -58,6 +60,13 @@ void main() {
     expect(find.text('Read at 8:04 PM'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(find.text('Retry'), findsNothing);
+  });
+
+  testWidgets('keeps the stamp and no bar when asked for none', (tester) async {
+    await tester.pumpWidget(testApp(notice(rereadBar: false)));
+
+    expect(find.text('Read at 8:04 PM'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
   });
 
   testWidgets('names the part and says why changes wait', (tester) async {
