@@ -13,8 +13,8 @@ import 'books_discover_tab_test.dart' show booksLibrary;
 import 'music_support.dart';
 import 'tab_support.dart';
 
-class _BooksModule extends FakeModule {
-  _BooksModule({this.withShelf = true})
+class BooksModule extends FakeModule {
+  BooksModule({this.withShelf = true})
     : super(
         'readarr',
         offers: const {CapabilityKind.library, CapabilityKind.lookup},
@@ -103,7 +103,7 @@ Finder _segment(String label) =>
 void main() {
   testWidgets('with Seerr and Readarr the tab is the Seerr rails and not the '
       'books rails', (tester) async {
-    final books = _BooksModule();
+    final books = BooksModule();
     final home = await TabHarness.start(
       tester,
       permissions: TabHarness.browsing,
@@ -123,7 +123,7 @@ void main() {
 
   testWidgets('with two Readarr services the tab shows the first in the '
       'order of the profile', (tester) async {
-    final books = _BooksModule();
+    final books = BooksModule();
     final home = await _withoutSeerr(
       tester,
       [books],
@@ -142,7 +142,7 @@ void main() {
   testWidgets('Readarr alone offers Browse and never Requests or Issues', (
     tester,
   ) async {
-    final books = _BooksModule();
+    final books = BooksModule();
     final home = await _withoutSeerr(tester, [books], [(books, 'Alpha')]);
 
     expect(_navigation(home).discoverTabs, [DiscoverTab.browse]);
@@ -153,7 +153,7 @@ void main() {
   testWidgets('a books service that offers no shelf does not offer the tab', (
     tester,
   ) async {
-    final books = _BooksModule(withShelf: false);
+    final books = BooksModule(withShelf: false);
     final home = await _withoutSeerr(tester, [books], [(books, 'Alpha')]);
 
     expect(_navigation(home).discoverTabs, isEmpty);
@@ -166,7 +166,7 @@ void main() {
 
   testWidgets('Seerr without request permissions and Readarr offers Browse '
       'only', (tester) async {
-    final books = _BooksModule();
+    final books = BooksModule();
     final home = await TabHarness.start(
       tester,
       permissions: const {},
@@ -181,7 +181,7 @@ void main() {
 
   testWidgets('Seerr with request and issue permissions, and Readarr, '
       'offers Browse, Requests and Issues', (tester) async {
-    final books = _BooksModule();
+    final books = BooksModule();
     final home = await TabHarness.start(
       tester,
       permissions: const {
@@ -204,7 +204,7 @@ void main() {
   testWidgets('Lidarr and Readarr with no Seerr open on Music and reach '
       'Books from a choice', (tester) async {
     final music = _MusicModule();
-    final books = _BooksModule();
+    final books = BooksModule();
     final home = await _withoutSeerr(
       tester,
       [music, books],
@@ -240,7 +240,7 @@ void main() {
   testWidgets('Lidarr and Readarr with Seerr stay the Seerr rails with no '
       'choice', (tester) async {
     final music = _MusicModule();
-    final books = _BooksModule();
+    final books = BooksModule();
     final home = await TabHarness.start(
       tester,
       permissions: TabHarness.browsing,
