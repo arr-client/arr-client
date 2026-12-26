@@ -100,7 +100,7 @@ void main() {
     await home.pump(tester);
 
     expect(find.text('Your services'), findsOneWidget);
-    expect(find.text('Nothing to show yet'), findsOneWidget);
+    expect(find.text('A quiet day'), findsOneWidget);
     for (final absent in [
       'Health',
       'Disk space',
