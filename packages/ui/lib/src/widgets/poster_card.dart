@@ -29,6 +29,7 @@ class PosterCard extends StatelessWidget {
     this.chip,
     this.rating,
     this.onTap,
+    this.hint,
     this.index,
     this.count,
     this.square = false,
@@ -54,6 +55,8 @@ class PosterCard extends StatelessWidget {
   final double? rating;
 
   final VoidCallback? onTap;
+
+  final String? hint;
 
   final int? index;
 
@@ -124,6 +127,7 @@ class PosterCard extends StatelessWidget {
         container: true,
         button: onTap != null,
         label: _label(context),
+        hint: hint,
         onTap: onTap,
         excludeSemantics: true,
         child: InkWell(

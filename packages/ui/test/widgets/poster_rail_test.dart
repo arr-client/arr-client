@@ -469,4 +469,69 @@ void main() {
       await expectAccessible(tester);
     });
   });
+
+  double listHeight(WidgetTester tester) => tester
+      .getSize(
+        find
+            .ancestor(
+              of: find.byType(ListView),
+              matching: find.byType(SizedBox),
+            )
+            .first,
+      )
+      .height;
+
+  Widget extras({String? note, double? extraHeight}) => PosterRail(
+    title: 'Missed it?',
+    itemCount: 2,
+    note: note,
+    extraHeight: extraHeight ?? 0,
+    itemBuilder: (context, index, width) => SizedBox(width: width),
+  );
+
+  testWidgets('a note shows under the heading', (tester) async {
+    useScreenSize(tester, narrowWidth);
+    await tester.pumpWidget(_page(extras(note: 'Popular and trending')));
+    expect(find.text('Popular and trending'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Popular and trending')).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('Missed it?')).dy),
+    );
+  });
+
+  testWidgets('without a note nothing extra is built', (tester) async {
+    useScreenSize(tester, narrowWidth);
+    await tester.pumpWidget(_page(extras()));
+    final heading = tester.getSize(find.text('Missed it?').first).height;
+    final column = find.ancestor(
+      of: find.text('Missed it?'),
+      matching: find.byType(Column),
+    );
+    expect(
+      tester.getSize(column.first).height,
+      moreOrLessEquals(heading, epsilon: 1),
+    );
+    expect(
+      find.descendant(of: column.first, matching: find.byType(Text)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('extra height makes the list exactly that much taller', (
+    tester,
+  ) async {
+    useScreenSize(tester, narrowWidth);
+    await tester.pumpWidget(_page(extras()));
+    final plain = listHeight(tester);
+    await tester.pumpWidget(_page(extras(extraHeight: 48)));
+    expect(listHeight(tester), plain + 48);
+  });
+
+  testWidgets('the default leaves the list height unchanged', (tester) async {
+    useScreenSize(tester, narrowWidth);
+    await tester.pumpWidget(_page(extras()));
+    final width = PosterCard.widthFor(narrowWidth);
+    final context = tester.element(find.byType(PosterRail));
+    expect(listHeight(tester), PosterCard.heightFor(context, width: width));
+  });
 }
