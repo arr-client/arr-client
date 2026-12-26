@@ -170,4 +170,27 @@ void main() {
       expect(albumFilterCounts(const [], now: _now).values.toSet(), {0});
     });
   });
+
+  group('the state a calendar album carries', () {
+    ItemState stateOf({required bool monitored, required int files}) =>
+        albumState(
+          {
+            'monitored': monitored,
+            'releaseDate': DateTime.utc(2026, 12, 15).toIso8601String(),
+            'statistics': {'trackFileCount': files, 'trackCount': 10},
+          },
+          queue: QueueEffect.none,
+          now: _now,
+        );
+
+    test('an unmonitored album with every track on disk is downloaded', () {
+      expect(stateOf(monitored: false, files: 10), ItemState.downloaded);
+    });
+
+    test('an unmonitored album without every track stays unmonitored or '
+        'partial', () {
+      expect(stateOf(monitored: false, files: 0), ItemState.unmonitored);
+      expect(stateOf(monitored: false, files: 4), ItemState.partial);
+    });
+  });
 }
