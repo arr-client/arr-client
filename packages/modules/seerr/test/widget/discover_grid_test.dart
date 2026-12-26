@@ -608,6 +608,7 @@ void main() {
       await _open(tester, _server(page: _page(vote: rated)));
       final label = tester.getSemantics(_tile(_looks[3].title)).label;
       expect(label, contains('8.1 out of 10'));
+      expect(label, isNot(contains(String.fromCharCode(Icons.star.codePoint))));
       expect(label.indexOf('8.1 out of 10'), lessThan(label.indexOf('Not')));
       handle.dispose();
     });
@@ -715,6 +716,67 @@ void main() {
           }
         });
       }
+    }
+  });
+
+  group('Discover grid caption height with the rating', () {
+    const tenOutOfTen = {'voteAverage': 10, 'voteCount': 9000};
+
+    final fullest = <(String, Map<String, Object?>)>[
+      ('Partly Both', {'id': 21, 'status': 4, 'status4k': 4}),
+      (
+        'Waiting Both',
+        {
+          'id': 22,
+          'status': 2,
+          'status4k': 2,
+          'requests': [
+            {'id': 1, 'status': 1, 'is4k': false},
+            {'id': 2, 'status': 1, 'is4k': true},
+          ],
+        },
+      ),
+      ('Available Both', {'id': 23, 'status': 5, 'status4k': 5}),
+      ('Processing Both', {'id': 24, 'status': 3, 'status4k': 3}),
+    ];
+
+    Map<String, Object?> onlyTheLast() {
+      final results = [
+        for (final (index, (title, info)) in fullest.indexed)
+          {..._entry(100 + index, title, info), ...tenOutOfTen},
+      ];
+      return {
+        'page': 1,
+        'totalPages': 1,
+        'totalResults': results.length,
+        'results': results,
+      };
+    }
+
+    for (final scale in [1.0, 1.15, 1.3, 1.5, 2.0, 2.5, 3.0]) {
+      testWidgets('keeps tiles with the fullest chips whole at 320 dp, '
+          '${scale * 100}% text', (tester) async {
+        await _open(
+          tester,
+          _server(page: onlyTheLast()),
+          size: const Size(320, 12000),
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull);
+        for (final (title, _) in fullest) {
+          final facts = find.descendant(
+            of: _tile(title),
+            matching: find.textContaining('out of 10', findRichText: true),
+          );
+          expectCaptionFits(facts);
+          final cell = tester.getRect(_tile(title));
+          expect(
+            tester.getRect(facts).bottom,
+            lessThanOrEqualTo(cell.bottom + 0.5),
+            reason: title,
+          );
+        }
+      });
     }
   });
 

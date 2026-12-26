@@ -272,10 +272,10 @@ void main() {
         tester,
         _upcoming(answer: voted({'voteAverage': 8.14, 'voteCount': 90})),
       );
-      expect(
-        tester.getSemantics(find.text(name)).label,
-        contains('8.1 out of 10'),
-      );
+      final label = tester.getSemantics(find.text(name)).label;
+      expect(label, contains('8.1 out of 10'));
+      expect(label, isNot(contains(star)));
+      expect(label, contains('Movie · 2026 ·'));
       handle.dispose();
     });
 
