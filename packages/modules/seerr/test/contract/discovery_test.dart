@@ -85,10 +85,7 @@ void main() {
 
     test('reads a rating only where people voted', () async {
       final http = FakeSeerr()
-        ..set(
-          'GET api/v1/discover/trending',
-          ok(fixture('discover_trending')),
-        );
+        ..set('GET api/v1/discover/trending', ok(fixture('discover_trending')));
 
       final page = valueOf(
         await discovery(http).discover(DiscoveryCategory.trending),

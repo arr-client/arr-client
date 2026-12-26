@@ -16,6 +16,7 @@ DiscoveryTitle _title(
   int? year,
   Availability availability = Availability.unknown,
   RequestStatus? requestStatus,
+  double? rating,
 }) => DiscoveryTitle(
   tmdbId: id,
   mediaType: type,
@@ -25,6 +26,7 @@ DiscoveryTitle _title(
   availability: availability,
   availability4k: Availability.unknown,
   requestStatus: requestStatus,
+  rating: rating,
 );
 
 ResultPage<DiscoveryTitle> _page(List<DiscoveryTitle> titles) =>
@@ -687,6 +689,41 @@ void main() {
       );
       expect(provider.asked, ['upcomingSeries']);
     });
+
+    test(
+      'a rating the title carries stays on the entry, and none stays none',
+      () async {
+        provider.pages[DiscoveryCategory.upcomingSeries] = Ok(
+          _page([_title(5, rating: 7.5), _title(6)]),
+        );
+        provider.recommendations[1] = Ok(
+          _page([_title(10, rating: 8.1), _title(11)]),
+        );
+
+        final upcoming = await source.load(
+          const DiscoveryShelfSpec(
+            id: 'upcoming',
+            kind: DiscoveryShelfKind.upcoming,
+          ),
+        );
+        final because = await source.load(
+          const DiscoveryShelfSpec(
+            id: 'because-you-have',
+            kind: DiscoveryShelfKind.becauseYouHave,
+            seeds: [DiscoverySeed(title: 'A', tmdbId: 1)],
+          ),
+        );
+
+        List<double?> ratings(Result<List<DiscoveryEntry>, ServiceFailure> a) =>
+            [
+              for (final entry
+                  in (a as Ok<List<DiscoveryEntry>, ServiceFailure>).value)
+                entry.rating,
+            ];
+        expect(ratings(upcoming), [7.5, null]);
+        expect(ratings(because), [8.1, null]);
+      },
+    );
 
     test('because you have asks once per seed and ranks', () async {
       provider.recommendations[1] = Ok(_page([_title(10), _title(11)]));

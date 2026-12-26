@@ -47,9 +47,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('the rating is spoken in words, after the state', (
-    tester,
-  ) async {
+  testWidgets('the rating is spoken in words, after the state', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       testApp(
@@ -104,9 +102,8 @@ void main() {
             localizationsDelegates: uiLocalizationsDelegates,
             supportedLocales: UiLocalizations.supportedLocales,
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(scale)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
               child: child!,
             ),
             home: Scaffold(
