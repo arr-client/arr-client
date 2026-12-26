@@ -9,14 +9,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../app/navigation/destinations.dart';
-import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'discover_because_data.dart';
 import 'discover_because_rail.dart';
 import 'discover_facet_tiles.dart';
+import 'discover_invitation.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
+import 'discover_search_row.dart';
 import 'discover_waiting.dart';
 import 'library_discover_tab.dart';
 
@@ -32,16 +33,17 @@ class DiscoverBrowse extends ConsumerWidget {
     if (sources.isEmpty) {
       final music = musicDiscoverInstanceId(scope);
       final movies = movieImportListInstanceId(scope);
-      if (music != null || movies != null) {
+      final shows = seriesDiscoverInstanceId(scope);
+      if (music != null || movies != null || shows != null) {
         return LibraryDiscoverTab(
-          key: ValueKey((movies, music)),
+          key: ValueKey((movies, shows, music)),
           moviesId: movies,
+          showsId: shows,
           musicId: music,
         );
       }
-      return StateMessage(
-        icon: Icons.explore_off_outlined,
-        message: AppLocalizations.of(context).discoverTabNoSource,
+      return DiscoverInvitationOnly(
+        search: scope != null && Navigation.of(scope).canSearch,
       );
     }
     final (first, provider) = sources.first;
@@ -53,7 +55,7 @@ class DiscoverBrowse extends ConsumerWidget {
     ];
     final canSearch = Navigation.of(scope).canSearch;
     final sections = <Widget>[
-      if (canSearch) const _SearchRow(),
+      if (canSearch) const DiscoverSearchRow(),
       for (final id in approvals) WaitingApprovalLine(instanceId: id),
       for (final category in discoverRailCategories) ...[
         DiscoverCategoryRail(
@@ -119,60 +121,6 @@ class DiscoverBrowse extends ConsumerWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchRow extends StatelessWidget {
-  const _SearchRow();
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final cinema = CinemaColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        PosterRail.margin,
-        8,
-        PosterRail.margin,
-        0,
-      ),
-      child: Semantics(
-        container: true,
-        button: true,
-        label: strings.discoverSearchLabel,
-        excludeSemantics: true,
-        onTap: () => unawaited(context.push<void>(searchLocation)),
-        child: Material(
-          color: cinema.raised,
-          borderRadius: BorderRadius.circular(12),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => unawaited(context.push<void>(searchLocation)),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.search, color: cinema.textMuted),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        strings.discoverSearchLabel,
-                        style: CinemaText.reason(context),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );
