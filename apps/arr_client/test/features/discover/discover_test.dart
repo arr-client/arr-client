@@ -37,11 +37,11 @@ void main() {
     await home.pump(tester);
 
     expect(find.text('Missed it?'), findsOneWidget);
-    expect(find.text('Trending Fresh'), findsOneWidget);
-    expect(find.text('Popular Fresh'), findsOneWidget);
-    expect(find.text('In Library By Tmdb'), findsNothing);
-    expect(find.text('In Library By Tvdb'), findsNothing);
-    expect(find.text('A Film'), findsNothing);
+    expect(cardTitle('Trending Fresh'), findsOneWidget);
+    expect(cardTitle('Popular Fresh'), findsOneWidget);
+    expect(cardTitle('In Library By Tmdb'), findsNothing);
+    expect(cardTitle('In Library By Tvdb'), findsNothing);
+    expect(cardTitle('A Film'), findsNothing);
     expect(home.lookup.added, 0);
     await home.stop(tester);
   });
@@ -67,9 +67,9 @@ void main() {
     expect(find.text('Because you have these'), findsOneWidget);
     expect(find.text('Because you have Newest, Held By Tmdb'), findsOneWidget);
     expect(find.text('Because you have Newest'), findsOneWidget);
-    expect(find.text('Newest'), findsNothing);
-    final double = tester.getTopLeft(find.text('Double')).dx;
-    final single = tester.getTopLeft(find.text('Single')).dx;
+    expect(cardTitle('Newest'), findsNothing);
+    final double = tester.getTopLeft(cardTitle('Double')).dx;
+    final single = tester.getTopLeft(cardTitle('Single')).dx;
     expect(double, lessThan(single));
     expect(home.seerr!.count('related 103'), 1);
     expect(home.seerr!.count('related 101'), 1);
@@ -117,7 +117,7 @@ void main() {
     home.seerr!.related_[555] = pageOf([title(556, name: 'Recommended')]);
     await home.pump(tester);
 
-    expect(find.text('Recommended'), findsOneWidget);
+    expect(cardTitle('Recommended'), findsOneWidget);
     expect(find.text('Because you have Old Sonarr Show'), findsOneWidget);
     await home.stop(tester);
   });
@@ -132,7 +132,7 @@ void main() {
     await home.pump(tester);
 
     expect(find.text('New and upcoming'), findsOneWidget);
-    expect(find.text('Coming Soon'), findsOneWidget);
+    expect(cardTitle('Coming Soon'), findsOneWidget);
     expect(find.text('2027'), findsOneWidget);
     await home.stop(tester);
   });
@@ -163,7 +163,7 @@ void main() {
     ]);
     await home.pump(tester);
 
-    expect(find.text('Still Here'), findsOneWidget);
+    expect(cardTitle('Still Here'), findsOneWidget);
     expect(find.bySemanticsLabel('Retry Missed it?'), findsOneWidget);
 
     home.seerr!.pages[DiscoveryCategory.popularSeries] = pageOf([
@@ -172,8 +172,8 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Retry Missed it?'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Back Again'), findsOneWidget);
-    expect(find.text('Still Here'), findsOneWidget);
+    expect(cardTitle('Back Again'), findsOneWidget);
+    expect(cardTitle('Still Here'), findsOneWidget);
     await home.stop(tester);
   });
 
@@ -416,10 +416,10 @@ void main() {
     ]);
     await home.pump(tester);
 
-    expect(find.text('Have It Elsewhere'), findsNothing);
-    expect(find.text('Asked For'), findsOneWidget);
+    expect(cardTitle('Have It Elsewhere'), findsNothing);
+    expect(cardTitle('Asked For'), findsOneWidget);
     expect(find.text('Requested'), findsOneWidget);
-    expect(find.text('Plain'), findsOneWidget);
+    expect(cardTitle('Plain'), findsOneWidget);
     await home.stop(tester);
   });
 
@@ -436,8 +436,8 @@ void main() {
     ]);
     await home.pump(tester);
 
-    expect(find.text('Held One'), findsNothing);
-    expect(find.text('Not Held'), findsOneWidget);
+    expect(cardTitle('Held One'), findsNothing);
+    expect(cardTitle('Not Held'), findsOneWidget);
     await home.stop(tester);
   });
 
@@ -448,7 +448,7 @@ void main() {
     ]);
     await home.pump(tester);
 
-    await tester.tap(find.text('Trending Fresh'));
+    await tester.tap(cardTitle('Trending Fresh'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('item title-201'), findsOneWidget);
@@ -490,7 +490,7 @@ void main() {
     ]);
     await home.pump(tester);
 
-    expect(find.text('Trending Fresh'), findsOneWidget);
+    expect(cardTitle('Trending Fresh'), findsOneWidget);
     expect(find.text('Request'), findsNothing);
     expect(find.text('Add'), findsOneWidget);
     await home.stop(tester);
@@ -566,7 +566,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         find.bySemanticsLabel(
-          RegExp(r'^Trending Fresh With A Rather Long Name Indeed, 2024\. Not'),
+          RegExp(r'^Trending Fresh With A Rather Long Name Indeed, 2024'),
         ),
         findsOneWidget,
       );

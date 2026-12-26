@@ -20,6 +20,8 @@ class PosterRail extends StatelessWidget {
     this.readAt,
     this.withReason = false,
     this.square = false,
+    this.extraHeight = 0,
+    this.note,
     super.key,
   });
 
@@ -36,6 +38,10 @@ class PosterRail extends StatelessWidget {
   final bool withReason;
 
   final bool square;
+
+  final double extraHeight;
+
+  final String? note;
 
   static const margin = 16.0;
 
@@ -67,6 +73,8 @@ class PosterRail extends StatelessWidget {
             style: CinemaText.railHeading(context),
           ),
         ),
+        if (note case final note?)
+          Text(note, style: CinemaText.reason(context)),
         if (stamp != null) ReadStamp(readAt: stamp),
       ],
     );
@@ -104,7 +112,7 @@ class PosterRail extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           SizedBox(
-            height: height,
+            height: height + extraHeight,
             child: FocusTraversalGroup(
               policy: ReadingOrderTraversalPolicy(),
               child: ListView.builder(

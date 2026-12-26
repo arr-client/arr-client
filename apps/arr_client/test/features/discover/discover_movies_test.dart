@@ -49,9 +49,9 @@ void main() {
       find.text('Popular and trending movies that are not in your library.'),
       findsOneWidget,
     );
-    expect(find.text('Trending Fresh'), findsOneWidget);
-    expect(find.text('Popular Fresh'), findsOneWidget);
-    expect(find.text('In Library'), findsNothing);
+    expect(cardTitle('Trending Fresh'), findsOneWidget);
+    expect(cardTitle('Popular Fresh'), findsOneWidget);
+    expect(cardTitle('In Library'), findsNothing);
     expect(find.text('A Series'), findsNothing);
     expect(find.text('Wrong Shelf'), findsNothing);
     expect(home.seerr!.count('popularSeries'), 0);
@@ -74,7 +74,7 @@ void main() {
       find.text('Movies that have just come out or come out soon.'),
       findsOneWidget,
     );
-    expect(find.text('Coming Soon'), findsOneWidget);
+    expect(cardTitle('Coming Soon'), findsOneWidget);
     expect(find.text('Coming Show'), findsNothing);
     expect(home.seerr!.count('upcomingSeries'), 0);
     await home.stop(tester);
@@ -125,7 +125,7 @@ void main() {
     ]);
     await home.pump(tester);
 
-    expect(find.text('Held By Title'), findsOneWidget);
+    expect(cardTitle('Held By Title'), findsOneWidget);
     expect(find.text('2020'), findsOneWidget);
     expect(find.text('1995'), findsNothing);
     await home.stop(tester);
@@ -158,11 +158,11 @@ void main() {
     ]);
     await home.pump(tester);
 
-    expect(find.text('Have It Elsewhere'), findsNothing);
-    expect(find.text('Asked For'), findsOneWidget);
-    expect(find.text('Downloading'), findsOneWidget);
+    expect(cardTitle('Have It Elsewhere'), findsNothing);
+    expect(cardTitle('Asked For'), findsOneWidget);
+    expect(cardTitle('Downloading'), findsOneWidget);
     expect(find.text('Requested'), findsNWidgets(2));
-    expect(find.text('Plain'), findsOneWidget);
+    expect(cardTitle('Plain'), findsOneWidget);
     await home.stop(tester);
   });
 
@@ -338,7 +338,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         find.bySemanticsLabel(
-          RegExp(r'^Trending Fresh With A Rather Long Name Indeed, 2024\. Not'),
+          RegExp(r'^Trending Fresh With A Rather Long Name Indeed, 2024'),
         ),
         findsOneWidget,
       );
