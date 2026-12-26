@@ -22,6 +22,8 @@ import 'dashboard/music_rails_logic.dart';
 import 'home_data.dart';
 import 'home_freshness.dart';
 import 'home_section.dart';
+import 'library_suggestions.dart';
+import 'quiet_home.dart';
 import 'quiet_service_lines.dart';
 import 'rails_data.dart';
 import 'refresh_home.dart';
@@ -70,7 +72,9 @@ class TonightFeed extends ConsumerWidget {
       music,
     ].any((rail) => rail.isNotEmpty);
     final loading = anyStillLoading(events) || anyStillLoading(read);
-    final failed = anyFailedUnread(events) || anyFailedUnread(read);
+    final quiet = !shown && !loading;
+    final held = quiet ? ref.watch(libraryHeldProvider) : null;
+    final failure = quiet ? firstFeedFailure(events, read) : null;
     final strings = AppLocalizations.of(context);
 
     final picks = tonightPicks(
@@ -180,7 +184,14 @@ class TonightFeed extends ConsumerWidget {
                   if (!shown && loading)
                     const _SkeletonRail()
                   else if (!shown)
-                    _EmptyFeed(instances: instances, failed: failed),
+                    QuietHome(
+                      instances: instances,
+                      failure: failure,
+                      suggestions: librarySuggestions(held, tonightSeed(today)),
+                      answers: held,
+                      artworkOf: artworkOf,
+                      discoverOffered: discoverOffered,
+                    ),
                   Padding(
                     padding: EdgeInsets.only(
                       top: 32,
@@ -383,59 +394,6 @@ class _SkeletonRail extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyFeed extends StatelessWidget {
-  const _EmptyFeed({required this.instances, required this.failed});
-
-  final List<Instance> instances;
-
-  final bool failed;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final enabled = instances.any((instance) => instance.enabled);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        PosterRail.margin,
-        24,
-        PosterRail.margin,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              failed ? strings.homeFeedFailedTitle : strings.homeFeedEmptyTitle,
-              style: CinemaText.railHeading(context),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            failed ? strings.homeFeedFailedBody : strings.homeFeedEmptyBody,
-            style: CinemaText.reason(context),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            children: [
-              if (enabled)
-                TextButton(
-                  onPressed: () => unawaited(
-                    context.push<void>(
-                      calendarLocation(CalendarTab.agenda.name),
-                    ),
-                  ),
-                  child: Text(strings.homeOpenCalendar),
-                ),
-            ],
-          ),
-        ],
       ),
     );
   }

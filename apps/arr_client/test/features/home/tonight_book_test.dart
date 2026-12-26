@@ -225,7 +225,7 @@ void main() {
     );
 
     expect(find.byType(TonightHero), findsNothing);
-    expect(find.text('Could not read what to show'), findsOneWidget);
+    expect(find.textContaining('could not read every service'), findsOneWidget);
     await _finish(tester, home);
   });
 
