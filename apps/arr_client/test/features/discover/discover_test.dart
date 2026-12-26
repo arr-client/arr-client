@@ -252,16 +252,19 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('without Seerr it says what to add and asks for nothing', (
-    tester,
-  ) async {
-    final home = await DiscoverHarness.start(tester, withSeerr: false);
+  testWidgets('without Seerr it offers the library and an invitation and '
+      'asks for nothing', (tester) async {
+    final home = await DiscoverHarness.start(
+      tester,
+      withSeerr: false,
+      shows: _library,
+    );
     await home.pump(tester);
 
-    expect(
-      find.textContaining('Discover needs a Seerr service'),
-      findsOneWidget,
-    );
+    expect(find.text('Want trending shows and movies too?'), findsOneWidget);
+    expect(find.text('Recently added'), findsOneWidget);
+    expect(find.textContaining('Discover needs a Seerr service'), findsNothing);
+    expect(find.byIcon(Icons.explore_off_outlined), findsNothing);
     expect(find.text('Missed it?'), findsNothing);
     expect(home.lookup.terms, isEmpty);
     await home.stop(tester);
@@ -533,16 +536,19 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('a Discover link that is still opened says what is needed', (
-    tester,
-  ) async {
-    final home = await DiscoverHarness.start(tester, withSeerr: false);
+  testWidgets('a Discover link that is still opened shows the library rails '
+      'and the invitation', (tester) async {
+    final home = await DiscoverHarness.start(
+      tester,
+      withSeerr: false,
+      shows: _library,
+    );
     await home.pump(tester);
 
-    expect(
-      find.textContaining('Discover needs a Seerr service'),
-      findsOneWidget,
-    );
+    expect(find.text('Want trending shows and movies too?'), findsOneWidget);
+    expect(find.text('Add Seerr'), findsOneWidget);
+    expect(find.text('Search for a movie or series'), findsNothing);
+    expect(find.textContaining('Discover needs a Seerr service'), findsNothing);
     await home.stop(tester);
   });
 

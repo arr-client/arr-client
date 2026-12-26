@@ -9,6 +9,8 @@ import '../../features/activity/queue/queue_details_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
 import '../../features/discover/discover_page.dart';
 import '../../features/discover/music_genre_page.dart';
+import '../../features/discover/series_discover_data.dart';
+import '../../features/discover/series_facet_page.dart';
 import '../../features/home/service_page.dart';
 import '../../features/import_existing/import_screen.dart';
 import '../../features/import_lists/import_lists_screen.dart';
@@ -104,6 +106,23 @@ GoRouter createRouter(ModuleRegistry modules) {
                           )),
                           instanceId: state.pathParameters['instanceId'] ?? '',
                           genre: state.uri.queryParameters['name'] ?? '',
+                        ),
+                      ),
+                      GoRoute(
+                        path: serviceDiscoverFacetPath,
+                        builder: (context, state) => SeriesFacetPage(
+                          key: ValueKey((
+                            state.pathParameters['instanceId'],
+                            state.uri.queryParameters['kind'],
+                            state.uri.queryParameters['name'],
+                          )),
+                          instanceId: state.pathParameters['instanceId'] ?? '',
+                          kind:
+                              SeriesFacetKind.values.asNameMap()[state
+                                  .uri
+                                  .queryParameters['kind']] ??
+                              SeriesFacetKind.genre,
+                          name: state.uri.queryParameters['name'] ?? '',
                         ),
                       ),
                     ],

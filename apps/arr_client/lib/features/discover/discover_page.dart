@@ -20,6 +20,7 @@ import 'discover_rail_view.dart'
 import 'import_list_data.dart';
 import 'import_list_view.dart';
 import 'music_discover_page.dart';
+import 'series_discover_view.dart';
 
 class DiscoverPage extends ConsumerWidget {
   const DiscoverPage({required this.instanceId, super.key});
@@ -84,12 +85,12 @@ class DiscoverPage extends ConsumerWidget {
         instanceId: instanceId,
         onRefresh: () async => refresh(),
       );
+    } else if (source == null && !movies) {
+      body = SeriesDiscoverBody(instanceId: instanceId, withSearch: false);
     } else if (source == null) {
       body = StateMessage(
         icon: Icons.explore_off_outlined,
-        message: movies
-            ? strings.discoverNoSourceMovies
-            : strings.discoverNoSource,
+        message: strings.discoverNoSourceMovies,
       );
     } else {
       body = switch (library.value) {
