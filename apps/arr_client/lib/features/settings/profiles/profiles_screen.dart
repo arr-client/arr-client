@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../../app/providers.dart';
+import '../../../app/screens/read_failed.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'profile_dialog.dart';
 import 'switch_profile.dart';
@@ -42,10 +43,8 @@ class ProfilesScreen extends ConsumerWidget {
               ),
           ],
         ),
-        AsyncError() => StateMessage(
-          icon: Icons.error_outline,
-          message: strings.loadFailed,
-          announce: true,
+        AsyncError(isLoading: false) => ReadFailedMessage(
+          onRetry: () => ref.invalidate(profilesProvider),
         ),
         _ => Center(
           child: CircularProgressIndicator(

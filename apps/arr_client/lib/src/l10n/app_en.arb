@@ -1138,7 +1138,7 @@
   "@noServicesYet": { "description": "Home when the profile has no service." },
   "startFailed": "The app could not open its data. Try again, or restart the device.",
   "@startFailed": { "description": "Shown when start-up fails." },
-  "loadFailed": "The app could not read its data. Restart the app.",
+  "loadFailed": "The app could not read its saved data just now. Nothing was lost.",
   "@loadFailed": { "description": "Shown when saved data cannot be read." },
   "pageUnknown": "This page does not exist.",
   "@pageUnknown": { "description": "Shown for a route the app does not have." },
