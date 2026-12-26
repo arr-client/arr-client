@@ -31,6 +31,7 @@ final class DiscoveryTitle {
     this.tvdbId,
     this.year,
     this.releaseDate,
+    this.rating,
     this.overview,
     this.genreIds = const [],
     this.poster,
@@ -53,6 +54,8 @@ final class DiscoveryTitle {
   final int? year;
 
   final DateTime? releaseDate;
+
+  final double? rating;
 
   final String? overview;
 

@@ -12,6 +12,8 @@ import '../../app/navigation/destinations.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import 'discover_because_data.dart';
+import 'discover_because_rail.dart';
 import 'discover_facet_tiles.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
@@ -48,13 +50,23 @@ class DiscoverBrowse extends ConsumerWidget {
     final sections = <Widget>[
       if (canSearch) const _SearchRow(),
       for (final id in approvals) WaitingApprovalLine(instanceId: id),
-      for (final category in discoverRailCategories)
+      for (final category in discoverRailCategories) ...[
         DiscoverCategoryRail(
           key: ValueKey((instanceId, category)),
           instanceId: instanceId,
           provider: provider,
           category: category,
         ),
+        if (category == discoverRailCategories.first)
+          for (final (libraryId, mediaType) in becauseLibraries(scope))
+            DiscoverBecauseRail(
+              key: ValueKey((instanceId, libraryId, mediaType)),
+              discoveryId: instanceId,
+              libraryId: libraryId,
+              mediaType: mediaType,
+              provider: provider,
+            ),
+      ],
       DiscoverGenres(
         instanceId: instanceId,
         provider: provider,

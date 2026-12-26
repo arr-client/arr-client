@@ -133,6 +133,7 @@ class DiscoverCategoryRail extends ConsumerWidget {
               now: now,
             ),
             chip: discoverChip(context, entry),
+            rating: entry.rating,
             index: index,
             count: titles.length,
             onTap: () => unawaited(_open(context, ref, entry)),

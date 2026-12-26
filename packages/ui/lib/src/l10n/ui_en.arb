@@ -607,6 +607,28 @@
       "count": {"type": "int"}
     }
   },
+  "posterCardRating": "{rating}",
+  "@posterCardRating": {
+    "description": "Number on the star badge of a poster: the vote average out of 10, one decimal.",
+    "placeholders": {
+      "rating": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {"decimalDigits": 1}
+      }
+    }
+  },
+  "posterCardRatingSpoken": "Rated {rating} out of 10",
+  "@posterCardRatingSpoken": {
+    "description": "Spoken rating of a poster, said after its state.",
+    "placeholders": {
+      "rating": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {"decimalDigits": 1}
+      }
+    }
+  },
   "posterCardSeparator": ", ",
   "@posterCardSeparator": {"description": "Pause between the spoken parts of a poster: title, state and place in its rail."},
   "readStampSeen": "Read at {time}",
