@@ -2,8 +2,13 @@ library;
 
 import 'dart:ui' show Tristate;
 
+import 'package:arr_client/app/localization.dart';
+import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/discover/discover_browse.dart';
+import 'package:arr_client/features/discover/library_discover_tab.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -266,6 +271,48 @@ void main() {
     expect(_chips, findsNWidgets(3));
     expect(_isSelected(tester, 'Movies'), isTrue);
     expect(_isSelected(tester, 'Books'), isFalse);
+    _expectOnly('Movies');
+    await _settle(tester, home);
+  });
+
+  testWidgets('a picked shelf that goes away under the same key falls back to '
+      'the first shelf offered', (tester) async {
+    final home = await _open(tester, shelves: _labels.toSet());
+    final ids = <ModuleCategory, String>{
+      for (final (active, _) in home.app.services.registry.scope!.providers(
+        CapabilityKind.library,
+      ))
+        active.module.descriptor.category: active.instance.id,
+    };
+    Widget host({String? shows}) => ProviderScope(
+      overrides: [appServicesProvider.overrideWithValue(home.app.services)],
+      child: MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: LibraryDiscoverTab(
+            key: const ValueKey('same'),
+            moviesId: ids[ModuleCategory.movies],
+            showsId: shows,
+            musicId: ids[ModuleCategory.music],
+            booksId: ids[ModuleCategory.books],
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(host(shows: ids[ModuleCategory.series]));
+    await tester.pumpAndSettle();
+    await tester.tap(_chip('Series'));
+    await tester.pumpAndSettle();
+    _expectOnly('Series');
+
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(_chip('Series'), findsNothing);
+    expect(_isSelected(tester, 'Movies'), isTrue);
     _expectOnly('Movies');
     await _settle(tester, home);
   });

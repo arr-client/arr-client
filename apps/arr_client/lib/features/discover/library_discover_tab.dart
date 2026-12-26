@@ -68,24 +68,27 @@ class _LibraryDiscoverTabState extends State<LibraryDiscoverTab> {
       children: [
         Padding(
           padding: const EdgeInsets.all(8),
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 2.5,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final shelf in offered)
-                  ChoiceChip(
-                    avatar: Icon(
-                      shelf == current ? Icons.check : labels[shelf]!.$1,
-                    ),
-                    label: Text(labels[shelf]!.$2),
-                    selected: shelf == current,
-                    showCheckmark: false,
-                    onSelected: (_) => setState(() => _shelf = shelf),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final shelf in offered)
+                ChoiceChip(
+                  avatar: Icon(
+                    shelf == current ? Icons.check : labels[shelf]!.$1,
                   ),
-              ],
-            ),
+                  avatarBoxConstraints: BoxConstraints.tightFor(
+                    width: 24,
+                    height: 24,
+                  ),
+                  padding: EdgeInsets.zero,
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  label: Text(labels[shelf]!.$2),
+                  selected: shelf == current,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _shelf = shelf),
+                ),
+            ],
           ),
         ),
         Expanded(child: body),
