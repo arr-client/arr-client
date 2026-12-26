@@ -459,6 +459,84 @@ void main() {
       expect(title.bottom, lessThanOrEqualTo(art.bottom));
     });
 
+    testWidgets('at text 1.99 the title still sits over the picture', (
+      tester,
+    ) async {
+      useScreenSize(tester, narrowWidth);
+      useTextScale(tester, 1.99);
+      final picture = await _solid(tester, const Color(0xFFFFFFFF));
+      await tester.pumpWidget(_page(_header(backdrop: picture)));
+      await tester.pump();
+      final art = tester.getRect(find.byType(Image).first);
+      final title = tester.getRect(find.text(_title));
+      expect(title.bottom, lessThanOrEqualTo(art.bottom));
+    });
+
+    testWidgets('a nonlinear text scaler that doubles 16 stacks the title', (
+      tester,
+    ) async {
+      useScreenSize(tester, narrowWidth);
+      final picture = await _solid(tester, const Color(0xFFFFFFFF));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ArrTheme.light(),
+          localizationsDelegates: uiLocalizationsDelegates,
+          supportedLocales: UiLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const _DoublesAtSixteen()),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: _header(backdrop: picture, action: _button),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final art = tester.getRect(find.byType(Image).first);
+      final title = tester.getRect(find.text(_title));
+      expect(title.top, greaterThanOrEqualTo(art.bottom));
+      expect(art.height, narrowWidth * 9 / 16);
+    });
+
+    for (final (name, theme, mode, colours) in [
+      ('light', ArrTheme.light(), ThemeMode.light, CinemaColors.light),
+      (
+        'true black',
+        ArrTheme.dark(trueBlack: true),
+        ThemeMode.dark,
+        CinemaColors.trueBlack,
+      ),
+    ]) {
+      testWidgets('the stacked title is in the $name theme text colour', (
+        tester,
+      ) async {
+        useScreenSize(tester, narrowWidth);
+        useTextScale(tester, 2);
+        final picture = await _solid(tester, const Color(0xFFFFFFFF));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            darkTheme: theme,
+            themeMode: mode,
+            localizationsDelegates: uiLocalizationsDelegates,
+            supportedLocales: UiLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(child: _header(backdrop: picture)),
+            ),
+          ),
+        );
+        await tester.pump();
+        final colour = tester.widget<Text>(find.text(_title)).style!.color;
+        expect(colour, colours.text);
+        final page = Theme.of(tester.element(find.text(_title)))
+            .scaffoldBackgroundColor;
+        expect(_ratio(colour!, page), greaterThanOrEqualTo(7));
+      });
+    }
+
     testWidgets('the picture does not grow with the text', (tester) async {
       useScreenSize(tester, narrowWidth);
       final picture = await _solid(tester, const Color(0xFFFFFFFF));
@@ -539,4 +617,20 @@ double _ratio(Color a, Color b) {
   final high = _luminance(a) > _luminance(b) ? a : b;
   final low = identical(high, a) ? b : a;
   return (_luminance(high) + 0.05) / (_luminance(low) + 0.05);
+}
+
+class _DoublesAtSixteen extends TextScaler {
+  const _DoublesAtSixteen();
+
+  @override
+  double scale(double fontSize) => fontSize >= 16 ? fontSize * 2 : fontSize;
+
+  @override
+  double get textScaleFactor => 2;
+
+  @override
+  bool operator ==(Object other) => other is _DoublesAtSixteen;
+
+  @override
+  int get hashCode => 16;
 }
