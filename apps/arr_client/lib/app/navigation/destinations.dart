@@ -62,6 +62,17 @@ String? movieImportListInstanceId(ProfileScope? scope) {
   return null;
 }
 
+String? bookDiscoverInstanceId(ProfileScope? scope) {
+  if (scope == null) return null;
+  for (final (active, library) in scope.providers(CapabilityKind.library)) {
+    if (active.module.descriptor.category == ModuleCategory.books &&
+        library is LibraryShelves) {
+      return active.instance.id;
+    }
+  }
+  return null;
+}
+
 final class Navigation {
   factory Navigation.of(ProfileScope? scope) {
     final offered = scope?.capabilities ?? const <CapabilityKind>{};
@@ -85,7 +96,8 @@ final class Navigation {
       discoverTabs: [
         if (offered.contains(CapabilityKind.discovery) ||
             musicDiscoverInstanceId(scope) != null ||
-            movieImportListInstanceId(scope) != null) ...[
+            movieImportListInstanceId(scope) != null ||
+            bookDiscoverInstanceId(scope) != null) ...[
           DiscoverTab.browse,
           if (offersTab(DiscoverTab.requests, permissions))
             DiscoverTab.requests,
