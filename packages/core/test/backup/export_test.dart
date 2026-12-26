@@ -233,6 +233,20 @@ void main() {
       expect(utf8.decode(file), isNot(contains('fileCount')));
     });
 
+    test('holds no recent search', () async {
+      await device.preferences.saveRecentSearches(device.home, [
+        'zq-recent-term',
+        'tvdb:123',
+      ]);
+
+      final file = await device.export();
+
+      expectSchema(jsonOf(file)['payload']! as Map<String, Object?>);
+      expect(utf8.decode(file), isNot(contains('zq-recent-term')));
+      expect(utf8.decode(file), isNot(contains('tvdb:123')));
+      expect(utf8.decode(file), isNot(contains('recent-searches')));
+    });
+
     test('does not need the secret store', () async {
       device.secrets.failReads = true;
 

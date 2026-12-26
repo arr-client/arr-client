@@ -31,6 +31,12 @@ class Question {
 class Server {
   final asked = <Question>[];
 
+  final shelves = <DiscoveryCategory>[];
+
+  var trending = <DiscoveryTitle>[];
+
+  ServiceFailure? trendingFailure;
+
   List<String> get terms => [for (final question in asked) question.term];
 
   void answer(List<AddCandidate> found) =>
@@ -126,6 +132,17 @@ class _Discovery implements DiscoveryProvider {
   }
 
   @override
+  ServiceResult<ResultPage<DiscoveryTitle>> discover(
+    DiscoveryCategory category, {
+    int page = 1,
+  }) async {
+    server.shelves.add(category);
+    final failure = server.trendingFailure;
+    if (failure != null) return Err(failure);
+    return Ok(ResultPage(items: server.trending, page: 1, hasMore: false));
+  }
+
+  @override
   ModuleRoute detailRoute(DiscoveryTitle title) => ModuleRoute(
     instanceId: instanceId,
     path: 'requests/items/${title.tmdbId}',
@@ -144,6 +161,7 @@ class SearchModule extends FakeModule {
     this.explained = false,
     bool discovery = false,
     this.libraries = const {},
+    super.category,
   }) : super(
          offers: {
            discovery ? CapabilityKind.discovery : CapabilityKind.lookup,
@@ -201,9 +219,13 @@ class Search {
     Size size = const Size(400, 800),
     Map<String, LibraryProvider> movieLibraries = const {},
     Map<String, LibraryProvider> showLibraries = const {},
+    Map<String, LibraryProvider> musicLibraries = const {},
+    Map<String, Server> served = const {},
+    List<String> recents = const [],
+    bool artwork = true,
   }) async {
     usePhone(tester, size);
-    final servers = <String, Server>{};
+    final servers = <String, Server>{...served};
     final modules = {
       'movies': SearchModule('movies', servers, libraries: movieLibraries),
       'shows': SearchModule(
@@ -220,6 +242,8 @@ class Search {
         servers,
         itemKind: MediaKind.artist,
         itemKinds: {MediaKind.artist, MediaKind.album},
+        category: ModuleCategory.music,
+        libraries: musicLibraries,
       ),
       'library': SearchModule(
         'library',
@@ -233,6 +257,15 @@ class Search {
     final search = Search._(app, servers, modules);
     for (final MapEntry(key: name, value: module) in instances.entries) {
       search.ids[name] = await app.add(modules[module]!, name);
+    }
+    if (!artwork) {
+      await app.services.preferences.setLoadThirdPartyArtwork(false);
+    }
+    if (recents.isNotEmpty) {
+      await app.services.preferences.saveRecentSearches(
+        await app.activeProfile,
+        recents,
+      );
     }
     await app.pump(tester);
     await tester.tap(find.byTooltip('Search'));
