@@ -16,6 +16,8 @@ import 'discover_data.dart';
 import 'discover_facets.dart';
 import 'discover_rail_view.dart'
     show DiscoverRailEmpty, DiscoverRailFailed, DiscoverRailSkeleton;
+import 'import_list_data.dart';
+import 'import_list_view.dart';
 import 'music_discover_page.dart';
 
 class DiscoverPage extends ConsumerWidget {
@@ -44,6 +46,13 @@ class DiscoverPage extends ConsumerWidget {
       ),
     );
     final movies = mediaType == DiscoveryMediaType.movie;
+    final importLists =
+        movies &&
+        ref.watch(
+          scopeProvider.select(
+            (scope) => offersImportListMovies(scope, instanceId),
+          ),
+        );
     final source = ref.watch(discoverySourceProvider(mediaType));
     final libraryKey = (instanceId, mediaType);
     final library = ref.watch(discoverLibraryProvider(libraryKey));
@@ -53,10 +62,20 @@ class DiscoverPage extends ConsumerWidget {
         ..invalidate(discoverShelfProvider)
         ..invalidate(discoverFacetsProvider)
         ..invalidate(discoverLibraryProvider(libraryKey));
+      if (importLists) {
+        unawaited(
+          ref.read(importListRailProvider(instanceId).notifier).reload(),
+        );
+      }
     }
 
     final Widget body;
-    if (source == null) {
+    if (source == null && importLists) {
+      body = _ImportListsOnly(
+        instanceId: instanceId,
+        onRefresh: () async => refresh(),
+      );
+    } else if (source == null) {
       body = StateMessage(
         icon: Icons.explore_off_outlined,
         message: movies
@@ -70,6 +89,7 @@ class DiscoverPage extends ConsumerWidget {
           mediaType: mediaType,
           source: source,
           library: value,
+          importLists: importLists,
           onRefresh: () async => refresh(),
         ),
         Err() => _failed(context, strings, movies, refresh),
@@ -90,7 +110,7 @@ class DiscoverPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(movies ? strings.discoverMovies : strings.discoverShows),
         actions: [
-          if (source != null)
+          if (source != null || importLists)
             IconButton(
               icon: const Icon(Icons.refresh),
               tooltip: strings.homeRefresh,
@@ -119,12 +139,37 @@ Widget _failed(
   ),
 );
 
+class _ImportListsOnly extends StatelessWidget {
+  const _ImportListsOnly({required this.instanceId, required this.onRefresh});
+
+  final String instanceId;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => RefreshIndicator(
+      onRefresh: onRefresh,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverSafeArea(
+            sliver: SliverToBoxAdapter(
+              child: ImportListMoviesRail(instanceId: instanceId),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _Shelves extends StatefulWidget {
   const _Shelves({
     required this.instanceId,
     required this.mediaType,
     required this.source,
     required this.library,
+    required this.importLists,
     required this.onRefresh,
   });
 
@@ -132,6 +177,7 @@ class _Shelves extends StatefulWidget {
   final DiscoveryMediaType mediaType;
   final DiscoverySource source;
   final DiscoverLibrary library;
+  final bool importLists;
   final Future<void> Function() onRefresh;
 
   @override
@@ -148,6 +194,7 @@ class _ShelvesState extends State<_Shelves> {
   Widget build(BuildContext context) {
     final source = widget.source;
     final facet = _facet;
+    final lead = widget.importLists ? 1 : 0;
     final specs = [
       if (facet != null)
         DiscoveryShelfSpec(
@@ -169,22 +216,31 @@ class _ShelvesState extends State<_Shelves> {
               slivers: [
                 SliverSafeArea(
                   sliver: SliverList.builder(
-                    itemCount: specs.length + 1,
-                    itemBuilder: (context, index) => index == 0
-                        ? DiscoverFacetBar(
-                            source: source,
-                            mediaType: widget.mediaType,
-                            selected: facet,
-                            onPick: _pick,
-                          )
-                        : ShelfView(
-                            key: ValueKey(specs[index - 1].id),
-                            instanceId: widget.instanceId,
-                            mediaType: widget.mediaType,
-                            source: source,
-                            spec: specs[index - 1],
-                            holdings: widget.library.holdings,
-                          ),
+                    itemCount: specs.length + 1 + lead,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return DiscoverFacetBar(
+                          source: source,
+                          mediaType: widget.mediaType,
+                          selected: facet,
+                          onPick: _pick,
+                        );
+                      }
+                      if (lead == 1 && index == 1) {
+                        return ImportListMoviesRail(
+                          instanceId: widget.instanceId,
+                        );
+                      }
+                      final spec = specs[index - 1 - lead];
+                      return ShelfView(
+                        key: ValueKey(spec.id),
+                        instanceId: widget.instanceId,
+                        mediaType: widget.mediaType,
+                        source: source,
+                        spec: spec,
+                        holdings: widget.library.holdings,
+                      );
+                    },
                   ),
                 ),
               ],

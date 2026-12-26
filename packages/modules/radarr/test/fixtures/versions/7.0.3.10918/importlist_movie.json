@@ -1,0 +1,4872 @@
+[
+  {
+    "title": "redacted-1",
+    "sortTitle": "redacted-2",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "inCinemas",
+    "overview": "redacted-3",
+    "inCinemas": "2026-12-16T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/4.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/5.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/6.png"
+      }
+    ],
+    "website": "https://redacted.invalid/7",
+    "remotePoster": "https://redacted.invalid/4.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-8",
+    "studio": "redacted-9",
+    "runtime": 152,
+    "imdbId": "tt21357150",
+    "tmdbId": 1003596,
+    "folder": "redacted-215",
+    "certification": "PG-13",
+    "popularity": 1120.0966,
+    "genres": [
+      "redacted-11",
+      "redacted-12",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 225691,
+        "value": 6.7,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 1367,
+        "value": 6.6,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 38,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-14",
+      "tmdbId": 86311,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-15",
+    "sortTitle": "redacted-16",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "inCinemas",
+    "overview": "redacted-17",
+    "inCinemas": "2026-12-15T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/18.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/19.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/20.png"
+      }
+    ],
+    "website": "https://redacted.invalid/21",
+    "remotePoster": "https://redacted.invalid/18.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-22",
+    "studio": "redacted-23",
+    "runtime": 151,
+    "imdbId": "tt31378509",
+    "tmdbId": 1170608,
+    "folder": "redacted-216",
+    "certification": "PG-13",
+    "popularity": 344.6319,
+    "genres": [
+      "redacted-11",
+      "redacted-25",
+      "redacted-12"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 100222,
+        "value": 7.8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 749,
+        "value": 7.442,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 67,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-26",
+      "tmdbId": 726871,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-27",
+    "sortTitle": "redacted-217",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-29",
+    "inCinemas": "2026-07-29T00:00:00Z",
+    "physicalRelease": "2026-12-14T00:00:00Z",
+    "digitalRelease": "2026-10-06T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/30.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/31.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/32.png"
+      }
+    ],
+    "website": "https://redacted.invalid/33",
+    "remotePoster": "https://redacted.invalid/30.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-34",
+    "studio": "redacted-9",
+    "runtime": 145,
+    "imdbId": "tt22084616",
+    "tmdbId": 969681,
+    "folder": "redacted-218",
+    "certification": "PG-13",
+    "popularity": 245.5129,
+    "genres": [
+      "redacted-11",
+      "redacted-12",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 438152,
+        "value": 7.8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 7882,
+        "value": 8.402,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 66,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 90,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-36",
+      "tmdbId": 531241,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-37",
+    "sortTitle": "redacted-38",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-39",
+    "inCinemas": "2026-12-02T00:00:00Z",
+    "digitalRelease": "2026-12-18T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/40.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/41.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/42.png"
+      }
+    ],
+    "website": "https://redacted.invalid/43",
+    "remotePoster": "https://redacted.invalid/40.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-44",
+    "studio": "redacted-45",
+    "runtime": 120,
+    "imdbId": "tt18270542",
+    "tmdbId": 940009,
+    "folder": "redacted-46",
+    "certification": "PG",
+    "popularity": 192.263,
+    "genres": [
+      "redacted-47",
+      "redacted-11",
+      "redacted-48",
+      "redacted-49"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 20173,
+        "value": 7.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 360,
+        "value": 7.878,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 72,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 90,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-50",
+    "sortTitle": "redacted-219",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-52",
+    "inCinemas": "2026-11-25T00:00:00Z",
+    "digitalRelease": "2026-12-23T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/53.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/54.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/55.png"
+      }
+    ],
+    "website": "https://redacted.invalid/56",
+    "remotePoster": "https://redacted.invalid/53.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-57",
+    "studio": "redacted-58",
+    "runtime": 143,
+    "imdbId": "tt36408401",
+    "tmdbId": 1457866,
+    "folder": "redacted-59",
+    "certification": "R",
+    "popularity": 179.4753,
+    "genres": [
+      "redacted-60",
+      "redacted-25",
+      "redacted-48"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 18401,
+        "value": 7.5,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 241,
+        "value": 7.363,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 68,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 77,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-61",
+      "tmdbId": 1458846,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-62",
+    "sortTitle": "redacted-63",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-64",
+    "inCinemas": "1990-11-16T00:00:00Z",
+    "physicalRelease": "1991-08-22T00:00:00Z",
+    "digitalRelease": "2000-11-27T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/65.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/66.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/67.png"
+      }
+    ],
+    "website": "",
+    "remotePoster": "https://redacted.invalid/65.jpg",
+    "year": 1990,
+    "youTubeTrailerId": "redacted-68",
+    "studio": "redacted-69",
+    "runtime": 103,
+    "imdbId": "tt0099785",
+    "tmdbId": 771,
+    "folder": "redacted-70",
+    "certification": "PG",
+    "popularity": 171.297,
+    "genres": [
+      "redacted-60",
+      "redacted-71"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 772706,
+        "value": 7.8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 13466,
+        "value": 7.488,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 63,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 66,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 30781,
+        "value": 7.94636,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-72",
+      "tmdbId": 9888,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-220",
+    "sortTitle": "redacted-221",
+    "originalLanguage": {
+      "id": 3,
+      "name": "Spanish"
+    },
+    "status": "released",
+    "overview": "redacted-222",
+    "digitalRelease": "2026-12-11T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/223.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/224.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/225.png"
+      }
+    ],
+    "website": "https://redacted.invalid/226",
+    "remotePoster": "https://redacted.invalid/223.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-227",
+    "studio": "redacted-228",
+    "runtime": 126,
+    "imdbId": "tt38973703",
+    "tmdbId": 1623160,
+    "folder": "redacted-229",
+    "certification": "R",
+    "popularity": 161.9169,
+    "genres": [
+      "redacted-49",
+      "redacted-173",
+      "redacted-48"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 22680,
+        "value": 7.5,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 372,
+        "value": 7.825,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-73",
+    "sortTitle": "redacted-74",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-75",
+    "inCinemas": "2026-07-15T00:00:00Z",
+    "physicalRelease": "2026-11-17T00:00:00Z",
+    "digitalRelease": "2026-11-17T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/76.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/77.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/78.png"
+      }
+    ],
+    "website": "https://redacted.invalid/79",
+    "remotePoster": "https://redacted.invalid/76.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-80",
+    "studio": "redacted-81",
+    "runtime": 173,
+    "imdbId": "tt33764258",
+    "tmdbId": 1368337,
+    "folder": "redacted-82",
+    "certification": "R",
+    "popularity": 144.2533,
+    "genres": [
+      "redacted-13",
+      "redacted-12",
+      "redacted-83"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 639232,
+        "value": 8.3,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 6316,
+        "value": 8.045,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 88,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 94,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 116,
+        "value": 5.75,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-230",
+    "sortTitle": "redacted-231",
+    "originalLanguage": {
+      "id": 26,
+      "name": "Hindi"
+    },
+    "status": "inCinemas",
+    "overview": "redacted-232",
+    "inCinemas": "2026-12-24T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/233.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/234.jpg"
+      }
+    ],
+    "website": "https://redacted.invalid/235",
+    "remotePoster": "https://redacted.invalid/233.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-236",
+    "studio": "redacted-237",
+    "runtime": 197,
+    "imdbId": "tt28228084",
+    "tmdbId": 1145110,
+    "folder": "redacted-238",
+    "certification": "NR",
+    "popularity": 140.6903,
+    "genres": [
+      "redacted-12",
+      "redacted-173"
+    ],
+    "ratings": {
+      "tmdb": {
+        "votes": 13,
+        "value": 7,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-239",
+      "tmdbId": 1890074,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-84",
+    "sortTitle": "redacted-85",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-86",
+    "inCinemas": "2024-02-27T00:00:00Z",
+    "physicalRelease": "2024-05-14T00:00:00Z",
+    "digitalRelease": "2024-04-15T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/87.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/88.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/89.png"
+      }
+    ],
+    "website": "https://redacted.invalid/90",
+    "remotePoster": "https://redacted.invalid/87.jpg",
+    "year": 2024,
+    "youTubeTrailerId": "redacted-91",
+    "studio": "redacted-23",
+    "runtime": 167,
+    "imdbId": "tt15239678",
+    "tmdbId": 693134,
+    "folder": "redacted-240",
+    "certification": "PG-13",
+    "popularity": 128.6961,
+    "genres": [
+      "redacted-11",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 832137,
+        "value": 8.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 9451,
+        "value": 8.144,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 79,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 92,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 43102,
+        "value": 8.55313,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-26",
+      "tmdbId": 726871,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-241",
+    "sortTitle": "redacted-242",
+    "originalLanguage": {
+      "id": 17,
+      "name": "Turkish"
+    },
+    "status": "released",
+    "overview": "redacted-243",
+    "digitalRelease": "2026-12-11T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/244.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/245.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/246.png"
+      }
+    ],
+    "website": "https://redacted.invalid/247",
+    "remotePoster": "https://redacted.invalid/244.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "",
+    "studio": "",
+    "runtime": 88,
+    "imdbId": "tt49892305",
+    "tmdbId": 1584720,
+    "folder": "redacted-248",
+    "certification": "R",
+    "popularity": 127.4129,
+    "genres": [
+      "redacted-60"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 189,
+        "value": 4.7,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 23,
+        "value": 5.2,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-249",
+      "tmdbId": 131989,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-93",
+    "sortTitle": "redacted-94",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-95",
+    "inCinemas": "2021-09-15T00:00:00Z",
+    "physicalRelease": "2021-12-22T00:00:00Z",
+    "digitalRelease": "2021-10-21T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/96.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/97.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/98.png"
+      }
+    ],
+    "website": "https://redacted.invalid/99",
+    "remotePoster": "https://redacted.invalid/96.jpg",
+    "year": 2021,
+    "youTubeTrailerId": "redacted-100",
+    "studio": "redacted-23",
+    "runtime": 155,
+    "imdbId": "tt1160419",
+    "tmdbId": 438631,
+    "folder": "redacted-101",
+    "certification": "PG-13",
+    "popularity": 123.6497,
+    "genres": [
+      "redacted-11",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 1128835,
+        "value": 8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 16451,
+        "value": 7.788,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 74,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 83,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 57693,
+        "value": 8.14492,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-26",
+      "tmdbId": 726871,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-102",
+    "sortTitle": "redacted-250",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "inCinemas",
+    "overview": "redacted-104",
+    "inCinemas": "2026-11-18T00:00:00Z",
+    "digitalRelease": "2026-12-28T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/105.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/106.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/107.png"
+      }
+    ],
+    "website": "https://redacted.invalid/108",
+    "remotePoster": "https://redacted.invalid/105.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-109",
+    "studio": "redacted-110",
+    "runtime": 159,
+    "imdbId": "tt32558705",
+    "tmdbId": 1300968,
+    "folder": "redacted-251",
+    "certification": "PG-13",
+    "popularity": 117.0908,
+    "genres": [
+      "redacted-11",
+      "redacted-12",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 75001,
+        "value": 7.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 813,
+        "value": 7.6,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 56,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 67,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-112",
+      "tmdbId": 1701563,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-113",
+    "sortTitle": "redacted-114",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "inCinemas",
+    "overview": "redacted-115",
+    "inCinemas": "2026-12-23T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/116.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/117.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/118.png"
+      }
+    ],
+    "website": "https://redacted.invalid/119",
+    "remotePoster": "https://redacted.invalid/116.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-120",
+    "studio": "redacted-121",
+    "runtime": 121,
+    "imdbId": "tt26735127",
+    "tmdbId": 1260649,
+    "folder": "redacted-252",
+    "certification": "PG-13",
+    "popularity": 92.6767,
+    "genres": [
+      "redacted-13",
+      "redacted-60",
+      "redacted-83",
+      "redacted-12"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 348,
+        "value": 6.2,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 35,
+        "value": 7.8,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-123",
+      "tmdbId": 495527,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-124",
+    "sortTitle": "redacted-125",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-126",
+    "inCinemas": "2018-04-25T00:00:00Z",
+    "physicalRelease": "2018-08-14T00:00:00Z",
+    "digitalRelease": "2018-07-31T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/127.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/128.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/129.png"
+      }
+    ],
+    "website": "https://redacted.invalid/130",
+    "remotePoster": "https://redacted.invalid/127.jpg",
+    "year": 2018,
+    "youTubeTrailerId": "redacted-131",
+    "studio": "redacted-9",
+    "runtime": 149,
+    "imdbId": "tt4154756",
+    "tmdbId": 299536,
+    "folder": "redacted-253",
+    "certification": "PG-13",
+    "popularity": 92.5847,
+    "genres": [
+      "redacted-13",
+      "redacted-12",
+      "redacted-11"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 1439808,
+        "value": 8.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 33773,
+        "value": 8.246,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 68,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 85,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 49671,
+        "value": 8.4956,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-14",
+      "tmdbId": 86311,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-254",
+    "sortTitle": "redacted-255",
+    "originalLanguage": {
+      "id": 26,
+      "name": "Hindi"
+    },
+    "status": "released",
+    "overview": "redacted-256",
+    "inCinemas": "2026-11-05T00:00:00Z",
+    "digitalRelease": "2026-12-17T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/257.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/258.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/259.png"
+      }
+    ],
+    "website": "http://redacted.invalid/260",
+    "remotePoster": "https://redacted.invalid/257.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-261",
+    "studio": "redacted-262",
+    "runtime": 195,
+    "imdbId": "tt27988879",
+    "tmdbId": 656908,
+    "folder": "redacted-263",
+    "certification": "PG-13",
+    "popularity": 91.1886,
+    "genres": [
+      "redacted-12",
+      "redacted-13",
+      "redacted-83"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 52452,
+        "value": 8.1,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 122,
+        "value": 7.4,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 79,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-264",
+      "tmdbId": 1389156,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-133",
+    "sortTitle": "redacted-265",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-135",
+    "inCinemas": "2026-11-04T00:00:00Z",
+    "digitalRelease": "2026-12-20T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/136.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/137.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/138.png"
+      }
+    ],
+    "website": "https://redacted.invalid/139",
+    "remotePoster": "https://redacted.invalid/136.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-140",
+    "studio": "redacted-141",
+    "runtime": 108,
+    "imdbId": "tt2321555",
+    "tmdbId": 1117898,
+    "folder": "redacted-142",
+    "certification": "PG",
+    "popularity": 82.912,
+    "genres": [
+      "redacted-47",
+      "redacted-83",
+      "redacted-13",
+      "redacted-71",
+      "redacted-60"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 3707,
+        "value": 6.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 82,
+        "value": 7.061,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 45,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 50,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-143",
+    "sortTitle": "redacted-144",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-145",
+    "inCinemas": "2026-03-18T00:00:00Z",
+    "physicalRelease": "2026-08-11T00:00:00Z",
+    "digitalRelease": "2026-05-12T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/146.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/147.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/148.png"
+      }
+    ],
+    "website": "https://redacted.invalid/149",
+    "remotePoster": "https://redacted.invalid/146.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-150",
+    "studio": "redacted-151",
+    "runtime": 157,
+    "imdbId": "tt12042730",
+    "tmdbId": 687163,
+    "folder": "redacted-152",
+    "certification": "PG-13",
+    "popularity": 81.9256,
+    "genres": [
+      "redacted-11",
+      "redacted-13",
+      "redacted-60"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 635719,
+        "value": 8.2,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 9444,
+        "value": 8.596,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 77,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 95,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 34350,
+        "value": 8.74547,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-153",
+    "sortTitle": "redacted-154",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-155",
+    "inCinemas": "2014-11-05T00:00:00Z",
+    "physicalRelease": "2015-03-31T00:00:00Z",
+    "digitalRelease": "2014-11-07T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/156.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/157.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/158.png"
+      }
+    ],
+    "website": "http://redacted.invalid/159",
+    "remotePoster": "https://redacted.invalid/156.jpg",
+    "year": 2014,
+    "youTubeTrailerId": "redacted-160",
+    "studio": "redacted-23",
+    "runtime": 169,
+    "imdbId": "tt0816692",
+    "tmdbId": 157336,
+    "folder": "redacted-161",
+    "certification": "PG-13",
+    "popularity": 81.4127,
+    "genres": [
+      "redacted-13",
+      "redacted-25",
+      "redacted-11"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 2651022,
+        "value": 8.7,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 42413,
+        "value": 8.495,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 74,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 73,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 74602,
+        "value": 8.83471,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-162",
+    "sortTitle": "redacted-163",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-164",
+    "inCinemas": "2026-10-21T00:00:00Z",
+    "physicalRelease": "2027-01-12T00:00:00Z",
+    "digitalRelease": "2026-12-08T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/165.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/166.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/167.png"
+      }
+    ],
+    "website": "https://redacted.invalid/168",
+    "remotePoster": "https://redacted.invalid/165.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-169",
+    "studio": "redacted-170",
+    "runtime": 109,
+    "imdbId": "tt34890576",
+    "tmdbId": 1400940,
+    "folder": "redacted-171",
+    "certification": "R",
+    "popularity": 77.819,
+    "genres": [
+      "redacted-172",
+      "redacted-173",
+      "redacted-11"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 89668,
+        "value": 7.3,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 1300,
+        "value": 7.7,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 58,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 77,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-174",
+    "sortTitle": "redacted-175",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-176",
+    "inCinemas": "2010-07-15T00:00:00Z",
+    "physicalRelease": "2010-12-03T00:00:00Z",
+    "digitalRelease": "2013-03-04T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/177.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/178.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/179.png"
+      }
+    ],
+    "website": "https://redacted.invalid/180",
+    "remotePoster": "https://redacted.invalid/177.jpg",
+    "year": 2010,
+    "youTubeTrailerId": "redacted-181",
+    "studio": "redacted-182",
+    "runtime": 148,
+    "imdbId": "tt1375666",
+    "tmdbId": 27205,
+    "folder": "redacted-183",
+    "certification": "PG-13",
+    "popularity": 75.278,
+    "genres": [
+      "redacted-12",
+      "redacted-11",
+      "redacted-48"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 2901770,
+        "value": 8.8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 41142,
+        "value": 8.373,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 74,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 86,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 62213,
+        "value": 8.73541,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-184",
+    "sortTitle": "redacted-185",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-186",
+    "inCinemas": "2023-07-19T00:00:00Z",
+    "physicalRelease": "2023-11-21T00:00:00Z",
+    "digitalRelease": "2023-11-21T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/187.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/188.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/189.png"
+      }
+    ],
+    "website": "https://redacted.invalid/190",
+    "remotePoster": "https://redacted.invalid/187.jpg",
+    "year": 2023,
+    "youTubeTrailerId": "redacted-191",
+    "studio": "redacted-192",
+    "runtime": 181,
+    "imdbId": "tt15398776",
+    "tmdbId": 872585,
+    "folder": "redacted-193",
+    "certification": "R",
+    "popularity": 74.6591,
+    "genres": [
+      "redacted-25",
+      "redacted-194",
+      "redacted-195"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 1121286,
+        "value": 8.2,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 13240,
+        "value": 8.022,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 90,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 93,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 46283,
+        "value": 8.3479,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-196",
+    "sortTitle": "redacted-197",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-198",
+    "inCinemas": "2012-04-25T00:00:00Z",
+    "physicalRelease": "2012-07-18T00:00:00Z",
+    "digitalRelease": "2014-09-01T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/199.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/200.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/201.png"
+      }
+    ],
+    "website": "https://redacted.invalid/202",
+    "remotePoster": "https://redacted.invalid/199.jpg",
+    "year": 2012,
+    "youTubeTrailerId": "redacted-203",
+    "studio": "redacted-9",
+    "runtime": 143,
+    "imdbId": "tt0848228",
+    "tmdbId": 24428,
+    "folder": "redacted-204",
+    "certification": "PG-13",
+    "popularity": 73.3455,
+    "genres": [
+      "redacted-11",
+      "redacted-12",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 1603532,
+        "value": 8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 40846,
+        "value": 8.089,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 69,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 91,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 50202,
+        "value": 8.19694,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-14",
+      "tmdbId": 86311,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-205",
+    "sortTitle": "redacted-206",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-207",
+    "inCinemas": "2026-09-16T00:00:00Z",
+    "physicalRelease": "2026-12-28T00:00:00Z",
+    "digitalRelease": "2026-11-03T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/208.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/209.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/210.png"
+      }
+    ],
+    "website": "https://redacted.invalid/211",
+    "remotePoster": "https://redacted.invalid/208.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-212",
+    "studio": "redacted-213",
+    "runtime": 94,
+    "imdbId": "tt35538033",
+    "tmdbId": 1423191,
+    "folder": "redacted-214",
+    "certification": "R",
+    "popularity": 73.2377,
+    "genres": [
+      "redacted-172",
+      "redacted-11",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 206074,
+        "value": 7.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 3112,
+        "value": 7.498,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 96,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-266",
+    "sortTitle": "redacted-267",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-268",
+    "inCinemas": "2026-11-06T00:00:00Z",
+    "digitalRelease": "2026-12-15T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/269.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/270.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/271.png"
+      }
+    ],
+    "website": "https://redacted.invalid/272",
+    "remotePoster": "https://redacted.invalid/269.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-273",
+    "studio": "redacted-274",
+    "runtime": 128,
+    "imdbId": "tt11995650",
+    "tmdbId": 1286656,
+    "folder": "redacted-275",
+    "certification": "PG-13",
+    "popularity": 72.7904,
+    "genres": [
+      "redacted-25",
+      "redacted-194"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 32855,
+        "value": 8.1,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 303,
+        "value": 8.099,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 88,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-276",
+    "sortTitle": "redacted-277",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-278",
+    "inCinemas": "1992-11-15T00:00:00Z",
+    "physicalRelease": "1999-10-05T00:00:00Z",
+    "digitalRelease": "1997-12-23T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/279.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/280.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/281.png"
+      }
+    ],
+    "website": "https://redacted.invalid/282",
+    "remotePoster": "https://redacted.invalid/279.jpg",
+    "year": 1992,
+    "youTubeTrailerId": "redacted-283",
+    "studio": "redacted-284",
+    "runtime": 120,
+    "imdbId": "tt0104431",
+    "tmdbId": 772,
+    "folder": "redacted-285",
+    "certification": "PG",
+    "popularity": 68.5364,
+    "genres": [
+      "redacted-60",
+      "redacted-71",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 472189,
+        "value": 6.9,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 11283,
+        "value": 6.812,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 46,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 35,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 19925,
+        "value": 7.4397,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-72",
+      "tmdbId": 9888,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-286",
+    "sortTitle": "redacted-287",
+    "originalLanguage": {
+      "id": 28,
+      "name": "Thai"
+    },
+    "status": "inCinemas",
+    "overview": "redacted-288",
+    "inCinemas": "2026-11-19T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/289.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/290.jpg"
+      }
+    ],
+    "website": "https://redacted.invalid/291",
+    "remotePoster": "https://redacted.invalid/289.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-292",
+    "studio": "redacted-293",
+    "runtime": 128,
+    "imdbId": "tt36948856",
+    "tmdbId": 1480276,
+    "folder": "redacted-294",
+    "popularity": 67.5356,
+    "genres": [
+      "redacted-172",
+      "redacted-173",
+      "redacted-49"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 198,
+        "value": 6.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 3,
+        "value": 7.3,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-295",
+      "tmdbId": 1820412,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-296",
+    "sortTitle": "redacted-297",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "inCinemas",
+    "overview": "redacted-298",
+    "inCinemas": "2026-11-11T00:00:00Z",
+    "digitalRelease": "2026-12-29T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/299.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/300.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/301.png"
+      }
+    ],
+    "website": "https://redacted.invalid/302",
+    "remotePoster": "https://redacted.invalid/299.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-303",
+    "studio": "redacted-304",
+    "runtime": 115,
+    "imdbId": "tt38773219",
+    "tmdbId": 1567605,
+    "folder": "redacted-305",
+    "certification": "PG-13",
+    "popularity": 78.238,
+    "genres": [
+      "redacted-83",
+      "redacted-60"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 27158,
+        "value": 7.2,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 404,
+        "value": 7.532,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 46,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 55,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-306",
+    "sortTitle": "redacted-307",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-308",
+    "inCinemas": "2026-10-22T00:00:00Z",
+    "physicalRelease": "2027-01-12T00:00:00Z",
+    "digitalRelease": "2026-12-08T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/309.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/310.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/311.png"
+      }
+    ],
+    "website": "https://redacted.invalid/312",
+    "remotePoster": "https://redacted.invalid/309.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-313",
+    "studio": "redacted-314",
+    "runtime": 132,
+    "imdbId": "tt2056785",
+    "tmdbId": 791523,
+    "folder": "redacted-315",
+    "certification": "PG-13",
+    "popularity": 64.4341,
+    "genres": [
+      "redacted-47",
+      "redacted-83",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 49567,
+        "value": 8.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 587,
+        "value": 8.267,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 88,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 97,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-316",
+    "sortTitle": "redacted-317",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-318",
+    "inCinemas": "2026-05-13T00:00:00Z",
+    "physicalRelease": "2026-07-14T00:00:00Z",
+    "digitalRelease": "2026-06-30T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/319.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/320.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/321.png"
+      }
+    ],
+    "website": "http://redacted.invalid/322",
+    "remotePoster": "https://redacted.invalid/319.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-323",
+    "studio": "redacted-324",
+    "runtime": 109,
+    "imdbId": "tt37287335",
+    "tmdbId": 1339713,
+    "folder": "redacted-325",
+    "certification": "R",
+    "popularity": 63.4759,
+    "genres": [
+      "redacted-172",
+      "redacted-173"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 462900,
+        "value": 7.8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 7128,
+        "value": 8.133,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 77,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 93,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 16500,
+        "value": 8.32848,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-326",
+    "sortTitle": "redacted-327",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-328",
+    "inCinemas": "2019-04-24T00:00:00Z",
+    "physicalRelease": "2019-08-13T00:00:00Z",
+    "digitalRelease": "2019-07-30T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/329.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/330.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/331.png"
+      }
+    ],
+    "website": "https://redacted.invalid/332",
+    "remotePoster": "https://redacted.invalid/329.jpg",
+    "year": 2019,
+    "youTubeTrailerId": "redacted-333",
+    "studio": "redacted-9",
+    "runtime": 181,
+    "imdbId": "tt4154796",
+    "tmdbId": 299534,
+    "folder": "redacted-334",
+    "certification": "PG-13",
+    "popularity": 63.4255,
+    "genres": [
+      "redacted-13",
+      "redacted-11",
+      "redacted-12"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 1526534,
+        "value": 8.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 29845,
+        "value": 8.245,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 78,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 94,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 50066,
+        "value": 8.54696,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-14",
+      "tmdbId": 86311,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-335",
+    "sortTitle": "redacted-336",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-337",
+    "inCinemas": "2026-10-16T00:00:00Z",
+    "digitalRelease": "2026-11-24T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/338.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/339.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/340.png"
+      }
+    ],
+    "website": "https://redacted.invalid/341",
+    "remotePoster": "https://redacted.invalid/338.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-342",
+    "studio": "redacted-343",
+    "runtime": 175,
+    "imdbId": "tt45368240",
+    "tmdbId": 1765072,
+    "folder": "redacted-344",
+    "certification": "R",
+    "popularity": 60.5925,
+    "genres": [
+      "redacted-345"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 100595,
+        "value": 8.6,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 643,
+        "value": 8.261,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 98,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 97,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-346",
+    "sortTitle": "redacted-347",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-348",
+    "inCinemas": "2001-11-16T00:00:00Z",
+    "physicalRelease": "2002-04-29T00:00:00Z",
+    "digitalRelease": "2004-11-25T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/349.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/350.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/351.png"
+      }
+    ],
+    "website": "https://redacted.invalid/352",
+    "remotePoster": "https://redacted.invalid/349.jpg",
+    "year": 2001,
+    "youTubeTrailerId": "redacted-353",
+    "studio": "redacted-182",
+    "runtime": 152,
+    "imdbId": "tt0241527",
+    "tmdbId": 671,
+    "folder": "redacted-354",
+    "certification": "PG",
+    "popularity": 59.6626,
+    "genres": [
+      "redacted-13",
+      "redacted-83"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 981413,
+        "value": 7.7,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 30912,
+        "value": 7.902,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 65,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 80,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 45740,
+        "value": 8.14541,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-355",
+      "tmdbId": 1241,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-356",
+    "sortTitle": "redacted-357",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-358",
+    "inCinemas": "1994-09-23T00:00:00Z",
+    "physicalRelease": "1995-11-01T00:00:00Z",
+    "digitalRelease": "1996-09-18T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/359.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/360.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/361.png"
+      }
+    ],
+    "website": "",
+    "remotePoster": "https://redacted.invalid/359.jpg",
+    "year": 1994,
+    "youTubeTrailerId": "redacted-362",
+    "studio": "redacted-363",
+    "runtime": 142,
+    "imdbId": "tt0111161",
+    "tmdbId": 278,
+    "folder": "redacted-364",
+    "certification": "R",
+    "popularity": 59.2137,
+    "genres": [
+      "redacted-25",
+      "redacted-48"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 3277698,
+        "value": 9.3,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 32205,
+        "value": 8.737,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 82,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 89,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 42970,
+        "value": 9.15415,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-365",
+    "sortTitle": "redacted-366",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-367",
+    "digitalRelease": "2026-12-11T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/368.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/369.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/370.png"
+      }
+    ],
+    "website": "https://redacted.invalid/371",
+    "remotePoster": "https://redacted.invalid/368.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-372",
+    "studio": "redacted-373",
+    "runtime": 103,
+    "imdbId": "tt37593192",
+    "tmdbId": 1515392,
+    "folder": "redacted-374",
+    "certification": "PG-13",
+    "popularity": 58.6539,
+    "genres": [
+      "redacted-60"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 16124,
+        "value": 5.7,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 258,
+        "value": 6.223,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-375",
+    "sortTitle": "redacted-376",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-377",
+    "inCinemas": "2008-07-16T00:00:00Z",
+    "physicalRelease": "2008-10-22T00:00:00Z",
+    "digitalRelease": "2011-01-29T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/378.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/379.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/380.png"
+      }
+    ],
+    "website": "https://redacted.invalid/381",
+    "remotePoster": "https://redacted.invalid/378.jpg",
+    "year": 2008,
+    "youTubeTrailerId": "redacted-382",
+    "studio": "redacted-182",
+    "runtime": 152,
+    "imdbId": "tt0468569",
+    "tmdbId": 155,
+    "folder": "redacted-383",
+    "certification": "PG-13",
+    "popularity": 55.7779,
+    "genres": [
+      "redacted-12",
+      "redacted-173",
+      "redacted-48"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 3263722,
+        "value": 9.1,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 37784,
+        "value": 8.542,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 85,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 94,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 59657,
+        "value": 8.95208,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-384",
+      "tmdbId": 263,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-385",
+    "sortTitle": "redacted-386",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-387",
+    "inCinemas": "2026-11-04T00:00:00Z",
+    "digitalRelease": "2026-12-22T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/388.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/389.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/390.png"
+      }
+    ],
+    "website": "https://redacted.invalid/391",
+    "remotePoster": "https://redacted.invalid/388.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-392",
+    "studio": "redacted-393",
+    "runtime": 122,
+    "imdbId": "tt38058097",
+    "tmdbId": 1585239,
+    "folder": "redacted-394",
+    "certification": "R",
+    "popularity": 54.637,
+    "genres": [
+      "redacted-25",
+      "redacted-60"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 9680,
+        "value": 8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 141,
+        "value": 7.9,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 84,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 98,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 4,
+        "value": 7.75,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-395",
+    "sortTitle": "redacted-396",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-397",
+    "inCinemas": "1972-03-14T00:00:00Z",
+    "physicalRelease": "1994-09-01T00:00:00Z",
+    "digitalRelease": "2016-06-30T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/398.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/399.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/400.png"
+      }
+    ],
+    "website": "http://redacted.invalid/401",
+    "remotePoster": "https://redacted.invalid/398.jpg",
+    "year": 1972,
+    "youTubeTrailerId": "redacted-402",
+    "studio": "redacted-304",
+    "runtime": 175,
+    "imdbId": "tt0068646",
+    "tmdbId": 238,
+    "folder": "redacted-403",
+    "certification": "R",
+    "popularity": 54.4529,
+    "genres": [
+      "redacted-25",
+      "redacted-48"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 2280340,
+        "value": 9.2,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 24260,
+        "value": 8.692,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 100,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 97,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 29845,
+        "value": 8.87532,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-404",
+      "tmdbId": 230,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-405",
+    "sortTitle": "redacted-406",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-407",
+    "inCinemas": "2025-07-23T00:00:00Z",
+    "physicalRelease": "2025-10-14T00:00:00Z",
+    "digitalRelease": "2025-09-22T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/408.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/409.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/410.png"
+      }
+    ],
+    "website": "https://redacted.invalid/411",
+    "remotePoster": "https://redacted.invalid/408.jpg",
+    "year": 2025,
+    "youTubeTrailerId": "redacted-412",
+    "studio": "redacted-9",
+    "runtime": 115,
+    "imdbId": "tt10676052",
+    "tmdbId": 617126,
+    "folder": "redacted-413",
+    "certification": "PG-13",
+    "popularity": 53.3652,
+    "genres": [
+      "redacted-11",
+      "redacted-13",
+      "redacted-12"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 313966,
+        "value": 6.8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 4428,
+        "value": 6.916,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 65,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 26508,
+        "value": 7.26139,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-414",
+    "sortTitle": "redacted-415",
+    "originalLanguage": {
+      "id": 17,
+      "name": "Turkish"
+    },
+    "status": "inCinemas",
+    "overview": "redacted-416",
+    "inCinemas": "2026-12-03T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/417.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/418.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/419.png"
+      }
+    ],
+    "website": "",
+    "remotePoster": "https://redacted.invalid/417.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "",
+    "studio": "redacted-420",
+    "runtime": 137,
+    "imdbId": "tt43350807",
+    "tmdbId": 1301248,
+    "folder": "redacted-421",
+    "popularity": 52.7934,
+    "genres": [
+      "redacted-60"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 2971,
+        "value": 6.2,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 13,
+        "value": 6.8,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-422",
+      "tmdbId": 1301249,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-423",
+    "sortTitle": "redacted-424",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-425",
+    "digitalRelease": "2026-12-02T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/426.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/427.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/428.png"
+      }
+    ],
+    "website": "https://redacted.invalid/429",
+    "remotePoster": "https://redacted.invalid/426.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-430",
+    "studio": "redacted-431",
+    "runtime": 114,
+    "imdbId": "tt16995302",
+    "tmdbId": 1137888,
+    "folder": "redacted-432",
+    "certification": "PG",
+    "popularity": 51.8858,
+    "genres": [
+      "redacted-71",
+      "redacted-60",
+      "redacted-12",
+      "redacted-83"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 28393,
+        "value": 5.6,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 526,
+        "value": 6.481,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 44,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-433",
+    "sortTitle": "redacted-434",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-435",
+    "inCinemas": "2001-12-18T00:00:00Z",
+    "physicalRelease": "2002-08-06T00:00:00Z",
+    "digitalRelease": "2004-12-29T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/436.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/437.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/438.png"
+      }
+    ],
+    "website": "http://redacted.invalid/439",
+    "remotePoster": "https://redacted.invalid/436.jpg",
+    "year": 2001,
+    "youTubeTrailerId": "redacted-440",
+    "studio": "redacted-441",
+    "runtime": 179,
+    "imdbId": "tt0120737",
+    "tmdbId": 120,
+    "folder": "redacted-442",
+    "certification": "PG-13",
+    "popularity": 51.2513,
+    "genres": [
+      "redacted-13",
+      "redacted-83",
+      "redacted-12"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 2261877,
+        "value": 8.9,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 29222,
+        "value": 8.454,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 92,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 91,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 50986,
+        "value": 8.8264,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-443",
+      "tmdbId": 119,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-444",
+    "sortTitle": "redacted-445",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-446",
+    "inCinemas": "2026-09-23T00:00:00Z",
+    "physicalRelease": "2027-01-27T00:00:00Z",
+    "digitalRelease": "2026-11-10T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/447.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/448.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/449.png"
+      }
+    ],
+    "website": "https://redacted.invalid/450",
+    "remotePoster": "https://redacted.invalid/447.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-451",
+    "studio": "redacted-304",
+    "runtime": 102,
+    "imdbId": "tt7526136",
+    "tmdbId": 1263337,
+    "folder": "redacted-452",
+    "certification": "PG-13",
+    "popularity": 50.8642,
+    "genres": [
+      "redacted-13",
+      "redacted-173"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 84335,
+        "value": 7,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 1614,
+        "value": 7.899,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 66,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 84,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-453",
+    "sortTitle": "redacted-454",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-455",
+    "inCinemas": "2021-12-15T00:00:00Z",
+    "physicalRelease": "2022-04-04T00:00:00Z",
+    "digitalRelease": "2022-03-15T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/456.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/457.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/458.png"
+      }
+    ],
+    "website": "https://redacted.invalid/459",
+    "remotePoster": "https://redacted.invalid/456.jpg",
+    "year": 2021,
+    "youTubeTrailerId": "redacted-460",
+    "studio": "redacted-9",
+    "runtime": 148,
+    "imdbId": "tt10872600",
+    "tmdbId": 634649,
+    "folder": "redacted-461",
+    "certification": "PG-13",
+    "popularity": 50.5467,
+    "genres": [
+      "redacted-12",
+      "redacted-13",
+      "redacted-11"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 1100096,
+        "value": 8.1,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 23860,
+        "value": 7.942,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 71,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 93,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 49636,
+        "value": 8.45388,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-36",
+      "tmdbId": 531241,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-462",
+    "sortTitle": "redacted-463",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-464",
+    "inCinemas": "2000-11-17T00:00:00Z",
+    "physicalRelease": "2001-11-14T00:00:00Z",
+    "digitalRelease": "2003-12-22T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/465.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/466.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/467.png"
+      }
+    ],
+    "website": "https://redacted.invalid/468",
+    "remotePoster": "https://redacted.invalid/465.jpg",
+    "year": 2000,
+    "youTubeTrailerId": "redacted-469",
+    "studio": "redacted-81",
+    "runtime": 105,
+    "imdbId": "tt0170016",
+    "tmdbId": 8871,
+    "folder": "redacted-470",
+    "certification": "PG",
+    "popularity": 49.7638,
+    "genres": [
+      "redacted-71",
+      "redacted-60",
+      "redacted-83"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 343506,
+        "value": 6.4,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 8750,
+        "value": 6.787,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 46,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 50,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 11262,
+        "value": 6.96377,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-471",
+      "tmdbId": 1738568,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-472",
+    "sortTitle": "redacted-473",
+    "originalLanguage": {
+      "id": 21,
+      "name": "Korean"
+    },
+    "status": "released",
+    "overview": "redacted-474",
+    "inCinemas": "2026-07-15T00:00:00Z",
+    "physicalRelease": "2026-12-09T00:00:00Z",
+    "digitalRelease": "2026-10-13T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/475.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/476.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/477.png"
+      }
+    ],
+    "website": "https://redacted.invalid/478",
+    "remotePoster": "https://redacted.invalid/475.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-479",
+    "studio": "redacted-480",
+    "runtime": 157,
+    "imdbId": "tt27369017",
+    "tmdbId": 1058424,
+    "folder": "redacted-481",
+    "certification": "R",
+    "popularity": 49.074,
+    "genres": [
+      "redacted-11",
+      "redacted-49",
+      "redacted-12"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 43695,
+        "value": 6.5,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 1116,
+        "value": 7.081,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 66,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 79,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 2,
+        "value": 1,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-482",
+    "sortTitle": "redacted-483",
+    "originalLanguage": {
+      "id": 8,
+      "name": "Japanese"
+    },
+    "status": "released",
+    "overview": "redacted-484",
+    "inCinemas": "2001-07-20T00:00:00Z",
+    "physicalRelease": "2002-07-19T00:00:00Z",
+    "digitalRelease": "2003-01-24T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/485.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/486.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/487.png"
+      }
+    ],
+    "website": "https://redacted.invalid/488",
+    "remotePoster": "https://redacted.invalid/485.jpg",
+    "year": 2001,
+    "youTubeTrailerId": "redacted-489",
+    "studio": "redacted-490",
+    "runtime": 125,
+    "imdbId": "tt0245429",
+    "tmdbId": 129,
+    "folder": "redacted-491",
+    "certification": "PG",
+    "popularity": 49.0486,
+    "genres": [
+      "redacted-47",
+      "redacted-71",
+      "redacted-83",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 997969,
+        "value": 8.6,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 19479,
+        "value": 8.537,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 96,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 96,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 23632,
+        "value": 8.62775,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-492",
+    "sortTitle": "redacted-493",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-494",
+    "inCinemas": "2008-04-30T00:00:00Z",
+    "physicalRelease": "2008-09-30T00:00:00Z",
+    "digitalRelease": "2019-11-12T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/495.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/496.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/497.png"
+      }
+    ],
+    "website": "https://redacted.invalid/498",
+    "remotePoster": "https://redacted.invalid/495.jpg",
+    "year": 2008,
+    "youTubeTrailerId": "redacted-499",
+    "studio": "redacted-9",
+    "runtime": 126,
+    "imdbId": "tt0371746",
+    "tmdbId": 1726,
+    "folder": "redacted-500",
+    "certification": "PG-13",
+    "popularity": 49.0389,
+    "genres": [
+      "redacted-12",
+      "redacted-11",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 1266298,
+        "value": 7.9,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 29555,
+        "value": 7.67,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 79,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 94,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 45091,
+        "value": 8.17088,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-501",
+      "tmdbId": 131292,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-502",
+    "sortTitle": "redacted-503",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-504",
+    "inCinemas": "1999-03-31T00:00:00Z",
+    "physicalRelease": "1999-11-25T00:00:00Z",
+    "digitalRelease": "2001-03-19T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/505.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/506.jpg"
+      }
+    ],
+    "website": "http://redacted.invalid/507",
+    "remotePoster": "https://redacted.invalid/505.jpg",
+    "year": 1999,
+    "youTubeTrailerId": "redacted-508",
+    "studio": "redacted-509",
+    "runtime": 136,
+    "imdbId": "tt0133093",
+    "tmdbId": 603,
+    "folder": "redacted-510",
+    "certification": "R",
+    "popularity": 48.4498,
+    "genres": [
+      "redacted-12",
+      "redacted-11"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 2302561,
+        "value": 8.7,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 29625,
+        "value": 8.268,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 73,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 83,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 54916,
+        "value": 8.78249,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-511",
+      "tmdbId": 2344,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-512",
+    "sortTitle": "redacted-513",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-514",
+    "inCinemas": "2026-12-15T00:00:00Z",
+    "physicalRelease": "2026-12-14T00:00:00Z",
+    "digitalRelease": "2026-12-14T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/515.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/516.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/517.png"
+      }
+    ],
+    "website": "https://redacted.invalid/518",
+    "remotePoster": "https://redacted.invalid/515.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-519",
+    "studio": "redacted-520",
+    "runtime": 76,
+    "imdbId": "tt38807532",
+    "tmdbId": 1389765,
+    "folder": "redacted-521",
+    "certification": "R",
+    "popularity": 48.1096,
+    "genres": [
+      "redacted-47",
+      "redacted-12",
+      "redacted-13"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 2944,
+        "value": 7.3,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 56,
+        "value": 7.813,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-522",
+      "tmdbId": 1560779,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-523",
+    "sortTitle": "redacted-524",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "inCinemas",
+    "overview": "redacted-525",
+    "inCinemas": "2026-12-23T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/526.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/527.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/528.png"
+      }
+    ],
+    "website": "https://redacted.invalid/529",
+    "remotePoster": "https://redacted.invalid/526.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-530",
+    "studio": "redacted-531",
+    "runtime": 98,
+    "imdbId": "tt32557122",
+    "tmdbId": 1300926,
+    "folder": "redacted-532",
+    "certification": "PG",
+    "popularity": 47.36,
+    "genres": [
+      "redacted-13",
+      "redacted-47",
+      "redacted-60",
+      "redacted-71",
+      "redacted-11"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 231,
+        "value": 5.6,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 7,
+        "value": 7.4,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-533",
+      "tmdbId": 531315,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-534",
+    "sortTitle": "redacted-535",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-536",
+    "inCinemas": "2003-09-07T00:00:00Z",
+    "physicalRelease": "2004-02-28T00:00:00Z",
+    "digitalRelease": "2003-11-20T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/537.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/538.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/539.png"
+      }
+    ],
+    "website": "http://redacted.invalid/540",
+    "remotePoster": "https://redacted.invalid/537.jpg",
+    "year": 2003,
+    "youTubeTrailerId": "redacted-541",
+    "studio": "redacted-542",
+    "runtime": 135,
+    "imdbId": "tt0314331",
+    "tmdbId": 508,
+    "folder": "redacted-543",
+    "certification": "R",
+    "popularity": 46.8072,
+    "genres": [
+      "redacted-60",
+      "redacted-544",
+      "redacted-25"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 592866,
+        "value": 7.5,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 7849,
+        "value": 7.1,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 55,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 65,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 14325,
+        "value": 7.54311,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-545",
+    "sortTitle": "redacted-546",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-547",
+    "inCinemas": "1999-10-15T00:00:00Z",
+    "physicalRelease": "2000-04-25T00:00:00Z",
+    "digitalRelease": "2001-05-26T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/548.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/549.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/550.png"
+      }
+    ],
+    "website": "https://redacted.invalid/551",
+    "remotePoster": "https://redacted.invalid/548.jpg",
+    "year": 1999,
+    "youTubeTrailerId": "redacted-552",
+    "studio": "redacted-553",
+    "runtime": 139,
+    "imdbId": "tt0137523",
+    "tmdbId": 550,
+    "folder": "redacted-554",
+    "certification": "R",
+    "popularity": 45.3366,
+    "genres": [
+      "redacted-25",
+      "redacted-173"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 2695595,
+        "value": 8.8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 33680,
+        "value": 8.438,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 67,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 81,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 45684,
+        "value": 8.68772,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-555",
+    "sortTitle": "redacted-556",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-557",
+    "inCinemas": "2021-09-01T00:00:00Z",
+    "physicalRelease": "2021-11-18T00:00:00Z",
+    "digitalRelease": "2021-11-12T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/558.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/559.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/560.png"
+      }
+    ],
+    "website": "https://redacted.invalid/561",
+    "remotePoster": "https://redacted.invalid/558.jpg",
+    "year": 2021,
+    "youTubeTrailerId": "redacted-562",
+    "studio": "redacted-9",
+    "runtime": 132,
+    "imdbId": "tt9376612",
+    "tmdbId": 566525,
+    "folder": "redacted-563",
+    "certification": "PG-13",
+    "popularity": 45.3277,
+    "genres": [
+      "redacted-12",
+      "redacted-13",
+      "redacted-83"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 516795,
+        "value": 7.3,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 11186,
+        "value": 7.47,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 71,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 92,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 32455,
+        "value": 7.77729,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-564",
+    "sortTitle": "redacted-565",
+    "originalLanguage": {
+      "id": 21,
+      "name": "Korean"
+    },
+    "status": "released",
+    "overview": "redacted-566",
+    "inCinemas": "2019-05-30T00:00:00Z",
+    "physicalRelease": "2019-12-04T00:00:00Z",
+    "digitalRelease": "2019-08-06T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/567.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/568.jpg"
+      }
+    ],
+    "website": "https://redacted.invalid/569",
+    "remotePoster": "https://redacted.invalid/567.jpg",
+    "year": 2019,
+    "youTubeTrailerId": "redacted-570",
+    "studio": "redacted-571",
+    "runtime": 133,
+    "imdbId": "tt6751668",
+    "tmdbId": 496243,
+    "folder": "redacted-572",
+    "certification": "R",
+    "popularity": 46.3895,
+    "genres": [
+      "redacted-60",
+      "redacted-173",
+      "redacted-25"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 1213661,
+        "value": 8.5,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 21939,
+        "value": 8.489,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 97,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 99,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 44994,
+        "value": 8.65071,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-573",
+    "sortTitle": "redacted-574",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-575",
+    "inCinemas": "2026-11-19T00:00:00Z",
+    "digitalRelease": "2026-12-15T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/576.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/577.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/578.png"
+      }
+    ],
+    "website": "https://redacted.invalid/579",
+    "remotePoster": "https://redacted.invalid/576.jpg",
+    "year": 2026,
+    "youTubeTrailerId": "redacted-580",
+    "studio": "redacted-581",
+    "runtime": 115,
+    "imdbId": "tt34385689",
+    "tmdbId": 1381273,
+    "folder": "redacted-582",
+    "certification": "R",
+    "popularity": 40.8446,
+    "genres": [
+      "redacted-48",
+      "redacted-25",
+      "redacted-173"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 11256,
+        "value": 6.7,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 202,
+        "value": 7.072,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 79,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 87,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 3,
+        "value": 7,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "tmdbId": 0,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-583",
+    "sortTitle": "redacted-584",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-585",
+    "inCinemas": "1966-12-23T00:00:00Z",
+    "physicalRelease": "2001-12-25T00:00:00Z",
+    "digitalRelease": "1983-01-01T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/586.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/587.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/588.png"
+      }
+    ],
+    "website": "http://redacted.invalid/589",
+    "remotePoster": "https://redacted.invalid/586.jpg",
+    "year": 1966,
+    "youTubeTrailerId": "redacted-590",
+    "studio": "redacted-591",
+    "runtime": 161,
+    "imdbId": "tt0060196",
+    "tmdbId": 429,
+    "folder": "redacted-592",
+    "certification": "R",
+    "popularity": 43.885,
+    "genres": [
+      "redacted-593"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 909637,
+        "value": 8.8,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 10293,
+        "value": 8.5,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 90,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 99,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 12024,
+        "value": 8.53543,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-594",
+      "tmdbId": 1889687,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  },
+  {
+    "title": "redacted-595",
+    "sortTitle": "redacted-596",
+    "originalLanguage": {
+      "id": 1,
+      "name": "English"
+    },
+    "status": "released",
+    "overview": "redacted-597",
+    "inCinemas": "1988-07-15T00:00:00Z",
+    "physicalRelease": "1989-01-26T00:00:00Z",
+    "digitalRelease": "2003-04-25T00:00:00Z",
+    "images": [
+      {
+        "coverType": "poster",
+        "remoteUrl": "https://redacted.invalid/598.jpg"
+      },
+      {
+        "coverType": "fanart",
+        "remoteUrl": "https://redacted.invalid/599.jpg"
+      },
+      {
+        "coverType": "clearlogo",
+        "remoteUrl": "https://redacted.invalid/600.png"
+      }
+    ],
+    "website": "https://redacted.invalid/601",
+    "remotePoster": "https://redacted.invalid/598.jpg",
+    "year": 1988,
+    "youTubeTrailerId": "redacted-602",
+    "studio": "redacted-603",
+    "runtime": 132,
+    "imdbId": "tt0095016",
+    "tmdbId": 562,
+    "folder": "redacted-604",
+    "certification": "R",
+    "popularity": 43.7987,
+    "genres": [
+      "redacted-12",
+      "redacted-173"
+    ],
+    "ratings": {
+      "imdb": {
+        "votes": 1051865,
+        "value": 8.2,
+        "type": "user"
+      },
+      "tmdb": {
+        "votes": 13064,
+        "value": 7.821,
+        "type": "user"
+      },
+      "metacritic": {
+        "votes": 0,
+        "value": 73,
+        "type": "user"
+      },
+      "rottenTomatoes": {
+        "votes": 0,
+        "value": 94,
+        "type": "user"
+      },
+      "trakt": {
+        "votes": 26707,
+        "value": 8.27644,
+        "type": "user"
+      }
+    },
+    "collection": {
+      "title": "redacted-605",
+      "tmdbId": 1570,
+      "monitored": false,
+      "qualityProfileId": 0,
+      "searchOnAdd": false,
+      "minimumAvailability": "tba",
+      "images": [],
+      "added": "0001-01-01T00:00:00Z",
+      "tags": [],
+      "id": 0
+    },
+    "isExcluded": false,
+    "isExisting": false,
+    "isTrending": false,
+    "isPopular": false,
+    "isRecommendation": false,
+    "lists": [
+      1
+    ]
+  }
+]
