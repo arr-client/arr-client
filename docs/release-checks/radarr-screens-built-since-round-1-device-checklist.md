@@ -51,7 +51,7 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
   Switch off the network: the part that fails says so and offers **Retry**, the others stay. Themes:
   [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ].
 - [ ] **Shortcuts.** Library, Calendar, History, Search and add, **Status**, **Statistics** and **Server
-  commands** each open their screen; a service without Seerr offers no Discover.
+  commands** each open their screen; without a Seerr, a Radarr that can read import lists still offers Discover.
 - [ ] **Missing shelf.** With a Radarr that has released movies it does not have, open its page. Expect a
   Missing block after Downloading now with up to 8 red cards (portrait poster, "Title (year)", "Released"
   and the year, the word Missing), the total, and **See all missing** opening Wanted. Tap **Search** under
@@ -208,7 +208,7 @@ actions**, **Rename files**, **Movie file card** (the change), **Server commands
 
 - [ ] **Discover movies.** With a Seerr linked to the profile, open Discover from the Radarr page.
   Expect shelves of trending, upcoming and recommended movies, a card with Request and Add, and a movie
-  already in the library marked as such. A profile without a Seerr offers no Discover. Themes: [ ], [ ],
+  already in the library marked as such. Without a Seerr, a Radarr that can read import lists offers Discover with only the From your import lists row, and a profile with none offers no Discover. Themes: [ ], [ ],
   [ ]. TalkBack: [ ]. 200%: [ ].
 
 ### Search and add

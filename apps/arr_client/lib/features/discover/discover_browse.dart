@@ -18,7 +18,7 @@ import 'discover_facet_tiles.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
 import 'discover_waiting.dart';
-import 'music_discover_page.dart';
+import 'library_discover_tab.dart';
 
 class DiscoverBrowse extends ConsumerWidget {
   const DiscoverBrowse({super.key});
@@ -31,8 +31,13 @@ class DiscoverBrowse extends ConsumerWidget {
         : scope.providers(CapabilityKind.discovery);
     if (sources.isEmpty) {
       final music = musicDiscoverInstanceId(scope);
-      if (music != null) {
-        return MusicDiscoverBody(key: ValueKey(music), instanceId: music);
+      final movies = movieImportListInstanceId(scope);
+      if (music != null || movies != null) {
+        return LibraryDiscoverTab(
+          key: ValueKey((movies, music)),
+          moviesId: movies,
+          musicId: music,
+        );
       }
       return StateMessage(
         icon: Icons.explore_off_outlined,

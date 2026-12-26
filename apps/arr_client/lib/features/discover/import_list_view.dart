@@ -53,6 +53,29 @@ String? importListReason(AppLocalizations strings, AddCandidate movie) {
   return year?.toString();
 }
 
+class ImportListMoviesBody extends ConsumerWidget {
+  const ImportListMoviesBody({required this.instanceId, super.key});
+
+  final String instanceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => RefreshIndicator(
+    onRefresh: () =>
+        ref.read(importListRailProvider(instanceId).notifier).reload(),
+    child: CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverSafeArea(
+          top: false,
+          sliver: SliverToBoxAdapter(
+            child: ImportListMoviesRail(instanceId: instanceId),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class ImportListMoviesRail extends ConsumerWidget {
   const ImportListMoviesRail({required this.instanceId, super.key});
 
