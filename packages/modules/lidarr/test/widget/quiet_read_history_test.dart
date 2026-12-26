@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -129,6 +131,32 @@ void main() {
         handle.dispose();
       });
 
+      testWidgets('shows no bar while the saved page is read again without a '
+          'failure', (tester) async {
+        useScreenSize(tester, narrowWidth, 640);
+        final server = named();
+        final screens = Screens(server: server);
+        final route = screens.harness.library.detailRoute(ref());
+        await screens.open(tester, route);
+        await screens.back(tester);
+        server.rereadGate = Completer<void>();
+        await screens.open(tester, route, settle: false);
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.bySemanticsLabel(RegExp(_stamp)), findsOneWidget);
+        expect(find.byType(QuietStaleNotice), findsOneWidget);
+        expect(find.byType(QuietReadFailure), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(QuietStaleNotice),
+            matching: find.byType(LinearProgressIndicator),
+          ),
+          findsNothing,
+        );
+        server.rereadGate!.complete();
+        await tester.pumpAndSettle();
+      });
+
       testWidgets('offers a Retry of 48 dp that reads the page again', (
         tester,
       ) async {
@@ -248,6 +276,25 @@ void main() {
             handle.dispose();
           });
         }
+
+        testWidgets('names the forbidden lead and not the sign-in line', (
+          tester,
+        ) async {
+          await _offline(tester, ref(), answer: _failing(const Forbidden()));
+
+          expect(find.textContaining(_forbiddenLine), findsOneWidget);
+          expect(find.textContaining(_signInLine), findsNothing);
+          expect(find.textContaining(_plainLine), findsNothing);
+        });
+
+        testWidgets('shows the cloud for a server that does not answer', (
+          tester,
+        ) async {
+          await _offline(tester, ref());
+
+          expect(find.byIcon(Icons.cloud_off), findsOneWidget);
+          expect(find.byIcon(Icons.lock_outline), findsNothing);
+        });
 
         testWidgets('keeps the plain lead for a read that merely failed', (
           tester,

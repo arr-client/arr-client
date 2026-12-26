@@ -18,9 +18,11 @@ Widget scaffold(
   String? emptyMessage,
   bool quietStale = false,
   String Function(BuildContext, ServiceFailure)? quietHeadingOf,
+  bool quietRereadBar = true,
 }) => StateScaffold<List<String>>(
   quietStale: quietStale,
   quietHeadingOf: quietHeadingOf,
+  quietRereadBar: quietRereadBar,
   state: state,
   onRetry: onRetry ?? () {},
   itemId: itemId,
@@ -399,6 +401,26 @@ void main() {
     );
 
     expect(find.textContaining('Lead for Forbidden\n'), findsOneWidget);
+  });
+
+  testWidgets('quiet old data shows a bar while it reads again unless told not '
+      'to', (tester) async {
+    Future<void> show({required bool bar}) => tester.pumpWidget(
+      testApp(
+        scaffold(
+          ViewData(const ['Alien'], staleness: stale(Duration.zero)),
+          quietStale: true,
+          quietRereadBar: bar,
+        ),
+      ),
+    );
+
+    await show(bar: true);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    await show(bar: false);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(ReadStamp), findsOneWidget);
   });
 
   testWidgets('the shared notice stays for pages that did not ask', (

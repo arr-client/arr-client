@@ -16,6 +16,7 @@ class QuietStaleNotice extends StatelessWidget {
     this.source,
     this.actionsOff = false,
     this.padded = false,
+    this.rereadBar = true,
     this.headingOf,
     this.now,
     super.key,
@@ -30,6 +31,8 @@ class QuietStaleNotice extends StatelessWidget {
   final bool actionsOff;
 
   final bool padded;
+
+  final bool rereadBar;
 
   final String Function(BuildContext context, ServiceFailure failure)?
   headingOf;
@@ -73,7 +76,7 @@ class QuietStaleNotice extends StatelessWidget {
             onRetry: onRetry,
             heading: headingOf?.call(context, failure),
           )
-        else ...[
+        else if (rereadBar) ...[
           const SizedBox(height: 8),
           LinearProgressIndicator(semanticsLabel: l10n.loading),
         ],

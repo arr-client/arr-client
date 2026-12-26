@@ -72,6 +72,7 @@ class AlbumScreen extends ConsumerWidget {
           itemId: item,
           quietStale: true,
           quietHeadingOf: quietPageHeading,
+          quietRereadBar: false,
           onRetry: () => unawaited(refresh()),
           builder: (context, album, {required isStale}) => _AlbumBody(
             sources: sources,
