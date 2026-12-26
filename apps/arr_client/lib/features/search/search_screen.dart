@@ -56,7 +56,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
+  var _cleared = false;
+
+  void _clearRecents() {
+    unawaited(ref.read(recentSearchesProvider.notifier).clear());
+    setState(() => _cleared = true);
+    _focus.requestFocus();
+  }
+
   void _submit(String text) {
+    _cleared = false;
     ref.read(searchProvider.notifier).submit(text);
     unawaited(ref.read(recentSearchesProvider.notifier).remember(text));
   }
@@ -192,6 +201,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               ? strings.searchStartMovieIds
                               : strings.searchStart,
                           onPick: _pick,
+                          onClear: _clearRecents,
+                          cleared: _cleared,
                         )
                       : TabBarView(
                           children: [

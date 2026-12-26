@@ -2775,6 +2775,8 @@
   "@searchRecentHeading": {"description": "Heading of the searches you ran lately, shown on the search screen before anything is typed."},
   "searchRecentClear": "Clear recent searches",
   "@searchRecentClear": {"description": "Button that forgets every recent search of this profile."},
+  "searchRecentCleared": "Recent searches cleared",
+  "@searchRecentCleared": {"description": "Said and shown after the recent searches were cleared."},
   "searchRecentNote": "Kept on this device only, for this profile. Never sent anywhere.",
   "@searchRecentNote": {"description": "Says where the recent searches are stored."},
   "searchTrendingNote": "Trending on {name}. Not picked for you.",

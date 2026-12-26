@@ -1,6 +1,8 @@
 library;
 
+import 'package:arr_client/features/discover/discover_rail_view.dart';
 import 'package:arr_client/features/search/search_screen.dart';
+import 'package:arr_client/features/search/search_start.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -43,6 +45,30 @@ void main() {
       expect(find.text('Clear recent searches'), findsNothing);
       expect(find.text('Trending'), findsNothing);
       expect(find.byType(PosterRail), findsNothing);
+      expect(find.byType(DiscoverCategoryRail), findsNothing);
+      expect(find.byType(PosterCard), findsNothing);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.textContaining('Could not read'), findsNothing);
+      await search.stop(tester);
+    });
+
+    testWidgets('with recents and no source shows no rail and no error', (
+      tester,
+    ) async {
+      final search = await Search.start(
+        tester,
+        instances: _films,
+        recents: ['alien'],
+      );
+
+      expect(_chip('alien'), findsOneWidget);
+      expect(find.byType(PosterRail), findsNothing);
+      expect(find.byType(DiscoverCategoryRail), findsNothing);
+      expect(find.byType(DiscoverRailEmpty), findsNothing);
+      expect(find.byType(DiscoverRailSkeleton), findsNothing);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.textContaining('Could not read'), findsNothing);
+      expect(find.textContaining('Not picked for you'), findsNothing);
       await search.stop(tester);
     });
 
@@ -291,20 +317,31 @@ void main() {
     testWidgets('one control clears them, on screen and on the device', (
       tester,
     ) async {
+      final semantics = tester.ensureSemantics();
       final search = await Search.start(
         tester,
         instances: _films,
         recents: ['alien', 'heat'],
       );
 
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
       await tester.tap(find.text('Clear recent searches'));
       await tester.pumpAndSettle();
 
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.focusNode!.hasFocus, isTrue);
+      expect(find.text('Recent searches cleared'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Recent searches cleared')),
+        isSemantics(label: 'Recent searches cleared', isLiveRegion: true),
+      );
       expect(find.byType(ActionChip), findsNothing);
       expect(find.text('Recent searches'), findsNothing);
       expect(find.text('Clear recent searches'), findsNothing);
       expect(find.textContaining('Type a name'), findsOneWidget);
       expect(await _stored(search), isEmpty);
+      semantics.dispose();
       await search.stop(tester);
     });
 
@@ -428,7 +465,7 @@ void main() {
   });
 
   group('on a small screen', () {
-    for (final scale in [1.0, 2.0, 3.0]) {
+    for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
       testWidgets('the start fits at ${scale * 100}% text', (tester) async {
         useTextScale(tester, scale);
         final semantics = tester.ensureSemantics();
@@ -436,18 +473,45 @@ void main() {
           tester,
           instances: _withSeerr,
           size: const Size(320, 640),
-          recents: ['alien', 'a very long search term that has to wrap', 'x'],
+          recents: [
+            'a very long search term that has to wrap onto lines',
+            for (var n = 1; n < 10; n++) 'term $n',
+          ],
           served: {
             'Requests': _trending([title('Heat', 11), title('Alien', 12)]),
           },
         );
 
-        expect(find.text('Recent searches'), findsOneWidget);
-        expect(find.text('Clear recent searches'), findsOneWidget);
-        expect(
-          tester.getSize(find.byType(ActionChip).first).height,
-          greaterThanOrEqualTo(32),
+        expect(find.byType(ActionChip), findsNWidgets(10));
+        final screen = tester.getRect(find.byType(Scaffold).first);
+        final heading = tester.getRect(find.text('Recent searches'));
+        final first = tester.getRect(find.byType(ActionChip).first);
+        expect(screen.contains(heading.topLeft), isTrue);
+        expect(first.bottom, lessThanOrEqualTo(screen.bottom));
+        expect(first.right, lessThanOrEqualTo(screen.right));
+        for (final chip in find.byType(ActionChip).evaluate()) {
+          final size = tester.getSize(find.byWidget(chip.widget));
+          expect(size.height, greaterThanOrEqualTo(48));
+          expect(size.width, lessThanOrEqualTo(320));
+        }
+        final list = find
+            .descendant(
+              of: find.byType(SearchStart),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          find.text('Clear recent searches'),
+          100,
+          scrollable: list,
         );
+        expect(find.text('Clear recent searches'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.byType(PosterRail),
+          100,
+          scrollable: list,
+        );
+        expect(find.byType(PosterCard), findsWidgets);
         await expectAccessibleThroughout(tester);
         semantics.dispose();
         await search.stop(tester);

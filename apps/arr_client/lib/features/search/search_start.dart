@@ -1,7 +1,5 @@
 library;
 
-import 'dart:async';
-
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -46,18 +44,23 @@ class SearchStart extends ConsumerWidget {
     required this.scope,
     required this.hint,
     required this.onPick,
+    required this.onClear,
+    this.cleared = false,
     super.key,
   });
 
   final ProfileScope scope;
   final String hint;
   final ValueChanged<String> onPick;
+  final VoidCallback onClear;
+  final bool cleared;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final recents = ref.watch(recentSearchesProvider);
     final trending = trendingSource(scope) != null;
-    if (recents.isEmpty && !trending) {
+    final told = cleared && recents.isEmpty;
+    if (recents.isEmpty && !trending && !told) {
       return StateMessage(icon: Icons.search, message: hint);
     }
     final strings = AppLocalizations.of(context);
@@ -89,6 +92,7 @@ class SearchStart extends ConsumerWidget {
                     for (final term in recents)
                       ActionChip(
                         key: ValueKey(('recent', term)),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
                         avatar: const Icon(Icons.history),
                         label: Text(
                           term,
@@ -104,14 +108,31 @@ class SearchStart extends ConsumerWidget {
                   child: TextButton.icon(
                     icon: const Icon(Icons.delete_outline),
                     label: Text(strings.searchRecentClear),
-                    onPressed: () => unawaited(
-                      ref.read(recentSearchesProvider.notifier).clear(),
-                    ),
+                    onPressed: onClear,
                   ),
                 ),
                 Text(
                   strings.searchRecentNote,
                   style: CinemaText.reason(context),
+                ),
+              ],
+            ),
+          ),
+        if (told)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+            child: Row(
+              children: [
+                const ExcludeSemantics(child: Icon(Icons.check_circle_outline)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      strings.searchRecentCleared,
+                      style: CinemaText.reason(context),
+                    ),
+                  ),
                 ),
               ],
             ),

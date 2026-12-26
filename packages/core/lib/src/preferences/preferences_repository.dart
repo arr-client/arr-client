@@ -642,6 +642,7 @@ class PreferencesRepository {
         }
         continue;
       }
+      if (row.library == _recentSearchesLibrary) continue;
       if (row.library == _seenAlertsLibrary) {
         final marks = _marks(row);
         final without = {

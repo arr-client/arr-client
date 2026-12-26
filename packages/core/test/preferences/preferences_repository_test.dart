@@ -1323,8 +1323,14 @@ void main() {
       await addProfile('home');
       await repository.saveRecentSearches('home', ['alien']);
 
+      Future<List<ViewPreferenceRow>> rows() => (database.select(
+        database.viewPreferences,
+      )..where((row) => row.library.equals('recent-searches'))).get();
+      final before = await rows();
+
       await repository.removeInstanceFromViews('shows');
 
+      expect(await rows(), before);
       expect(await repository.recentSearches('home'), ['alien']);
       expect(
         await repository.view('home', MediaKind.series),
