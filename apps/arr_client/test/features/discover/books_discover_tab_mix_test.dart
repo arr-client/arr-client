@@ -1,13 +1,18 @@
 library;
 
+import 'dart:ui' show Tristate;
+
 import 'package:arr_client/app/navigation/destinations.dart';
 import 'package:arr_client/features/discover/discover_browse.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:ui/testing/accessibility.dart';
+
 import '../../app/fake_library.dart';
 import '../../app/support.dart';
+import '../../text_fits.dart';
 import 'book_discover_support.dart';
 import 'books_discover_tab_test.dart' show booksLibrary;
 import 'music_support.dart';
@@ -113,19 +118,53 @@ Navigation _navigation(TabHarness home) =>
 Future<TabHarness> _withoutSeerr(
   WidgetTester tester,
   List<FakeModule> modules,
-  List<(FakeModule, String)> instances,
-) async {
+  List<(FakeModule, String)> instances, {
+  Size size = const Size(400, 3200),
+  bool trueBlack = false,
+}) async {
   final home = await TabHarness.start(
     tester,
     permissions: const {},
+    size: size,
     extra: modules,
   );
   await home.app.services.profiles.deleteInstance(home.instanceId);
   for (final (module, name) in instances) {
     await home.app.add(module, name);
   }
-  await home.pump(tester);
+  await home.pump(tester, trueBlack: trueBlack);
   return home;
+}
+
+bool _isSelected(WidgetTester tester, String label) =>
+    tester
+        .getSemantics(find.text(label))
+        .getSemanticsData()
+        .flagsCollection
+        .isSelected ==
+    Tristate.isTrue;
+
+Finder get _scrollable => find
+    .descendant(
+      of: find.byType(CustomScrollView),
+      matching: find.byType(Scrollable),
+    )
+    .first;
+
+void _expectChoice(WidgetTester tester, String selected, double width) {
+  for (final label in ['Movies', 'Music', 'Books']) {
+    final chip = find.ancestor(
+      of: find.descendant(of: _segmented, matching: find.text(label)),
+      matching: find.byType(ChoiceChip),
+    );
+    final rect = tester.getRect(chip);
+    expect(rect.left, greaterThanOrEqualTo(0), reason: label);
+    expect(rect.right, lessThanOrEqualTo(width), reason: label);
+    expect(rect.height, greaterThanOrEqualTo(48), reason: label);
+    expectTextFits(find.descendant(of: _segmented, matching: find.text(label)));
+    expect(_isSelected(tester, label), label == selected, reason: label);
+  }
+  expect(tester.takeException(), isNull);
 }
 
 Finder get _segmented => find.byWidgetPredicate(
@@ -309,20 +348,124 @@ void main() {
     expect(_navigation(home).discoverTabs, [DiscoverTab.browse]);
     expect(_segmented, findsNWidgets(3));
     expect(find.text('From your import lists'), findsOneWidget);
+    _expectChoice(tester, 'Movies', 400);
 
     await tester.tap(_segment('Books'));
     await tester.pumpAndSettle();
     expect(find.text('Next in your series'), findsOneWidget);
     expect(find.text('From your import lists'), findsNothing);
+    _expectChoice(tester, 'Books', 400);
 
     await tester.tap(_segment('Music'));
     await tester.pumpAndSettle();
     expect(find.text('Search for an artist to add'), findsOneWidget);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 11));
+    _expectChoice(tester, 'Music', 400);
+    await _settle(tester);
     await home.stop(tester);
   });
+
+  testWidgets('the choice of three starts again on Movies when the profile '
+      'changes', (tester) async {
+    final films = _FilmsModule();
+    final music = _MusicModule();
+    final books = BooksModule();
+    final home = await _withoutSeerr(
+      tester,
+      [films, music, books],
+      [(films, 'Films'), (music, 'Songs'), (books, 'Reads')],
+    );
+    await tester.tap(_segment('Books'));
+    await tester.pumpAndSettle();
+    expect(_isSelected(tester, 'Books'), isTrue);
+    expect(find.text('Next in your series'), findsOneWidget);
+
+    final lidarr = home.app.services.registry.scope!
+        .providers(CapabilityKind.library)
+        .map((entry) => entry.$1)
+        .firstWhere(
+          (active) => active.module.descriptor.category == ModuleCategory.music,
+        );
+    await home.app.services.profiles.deleteInstance(lidarr.instance.id);
+    await tester.pumpAndSettle();
+
+    expect(_segmented, findsNWidgets(2));
+    expect(_isSelected(tester, 'Movies'), isTrue);
+    expect(_isSelected(tester, 'Books'), isFalse);
+    expect(find.text('From your import lists'), findsOneWidget);
+    expect(find.text('Next in your series'), findsNothing);
+    await _settle(tester);
+    await home.stop(tester);
+  });
+
+  for (final (name, dark, black) in [
+    ('light', false, false),
+    ('dark', true, false),
+    ('true black', true, true),
+  ]) {
+    testWidgets('the Movies, Music and Books choice fits 320 x 640 from 100% '
+        'to 300% text, wraps and is accessible in all three views, $name', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final semantics = tester.ensureSemantics();
+      final films = _FilmsModule();
+      final music = _MusicModule();
+      final books = BooksModule();
+      final home = await _withoutSeerr(
+        tester,
+        [films, music, books],
+        [(films, 'Films'), (music, 'Songs'), (books, 'Reads')],
+        size: const Size(320, 640),
+        trueBlack: black,
+      );
+
+      for (final view in ['Movies', 'Music', 'Books']) {
+        await tester.tap(_segment(view));
+        await tester.pumpAndSettle();
+        for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 100));
+          _expectChoice(tester, view, 320);
+        }
+        final tops = {
+          for (final label in ['Movies', 'Music', 'Books'])
+            tester
+                .getRect(
+                  find.ancestor(
+                    of: find.descendant(
+                      of: _segmented,
+                      matching: find.text(label),
+                    ),
+                    matching: find.byType(ChoiceChip),
+                  ),
+                )
+                .top,
+        };
+        expect(tops.length, greaterThan(1), reason: 'wraps at 300% in $view');
+        await expectAccessibleThroughout(
+          tester,
+          scrollable: _scrollable,
+          bothThemes: false,
+        );
+        tester.platformDispatcher.textScaleFactorTestValue = 1;
+        await tester.pump();
+      }
+      semantics.dispose();
+      await _settle(tester);
+      await home.stop(tester);
+    });
+  }
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 11));
 }

@@ -23,6 +23,7 @@ class ReleaseTile extends ConsumerWidget {
   const ReleaseTile({
     required this.release,
     required this.showService,
+    this.swipe = false,
     super.key,
   });
 
@@ -30,14 +31,26 @@ class ReleaseTile extends ConsumerWidget {
 
   final bool showService;
 
+  final bool swipe;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final event = release.event;
-    if (event.slot == null) return _PlainTile(release, showService);
+    if (event.slot == null) return _PlainTile(release, showService, swipe);
     final now = ref.watch(nowProvider);
     return release.members.length > 1
-        ? _CollapsedTile(release, showService: showService, now: now)
-        : _EpisodeTile(release, showService: showService, now: now);
+        ? _CollapsedTile(
+            release,
+            showService: showService,
+            now: now,
+            swipe: swipe,
+          )
+        : _EpisodeTile(
+            release,
+            showService: showService,
+            now: now,
+            swipe: swipe,
+          );
   }
 }
 
@@ -69,11 +82,13 @@ _Details _details(
 }
 
 class _PlainTile extends ConsumerWidget {
-  const _PlainTile(this.release, this.showService);
+  const _PlainTile(this.release, this.showService, this.swipe);
 
   final DatedRelease release;
 
   final bool showService;
+
+  final bool swipe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,6 +102,8 @@ class _PlainTile extends ConsumerWidget {
     );
     return _Searchable(
       search: search,
+      release: release,
+      swipe: swipe,
       child: StateAccent(
         state: event.state,
         child: ListTile(
@@ -114,19 +131,46 @@ class _PlainTile extends ConsumerWidget {
 }
 
 class _Searchable extends StatelessWidget {
-  const _Searchable({required this.search, required this.child});
+  const _Searchable({
+    required this.search,
+    required this.release,
+    required this.swipe,
+    required this.child,
+  });
 
   final ReleaseSearch search;
+
+  final DatedRelease release;
+
+  final bool swipe;
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     if (!search.offered) return child;
+    final event = release.event;
+    final onSearch = search.onSearch;
     return Semantics(
       customSemanticsActions: search.actions,
       onLongPressHint: AppLocalizations.of(context).calendarSearchMenuHint,
-      child: child,
+      child: swipe && onSearch != null
+          ? SwipeActions(
+              dismissKey: ValueKey((
+                release.service,
+                event.itemRef,
+                event.date,
+              )),
+              start: RowAction(
+                icon: Icons.search,
+                label: UiLocalizations.of(context).rowActionSearch,
+                spoken: AppLocalizations.of(context)
+                    .wantedSearchItem(event.title),
+                onInvoke: onSearch,
+              ),
+              child: child,
+            )
+          : child,
     );
   }
 }
@@ -157,6 +201,7 @@ class _EpisodeTile extends ConsumerWidget {
     this.release, {
     required this.showService,
     required this.now,
+    required this.swipe,
   });
 
   final DatedRelease release;
@@ -164,6 +209,8 @@ class _EpisodeTile extends ConsumerWidget {
   final bool showService;
 
   final DateTime now;
+
+  final bool swipe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -178,6 +225,8 @@ class _EpisodeTile extends ConsumerWidget {
     final search = ReleaseSearch.of(context, ref, event, now);
     return _Searchable(
       search: search,
+      release: release,
+      swipe: swipe,
       child: StateAccent.toned(
         tone: status.tone(context),
         child: ListTile(
@@ -233,6 +282,7 @@ class _CollapsedTile extends ConsumerStatefulWidget {
     this.release, {
     required this.showService,
     required this.now,
+    required this.swipe,
   });
 
   final DatedRelease release;
@@ -240,6 +290,8 @@ class _CollapsedTile extends ConsumerStatefulWidget {
   final bool showService;
 
   final DateTime now;
+
+  final bool swipe;
 
   @override
   ConsumerState<_CollapsedTile> createState() => _CollapsedTileState();
@@ -320,6 +372,7 @@ class _CollapsedTileState extends ConsumerState<_CollapsedTile> {
                 members: [member],
               ),
               showService: widget.showService,
+              swipe: widget.swipe,
             ),
       ],
     );

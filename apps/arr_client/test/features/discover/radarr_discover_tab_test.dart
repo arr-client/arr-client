@@ -1,6 +1,7 @@
 library;
 
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:arr_client/app/navigation/destinations.dart';
 import 'package:arr_client/features/discover/discover_browse.dart';
@@ -46,7 +47,7 @@ class _PlainLookup extends FakeSonarrLookup {
 }
 
 class _Radarr extends FakeModule {
-  _Radarr(this.lookup)
+  _Radarr(this.lookups)
     : super(
         'radarr',
         offers: const {CapabilityKind.library, CapabilityKind.lookup},
@@ -54,13 +55,13 @@ class _Radarr extends FakeModule {
         itemKind: MediaKind.movie,
       );
 
-  final FakeSonarrLookup lookup;
+  final Map<String, FakeSonarrLookup> lookups;
   final films = FakeLibrary(itemKind: MediaKind.movie);
 
   @override
   T? capability<T extends Capability>(InstanceContext context) {
     final Capability? found = switch (T) {
-      const (LookupProvider) => lookup,
+      const (LookupProvider) => lookups[context.instance.name],
       const (LibraryProvider) => films,
       _ => null,
     };
@@ -119,6 +120,8 @@ Finder _destination(String label) =>
 Future<TabHarness> _open(
   WidgetTester tester, {
   FakeSonarrLookup? lookup,
+  FakeSonarrLookup? second,
+  bool withRadarr = true,
   bool withSeerr = false,
   bool withMusic = false,
   Size size = const Size(400, 1400),
@@ -127,7 +130,7 @@ Future<TabHarness> _open(
   bool artwork = true,
   List<Override> overrides = const [],
 }) async {
-  final module = _Radarr(lookup ?? _Lookup());
+  final module = _Radarr({'Films': lookup ?? _Lookup(), 'More Films': ?second});
   final music = _Lidarr();
   final home = await TabHarness.start(
     tester,
@@ -137,7 +140,8 @@ Future<TabHarness> _open(
   if (!withSeerr) {
     await home.app.services.profiles.deleteInstance(home.instanceId);
   }
-  await home.app.add(module, 'Films');
+  if (withRadarr) await home.app.add(module, 'Films');
+  if (second != null) await home.app.add(module, 'More Films');
   if (withMusic) await home.app.add(music, 'Lidarr');
   if (!artwork) {
     await home.app.services.preferences.setLoadThirdPartyArtwork(false);
@@ -150,6 +154,14 @@ Future<TabHarness> _open(
   );
   return home;
 }
+
+bool _isSelected(WidgetTester tester, String label) =>
+    tester
+        .getSemantics(find.text(label))
+        .getSemanticsData()
+        .flagsCollection
+        .isSelected ==
+    Tristate.isTrue;
 
 Navigation _navigation(TabHarness home) =>
     Navigation.of(home.app.services.registry.scope);
@@ -389,6 +401,186 @@ void main() {
     expect(find.text('From your import lists'), findsNothing);
     await home.stop(tester);
   });
+
+  testWidgets('the choice opens on Movies, switches to Music and back and '
+      'says which is selected', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final lookup = _Lookup()..answer = _shelf([_movie(1, 'First Film')]);
+    final home = await _open(tester, lookup: lookup, withMusic: true);
+
+    expect(_isSelected(tester, 'Movies'), isTrue);
+    expect(_isSelected(tester, 'Music'), isFalse);
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.byIcon(Icons.library_music_outlined), findsOneWidget);
+    expect(find.text('From your import lists'), findsOneWidget);
+
+    await tester.tap(find.text('Music'));
+    await tester.pumpAndSettle();
+    expect(_isSelected(tester, 'Movies'), isFalse);
+    expect(_isSelected(tester, 'Music'), isTrue);
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.byIcon(Icons.movie_outlined), findsOneWidget);
+    expect(find.text('Search for an artist to add'), findsOneWidget);
+    expect(find.text('From your import lists'), findsNothing);
+
+    await tester.tap(find.text('Movies'));
+    await tester.pumpAndSettle();
+    expect(_isSelected(tester, 'Movies'), isTrue);
+    expect(_isSelected(tester, 'Music'), isFalse);
+    expect(find.text('From your import lists'), findsOneWidget);
+    expect(find.text('Search for an artist to add'), findsNothing);
+    semantics.dispose();
+    await home.stop(tester);
+  });
+
+  testWidgets('the Movies and Music buttons are at least 48 dp high', (
+    tester,
+  ) async {
+    final lookup = _Lookup()..answer = _shelf([_movie(1, 'First Film')]);
+    final home = await _open(
+      tester,
+      lookup: lookup,
+      withMusic: true,
+      size: const Size(320, 640),
+    );
+
+    for (final label in ['Movies', 'Music']) {
+      final button = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(ChoiceChip),
+      );
+      expect(tester.getSize(button.first).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(button.first).width, greaterThanOrEqualTo(48));
+    }
+    await home.stop(tester);
+  });
+
+  testWidgets('a Radarr alone has no choice and no Music', (tester) async {
+    final lookup = _Lookup()..answer = _shelf([_movie(1, 'First Film')]);
+    final home = await _open(tester, lookup: lookup);
+
+    expect(find.byIcon(Icons.library_music_outlined), findsNothing);
+    expect(find.byIcon(Icons.movie_outlined), findsNothing);
+    expect(find.text('Music'), findsNothing);
+    expect(find.text('From your import lists'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('a Lidarr alone with no Seerr has the music rails and no '
+      'choice', (tester) async {
+    final home = await _open(tester, withRadarr: false, withMusic: true);
+
+    expect(_navigation(home).discoverTabs, [DiscoverTab.browse]);
+    expect(find.text('Search for an artist to add'), findsOneWidget);
+    expect(find.byIcon(Icons.movie_outlined), findsNothing);
+    expect(find.text('From your import lists'), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('with two Radarr services the tab shows the first in the '
+      'order of the profile', (tester) async {
+    final first = _Lookup()
+      ..answer = _shelf([_movie(1, 'First Services Film')]);
+    final second = _Lookup()
+      ..answer = _shelf([_movie(2, 'Second Services Film')]);
+    final home = await _open(tester, lookup: first, second: second);
+
+    expect(find.text('First Services Film'), findsWidgets);
+    expect(find.text('Second Services Film'), findsNothing);
+    expect(first.reads, 1);
+    expect(second.reads, 0);
+    await home.stop(tester);
+  });
+
+  testWidgets('the choice starts again on Movies when the profile changes', (
+    tester,
+  ) async {
+    final lookup = _Lookup()..answer = _shelf([_movie(1, 'First Film')]);
+    final home = await _open(tester, lookup: lookup, withMusic: true);
+    await tester.tap(find.text('Music'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search for an artist to add'), findsOneWidget);
+
+    final profiles = home.app.services.profiles;
+    final lidarr = home.app.services.registry.scope!
+        .providers(CapabilityKind.library)
+        .map((entry) => entry.$1)
+        .firstWhere(
+          (active) => active.module.descriptor.category == ModuleCategory.music,
+        );
+    await profiles.deleteInstance(lidarr.instance.id);
+    await tester.pumpAndSettle();
+    expect(find.text('From your import lists'), findsOneWidget);
+    expect(find.byIcon(Icons.library_music_outlined), findsNothing);
+
+    await home.app.add(_Lidarr(), 'Lidarr again');
+    await tester.pumpAndSettle();
+    expect(_isSelected(tester, 'Movies'), isTrue);
+    expect(find.text('From your import lists'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  for (final (name, dark, black) in [
+    ('light', false, false),
+    ('dark', true, false),
+    ('true black', true, true),
+  ]) {
+    testWidgets('the Movies and Music choice fits 320 x 640 from 100% to 300% '
+        'text and is accessible in both views, $name', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final semantics = tester.ensureSemantics();
+      final lookup = _Lookup()
+        ..answer = _shelf([
+          _movie(1, 'A Rather Long Film Name Indeed'),
+          _movie(2, 'Another One', status: MovieStatus.tba),
+        ]);
+      final home = await _open(
+        tester,
+        lookup: lookup,
+        withMusic: true,
+        size: const Size(320, 640),
+        trueBlack: black,
+      );
+
+      for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(tester.takeException(), isNull);
+        for (final label in ['Movies', 'Music']) {
+          final button = find.ancestor(
+            of: find.text(label),
+            matching: find.byType(ChoiceChip),
+          );
+          expect(tester.getRect(button.first).left, greaterThanOrEqualTo(0));
+          expect(tester.getRect(button.first).right, lessThanOrEqualTo(320));
+          expect(tester.getSize(button.first).height, greaterThanOrEqualTo(48));
+          expectTextFits(find.text(label));
+        }
+      }
+      await expectAccessibleThroughout(
+        tester,
+        scrollable: _scrollable(),
+        bothThemes: false,
+      );
+
+      await tester.tap(find.text('Music'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectAccessibleThroughout(
+        tester,
+        scrollable: _scrollable(),
+        bothThemes: false,
+      );
+      semantics.dispose();
+      await home.stop(tester);
+    });
+  }
 
   for (final (name, dark, black) in [
     ('light', false, false),
