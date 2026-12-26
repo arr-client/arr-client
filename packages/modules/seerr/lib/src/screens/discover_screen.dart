@@ -338,11 +338,13 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             term.isEmpty &&
             state.query.facet == null &&
             state.query.category == DiscoveryCategory.trending;
-        final browse = EmptyAction(
-          icon: Icons.trending_up,
-          label: strings.browseTrending,
-          onPressed: () => _browse(DiscoveryCategory.trending),
-        );
+        final browse = isStale
+            ? null
+            : EmptyAction(
+                icon: Icons.trending_up,
+                label: strings.browseTrending,
+                onPressed: () => _browse(DiscoveryCategory.trending),
+              );
         if (term.isNotEmpty) {
           return EmptyState(
             icon: Icons.search_off,
@@ -356,7 +358,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                   _search();
                 },
               ),
-              browse,
+              ?browse,
             ],
           );
         }
@@ -364,7 +366,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         return EmptyState(
           icon: hidden ? Icons.visibility_off_outlined : Icons.inbox_outlined,
           message: hidden ? strings.hiddenAll : strings.browseEmpty,
-          actions: [if (!trending && !hidden) browse],
+          actions: [if (!trending && !hidden) ?browse],
         );
       },
       builder: (context, state, {required isStale}) => LayoutBuilder(

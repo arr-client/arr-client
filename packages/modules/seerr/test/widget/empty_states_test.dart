@@ -45,7 +45,11 @@ class _Server extends HeldServer {
         case 'api/v1/discover/trending':
         case 'api/v1/discover/movies':
         case 'api/v1/discover/tv':
-          if (on['GET ${request.path}'] == null) return json(_emptyTitles);
+          if (on['GET ${request.path}'] == null) {
+            return failing
+                ? answered(500, '{"message":"x"}')
+                : json(_emptyTitles);
+          }
       }
     }
     return super.decide(request);
@@ -358,6 +362,7 @@ void main() {
       expect(find.text('There are no requests.'), findsOneWidget);
       expect(find.textContaining('See what is popular'), findsNothing);
       expect(find.text('Nothing needs your attention.'), findsNothing);
+      expect(_button('Open Discover'), findsNothing);
     });
 
     testWidgets('an old empty failed list gives no good news', (tester) async {
@@ -371,6 +376,97 @@ void main() {
 
       expect(find.text('There are no failed requests.'), findsOneWidget);
       expect(find.text('Nothing needs your attention.'), findsNothing);
+      expect(_button('Show all requests'), findsOneWidget);
+      expect(_button('Open Discover'), findsNothing);
+    });
+
+    testWidgets('an old empty list of open issues gives no good news', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _open(tester, server, 'seerr/issues');
+      expect(find.text('Nothing needs your attention.'), findsOneWidget);
+
+      server.failing = true;
+      await tapOn(tester, find.byTooltip('Refresh'));
+
+      expect(find.text('There are no open issues.'), findsOneWidget);
+      expect(find.text('Nothing needs your attention.'), findsNothing);
+      expect(_button('Show all issues'), findsOneWidget);
+      expect(_button('Open Discover'), findsNothing);
+    });
+
+    testWidgets('an old empty list of all issues has no invitation', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _open(tester, server, 'seerr/issues');
+      await _choose(tester, 'All: 5');
+      expect(
+        find.text('There are no issues. See what is popular.'),
+        findsOneWidget,
+      );
+
+      server.failing = true;
+      await tapOn(tester, find.byTooltip('Refresh'));
+
+      expect(find.text('There are no issues.'), findsOneWidget);
+      expect(find.textContaining('See what is popular'), findsNothing);
+      expect(find.text('Nothing needs your attention.'), findsNothing);
+      expect(_button('Open Discover'), findsNothing);
+    });
+
+    testWidgets('a request opened on its own that is gone stays plain', (
+      tester,
+    ) async {
+      final server = _Server(member: true);
+      await _open(tester, server, 'seerr/requests?request=9');
+
+      expect(find.text('You have not made any requests.'), findsOneWidget);
+      expect(find.textContaining('See what is popular'), findsNothing);
+      expect(_button('Open Discover'), findsNothing);
+    });
+
+    testWidgets('an old empty search keeps its words and drops Browse', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _open(tester, server, 'seerr/discover');
+      await _search(tester, 'Zzyzx');
+      expect(_button('Browse trending'), findsOneWidget);
+
+      server.failing = true;
+      await tapOn(tester, find.byTooltip('Refresh'));
+
+      expect(find.text('No movie or series matches “Zzyzx”.'), findsOneWidget);
+      expect(_button('Clear search'), findsOneWidget);
+      expect(_button('Browse trending'), findsNothing);
+    });
+
+    testWidgets('an old empty list keeps its words and drops Browse', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _open(tester, server, 'seerr/discover');
+      await tester.ensureVisible(find.text('Popular movies'));
+      await tapOn(tester, find.text('Popular movies'));
+      expect(find.text('This list is empty.'), findsOneWidget);
+      expect(_button('Browse trending'), findsOneWidget);
+
+      server.failing = true;
+      await tapOn(tester, find.byTooltip('Refresh'));
+
+      expect(find.text('This list is empty.'), findsOneWidget);
+      expect(_button('Browse trending'), findsNothing);
+    });
+
+    testWidgets('an empty trending list offers no Browse trending', (
+      tester,
+    ) async {
+      await _open(tester, _Server(), 'seerr/discover');
+
+      expect(find.text('This list is empty.'), findsOneWidget);
+      expect(_button('Browse trending'), findsNothing);
     });
   });
 

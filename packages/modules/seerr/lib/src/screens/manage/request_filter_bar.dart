@@ -106,11 +106,12 @@ Widget requestsEmpty(
               : strings.requestsNoneWarm)
         : plain,
     actions: [
-      EmptyAction(
-        icon: Icons.explore_outlined,
-        label: strings.emptyOpenDiscover,
-        onPressed: onDiscover,
-      ),
+      if (warm)
+        EmptyAction(
+          icon: Icons.explore_outlined,
+          label: strings.emptyOpenDiscover,
+          onPressed: onDiscover,
+        ),
     ],
   );
 }

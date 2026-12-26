@@ -107,6 +107,7 @@ class EmptyState extends StatelessWidget {
   Widget _button(int index, EmptyAction action) {
     final style = ButtonStyle(
       minimumSize: WidgetStateProperty.all(const Size(48, 48)),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
     final label = Text(action.label, textAlign: TextAlign.center);
     return index == 0

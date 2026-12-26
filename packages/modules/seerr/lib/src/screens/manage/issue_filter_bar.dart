@@ -58,11 +58,12 @@ Widget issuesEmpty(
       message: isStale ? plain : strings.issuesNoneWarm,
       note: isStale ? null : strings.emptyAllClear,
       actions: [
-        EmptyAction(
-          icon: Icons.explore_outlined,
-          label: strings.emptyOpenDiscover,
-          onPressed: onDiscover,
-        ),
+        if (!isStale)
+          EmptyAction(
+            icon: Icons.explore_outlined,
+            label: strings.emptyOpenDiscover,
+            onPressed: onDiscover,
+          ),
       ],
     );
   }
