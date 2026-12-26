@@ -343,6 +343,16 @@ void main() {
         findsOneWidget,
       );
       expect(
+        tester
+            .getSemantics(
+              find.bySemanticsLabel(
+                RegExp(r'^Trending Fresh With A Rather Long Name Indeed, 2024'),
+              ),
+            )
+            .hint,
+        'Not in library',
+      );
+      expect(
         find.bySemanticsLabel('Add Another One to your library'),
         findsOneWidget,
       );

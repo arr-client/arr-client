@@ -121,6 +121,36 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('a long shelf builds only the cards near the screen', (
+    tester,
+  ) async {
+    final home = await DiscoverHarness.start(
+      tester,
+      size: const Size(320, 640),
+    );
+    home.seerr!.pages[DiscoveryCategory.trending] = pageOf([
+      for (var n = 0; n < 40; n++) title(500 + n, name: 'Long Show $n'),
+    ]);
+    await home.pump(tester);
+
+    final built = find.byType(PosterCard, skipOffstage: false);
+    expect(built, findsWidgets);
+    expect(built.evaluate().length, lessThan(15));
+    expect(find.text('Long Show 39', skipOffstage: false), findsNothing);
+    expect(
+      find.bySemanticsLabel('Add Long Show 39 to your library'),
+      findsNothing,
+    );
+    expect(
+      find
+          .widgetWithText(FilledButton, 'Add', skipOffstage: false)
+          .evaluate()
+          .length,
+      lessThan(15),
+    );
+    await home.stop(tester);
+  });
+
   for (final scale in [1.0, 1.5, 2.0, 3.0]) {
     for (final mode in ['light and dark', 'true black']) {
       testWidgets('320 dp at ${scale * 100}% text in $mode is accessible', (

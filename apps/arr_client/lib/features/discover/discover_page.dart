@@ -417,6 +417,7 @@ class _EntryState extends ConsumerState<_Entry> {
           title: entry.title,
           width: widget.width,
           reason: reason,
+          hint: strings.discoverNotInLibrary,
           chip: entry.requested
               ? PosterChip(
                   icon: Icons.hourglass_top,
