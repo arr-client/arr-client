@@ -363,6 +363,20 @@ void main() {
     await opened.home.stop(tester);
   });
 
+  testWidgets('a library with no added dates has no Recently added rail', (
+    tester,
+  ) async {
+    final opened = await _open(
+      tester,
+      seed: (library, id) =>
+          library.items = [_show(id, 1, 'Undated', status: SeriesStatus.ended)],
+    );
+
+    expect(find.text('Recently added'), findsNothing);
+    expect(find.text('Ended series'), findsOneWidget);
+    await opened.home.stop(tester);
+  });
+
   testWidgets('the invitation names what Seerr adds and Add Seerr opens the '
       'service picker', (tester) async {
     final opened = await _open(tester);
@@ -415,7 +429,10 @@ void main() {
       'series rails and no choice', (tester) async {
     final opened = await _open(tester, withRadarr: true);
 
-    expect(find.byType(SegmentedButton<Object>), findsNothing);
+    expect(
+      find.byWidgetPredicate((widget) => widget is SegmentedButton),
+      findsNothing,
+    );
     expect(find.text('Movies'), findsNothing);
     expect(find.text('Recently added'), findsOneWidget);
     await opened.home.stop(tester);
@@ -474,6 +491,40 @@ void main() {
     expect(find.byType(SeriesFacetPage), findsOneWidget);
     expect(find.text('1 series in your library'), findsOneWidget);
     expect(_pageTitles(tester), ['Stale Airing']);
+    await opened.home.stop(tester);
+  });
+
+  testWidgets('the back button of a facet page returns to the tab', (
+    tester,
+  ) async {
+    final opened = await _open(tester);
+
+    await _reveal(tester, find.text('Drama'));
+    await tester.tap(find.text('Drama'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SeriesFacetPage), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SeriesFacetPage), findsNothing);
+    expect(find.byType(DiscoverBrowse), findsOneWidget);
+    expect(find.text('Recently added'), findsOneWidget);
+    await opened.home.stop(tester);
+  });
+
+  testWidgets('an unknown facet kind in the address falls back to genre', (
+    tester,
+  ) async {
+    final opened = await _open(tester);
+
+    opened.home.router.go(
+      serviceDiscoverFacetLocation(opened.id, 'bogus', 'Drama'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SeriesFacetPage), findsOneWidget);
+    expect(_pageTitles(tester), ['Newest Show', 'Older Show']);
     await opened.home.stop(tester);
   });
 
@@ -695,7 +746,6 @@ void main() {
   testWidgets('the first screen at 320 x 640 holds the search row and the '
       'whole invitation', (tester) async {
     final opened = await _open(tester, size: const Size(320, 640));
-
     final search = tester.getRect(find.text('Search for a movie or series'));
     final button = tester.getRect(
       find.widgetWithText(FilledButton, 'Add Seerr'),
@@ -706,6 +756,34 @@ void main() {
     expect(button.width, greaterThanOrEqualTo(48));
     await opened.home.stop(tester);
   });
+
+  for (final scale in [2.0, 3.0]) {
+    testWidgets('at ${scale * 100}% text the search row is on the first '
+        'screen and the invitation button is reachable at 48 dp', (
+      tester,
+    ) async {
+      final opened = await _open(
+        tester,
+        size: const Size(320, 640),
+        textScale: scale,
+      );
+
+      final search = tester.getRect(find.text('Search for a movie or series'));
+      expect(search.top, greaterThanOrEqualTo(0));
+      expect(search.bottom, lessThanOrEqualTo(640));
+      await tester.ensureVisible(
+        find.widgetWithText(FilledButton, 'Add Seerr'),
+      );
+      await tester.pump();
+      final button = tester.getRect(
+        find.widgetWithText(FilledButton, 'Add Seerr'),
+      );
+      expect(button.top, greaterThanOrEqualTo(0));
+      expect(button.bottom, lessThanOrEqualTo(640));
+      expect(button.height, greaterThanOrEqualTo(48));
+      await opened.home.stop(tester);
+    });
+  }
 
   testWidgets('the invitation is one group with the button as its action', (
     tester,
@@ -739,7 +817,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final opened = await _open(
         tester,
-        size: const Size(320, 3600),
+        size: const Size(320, 640),
         trueBlack: black,
       );
 
@@ -752,9 +830,15 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
+        tester.state<ScrollableState>(_scrollable()).position.jumpTo(0);
+        await tester.pump();
+        expectTextFits(find.text('Search for a movie or series'));
         expectTextFits(find.text('Want trending shows and movies too?'));
         expectTextFits(find.textContaining('trending, popular and coming'));
-        expectTextFits(find.text('Search for a movie or series'));
+        await tester.ensureVisible(
+          find.widgetWithText(FilledButton, 'Add Seerr'),
+        );
+        await tester.pump();
         final button = tester.getRect(
           find.widgetWithText(FilledButton, 'Add Seerr'),
         );

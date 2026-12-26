@@ -15,10 +15,13 @@ profile. Without one, the **Discover shows** shortcut is not on the Sonarr page.
 still offers rails built from your own Sonarr library (Recently added, Returning soon, Ended
 series, and By genre and By network tiles that open the series you have with them), each marked
 as from your library, and a card inviting you to add Seerr for trending, popular and coming-soon
-shows and requests. Nothing is suggested from outside your library and nothing is sent. With Seerr linked, only the ids of shows are sent, and only to your own Seerr. The lists you
+shows and requests. Nothing is suggested from outside your library and nothing is sent.
+
+With Seerr linked, only the ids of shows are sent, and only to your own Seerr. The lists you
 set up in Sonarr are on their own screen, **Import lists** on the Sonarr page (see
-[The Sonarr page](The-Sonarr-page)). Genre and network shelves are not built yet
-([#311](https://github.com/arr-client/arr-client/issues/311)).
+[The Sonarr page](The-Sonarr-page)). The genre and network tiles of the library rails above
+open your own series; Seerr's genre and network shelves of shows you do not have are a separate
+feature that needs Seerr ([#311](https://github.com/arr-client/arr-client/issues/311)).
 
 ## Using a card
 
