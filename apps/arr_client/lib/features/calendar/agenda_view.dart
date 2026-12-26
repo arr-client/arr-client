@@ -55,7 +55,11 @@ class AgendaView extends StatelessWidget {
             DayHeading(heading(day)),
             if (byDay[day] case final releases?)
               for (final release in content.listed(releases))
-                ReleaseTile(release: release, showService: content.several)
+                ReleaseTile(
+                  release: release,
+                  showService: content.several,
+                  swipe: true,
+                )
             else
               CalendarNote(
                 content.isComplete

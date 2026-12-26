@@ -224,6 +224,7 @@ class CalendarHarness {
     int? firstWeekday,
     bool trueBlack = false,
     DisplayPreferences display = const DisplayPreferences(),
+    TextDirection? direction,
   }) async {
     final router = GoRouter(
       routes: [
@@ -270,14 +271,19 @@ class CalendarHarness {
             ...appLocalizationsDelegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => DisplayFormatsScope(
-            preferences: display,
-            child: MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.linear(textScale)),
-              child: child!,
-            ),
-          ),
+          builder: (context, child) {
+            final scoped = DisplayFormatsScope(
+              preferences: display,
+              child: MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(textScale)),
+                child: child!,
+              ),
+            );
+            return direction == null
+                ? scoped
+                : Directionality(textDirection: direction, child: scoped);
+          },
           routerConfig: router,
         ),
       ),
