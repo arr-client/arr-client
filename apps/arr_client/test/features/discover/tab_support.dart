@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
+import '../../app/fake_library.dart';
 import '../../app/support.dart';
 
 typedef TabPage = Result<ResultPage<DiscoveryTitle>, ServiceFailure>;
@@ -31,6 +32,7 @@ DiscoveryTitle entry(
   Availability availability = Availability.unknown,
   RequestStatus? requestStatus,
   String? poster,
+  double? rating,
 }) => DiscoveryTitle(
   tmdbId: tmdbId,
   mediaType: type,
@@ -40,6 +42,7 @@ DiscoveryTitle entry(
   availability: availability,
   availability4k: Availability.unknown,
   requestStatus: requestStatus,
+  rating: rating,
   poster: poster == null
       ? null
       : MediaImage(
@@ -52,6 +55,9 @@ class TabSeerr implements DiscoveryProvider, RequestOverview {
   String instanceId = '';
   final pages = <DiscoveryCategory, TabPage>{};
   final asked = <DiscoveryCategory>[];
+  final related_ = <int, TabPage>{};
+  final relatedAsks = <int>[];
+  final searches = <String, TabPage>{};
   final genreAnswers =
       <DiscoveryMediaType, Result<List<DiscoveryFacet>, ServiceFailure>>{};
   final genreAsks = <DiscoveryMediaType>[];
@@ -79,6 +85,22 @@ class TabSeerr implements DiscoveryProvider, RequestOverview {
     await gate?.future;
     return pages[category] ?? tabPage(const []);
   }
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> related(
+    DiscoveryRef ref, {
+    int page = 1,
+  }) async {
+    relatedAsks.add(ref.tmdbId);
+    await gate?.future;
+    return related_[ref.tmdbId] ?? tabPage(const []);
+  }
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> search(
+    String term, {
+    int page = 1,
+  }) async => searches[term] ?? tabPage(const []);
 
   @override
   ServiceResult<List<DiscoveryFacet>> genres(
@@ -159,14 +181,23 @@ class _SeerrModule extends FakeModule {
   }
 }
 
+typedef TabLibrary = ({
+  String name,
+  ModuleCategory category,
+  FakeLibrary library,
+});
+
 class TabHarness {
   TabHarness._(
     this.app,
     this.seerr,
     this.router,
     this.instanceId,
+    this.libraryIds,
     this._semantics,
   );
+
+  final Map<String, String> libraryIds;
 
   final SemanticsHandle _semantics;
   final TestApp app;
@@ -190,6 +221,8 @@ class TabHarness {
     Set<ServicePermission> permissions = browsing,
     Size size = const Size(400, 3200),
     void Function(TabSeerr seerr)? seed,
+    List<TabLibrary> libraries = const [],
+    List<FakeModule> extra = const [],
   }) async {
     tester.view
       ..physicalSize = size
@@ -199,11 +232,33 @@ class TabHarness {
     final seerr = TabSeerr();
     seed?.call(seerr);
     final module = _SeerrModule(seerr, permissions);
-    final app = await TestApp.start(tester, modules: [module]);
+    final held = [
+      for (final entry in libraries)
+        (
+          entry,
+          FakeModule(
+            entry.name.toLowerCase(),
+            offers: const {CapabilityKind.library},
+            category: entry.category,
+            itemKind: entry.category == ModuleCategory.movies
+                ? MediaKind.movie
+                : MediaKind.series,
+            library: (_) => entry.library,
+          ),
+        ),
+    ];
+    final app = await TestApp.start(
+      tester,
+      modules: [module, for (final (_, held) in held) held, ...extra],
+    );
     final id = await app.add(module, 'Seerr');
+    final libraryIds = {
+      for (final (entry, held) in held)
+        entry.name: await app.add(held, entry.name),
+    };
     final router = createRouter(app.services.modules);
     addTearDown(router.dispose);
-    return TabHarness._(app, seerr, router, id, semantics);
+    return TabHarness._(app, seerr, router, id, libraryIds, semantics);
   }
 
   Future<void> pump(

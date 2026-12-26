@@ -8,6 +8,8 @@
   "@listReadHours": {"description": "Age of the list on the screen when it was last read from the server, in hours.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "listReadDays": "{count, plural, one{Read {count} day ago} other{Read {count} days ago}}",
   "@listReadDays": {"description": "Age of the list on the screen when it was last read from the server, in days.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "titleRating": "{rating} out of 10",
+  "@titleRating": {"description": "Under the name on a title page: the vote average, one decimal, said with its scale.", "placeholders": {"rating": {"type": "double", "format": "decimalPatternDigits", "optionalParameters": {"decimalDigits": 1}}}},
   "searchLabel": "Search titles",
   "@searchLabel": {"description": "Label of the search box of Discover."},
   "searchSubmit": "Search",

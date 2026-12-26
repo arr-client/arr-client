@@ -154,10 +154,6 @@
   "@readNotReachable": {
     "description": "Quiet lead shown above the reason when the server did not answer while reading."
   },
-  "savedReadOnly": "Showing what was saved. Changes are off until it is read again.",
-  "@savedReadOnly": {
-    "description": "Quiet line shown with the time of the last read, saying why nothing can be changed while the page shows saved data."
-  },
   "retryAlbums": "Retry albums",
   "@retryAlbums": {
     "description": "Button that tries to load the albums again."

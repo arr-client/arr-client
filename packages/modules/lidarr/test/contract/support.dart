@@ -221,6 +221,8 @@ class FakeLidarr implements ServiceHttpClient {
 
   final overrides = <String, Result<ServiceResponse, HttpError>>{};
 
+  Completer<void>? rereadGate;
+
   void goOffline() => always = const Err(HttpError(Unreachable()));
 
   Iterable<ServiceRequest> get writes =>
@@ -239,6 +241,9 @@ class FakeLidarr implements ServiceHttpClient {
   ) async {
     requests.add(request);
     expect(request.path, startsWith('api/v1/'));
+    if (rereadGate case final gate? when request.method == HttpMethod.get) {
+      await gate.future;
+    }
     final path = request.path.substring('api/v1/'.length);
     if (path == 'command' && request.method == HttpMethod.post) {
       if (commandAnswer case final answer?) return answer;

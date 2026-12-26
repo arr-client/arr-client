@@ -41,6 +41,14 @@ void _expectMatches(DiscoveryTitle found, Map<String, Object?> wire) {
   );
   expect(found.title, wire[isMovie ? 'title' : 'name']);
   expect(found.year, _year(wire[isMovie ? 'releaseDate' : 'firstAirDate']));
+  final votes = wire['voteCount'];
+  final average = wire['voteAverage'];
+  expect(
+    found.rating,
+    votes is int && votes > 0 && average is num && average > 0 && average <= 10
+        ? average.toDouble()
+        : isNull,
+  );
   final media = wire['mediaInfo'] as Map<String, Object?>?;
   expect(found.mediaId, media?['id']);
   if (media == null) {
@@ -74,6 +82,26 @@ void main() {
         expect(http.writes, isEmpty);
       });
     }
+
+    test('reads a rating only where people voted', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/discover/trending', ok(fixture('discover_trending')));
+
+      final page = valueOf(
+        await discovery(http).discover(DiscoveryCategory.trending),
+      );
+
+      final wire = _titles('discover_trending');
+      final unvoted = [
+        for (final (index, entry) in wire.indexed)
+          if (entry['voteCount'] == 0) index,
+      ];
+      expect(unvoted, isNotEmpty);
+      for (final index in unvoted) {
+        expect(page.items[index].rating, isNull);
+      }
+      expect(page.items.where((title) => title.rating != null), isNotEmpty);
+    });
 
     test('asks for a later page and knows the last', () async {
       final http = FakeSeerr()

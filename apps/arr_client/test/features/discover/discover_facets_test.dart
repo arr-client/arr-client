@@ -87,9 +87,9 @@ void main() {
 
     await _open(tester, 'Drama');
 
-    expect(find.text('Drama Fresh'), findsOneWidget);
-    expect(find.text('In Library'), findsNothing);
-    expect(find.text('A Film'), findsNothing);
+    expect(cardTitle('Drama Fresh'), findsOneWidget);
+    expect(cardTitle('In Library'), findsNothing);
+    expect(cardTitle('A Film'), findsNothing);
     expect(
       find.text(
         'Shows under Drama that are not in your library. Pick the chip again '
@@ -146,12 +146,12 @@ void main() {
     home.seerr!.browsed['genre 18'] = pageOf([title(401, name: 'Drama Fresh')]);
     await home.pump(tester);
     await _open(tester, 'Drama');
-    expect(find.text('Drama Fresh'), findsOneWidget);
+    expect(cardTitle('Drama Fresh'), findsOneWidget);
 
     await tester.tap(_chip('Drama'));
     await tester.pump();
 
-    expect(find.text('Drama Fresh'), findsNothing);
+    expect(cardTitle('Drama Fresh'), findsNothing);
     await home.stop(tester);
   });
 
@@ -167,8 +167,8 @@ void main() {
 
     await _open(tester, 'Comedy');
 
-    expect(find.text('Drama Fresh'), findsNothing);
-    expect(find.text('Comedy Fresh'), findsOneWidget);
+    expect(cardTitle('Drama Fresh'), findsNothing);
+    expect(cardTitle('Comedy Fresh'), findsOneWidget);
     await home.stop(tester);
   });
 
@@ -181,7 +181,7 @@ void main() {
 
     await _open(tester, 'Netflix');
 
-    expect(find.text('Netflix Fresh'), findsOneWidget);
+    expect(cardTitle('Netflix Fresh'), findsOneWidget);
     expect(home.seerr!.count('browse network 213'), 1);
     await home.stop(tester);
   });
@@ -263,8 +263,8 @@ void main() {
 
     await _open(tester, 'Marvel');
 
-    expect(find.text('Marvel Fresh'), findsOneWidget);
-    expect(find.text('Held Film'), findsNothing);
+    expect(cardTitle('Marvel Fresh'), findsOneWidget);
+    expect(cardTitle('Held Film'), findsNothing);
     expect(
       find.textContaining('Films under Marvel that are not in your library'),
       findsOneWidget,

@@ -27,7 +27,9 @@ class PosterCard extends StatelessWidget {
     this.detail,
     this.reason,
     this.chip,
+    this.rating,
     this.onTap,
+    this.hint,
     this.index,
     this.count,
     this.square = false,
@@ -50,7 +52,11 @@ class PosterCard extends StatelessWidget {
 
   final PosterChip? chip;
 
+  final double? rating;
+
   final VoidCallback? onTap;
+
+  final String? hint;
 
   final int? index;
 
@@ -103,6 +109,7 @@ class PosterCard extends StatelessWidget {
       title,
       if (chip case PosterChip(:final label) when label != reason) label,
       if (reason case final reason? when reason.isNotEmpty) reason,
+      if (rating case final rating?) l10n.posterCardRatingSpoken(rating),
       if (index case final at? when count != null)
         l10n.posterCardPosition(at + 1, count!),
     ];
@@ -120,6 +127,7 @@ class PosterCard extends StatelessWidget {
         container: true,
         button: onTap != null,
         label: _label(context),
+        hint: hint,
         onTap: onTap,
         excludeSemantics: true,
         child: InkWell(
@@ -146,6 +154,12 @@ class PosterCard extends StatelessWidget {
                         typographic: true,
                         fade: true,
                       ),
+                      if (rating case final rating?)
+                        PositionedDirectional(
+                          bottom: 4,
+                          start: 4,
+                          child: _Rating(rating: rating, limit: width - 8),
+                        ),
                       if (badge != null)
                         PositionedDirectional(
                           top: 4,
@@ -183,6 +197,49 @@ class PosterCard extends StatelessWidget {
                   style: CinemaText.reason(context),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Rating extends StatelessWidget {
+  const _Rating({required this.rating, required this.limit});
+
+  final double rating;
+
+  final double limit;
+
+  @override
+  Widget build(BuildContext context) {
+    const cinema = CinemaColors.dark;
+    final style = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: cinema.text);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: limit),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: cinema.scrim,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.star, size: 14, color: cinema.text),
+                const SizedBox(width: 4),
+                Text(
+                  UiLocalizations.of(context).posterCardRating(rating),
+                  maxLines: 1,
+                  textScaler: TextScaler.noScaling,
+                  style: style,
+                ),
+              ],
+            ),
           ),
         ),
       ),

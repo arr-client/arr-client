@@ -91,16 +91,16 @@ class DiscoverCategoryRail extends ConsumerWidget {
     final Widget content;
     if (titles == null) {
       content = rail.failure != null && !rail.reading
-          ? _RailFailed(
+          ? DiscoverRailFailed(
               title: title,
               failure: rail.failure!,
               onRetry: () => unawaited(
                 ref.read(discoverRailProvider(key).notifier).reload(),
               ),
             )
-          : _RailSkeleton(title: title);
+          : DiscoverRailSkeleton(title: title);
     } else if (titles.isEmpty) {
-      content = _RailEmpty(title: title);
+      content = DiscoverRailEmpty(title: title);
     } else {
       final artwork = ref
           .watch(scopeProvider)
@@ -133,6 +133,7 @@ class DiscoverCategoryRail extends ConsumerWidget {
               now: now,
             ),
             chip: discoverChip(context, entry),
+            rating: entry.rating,
             index: index,
             count: titles.length,
             onTap: () => unawaited(_open(context, ref, entry)),
@@ -170,10 +171,12 @@ class _Heading extends StatelessWidget {
   );
 }
 
-class _RailSkeleton extends StatelessWidget {
-  const _RailSkeleton({required this.title});
+class DiscoverRailSkeleton extends StatelessWidget {
+  const DiscoverRailSkeleton({required this.title, this.note, super.key});
 
   final String title;
+
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +187,13 @@ class _RailSkeleton extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
-          child: _Heading(title: title),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Heading(title: title),
+              if (note case final note?) _Note(note),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         Semantics(
@@ -225,14 +234,18 @@ class _RailSkeleton extends StatelessWidget {
   }
 }
 
-class _RailFailed extends StatelessWidget {
-  const _RailFailed({
+class DiscoverRailFailed extends StatelessWidget {
+  const DiscoverRailFailed({
     required this.title,
     required this.failure,
     required this.onRetry,
+    this.note,
+    super.key,
   });
 
   final String title;
+
+  final String? note;
 
   final ServiceFailure failure;
 
@@ -247,6 +260,7 @@ class _RailFailed extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _Heading(title: title),
+          if (note case final note?) _Note(note),
           const SizedBox(height: 4),
           Semantics(
             liveRegion: true,
@@ -272,10 +286,19 @@ class _RailFailed extends StatelessWidget {
   }
 }
 
-class _RailEmpty extends StatelessWidget {
-  const _RailEmpty({required this.title});
+class DiscoverRailEmpty extends StatelessWidget {
+  const DiscoverRailEmpty({
+    required this.title,
+    this.message,
+    this.note,
+    super.key,
+  });
 
   final String title;
+
+  final String? note;
+
+  final String? message;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -284,12 +307,23 @@ class _RailEmpty extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _Heading(title: title),
+        if (note case final note?) _Note(note),
         const SizedBox(height: 4),
         Text(
-          AppLocalizations.of(context).discoverRailEmpty(title),
+          message ?? AppLocalizations.of(context).discoverRailEmpty(title),
           style: CinemaText.reason(context),
         ),
       ],
     ),
   );
+}
+
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: CinemaText.reason(context));
 }
