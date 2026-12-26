@@ -34,12 +34,14 @@ class DiscoverBrowse extends ConsumerWidget {
       final music = musicDiscoverInstanceId(scope);
       final movies = movieImportListInstanceId(scope);
       final shows = seriesDiscoverInstanceId(scope);
-      if (music != null || movies != null || shows != null) {
+      final books = bookDiscoverInstanceId(scope);
+      if (music != null || movies != null || shows != null || books != null) {
         return LibraryDiscoverTab(
-          key: ValueKey((movies, shows, music)),
+          key: ValueKey((movies, shows, music, books)),
           moviesId: movies,
           showsId: shows,
           musicId: music,
+          booksId: books,
         );
       }
       return DiscoverInvitationOnly(

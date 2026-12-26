@@ -43,6 +43,8 @@ class PreferencesRepository {
 
   static const _homeViewLibrary = 'home-view';
 
+  static const _recentSearchesLibrary = 'recent-searches';
+
   PreferencesRepository(this._database);
 
   final AppDatabase _database;
@@ -249,6 +251,37 @@ class PreferencesRepository {
       _database
           .into(_database.viewPreferences)
           .insertOnConflictUpdate(_seenAlertsRow(profileId, marks));
+
+  Future<List<String>> recentSearches(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_recentSearchesLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return const [];
+    final terms = decodeObject(row.filters)['terms'];
+    if (terms is! List<Object?>) return const [];
+    return [
+      for (final term in terms)
+        if (term is String && term.trim().isNotEmpty) term,
+    ];
+  }
+
+  Future<void> saveRecentSearches(String profileId, List<String> terms) =>
+      _database
+          .into(_database.viewPreferences)
+          .insertOnConflictUpdate(
+            ViewPreferencesCompanion(
+              profileId: Value(profileId),
+              library: const Value(_recentSearchesLibrary),
+              layout: Value(LibraryLayout.grid.name),
+              sort: Value(encodeSort(const LibrarySort())),
+              filters: Value(jsonEncode({'terms': terms})),
+              instanceScope: const Value(null),
+            ),
+          );
 
   Set<AlertMark> _marks(ViewPreferenceRow row) {
     final marks = decodeObject(row.filters)['marks'];
@@ -609,6 +642,7 @@ class PreferencesRepository {
         }
         continue;
       }
+      if (row.library == _recentSearchesLibrary) continue;
       if (row.library == _seenAlertsLibrary) {
         final marks = _marks(row);
         final without = {
@@ -667,7 +701,8 @@ class PreferencesRepository {
             );
         continue;
       }
-      if (row.library == _seenAlertsLibrary) {
+      if (row.library == _seenAlertsLibrary ||
+          row.library == _recentSearchesLibrary) {
         continue;
       }
       if (_isDisplay(row)) {

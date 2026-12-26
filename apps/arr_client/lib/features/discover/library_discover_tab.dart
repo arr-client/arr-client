@@ -3,17 +3,19 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import 'book_discover_page.dart';
 import 'import_list_view.dart';
 import 'music_discover_page.dart';
 import 'series_discover_view.dart';
 
-enum _Shelf { movies, shows, music }
+enum _Shelf { movies, shows, music, books }
 
 class LibraryDiscoverTab extends StatefulWidget {
   const LibraryDiscoverTab({
     this.moviesId,
     this.showsId,
     this.musicId,
+    this.booksId,
     super.key,
   });
 
@@ -23,69 +25,70 @@ class LibraryDiscoverTab extends StatefulWidget {
 
   final String? musicId;
 
+  final String? booksId;
+
   @override
   State<LibraryDiscoverTab> createState() => _LibraryDiscoverTabState();
 }
 
 class _LibraryDiscoverTabState extends State<LibraryDiscoverTab> {
-  _Shelf? _picked;
+  _Shelf? _shelf;
 
-  Widget _body(_Shelf shelf) => switch (shelf) {
-    _Shelf.movies => ImportListMoviesBody(
-      key: ValueKey(widget.moviesId),
-      instanceId: widget.moviesId!,
-    ),
-    _Shelf.shows => SeriesDiscoverBody(
-      key: ValueKey(widget.showsId),
-      instanceId: widget.showsId!,
-    ),
-    _Shelf.music => MusicDiscoverBody(
-      key: ValueKey(widget.musicId),
-      instanceId: widget.musicId!,
-    ),
+  String? _idOf(_Shelf shelf) => switch (shelf) {
+    _Shelf.movies => widget.moviesId,
+    _Shelf.shows => widget.showsId,
+    _Shelf.music => widget.musicId,
+    _Shelf.books => widget.booksId,
+  };
+
+  Widget _bodyOf(_Shelf shelf, String id) => switch (shelf) {
+    _Shelf.movies => ImportListMoviesBody(key: ValueKey(id), instanceId: id),
+    _Shelf.shows => SeriesDiscoverBody(key: ValueKey(id), instanceId: id),
+    _Shelf.music => MusicDiscoverBody(key: ValueKey(id), instanceId: id),
+    _Shelf.books => BookDiscoverBody(key: ValueKey(id), instanceId: id),
   };
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final offered = [
-      if (widget.moviesId != null) _Shelf.movies,
-      if (widget.showsId != null) _Shelf.shows,
-      if (widget.musicId != null) _Shelf.music,
+      for (final shelf in _Shelf.values)
+        if (_idOf(shelf) != null) shelf,
     ];
-    final shelf = offered.contains(_picked) ? _picked! : offered.first;
-    if (offered.length == 1) return _body(shelf);
+    final current = offered.contains(_shelf) ? _shelf! : offered.first;
+    final body = _bodyOf(current, _idOf(current)!);
+    if (offered.length == 1) return body;
+    final labels = {
+      _Shelf.movies: (Icons.movie_outlined, strings.tabMovies),
+      _Shelf.shows: (Icons.tv_outlined, strings.tabSeries),
+      _Shelf.music: (Icons.library_music_outlined, strings.tabMusic),
+      _Shelf.books: (Icons.menu_book_outlined, strings.tabBooks),
+    };
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(8),
-          child: SegmentedButton<_Shelf>(
-            segments: [
-              for (final entry in offered)
-                switch (entry) {
-                  _Shelf.movies => ButtonSegment(
-                    value: entry,
-                    icon: const Icon(Icons.movie_outlined),
-                    label: Text(strings.tabMovies),
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 2.5,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final shelf in offered)
+                  ChoiceChip(
+                    avatar: Icon(
+                      shelf == current ? Icons.check : labels[shelf]!.$1,
+                    ),
+                    label: Text(labels[shelf]!.$2),
+                    selected: shelf == current,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _shelf = shelf),
                   ),
-                  _Shelf.shows => ButtonSegment(
-                    value: entry,
-                    icon: const Icon(Icons.tv_outlined),
-                    label: Text(strings.tabSeries),
-                  ),
-                  _Shelf.music => ButtonSegment(
-                    value: entry,
-                    icon: const Icon(Icons.library_music_outlined),
-                    label: Text(strings.tabMusic),
-                  ),
-                },
-            ],
-            selected: {shelf},
-            onSelectionChanged: (picked) =>
-                setState(() => _picked = picked.first),
+              ],
+            ),
           ),
         ),
-        Expanded(child: _body(shelf)),
+        Expanded(child: body),
       ],
     );
   }

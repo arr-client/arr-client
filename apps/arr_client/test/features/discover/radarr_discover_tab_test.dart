@@ -447,9 +447,7 @@ void main() {
     for (final label in ['Movies', 'Music']) {
       final button = find.ancestor(
         of: find.text(label),
-        matching: find.byWidgetPredicate(
-          (widget) => widget is ButtonStyleButton,
-        ),
+        matching: find.byType(ChoiceChip),
       );
       expect(tester.getSize(button.first).height, greaterThanOrEqualTo(48));
       expect(tester.getSize(button.first).width, greaterThanOrEqualTo(48));
@@ -557,9 +555,7 @@ void main() {
         for (final label in ['Movies', 'Music']) {
           final button = find.ancestor(
             of: find.text(label),
-            matching: find.byWidgetPredicate(
-              (widget) => widget is ButtonStyleButton,
-            ),
+            matching: find.byType(ChoiceChip),
           );
           expect(tester.getRect(button.first).left, greaterThanOrEqualTo(0));
           expect(tester.getRect(button.first).right, lessThanOrEqualTo(320));

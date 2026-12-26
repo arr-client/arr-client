@@ -71,6 +71,7 @@ class DiscoverCategoryRail extends ConsumerWidget {
     required this.instanceId,
     required this.provider,
     required this.category,
+    this.note,
     super.key,
   });
 
@@ -79,6 +80,8 @@ class DiscoverCategoryRail extends ConsumerWidget {
   final DiscoveryProvider provider;
 
   final DiscoveryCategory category;
+
+  final String? note;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,14 +96,15 @@ class DiscoverCategoryRail extends ConsumerWidget {
       content = rail.failure != null && !rail.reading
           ? DiscoverRailFailed(
               title: title,
+              note: note,
               failure: rail.failure!,
               onRetry: () => unawaited(
                 ref.read(discoverRailProvider(key).notifier).reload(),
               ),
             )
-          : DiscoverRailSkeleton(title: title);
+          : DiscoverRailSkeleton(title: title, note: note);
     } else if (titles.isEmpty) {
-      content = DiscoverRailEmpty(title: title);
+      content = DiscoverRailEmpty(title: title, note: note);
     } else {
       final artwork = ref
           .watch(scopeProvider)
@@ -109,6 +113,7 @@ class DiscoverCategoryRail extends ConsumerWidget {
           .artwork;
       content = PosterRail(
         title: title,
+        note: note,
         itemCount: titles.length,
         readAt: rail.staleSince(now),
         withReason: true,

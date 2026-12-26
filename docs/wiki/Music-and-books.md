@@ -249,7 +249,9 @@ and no Calibre library was tried. Both are listed as partly verified in
   authors whose books were added most recently and says so when there are more; an author whose series
   could not be read is counted with Retry. A search field at the top opens the search that adds an author
   or a book. A saved copy shows "Read at" with Retry; third-party artwork off shows plain tiles and loads
-  no picture. Not checked on a device or with TalkBack.
+  no picture. With a Readarr service and no Seerr the same rows are the Browse tab of Discover; with Lidarr
+  as well the tab has a Music and Books choice. With Seerr in the profile the tab stays the Seerr rails.
+  Not checked on a device or with TalkBack.
 - **Authors** show whether each author is Continuing or Ended and a progress bar with the books on disk of the
   books wanted. They sort by first or last name, monitored status, quality profile, metadata profile, next
   book, last book, date added, books, book progress, size on disk, rating, path and tags, and filter by
