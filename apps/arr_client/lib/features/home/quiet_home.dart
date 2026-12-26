@@ -13,8 +13,7 @@ import '../../app/navigation/locations.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/calendar_screen.dart';
 import '../calendar/calendar_tiles.dart';
-import '../calendar/service_answer.dart';
-import 'dashboard/music_rails_logic.dart';
+import '../calendar/today.dart';
 import 'library_suggestions.dart';
 import 'refresh_home.dart';
 
@@ -23,7 +22,6 @@ class QuietHome extends ConsumerWidget {
     required this.instances,
     required this.failure,
     required this.suggestions,
-    required this.answers,
     required this.artworkOf,
     required this.discoverOffered,
     super.key,
@@ -34,8 +32,6 @@ class QuietHome extends ConsumerWidget {
   final ServiceFailure? failure;
 
   final LibrarySuggestions suggestions;
-
-  final ServiceAnswers<LibraryItem>? answers;
 
   final ArtworkLoader? Function(String instanceId) artworkOf;
 
@@ -48,6 +44,7 @@ class QuietHome extends ConsumerWidget {
     final entries = suggestions.entries;
     final unread = failure;
     final bare = entries.isEmpty && unread == null;
+    final now = ref.read(clockProvider)();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -71,7 +68,9 @@ class QuietHome extends ConsumerWidget {
             child: PosterRail(
               title: strings.homeFeedLibraryRail,
               itemCount: entries.length,
-              readAt: answers == null ? null : readSince(answers!),
+              readAt: unread != null || suggestions.staleAt(now)
+                  ? suggestions.readAt
+                  : null,
               square: suggestions.square,
               itemBuilder: (context, index, width) {
                 final entry = entries[index];

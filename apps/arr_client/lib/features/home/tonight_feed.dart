@@ -188,7 +188,6 @@ class TonightFeed extends ConsumerWidget {
                       instances: instances,
                       failure: failure,
                       suggestions: librarySuggestions(held, tonightSeed(today)),
-                      answers: held,
                       artworkOf: artworkOf,
                       discoverOffered: discoverOffered,
                     ),

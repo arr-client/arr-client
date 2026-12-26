@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
+import '../../app/fake_library.dart';
 import '../../text_fits.dart';
 import 'services_strip_test.dart' show location, noon;
 import 'support.dart';
@@ -57,19 +58,49 @@ Artist _artist(String instance, int id, String title) => Artist(
   state: ItemState.downloaded,
 );
 
-ServiceAnswer<LibraryItem> _answer(String id, List<LibraryItem> items) =>
-    ServiceAnswer(instanceId: id, name: id, loading: false, value: items);
+ServiceAnswer<SavedItem> _answer(
+  String id,
+  List<LibraryItem> items, {
+  DateTime? readAt,
+}) => ServiceAnswer(
+  instanceId: id,
+  name: id,
+  loading: false,
+  value: [for (final item in items) (item: item, readAt: readAt ?? noon)],
+);
+
+class _CountingLibrary extends FakeLibrary {
+  _CountingLibrary() : super(items: <LibraryItem>[]);
+
+  var saved = 0;
+
+  @override
+  ServiceResult<Cached<List<LibraryItem>>?> cachedList() {
+    saved++;
+    return super.cachedList();
+  }
+}
 
 List<String> _titles(LibrarySuggestions picks) => [
   for (final entry in picks.entries) entry.value.title,
 ];
 
-void _held(HomeHarness home, int count, {List<MediaImage>? images}) {
+void _held(
+  HomeHarness home,
+  int count, {
+  List<MediaImage>? images,
+  DateTime? readAt,
+  bool saved = true,
+  List<LibraryItem> extra = const [],
+}) {
   final id = home.ids['Films']!;
-  home.server('Films').library.items.addAll([
+  final items = [
     for (var i = 1; i <= count; i++)
       _movie(id, i, 'Held Film $i', images: images ?? const []),
-  ]);
+    ...extra,
+  ];
+  final library = home.server('Films').library..items.addAll(items);
+  if (saved) library.cached = Cached(items, fetchedAt: readAt ?? noon);
 }
 
 Future<HomeHarness> _open(
@@ -176,7 +207,7 @@ void main() {
       final picks = librarySuggestions([
         _answer('a', [_movie('a', 1, 'One')]),
         _answer('b', [_movie('b', 1, 'Two')]),
-        const ServiceAnswer<LibraryItem>(
+        const ServiceAnswer<SavedItem>(
           instanceId: 'c',
           name: 'c',
           loading: false,
@@ -235,26 +266,29 @@ void main() {
       final semantics = tester.ensureSemantics();
       final home = await _open(
         tester,
-        seed: (home) {
-          _held(home, 5);
-          home
-              .server('Films')
-              .library
-              .items
-              .add(
-                _movie(
-                  home.ids['Films']!,
-                  99,
-                  'Not Held',
-                  state: ItemState.missing,
-                ),
-              );
-        },
+        seed: (home) => _held(
+          home,
+          5,
+          extra: [
+            _movie(
+              home.ids['Films']!,
+              99,
+              'Not Held',
+              state: ItemState.missing,
+            ),
+          ],
+        ),
       );
 
       expect(find.text('From your library'), findsOneWidget);
       expect(_suggested(), findsNWidgets(5));
       expect(find.text('Not Held', skipOffstage: false), findsNothing);
+      expect(find.textContaining('Read at'), findsNothing);
+      expect(
+        home.server('Films').library.listed,
+        0,
+        reason: 'the library is not listed from the network for Home',
+      );
       expect(find.text('A quiet day'), findsNothing);
       expect(find.textContaining('Recommended'), findsNothing);
       expect(find.textContaining('watched'), findsNothing);
@@ -355,18 +389,18 @@ void main() {
     ) async {
       final home = await _open(
         tester,
-        seed: (home) => home
-            .server('Films')
-            .library
-            .items
-            .add(
-              _movie(
-                home.ids['Films']!,
-                1,
-                'Wanted Film',
-                state: ItemState.missing,
-              ),
+        seed: (home) => _held(
+          home,
+          0,
+          extra: [
+            _movie(
+              home.ids['Films']!,
+              1,
+              'Wanted Film',
+              state: ItemState.missing,
             ),
+          ],
+        ),
       );
 
       expect(find.text('A quiet day'), findsOneWidget);
@@ -406,19 +440,44 @@ void main() {
       await _finish(tester, absent);
     });
 
-    testWidgets('does not read the library while the rails have titles', (
-      tester,
-    ) async {
+    testWidgets('does not read the saved library while the rails have '
+        'titles, and does on a quiet day', (tester) async {
+      final busy = _CountingLibrary();
       final home = await _open(
         tester,
         seed: (home) {
+          home.server('Films').library = busy;
           _held(home, 3);
           home.imported('Films', 'Fresh Film', DateTime(2026, 11, 26, 9));
         },
       );
 
       expect(find.text('From your library'), findsNothing);
-      expect(home.server('Films').library.listed, 0);
+      expect(busy.saved, 0);
+      await _finish(tester, home);
+
+      final quiet = _CountingLibrary();
+      final other = await _open(
+        tester,
+        seed: (home) {
+          home.server('Films').library = quiet;
+          _held(home, 3);
+        },
+      );
+      expect(find.text('From your library'), findsOneWidget);
+      expect(quiet.saved, greaterThan(0));
+      await _finish(tester, other);
+    });
+
+    testWidgets('a library read more than a day ago says when', (tester) async {
+      final home = await _open(
+        tester,
+        seed: (home) => _held(home, 3, readAt: DateTime(2026, 11, 22, 20, 4)),
+      );
+
+      expect(find.text('From your library'), findsOneWidget);
+      expect(find.textContaining('Read at'), findsOneWidget);
+      expect(find.textContaining('could not read every service'), findsNothing);
       await _finish(tester, home);
     });
 
@@ -499,14 +558,13 @@ void main() {
     testWidgets('keeps the library titles it read before, and says when', (
       tester,
     ) async {
-      final home = await _open(tester, seed: (home) => _held(home, 4));
-      expect(_suggested(), findsNWidgets(4));
-      expect(find.textContaining('Read at'), findsNothing);
-
-      down(home);
-      home.server('Films').library.failure = const Unreachable();
-      await tester.tap(find.byTooltip('Refresh'));
-      await tester.pumpAndSettle();
+      final home = await _open(
+        tester,
+        seed: (home) {
+          _held(home, 4);
+          down(home);
+        },
+      );
 
       expect(_suggested(), findsNWidgets(4));
       expect(find.text('From your library'), findsOneWidget);
@@ -521,8 +579,7 @@ void main() {
       final home = await _open(
         tester,
         seed: (home) {
-          _held(home, 4);
-          home.server('Films').library.failure = const Unreachable();
+          _held(home, 4, saved: false);
           down(home);
         },
       );
@@ -552,19 +609,17 @@ void main() {
         size: const Size(320, 640),
         trueBlack: black,
         offers: {..._offers, CapabilityKind.discovery},
-        seed: (home) {
-          home
-              .server('Films')
-              .library
-              .items
-              .add(
-                _movie(
-                  home.ids['Films']!,
-                  1,
-                  'A Very Long Title That Must Wrap Over Several Lines Of A Card',
-                ),
-              );
-        },
+        seed: (home) => _held(
+          home,
+          0,
+          extra: [
+            _movie(
+              home.ids['Films']!,
+              1,
+              'A Very Long Title That Must Wrap Over Several Lines Of A Card',
+            ),
+          ],
+        ),
       );
 
       for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
