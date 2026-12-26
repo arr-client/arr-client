@@ -29,7 +29,7 @@ dependencies:
     path: ../../packages/modules/lidarr
   local_auth: ^3.0.4
   local_auth_android: ^2.4.0
-  material_ui: ^1.11.1
+  material_ui: ^1.14.0
   path_provider: ^2.1.6
   platform_local_network:
     path: ../../packages/platform_local_network
