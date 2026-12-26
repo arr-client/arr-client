@@ -13,12 +13,14 @@ import 'library_ordering.dart';
 import 'manage.dart';
 import 'monitor_options.dart';
 import 'queued_books.dart';
+import 'series.dart';
 
 final class ReadarrLibraryAdapter
     implements
         LibraryOrdering,
         RenameGated,
         LibraryShelves,
+        AuthorSeriesEntry,
         UnmappedFilesEntry {
   ReadarrLibraryAdapter(this._api, this._cache)
     : _writes = ReadarrLibraryWrites(_api, _cache);
@@ -32,6 +34,30 @@ final class ReadarrLibraryAdapter
 
   @override
   LibraryProvider get shelf => ReadarrBookShelf(this);
+
+  @override
+  ServiceResult<List<BookSeries>> seriesOfAuthor(ItemRef author) async {
+    switch (await ReadarrSeries(_api).ofAuthor(author)) {
+      case Ok(:final value):
+        return Ok([
+          for (final series in value)
+            BookSeries(
+              id: series.id,
+              title: series.title,
+              entries: [
+                for (final entry in series.entries)
+                  BookSeriesEntry(
+                    bookId: entry.bookId,
+                    order: entry.order,
+                    position: entry.position,
+                  ),
+              ],
+            ),
+        ]);
+      case Err(:final error):
+        return Err(error);
+    }
+  }
 
   @override
   List<String> get sortFields => authorSortFields;

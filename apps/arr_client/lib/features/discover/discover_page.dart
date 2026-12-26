@@ -12,6 +12,7 @@ import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../search/add_request.dart';
+import 'book_discover_page.dart';
 import 'discover_data.dart';
 import 'discover_facets.dart';
 import 'discover_rail_view.dart'
@@ -36,6 +37,14 @@ class DiscoverPage extends ConsumerWidget {
     );
     if (music) return MusicDiscoverPage(instanceId: instanceId);
     final strings = AppLocalizations.of(context);
+    final books = ref.watch(
+      scopeProvider.select(
+        (scope) =>
+            scope?.instance(instanceId)?.module.descriptor.category ==
+            ModuleCategory.books,
+      ),
+    );
+    if (books) return BookDiscoverPage(instanceId: instanceId);
     final mediaType = ref.watch(
       scopeProvider.select(
         (scope) =>
