@@ -13,12 +13,14 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../home/open_link.dart';
 import 'add_request.dart';
+import 'recent_searches.dart';
 import 'search_failures.dart';
 import 'search_held.dart';
 import 'search_hit.dart';
 import 'search_notifier.dart';
 import 'search_request_status.dart';
 import 'search_requests.dart';
+import 'search_start.dart';
 import 'search_state.dart';
 import 'search_tile.dart';
 
@@ -54,6 +56,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
+  var _cleared = false;
+
+  void _clearRecents() {
+    unawaited(ref.read(recentSearchesProvider.notifier).clear());
+    setState(() => _cleared = true);
+    _focus.requestFocus();
+  }
+
+  void _submit(String text) {
+    _cleared = false;
+    ref.read(searchProvider.notifier).submit(text);
+    unawaited(ref.read(recentSearchesProvider.notifier).remember(text));
+  }
+
+  void _pick(String term) {
+    _field.text = term;
+    _field.selection = TextSelection.collapsed(offset: term.length);
+    _focus.requestFocus();
+    _submit(term);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -74,7 +97,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           border: InputBorder.none,
         ),
         onChanged: notifier.type,
-        onSubmitted: notifier.submit,
+        onSubmitted: _submit,
       ),
       actions: [
         ListenableBuilder(
@@ -170,13 +193,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 _Progress(state),
                 Expanded(
                   child: state.term.isEmpty
-                      ? StateMessage(
-                          icon: Icons.search,
-                          message: kinds.contains(MediaKind.series)
+                      ? SearchStart(
+                          scope: scope,
+                          hint: kinds.contains(MediaKind.series)
                               ? strings.searchStartSeriesIds
                               : kinds.contains(MediaKind.movie)
                               ? strings.searchStartMovieIds
                               : strings.searchStart,
+                          onPick: _pick,
+                          onClear: _clearRecents,
+                          cleared: _cleared,
                         )
                       : TabBarView(
                           children: [
@@ -264,8 +290,8 @@ class _Results extends ConsumerWidget {
         (failed) => failed.kinds.contains(kind),
       );
       final explained = _answeredEmpty();
-      return StateMessage(
-        icon: Icons.search_off,
+      return SearchNoResult(
+        scope: scope,
         message: [
           failed
               ? strings.searchNothingFromRest(state.term)
@@ -282,7 +308,6 @@ class _Results extends ConsumerWidget {
                 onPressed: () =>
                     unawaited(openWebPage(context, explained.first.helpPage)),
               ),
-        announce: true,
       );
     }
     final services = scope.providers(CapabilityKind.discovery);
@@ -300,7 +325,7 @@ class _Results extends ConsumerWidget {
           hit: hit,
           scope: scope,
           margin: margin,
-          onTap: _open(context, requests, hit, found.firstOrNull),
+          onTap: _open(context, ref, requests, hit, found.firstOrNull),
           requests: [
             for (final (at, (active, discovery, title)) in found.indexed)
               SearchRequestStatus(
@@ -333,12 +358,17 @@ class _Results extends ConsumerWidget {
 
   VoidCallback? _open(
     BuildContext context,
+    WidgetRef ref,
     SearchRequests requests,
     SearchHit hit,
     (ActiveInstance, DiscoveryProvider, DiscoveryTitle)? found,
   ) {
+    void remember() => unawaited(
+      ref.read(recentSearchesProvider.notifier).remember(state.term),
+    );
     if (hit.canAdd) {
       return () {
+        remember();
         FocusManager.instance.primaryFocus?.unfocus();
         unawaited(
           context.push<void>(
@@ -353,17 +383,20 @@ class _Results extends ConsumerWidget {
     }
     if (found == null) return null;
     final (_, discovery, title) = found;
-    return () => unawaited(
-      openRequestScreen(
-        context,
-        requests,
-        discovery.detailRoute(title).location,
-        (
-          discovery,
-          DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId),
+    return () {
+      remember();
+      unawaited(
+        openRequestScreen(
+          context,
+          requests,
+          discovery.detailRoute(title).location,
+          (
+            discovery,
+            DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId),
+          ),
         ),
-      ),
-    );
+      );
+    };
   }
 }
 
