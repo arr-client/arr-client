@@ -41,6 +41,12 @@ Future<void> _longPress(WidgetTester tester, String title) async {
   await tester.pumpAndSettle();
 }
 
+Finder get _swipeRows => find.byWidgetPredicate(
+  (widget) =>
+      widget is Dismissible &&
+      widget.key is ValueKey<(String, ItemRef, DateTime)>,
+);
+
 Finder get _customActions => find.byWidgetPredicate(
   (widget) =>
       widget is Semantics &&
@@ -181,9 +187,7 @@ void main() {
     await calendar.stop(tester);
   });
 
-  testWidgets('a short swipe or a swipe towards the start does not search', (
-    tester,
-  ) async {
+  testWidgets('a short swipe towards the end does not search', (tester) async {
     final shows = SearchCommands();
     final calendar = await _start(tester, shows);
     _episode(calendar, _pilot, _missing, slotOf(), id: 7);
@@ -191,12 +195,106 @@ void main() {
 
     await tester.drag(find.text(_pilot), const Offset(40, 0));
     await tester.pumpAndSettle();
+
+    expect(shows.searched, isEmpty);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('a swipe towards the start does not search', (tester) async {
+    final shows = SearchCommands();
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester);
+
     await tester.drag(find.text(_pilot), const Offset(-300, 0));
     await tester.pumpAndSettle();
 
     expect(shows.searched, isEmpty);
     await calendar.stop(tester);
   });
+
+  testWidgets('in a right to left language the swipe towards the end is left', (
+    tester,
+  ) async {
+    final shows = SearchCommands();
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester, direction: TextDirection.rtl);
+
+    await tester.drag(find.text(_pilot), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(shows.searched, isEmpty);
+    await tester.drag(find.text(_pilot), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+
+    expect(shows.searched.single.single.item.remoteId, 7);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('the row stays and nothing throws while its search is sent', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final shows = SearchCommands()..held = Completer<void>();
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text(_pilot)),
+    );
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await gesture.moveBy(const Offset(120, 0));
+    await tester.pump();
+    await gesture.up();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(_pilot), findsOneWidget);
+    expect(find.byType(Dismissible), findsNothing);
+    expect(shows.searched, hasLength(1));
+    shows.held!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text(_pilot), findsOneWidget);
+    expect(_swipeRows, findsOneWidget);
+    semantics.dispose();
+    await calendar.stop(tester);
+  });
+
+  for (final (scale, trueBlack) in [(1.0, false), (2.0, false), (3.0, true)]) {
+    testWidgets('the swipe backdrop fits at $scale text, black $trueBlack', (
+      tester,
+    ) async {
+      final shows = SearchCommands();
+      final calendar = await _start(tester, shows, size: const Size(320, 640));
+      _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+      await calendar.pump(tester, textScale: scale, trueBlack: trueBlack);
+      await tester.ensureVisible(find.text(_pilot));
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text(_pilot)),
+      );
+      await gesture.moveBy(const Offset(30, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(60, 0));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Search'), findsOneWidget);
+      expect(find.byIcon(Icons.search), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(Dismissible)).height,
+        greaterThanOrEqualTo(48),
+      );
+      await gesture.up();
+      await tester.pumpAndSettle();
+      await calendar.stop(tester);
+    });
+  }
 
   testWidgets('a failed swipe search says why and reads nothing again', (
     tester,
@@ -282,11 +380,30 @@ void main() {
     await calendar.stop(tester);
   });
 
-  testWidgets('the month and week views have no row swipe', (tester) async {
+  testWidgets('a searchable row of the month list has no swipe', (
+    tester,
+  ) async {
     final shows = SearchCommands();
     final calendar = await _start(tester, shows);
     _episode(calendar, _pilot, _missing, slotOf(), id: 7);
     await calendar.pump(tester, tab: CalendarTab.month);
+
+    expect(find.text(_pilot), findsOneWidget);
+    expect(find.byType(Dismissible), findsNothing);
+    await _longPress(tester, _pilot);
+    expect(find.widgetWithText(ListTile, 'Search'), findsOneWidget);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('a searchable cell of the week guide has no swipe', (
+    tester,
+  ) async {
+    final shows = SearchCommands();
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester, tab: CalendarTab.week);
+
+    expect(find.textContaining('Missing'), findsWidgets);
     expect(find.byType(Dismissible), findsNothing);
     await calendar.stop(tester);
   });
