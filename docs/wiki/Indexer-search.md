@@ -29,7 +29,8 @@ Freeleech). A fact the indexer did not send is left out.
 **Filter the found results** with the words box and the chips All protocols, Torrent and Usenet. Under the
 count of results, the button **Filter and select** opens them, together with the kind chips, the seeder
 sentence and the way to select several results; it starts closed so that the first result is on the screen
-of a small phone at large text, and TalkBack says whether it is open. A result stays when its title or indexer holds every word (capitals do not matter) and it is of
+of a small phone at large text, and TalkBack says whether it is open. A result stays when its title or indexer
+holds every word (capitals do not matter) and it is of
 the chosen protocol. This only hides results already found: nothing is asked of Prowlarr, and the count
 says how many of the found ones are shown.
 
