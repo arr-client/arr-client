@@ -195,7 +195,7 @@ void main() {
     final empty = await _open(tester, seed: (home) {});
     expect(find.byType(TonightHero), findsNothing);
     expect(_openButton(), findsNothing);
-    expect(find.text('Nothing to show yet'), findsOneWidget);
+    expect(find.text('A quiet day'), findsOneWidget);
     await _finish(tester, empty);
 
     final failed = await _open(
@@ -207,7 +207,7 @@ void main() {
       },
     );
     expect(find.byType(TonightHero), findsNothing);
-    expect(find.text('Could not read what to show'), findsOneWidget);
+    expect(find.textContaining('could not read every service'), findsOneWidget);
     expect(find.text('Your services'), findsOneWidget);
     await _finish(tester, failed);
   });

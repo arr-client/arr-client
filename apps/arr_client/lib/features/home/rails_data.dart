@@ -123,9 +123,17 @@ ItemState? posterStateOf(ItemState state) => switch (state) {
   ItemState.missing || ItemState.unreleased || ItemState.unmonitored => null,
 };
 
-bool anyFailedUnread<T>(ServiceAnswers<T>? answers) =>
-    answers != null &&
-    answers.any((answer) => answer.failure != null && answer.value == null);
+ServiceFailure? _failureOf<T>(ServiceAnswers<T>? answers) {
+  for (final answer in answers ?? <ServiceAnswer<T>>[]) {
+    if (answer.failure != null) return answer.failure;
+  }
+  return null;
+}
+
+ServiceFailure? firstFeedFailure(
+  ServiceAnswers<CalendarEvent>? events,
+  ServiceAnswers<ImportedItem>? read,
+) => _failureOf(events) ?? _failureOf(read);
 
 bool anyStillLoading<T>(ServiceAnswers<T>? answers) =>
     answers != null &&

@@ -344,8 +344,9 @@ void main() {
       },
     );
 
-    expect(find.text('Could not read what to show'), findsOneWidget);
-    expect(find.text('Nothing to show yet'), findsNothing);
+    expect(find.textContaining('could not read every service'), findsOneWidget);
+    expect(find.text('A quiet day'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
     expect(find.text('Your services'), findsOneWidget);
     await _finish(tester, home);
   });
@@ -359,7 +360,7 @@ void main() {
       expect(find.text(absent), findsNothing);
     }
     expect(find.byType(PosterCard, skipOffstage: false), findsNothing);
-    expect(find.text('Nothing to show yet'), findsOneWidget);
+    expect(find.text('A quiet day'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Add service'), findsNothing);
     expect(find.widgetWithText(TextButton, 'Manage services'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Open calendar'), findsOneWidget);
@@ -417,7 +418,7 @@ void main() {
 
     expect(find.byType(PosterCard, skipOffstage: false), findsNothing);
     expect(find.bySemanticsLabel('Loading'), findsWidgets);
-    expect(find.text('Nothing to show yet'), findsNothing);
+    expect(find.text('A quiet day'), findsNothing);
     hold.complete();
     await tester.pumpAndSettle();
     expect(find.text('Fresh Film'), findsWidgets);
