@@ -14,11 +14,11 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 68 |
+| Done | 69 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 7 |
-| Total | 75 |
+| Total | 76 |
 
 Left, in one place:
 
@@ -98,7 +98,8 @@ Left, in one place:
 | State of a result already in the library | A movie result a Radarr instance holds shows that movie's state (Downloaded, Missing, Downloading, Unmonitored, Unreleased, Needs attention) as the shared state chip with icon and word, beside the service name. Two instances holding the same title each say their own state. | Done | `apps/arr_client/lib/features/search/search_held.dart` (`heldStateProvider`), `search_tile.dart`, `search_screen.dart`; `apps/arr_client/test/features/search/search_held_test.dart`; `docs/decisions/2026-12-17-search-result-library-state.md` | #766 | Read from the saved library item of that instance: no server request, none per result. A saved item older than a day, absent or unreadable says "State not read"; never a guess. |
 | Import existing movies | Unmapped folders of a root folder, each looked up by name, matched and added where it is. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart` (`RadarrLookupAdapter implements ExistingImport`); `packages/modules/radarr/test/contract/import_existing_test.dart`; `apps/arr_client/lib/features/import_existing/`; `apps/arr_client/test/features/import_existing/import_movies_test.dart`; #371 | #354 item 9 | Never types or edits the path and moves nothing. |
 | Import lists (read only) | The import lists the server holds, read from `GET importlist` with the quality profile named; no write. | Done | `packages/modules/radarr/lib/src/adapters/lookup.dart` (`ImportLists`); `apps/arr_client/lib/features/import_lists/import_lists_screen.dart`; `packages/modules/radarr/test/contract/import_lists_test.dart`; `apps/arr_client/test/features/import_lists/movie_import_lists_test.dart`; #376 | #354 item 16 | |
-| Discover movies (Seerr shelves) | Seerr shelves for movies (trending, upcoming, recommendations), with Request and Add; offered when the profile has a Seerr. | Done | `apps/arr_client/lib/features/discover/discover_page.dart`, `discover_data.dart`; `packages/core/lib/src/discovery/provider_discovery_source.dart`; `apps/arr_client/test/features/discover/discover_movies_test.dart`; `packages/core/test/discovery/discovery_test.dart`; #374 | #354 item 14 | Each shelf is a PosterRail of PosterCards with Request and Add under the poster (discovery-first #862); the release check is unticked. |
+| Discover movies (Seerr shelves) | Seerr shelves for movies (trending, upcoming, recommendations), with Request and Add; the Seerr shelves need a Seerr in the profile (the import lists rail below does not). | Done | `apps/arr_client/lib/features/discover/discover_page.dart`, `discover_data.dart`; `packages/core/lib/src/discovery/provider_discovery_source.dart`; `apps/arr_client/test/features/discover/discover_movies_test.dart`; `packages/core/test/discovery/discovery_test.dart`; #374 | #354 item 14 | Each shelf is a PosterRail of PosterCards with Request and Add under the poster (discovery-first #862); the release check is unticked. |
+| Discover movies from import lists | A "From your import lists" poster rail on Discover movies from `GET importlist/movie` (one read): title, year, rating and a release status chip with icon and word on each poster, movies in the library or excluded left out, Add opens the add form; with or without a Seerr; an empty rail says why (no import list, lists not filled, all held) and opens Import lists; failures give the reason and Retry; an old read keeps the posters and switches Add off with the reason. | Done | `packages/core/lib/src/module/capabilities/import_list_movies.dart`; `packages/modules/radarr/lib/src/adapters/lookup.dart` (`ImportListMovies`); `apps/arr_client/lib/features/discover/import_list_data.dart`, `import_list_view.dart`; `packages/modules/radarr/test/contract/import_list_movies_test.dart`; `apps/arr_client/test/features/discover/import_list_discover_test.dart`; `docs/decisions/2026-12-26-discover-movies-from-radarr-import-lists.md`; #692 | #692 | Read only: no list is created, edited or synced. The release check **Discover movies from Radarr import lists** is unticked. |
 | Add import lists, exclusions, root folders | Server configuration. | Out of scope | FR-019 | none | |
 
 ### Activity

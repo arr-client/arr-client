@@ -65,6 +65,7 @@ final allowList = AllowList([
     'system/task',
     'update',
     'importlist',
+    'importlist/movie',
     'health',
     'diskspace',
     'qualityprofile',

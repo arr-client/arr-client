@@ -195,6 +195,7 @@ export 'src/module/capabilities/events_memory.dart';
 export 'src/module/capabilities/existing_import.dart';
 export 'src/module/capabilities/health_provider.dart';
 export 'src/module/capabilities/history_provider.dart';
+export 'src/module/capabilities/import_list_movies.dart';
 export 'src/module/capabilities/import_lists.dart';
 export 'src/module/capabilities/indexer_search_provider.dart';
 export 'src/module/capabilities/indexer_statistics.dart';

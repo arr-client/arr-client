@@ -46,4 +46,8 @@ It needs a Seerr in the active profile in the same way: without one the **Discov
 - **Request** opens the request form of your Seerr for the movie. A request is sent once, only when you press the button there, and is never retried by the app; if the outcome is not known the form says so and asks before it sends again.
 - **Add** looks the movie up in Radarr by its TMDB id and opens the add page, with the root folder, quality profile and options to choose.
 
+### From your import lists
+
+Without a Seerr, **Discover movies** is still on the Radarr page: it shows **From your import lists**, the movies your Radarr import lists (TMDb popular, Trakt and so on) have suggested and that are not in your library, as posters with the title, the year and rating, and a chip with the release status (In cinemas, Released, Announced or To be announced). **Add** under a poster, or a tap on it, opens the add page. With a Seerr as well, this row comes first. If Radarr has no import list, or its lists have not brought in any movies yet, the row says so and **Open import lists** goes to the list of them. The app only reads the lists; it never creates, changes or syncs one.
+
 Back to [Home](Home).

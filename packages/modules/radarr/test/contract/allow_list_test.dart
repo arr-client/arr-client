@@ -363,6 +363,22 @@ void main() {
 
   test('permits the import lists read and nothing that changes a list', () {
     expect(allowList.permits(_send(HttpMethod.get, 'importlist')), isTrue);
+    expect(
+      allowList.permits(_send(HttpMethod.get, 'importlist/movie')),
+      isTrue,
+    );
+    expect(
+      allowList.permits(
+        _send(
+          HttpMethod.get,
+          'importlist/movie',
+          query: {
+            'x': ['1'],
+          },
+        ),
+      ),
+      isFalse,
+    );
     final refused = [
       _send(
         HttpMethod.get,
@@ -373,7 +389,6 @@ void main() {
       ),
       _send(HttpMethod.get, 'importlist/1'),
       _send(HttpMethod.get, 'importlist/schema'),
-      _send(HttpMethod.get, 'importlist/movie'),
       _send(HttpMethod.get, 'exclusions'),
       _send(HttpMethod.get, 'importlistexclusion'),
       _send(HttpMethod.post, 'importlist', body: {'name': 'x'}),

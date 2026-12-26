@@ -283,12 +283,13 @@ class DiscoverHarness {
     List<Series> Function(String sonarrId)? shows,
     bool movies = false,
     List<Movie> Function(String radarrId)? films,
+    FakeSonarrLookup? lookup,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final lookup = FakeSonarrLookup();
+    lookup ??= FakeSonarrLookup();
     final library = FakeLibrary(
       itemKind: movies ? MediaKind.movie : MediaKind.series,
     );
