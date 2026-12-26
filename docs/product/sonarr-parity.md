@@ -15,11 +15,11 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 89 |
+| Done | 90 |
 | Partial | 1 |
 | Missing | 0 |
 | Out of scope | 16 |
-| Total | 106 |
+| Total | 107 |
 
 All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
 
@@ -196,6 +196,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Dashboard: now and next, new for you, the week | Not in Sonarr. | Done | `apps/arr_client/lib/features/home/dashboard/*`; #298 | #278 (closed) | Follow-ups: #303 (closed): a two-instance widget test, a tighter read count, the colour of the middle segment of the week bar. |
 | New-episode markers and caught-up | Not in Sonarr. | Done | `packages/modules/sonarr/lib/src/screens/seen_series.dart`; #297 | #280 (closed) | Local `seen_series` table (decision 2026-12-05). |
 | Discovery: Missed it, new and upcoming, because you have | Not in Sonarr. | Done | `apps/arr_client/lib/features/discover/*` (`discover_facets.dart`); #309, #340 (Request on a Discover card, Discover only with a Seerr), #402 (genre and network chips) | #281 (closed), #311 (closed) | The genre and network chips read Seerr's genre and discover lists, with fixtures of the three pinned Seerr versions. Each shelf is a PosterRail of PosterCards with Request and Add under the poster (discovery-first #862) and shows the vote average with a star where Seerr has one (#863); the release checks are unticked. |
+| More like this rail on the series page | Not in Sonarr. | Done | `apps/arr_client/lib/app/slots/more_like_this_slot.dart`; `apps/arr_client/test/app/slots/more_like_this_slot_test.dart`; `docs/decisions/2026-12-26-more-like-this-rail-on-title-pages.md`; the slot is placed by `packages/modules/sonarr/lib/src/screens/series_detail.dart` | #894 | With a Seerr in the profile the page ends with a poster rail of the titles Seerr lists as similar: a held title wears its library state (icon and word) and opens the library page, a requested one wears Requested, others open the Seerr title page. Read only when the end of the page is near; only the TMDB id is sent, to your own Seerr; no Seerr shows nothing; a failed read leaves a quiet Try again. Widget tests only; the release check **More like this rail on series and movie pages** is unticked. |
 | Keyboard shortcuts | Page shortcuts. | Out of scope | No keyboard on a phone | none | Touch equivalents: next row. |
 | Touch equivalents of hover and shortcut actions (swipe, long press) | Hover buttons. | Done | `packages/ui/lib/src/widgets/row_actions.dart`, `screens/episode_row.dart`; #328 | #285 (closed) | Swipe on episode rows of a season, screen reader actions on episode and wanted rows, long press selects in the library and Wanted. |
 | Notifications and health messages | Toasts, sidebar badges, health list. | Done | `features/settings/notifications/*`, `features/home/health_section.dart`, `app/health_wording.dart` | none | Push-style notifications through the background check (#134). |

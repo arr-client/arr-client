@@ -246,6 +246,17 @@ class _SeriesBody extends ConsumerWidget {
           ),
         ),
         SliverToBoxAdapter(child: SeriesSteps(sourcesKey: key)),
+        SliverLayoutBuilder(
+          builder: (context, constraints) => SliverToBoxAdapter(
+            child: constraints.remainingCacheExtent > 0
+                ? DetailSlot(
+                    DetailSlotName.moreLikeThis,
+                    item: series.ref,
+                    tmdbId: series.ids.tmdb,
+                  )
+                : null,
+          ),
+        ),
       ],
     );
   }

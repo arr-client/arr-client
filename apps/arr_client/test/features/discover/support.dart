@@ -58,6 +58,9 @@ class FakeSeerr implements DiscoveryProvider {
   String instanceId = '';
   final pages = <DiscoveryCategory, Page>{};
   final related_ = <int, Page>{};
+  final similars = <int, Page>{};
+  Error? similarThrows;
+  final similarRefs = <DiscoveryRef>[];
   final asked = <String>[];
   Completer<void>? gate;
 
@@ -112,6 +115,18 @@ class FakeSeerr implements DiscoveryProvider {
   }) async {
     asked.add('related ${ref.tmdbId}');
     return related_[ref.tmdbId] ?? pageOf(const []);
+  }
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> similar(
+    DiscoveryRef ref, {
+    int page = 1,
+  }) async {
+    asked.add('similar ${ref.tmdbId}');
+    similarRefs.add(ref);
+    await gate?.future;
+    if (similarThrows case final error?) throw error;
+    return similars[ref.tmdbId] ?? pageOf(const []);
   }
 
   @override
