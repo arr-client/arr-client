@@ -58,21 +58,22 @@ class TonightSheet extends StatefulWidget {
 }
 
 class _TonightSheetState extends State<TonightSheet> {
-  var _kind = TonightKind.both;
+  var _kind = TonightKind.all;
   var _availableOnly = true;
   var _step = 0;
 
   void _clear() => setState(() {
-    _kind = TonightKind.both;
+    _kind = TonightKind.all;
     _availableOnly = false;
     _step = 0;
   });
 
   String _kindLabel(AppLocalizations strings, TonightKind kind) =>
       switch (kind) {
-        TonightKind.both => strings.tonightKindBoth,
+        TonightKind.all => strings.tonightKindAll,
         TonightKind.movies => strings.tonightKindMovies,
         TonightKind.series => strings.tonightKindSeries,
+        TonightKind.music => strings.tonightKindMusic,
       };
 
   @override
@@ -84,7 +85,7 @@ class _TonightSheetState extends State<TonightSheet> {
       availableOnly: _availableOnly,
     );
     final suggestions = tonightSuggestions(shown, step: _step);
-    final filtered = _kind != TonightKind.both || _availableOnly;
+    final filtered = _kind != TonightKind.all || _availableOnly;
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.fromSTEB(
         PosterRail.margin,
@@ -187,6 +188,7 @@ class _Suggestion extends StatelessWidget {
         ? strings.tonightReady
         : strings.tonightNotReady;
     final icon = pick.available ? Icons.check_circle_outline : Icons.schedule;
+    final square = pick.itemRef.kind == MediaKind.album;
     return Semantics(
       container: true,
       button: true,
@@ -205,7 +207,7 @@ class _Suggestion extends StatelessWidget {
               children: [
                 SizedBox(
                   width: _poster,
-                  height: _poster * 1.5,
+                  height: square ? _poster : _poster * 1.5,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: ArtworkPoster(
@@ -213,8 +215,8 @@ class _Suggestion extends StatelessWidget {
                       images: pick.images,
                       artwork: artwork,
                       width: _poster,
-                      title: pick.title,
-                      typographic: true,
+                      title: square ? null : pick.title,
+                      typographic: !square,
                     ),
                   ),
                 ),

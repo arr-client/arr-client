@@ -411,6 +411,97 @@ void main() {
     }
   });
 
+  group('large text', () {
+    for (final scale in [2.0, 2.5, 3.0]) {
+      testWidgets(
+        'at text $scale the title is below the picture, not over it',
+        (tester) async {
+          useScreenSize(tester, narrowWidth);
+          useTextScale(tester, scale);
+          final handle = tester.ensureSemantics();
+          final picture = await _solid(tester, const Color(0xFFFFFFFF));
+          await tester.pumpWidget(
+            _page(_header(backdrop: picture, action: _button)),
+          );
+          await tester.pump();
+          final art = tester.getRect(find.byType(Image).first);
+          final title = tester.getRect(find.text(_title));
+          expect(title.top, greaterThanOrEqualTo(art.bottom));
+          expect(art.height, narrowWidth * 9 / 16);
+          expect(
+            tester.getTopLeft(find.byType(FilledButton)).dy,
+            greaterThan(title.bottom),
+          );
+          expect(
+            tester.widget<Text>(find.text(_title)).style!.color,
+            CinemaColors.of(tester.element(find.text(_title))).text,
+          );
+          expect(find.bySemanticsLabel(_title), findsOneWidget);
+          expect(
+            tester.getSemantics(find.text(_title)).flagsCollection.isHeader,
+            isTrue,
+          );
+          handle.dispose();
+        },
+      );
+    }
+
+    testWidgets('at text 1.75 the title still sits over the picture', (
+      tester,
+    ) async {
+      useScreenSize(tester, narrowWidth);
+      useTextScale(tester, 1.75);
+      final picture = await _solid(tester, const Color(0xFFFFFFFF));
+      await tester.pumpWidget(_page(_header(backdrop: picture)));
+      await tester.pump();
+      final art = tester.getRect(find.byType(Image).first);
+      final title = tester.getRect(find.text(_title));
+      expect(title.bottom, lessThanOrEqualTo(art.bottom));
+    });
+
+    testWidgets('the picture does not grow with the text', (tester) async {
+      useScreenSize(tester, narrowWidth);
+      final picture = await _solid(tester, const Color(0xFFFFFFFF));
+      final heights = <double>[];
+      for (final scale in [2.0, 3.0]) {
+        useTextScale(tester, scale);
+        await tester.pumpWidget(_page(_header(backdrop: picture)));
+        await tester.pump();
+        heights.add(tester.getSize(find.byType(Image).first).height);
+      }
+      expect(heights.first, heights.last);
+    });
+
+    testWidgets('the first screen shows the title at 3.0, over its action', (
+      tester,
+    ) async {
+      useScreenSize(tester, narrowWidth, 640);
+      useTextScale(tester, 3);
+      final picture = await _solid(tester, const Color(0xFFFFFFFF));
+      await tester.pumpWidget(
+        _page(TitleHeader(title: 'Up', backdrop: picture, action: _button)),
+      );
+      await tester.pump();
+      final title = tester.getRect(find.text('Up'));
+      final button = tester.getRect(find.byType(FilledButton));
+      expect(title.top, lessThan(640));
+      expect(button.bottom, lessThanOrEqualTo(640));
+      expect(button.height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets(
+      'with no backdrop nothing is drawn and no picture is asked for',
+      (tester) async {
+        useScreenSize(tester, narrowWidth);
+        useTextScale(tester, 3);
+        await tester.pumpWidget(_page(_header(action: _button)));
+        await tester.pump();
+        expect(find.byType(Image), findsNothing);
+        expect(find.text(_title), findsOneWidget);
+      },
+    );
+  });
+
   group('accessible', () {
     for (var step = 0; step <= 8; step++) {
       final scale = 1.0 + step * 0.25;

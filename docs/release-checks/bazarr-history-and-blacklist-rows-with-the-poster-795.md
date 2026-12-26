@@ -1,0 +1,6 @@
+## Bazarr History and Blacklist rows with the poster (#795): device checklist
+
+- [ ] **History rows show the poster.** With Bazarr's web login off, open Subtitles, History, for movies and for episodes: each event shows the poster of its title at the start, then the action badge (colour, icon and word), the Blacklisted and Can be upgraded tags, language, provider, score and time. An episode shows the poster of its series. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one label per row, no poster announced). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Blacklist rows show the poster.** Open Blacklist for movies and for episodes: each entry shows the poster of its title instead of the block icon, and Remove from blacklist still works. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **The title's own history has no poster.** On a movie's or series' screen, Recent history shows no poster on its rows; the poster stays in the header. Traffic: [ ].
+- [ ] **Refused posters and a long list.** With Bazarr's web login on, History and Blacklist show initials and one line saying posters need the login to be off, once, not per row. With login off, scroll a long history: posters are asked for only as rows are shown. Traffic: [ ].

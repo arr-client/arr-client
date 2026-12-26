@@ -1,0 +1,6 @@
+## Seerr issue rows with the poster (#775): device checklist
+
+- [ ] **Issue rows show the poster.** As an account that sees issues, open Issues: each row shows the poster of its title, the status chip first (colour, icon and word), the title name and year, the type as a chip with an icon, the season and episode, the reporter and the day. Issues of the same title read the title once. Themes: [ ], [ ], [ ]. TalkBack: [ ] (one label per row in the order status, title, type, scope, reporter, day, with the hint "Opens the issue"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Show title.** The button under a row opens the title page and is read as "Show title" with the name; a tap on the rest of the row opens the issue, whose header shows the poster. TalkBack: [ ].
+- [ ] **A title that cannot be read, and artwork off.** With Seerr unable to answer for one title (stop the media server behind it or block its address), the row says "Title not read" with the type and the TMDB number, shows the placeholder and still opens. With third-party artwork off every row shows the placeholder and nothing is fetched from image.tmdb.org. Traffic: [ ].
+- [ ] **A long list.** Scroll a list of more than 40 issues: titles are read only for the rows that were shown, a few at a time. Traffic: [ ].

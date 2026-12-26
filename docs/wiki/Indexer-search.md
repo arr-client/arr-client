@@ -220,7 +220,7 @@ several (with Prowlarr's own client choice and a chosen one), the refusals (a du
 client that refuses or is stopped, no client, an indexer link that fails, an expired result), statistics and
 history. **No screen was opened, on an emulator or on a phone**, and no real indexer or real download was
 used. The checklist of what a person has to run is in
-[the release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks.md#prowlarr-screens-device-checklist);
+[the release checks](https://github.com/arr-client/arr-client/blob/main/docs/release-checks/prowlarr-screens-device-checklist.md#prowlarr-screens-device-checklist);
 every box in it is empty. See [Supported versions](https://github.com/arr-client/arr-client/blob/main/docs/user/supported-versions.md).
 
 Two things Prowlarr does that surprise: a grab whose indexer link fails makes Prowlarr pause that indexer for
