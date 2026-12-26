@@ -415,7 +415,7 @@ void main() {
         seed: (home) => _held(home, 3),
       );
 
-      final button = find.widgetWithText(FilledButton, 'Look in Discover');
+      final button = find.widgetWithText(OutlinedButton, 'Look in Discover');
       expect(button, findsOneWidget);
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
       await _finish(tester, home);
@@ -428,13 +428,13 @@ void main() {
         offers: {..._offers, CapabilityKind.discovery},
       );
       expect(find.textContaining('Discover has something new'), findsOne);
-      expect(find.widgetWithText(FilledButton, 'Look in Discover'), findsOne);
+      expect(find.widgetWithText(OutlinedButton, 'Look in Discover'), findsOne);
       await _finish(tester, offered);
 
       final absent = await _open(tester);
       expect(find.textContaining('Discover'), findsNothing);
       expect(
-        find.widgetWithText(FilledButton, 'Look in Discover'),
+        find.widgetWithText(OutlinedButton, 'Look in Discover'),
         findsNothing,
       );
       await _finish(tester, absent);
@@ -685,7 +685,7 @@ void main() {
     for (final shown in [
       find.text('From your library'),
       find.byType(PosterCard).first,
-      find.widgetWithText(FilledButton, 'Look in Discover'),
+      find.widgetWithText(OutlinedButton, 'Look in Discover'),
     ]) {
       expect(tester.getBottomLeft(shown).dy, lessThanOrEqualTo(screen.height));
     }

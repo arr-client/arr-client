@@ -129,8 +129,8 @@ class QuietHome extends ConsumerWidget {
             spacing: 8,
             children: [
               if (discoverOffered)
-                FilledButton(
-                  style: FilledButton.styleFrom(
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
                     minimumSize: const Size(48, 48),
                   ),
                   onPressed: () =>
