@@ -67,11 +67,7 @@ class UpcomingSection extends ConsumerWidget {
         for (final (index, (day, release)) in releases.indexed) ...[
           if (index == 0 || releases[index - 1].$1 != day)
             HomeSubheading(heading(day)),
-          ReleaseTile(
-            release: release,
-            showService: answers.length > 1,
-            swipe: true,
-          ),
+          ReleaseTile(release: release, showService: answers.length > 1),
         ],
         if (releases.isEmpty && answers.anyRead)
           HomeNote(
