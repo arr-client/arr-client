@@ -147,7 +147,9 @@ class ServicePage extends ConsumerWidget {
             context.push<void>(serviceDiscoverLocation(instanceId)),
           ),
         ),
-      if (movieBoard && hasDiscovery)
+      if (movieBoard &&
+          (hasDiscovery ||
+              active.capability(CapabilityKind.lookup) is ImportListMovies))
         (
           Icons.explore_outlined,
           strings.discoverMovies,

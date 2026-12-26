@@ -106,6 +106,9 @@ final class RadarrApi {
 
   ServiceResult<List<JsonObject>> importLists() => _get('importlist', _objects);
 
+  ServiceResult<List<JsonObject>> importListMovies() =>
+      _get('importlist/movie', _objects);
+
   ServiceResult<List<JsonObject>> qualityProfiles() =>
       _get('qualityprofile', _objects);
 

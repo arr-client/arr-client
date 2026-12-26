@@ -27,7 +27,8 @@ String _noneLabel(BuildContext context) =>
 const _existsCode = 'MovieExistsValidator';
 const _pathCode = 'MoviePathValidator';
 
-final class RadarrLookupAdapter implements ExistingImport, ImportLists {
+final class RadarrLookupAdapter
+    implements ExistingImport, ImportLists, ImportListMovies {
   RadarrLookupAdapter(this._api, this._instanceId);
 
   final RadarrApi _api;
@@ -246,6 +247,46 @@ final class RadarrLookupAdapter implements ExistingImport, ImportLists {
     } on FormatException {
       return const Err(MalformedResponse());
     }
+  }
+
+  @override
+  ServiceResult<ImportListMovieShelf> importListMovies() async {
+    final List<JsonObject> records;
+    switch (await _api.importListMovies()) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        records = value;
+    }
+    final seen = <int>{};
+    final movies = <AddCandidate>[];
+    var inLibrary = 0;
+    try {
+      for (final record in records) {
+        final candidate = readCandidate(record, instanceId: _instanceId);
+        final tmdbId = candidate.externalIds.tmdbId;
+        if (tmdbId == null || record['isExcluded'] == true) continue;
+        if (!seen.add(tmdbId)) continue;
+        if (record['isExisting'] == true || libraryId(record) != null) {
+          inLibrary++;
+          continue;
+        }
+        movies.add(
+          AddCandidate(
+            kind: candidate.kind,
+            title: candidate.title,
+            externalIds: candidate.externalIds,
+            year: candidate.year,
+            overview: candidate.overview,
+            images: candidate.images,
+            facts: candidate.facts,
+          ),
+        );
+      }
+    } on FormatException {
+      return const Err(MalformedResponse());
+    }
+    return Ok(ImportListMovieShelf(movies: movies, inLibrary: inLibrary));
   }
 
   ServiceResult<JsonObject> _record(AddCandidate candidate) async {

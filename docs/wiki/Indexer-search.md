@@ -26,8 +26,11 @@ A result shows its indexer, size, age and peers, and, where the indexer sent the
 number of files, how often it was grabbed, the day it was published and its flags (for example
 Freeleech). A fact the indexer did not send is left out.
 
-**Filter the found results** with the words box and the chips All protocols, Torrent and Usenet above
-the list. A result stays when its title or indexer holds every word (capitals do not matter) and it is of
+**Filter the found results** with the words box and the chips All protocols, Torrent and Usenet. Under the
+count of results, the button **Filter and select** opens them, together with the kind chips, the seeder
+sentence and the way to select several results; it starts closed so that the first result is on the screen
+of a small phone at large text, and TalkBack says whether it is open. A result stays when its title or indexer
+holds every word (capitals do not matter) and it is of
 the chosen protocol. This only hides results already found: nothing is asked of Prowlarr, and the count
 says how many of the found ones are shown.
 
@@ -45,7 +48,7 @@ ticked when a filter hides it, a line says how many are hidden, and only the res
 **Seeders.** A torrent result is tinted, edged and marked in words, with an icon: **No seeders** (0, red),
 **Few seeders** (1 to 4, orange) or **Well seeded** (5 and over, green). The mark is read aloud for the row after the
 kind. A result for which the indexer sent no number, and every Usenet result, has no mark: no number is not the same as
-nobody seeding. The button **What the seeder badges mean**, above the results, opens a sentence saying what each band is;
+nobody seeding. The button **What the seeder badges mean**, inside **Filter and select**, opens a sentence saying what each band is;
 it starts closed and TalkBack says whether it is open. The number is the indexer's claim and can be out of date. The chip **Hide dead** hides the
 No seeders results and says how many it hides; it only hides results already found, and nothing is asked of Prowlarr.
 

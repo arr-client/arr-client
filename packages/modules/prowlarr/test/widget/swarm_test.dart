@@ -48,6 +48,7 @@ Future<Harness> _open(
   double width = 400,
   double scale = 1,
   double height = 4000,
+  bool openTools = true,
 }) async {
   useScreenSize(tester, width, height);
   useTextScale(tester, scale);
@@ -76,6 +77,10 @@ Future<Harness> _open(
   await tester.enterText(find.byType(TextField).first, 'a');
   await tester.testTextInput.receiveAction(TextInputAction.search);
   await tester.pumpAndSettle();
+  if (openTools) {
+    await tester.tap(find.text('Filter and select'));
+    await tester.pumpAndSettle();
+  }
   harness.server.requests.clear();
   return harness;
 }
