@@ -18,11 +18,17 @@ import 'calendar_data.dart';
 enum _Choice { search, interactive }
 
 class ReleaseSearch {
-  const ReleaseSearch._({required this.onLongPress, required this.actions});
+  const ReleaseSearch._({
+    required this.onLongPress,
+    required this.actions,
+    this.onSearch,
+  });
 
   static const none = ReleaseSearch._(onLongPress: null, actions: {});
 
   final VoidCallback? onLongPress;
+
+  final VoidCallback? onSearch;
 
   final Map<CustomSemanticsAction, VoidCallback> actions;
 
@@ -57,6 +63,7 @@ class ReleaseSearch {
     void interactive() =>
         unawaited(context.push<void>(releasesLocation(target)));
     return ReleaseSearch._(
+      onSearch: search,
       onLongPress: () => unawaited(
         _menu(context, event, search: search, interactive: interactive),
       ),

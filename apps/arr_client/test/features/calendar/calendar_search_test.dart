@@ -151,6 +151,166 @@ void main() {
     await calendar.stop(tester);
   });
 
+  testWidgets('a swipe towards the end searches this episode', (tester) async {
+    final shows = SearchCommands();
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    _episode(
+      calendar,
+      'Show - S01E02 - Second',
+      _missing.add(const Duration(minutes: 5)),
+      slotOf(),
+      id: 8,
+    );
+    await calendar.pump(tester);
+
+    expect(find.byType(Dismissible), findsNWidgets(2));
+    await tester.drag(
+      find.text('Show - S01E02 - Second'),
+      const Offset(300, 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(shows.searched, hasLength(1));
+    expect(shows.searched.single.single.item.remoteId, 8);
+    expect(
+      find.text('Shows accepted a search for Show - S01E02 - Second.'),
+      findsOneWidget,
+    );
+    expect(find.text('Show - S01E02 - Second'), findsOneWidget);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('a short swipe or a swipe towards the start does not search', (
+    tester,
+  ) async {
+    final shows = SearchCommands();
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester);
+
+    await tester.drag(find.text(_pilot), const Offset(40, 0));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text(_pilot), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+
+    expect(shows.searched, isEmpty);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('a failed swipe search says why and reads nothing again', (
+    tester,
+  ) async {
+    final shows = SearchCommands()..answer = const Err(Unreachable());
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester);
+    final before = calendar.server('Shows').ranges.length;
+
+    await tester.drag(find.text(_pilot), const Offset(300, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('accepted a search'), findsNothing);
+    expect(find.textContaining('Shows: '), findsOneWidget);
+    expect(calendar.server('Shows').ranges.length, before);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('an unknown outcome of a swipe search reads the calendar again', (
+    tester,
+  ) async {
+    final shows = SearchCommands()..answer = const Err(OutcomeUnknown());
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester);
+    final before = calendar.server('Shows').ranges.length;
+
+    await tester.drag(find.text(_pilot), const Offset(300, 0));
+    await tester.pumpAndSettle();
+
+    expect(calendar.server('Shows').ranges.length, greaterThan(before));
+    await calendar.stop(tester);
+  });
+
+  testWidgets('rows that cannot be searched have no swipe', (tester) async {
+    final shows = SearchCommands();
+    final calendar = await _start(tester, shows);
+    _episode(
+      calendar,
+      'Show - S01E02 - Unaired',
+      noon.add(const Duration(hours: 2)),
+      slotOf(),
+      id: 2,
+    );
+    _episode(
+      calendar,
+      'Show - S01E01 - Downloaded',
+      _missing,
+      slotOf(hasFile: true),
+      id: 1,
+    );
+    await calendar.pump(tester);
+
+    expect(find.byType(Dismissible), findsNothing);
+    await tester.drag(
+      find.text('Show - S01E02 - Unaired'),
+      const Offset(300, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(shows.searched, isEmpty);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('only the service that can search has a swipe', (tester) async {
+    final shows = SearchCommands();
+    final calendar = await CalendarHarness.start(
+      tester,
+      now: noon,
+      commands: {'Shows': shows},
+    );
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    calendar.release('Films', 'A Film', _missing.toUtc(), id: 9);
+    await calendar.pump(tester);
+
+    expect(find.byType(Dismissible), findsOneWidget);
+    await tester.drag(find.text('A Film'), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(shows.searched, isEmpty);
+    await tester.drag(find.text(_pilot), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(shows.searched.single.single.item.remoteId, 7);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('the month and week views have no row swipe', (tester) async {
+    final shows = SearchCommands();
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester, tab: CalendarTab.month);
+    expect(find.byType(Dismissible), findsNothing);
+    await calendar.stop(tester);
+  });
+
+  testWidgets('the swipe backdrop names the search in words', (tester) async {
+    final shows = SearchCommands();
+    final calendar = await _start(tester, shows);
+    _episode(calendar, _pilot, _missing, slotOf(), id: 7);
+    await calendar.pump(tester);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text(_pilot)),
+    );
+    await gesture.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await gesture.moveBy(const Offset(90, 0));
+    await tester.pump();
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.byIcon(Icons.search), findsOneWidget);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    await calendar.stop(tester);
+  });
+
   testWidgets('Interactive search opens the release page of the episode', (
     tester,
   ) async {
