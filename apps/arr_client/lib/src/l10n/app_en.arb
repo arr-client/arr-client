@@ -5153,7 +5153,7 @@
   "tonightSheetTitle": "What to watch, hear or read tonight",
   "@tonightSheetTitle": {"description": "Heading of the sheet that suggests films, series, albums and books for tonight."},
   "tonightKindAll": "All",
-  "@tonightKindAll": {"description": "Choice in the suggestions sheet: films, series and music together."},
+  "@tonightKindAll": {"description": "Choice in the suggestions sheet: films, series, music and books together."},
   "tonightKindMusic": "Music",
   "@tonightKindMusic": {"description": "Choice in the suggestions sheet: albums only."},
   "tonightKindBooks": "Books",
