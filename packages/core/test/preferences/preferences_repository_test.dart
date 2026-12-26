@@ -1277,6 +1277,79 @@ void main() {
     });
   });
 
+  group('recent searches', () {
+    openInMemory();
+
+    test('are none until one is kept', () async {
+      await addProfile('home');
+
+      expect(await repository.recentSearches('home'), isEmpty);
+    });
+
+    test('are kept as typed, in order, for each profile', () async {
+      await addProfile('home');
+      await addProfile('work');
+      await repository.saveRecentSearches('home', ['tvdb:123', 'Alien']);
+      await repository.saveRecentSearches('work', ['heat']);
+
+      expect(await repository.recentSearches('home'), ['tvdb:123', 'Alien']);
+      expect(await repository.recentSearches('work'), ['heat']);
+
+      await repository.saveRecentSearches('home', const []);
+      expect(await repository.recentSearches('home'), isEmpty);
+      expect(await repository.recentSearches('work'), ['heat']);
+    });
+
+    test('are not copied to another profile', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveRecentSearches('home', ['alien']);
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {'shows': 'shows'},
+      );
+
+      expect(await repository.recentSearches('copy'), isEmpty);
+      final rows = await (database.select(
+        database.viewPreferences,
+      )..where((row) => row.profileId.equals('copy'))).get();
+      expect(rows, isEmpty);
+      expect(await repository.recentSearches('home'), ['alien']);
+    });
+
+    test('survive a service being removed and disturb no library', () async {
+      await addProfile('home');
+      await repository.saveRecentSearches('home', ['alien']);
+
+      await repository.removeInstanceFromViews('shows');
+
+      expect(await repository.recentSearches('home'), ['alien']);
+      expect(
+        await repository.view('home', MediaKind.series),
+        const LibraryView(),
+      );
+    });
+
+    test('ignore what cannot be read back', () async {
+      await addProfile('home');
+      await database
+          .into(database.viewPreferences)
+          .insert(
+            ViewPreferencesCompanion.insert(
+              profileId: 'home',
+              library: 'recent-searches',
+              layout: 'grid',
+              sort: '{}',
+              filters: '{"terms":["alien",3,"  ",null,"heat"]}',
+            ),
+          );
+
+      expect(await repository.recentSearches('home'), ['alien', 'heat']);
+    });
+  });
+
   group('the queue order', () {
     openInMemory();
 

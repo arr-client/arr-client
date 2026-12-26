@@ -1,0 +1,480 @@
+library;
+
+import 'package:arr_client/features/search/search_screen.dart';
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ui/testing/accessibility.dart';
+import 'package:ui/ui.dart';
+
+import '../../app/fake_library.dart';
+import 'search_screen_test.dart' show Search, Server, step, title, typeAndWait;
+
+const _films = {'Films': 'movies'};
+const _withSeerr = {'Films': 'movies', 'Requests': 'requests'};
+
+Server _trending(List<DiscoveryTitle> titles) => Server()..trending = titles;
+
+Future<List<String>> _stored(Search search) async => search
+    .app
+    .services
+    .preferences
+    .recentSearches(await search.app.activeProfile);
+
+Finder _chip(String term) => find.widgetWithText(ActionChip, term);
+
+Future<void> _submit(WidgetTester tester, String term) async {
+  await tester.enterText(find.byType(TextField), term);
+  await tester.testTextInput.receiveAction(TextInputAction.search);
+  await step(tester);
+}
+
+void main() {
+  group('the first use', () {
+    testWidgets('keeps the hint and offers nothing else without a source', (
+      tester,
+    ) async {
+      final search = await Search.start(tester, instances: _films);
+
+      expect(find.textContaining('Type a name'), findsOneWidget);
+      expect(find.byIcon(Icons.search), findsOneWidget);
+      expect(find.text('Recent searches'), findsNothing);
+      expect(find.text('Clear recent searches'), findsNothing);
+      expect(find.text('Trending'), findsNothing);
+      expect(find.byType(PosterRail), findsNothing);
+      await search.stop(tester);
+    });
+
+    testWidgets('with a source shows Trending and says whose it is', (
+      tester,
+    ) async {
+      final requests = _trending([title('Heat', 11), title('Alien', 12)]);
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        served: {'Requests': requests},
+      );
+
+      expect(find.text('Trending'), findsOneWidget);
+      expect(find.text('Trending on Requests. Not picked for you.'), findsOne);
+      expect(find.byType(PosterCard), findsNWidgets(2));
+      expect(find.text('Recent searches'), findsNothing);
+      expect(find.textContaining('Type a name'), findsOneWidget);
+      expect(requests.shelves, [DiscoveryCategory.trending]);
+      await search.stop(tester);
+    });
+
+    testWidgets('a poster opens the title page', (tester) async {
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        served: {
+          'Requests': _trending([title('Heat', 11)]),
+        },
+      );
+
+      await tester.tap(find.byType(PosterCard));
+      await tester.pumpAndSettle();
+
+      final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        contains('items/11'),
+      );
+      await search.stop(tester);
+    });
+
+    testWidgets('a Trending that cannot be read says so and retries', (
+      tester,
+    ) async {
+      final requests = _trending(const [])
+        ..trendingFailure = const Unreachable();
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        served: {'Requests': requests},
+        recents: ['alien'],
+      );
+
+      expect(find.textContaining('Could not read'), findsWidgets);
+      expect(find.text('Retry'), findsOneWidget);
+      expect(_chip('alien'), findsOneWidget);
+      requests
+        ..trendingFailure = null
+        ..trending = [title('Heat', 11)];
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PosterCard), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      await search.stop(tester);
+    });
+
+    testWidgets('with artwork off Trending builds no image', (tester) async {
+      final withPoster = DiscoveryTitle(
+        tmdbId: 11,
+        mediaType: DiscoveryMediaType.movie,
+        title: 'Heat',
+        poster: MediaImage(
+          type: MediaImageType.poster,
+          remoteUrl: Uri.parse('https://images.invalid/11.jpg'),
+        ),
+        availability: Availability.unknown,
+        availability4k: Availability.unknown,
+      );
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        artwork: false,
+        served: {
+          'Requests': _trending([withPoster]),
+        },
+      );
+
+      expect(find.byType(PosterCard), findsOneWidget);
+      expect(find.byType(Image, skipOffstage: false), findsNothing);
+      await search.stop(tester);
+    });
+  });
+
+  group('recent searches', () {
+    testWidgets('come first, run again with one tap and are not Trending', (
+      tester,
+    ) async {
+      final search = await Search.start(
+        tester,
+        instances: _films,
+        recents: ['alien', 'tvdb:123'],
+      );
+
+      expect(find.text('Recent searches'), findsOneWidget);
+      expect(_chip('alien'), findsOneWidget);
+      expect(_chip('tvdb:123'), findsOneWidget);
+      expect(find.textContaining('Type a name'), findsOneWidget);
+      expect(find.text('Trending'), findsNothing);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      await tester.tap(_chip('alien'));
+      await step(tester);
+
+      expect(search['Films'].terms, ['alien']);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.focusNode!.hasFocus, isTrue);
+      expect(field.controller!.selection.baseOffset, 'alien'.length);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'alien',
+      );
+      expect(find.text('Recent searches'), findsNothing);
+      await search.stop(tester);
+    });
+
+    testWidgets('are told as kept on the device and never sent', (
+      tester,
+    ) async {
+      final search = await Search.start(
+        tester,
+        instances: _films,
+        recents: ['alien'],
+      );
+
+      expect(
+        find.text(
+          'Kept on this device only, for this profile. Never sent anywhere.',
+        ),
+        findsOneWidget,
+      );
+      await search.stop(tester);
+    });
+
+    testWidgets('are kept when a search is submitted, as typed', (
+      tester,
+    ) async {
+      final search = await Search.start(tester, instances: _films);
+
+      await _submit(tester, '  tvdb:71663 ');
+      expect(await _stored(search), ['tvdb:71663']);
+      await search.stop(tester);
+    });
+
+    testWidgets('are not kept for a search that was only typed', (
+      tester,
+    ) async {
+      final search = await Search.start(tester, instances: _films);
+
+      await typeAndWait(tester, 'alien');
+      expect(await _stored(search), isEmpty);
+      await search.stop(tester);
+    });
+
+    testWidgets('are kept when a result is opened', (tester) async {
+      final search = await Search.start(tester, instances: _films);
+
+      await typeAndWait(tester, 'alien');
+      search['Films'].answer([search.movie('Films', 'Alien', 348)]);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alien'));
+      await tester.pumpAndSettle();
+
+      expect(await _stored(search), ['alien']);
+      await search.stop(tester);
+    });
+
+    testWidgets('are kept when a requestable result is opened', (tester) async {
+      final search = await Search.start(tester, instances: _withSeerr);
+
+      await typeAndWait(tester, 'heat');
+      search['Films'].answer(const []);
+      search['Requests'].answerTitles([title('Heat', 11)]);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Heat'));
+      await tester.pumpAndSettle();
+
+      expect(await _stored(search), ['heat']);
+      await search.stop(tester);
+    });
+
+    testWidgets('are newest first, without repeats, at most ten', (
+      tester,
+    ) async {
+      final search = await Search.start(tester, instances: _films);
+
+      for (var n = 0; n < 11; n++) {
+        await _submit(tester, 'term $n');
+      }
+      await _submit(tester, 'TERM 5');
+      final stored = await _stored(search);
+
+      expect(stored, hasLength(10));
+      expect(stored.first, 'TERM 5');
+      expect(
+        stored.where((term) => term.toLowerCase() == 'term 5'),
+        hasLength(1),
+      );
+      expect(stored, isNot(contains('term 0')));
+      expect(stored, contains('term 1'));
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ActionChip), findsNWidgets(10));
+      expect(_chip('TERM 5'), findsOneWidget);
+      expect(_chip('term 5'), findsNothing);
+      await search.stop(tester);
+    });
+
+    testWidgets('show at most ten chips', (tester) async {
+      final search = await Search.start(
+        tester,
+        instances: _films,
+        recents: [for (var n = 0; n < 14; n++) 'term $n'],
+      );
+
+      expect(find.byType(ActionChip), findsNWidgets(10));
+      await search.stop(tester);
+    });
+
+    testWidgets('are left alone by another profile', (tester) async {
+      final search = await Search.start(tester, instances: _films);
+      final other = await search.app.addProfile('Guest');
+      await search.app.services.preferences.saveRecentSearches(other, [
+        'secret',
+      ]);
+
+      await _submit(tester, 'alien');
+
+      expect(await _stored(search), ['alien']);
+      expect(await search.app.services.preferences.recentSearches(other), [
+        'secret',
+      ]);
+      await search.stop(tester);
+    });
+
+    testWidgets('one control clears them, on screen and on the device', (
+      tester,
+    ) async {
+      final search = await Search.start(
+        tester,
+        instances: _films,
+        recents: ['alien', 'heat'],
+      );
+
+      await tester.tap(find.text('Clear recent searches'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ActionChip), findsNothing);
+      expect(find.text('Recent searches'), findsNothing);
+      expect(find.text('Clear recent searches'), findsNothing);
+      expect(find.textContaining('Type a name'), findsOneWidget);
+      expect(await _stored(search), isEmpty);
+      await search.stop(tester);
+    });
+
+    testWidgets('are not sent to any service until one is run', (tester) async {
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        recents: ['alien'],
+        served: {'Requests': _trending(const [])},
+      );
+
+      expect(search['Films'].asked, isEmpty);
+      expect(search['Requests'].asked, isEmpty);
+      await search.stop(tester);
+    });
+
+    testWidgets('and Trending sit together, recents first', (tester) async {
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        recents: ['alien'],
+        served: {
+          'Requests': _trending([title('Heat', 11)]),
+        },
+      );
+
+      expect(
+        tester.getTopLeft(find.text('Recent searches')).dy,
+        lessThan(tester.getTopLeft(find.text('Trending')).dy),
+      );
+      expect(find.byType(PosterCard), findsOneWidget);
+      await search.stop(tester);
+    });
+  });
+
+  group('a search with no result', () {
+    testWidgets('without a source is the message and nothing more', (
+      tester,
+    ) async {
+      final search = await Search.start(tester, instances: _films);
+
+      await typeAndWait(tester, 'zzzz');
+      search['Films'].answer(const []);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Nothing found'), findsWidgets);
+      expect(find.text('Try these'), findsNothing);
+      expect(find.text('Browse Discover'), findsNothing);
+      expect(find.byType(PosterRail), findsNothing);
+      await search.stop(tester);
+    });
+
+    testWidgets('with a source offers Trending and Browse Discover', (
+      tester,
+    ) async {
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        served: {
+          'Requests': _trending([title('Heat', 11)]),
+        },
+      );
+
+      await typeAndWait(tester, 'zzzz');
+      search['Films'].answer(const []);
+      search['Requests'].answerTitles(const []);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Nothing found'), findsWidgets);
+      expect(find.text('Try these'), findsOneWidget);
+      expect(find.text('Trending'), findsOneWidget);
+      expect(find.byType(PosterCard), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Browse Discover'), findsOne);
+      await tester.tap(find.text('Browse Discover'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SearchScreen), findsNothing);
+      await search.stop(tester);
+    });
+
+    testWidgets('with Discover but no Trending offers only Browse', (
+      tester,
+    ) async {
+      final search = await Search.start(
+        tester,
+        instances: {'Music': 'music'},
+        musicLibraries: {'Music': FakeLibrary(itemKind: MediaKind.artist)},
+        recents: ['bonobo'],
+      );
+
+      expect(_chip('bonobo'), findsOneWidget);
+      expect(find.text('Trending'), findsNothing);
+      await typeAndWait(tester, 'zzzz');
+      search['Music'].answer(const []);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Try these'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Browse Discover'), findsOne);
+      expect(find.text('Trending'), findsNothing);
+      expect(find.byType(PosterRail), findsNothing);
+      await search.stop(tester);
+    });
+
+    testWidgets('keeps the retry of a failed service', (tester) async {
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        served: {
+          'Requests': _trending([title('Heat', 11)]),
+        },
+      );
+
+      await typeAndWait(tester, 'zzzz');
+      search['Films'].fail();
+      search['Requests'].answerTitles(const []);
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Retry'), findsOneWidget);
+      expect(find.text('Try these'), findsOneWidget);
+      await search.stop(tester);
+    });
+  });
+
+  group('on a small screen', () {
+    for (final scale in [1.0, 2.0, 3.0]) {
+      testWidgets('the start fits at ${scale * 100}% text', (tester) async {
+        useTextScale(tester, scale);
+        final semantics = tester.ensureSemantics();
+        final search = await Search.start(
+          tester,
+          instances: _withSeerr,
+          size: const Size(320, 640),
+          recents: ['alien', 'a very long search term that has to wrap', 'x'],
+          served: {
+            'Requests': _trending([title('Heat', 11), title('Alien', 12)]),
+          },
+        );
+
+        expect(find.text('Recent searches'), findsOneWidget);
+        expect(find.text('Clear recent searches'), findsOneWidget);
+        expect(
+          tester.getSize(find.byType(ActionChip).first).height,
+          greaterThanOrEqualTo(32),
+        );
+        await expectAccessibleThroughout(tester);
+        semantics.dispose();
+        await search.stop(tester);
+      });
+
+      testWidgets('no result fits at ${scale * 100}% text', (tester) async {
+        useTextScale(tester, scale);
+        final semantics = tester.ensureSemantics();
+        final search = await Search.start(
+          tester,
+          instances: _withSeerr,
+          size: const Size(320, 640),
+          served: {
+            'Requests': _trending([title('Heat', 11)]),
+          },
+        );
+
+        await typeAndWait(tester, 'zzzz');
+        search['Films'].answer(const []);
+        search['Requests'].answerTitles(const []);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Try these'), findsOneWidget);
+        await expectAccessibleThroughout(tester);
+        semantics.dispose();
+        await search.stop(tester);
+      });
+    }
+  });
+}
