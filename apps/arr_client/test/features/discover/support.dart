@@ -10,6 +10,7 @@ import 'package:arr_client/features/discover/discover_data.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +26,7 @@ DiscoveryTitle title(
   String? name,
   int? tvdbId,
   int? year = 2024,
+  MediaImage? poster,
   DiscoveryMediaType type = DiscoveryMediaType.series,
   Availability availability = Availability.unknown,
 }) => DiscoveryTitle(
@@ -33,8 +35,20 @@ DiscoveryTitle title(
   title: name ?? 'Show $tmdbId',
   tvdbId: tvdbId,
   year: year,
+  poster: poster,
   availability: availability,
   availability4k: Availability.unknown,
+);
+
+Finder cardTitle(String name) => find.descendant(
+  of: find.byType(PosterCard),
+  matching: find.byWidgetPredicate(
+    (widget) =>
+        widget is Text &&
+        widget.data == name &&
+        (widget.maxLines ?? 0) > 0 &&
+        widget.maxLines! < 4,
+  ),
 );
 
 Page pageOf(List<DiscoveryTitle> titles) =>
@@ -330,12 +344,14 @@ class DiscoverHarness {
     Duration ttl = discoverCacheTtl,
     String? at,
     bool trueBlack = false,
+    List<Override> overrides = const [],
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(app.services),
           discoverCacheTtlProvider.overrideWithValue(ttl),
+          ...overrides,
         ],
         retry: (_, _) => null,
         child: MaterialApp.router(

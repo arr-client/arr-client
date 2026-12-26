@@ -11,12 +11,11 @@ import 'package:ui/ui.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
-import '../home/dashboard/dashboard_card.dart';
-import '../home/home_section.dart';
 import '../search/add_request.dart';
-import 'discover_card.dart';
 import 'discover_data.dart';
 import 'discover_facets.dart';
+import 'discover_rail_view.dart'
+    show DiscoverRailEmpty, DiscoverRailFailed, DiscoverRailSkeleton;
 import 'music_discover_page.dart';
 
 class DiscoverPage extends ConsumerWidget {
@@ -225,7 +224,7 @@ String shelfNote(
         : strings.discoverBecauseYouHaveNote,
 };
 
-const _loadingHeight = 280.0;
+const shelfButtonHeight = 48.0;
 
 class ShelfView extends ConsumerWidget {
   const ShelfView({
@@ -249,121 +248,71 @@ class ShelfView extends ConsumerWidget {
     final key = (source, spec);
     final answer = ref.watch(discoverShelfProvider(key));
     final title = shelfTitle(strings, spec);
+    final note = shelfNote(
+      strings,
+      spec,
+      movies: mediaType == DiscoveryMediaType.movie,
+    );
+    void retry() => ref.invalidate(discoverShelfProvider(key));
     final Widget content;
     switch (answer) {
       case AsyncData(value: Ok(:final value)):
         final shown = notHeld(value, holdings);
-        content = shown.isEmpty
-            ? HomeNote(
-                value.isEmpty
-                    ? strings.discoverShelfEmpty
-                    : strings.discoverShelfAllHeld,
-              )
-            : DashboardRail(
-                children: [
-                  for (final entry in shown)
-                    _Entry(
-                      key: ValueKey(entry.tmdbId),
-                      instanceId: instanceId,
-                      source: source,
-                      entry: entry,
-                      onRequested: () =>
-                          ref.invalidate(discoverShelfProvider(key)),
-                    ),
-                ],
-              );
+        if (shown.isEmpty) {
+          content = DiscoverRailEmpty(
+            title: title,
+            note: note,
+            message: value.isEmpty
+                ? strings.discoverShelfEmpty
+                : strings.discoverShelfAllHeld,
+          );
+        } else {
+          final artwork = ref
+              .watch(scopeProvider)
+              ?.instance(source.instanceId)
+              ?.context
+              .artwork;
+          final withRequest = shown.any(
+            (entry) => source.requestRoute(entry) != null,
+          );
+          content = PosterRail(
+            title: title,
+            itemCount: shown.length,
+            withReason: true,
+            note: note,
+            extraHeight:
+                (PosterCard.gap + shelfButtonHeight) * (withRequest ? 2 : 1),
+            itemBuilder: (context, index, width) => _Entry(
+              key: ValueKey(shown[index].tmdbId),
+              instanceId: instanceId,
+              source: source,
+              entry: shown[index],
+              width: width,
+              artwork: artwork,
+              index: index,
+              count: shown.length,
+              onRequested: retry,
+            ),
+          );
+        }
       case AsyncData(value: Err(:final error)):
-        content = _ShelfNotice(
-          shelf: title,
+        content = DiscoverRailFailed(
+          title: title,
+          note: note,
           failure: error,
-          onRetry: () => ref.invalidate(discoverShelfProvider(key)),
+          onRetry: retry,
         );
       case AsyncError():
-        content = _ShelfNotice(
-          shelf: title,
+        content = DiscoverRailFailed(
+          title: title,
+          note: note,
           failure: const MalformedResponse(),
-          onRetry: () => ref.invalidate(discoverShelfProvider(key)),
+          onRetry: retry,
         );
       case _:
-        final margin =
-            ListTileTheme.of(context).contentPadding ?? EdgeInsets.zero;
-        content = SizedBox(
-          height: _loadingHeight,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: Padding(
-              padding: margin.add(const EdgeInsets.symmetric(vertical: 8)),
-              child: LinearProgressIndicator(
-                semanticsLabel: strings.discoverLoadingShelf(title),
-              ),
-            ),
-          ),
-        );
+        content = DiscoverRailSkeleton(title: title, note: note);
     }
-    final margin = ListTileTheme.of(context).contentPadding ?? EdgeInsets.zero;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: margin.add(const EdgeInsets.only(top: 16, bottom: 4)),
-          child: Semantics(
-            header: true,
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-          ),
-        ),
-        Padding(
-          padding: margin.add(const EdgeInsets.only(bottom: 8)),
-          child: Text(
-            shelfNote(
-              strings,
-              spec,
-              movies: mediaType == DiscoveryMediaType.movie,
-            ),
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        content,
-      ],
-    );
-  }
-}
-
-class _ShelfNotice extends StatelessWidget {
-  const _ShelfNotice({
-    required this.shelf,
-    required this.failure,
-    required this.onRetry,
-  });
-
-  final String shelf;
-  final ServiceFailure failure;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final margin = ListTileTheme.of(context).contentPadding ?? EdgeInsets.zero;
-    return Padding(
-      padding: margin.add(const EdgeInsets.symmetric(vertical: 4)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Text(failureMessage(context, failure)),
-          ),
-          TextButton(
-            onPressed: onRetry,
-            child: Text(
-              UiLocalizations.of(context).retry,
-              semanticsLabel: AppLocalizations.of(context)
-                  .discoverRetryShelf(shelf),
-            ),
-          ),
-        ],
-      ),
-    );
+    return Padding(padding: const EdgeInsets.only(top: 16), child: content);
   }
 }
 
@@ -372,6 +321,10 @@ class _Entry extends ConsumerStatefulWidget {
     required this.instanceId,
     required this.source,
     required this.entry,
+    required this.width,
+    required this.artwork,
+    required this.index,
+    required this.count,
     required this.onRequested,
     super.key,
   });
@@ -379,6 +332,10 @@ class _Entry extends ConsumerStatefulWidget {
   final String instanceId;
   final DiscoverySource source;
   final DiscoveryEntry entry;
+  final double width;
+  final ArtworkLoader? artwork;
+  final int index;
+  final int count;
   final VoidCallback onRequested;
 
   @override
@@ -442,19 +399,92 @@ class _EntryState extends ConsumerState<_Entry> {
 
   @override
   Widget build(BuildContext context) {
-    final route = widget.source.detailRoute(widget.entry);
-    final request = widget.source.requestRoute(widget.entry);
-    return DiscoverCard(
-      entry: widget.entry,
-      artworkInstanceId: widget.source.instanceId,
-      adding: _adding,
-      onOpen: route == null
-          ? null
-          : () => unawaited(context.push<void>(route.location)),
-      onAdd: () => unawaited(_add()),
-      onRequest: request == null
-          ? null
-          : () => unawaited(_request(request.location)),
+    final strings = AppLocalizations.of(context);
+    final entry = widget.entry;
+    final route = widget.source.detailRoute(entry);
+    final request = widget.source.requestRoute(entry);
+    final movie = entry.mediaType == DiscoveryMediaType.movie;
+    final reason = entry.becauseOf.isNotEmpty
+        ? strings.discoverBecause(entry.becauseOf.join(', '))
+        : entry.year?.toString();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PosterCard(
+          kind: movie ? MediaKind.movie : MediaKind.series,
+          images: [?entry.poster],
+          artwork: widget.artwork,
+          title: entry.title,
+          width: widget.width,
+          reason: reason,
+          hint: strings.discoverNotInLibrary,
+          chip: entry.requested
+              ? PosterChip(
+                  icon: Icons.hourglass_top,
+                  label: strings.discoverRequested,
+                )
+              : null,
+          index: widget.index,
+          count: widget.count,
+          onTap: route == null
+              ? null
+              : () => unawaited(context.push<void>(route.location)),
+        ),
+        if (request != null) ...[
+          const SizedBox(height: PosterCard.gap),
+          SizedBox(
+            width: widget.width,
+            height: shelfButtonHeight,
+            child: Semantics(
+              button: true,
+              label: strings.discoverRequestLabel(entry.title),
+              excludeSemantics: true,
+              onTap: () => unawaited(_request(request.location)),
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, shelfButtonHeight),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                onPressed: () => unawaited(_request(request.location)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(strings.discoverRequest, maxLines: 1),
+                ),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: PosterCard.gap),
+        SizedBox(
+          width: widget.width,
+          height: shelfButtonHeight,
+          child: Semantics(
+            button: true,
+            enabled: !_adding,
+            label: _adding
+                ? (movie
+                      ? strings.discoverLookingUpLabelRadarr(entry.title)
+                      : strings.discoverLookingUpLabel(entry.title))
+                : strings.discoverAddLabel(entry.title),
+            excludeSemantics: true,
+            onTap: _adding ? null : () => unawaited(_add()),
+            child: FilledButton.tonal(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, shelfButtonHeight),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+              onPressed: _adding ? null : () => unawaited(_add()),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  _adding ? strings.discoverLookingUp : strings.discoverAdd,
+                  maxLines: 1,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
