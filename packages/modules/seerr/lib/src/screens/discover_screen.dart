@@ -649,8 +649,8 @@ class _TitleRowState extends ConsumerState<_TitleRow> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title.title, style: theme.textTheme.titleMedium),
-                        Text(
-                          titleFacts(strings, title),
+                        Text.rich(
+                          titleFactsSpan(context, strings, title),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),

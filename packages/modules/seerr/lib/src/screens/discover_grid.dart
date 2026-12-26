@@ -161,9 +161,9 @@ double _captionHeight(
   final text = Theme.of(context).textTheme;
   final scaler = MediaQuery.textScalerOf(context);
   final direction = Directionality.of(context);
-  double measure(String value, TextStyle? style, [double? within]) {
+  double measure(InlineSpan value, TextStyle? style, [double? within]) {
     final painter = TextPainter(
-      text: TextSpan(text: value, style: style),
+      text: TextSpan(style: style, children: [value]),
       textDirection: direction,
       textScaler: scaler,
     )..layout(maxWidth: within ?? width);
@@ -181,8 +181,8 @@ double _captionHeight(
   var tallest = 0.0;
   for (final (title, unread) in titles) {
     var height =
-        measure(title.title, text.titleSmall) +
-        measure(titleFacts(strings, title), text.bodySmall);
+        measure(TextSpan(text: title.title), text.titleSmall) +
+        measure(titleFactsSpan(context, strings, title), text.bodySmall);
     if (below) {
       height += reserved + (unread ? chip(strings.statusUnreadShort) : 0);
     }
@@ -264,6 +264,7 @@ class _DiscoverTileState extends State<DiscoverTile> {
       title.title,
       mediaTypeLabel(strings, title.mediaType),
       if (title.year case final year?) '$year',
+      if (title.rating case final rating?) strings.titleRating(rating),
       state,
       ?state4k,
       if (widget.unread) strings.statusUnreadShort,
@@ -335,8 +336,8 @@ class _DiscoverTileState extends State<DiscoverTile> {
                   Padding(padding: const EdgeInsets.only(top: 4), child: chips),
                 const SizedBox(height: _captionGap),
                 Text(title.title, style: theme.textTheme.titleSmall),
-                Text(
-                  titleFacts(strings, title),
+                Text.rich(
+                  titleFactsSpan(context, strings, title),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
