@@ -17,6 +17,7 @@ class StateScaffold<T> extends StatelessWidget {
     required this.onRetry,
     this.isEmpty,
     this.emptyMessage,
+    this.emptyBuilder,
     this.itemId,
     this.onGone,
     this.quietStale = false,
@@ -42,6 +43,9 @@ class StateScaffold<T> extends StatelessWidget {
   final bool Function(T value)? isEmpty;
 
   final String? emptyMessage;
+
+  final Widget Function(BuildContext context, T value, {required bool isStale})?
+  emptyBuilder;
 
   final Object? itemId;
 
@@ -82,10 +86,12 @@ class StateScaffold<T> extends StatelessWidget {
 
   Widget _data(BuildContext context, T value, Staleness? staleness) {
     final content = (isEmpty?.call(value) ?? false)
-        ? StateMessage(
-            icon: Icons.inbox_outlined,
-            message: emptyMessage ?? UiLocalizations.of(context).nothingToShow,
-          )
+        ? (emptyBuilder?.call(context, value, isStale: staleness != null) ??
+              StateMessage(
+                icon: Icons.inbox_outlined,
+                message:
+                    emptyMessage ?? UiLocalizations.of(context).nothingToShow,
+              ))
         : builder(context, value, isStale: staleness != null);
     return LayoutBuilder(
       builder: (context, constraints) => Column(

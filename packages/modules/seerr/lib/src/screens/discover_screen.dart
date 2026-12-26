@@ -12,6 +12,7 @@ import '../routes.dart';
 import 'discover_controller.dart';
 import 'discover_grid.dart';
 import 'discover_layout.dart';
+import 'empty_state.dart';
 import 'labels.dart';
 import 'request_look.dart';
 import 'seerr_source.dart';
@@ -331,6 +332,41 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 ? strings.hiddenAll
                 : strings.browseEmpty)
           : strings.searchNone,
+      emptyBuilder: (context, state, {required isStale}) {
+        final term = state.query.term;
+        final trending =
+            term.isEmpty &&
+            state.query.facet == null &&
+            state.query.category == DiscoveryCategory.trending;
+        final browse = EmptyAction(
+          icon: Icons.trending_up,
+          label: strings.browseTrending,
+          onPressed: () => _browse(DiscoveryCategory.trending),
+        );
+        if (term.isNotEmpty) {
+          return EmptyState(
+            icon: Icons.search_off,
+            message: strings.searchNoneFor(term),
+            actions: [
+              EmptyAction(
+                icon: Icons.clear,
+                label: strings.searchClear,
+                onPressed: () {
+                  _term.clear();
+                  _search();
+                },
+              ),
+              browse,
+            ],
+          );
+        }
+        final hidden = state.filters && items!.isNotEmpty;
+        return EmptyState(
+          icon: hidden ? Icons.visibility_off_outlined : Icons.inbox_outlined,
+          message: hidden ? strings.hiddenAll : strings.browseEmpty,
+          actions: [if (!trending && !hidden) browse],
+        );
+      },
       builder: (context, state, {required isStale}) => LayoutBuilder(
         key: PageStorageKey(state.listing),
         builder: (context, constraints) {

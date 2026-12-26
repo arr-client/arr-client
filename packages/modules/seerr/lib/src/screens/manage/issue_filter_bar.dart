@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../adapters/issue_query.dart';
 import '../../l10n/generated/seerr_localizations.dart';
+import '../empty_state.dart';
 import '../seerr_source.dart';
 import 'list_controllers.dart';
 import 'request_filter_bar.dart';
@@ -41,6 +42,44 @@ String issuesEmptyMessage(SeerrLocalizations strings, IssueFilter filter) =>
       IssueFilter.resolved => strings.issuesNoneResolved,
       IssueFilter.all => strings.issuesNone,
     };
+
+Widget issuesEmpty(
+  BuildContext context,
+  IssueFilter filter, {
+  required bool isStale,
+  required VoidCallback onDiscover,
+  required VoidCallback onShowAll,
+}) {
+  final strings = SeerrLocalizations.of(context);
+  final plain = issuesEmptyMessage(strings, filter);
+  if (filter == IssueFilter.all) {
+    return EmptyState(
+      icon: isStale ? Icons.inbox_outlined : Icons.check_circle_outline,
+      message: isStale ? plain : strings.issuesNoneWarm,
+      note: isStale ? null : strings.emptyAllClear,
+      actions: [
+        EmptyAction(
+          icon: Icons.explore_outlined,
+          label: strings.emptyOpenDiscover,
+          onPressed: onDiscover,
+        ),
+      ],
+    );
+  }
+  final good = filter == IssueFilter.open && !isStale;
+  return EmptyState(
+    icon: good ? Icons.check_circle_outline : Icons.filter_alt_off_outlined,
+    message: plain,
+    note: good ? strings.emptyAllClear : null,
+    actions: [
+      EmptyAction(
+        icon: Icons.list_alt,
+        label: strings.issuesShowAll,
+        onPressed: onShowAll,
+      ),
+    ],
+  );
+}
 
 class IssueFilterBar extends ConsumerWidget {
   const IssueFilterBar({required this.source, super.key});

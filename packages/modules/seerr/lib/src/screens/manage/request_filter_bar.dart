@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 
 import '../../adapters/request_query.dart';
 import '../../l10n/generated/seerr_localizations.dart';
+import '../empty_state.dart';
 import '../seerr_source.dart';
 import 'list_controllers.dart';
 
@@ -62,6 +63,56 @@ String requestsEmptyMessage(
   }
   if (query.kind != RequestKind.all) return strings.requestsNoneKind(kind);
   return ownOnlyChoice ? strings.requestsNoneMine : strings.requestsNone;
+}
+
+Widget requestsEmpty(
+  BuildContext context,
+  RequestQuery query, {
+  required bool ownOnlyChoice,
+  required bool isStale,
+  required bool focused,
+  required VoidCallback onDiscover,
+  required VoidCallback onShowAll,
+}) {
+  final strings = SeerrLocalizations.of(context);
+  final plain = requestsEmptyMessage(
+    strings,
+    query,
+    ownOnlyChoice: ownOnlyChoice,
+  );
+  final narrowed =
+      query.filter != RequestFilter.all || query.kind != RequestKind.all;
+  if (narrowed) {
+    final good = query.filter == RequestFilter.failed && !isStale;
+    return EmptyState(
+      icon: good ? Icons.check_circle_outline : Icons.filter_alt_off_outlined,
+      message: plain,
+      note: good ? strings.emptyAllClear : null,
+      actions: [
+        EmptyAction(
+          icon: Icons.list_alt,
+          label: strings.requestsShowAll,
+          onPressed: onShowAll,
+        ),
+      ],
+    );
+  }
+  final warm = !isStale && !focused;
+  return EmptyState(
+    icon: Icons.inbox_outlined,
+    message: warm
+        ? (ownOnlyChoice
+              ? strings.requestsNoneMineWarm
+              : strings.requestsNoneWarm)
+        : plain,
+    actions: [
+      EmptyAction(
+        icon: Icons.explore_outlined,
+        label: strings.emptyOpenDiscover,
+        onPressed: onDiscover,
+      ),
+    ],
+  );
 }
 
 String requestSortLabel(
