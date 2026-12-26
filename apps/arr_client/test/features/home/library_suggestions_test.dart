@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:arr_client/features/calendar/service_answer.dart';
 import 'package:arr_client/features/home/library_suggestions.dart';
 import 'package:core/core.dart';
@@ -9,6 +11,8 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../app/fake_library.dart';
+import '../../app/navigation_test.dart' show usePhone;
+import '../../app/support.dart';
 import '../../text_fits.dart';
 import 'services_strip_test.dart' show location, noon;
 import 'support.dart';
@@ -183,8 +187,9 @@ void main() {
     test('is a shuffle, not the first titles in order', () {
       final picks = _titles(librarySuggestions([_answer('a', many)], 20600));
 
-      expect(picks, hasLength(librarySuggestionLimit));
-      expect(picks.toSet(), hasLength(librarySuggestionLimit));
+      expect(librarySuggestionLimit, 12);
+      expect(picks, hasLength(12));
+      expect(picks.toSet(), hasLength(12));
       expect(picks, isNot([for (var i = 1; i <= 12; i++) 'Film $i']));
     });
 
@@ -469,6 +474,52 @@ void main() {
       await _finish(tester, other);
     });
 
+    testWidgets('a library of albums shows square covers', (tester) async {
+      final home = await _open(
+        tester,
+        seed: (home) {
+          final id = home.ids['Films']!;
+          home.server('Films').library.cached = Cached([
+            _album(id, 1, 'Moon'),
+            _album(id, 2, 'Sun'),
+            _artist(id, 3, 'Band'),
+          ], fetchedAt: noon);
+        },
+      );
+
+      final cards = tester.widgetList<PosterCard>(_suggested()).toList();
+      expect(cards, hasLength(3));
+      expect(cards.every((card) => card.square), isTrue);
+      expect(tester.widget<PosterRail>(find.byType(PosterRail)).square, isTrue);
+      await _finish(tester, home);
+    });
+
+    testWidgets('a library of films shows tall posters', (tester) async {
+      final home = await _open(tester, seed: (home) => _held(home, 3));
+
+      final cards = tester.widgetList<PosterCard>(_suggested()).toList();
+      expect(cards, hasLength(3));
+      expect(cards.any((card) => card.square), isFalse);
+      expect(
+        tester.widget<PosterRail>(find.byType(PosterRail)).square,
+        isFalse,
+      );
+      await _finish(tester, home);
+    });
+
+    testWidgets('hides Open calendar when no service is enabled', (
+      tester,
+    ) async {
+      usePhone(tester, const Size(400, 3600));
+      final app = await TestApp.start(tester);
+      await app.add(movies, 'Films', enabled: false);
+      await app.pump(tester);
+
+      expect(find.text('A quiet day'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Open calendar'), findsNothing);
+      await app.stop(tester);
+    });
+
     testWidgets('a library read more than a day ago says when', (tester) async {
       final home = await _open(
         tester,
@@ -572,6 +623,52 @@ void main() {
       expect(find.textContaining('could not read every service'), findsOne);
       expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
       expect(find.byType(MaterialBanner), findsNothing);
+      await _finish(tester, home);
+    });
+
+    testWidgets('Retry reads the saved library again', (tester) async {
+      final counting = _CountingLibrary();
+      final home = await _open(
+        tester,
+        seed: (home) {
+          home.server('Films').library = counting;
+          _held(home, 4);
+          down(home);
+        },
+      );
+      final before = counting.saved;
+      expect(before, greaterThan(0));
+
+      await tester.tap(find.widgetWithText(TextButton, 'Retry'));
+      await tester.pumpAndSettle();
+
+      expect(counting.saved, greaterThan(before));
+      await _finish(tester, home);
+    });
+
+    testWidgets('pull to refresh reads the saved library again', (
+      tester,
+    ) async {
+      final counting = _CountingLibrary();
+      final home = await _open(
+        tester,
+        seed: (home) {
+          home.server('Films').library = counting;
+          _held(home, 4);
+          down(home);
+        },
+      );
+      final before = counting.saved;
+      expect(before, greaterThan(0));
+
+      unawaited(
+        tester
+            .state<RefreshIndicatorState>(find.byType(RefreshIndicator))
+            .show(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(counting.saved, greaterThan(before));
       await _finish(tester, home);
     });
 
