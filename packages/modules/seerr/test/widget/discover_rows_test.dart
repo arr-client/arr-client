@@ -243,6 +243,94 @@ void main() {
     });
   });
 
+  group('Upcoming movies row rating', () {
+    final page = recorded('discover_movies_upcoming');
+    final name = _text(_entry(page, 0), 'title');
+    final star = String.fromCharCode(Icons.star.codePoint);
+
+    Map<String, Object?> voted(Map<String, Object?> vote) =>
+        _with(page, 0, vote);
+
+    Finder facts() => find.textContaining('out of 10', findRichText: true);
+
+    testWidgets('is added to the facts with a star', (tester) async {
+      await _open(
+        tester,
+        _upcoming(answer: voted({'voteAverage': 8.14, 'voteCount': 90})),
+      );
+      final line = tester
+          .widget<RichText>(facts())
+          .text
+          .toPlainText(includeSemanticsLabels: false);
+      expect(line, contains(star));
+      expect(line, endsWith(' 8.1'));
+    });
+
+    testWidgets('is said in words to a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _open(
+        tester,
+        _upcoming(answer: voted({'voteAverage': 8.14, 'voteCount': 90})),
+      );
+      expect(
+        tester.getSemantics(find.text(name)).label,
+        contains('8.1 out of 10'),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('is left out when there is no vote', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _open(tester, _upcoming());
+      expect(facts(), findsNothing);
+      expect(
+        tester.getSemantics(find.text(name)).label,
+        isNot(contains('out of 10')),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('is left out when nobody voted', (tester) async {
+      await _open(
+        tester,
+        _upcoming(answer: voted({'voteAverage': 8.1, 'voteCount': 0})),
+      );
+      expect(facts(), findsNothing);
+    });
+
+    testWidgets('is left out for an average of zero', (tester) async {
+      await _open(
+        tester,
+        _upcoming(answer: voted({'voteAverage': 0, 'voteCount': 40})),
+      );
+      expect(facts(), findsNothing);
+    });
+
+    for (final (label, brightness, black) in [
+      ('light', Brightness.light, false),
+      ('dark', Brightness.dark, false),
+      ('true black', Brightness.dark, true),
+    ]) {
+      for (final scale in [1.0, 2.0, 3.0]) {
+        testWidgets('fits 320 dp at ${scale * 100}% text, $label', (
+          tester,
+        ) async {
+          await _open(
+            tester,
+            _upcoming(answer: voted({'voteAverage': 8.14, 'voteCount': 90})),
+            size: const Size(320, 3000),
+            textScale: scale,
+            brightness: brightness,
+            trueBlack: black,
+          );
+          expect(tester.takeException(), isNull);
+          expectCaptionFits(facts());
+          expect(tester.getRect(facts()).right, lessThanOrEqualTo(320));
+        });
+      }
+    }
+  });
+
   group('Upcoming series rows', () {
     final page = recorded('discover_tv_upcoming');
     final first = _entry(page, 0);

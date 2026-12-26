@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:core/core.dart';
 import 'package:core/testing/allow_list.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,28 @@ import 'package:ui/ui.dart';
 
 import '../allow_list.dart';
 import '../contract/support.dart';
+
+void expectCaptionFits(Finder caption) {
+  expect(caption, findsOneWidget);
+  final paragraph = paragraphOf(caption);
+  final shown = paragraph.text.toPlainText(includeSemanticsLabels: false);
+  expect(paragraph.didExceedMaxLines, isFalse);
+  final words = RegExp(r'\S+').allMatches(shown);
+  expect(words, isNotEmpty);
+  for (final word in words) {
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: word.start, extentOffset: word.end),
+    );
+    expect(boxes, isNotEmpty);
+    for (final box in boxes) {
+      expect(box.right, lessThanOrEqualTo(paragraph.size.width + 0.5));
+      expect(box.bottom, lessThanOrEqualTo(paragraph.size.height + 0.5));
+    }
+  }
+}
+
+RenderParagraph paragraphOf(Finder finder) =>
+    finder.evaluate().single.renderObject! as RenderParagraph;
 
 class HeldServer extends FakeSeerr {
   HeldServer({super.product});

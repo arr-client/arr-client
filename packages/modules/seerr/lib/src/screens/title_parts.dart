@@ -44,6 +44,36 @@ String titleFacts(SeerrLocalizations strings, DiscoveryTitle title) => [
   if (title.year case final year?) '$year',
 ].join(' · ');
 
+TextSpan titleFactsSpan(
+  BuildContext context,
+  SeerrLocalizations strings,
+  DiscoveryTitle title,
+) {
+  final rating = title.rating;
+  const star = Icons.star;
+  return TextSpan(
+    text: titleFacts(strings, title),
+    children: [
+      if (rating != null) ...[
+        const TextSpan(text: ' · '),
+        TextSpan(
+          text: String.fromCharCode(star.codePoint),
+          semanticsLabel: '',
+          style: TextStyle(
+            fontFamily: star.fontFamily,
+            package: star.fontPackage,
+          ),
+        ),
+        const TextSpan(text: ' '),
+        TextSpan(
+          text: UiLocalizations.of(context).posterCardRating(rating),
+          semanticsLabel: strings.titleRating(rating),
+        ),
+      ],
+    ],
+  );
+}
+
 String? releaseLine(
   BuildContext context,
   SeerrLocalizations strings,

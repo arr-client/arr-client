@@ -118,14 +118,21 @@ Map<String, Object?> _entry(
   };
 }
 
-Map<String, Object?> _page({String? first, int? totalPages}) {
+Map<String, Object?> _page({
+  String? first,
+  int? totalPages,
+  Map<String, Object?> vote = const {},
+}) {
   final entries = [
     for (final (index, look) in _looks.indexed)
-      _entry(
-        index,
-        index == 0 && first != null ? first : look.title,
-        look.info,
-      ),
+      {
+        ..._entry(
+          index,
+          index == 0 && first != null ? first : look.title,
+          look.info,
+        ),
+        ...vote,
+      },
   ];
   return {
     'page': 1,
@@ -577,6 +584,138 @@ void main() {
       await _open(tester, thin(), size: const Size(320, 12000), textScale: 2);
       expect(tester.getSize(_tile(_looks[1].title)).height, listed);
     });
+  });
+
+  group('Discover grid rating', () {
+    const rated = {'voteAverage': 8.14, 'voteCount': 120};
+
+    Finder caption(String title) => find.descendant(
+      of: _tile(title),
+      matching: find.textContaining('out of 10', findRichText: true),
+    );
+
+    testWidgets('is added to the facts with a star', (tester) async {
+      await _open(tester, _server(page: _page(vote: rated)));
+      final facts = tester.widget<RichText>(caption(_looks[3].title));
+      final shown = facts.text.toPlainText(includeSemanticsLabels: false);
+      expect(shown, contains(String.fromCharCode(Icons.star.codePoint)));
+      expect(shown, startsWith('Movie · 2026 · '));
+      expect(shown, endsWith(' 8.1'));
+    });
+
+    testWidgets('is said in words to a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _open(tester, _server(page: _page(vote: rated)));
+      final label = tester.getSemantics(_tile(_looks[3].title)).label;
+      expect(label, contains('8.1 out of 10'));
+      expect(label.indexOf('8.1 out of 10'), lessThan(label.indexOf('Not')));
+      handle.dispose();
+    });
+
+    testWidgets('is left out when the server sent none', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _open(tester, _server());
+      expect(caption(_looks[3].title), findsNothing);
+      final facts = tester.widget<RichText>(
+        find.descendant(
+          of: _tile(_looks[3].title),
+          matching: find.textContaining('Movie', findRichText: true),
+        ),
+      );
+      expect(
+        facts.text.toPlainText(includeSemanticsLabels: false),
+        'Movie · 2026',
+      );
+      final label = tester.getSemantics(_tile(_looks[3].title)).label;
+      expect(label, isNot(contains('out of 10')));
+      expect(label, isNot(contains('0.0')));
+      handle.dispose();
+    });
+
+    testWidgets('is left out for a title nobody voted on', (tester) async {
+      await _open(
+        tester,
+        _server(page: _page(vote: const {'voteAverage': 8.1, 'voteCount': 0})),
+      );
+      expect(caption(_looks[3].title), findsNothing);
+    });
+
+    testWidgets('is left out for a vote average of zero', (tester) async {
+      await _open(
+        tester,
+        _server(page: _page(vote: const {'voteAverage': 0, 'voteCount': 50})),
+      );
+      expect(caption(_looks[3].title), findsNothing);
+    });
+
+    testWidgets('is left out for a vote average above ten', (tester) async {
+      await _open(
+        tester,
+        _server(page: _page(vote: const {'voteAverage': 11, 'voteCount': 50})),
+      );
+      expect(caption(_looks[3].title), findsNothing);
+    });
+
+    testWidgets('leaves the state chips as they were', (tester) async {
+      await _open(tester, _server(page: _page(vote: rated)));
+      for (final look in _looks) {
+        expect(
+          _wordIn(_tile(look.title), look.word),
+          findsOneWidget,
+          reason: look.title,
+        );
+      }
+    });
+
+    testWidgets('asks for no picture when artwork is off', (tester) async {
+      final artwork = _Artwork(allowed: false);
+      await _open(
+        tester,
+        _server(page: _page(vote: rated)),
+        artwork: artwork,
+      );
+      expect(caption(_looks[3].title), findsOneWidget);
+      expect(artwork.served, 0);
+      expect(find.byType(Image), findsNothing);
+    });
+
+    for (final (name, brightness, black) in [
+      ('light', Brightness.light, false),
+      ('dark', Brightness.dark, false),
+      ('true black', Brightness.dark, true),
+    ]) {
+      for (final scale in [1.0, 1.3, 2.0, 3.0]) {
+        testWidgets('fits a tile at 320 dp, ${scale * 100}% text, $name', (
+          tester,
+        ) async {
+          await _open(
+            tester,
+            _server(
+              page: _page(first: _longTitle, vote: rated),
+            ),
+            size: const Size(320, 12000),
+            textScale: scale,
+            brightness: brightness,
+            trueBlack: black,
+          );
+          expect(tester.takeException(), isNull);
+          for (final look in _looks) {
+            final title = look == _looks.first ? _longTitle : look.title;
+            final facts = caption(title);
+            expectCaptionFits(facts);
+            final cell = tester.getRect(_tile(title));
+            expect(
+              tester.getRect(facts).bottom,
+              lessThanOrEqualTo(cell.bottom + 0.5),
+            );
+            expect(
+              tester.getRect(facts).right,
+              lessThanOrEqualTo(cell.right + 0.5),
+            );
+          }
+        });
+      }
+    }
   });
 
   group('Discover grid artwork', () {
