@@ -143,7 +143,7 @@ void main() {
     await home.pump(tester);
 
     expect(find.text('A film'), findsWidgets);
-    expect(find.text('Nothing to show yet'), findsNothing);
+    expect(find.text('A quiet day'), findsNothing);
 
     gate.complete();
     await step(tester);

@@ -112,7 +112,7 @@ void main() {
 
       expect(find.text('Artist - Album 1'), findsWidgets);
       expect(find.text('Artist - Album 3'), findsWidgets);
-      expect(find.text('Nothing to show yet'), findsNothing);
+      expect(find.text('A quiet day'), findsNothing);
       await home.stop(tester);
     });
 

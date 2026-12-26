@@ -194,14 +194,25 @@ void main() {
     final home = await _start(tester, failure: const Unreachable());
 
     expect(find.text('Popular on TMDb'), findsNothing);
-    expect(find.text('Retry'), findsOneWidget);
+    final retry = find.descendant(
+      of: find.byType(ImportListsScreen),
+      matching: find.text('Retry'),
+    );
+    expect(retry, findsOneWidget);
     expect(
-      tester.getSize(find.widgetWithText(TextButton, 'Retry')).height,
+      tester
+          .getSize(
+            find.descendant(
+              of: find.byType(ImportListsScreen),
+              matching: find.widgetWithText(TextButton, 'Retry'),
+            ),
+          )
+          .height,
       greaterThanOrEqualTo(48),
     );
 
     home.lists.listFailure = null;
-    await tester.tap(find.text('Retry'));
+    await tester.tap(retry);
     await tester.pumpAndSettle();
 
     expect(find.text('Popular on TMDb'), findsOneWidget);
