@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 import '../../../app/composition.dart';
 import '../../../app/providers.dart';
 import '../../../app/screens/message_page.dart';
+import '../../../app/screens/read_failed.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../onboarding/category_label.dart';
 import 'change_instance.dart';
@@ -66,8 +67,11 @@ class _InstanceLinksScreenState extends ConsumerState<InstanceLinksScreen> {
           );
         }
         return _page(context, saved.instance, targets);
-      case AsyncError():
-        return MessagePage(message: strings.loadFailed);
+      case AsyncError(isLoading: false):
+        return ReadFailedPage(
+          onRetry: () =>
+              ref.invalidate(instanceSiblingsProvider(widget.instanceId)),
+        );
       default:
         return const LoadingPage();
     }

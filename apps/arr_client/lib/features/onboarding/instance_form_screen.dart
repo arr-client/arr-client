@@ -11,6 +11,7 @@ import 'package:ui/ui.dart';
 import '../../app/composition.dart';
 import '../../app/providers.dart';
 import '../../app/screens/message_page.dart';
+import '../../app/screens/read_failed.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'address.dart';
 import 'certificate/authority_import_screen.dart';
@@ -50,7 +51,9 @@ class InstanceFormScreen extends ConsumerWidget {
       AsyncData(value: FormUnsupported(:final name)) => MessagePage(
         message: strings.instanceUnsupported(name),
       ),
-      AsyncError() => MessagePage(message: strings.loadFailed),
+      AsyncError(isLoading: false) => ReadFailedPage(
+        onRetry: () => ref.invalidate(formSeedProvider(target)),
+      ),
       _ => const LoadingPage(),
     };
   }

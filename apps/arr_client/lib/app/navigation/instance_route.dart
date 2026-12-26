@@ -6,6 +6,7 @@ import '../../features/settings/profiles/switch_profile.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../providers.dart';
 import '../screens/message_page.dart';
+import '../screens/read_failed.dart';
 
 class InstanceRoute extends ConsumerWidget {
   const InstanceRoute({
@@ -51,7 +52,9 @@ class InstanceRoute extends ConsumerWidget {
       AsyncData(value: final saved?)
           when modules[saved.instance.serviceType] == null =>
         MessagePage(message: strings.instanceUnsupported(saved.instance.name)),
-      AsyncError() => MessagePage(message: strings.loadFailed),
+      AsyncError(isLoading: false) => ReadFailedPage(
+        onRetry: () => ref.invalidate(savedInstanceProvider(instanceId)),
+      ),
       _ => const LoadingPage(),
     };
   }
