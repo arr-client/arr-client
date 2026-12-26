@@ -1,6 +1,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,16 +19,55 @@ import 'book_discover_data.dart';
 import 'book_discover_logic.dart';
 import 'book_discover_rail.dart';
 
-class BookDiscoverPage extends ConsumerStatefulWidget {
+class BookDiscoverPage extends StatelessWidget {
   const BookDiscoverPage({required this.instanceId, super.key});
 
   final String instanceId;
 
   @override
-  ConsumerState<BookDiscoverPage> createState() => _BookDiscoverPageState();
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(AppLocalizations.of(context).bookDiscoverTitle),
+      actions: [BookDiscoverRefresh(instanceId: instanceId)],
+    ),
+    body: BookDiscoverBody(instanceId: instanceId),
+  );
 }
 
-class _BookDiscoverPageState extends ConsumerState<BookDiscoverPage> {
+class BookDiscoverRefresh extends ConsumerWidget {
+  const BookDiscoverRefresh({required this.instanceId, super.key});
+
+  final String instanceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final listed = ref.watch(
+      scopeProvider.select((scope) => bookShelfOf(scope, instanceId) != null),
+    );
+    if (!listed) return const SizedBox.shrink();
+    return IconButton(
+      icon: const Icon(Icons.refresh),
+      tooltip: AppLocalizations.of(context).homeRefresh,
+      onPressed: () => unawaited(reloadBookDiscover(ref, instanceId)),
+    );
+  }
+}
+
+Future<void> reloadBookDiscover(WidgetRef ref, String instanceId) async {
+  ref.invalidate(bookSeriesReadProvider);
+  await ref.read(bookShelfProvider(instanceId).notifier).reload();
+}
+
+class BookDiscoverBody extends ConsumerStatefulWidget {
+  const BookDiscoverBody({required this.instanceId, super.key});
+
+  final String instanceId;
+
+  @override
+  ConsumerState<BookDiscoverBody> createState() => _BookDiscoverBodyState();
+}
+
+class _BookDiscoverBodyState extends ConsumerState<BookDiscoverBody> {
   final _term = TextEditingController();
   final _monitoring = <ItemRef>{};
   String? _genre;
@@ -40,10 +80,7 @@ class _BookDiscoverPageState extends ConsumerState<BookDiscoverPage> {
     super.dispose();
   }
 
-  Future<void> _reload() async {
-    ref.invalidate(bookSeriesReadProvider);
-    await ref.read(bookShelfProvider(_id).notifier).reload();
-  }
+  Future<void> _reload() => reloadBookDiscover(ref, _id);
 
   void _submit(String value) {
     final term = value.trim();
@@ -133,20 +170,7 @@ class _BookDiscoverPageState extends ConsumerState<BookDiscoverPage> {
         ),
       };
     }
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.bookDiscoverTitle),
-        actions: [
-          if (listed)
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              tooltip: strings.homeRefresh,
-              onPressed: () => unawaited(_reload()),
-            ),
-        ],
-      ),
-      body: body,
-    );
+    return body;
   }
 }
 
@@ -465,28 +489,36 @@ class _Suggestions extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        for (final entry in genres)
-                          MergeSemantics(
-                            child: Semantics(
-                              expanded: entry.name == chosen,
-                              child: ChoiceChip(
-                                selected: entry.name == chosen,
-                                showCheckmark: true,
-                                label: Text(
-                                  strings.bookDiscoverGenreChip(
-                                    entry.name,
-                                    entry.count,
+                    LayoutBuilder(
+                      builder: (context, box) => Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          for (final entry in genres)
+                            MergeSemantics(
+                              child: Semantics(
+                                expanded: entry.name == chosen,
+                                child: ChoiceChip(
+                                  selected: entry.name == chosen,
+                                  showCheckmark: true,
+                                  label: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxWidth: math.max(0, box.maxWidth - 96),
+                                    ),
+                                    child: Text(
+                                      strings.bookDiscoverGenreChip(
+                                        entry.name,
+                                        entry.count,
+                                      ),
+                                      softWrap: true,
+                                    ),
                                   ),
+                                  onSelected: (_) => onGenre(entry.name),
                                 ),
-                                onSelected: (_) => onGenre(entry.name),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
