@@ -44,11 +44,12 @@ String tonightReasonText(BuildContext context, TonightPick pick) {
     TonightReason.stillDownloading => strings.homeHeroReasonStillDownloading,
     TonightReason.addedDaysAgo => strings.homeHeroReasonAdded(pick.days),
     TonightReason.outThisWeek => strings.homeHeroReasonOutThisWeek,
+    TonightReason.bookOutThisWeek => strings.homeHeroReasonBookOutThisWeek,
   };
 }
 
-class _AlbumCover extends StatelessWidget {
-  const _AlbumCover({required this.pick, required this.artwork});
+class _CoverStage extends StatelessWidget {
+  const _CoverStage({required this.pick, required this.artwork});
 
   final TonightPick pick;
 
@@ -58,19 +59,29 @@ class _AlbumCover extends StatelessWidget {
 
   static const maxSide = 320.0;
 
+  static const bookShare = 0.4;
+
+  static const bookMaxWidth = 220.0;
+
+  static const bookRatio = 1.5;
+
   static const _gap = 12.0;
 
   @override
   Widget build(BuildContext context) {
     final loader = artwork;
     final dark = CinemaColors.dark;
-    final cover = _of(pick.images, MediaImageType.cover);
+    final cover = _coverOf(pick.images);
     final source = loader == null || cover == null
         ? null
         : artworkImageOf(context, loader, cover);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final side = min(constraints.maxWidth * share, maxSide);
+        final book = pick.itemRef.kind == MediaKind.book;
+        final side = book
+            ? min(constraints.maxWidth * bookShare, bookMaxWidth)
+            : min(constraints.maxWidth * share, maxSide);
+        final high = book ? side * bookRatio : side;
         final pixels = (side * MediaQuery.devicePixelRatioOf(context)).ceil();
         return ColoredBox(
           color: dark.raised,
@@ -110,11 +121,11 @@ class _AlbumCover extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: _gap),
                 child: SizedBox(
                   width: side,
-                  height: side,
+                  height: high,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: ArtworkPoster(
-                      kind: MediaKind.album,
+                      kind: pick.itemRef.kind,
                       images: pick.images,
                       artwork: loader,
                       width: side,
@@ -131,8 +142,8 @@ class _AlbumCover extends StatelessWidget {
   }
 }
 
-class _AlbumDetails extends StatelessWidget {
-  const _AlbumDetails({
+class _CoverDetails extends StatelessWidget {
+  const _CoverDetails({
     required this.title,
     required this.reason,
     required this.action,
@@ -202,6 +213,9 @@ class _AlbumDetails extends StatelessWidget {
   }
 }
 
+MediaImage? _coverOf(List<MediaImage> images) =>
+    _of(images, MediaImageType.cover) ?? _of(images, MediaImageType.poster);
+
 MediaImage? _of(List<MediaImage> images, MediaImageType type) =>
     images.where((image) => image.type == type).firstOrNull;
 
@@ -233,13 +247,15 @@ class TonightHero extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final loader = artwork;
     final album = pick.itemRef.kind == MediaKind.album;
-    final fanart = album ? null : _of(pick.images, MediaImageType.fanart);
+    final book = pick.itemRef.kind == MediaKind.book;
+    final stage = album || book;
+    final fanart = stage ? null : _of(pick.images, MediaImageType.fanart);
     final backdrop = loader == null || fanart == null
         ? null
         : artworkImageOf(context, loader, fanart);
     final posterImage = _of(pick.images, MediaImageType.poster);
     final hasPoster =
-        !album &&
+        !stage &&
         backdrop == null &&
         loader != null &&
         posterImage != null &&
@@ -248,13 +264,13 @@ class TonightHero extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (album) ...[
-          _AlbumCover(pick: pick, artwork: loader),
-          _AlbumDetails(
+        if (stage) ...[
+          _CoverStage(pick: pick, artwork: loader),
+          _CoverDetails(
             key: ValueKey(('hero', pick.instanceId, pick.itemRef)),
             title: pick.title,
             reason: tonightReasonText(context, pick),
-            action: strings.homeHeroOpenAlbum,
+            action: book ? strings.homeHeroOpenBook : strings.homeHeroOpenAlbum,
             onOpen: onOpen,
           ),
         ] else
