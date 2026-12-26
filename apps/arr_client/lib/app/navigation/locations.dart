@@ -28,6 +28,17 @@ String serviceDiscoverGenreLocation(String instanceId, String genre) =>
     '${serviceDiscoverLocation(instanceId)}/$serviceDiscoverGenrePath'
     '?name=${Uri.encodeQueryComponent(genre)}';
 
+const serviceDiscoverFacetPath = 'library-facet';
+
+String serviceDiscoverFacetLocation(
+  String instanceId,
+  String kind,
+  String name,
+) => Uri(
+  path: '${serviceDiscoverLocation(instanceId)}/$serviceDiscoverFacetPath',
+  queryParameters: {'kind': kind, 'name': name},
+).toString();
+
 String morePath(MoreEntry entry) => switch (entry) {
   MoreEntry.calendar => 'calendar',
   MoreEntry.wanted => 'wanted',
