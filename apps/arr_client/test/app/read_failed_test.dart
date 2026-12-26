@@ -19,6 +19,8 @@ import 'support.dart';
 class _Reads extends QueryInterceptor {
   var failing = false;
 
+  bool Function(String statement)? only;
+
   Completer<void>? gate;
 
   @override
@@ -27,7 +29,9 @@ class _Reads extends QueryInterceptor {
     String statement,
     List<Object?> args,
   ) async {
-    if (failing) throw StateError('unreadable');
+    if (failing && (only?.call(statement) ?? true)) {
+      throw StateError('unreadable');
+    }
     await gate?.future;
     return executor.runSelect(statement, args);
   }
@@ -81,7 +85,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> push(WidgetTester tester, String location) async {
+  Future<void> push(
+    WidgetTester tester,
+    String location, {
+    bool Function(String statement)? only,
+  }) async {
+    reads.only = only;
     await breakReads(tester);
     app.services.navigator.router!.push<void>(location).ignore();
     await tester.pumpAndSettle();
@@ -163,6 +172,34 @@ void main() {
   ) async {
     await start(tester);
     await push(tester, notificationSettingsLocation);
+
+    await fails(tester, find.byType(DeliveryExplanation));
+    await app.stop(tester);
+  });
+
+  testWidgets('Notifications offers Retry when only the services fail', (
+    tester,
+  ) async {
+    await start(tester);
+    await push(
+      tester,
+      notificationSettingsLocation,
+      only: (statement) => !statement.contains('notification_subscriptions'),
+    );
+
+    await fails(tester, find.byType(DeliveryExplanation));
+    await app.stop(tester);
+  });
+
+  testWidgets('Notifications offers Retry when only the choices fail', (
+    tester,
+  ) async {
+    await start(tester);
+    await push(
+      tester,
+      notificationSettingsLocation,
+      only: (statement) => statement.contains('notification_subscriptions'),
+    );
 
     await fails(tester, find.byType(DeliveryExplanation));
     await app.stop(tester);
