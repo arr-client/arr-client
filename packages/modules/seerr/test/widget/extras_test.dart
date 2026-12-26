@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seerr/src/screens/title_line.dart';
+import 'package:seerr/src/screens/title_rails.dart';
 import 'package:ui/testing/text_fits.dart';
+import 'package:ui/ui.dart';
 
 import '../contract/support.dart';
 import 'support.dart';
@@ -77,11 +79,9 @@ Future<GoRouter> _open(
   trueBlack: trueBlack,
 );
 
-Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
-  await settle(tester);
-  await tapOn(tester, finder);
-}
+Finder _poster(String title) => find.byWidgetPredicate(
+  (widget) => widget is PosterCard && widget.title == title,
+);
 
 Answer _unknownRoute() => answered(404, fixture('unknown_route'));
 
@@ -96,77 +96,90 @@ void main() {
       expect(find.widgetWithText(TextButton, _directorName()), findsOneWidget);
       expect(find.text('Cast'), findsOneWidget);
       expect(find.text('Part of ${_collectionName()}'), findsOneWidget);
-      expect(find.text('Similar titles'), findsOneWidget);
-      expect(find.text('Recommended titles'), findsOneWidget);
+      expect(find.text('More like this'), findsOneWidget);
+      expect(find.text('Recommended'), findsOneWidget);
     });
 
-    testWidgets('reads the shelves only when they are opened', (tester) async {
-      final server = _server();
-      await _open(tester, server, at: _movie);
-
-      expect(server.reads('movie/155/similar'), isEmpty);
-      expect(server.reads('movie/155/recommendations'), isEmpty);
-      expect(find.text(_firstActor()), findsNothing);
-
-      await tapOn(tester, find.text('Similar titles'));
-
-      expect(server.reads('movie/155/similar'), hasLength(1));
-      expect(server.reads('movie/155/recommendations'), isEmpty);
-    });
-
-    testWidgets('shows the cast with the role of each, as plain text', (
+    testWidgets('shows the cast with the role of each without opening it', (
       tester,
     ) async {
       await _open(tester, _server(), at: _movie);
-
-      await tapOn(tester, find.text('Cast'));
 
       expect(find.text(_firstActor()), findsOneWidget);
       expect(find.text('as ${_firstCharacter()}'), findsOneWidget);
     });
 
-    testWidgets('lists the similar movies and asks for the next page', (
+    testWidgets('reads both rails on its own and offers no text list', (
       tester,
     ) async {
       final server = _server();
       await _open(tester, server, at: _movie);
       final wire = results('similar_movie');
 
-      await tapOn(tester, find.text('Similar titles'));
-
-      expect(
-        find.text(wire.first['title']! as String, skipOffstage: false),
-        findsOneWidget,
-      );
+      expect(server.reads('movie/155/similar'), hasLength(1));
+      expect(server.reads('movie/155/recommendations'), hasLength(1));
       expect(server.reads('movie/155/similar').single.query, {
         'page': ['1'],
       });
+      expect(_poster(wire.first['title']! as String), findsOneWidget);
+      expect(find.byType(TitleLine), findsNothing);
+      expect(find.byType(ExpansionTile), findsNothing);
+      expect(find.text('Show more'), findsNothing);
       expect(server.writes, isEmpty);
-      final more = find.text('Show more', skipOffstage: false);
-      await tester.ensureVisible(more);
-      await tapOn(tester, more);
+    });
+
+    testWidgets('reads the next page when the rail is scrolled to its end', (
+      tester,
+    ) async {
+      final server = _server();
+      await _open(tester, server, at: _movie);
+      expect(server.reads('movie/155/similar'), hasLength(1));
+      final rail = tester.getCenter(
+        _poster(results('similar_movie').first['title']! as String),
+      );
+
+      for (
+        var step = 0;
+        step < 20 && server.reads('movie/155/similar').length < 2;
+        step++
+      ) {
+        await tester.dragFrom(rail, const Offset(-600, 0));
+        await settle(tester);
+      }
+
       expect(server.reads('movie/155/similar').last.query, {
         'page': ['2'],
       });
     });
 
-    testWidgets('lists the recommended movies', (tester) async {
-      final server = _server();
-      await _open(tester, server, at: _movie);
+    testWidgets('a poster opens that title page', (tester) async {
+      final router = await _open(tester, _server(), at: _movie);
+      final first = results('similar_movie').first;
 
-      await tapOn(tester, find.text('Recommended titles'));
+      await tapOn(tester, _poster(first['title']! as String));
 
-      expect(server.reads('movie/155/recommendations'), hasLength(1));
       expect(
-        find.descendant(
-          of: find.byType(TitleLine, skipOffstage: false),
-          matching: find.text(
-            results('recommendations_movie').first['title']! as String,
-            skipOffstage: false,
-          ),
-        ),
-        findsOneWidget,
+        router.state.uri.path,
+        '/instances/i1/seerr/titles/movie/${first['id']}',
       );
+    });
+
+    testWidgets('a cast photo opens the person page', (tester) async {
+      final router = await _open(tester, _server(), at: _movie);
+
+      await tapOn(tester, find.text(_firstActor()));
+
+      expect(router.state.uri.path, startsWith('/instances/i1/seerr/people/'));
+    });
+
+    testWidgets('See all lists the whole cast', (tester) async {
+      await _open(tester, _server(), at: _movie);
+
+      await tapOn(tester, find.text('See all'));
+
+      expect(find.byType(CastListScreen), findsOneWidget);
+      expect(find.text(_firstActor()), findsOneWidget);
+      expect(find.text('as ${_firstCharacter()}'), findsOneWidget);
     });
 
     testWidgets('names the creators of a series and offers no collection', (
@@ -186,8 +199,6 @@ void main() {
         ..set('GET api/v1/movie/155/similar', _unknownRoute());
       await _open(tester, server, at: _movie);
 
-      await tapOn(tester, find.text('Similar titles'));
-
       expect(
         find.text(
           'This server does not offer this list. It may be an older version.',
@@ -197,7 +208,7 @@ void main() {
       expect(find.text('Retry'), findsNothing);
     });
 
-    testWidgets('says so for a 400 and does not leave a blank list', (
+    testWidgets('says so for a 400 and does not leave a blank rail', (
       tester,
     ) async {
       final server = _server()
@@ -207,8 +218,6 @@ void main() {
         );
       await _open(tester, server, at: _movie);
 
-      await tapOn(tester, find.text('Similar titles'));
-
       expect(
         find.text(
           'This server does not offer this list. It may be an older version.',
@@ -217,25 +226,26 @@ void main() {
       );
     });
 
-    testWidgets('offers a retry after a server error and then shows the list', (
+    testWidgets('offers a retry after a server error and then shows the rail', (
       tester,
     ) async {
       final server = _server()
         ..set('GET api/v1/movie/155/similar', answered(500, '{"message":"x"}'));
       await _open(tester, server, at: _movie);
-      await tapOn(tester, find.text('Similar titles'));
       expect(find.text('Retry'), findsOneWidget);
+      expect(
+        find.textContaining('More like this could not be read.'),
+        findsOneWidget,
+      );
       server.set('GET api/v1/movie/155/similar', ok(fixture('similar_movie')));
 
       await tapOn(tester, find.text('Retry'));
 
       expect(
-        find.text(
-          results('similar_movie').first['title']! as String,
-          skipOffstage: false,
-        ),
+        _poster(results('similar_movie').first['title']! as String),
         findsOneWidget,
       );
+      expect(find.text('Retry'), findsNothing);
     });
 
     testWidgets('keeps the page when a part of it fails', (tester) async {
@@ -243,10 +253,9 @@ void main() {
         ..set('GET api/v1/movie/155/similar', answered(500, '{"message":"x"}'));
       await _open(tester, server, at: _movie);
 
-      await tapOn(tester, find.text('Similar titles'));
-
       expect(find.text('Directed by'), findsOneWidget);
       expect(find.text('Cast'), findsOneWidget);
+      expect(find.text('Recommended'), findsOneWidget);
     });
   });
 
@@ -647,12 +656,8 @@ void main() {
           expect(tester.takeException(), isNull);
           expectTextFits(find.text('Part of ${_collectionName()}'));
           expectTextFits(find.text(_directorName()));
-          await _tapVisible(tester, find.text('Cast'));
           expect(tester.takeException(), isNull);
           expectTextFits(find.text('as ${_firstCharacter()}'));
-          await _tapVisible(tester, find.text('Cast'));
-          await _tapVisible(tester, find.text('Similar titles'));
-          expect(tester.takeException(), isNull);
 
           unawaited(router.push('/instances/i1/seerr/collections/263'));
           await settle(tester);
@@ -691,11 +696,9 @@ void main() {
         tester,
         server,
         at: _movie,
-        size: const Size(320, 6000),
+        size: const Size(320, 14000),
         textScale: 3,
       );
-
-      await _tapVisible(tester, find.text('Similar titles'));
 
       expect(tester.takeException(), isNull);
       expectTextFits(

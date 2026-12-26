@@ -171,7 +171,7 @@ List<_Map> _distinct(_Map film) {
 }
 
 Finder _tile(String name) =>
-    find.ancestor(of: find.text(name), matching: find.byType(ListTile)).first;
+    find.ancestor(of: find.text(name), matching: find.byType(InkWell)).first;
 
 Finder _button(String name) => find.widgetWithText(TextButton, name);
 
@@ -224,7 +224,6 @@ Future<void> _openCast(WidgetTester tester) async {
   }
   await tester.ensureVisible(find.text('Cast'));
   await settle(tester);
-  await tapOn(tester, find.text('Cast'));
 }
 
 void main() {
@@ -239,7 +238,7 @@ void main() {
         final film = recorded('movie_credits', product);
         final people = _distinct(film);
         expect(people.length, greaterThan(5));
-        for (final member in people) {
+        for (final member in people.take(3)) {
           final image = _imageIn(_tile(member['name']! as String));
           expect(image, findsOneWidget);
           expect(
@@ -465,7 +464,7 @@ void main() {
         await _openCast(tester);
 
         expect(server.reads('movie/155'), hasLength(1));
-        expect(server.reads('movie/155/similar'), isEmpty);
+        expect(server.reads('movie/155/similar'), hasLength(1));
         expect(server.reads('person/525'), isEmpty);
         expect(server.writes, isEmpty);
         for (final request in server.requests) {
@@ -529,7 +528,7 @@ void main() {
     expect(loader.headshots.every((image) => image.remoteUrl == null), isTrue);
   });
 
-  testWidgets('the cast is asked for as it scrolls into view, 40 at most', (
+  testWidgets('the cast is asked for as the rail scrolls, 40 at most', (
     tester,
   ) async {
     final loader = _Loader();
@@ -540,40 +539,33 @@ void main() {
       tester,
       _server(Product.seerr),
       artwork: loader,
-      size: const Size(400, 640),
+      size: const Size(400, 2000),
     );
-    final before = loader.headshots.length;
     await _openCast(tester);
+    final first = loader.headshots.length;
+    expect(first, greaterThan(1));
+    expect(first, lessThan(20));
 
     final last = cast.last['name']! as String;
     expect(find.text(last, skipOffstage: false), findsNothing);
-    final first = loader.headshots.length;
-    expect(first, greaterThan(before));
-    expect(first, lessThan(before + 40));
+    final rail = tester.getCenter(find.text(cast.first['name']! as String));
+    for (
+      var step = 0;
+      step < 40 && find.text(last).evaluate().isEmpty;
+      step++
+    ) {
+      await tester.dragFrom(rail, const Offset(-500, 0));
+      await tester.pump();
+    }
+    await settle(tester);
 
-    await tester.scrollUntilVisible(
-      find.text(last),
-      300,
-      maxScrolls: 200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    expect(find.text(last), findsOneWidget);
     expect(loader.headshots.length, greaterThan(first));
-    expect(loader.headshots.length, lessThanOrEqualTo(before + 40));
+    expect(loader.headshots.length, lessThanOrEqualTo(41));
   });
 
-  testWidgets('the cast asks for nothing until it is opened', (tester) async {
-    final loader = _Loader();
-    await _open(tester, _server(Product.seerr), artwork: loader);
-
-    final film = recorded('movie_credits');
-    expect(
-      {for (final image in loader.headshots) '${image.remoteUrl}'},
-      {_tmdb('w185', _director(film)['profilePath'])},
-    );
-  });
-
-  testWidgets('the photo is a 40 dp circle beside the name and the row reads '
-      'name and character', (tester) async {
+  testWidgets('the photo is a round poster-wide picture above the name and '
+      'the card reads name, character and place', (tester) async {
     final semantics = tester.ensureSemantics();
     await _open(tester, _server(Product.seerr), artwork: _Loader());
     await _openCast(tester);
@@ -583,17 +575,16 @@ void main() {
     final name = member['name']! as String;
     final tile = _tile(name);
     final circle = find.descendant(of: tile, matching: _circles);
+    expect(tester.getSize(circle), const Size(104, 104));
     expect(
-      tester.getSize(circle),
-      const Size(personPhotoSize, personPhotoSize),
+      tester.getRect(find.text(name)).top,
+      greaterThanOrEqualTo(tester.getRect(circle).bottom),
     );
-    expect(
-      tester.getRect(find.text(name)).left,
-      greaterThanOrEqualTo(tester.getRect(circle).right),
-    );
-    final label = tester.getSemantics(find.text(name)).label;
+    final label = tester.getSemantics(tile).label;
     expect(label, contains(name));
     expect(label, contains('as ${member['character']}'));
+    expect(label, contains('of 40'));
+    expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
     final director = _director(film)['name']! as String;
     expect(tester.getSemantics(_button(director)).label, director);
     expect(tester.getSize(_button(director)).height, greaterThanOrEqualTo(48));
@@ -614,7 +605,7 @@ void main() {
           tester,
           _server(Product.seerr, film: (film) => _fewer(film, 6), shorten: 6),
           artwork: _Loader(),
-          size: const Size(narrowWidth, 2400),
+          size: const Size(narrowWidth, 6000),
           textScale: scale,
           brightness: theme,
           trueBlack: trueBlack,
@@ -627,19 +618,7 @@ void main() {
           expect(scaffold.brightness, Brightness.dark);
           expect(luminance, trueBlack ? lessThan(0.001) : lessThan(0.1));
         }
-        await _openCast(tester);
-
         final film = recorded('movie_credits');
-        final name = _distinct(film).first['name']! as String;
-        final circle = find.descendant(of: _tile(name), matching: _circles);
-        expect(
-          tester.getSize(circle),
-          const Size(personPhotoSize, personPhotoSize),
-        );
-        expect(
-          tester.getRect(find.text(name)).right,
-          lessThanOrEqualTo(narrowWidth),
-        );
         final director = _director(film)['name']! as String;
         expect(
           tester.getSize(
@@ -650,6 +629,15 @@ void main() {
         expect(
           tester.getSize(_button(director)).height,
           greaterThanOrEqualTo(48),
+        );
+        await _openCast(tester);
+
+        final name = _distinct(film).first['name']! as String;
+        final circle = find.descendant(of: _tile(name), matching: _circles);
+        expect(tester.getSize(circle), const Size(104, 104));
+        expect(
+          tester.getRect(find.text(name)).right,
+          lessThanOrEqualTo(narrowWidth),
         );
         await expectAccessibleThroughout(tester, bothThemes: false);
         expect(tester.takeException(), isNull);

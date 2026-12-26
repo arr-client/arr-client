@@ -18,6 +18,7 @@ import 'title_controller.dart';
 import 'title_extras.dart';
 import 'title_facts.dart';
 import 'title_parts.dart';
+import 'title_rails.dart';
 import 'title_standing.dart';
 
 class TitleScreen extends ConsumerWidget {
@@ -111,11 +112,6 @@ class _Title extends ConsumerWidget {
     final user = page.user;
     final offer = _offer(ref, is4k: false);
     final offer4k = shows4k(title, user) ? _offer(ref, is4k: true) : null;
-    final castKey = (
-      source,
-      DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId),
-    );
-    final castOpen = ref.watch(castOpenProvider(castKey));
     final picture = page.facts.backdrop;
     final backdrop = picture == null
         ? null
@@ -178,17 +174,10 @@ class _Title extends ConsumerWidget {
             with4k: offer4k != null,
           ),
           TitleExtrasSection(source: source, extras: page.extras),
-          if (page.extras.cast.isNotEmpty) ...[
-            CastHeader(
-              open: castOpen,
-              onToggle: ref.read(castOpenProvider(castKey).notifier).toggle,
-            ),
-            if (castOpen)
-              for (final member in page.extras.cast)
-                CastRow(source: source, member: member),
-          ],
-          TitleShelves(
+          ...titleRails(
+            context,
             source: source,
+            cast: page.extras.cast,
             wanted: DiscoveryRef(
               mediaType: title.mediaType,
               tmdbId: title.tmdbId,

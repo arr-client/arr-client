@@ -9,7 +9,14 @@ const personPhotoSize = 40.0;
 const personPortraitWidth = 96.0;
 
 class PersonPhoto extends StatelessWidget {
-  const PersonPhoto({required this.photo, required this.artwork, super.key});
+  const PersonPhoto({
+    required this.photo,
+    required this.artwork,
+    this.size = personPhotoSize,
+    super.key,
+  });
+
+  final double size;
 
   final MediaImage? photo;
 
@@ -18,14 +25,14 @@ class PersonPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
-      width: personPhotoSize,
-      height: personPhotoSize,
+      width: size,
+      height: size,
       child: ClipOval(
         child: ArtworkPoster(
           kind: MediaKind.movie,
           images: [?photo],
           artwork: artwork,
-          width: personPhotoSize,
+          width: size,
           icon: Icons.person_outline,
         ),
       ),
