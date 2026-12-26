@@ -74,6 +74,7 @@ class _TonightSheetState extends State<TonightSheet> {
         TonightKind.movies => strings.tonightKindMovies,
         TonightKind.series => strings.tonightKindSeries,
         TonightKind.music => strings.tonightKindMusic,
+        TonightKind.books => strings.tonightKindBooks,
       };
 
   @override
@@ -189,6 +190,7 @@ class _Suggestion extends StatelessWidget {
         : strings.tonightNotReady;
     final icon = pick.available ? Icons.check_circle_outline : Icons.schedule;
     final square = pick.itemRef.kind == MediaKind.album;
+    final cover = square || pick.itemRef.kind == MediaKind.book;
     return Semantics(
       container: true,
       button: true,
@@ -215,8 +217,8 @@ class _Suggestion extends StatelessWidget {
                       images: pick.images,
                       artwork: artwork,
                       width: _poster,
-                      title: square ? null : pick.title,
-                      typographic: !square,
+                      title: cover ? null : pick.title,
+                      typographic: !cover,
                     ),
                   ),
                 ),

@@ -222,6 +222,7 @@ class TabHarness {
     Size size = const Size(400, 3200),
     void Function(TabSeerr seerr)? seed,
     List<TabLibrary> libraries = const [],
+    List<FakeModule> extra = const [],
   }) async {
     tester.view
       ..physicalSize = size
@@ -248,7 +249,7 @@ class TabHarness {
     ];
     final app = await TestApp.start(
       tester,
-      modules: [module, for (final (_, held) in held) held],
+      modules: [module, for (final (_, held) in held) held, ...extra],
     );
     final id = await app.add(module, 'Seerr');
     final libraryIds = {

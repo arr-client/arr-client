@@ -265,6 +265,89 @@ void main() {
     });
   });
 
+  group('books', () {
+    CalendarEvent book(
+      int id,
+      DateTime date, {
+      ItemState state = ItemState.downloaded,
+    }) => _event(id, date, kind: MediaKind.book, state: state, timed: false);
+
+    test('a book imported today or yesterday arrived and nothing older is '
+        'a pick', () {
+      final picks = _picks(
+        imports: [
+          _import(1, DateTime(2026, 11, 26, 8), kind: MediaKind.book),
+          _import(2, DateTime(2026, 11, 25, 23), kind: MediaKind.book),
+          _import(3, DateTime(2026, 11, 24, 12), kind: MediaKind.book),
+        ],
+      );
+
+      expect(
+        [for (final pick in picks) pick.reason],
+        [TonightReason.arrivedToday, TonightReason.arrivedYesterday],
+      );
+      expect(picks.every((pick) => pick.available), isTrue);
+    });
+
+    test('a book out this week and downloaded is a pick, any other state '
+        'or day is not', () {
+      final picks = _picks(
+        events: [
+          book(1, DateTime(2026, 11, 26)),
+          book(2, DateTime(2026, 12, 2)),
+          book(3, DateTime(2026, 12, 3)),
+          book(4, DateTime(2026, 11, 25)),
+          for (final (id, state) in [
+            (5, ItemState.missing),
+            (6, ItemState.partial),
+            (7, ItemState.downloading),
+            (8, ItemState.unmonitored),
+            (9, ItemState.unreleased),
+          ])
+            book(id, DateTime(2026, 11, 27), state: state),
+        ],
+      );
+
+      expect(_titles(picks), ['Event 1', 'Event 2']);
+      expect(picks.first.reason, TonightReason.bookOutThisWeek);
+    });
+
+    test('the books filter keeps books only and is empty when none came', () {
+      final picks = _picks(
+        events: [book(1, DateTime(2026, 11, 27))],
+        imports: [
+          _import(3, DateTime(2026, 11, 26, 10)),
+          _import(4, DateTime(2026, 11, 26, 10), kind: MediaKind.album),
+        ],
+      );
+
+      expect(_titles(tonightFiltered(picks, kind: TonightKind.books)), [
+        'Event 1',
+      ]);
+      expect(_titles(tonightFiltered(picks, kind: TonightKind.music)), [
+        'Import 4',
+      ]);
+      expect(
+        tonightFiltered(
+          _picks(imports: [_import(3, DateTime(2026, 11, 26, 10))]),
+          kind: TonightKind.books,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('authors are never picks', () {
+      final picks = _picks(
+        events: [_event(1, DateTime(2026, 11, 26), kind: MediaKind.author)],
+        imports: [
+          _import(2, DateTime(2026, 11, 26, 9), kind: MediaKind.author),
+        ],
+      );
+
+      expect(picks, isEmpty);
+    });
+  });
+
   test('a date-only film of today is a release, not an air time', () {
     final picks = _picks(
       events: [
