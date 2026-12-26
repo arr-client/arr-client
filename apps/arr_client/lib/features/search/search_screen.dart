@@ -96,7 +96,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           hintText: strings.searchHint,
           border: InputBorder.none,
         ),
-        onChanged: notifier.type,
+        onChanged: (text) {
+          if (_cleared) setState(() => _cleared = false);
+          notifier.type(text);
+        },
         onSubmitted: _submit,
       ),
       actions: [

@@ -314,6 +314,29 @@ void main() {
       await search.stop(tester);
     });
 
+    testWidgets('the cleared line goes once the field is used again', (
+      tester,
+    ) async {
+      final search = await Search.start(
+        tester,
+        instances: _films,
+        recents: ['alien'],
+      );
+
+      await tester.tap(find.text('Clear recent searches'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recent searches cleared'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'a');
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recent searches cleared'), findsNothing);
+      expect(find.textContaining('Type a name'), findsOneWidget);
+      await search.stop(tester);
+    });
+
     testWidgets('one control clears them, on screen and on the device', (
       tester,
     ) async {
