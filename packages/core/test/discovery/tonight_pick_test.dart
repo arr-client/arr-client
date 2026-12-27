@@ -538,6 +538,20 @@ void main() {
       ]);
     });
 
+    test('are the only imports gathered under a series', () {
+      ImportedItem film(int id) => ImportedItem(
+        title: 'Film $id',
+        importedAt: DateTime(2026, 11, 26, id),
+        itemRef: _ref(id, kind: MediaKind.movie),
+        parentRef: _ref(7, kind: MediaKind.series),
+      );
+
+      expect(_titles(_picks(imports: [film(1), film(2)])), [
+        'Film 2',
+        'Film 1',
+      ]);
+    });
+
     test('leave a film beside the series', () {
       final picks = _picks(
         imports: [
