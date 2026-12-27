@@ -147,25 +147,21 @@ List<ImportGroup> _newest(
         return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
       });
   final partial = _partialServices(answers);
-  final counts = <(String, ItemRef), int>{};
+  final counts = <ItemRef, int>{};
   for (final (_, entry) in indexed) {
     if (_seriesOf(entry.value) case final series?) {
-      counts.update(
-        (entry.instanceId, series),
-        (count) => count + 1,
-        ifAbsent: () => 1,
-      );
+      counts.update(series, (count) => count + 1, ifAbsent: () => 1);
     }
   }
-  final seen = <(String, ItemRef)>{};
+  final seen = <ItemRef>{};
   final groups = <ImportGroup>[];
   for (final (_, entry) in indexed) {
     final series = _seriesOf(entry.value);
-    if (series != null && !seen.add((entry.instanceId, series))) continue;
+    if (series != null && !seen.add(series)) continue;
     groups.add(
       ImportGroup(
         latest: entry,
-        count: series == null ? 1 : counts[(entry.instanceId, series)]!,
+        count: series == null ? 1 : counts[series]!,
         atLeast: series != null && partial.contains(entry.instanceId),
         series: series,
       ),
