@@ -33,6 +33,7 @@ DiscoveryTitle entry(
   RequestStatus? requestStatus,
   String? poster,
   double? rating,
+  String? overview,
 }) => DiscoveryTitle(
   tmdbId: tmdbId,
   mediaType: type,
@@ -43,6 +44,7 @@ DiscoveryTitle entry(
   availability4k: Availability.unknown,
   requestStatus: requestStatus,
   rating: rating,
+  overview: overview,
   poster: poster == null
       ? null
       : MediaImage(
@@ -51,7 +53,7 @@ DiscoveryTitle entry(
         ),
 );
 
-class TabSeerr implements DiscoveryProvider, RequestOverview {
+class TabSeerr implements DiscoveryProvider, RequestProvider, RequestOverview {
   String instanceId = '';
   final pages = <DiscoveryCategory, TabPage>{};
   final asked = <DiscoveryCategory>[];
@@ -72,6 +74,48 @@ class TabSeerr implements DiscoveryProvider, RequestOverview {
     ),
     scope: RequestScope.everyone,
   );
+
+  SessionUser sessionUser = const SessionUser(
+    id: 1,
+    name: 'Me',
+    permissions: {
+      ServicePermission.requestMovies,
+      ServicePermission.requestSeries,
+      ServicePermission.autoApproveMovies,
+      ServicePermission.autoApproveSeries,
+    },
+  );
+  ServiceFailure? sessionFailure;
+  Completer<void>? sessionGate;
+  var sessionReads = 0;
+
+  @override
+  ServiceResult<SessionUser> session() async {
+    sessionReads++;
+    await sessionGate?.future;
+    final failure = sessionFailure;
+    return failure == null ? Ok(sessionUser) : Err(failure);
+  }
+
+  ServiceFailure? requestFailure;
+  final requestsMade = <int>[];
+
+  @override
+  ServiceResult<MediaRequest> request(
+    DiscoveryTitle title, {
+    required bool is4k,
+    List<int> seasons = const [],
+  }) async {
+    requestsMade.add(title.tmdbId);
+    return Err(requestFailure ?? const Forbidden());
+  }
+
+  @override
+  ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k}) =>
+      ModuleRoute(
+        instanceId: instanceId,
+        path: 'seerr/items/request-${title.tmdbId}',
+      );
 
   int count(DiscoveryCategory category) =>
       asked.where((ask) => ask == category).length;

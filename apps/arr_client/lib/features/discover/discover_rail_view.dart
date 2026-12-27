@@ -11,6 +11,7 @@ import 'package:ui/ui.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/today.dart';
+import 'discover_quick_sheet.dart';
 import 'discover_rails_data.dart';
 
 String discoverRailTitle(
@@ -91,6 +92,7 @@ class DiscoverCategoryRail extends ConsumerWidget {
     final title = discoverRailTitle(strings, category);
     final titles = rail.titles;
     final now = ref.read(clockProvider)();
+    final canRequest = _requests(ref) != null;
     final Widget content;
     if (titles == null) {
       content = rail.failure != null && !rail.reading
@@ -122,6 +124,12 @@ class DiscoverCategoryRail extends ConsumerWidget {
         ),
         itemBuilder: (context, index, width) {
           final entry = titles[index];
+          final reason = discoverReason(
+            context,
+            entry,
+            upcoming: _upcoming(category),
+            now: now,
+          );
           return PosterCard(
             key: ValueKey((entry.mediaType, entry.tmdbId)),
             kind: entry.mediaType == DiscoveryMediaType.movie
@@ -131,22 +139,57 @@ class DiscoverCategoryRail extends ConsumerWidget {
             artwork: artwork,
             title: entry.title,
             width: width,
-            reason: discoverReason(
-              context,
-              entry,
-              upcoming: _upcoming(category),
-              now: now,
-            ),
+            reason: reason,
             chip: discoverChip(context, entry),
             rating: entry.rating,
             index: index,
             count: titles.length,
             onTap: () => unawaited(_open(context, ref, entry)),
+            onLongPress: () => unawaited(
+              _quick(context, ref, entry, artwork: artwork, reason: reason),
+            ),
+            longPressLabel: standingOf(entry) == null && canRequest
+                ? strings.discoverQuickActionRequest
+                : strings.discoverQuickActionLook,
           );
         },
       );
     }
     return Padding(padding: const EdgeInsets.only(top: 16), child: content);
+  }
+
+  RequestProvider? _requests(WidgetRef ref) => ref
+      .read(scopeProvider)
+      ?.instance(instanceId)
+      ?.capability(CapabilityKind.request);
+
+  Future<void> _quick(
+    BuildContext context,
+    WidgetRef ref,
+    DiscoveryTitle title, {
+    required ArtworkLoader? artwork,
+    required String? reason,
+  }) async {
+    final requests = _requests(ref);
+    final choice = await showDiscoverQuickSheet(
+      context,
+      title: title,
+      instanceId: instanceId,
+      artwork: artwork,
+      reason: reason,
+      canRequest: requests != null,
+    );
+    if (!context.mounted) return;
+    switch (choice) {
+      case QuickChoice.open:
+        await _open(context, ref, title);
+      case QuickChoice.request when requests != null:
+        await context.push<void>(
+          requests.requestRoute(title, is4k: false).location,
+        );
+        if (context.mounted) ref.read(discoverReloadProvider.notifier).again();
+      case _:
+    }
   }
 
   Future<void> _open(
