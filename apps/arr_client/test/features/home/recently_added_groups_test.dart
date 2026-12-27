@@ -4,6 +4,7 @@ import 'package:arr_client/features/calendar/service_answer.dart';
 import 'package:arr_client/features/home/rails_data.dart';
 import 'package:arr_client/features/home/tonight_sheet.dart';
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -416,7 +417,7 @@ void main() {
         findsNothing,
       );
       expect(
-        find.descendant(of: card('Show 1'), matching: find.text('6 added')),
+        find.descendant(of: card('Show 1'), matching: find.text('+6')),
         findsOneWidget,
       );
       expect(
@@ -450,7 +451,7 @@ void main() {
       );
 
       expect(
-        find.descendant(of: card('Show 1'), matching: find.text('3+ added')),
+        find.descendant(of: card('Show 1'), matching: find.text('3+')),
         findsOneWidget,
       );
       expect(
@@ -485,6 +486,25 @@ void main() {
       expect(location(tester), '/instances/${home.ids['Films']}/item');
       expect(find.text('Show 3'), findsOneWidget);
       expect(find.textContaining('Pilot'), findsNothing);
+      await finish(tester, home);
+    });
+
+    testWidgets('an exact count is not cut off at 300% text on 320 dp', (
+      tester,
+    ) async {
+      final home = await open(
+        tester,
+        size: const Size(320, 3600),
+        textScale: 3,
+        seed: (home, films) => add(home, [
+          for (var i = 1; i <= 12; i++) episode(films, 1, i, yesterday),
+        ]),
+      );
+
+      final caption = find.text('+12', skipOffstage: false);
+      expectTextFits(caption);
+      final paragraph = tester.renderObject(caption.first) as RenderParagraph;
+      expect(paragraph.didExceedMaxLines, isFalse);
       await finish(tester, home);
     });
 
@@ -681,8 +701,15 @@ void main() {
           expectTextFits(
             find.textContaining('A Very Long Series', skipOffstage: false),
           );
-          final caption = find.text('12+ added', skipOffstage: false);
+          final caption = find.text('12+', skipOffstage: false);
           expectTextFits(caption);
+          final paragraph =
+              tester.renderObject(caption.first) as RenderParagraph;
+          expect(
+            paragraph.didExceedMaxLines,
+            isFalse,
+            reason: 'the caption is cut off at ${scale}x',
+          );
         }
         await expectAccessibleThroughout(
           tester,
