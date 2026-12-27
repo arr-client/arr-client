@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +43,19 @@ int _realImages(WidgetTester tester) {
     if (provider is! AssetImage && provider is! MemoryImage) found++;
   }
   return found;
+}
+
+void _expectWhole(Finder text) {
+  expectTextFits(text);
+  for (final element in text.evaluate()) {
+    final paragraph = element.renderObject;
+    if (paragraph is! RenderParagraph) continue;
+    expect(
+      paragraph.didExceedMaxLines,
+      isFalse,
+      reason: '"${paragraph.text.toPlainText()}" is cut off by a line limit',
+    );
+  }
 }
 
 void _seed(TabSeerr seerr) {
@@ -775,13 +789,13 @@ void main() {
           final size = tester.getSize(_sheetButton('Save for later'));
           expect(size.height, greaterThanOrEqualTo(48));
           expect(size.width, greaterThanOrEqualTo(48));
-          expectTextFits(
+          _expectWhole(
             find.descendant(
               of: _sheetButton('Save for later'),
               matching: find.text('Save for later'),
             ),
           );
-          expectTextFits(
+          _expectWhole(
             find.text(
               'Kept on this device only, for this profile. Never sent '
               'anywhere.',
@@ -789,7 +803,7 @@ void main() {
           );
           await _tapSheet(tester, 'Save for later');
           await tester.ensureVisible(find.textContaining('is saved for later'));
-          expectTextFits(find.textContaining('is saved for later'));
+          _expectWhole(find.textContaining('is saved for later'));
           await expectAccessibleThroughout(
             tester,
             scrollable: find
