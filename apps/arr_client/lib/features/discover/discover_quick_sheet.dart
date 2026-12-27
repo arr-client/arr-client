@@ -40,7 +40,7 @@ Future<QuickChoice?> showDiscoverQuickSheet(
   required String instanceId,
   required ArtworkLoader? artwork,
   required String? reason,
-  required bool canRequest,
+  bool canRequest = false,
 }) {
   ProviderScope.containerOf(
     context,

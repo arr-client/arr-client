@@ -770,7 +770,7 @@ void main() {
 
       final built = _railCards().evaluate().length;
       expect(built, lessThan(15));
-      final asked = home.seerr.detailAsks.toSet();
+      final asked = home.seerr.detailAsks.map((ref) => ref.tmdbId).toSet();
       expect(asked.length, lessThan(10));
       expect(asked, isNot(contains(125)));
       expect(asked, isNot(contains(119)));

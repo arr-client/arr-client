@@ -54,6 +54,36 @@ DiscoveryTitle entry(
         ),
 );
 
+MediaRequest askedFor(
+  int id, {
+  int? tmdb,
+  DiscoveryMediaType type = DiscoveryMediaType.movie,
+  RequestStatus status = RequestStatus.pending,
+  Availability availability = Availability.unknown,
+  DateTime? created,
+  int by = 1,
+}) => MediaRequest(
+  id: id,
+  titleRef: DiscoveryRef(mediaType: type, tmdbId: tmdb ?? 1000 + id),
+  requestedBy: ServiceUser(id: by, name: 'Me'),
+  status: status,
+  availability: availability,
+  is4k: false,
+  createdAt: created,
+);
+
+class _DetailsByTmdb {
+  _DetailsByTmdb(this._known);
+
+  final Map<DiscoveryRef, DiscoveryTitle> _known;
+
+  void operator []=(int tmdbId, DiscoveryTitle title) {
+    for (final type in DiscoveryMediaType.values) {
+      _known[DiscoveryRef(mediaType: type, tmdbId: tmdbId)] = title;
+    }
+  }
+}
+
 class TabSeerr
     implements
         DiscoveryProvider,
@@ -184,19 +214,8 @@ class TabSeerr
     int page = 1,
   }) async => searches[term] ?? tabPage(const []);
 
-  final details = <int, DiscoveryTitle>{};
-  final detailAsks = <int>[];
+  late final details = _DetailsByTmdb(knownTitles);
   ServiceFailure? detailFailure;
-  Completer<void>? detailGate;
-
-  @override
-  ServiceResult<DiscoveryTitle> detail(DiscoveryRef ref) async {
-    detailAsks.add(ref.tmdbId);
-    await detailGate?.future;
-    if (detailFailure case final failure?) return Err(failure);
-    final found = details[ref.tmdbId];
-    return found == null ? const Err(NotFound()) : Ok(found);
-  }
 
   @override
   ServiceResult<List<DiscoveryFacet>> genres(
@@ -204,6 +223,72 @@ class TabSeerr
   ) async {
     genreAsks.add(mediaType);
     return genreAnswers[mediaType] ?? const Ok([]);
+  }
+
+  List<MediaRequest> everyRequest = const [];
+  ServiceFailure? listFailure;
+  var listThrows = false;
+  final listAsks = <bool>[];
+  var holdLists = false;
+  final heldLists =
+      <Completer<Result<ResultPage<MediaRequest>, ServiceFailure>>>[];
+  Completer<void>? listGate;
+
+  @override
+  ServiceResult<ResultPage<MediaRequest>> list({
+    int page = 1,
+    bool pendingOnly = false,
+    bool ownOnly = false,
+    bool failedOnly = false,
+  }) async {
+    listAsks.add(ownOnly);
+    if (holdLists) {
+      final held =
+          Completer<Result<ResultPage<MediaRequest>, ServiceFailure>>();
+      heldLists.add(held);
+      return held.future;
+    }
+    await listGate?.future;
+    if (listThrows) throw StateError('the list broke');
+    final failure = listFailure;
+    if (failure != null) return Err(failure);
+    return Ok(
+      ResultPage(
+        items: [
+          for (final request in everyRequest)
+            if (!ownOnly || request.requestedBy.id == sessionUser.id) request,
+        ],
+        page: 1,
+        hasMore: false,
+      ),
+    );
+  }
+
+  final knownTitles = <DiscoveryRef, DiscoveryTitle>{};
+  final detailAsks = <DiscoveryRef>[];
+  final detailFails = <DiscoveryRef>{};
+  final detailThrows = <DiscoveryRef>{};
+  Completer<void>? detailGate;
+  var detailActive = 0;
+  var detailPeak = 0;
+
+  @override
+  ServiceResult<DiscoveryTitle> detail(DiscoveryRef ref) async {
+    detailAsks.add(ref);
+    detailActive++;
+    if (detailActive > detailPeak) detailPeak = detailActive;
+    try {
+      await detailGate?.future;
+      if (detailFailure case final failure?) return Err(failure);
+      if (detailThrows.contains(ref)) throw StateError('the lookup broke');
+      final known = knownTitles[ref];
+      if (detailFails.contains(ref) || known == null) {
+        return const Err(Unreachable());
+      }
+      return Ok(known);
+    } finally {
+      detailActive--;
+    }
   }
 
   @override
