@@ -350,6 +350,7 @@ class TabHarness {
     List<Override> overrides = const [],
     String at = '/discover',
   }) async {
+    router.go(at);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -374,7 +375,6 @@ class TabHarness {
       ),
     );
     await settle(tester);
-    router.go(at);
     await settle(tester);
     await tester.pump(const Duration(milliseconds: 200));
   }

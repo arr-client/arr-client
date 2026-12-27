@@ -22,6 +22,7 @@ import 'dashboard/music_rails_logic.dart';
 import 'home_data.dart';
 import 'home_freshness.dart';
 import 'home_section.dart';
+import 'home_trending.dart';
 import 'library_suggestions.dart';
 import 'quiet_home.dart';
 import 'quiet_service_lines.dart';
@@ -59,11 +60,9 @@ class TonightFeed extends ConsumerWidget {
         ? <FeedEntry<CalendarEvent>>[]
         : musicComingEvents(events, today);
     final recent = read == null
-        ? <FeedEntry<ImportedItem>>[]
-        : recentlyAddedImports(read, now);
-    final music = read == null
-        ? <FeedEntry<ImportedItem>>[]
-        : newMusicImports(read, now);
+        ? <ImportGroup>[]
+        : recentlyAddedGroups(read, now);
+    final music = read == null ? <ImportGroup>[] : newMusicGroups(read, now);
     final shown = [
       tonight,
       soon,
@@ -191,6 +190,7 @@ class TonightFeed extends ConsumerWidget {
                       artworkOf: artworkOf,
                       discoverOffered: discoverOffered,
                     ),
+                  const HomeTrending(),
                   Padding(
                     padding: EdgeInsets.only(
                       top: 32,
@@ -282,7 +282,7 @@ class _ImportRail extends StatelessWidget {
   });
 
   final String title;
-  final List<FeedEntry<ImportedItem>> entries;
+  final List<ImportGroup> entries;
   final ServiceAnswers<ImportedItem>? answers;
   final VoidCallback onSeeAll;
   final ArtworkLoader? Function(String instanceId) artworkOf;
@@ -302,36 +302,46 @@ class _ImportRail extends StatelessWidget {
           withReason: true,
           square: square,
           itemBuilder: (context, index, width) {
-            final entry = entries[index];
+            final group = entries[index];
+            final entry = group.latest;
             final item = entry.value;
-            final itemRef = item.itemRef;
+            final target = group.target;
+            final when = formatCompactWhen(
+              context,
+              item.importedAt,
+              now: now,
+              withTime: false,
+            );
+            final strings = AppLocalizations.of(context);
             return PosterCard(
               key: ValueKey((
                 entry.instanceId,
                 index,
                 item.importedAt,
-                item.title,
+                group.title,
               )),
-              kind:
-                  itemRef?.kind ??
-                  (square ? MediaKind.album : MediaKind.series),
+              kind: group.kind ?? (square ? MediaKind.album : MediaKind.series),
               images: item.images,
               artwork: artworkOf(entry.instanceId),
-              title: item.title,
+              title: group.title,
               width: width,
               square: square,
-              reason: formatCompactWhen(
-                context,
-                item.importedAt,
-                now: now,
-                withTime: false,
-              ),
+              reason: !group.several
+                  ? when
+                  : group.atLeast
+                  ? strings.homeAddedEpisodesAtLeast(group.count)
+                  : strings.homeAddedEpisodes(group.count),
+              spokenReason: !group.several
+                  ? null
+                  : group.atLeast
+                  ? strings.homeAddedEpisodesAtLeastSpoken(group.count, when)
+                  : strings.homeAddedEpisodesSpoken(group.count, when),
               chip: _chipOf(context, ItemState.downloaded),
               index: index,
               count: entries.length,
-              onTap: itemRef == null
+              onTap: target == null
                   ? null
-                  : () => openItem(context, ref, itemRef, item.title),
+                  : () => openItem(context, ref, target, group.openTitle),
             );
           },
         ),
