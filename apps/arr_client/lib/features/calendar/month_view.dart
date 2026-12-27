@@ -11,6 +11,7 @@ import 'calendar_tiles.dart';
 import 'day_stats.dart';
 import 'merge.dart';
 import 'month_grid.dart';
+import 'not_in_library_tiles.dart';
 import 'today.dart';
 
 class MonthView extends StatelessWidget {
@@ -79,6 +80,7 @@ class MonthView extends StatelessWidget {
 
     return CalendarPage<CalendarEvent>(
       provider: calendarEventsProvider(range),
+      range: range,
       hidden: hidden,
       onHiddenChanged: onHiddenChanged,
       leading: [header],
@@ -90,6 +92,10 @@ class MonthView extends StatelessWidget {
           today: today,
           selected: selected,
           stats: stats,
+          unlisted: {
+            for (final MapEntry(:key, :value) in content.unlisted.entries)
+              key: value.length,
+          },
           onSelected: onSelected,
         );
         final summary = CalendarSummary(
@@ -105,8 +111,14 @@ class MonthView extends StatelessWidget {
             DayHeading(formatDay(context, selected)),
             if (byDay[selected] case final releases?)
               for (final release in content.listed(releases))
-                ReleaseTile(release: release, showService: content.several)
-            else
+                ReleaseTile(release: release, showService: content.several),
+            if (content.unlisted[selected] case final extras?)
+              for (final release in extras)
+                NotInLibraryTile(
+                  release: release,
+                  showService: content.several,
+                ),
+            if (byDay[selected] == null && content.unlisted[selected] == null)
               CalendarNote(
                 content.isComplete
                     ? strings.calendarNothingOnDay

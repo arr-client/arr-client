@@ -375,6 +375,7 @@ class DiscoverHarness {
     bool trueBlack = false,
     List<Override> overrides = const [],
   }) async {
+    router.go(at ?? serviceDiscoverLocation(sonarrId));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -399,7 +400,6 @@ class DiscoverHarness {
       ),
     );
     await settle(tester);
-    router.go(at ?? serviceDiscoverLocation(sonarrId));
     await settle(tester);
     await tester.pump(const Duration(milliseconds: 200));
   }
