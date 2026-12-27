@@ -243,7 +243,9 @@ Series show(
   int? tvdb,
   DateTime? added,
   bool monitored = true,
+  List<String> genres = const [],
 }) => Series(
+  genres: genres,
   ref: ItemRef(instanceId: instanceId, kind: MediaKind.series, remoteId: id),
   title: name,
   sortTitle: name.toLowerCase(),
@@ -261,7 +263,9 @@ Movie film(
   int? year,
   DateTime? added,
   bool monitored = true,
+  List<String> genres = const [],
 }) => Movie(
+  genres: genres,
   ref: ItemRef(instanceId: instanceId, kind: MediaKind.movie, remoteId: id),
   title: name,
   sortTitle: name.toLowerCase(),
