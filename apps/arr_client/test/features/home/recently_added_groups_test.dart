@@ -412,7 +412,7 @@ void main() {
       expect(card('Film 7'), findsOneWidget);
       expect(find.textContaining('Pilot'), findsNothing);
       expect(
-        find.descendant(of: card('Show 1'), matching: find.text('6 episodes')),
+        find.descendant(of: card('Show 1'), matching: find.text('6 added')),
         findsOneWidget,
       );
       expect(
@@ -443,7 +443,7 @@ void main() {
       );
 
       expect(
-        find.descendant(of: card('Show 1'), matching: find.text('3+ episodes')),
+        find.descendant(of: card('Show 1'), matching: find.text('3+ added')),
         findsOneWidget,
       );
       expect(
@@ -505,8 +505,7 @@ void main() {
         matching: find.textContaining('Show'),
       );
       final shown = [
-        for (final element in inSheet.evaluate())
-          (element.widget as Text).data,
+        for (final element in inSheet.evaluate()) (element.widget as Text).data,
       ];
       expect(shown.toSet().length, shown.length);
       expect(shown, everyElement(isIn(['Show 1', 'Show 2'])));
@@ -586,6 +585,11 @@ void main() {
       final size = tester.getSize(card('Show 1'));
       expect(size.width, greaterThanOrEqualTo(48));
       expect(size.height, greaterThanOrEqualTo(48));
+      final target = tester.getSize(
+        find.descendant(of: card('Show 1'), matching: find.byType(InkWell)),
+      );
+      expect(target.width, greaterThanOrEqualTo(48));
+      expect(target.height, greaterThanOrEqualTo(48));
       await tester.tapAt(tester.getCenter(card('Show 1')));
       await tester.pumpAndSettle();
       expect(opened, hasLength(1));
@@ -634,7 +638,8 @@ void main() {
           expectTextFits(
             find.textContaining('A Very Long Series', skipOffstage: false),
           );
-          expectTextFits(find.text('12+ episodes', skipOffstage: false));
+          final caption = find.text('12+ added', skipOffstage: false);
+          expectTextFits(caption);
         }
         await expectAccessibleThroughout(
           tester,
