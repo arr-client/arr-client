@@ -729,7 +729,12 @@ void main() {
 
     await _open(tester, _movieSearch, server: server);
 
-    expect(find.text('The providers offered no subtitles.'), findsOneWidget);
+    expect(
+      find.text(
+        'Nothing found. No provider offered a subtitle for this title.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('says a title the server does not know is gone', (tester) async {

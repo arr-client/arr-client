@@ -404,7 +404,7 @@ void main() {
       'torrents': <String, Object?>{},
     };
 
-    const emptyMessage = 'qBittorrent has no torrents.';
+    const emptyMessage = 'Nothing is downloading right now.';
 
     testWidgets('a disconnected client shows the red strip and the message', (
       tester,
@@ -459,7 +459,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('As read less than a minute ago'), findsOneWidget);
-      expect(find.text(emptyMessage), findsOneWidget);
+      expect(
+        find.text('qBittorrent listed no torrents when it was last read.'),
+        findsOneWidget,
+      );
+      expect(find.text(emptyMessage), findsNothing);
       final colors = ItemStateColors.ofContext(
         tester.element(find.byKey(const ValueKey('torrents-connection'))),
       );

@@ -132,15 +132,37 @@ class _HistoryView extends ConsumerWidget {
                       itemCount: lead + entries.length + (partial ? 1 : 0),
                       itemBuilder: (context, index) {
                         if (index < lead) {
+                          final plain = filter.isEmpty && apps.isEmpty;
                           return Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: margin,
                               vertical: 16,
                             ),
-                            child: Text(
-                              filter.isEmpty && apps.isEmpty
-                                  ? strings.historyNone
-                                  : strings.historyNoneFiltered,
+                            child: EmptyStateBody(
+                              icon: plain
+                                  ? Icons.history
+                                  : Icons.filter_alt_off_outlined,
+                              message: switch ((plain, isStale)) {
+                                (true, false) => strings.historyNone,
+                                (true, true) => strings.historyNoneStale,
+                                (false, false) => strings.historyNoneFiltered,
+                                (false, true) =>
+                                  strings.historyNoneFilteredStale,
+                              },
+                              note: plain && !isStale
+                                  ? strings.historyNoneNote
+                                  : null,
+                              actions: [
+                                if (!plain)
+                                  EmptyAction(
+                                    icon: Icons.clear_all,
+                                    label: strings.historyFiltersClear,
+                                    onPressed: () {
+                                      onFilter(const IndexerHistoryFilter());
+                                      onApps(const {});
+                                    },
+                                  ),
+                              ],
                             ),
                           );
                         }

@@ -199,7 +199,32 @@ class SearchTab extends ConsumerWidget {
           : ViewError(failure ?? const MalformedResponse()),
       onRetry: retry,
       isEmpty: (results) => results.isEmpty,
-      emptyMessage: strings.searchNone,
+      emptyBuilder: (context, results, {required isStale}) {
+        if (isStale) {
+          return EmptyState(
+            icon: Icons.search_off,
+            message: strings.searchNoneStale,
+          );
+        }
+        final filtered = (search.query?.filters.count ?? 0) > 0;
+        return EmptyState(
+          icon: Icons.search_off,
+          message: strings.searchNone,
+          note: strings.searchNoneWhy,
+          actions: [
+            EmptyAction(
+              icon: filtered ? Icons.filter_alt_off_outlined : Icons.search,
+              label: filtered
+                  ? strings.searchWithoutFilters
+                  : strings.searchAgain,
+              onPressed: () {
+                if (filtered) filters.value = const SearchFilters();
+                _search(ref);
+              },
+            ),
+          ],
+        );
+      },
       builder: (context, results, {required isStale}) => _Results(
         key: PageStorageKey(search.listing),
         source: source,

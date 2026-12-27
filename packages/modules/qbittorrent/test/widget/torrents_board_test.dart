@@ -458,7 +458,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('No torrent matches the filters or the name.'),
+        find.text('Nothing matches. Try another word or clear the filters.'),
         findsOneWidget,
       );
 
@@ -724,7 +724,7 @@ void main() {
     testWidgets('says that qBittorrent has no torrents', (tester) async {
       await _open(tester, _Server((_) => json(_full([]))));
 
-      expect(find.text('qBittorrent has no torrents.'), findsOneWidget);
+      expect(find.text('Nothing is downloading right now.'), findsOneWidget);
     });
 
     testWidgets('shows a failure and reads again on retry', (tester) async {
@@ -1160,7 +1160,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('No torrent matches the filters or the name.'),
+        find.text('Nothing matches. Try another word or clear the filters.'),
         findsOneWidget,
       );
       await tester.tap(find.text('Show every torrent'));
