@@ -10,6 +10,7 @@ import 'calendar_data.dart';
 import 'calendar_options_data.dart';
 import 'calendar_tiles.dart';
 import 'merge.dart';
+import 'not_in_library_data.dart';
 import 'service_answer.dart';
 import 'today.dart';
 
@@ -20,8 +21,11 @@ class CalendarPage<T> extends ConsumerWidget {
     required this.onHiddenChanged,
     required this.builder,
     this.leading = const [],
+    this.range,
     super.key,
   });
+
+  final DateRange? range;
 
   final NotifierProvider<CalendarReadNotifier<T>, ServiceAnswers<T>?> provider;
 
@@ -48,11 +52,27 @@ class CalendarPage<T> extends ConsumerWidget {
       for (final answer in answers ?? <ServiceAnswer<T>>[])
         if (!hidden.contains(answer.instanceId)) answer,
     ];
+    final options = ref.watch(calendarOptionsProvider);
+    final span = range;
+    final withUnlisted = span != null && options.showNotInLibrary;
+    final unlisted = withUnlisted ? ref.watch(notInLibraryProvider) : null;
     final content = CalendarContent<T>(
       shown,
       several: (answers?.length ?? 0) > 1,
-      options: ref.watch(calendarOptionsProvider),
+      options: options,
       now: ref.watch(nowProvider),
+      unlisted: withUnlisted
+          ? unlistedByDay(
+              unlisted,
+              [
+                for (final answer in answers ?? <ServiceAnswer<T>>[])
+                  for (final value in answer.value ?? <T>[])
+                    if (value is CalendarEvent) value,
+              ],
+              from: span.from,
+              to: span.to,
+            )
+          : const {},
     );
 
     final rows = <Widget>[
@@ -95,7 +115,10 @@ class CalendarPage<T> extends ConsumerWidget {
     ];
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(provider.notifier).reload(),
+      onRefresh: () => Future.wait([
+        ref.read(provider.notifier).reload(),
+        if (withUnlisted) ref.read(notInLibraryProvider.notifier).reload(),
+      ]),
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
@@ -114,7 +137,10 @@ final class CalendarContent<T> {
     required this.several,
     required this.options,
     required this.now,
+    this.unlisted = const {},
   });
+
+  final Map<DateTime, List<UnlistedRelease>> unlisted;
 
   final ServiceAnswers<T> answers;
 

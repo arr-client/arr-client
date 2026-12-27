@@ -86,12 +86,13 @@ class WeekView extends StatelessWidget {
 
     return CalendarPage<CalendarEvent>(
       provider: calendarEventsProvider(range),
+      range: range,
       hidden: hidden,
       onHiddenChanged: onHiddenChanged,
       leading: [header],
       builder: (content) {
         final byDay = releasesByDay(content.answers, options: content.options);
-        final rows = guideRows(byDay, range.from);
+        final rows = guideRows(byDay, range.from, unlisted: content.unlisted);
         return [
           CalendarSummary(
             total: statsOfRange(
