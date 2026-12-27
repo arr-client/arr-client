@@ -267,6 +267,23 @@ void main() {
       expect(ids(list), [1, 3]);
     });
 
+    test('a title asked for twice among more than 20 requests still leaves 20 '
+        'titles', () {
+      final list = yourRequests([
+        for (var n = 1; n <= 21; n++)
+          request(
+            n,
+            tmdb: 100 + n,
+            created: day.add(Duration(days: n)),
+          ),
+        request(22, tmdb: 121, created: day.add(const Duration(days: 22))),
+      ]);
+      expect(list, hasLength(20));
+      expect(ids(list).first, 22);
+      expect(ids(list), isNot(contains(21)));
+      expect(ids(list), contains(2));
+    });
+
     test('the same id as a movie and as a series are two titles', () {
       final list = yourRequests([
         request(1, tmdb: 7, created: day),

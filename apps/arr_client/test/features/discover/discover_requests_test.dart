@@ -1089,6 +1089,127 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('a rail read exactly 15 minutes ago is not yet stamped', (
+    tester,
+  ) async {
+    var clock = _noon;
+    final gate = Completer<void>();
+    final home = await _open(
+      tester,
+      clock: () => clock,
+      seed: (seerr) {
+        _seed(seerr);
+        seerr.detailGate = gate;
+      },
+    );
+
+    clock = _noon.add(discoverRailStale);
+    gate.complete();
+    await _reread(tester);
+    expect(find.byType(ReadStamp), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('a failed read is announced as a live region', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (seerr) {
+        _seed(seerr);
+        seerr.listFailure = const Unreachable();
+      },
+    );
+
+    expect(
+      tester
+          .getSemantics(find.text('Could not read $_yours'))
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion,
+      isTrue,
+    );
+    await home.stop(tester);
+  });
+
+  testWidgets('only the titles of the requests shown are looked up', (
+    tester,
+  ) async {
+    final home = await _open(tester);
+
+    expect(home.seerr.detailAsks, hasLength(5));
+    expect(home.seerr.detailAsks.toSet(), {
+      _ref(11),
+      _ref(12, _series),
+      _ref(13),
+      _ref(14),
+      _ref(15),
+    });
+    await home.stop(tester);
+  });
+
+  for (final scale in [2.0, 3.0]) {
+    for (final mode in ['light', 'dark', 'true black']) {
+      for (final state in ['loading', 'stale']) {
+        testWidgets('320 dp at ${scale * 100}% text in $mode, the $state '
+            'rail fits and is accessible', (tester) async {
+          tester.platformDispatcher.platformBrightnessTestValue =
+              mode == 'light' ? Brightness.light : Brightness.dark;
+          addTearDown(
+            tester.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
+          final semantics = tester.ensureSemantics();
+          final gate = Completer<void>();
+          final home = await _open(
+            tester,
+            size: const Size(320, 640),
+            textScale: scale,
+            trueBlack: mode == 'true black',
+            seed: (seerr) {
+              _seed(seerr);
+              if (state == 'loading') seerr.listGate = gate;
+            },
+          );
+          if (state == 'stale') {
+            home.seerr.listFailure = const Unreachable();
+            _container(tester).read(discoverReloadProvider.notifier).again();
+            await _reread(tester);
+          }
+
+          expect(tester.takeException(), isNull);
+          await tester.dragUntilVisible(
+            find.text(state == 'loading' ? _yours : _ready),
+            _scrollable(),
+            const Offset(0, -200),
+          );
+          await _reread(tester);
+          if (state == 'loading') {
+            expect(find.bySemanticsLabel('Loading $_yours'), findsOneWidget);
+          } else {
+            expect(find.byType(ReadStamp, skipOffstage: false), findsWidgets);
+            expectTextFits(
+              find.descendant(
+                of: _rail(_ready),
+                matching: find.byType(ReadStamp, skipOffstage: false),
+              ),
+            );
+          }
+          expectTextFits(find.text(state == 'loading' ? _yours : _ready));
+          tester.view.physicalSize = const Size(320, 24000);
+          await _reread(tester);
+          await expectAccessibleThroughout(
+            tester,
+            scrollable: _scrollable(),
+            bothThemes: mode == 'light',
+            pages: 60,
+          );
+          gate.complete();
+          await _reread(tester);
+          semantics.dispose();
+          await home.stop(tester);
+        });
+      }
+    }
+  }
+
   for (final scale in [1.0, 1.5, 2.0, 3.0]) {
     for (final mode in ['light', 'dark', 'true black']) {
       testWidgets('320 dp at ${scale * 100}% text in $mode fits and is '
