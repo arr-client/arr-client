@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/text_fits.dart';
@@ -63,6 +64,19 @@ Finder _save() => find.widgetWithText(OutlinedButton, 'Save for later');
 
 Finder _unsave() => find.widgetWithText(OutlinedButton, 'Remove from saved');
 
+void _expectWhole(Finder text) {
+  expectTextFits(text);
+  for (final element in text.evaluate()) {
+    final paragraph = element.renderObject;
+    if (paragraph is! RenderParagraph) continue;
+    expect(
+      paragraph.didExceedMaxLines,
+      isFalse,
+      reason: '"${paragraph.text.toPlainText()}" is cut off by a line limit',
+    );
+  }
+}
+
 const _note =
     'Kept on this device only, for this profile. Never sent anywhere.';
 
@@ -83,7 +97,9 @@ void main() {
     final kept = scope.saved.single;
     expect(kept.tmdbId, 155);
     expect(kept.mediaType, DiscoveryMediaType.movie);
-    expect(kept.serviceId, isNotEmpty);
+    expect(kept.serviceId, 'i1');
+    expect(kept.title, 'redacted-35');
+    expect(kept.poster, isNotNull);
     expect(kept.year, 2008);
     expect(_unsave(), findsOneWidget);
     expect(_save(), findsNothing);
@@ -244,13 +260,13 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(tester.getSize(_save()).height, greaterThanOrEqualTo(48));
-        expectTextFits(
+        _expectWhole(
           find.descendant(of: _save(), matching: find.text('Save for later')),
         );
-        expectTextFits(find.text(_note));
+        _expectWhole(find.text(_note));
         await tapOn(tester, _save());
-        expectTextFits(find.textContaining('is saved for later'));
-        expectTextFits(
+        _expectWhole(find.textContaining('is saved for later'));
+        _expectWhole(
           find.descendant(
             of: _unsave(),
             matching: find.text('Remove from saved'),
