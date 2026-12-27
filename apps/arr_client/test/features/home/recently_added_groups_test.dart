@@ -144,7 +144,7 @@ void main() {
         ], _now);
 
         expect(_summary(groups), [
-          ('Show 1', 1, false),
+          ('Show 1 - S01E1 - Pilot', 1, false),
           ('Film 5', 1, false),
           ('Film 6', 1, false),
         ]);
@@ -406,15 +406,24 @@ void main() {
 
       expect(find.byType(PosterCard), findsNWidgets(3));
       expect(card('Show 1'), findsOneWidget);
-      expect(card('Show 2'), findsOneWidget);
+      expect(card('Show 2 - S01E1 - Pilot'), findsOneWidget);
       expect(card('Film 7'), findsOneWidget);
-      expect(find.textContaining('Pilot'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(PosterCard),
+          matching: find.textContaining('Show 1 -'),
+        ),
+        findsNothing,
+      );
       expect(
         find.descendant(of: card('Show 1'), matching: find.text('6 added')),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: card('Show 2'), matching: find.text('Yesterday')),
+        find.descendant(
+          of: card('Show 2 - S01E1 - Pilot'),
+          matching: find.text('Yesterday'),
+        ),
         findsOneWidget,
       );
       expect(find.text('1 episode'), findsNothing);
@@ -475,6 +484,34 @@ void main() {
       expect(opened.single.remoteId, 3);
       expect(location(tester), '/instances/${home.ids['Films']}/item');
       expect(find.text('Show 3'), findsOneWidget);
+      expect(find.textContaining('Pilot'), findsNothing);
+      await finish(tester, home);
+    });
+
+    testWidgets('a lone episode keeps its title and still opens the series', (
+      tester,
+    ) async {
+      final opened = <ItemRef>[];
+      final home = await open(
+        tester,
+        opened: opened,
+        seed: (home, films) => add(home, [episode(films, 5, 1, yesterday)]),
+      );
+
+      expect(card('Show 5 - S01E1 - Pilot'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: card('Show 5 - S01E1 - Pilot'),
+          matching: find.text('Yesterday'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(card('Show 5 - S01E1 - Pilot'));
+      await tester.pumpAndSettle();
+
+      expect(opened.single.kind, MediaKind.series);
+      expect(opened.single.remoteId, 5);
+      expect(find.text('Show 5'), findsOneWidget);
       expect(find.textContaining('Pilot'), findsNothing);
       await finish(tester, home);
     });

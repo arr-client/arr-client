@@ -105,7 +105,11 @@ final class ImportGroup {
 
   final ItemRef? series;
 
-  String get title => series == null
+  String get title => several
+      ? latest.value.groupTitle ?? latest.value.title
+      : latest.value.title;
+
+  String get openTitle => series == null
       ? latest.value.title
       : latest.value.groupTitle ?? latest.value.title;
 

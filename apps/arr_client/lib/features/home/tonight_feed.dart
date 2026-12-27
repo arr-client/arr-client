@@ -339,7 +339,7 @@ class _ImportRail extends StatelessWidget {
               count: entries.length,
               onTap: target == null
                   ? null
-                  : () => openItem(context, ref, target, group.title),
+                  : () => openItem(context, ref, target, group.openTitle),
             );
           },
         ),
