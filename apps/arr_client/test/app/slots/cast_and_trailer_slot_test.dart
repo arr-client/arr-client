@@ -666,6 +666,85 @@ void main() {
     });
   }
 
+  for (final address in [
+    'https://youtube.com.evil.com/watch?v=abcdef',
+    'https://youtube.com/watch?v=abcdef',
+    'https://m.youtube.com/watch?v=abcdef',
+    'https://notyoutube.com/watch?v=abcdef',
+    'https://wwwyoutube.com/watch?v=abcdef',
+    'https://xwww.youtube.com/watch?v=abcdef',
+    'https://www.youtube.com.evil.com/watch?v=abcdef',
+    'https://www.youtube.com/watch/x?v=abcdef',
+    'https://www.youtube.com/watchfoo?v=abcdef',
+    'https://www.youtube.com/watch/?v=abcdef',
+    'https://www.youtube.com/Watch?v=abcdef',
+    'https://www.youtube.com/?v=abcdef',
+    'https://www.youtube.com/watch?v=abcde',
+    'https://www.youtube.com/watch?v=abcdefghijklmnopqrstu',
+    'https://www.youtube.com/watch?v=abcdef%0A',
+    'https://www.youtube.com/watch?v=!abcdef',
+    'https://www.youtube.com/watch?v=abcdef!',
+    'https://www.youtube.com/watch?v=abc%20def',
+    'https://www.youtube.com/watch?v=abcdef&v=ghijkl',
+    'https://www.youtube.com/watch?v=abcdef&',
+    'https://www.youtube.com/watch?v=abcdef&x=1',
+    'https://www.youtube.com/watch?x=1&v=abcdef',
+    'https://www.youtube.com/watch?V=abcdef',
+    'https://www.youtube.com/watch?v=',
+    'https://www.youtube.com/watch?',
+    'https://www.youtube.com/watch?v=abcdef#frag',
+    'https://www.youtube.com/watch?v=abcdef#',
+    'https://www.youtube.com:80/watch?v=abcdef',
+    'https://u:p@www.youtube.com/watch?v=abcdef',
+    'http://www.youtube.com/watch?v=abcdef',
+    'HTTP://WWW.YOUTUBE.COM/watch?v=abcdef',
+    '//www.youtube.com/watch?v=abcdef',
+    '/watch?v=abcdef',
+  ]) {
+    test('safeTrailer rejects $address', () {
+      expect(safeTrailer(Uri.parse(address)), isNull);
+    });
+  }
+
+  for (final (address, kept) in [
+    (
+      'https://www.youtube.com/watch?v=abcdef',
+      'https://www.youtube.com/watch?v=abcdef',
+    ),
+    (
+      'https://www.youtube.com/watch?v=abcdefghijklmnopqrst',
+      'https://www.youtube.com/watch?v=abcdefghijklmnopqrst',
+    ),
+    (
+      'https://www.youtube.com/watch?v=a-_Z09',
+      'https://www.youtube.com/watch?v=a-_Z09',
+    ),
+    (
+      'HTTPS://WWW.YOUTUBE.COM/watch?v=abcdef',
+      'https://www.youtube.com/watch?v=abcdef',
+    ),
+    (
+      'https://www.%79outube.com/watch?v=abcdef',
+      'https://www.youtube.com/watch?v=abcdef',
+    ),
+    (
+      'https://www.youtube%2ecom/watch?v=abcdef',
+      'https://www.youtube.com/watch?v=abcdef',
+    ),
+    (
+      'https://www.youtube.com/%77atch?v=abcdef',
+      'https://www.youtube.com/watch?v=abcdef',
+    ),
+    (
+      'https://www.youtube.com:443/watch?v=abcdef',
+      'https://www.youtube.com/watch?v=abcdef',
+    ),
+  ]) {
+    test('safeTrailer keeps $address', () {
+      expect('${safeTrailer(Uri.parse(address))}', kept);
+    });
+  }
+
   test('safeTrailer keeps only a plain YouTube watch address', () {
     expect(safeTrailer(_trailer), _trailer);
     expect(safeTrailer(null), isNull);
@@ -1009,6 +1088,28 @@ void main() {
     await _step(tester);
 
     expect(run.cast.reads.length, greaterThan(1));
+    await _stop(tester, run);
+  });
+
+  testWidgets('a failed read after a profile change keeps the old cast and '
+      'says when it was read', (tester) async {
+    final run = await _start(
+      tester,
+      setUp: (seerr) => seerr.answers[1399] = _read(2),
+    );
+    await _open(tester, run, MediaKind.series, 5, tmdb: 1399);
+    expect(find.text('Actor 2'), findsOneWidget);
+    expect(find.textContaining('Read at'), findsNothing);
+
+    run.cast.answers[1399] = const Err(ServerError(statusCode: 500));
+    await run.app.add(run.module, 'Second Seerr');
+    await _step(tester);
+    await _step(tester);
+
+    expect(run.cast.reads.length, greaterThan(1));
+    expect(find.text('Actor 1'), findsOneWidget);
+    expect(find.text('Actor 2'), findsOneWidget);
+    expect(find.textContaining('Read at'), findsOneWidget);
     await _stop(tester, run);
   });
 

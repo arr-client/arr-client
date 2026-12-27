@@ -18,14 +18,15 @@ final _videoKey = RegExp(r'^[A-Za-z0-9_-]{6,20}$');
 
 Uri? safeTrailer(Uri? url) {
   if (url == null) return null;
-  final id = url.queryParameters['v'];
+  final query = url.query;
+  final id = query.startsWith('v=') ? query.substring(2) : null;
   final safe =
       url.isScheme('https') &&
       url.host == 'www.youtube.com' &&
       !url.hasPort &&
       url.userInfo.isEmpty &&
+      !url.hasFragment &&
       url.path == '/watch' &&
-      url.queryParameters.length == 1 &&
       id != null &&
       _videoKey.hasMatch(id);
   return safe ? url : null;
@@ -160,7 +161,6 @@ class _TrailerButton extends StatelessWidget {
           excludeSemantics: true,
           onTap: open,
           child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: open,
             icon: const Icon(Icons.play_circle_outline),
             label: Text(strings.castTrailer),
