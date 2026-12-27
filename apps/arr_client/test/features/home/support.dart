@@ -548,6 +548,7 @@ class HomeHarness {
     double textScale = 1,
     bool trueBlack = false,
     DisplayPreferences display = const DisplayPreferences(),
+    DateTime Function()? clock,
     List<Override> overrides = const [],
   }) async {
     final router = createRouter(app.services.modules);
@@ -556,7 +557,7 @@ class HomeHarness {
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(app.services),
-          clockProvider.overrideWithValue(() => now),
+          clockProvider.overrideWithValue(clock ?? () => now),
           ...overrides,
         ],
         retry: (_, _) => null,
