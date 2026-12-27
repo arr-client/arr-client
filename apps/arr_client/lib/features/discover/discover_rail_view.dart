@@ -92,7 +92,6 @@ class DiscoverCategoryRail extends ConsumerWidget {
     final title = discoverRailTitle(strings, category);
     final titles = rail.titles;
     final now = ref.read(clockProvider)();
-    final canRequest = _requests(ref) != null;
     final Widget content;
     if (titles == null) {
       content = rail.failure != null && !rail.reading
@@ -108,54 +107,101 @@ class DiscoverCategoryRail extends ConsumerWidget {
     } else if (titles.isEmpty) {
       content = DiscoverRailEmpty(title: title, note: note);
     } else {
-      final artwork = ref
-          .watch(scopeProvider)
-          ?.instance(instanceId)
-          ?.context
-          .artwork;
-      content = PosterRail(
+      content = DiscoverTitleRail(
+        instanceId: instanceId,
+        provider: provider,
         title: title,
         note: note,
-        itemCount: titles.length,
+        titles: titles,
         readAt: rail.staleSince(now),
-        withReason: true,
+        upcoming: _upcoming(category),
         onSeeAll: () => unawaited(
           context.push<void>(provider.categoryRoute(category).location),
         ),
-        itemBuilder: (context, index, width) {
-          final entry = titles[index];
-          final reason = discoverReason(
-            context,
-            entry,
-            upcoming: _upcoming(category),
-            now: now,
-          );
-          return PosterCard(
-            key: ValueKey((entry.mediaType, entry.tmdbId)),
-            kind: entry.mediaType == DiscoveryMediaType.movie
-                ? MediaKind.movie
-                : MediaKind.series,
-            images: [?entry.poster],
-            artwork: artwork,
-            title: entry.title,
-            width: width,
-            reason: reason,
-            chip: discoverChip(context, entry),
-            rating: entry.rating,
-            index: index,
-            count: titles.length,
-            onTap: () => unawaited(_open(context, ref, entry)),
-            onLongPress: () => unawaited(
-              _quick(context, ref, entry, artwork: artwork, reason: reason),
-            ),
-            longPressLabel: standingOf(entry) == null && canRequest
-                ? strings.discoverQuickActionRequest
-                : strings.discoverQuickActionLook,
-          );
-        },
       );
     }
     return Padding(padding: const EdgeInsets.only(top: 16), child: content);
+  }
+}
+
+class DiscoverTitleRail extends ConsumerWidget {
+  const DiscoverTitleRail({
+    required this.instanceId,
+    required this.provider,
+    required this.title,
+    required this.titles,
+    required this.upcoming,
+    this.note,
+    this.readAt,
+    this.onSeeAll,
+    super.key,
+  });
+
+  final String instanceId;
+
+  final DiscoveryProvider provider;
+
+  final String title;
+
+  final String? note;
+
+  final List<DiscoveryTitle> titles;
+
+  final DateTime? readAt;
+
+  final bool upcoming;
+
+  final VoidCallback? onSeeAll;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
+    final now = ref.read(clockProvider)();
+    final canRequest = _requests(ref) != null;
+    final artwork = ref
+        .watch(scopeProvider)
+        ?.instance(instanceId)
+        ?.context
+        .artwork;
+    return PosterRail(
+      title: title,
+      note: note,
+      itemCount: titles.length,
+      readAt: readAt,
+      withReason: true,
+      onSeeAll: onSeeAll,
+      itemBuilder: (context, index, width) {
+        final entry = titles[index];
+        final reason = discoverReason(
+          context,
+          entry,
+          upcoming: upcoming,
+          now: now,
+        );
+        return PosterCard(
+          key: ValueKey((entry.mediaType, entry.tmdbId)),
+          kind: entry.mediaType == DiscoveryMediaType.movie
+              ? MediaKind.movie
+              : MediaKind.series,
+          images: [?entry.poster],
+          artwork: artwork,
+          title: entry.title,
+          width: width,
+          reason: reason,
+          chip: discoverChip(context, entry),
+          rating: entry.rating,
+          index: index,
+          count: titles.length,
+          onTap: () => unawaited(_open(context, ref, entry)),
+          onLongPress: () => unawaited(
+            _quick(context, ref, entry, artwork: artwork, reason: reason),
+          ),
+          longPressLabel: standingOf(entry) == null && canRequest
+              ? strings.discoverQuickActionRequest
+              : strings.discoverQuickActionLook,
+        );
+      },
+    );
   }
 
   RequestProvider? _requests(WidgetRef ref) => ref

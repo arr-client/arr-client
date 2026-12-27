@@ -8,7 +8,13 @@ import 'records.dart';
 import 'server.dart';
 import 'standing.dart';
 
-final class SeerrDiscoveryAdapter implements DiscoveryProvider {
+String _day(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';
+
+final class SeerrDiscoveryAdapter
+    implements DiscoveryProvider, RankedDiscovery {
   SeerrDiscoveryAdapter(InstanceContext context)
     : _api = SeerrApi(context),
       _server = SeerrServer.of(context.instance.lastProbe),
@@ -29,6 +35,44 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
     DiscoveryCategory.upcomingMovies => 'discover/movies/upcoming',
     DiscoveryCategory.upcomingSeries => 'discover/tv/upcoming',
   }, page);
+
+  @override
+  bool get ranksTitles => _server.ranksDiscovery;
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> ranked(
+    DiscoveryMediaType mediaType,
+    DiscoveryOrder order, {
+    required DateTime today,
+    int page = 1,
+  }) {
+    if (!_server.ranksDiscovery) return Future.value(const Err(Validation([])));
+    final movies = mediaType == DiscoveryMediaType.movie;
+    final since = DateTime(
+      today.year,
+      today.month,
+      today.day - justReleasedDays,
+    );
+    final query = switch (order) {
+      DiscoveryOrder.topRated => {
+        'sortBy': ['vote_average.desc'],
+        'voteCountGte': ['$rankedMinimumVotes'],
+      },
+      DiscoveryOrder.justReleased => {
+        'sortBy': [
+          movies ? 'primary_release_date.desc' : 'first_air_date.desc',
+        ],
+        movies ? 'primaryReleaseDateGte' : 'firstAirDateGte': [_day(since)],
+        movies ? 'primaryReleaseDateLte' : 'firstAirDateLte': [_day(today)],
+      },
+    };
+    return _page(
+      'discover/${movies ? 'movies' : 'tv'}',
+      page,
+      query: query,
+      fallback: mediaType,
+    );
+  }
 
   @override
   ServiceResult<List<DiscoveryFacet>> genres(DiscoveryMediaType mediaType) =>
