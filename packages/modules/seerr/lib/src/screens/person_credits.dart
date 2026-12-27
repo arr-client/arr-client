@@ -316,7 +316,6 @@ class CreditSection {
                 ),
               ),
               TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: onToggle,
                 child: Semantics(
                   label: strings.personFewerSpoken(heading),

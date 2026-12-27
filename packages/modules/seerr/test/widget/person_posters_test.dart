@@ -318,7 +318,14 @@ void main() {
         ..._movie(1, 'Fourk'),
         'mediaInfo': {..._media(1), 'status4k': 5},
       };
-      await _open(tester, _server(_credits([only4k, _movie(2, 'Plain')])));
+      final partly4k = {
+        ..._movie(3, 'Fourk partly'),
+        'mediaInfo': {..._media(1), 'status4k': 4},
+      };
+      await _open(
+        tester,
+        _server(_credits([only4k, partly4k, _movie(2, 'Plain')])),
+      );
 
       final chip = _cardOf(tester, 'Fourk').chip!;
       expect((chip.label, chip.icon), ('4K: Available', Icons.check_circle));
@@ -618,6 +625,10 @@ void main() {
 
       expect(find.text('Retry'), findsOneWidget);
       expect(
+        find.text('The server lists no titles for this person.'),
+        findsNothing,
+      );
+      expect(
         tester.getSize(find.widgetWithText(TextButton, 'Retry')).height,
         greaterThanOrEqualTo(48),
       );
@@ -649,6 +660,12 @@ void main() {
       expect(_card('Alpha'), findsOneWidget);
       expect(find.byType(StaleNotice), findsOneWidget);
       expect(find.byType(ChoiceChip), findsWidgets);
+      final retry = find.descendant(
+        of: find.byType(StaleNotice),
+        matching: find.widgetWithText(TextButton, 'Retry'),
+      );
+      expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(retry).width, greaterThanOrEqualTo(48));
       server.set(
         'GET api/v1/person/525/combined_credits',
         _credits([_movie(1, 'Alpha'), _movie(2, 'Bravo')]),
@@ -986,6 +1003,9 @@ void main() {
               scrollable: find.byType(Scrollable).first,
             );
             expectTextFits(find.text('Showing 20 of 31'));
+            expectTextFits(
+              find.descendant(of: _cards(), matching: find.byType(RichText)),
+            );
             expect(
               tester.getSize(find.widgetWithText(TextButton, 'See all')).height,
               greaterThanOrEqualTo(48),
