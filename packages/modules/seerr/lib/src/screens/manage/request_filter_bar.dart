@@ -10,7 +10,6 @@ import 'package:ui/ui.dart';
 
 import '../../adapters/request_query.dart';
 import '../../l10n/generated/seerr_localizations.dart';
-import '../empty_state.dart';
 import '../seerr_source.dart';
 import 'list_controllers.dart';
 

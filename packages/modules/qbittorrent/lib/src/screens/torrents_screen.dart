@@ -131,7 +131,11 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
         onRetry: refresh,
         isEmpty: (snapshot) =>
             snapshot.items.isEmpty && !snapshot.serverReported,
-        emptyMessage: strings.torrentsEmpty,
+        emptyBuilder: (context, snapshot, {required isStale}) => EmptyState(
+          icon: Icons.inbox_outlined,
+          message: isStale ? strings.torrentsEmptyStale : strings.torrentsEmpty,
+          note: isStale ? null : strings.torrentsEmptyNote,
+        ),
         builder: (context, snapshot, {required isStale}) {
           if (snapshot.items.isEmpty) {
             return LayoutBuilder(
@@ -154,10 +158,20 @@ class _TorrentBoardState extends ConsumerState<TorrentBoard> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    strings.torrentsEmpty,
+                    isStale
+                        ? strings.torrentsEmptyStale
+                        : strings.torrentsEmpty,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
+                  if (!isStale) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      strings.torrentsEmptyNote,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ],
                 ],
               ),
             );
@@ -377,10 +391,34 @@ class _Header extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Semantics(liveRegion: true, child: Text(strings.torrentsNoMatch)),
-              TextButton(
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ExcludeSemantics(
+                      child: Icon(Icons.filter_alt_off_outlined),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        stale
+                            ? strings.torrentsNoMatchStale
+                            : strings.torrentsNoMatch,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                style: const ButtonStyle(
+                  minimumSize: WidgetStatePropertyAll(Size(48, 48)),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
                 onPressed: onClear,
-                child: Text(strings.torrentsShowEvery),
+                icon: const Icon(Icons.clear_all),
+                label: Text(strings.torrentsShowEvery),
               ),
             ],
           ),

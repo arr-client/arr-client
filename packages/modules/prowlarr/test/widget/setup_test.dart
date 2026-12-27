@@ -228,18 +228,18 @@ void main() {
 
     expect(
       find.text(
-        'No applications are set up in Prowlarr, so its indexers are not '
-        'copied to any app.',
+        'No applications are connected yet. Its indexers are not copied to any '
+        'app.',
       ),
       findsOneWidget,
     );
     expect(
       find.text(
-        'Prowlarr has no download clients, so a grab from here is refused.',
+        'No download clients are set up yet. A grab from here has nowhere to go.',
       ),
       findsOneWidget,
     );
-    expect(find.text('Prowlarr has no tags.'), findsOneWidget);
+    expect(find.text('No tags yet.'), findsOneWidget);
   });
 
   testWidgets('reports a section that cannot be read and reads it again', (

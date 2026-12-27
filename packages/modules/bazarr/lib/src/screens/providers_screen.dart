@@ -74,7 +74,13 @@ class ProvidersScreen extends ConsumerWidget {
             state: state,
             onRetry: () => unawaited(controller.reload()),
             isEmpty: (providers) => providers.isEmpty,
-            emptyMessage: strings.providersNone,
+            emptyBuilder: (context, providers, {required isStale}) =>
+                EmptyState(
+                  icon: Icons.dns_outlined,
+                  message: isStale
+                      ? strings.providersNoneStale
+                      : strings.providersNone,
+                ),
             builder: (_, providers, {required isStale}) => _Providers(
               providers: providers,
               fetchedAt: controller.fetchedAt,
