@@ -27,6 +27,7 @@ class PosterCard extends StatefulWidget {
     required this.width,
     this.detail,
     this.reason,
+    this.spokenReason,
     this.chip,
     this.rating,
     this.onTap,
@@ -53,6 +54,8 @@ class PosterCard extends StatefulWidget {
   final String? detail;
 
   final String? reason;
+
+  final String? spokenReason;
 
   final PosterChip? chip;
 
@@ -118,7 +121,8 @@ class PosterCard extends StatefulWidget {
     final parts = <String>[
       title,
       if (chip case PosterChip(:final label) when label != reason) label,
-      if (reason case final reason? when reason.isNotEmpty) reason,
+      if (spokenReason ?? reason case final reason? when reason.isNotEmpty)
+        reason,
       if (rating case final rating?) l10n.posterCardRatingSpoken(rating),
       if (index case final at? when count != null)
         l10n.posterCardPosition(at + 1, count!),
