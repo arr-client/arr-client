@@ -244,6 +244,11 @@ class _ContentState extends ConsumerState<_Content> {
                     unawaited(source.instance.navigator.openHistory(movie.ref)),
               ),
             ),
+            DetailSlot(
+              DetailSlotName.moreLikeThis,
+              item: movie.ref,
+              tmdbId: movie.ids.tmdb,
+            ),
           ],
         );
       },
