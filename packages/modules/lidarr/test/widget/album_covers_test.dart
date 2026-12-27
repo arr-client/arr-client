@@ -247,6 +247,19 @@ void main() {
       }
     });
 
+    testWidgets('leaves the saying of the state to the tile', (tester) async {
+      _screen(tester, 400);
+      await covers(tester);
+
+      for (final id in [1, 2, 3]) {
+        final chip = tester.widget<CoverStateChip>(
+          _inCover(id, find.byType(CoverStateChip)),
+        );
+        expect(chip.speaks, isFalse, reason: 'album $id');
+        expect(chip.circle, isTrue, reason: 'album $id');
+      }
+    });
+
     testWidgets('keeps the badge small beside the cover', (tester) async {
       _screen(tester, 320);
       await covers(tester);

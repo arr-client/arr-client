@@ -310,6 +310,20 @@ void main() {
       }
     });
 
+    testWidgets('leaves the saying of the state to the tile', (tester) async {
+      _screen(tester, 400);
+      await covers(tester);
+
+      for (final id in [1, 2, 3]) {
+        final chip = tester.widget<CoverStateChip>(
+          _inCover(id, find.byType(CoverStateChip)),
+        );
+        expect(chip.speaks, isFalse, reason: '$id');
+        expect(chip.circle, isFalse, reason: '$id');
+        expect(chip.fit, CoverStateChipFit.scaleDown, reason: '$id');
+      }
+    });
+
     testWidgets('sits in the corner of the cover and never dominates it', (
       tester,
     ) async {

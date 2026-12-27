@@ -173,6 +173,44 @@ void main() {
     expect(tester.getSize(chip).height, lessThan(32));
   });
 
+  testWidgets('the tile chip stays silent, adds no tooltip and leaves the '
+      'tile its long press', (tester) async {
+    useScreenSize(tester, 400, 800);
+    var longPresses = 0;
+    await tester.pumpWidget(
+      _app(
+        Center(
+          child: SizedBox(
+            width: 140,
+            height: 360,
+            child: LibraryGridTile(
+              entry: _entry(ItemState.missing),
+              artwork: _NoArtwork(),
+              width: 140,
+              fact: null,
+              onTap: () {},
+              onLongPress: () => longPresses++,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final chip = find.byType(CoverStateChip);
+    final widget = tester.widget<CoverStateChip>(chip);
+    expect(widget.speaks, isFalse);
+    expect(widget.tooltip, isFalse);
+    expect(
+      find.descendant(of: chip, matching: find.byType(Tooltip)),
+      findsNothing,
+    );
+    await tester.longPress(
+      find.descendant(of: chip, matching: find.text('Missing')),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(longPresses, 1);
+  });
+
   for (final width in [88.0, 112.0, 144.0]) {
     testWidgets('the chip keeps its whole word at 10 sp or more on a '
         '${width.round()} dp tile, for every state', (tester) async {

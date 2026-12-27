@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -43,6 +46,20 @@ BoxDecoration _decoration(WidgetTester tester) =>
             )
             .decoration
         as BoxDecoration;
+
+List<SemanticsData> _tree(WidgetTester tester) {
+  final nodes = <SemanticsData>[];
+  void walk(SemanticsNode node) {
+    nodes.add(node.getSemanticsData());
+    node.visitChildren((child) {
+      walk(child);
+      return true;
+    });
+  }
+
+  walk(tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+  return nodes;
+}
 
 void main() {
   group('pill', () {
@@ -296,6 +313,97 @@ void main() {
         handle.dispose();
       });
     }
+  });
+
+  group('whole semantics tree', () {
+    for (final (name, circle, withWord) in [
+      ('pill', false, true),
+      ('wordless pill', false, false),
+      ('circle', true, true),
+    ]) {
+      testWidgets('the $name leaves no label and no tooltip in the tree '
+          'when silent', (tester) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          testApp(_chip(circle: circle, withWord: withWord)),
+        );
+        for (final node in _tree(tester)) {
+          expect(node.label, isNot(contains('Missing')), reason: name);
+          expect(node.tooltip, isNot(contains('Missing')), reason: name);
+          expect(node.value, isNot(contains('Missing')), reason: name);
+        }
+        handle.dispose();
+      });
+
+      testWidgets('the $name speaks exactly one labelled node and no tooltip '
+          'when it speaks', (tester) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          testApp(_chip(circle: circle, withWord: withWord, speaks: true)),
+        );
+        final nodes = _tree(tester);
+        expect(
+          nodes.where((node) => node.label.contains('Missing')),
+          hasLength(1),
+          reason: name,
+        );
+        expect(
+          nodes.where((node) => node.label == 'Missing'),
+          hasLength(1),
+          reason: name,
+        );
+        for (final node in nodes) {
+          expect(node.tooltip, isNot(contains('Missing')), reason: name);
+          expect(node.value, isNot(contains('Missing')), reason: name);
+        }
+        handle.dispose();
+      });
+    }
+  });
+
+  group('size', () {
+    testWidgets('a wordless pill is its icon plus 4 dp each side and 3 dp '
+        'above and below', (tester) async {
+      await tester.pumpWidget(testApp(_chip(withWord: false)));
+      expect(tester.getSize(_chipFinder), const Size(14 + 8, 14 + 6));
+    });
+
+    testWidgets('a pill with a word pads the same 4 dp and 3 dp', (
+      tester,
+    ) async {
+      await tester.pumpWidget(testApp(_chip(limit: 300)));
+      final text = tester.getSize(find.text('Missing'));
+      expect(
+        tester.getSize(_chipFinder),
+        Size(8 + 14 + 4 + text.width, 6 + math.max(14.0, text.height)),
+      );
+    });
+
+    testWidgets('the scale-down form never enlarges a short word', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 200,
+              child: CoverStateChip(
+                state: ItemState.missing,
+                word: 'Hi',
+                limit: 200,
+                fit: CoverStateChipFit.scaleDown,
+              ),
+            ),
+          ),
+        ),
+      );
+      final text = find.text('Hi');
+      final laidOut = tester.getSize(text);
+      final shown = tester.getBottomRight(text) - tester.getTopLeft(text);
+      expect(shown.dx, closeTo(laidOut.width, 0.01));
+      expect(shown.dy, closeTo(laidOut.height, 0.01));
+    });
   });
 
   group('tap targets', () {
