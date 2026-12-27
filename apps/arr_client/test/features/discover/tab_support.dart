@@ -449,6 +449,7 @@ class TabHarness {
     double textScale = 1,
     bool trueBlack = false,
     DateTime? now,
+    DateTime Function()? clock,
     List<Override> overrides = const [],
     String at = '/discover',
   }) async {
@@ -457,7 +458,10 @@ class TabHarness {
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(app.services),
-          if (now != null) clockProvider.overrideWithValue(() => now),
+          if (clock != null)
+            clockProvider.overrideWithValue(clock)
+          else if (now != null)
+            clockProvider.overrideWithValue(() => now),
           ...overrides,
         ],
         retry: (_, _) => null,

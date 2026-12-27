@@ -178,6 +178,14 @@ class CreditCard extends StatelessWidget {
       title.availability,
       forTitle: true,
     );
+    final press = quickLookPress(
+      context,
+      source: source,
+      credit: credit,
+      isStale: isStale,
+      onOpen: () => _open(context),
+      onChanged: onChanged,
+    );
     return PosterCard(
       kind: mediaKindOf(title.mediaType),
       images: [?title.poster],
@@ -195,10 +203,8 @@ class CreditCard extends StatelessWidget {
       index: index,
       count: count,
       onTap: () => unawaited(_open(context)),
-      onLongPress: () => unawaited(_quick(context)),
-      longPressLabel: look == null
-          ? strings.personQuickActionRequest
-          : strings.personQuickActionLook,
+      onLongPress: press.onLongPress,
+      longPressLabel: press.longPressLabel,
     );
   }
 
@@ -207,26 +213,6 @@ class CreditCard extends StatelessWidget {
       source.discovery.detailRoute(credit.title).location,
     );
     onChanged();
-  }
-
-  Future<void> _quick(BuildContext context) async {
-    final choice = await showPersonQuickSheet(
-      context,
-      source: source,
-      credit: credit,
-      isStale: isStale,
-    );
-    if (!context.mounted) return;
-    switch (choice) {
-      case PersonQuickChoice.open:
-        await _open(context);
-      case PersonQuickChoice.request:
-        await context.push<void>(
-          source.requests.requestRoute(credit.title, is4k: false).location,
-        );
-        onChanged();
-      case null:
-    }
   }
 }
 

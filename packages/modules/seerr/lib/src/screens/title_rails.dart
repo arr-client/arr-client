@@ -14,6 +14,7 @@ import '../routes.dart';
 import 'extras_controllers.dart';
 import 'labels.dart';
 import 'person_photo.dart';
+import 'person_quick_sheet.dart';
 import 'seerr_source.dart';
 import 'title_extras.dart';
 import 'title_parts.dart';
@@ -186,6 +187,14 @@ class _TitleRailState extends ConsumerState<TitleRail> {
                 });
               }
               final entry = items[index];
+              final press = quickLookPress(
+                context,
+                source: source,
+                credit: PersonCredit(title: entry),
+                isStale: failure != null,
+                onOpen: () => _open(entry),
+                onChanged: () => unawaited(_reload()),
+              );
               return PosterCard(
                 key: ValueKey((entry.mediaType, entry.tmdbId)),
                 kind: mediaKindOf(entry.mediaType),
@@ -199,6 +208,8 @@ class _TitleRailState extends ConsumerState<TitleRail> {
                 index: index,
                 count: items.length,
                 onTap: () => unawaited(_open(entry)),
+                onLongPress: press.onLongPress,
+                longPressLabel: press.longPressLabel,
               );
             },
           ),

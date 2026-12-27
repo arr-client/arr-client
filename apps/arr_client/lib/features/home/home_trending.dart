@@ -13,6 +13,7 @@ import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/today.dart';
+import '../discover/discover_quick_press.dart';
 import '../discover/discover_rail_view.dart';
 import '../discover/discover_rails_data.dart';
 
@@ -63,18 +64,37 @@ class HomeTrending extends ConsumerWidget {
     if (titles.isEmpty) return const SizedBox.shrink();
     final now = ref.read(clockProvider)();
     final artwork = active.context.artwork;
+    final stale = rail.staleSince(now);
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: PosterRail(
         title: title,
         note: note,
         itemCount: titles.length,
-        readAt: rail.staleSince(now),
+        readAt: stale,
         withReason: true,
         onSeeAll: () =>
             context.go(destinationLocation(AppDestination.discover)),
         itemBuilder: (context, index, width) {
           final entry = titles[index];
+          final reason = discoverReason(
+            context,
+            entry,
+            upcoming: false,
+            now: now,
+          );
+          final press = discoverQuickPress(
+            context,
+            ref,
+            instanceId: instanceId,
+            title: entry,
+            artwork: artwork,
+            reason: reason,
+            isStale: stale != null,
+            onOpen: () => _open(context, ref, provider, entry),
+            onRequested: () =>
+                ref.read(discoverReloadProvider.notifier).again(),
+          );
           return PosterCard(
             key: ValueKey(('trending', entry.mediaType, entry.tmdbId)),
             kind: entry.mediaType == DiscoveryMediaType.movie
@@ -84,11 +104,13 @@ class HomeTrending extends ConsumerWidget {
             artwork: artwork,
             title: entry.title,
             width: width,
-            reason: discoverReason(context, entry, upcoming: false, now: now),
+            reason: reason,
             rating: entry.rating,
             index: index,
             count: titles.length,
             onTap: () => unawaited(_open(context, ref, provider, entry)),
+            onLongPress: press.onLongPress,
+            longPressLabel: press.longPressLabel,
           );
         },
       ),
