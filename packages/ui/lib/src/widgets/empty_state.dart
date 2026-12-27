@@ -1,7 +1,8 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:ui/ui.dart';
+
+import 'screen_margin.dart';
 
 class EmptyAction {
   const EmptyAction({
@@ -19,6 +20,57 @@ class EmptyAction {
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
+    required this.icon,
+    required this.message,
+    this.note,
+    this.actions = const [],
+    super.key,
+  });
+
+  final IconData icon;
+
+  final String message;
+
+  final String? note;
+
+  final List<EmptyAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final margin = screenMargin(constraints.maxWidth);
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: constraints.maxWidth,
+              minHeight: constraints.maxHeight,
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(margin),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  EmptyStateBody(
+                    icon: icon,
+                    message: message,
+                    note: note,
+                    actions: actions,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class EmptyStateBody extends StatelessWidget {
+  const EmptyStateBody({
     required this.icon,
     required this.message,
     this.note,
@@ -65,42 +117,25 @@ class EmptyState extends StatelessWidget {
       ],
     );
     final buttonsFirst = scale > 1 && actions.isNotEmpty;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final margin = screenMargin(constraints.maxWidth);
-        return SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: constraints.maxWidth,
-              minHeight: constraints.maxHeight,
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(margin),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ExcludeSemantics(
-                    child: Icon(
-                      icon,
-                      size: 48,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  if (buttonsFirst) ...[buttons, const SizedBox(height: 16)],
-                  words,
-                  if (!buttonsFirst && actions.isNotEmpty) ...[
-                    const SizedBox(height: 24),
-                    buttons,
-                  ],
-                ],
-              ),
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Icon(
+            icon,
+            size: 48,
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-        );
-      },
+        ),
+        const SizedBox(height: 16),
+        if (buttonsFirst) ...[buttons, const SizedBox(height: 16)],
+        words,
+        if (!buttonsFirst && actions.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          buttons,
+        ],
+      ],
     );
   }
 

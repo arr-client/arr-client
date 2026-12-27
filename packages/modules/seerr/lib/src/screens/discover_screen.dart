@@ -12,7 +12,6 @@ import '../routes.dart';
 import 'discover_controller.dart';
 import 'discover_grid.dart';
 import 'discover_layout.dart';
-import 'empty_state.dart';
 import 'labels.dart';
 import 'request_look.dart';
 import 'seerr_source.dart';

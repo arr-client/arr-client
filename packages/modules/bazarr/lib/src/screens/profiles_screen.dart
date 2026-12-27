@@ -43,7 +43,10 @@ class ProfilesScreen extends ConsumerWidget {
           state: state,
           onRetry: () => unawaited(controller.reload()),
           isEmpty: (profiles) => profiles.isEmpty,
-          emptyMessage: strings.profilesNone,
+          emptyBuilder: (context, profiles, {required isStale}) => EmptyState(
+            icon: Icons.translate,
+            message: isStale ? strings.profilesNoneStale : strings.profilesNone,
+          ),
           builder: (_, profiles, {required isStale}) =>
               _Profiles(source: source, profiles: profiles),
         ),

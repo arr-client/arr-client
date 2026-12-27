@@ -257,7 +257,7 @@ void main() {
 
     expect(
       find.text(
-        'Bazarr has no language profiles. It searches no title without one.',
+        'No language profiles yet. Bazarr searches no title without one.',
       ),
       findsOneWidget,
     );
