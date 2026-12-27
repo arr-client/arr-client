@@ -29,7 +29,7 @@ class _GapLibrary extends FakeLibrary implements MovieCollectionGaps {
   var reads = 0;
   Completer<void>? readGate;
   final queuedGates = <Completer<void>>[];
-  Object? throws;
+  Error? throws;
 
   @override
   ServiceResult<List<CollectionGap>> unfinishedCollections() async {
