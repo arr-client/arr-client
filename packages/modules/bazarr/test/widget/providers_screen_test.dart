@@ -219,7 +219,9 @@ void main() {
     await _open(tester, _providers, server: _server({'data': <Object?>[]}));
 
     expect(
-      find.text('Bazarr has no subtitle providers turned on.'),
+      find.text(
+        'No subtitle providers are turned on yet. Bazarr finds no subtitles without one.',
+      ),
       findsOneWidget,
     );
   });
@@ -273,7 +275,12 @@ void main() {
       ..routes['GET providers/movies'] = jsonAnswer({'data': <Object?>[]});
     final harness = await _open(tester, _movieSearch, server: server);
 
-    expect(find.text('The providers offered no subtitles.'), findsOneWidget);
+    expect(
+      find.text(
+        'Nothing found. No provider offered a subtitle for this title.',
+      ),
+      findsOneWidget,
+    );
     expect(harness.server.sent, isNot(contains('GET providers')));
 
     await tester.tap(find.text('See the providers'));
