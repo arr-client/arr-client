@@ -146,14 +146,13 @@ void main() {
       (DetailSlotName.castAndTrailer, seriesRef(1)),
       (DetailSlotName.subtitles, seriesRef(1)),
     });
-    expect(
-      screens.slots.map((slot) => slot.name).toList(),
-      containsAllInOrder([
-        DetailSlotName.requestedInSeerr,
-        DetailSlotName.castAndTrailer,
-        DetailSlotName.subtitles,
-      ]),
-    );
+    final names = screens.slots.map((slot) => slot.name).toList();
+    final requested = names.indexOf(DetailSlotName.requestedInSeerr);
+    final cast = names.indexOf(DetailSlotName.castAndTrailer);
+    final subtitles = names.indexOf(DetailSlotName.subtitles);
+    expect(requested, greaterThanOrEqualTo(0));
+    expect(cast, greaterThan(requested));
+    expect(subtitles, greaterThan(cast));
     expect(
       screens.slots
           .where((slot) => slot.name == DetailSlotName.castAndTrailer)

@@ -49,7 +49,7 @@ class _CastSeerr extends FakeSeerr implements TitleCast {
   final answers = <int, Result<TitleCastAndTrailer, ServiceFailure>>{};
   final reads = <DiscoveryRef>[];
   Completer<void>? castGate;
-  Object? castThrows;
+  Error? castThrows;
 
   @override
   ServiceResult<TitleCastAndTrailer> castAndTrailer(DiscoveryRef ref) async {
@@ -687,7 +687,7 @@ void main() {
     expect(find.bySemanticsLabel('Trailer: $_showName'), findsOneWidget);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Trailer: $_showName')),
-      containsSemantics(
+      isSemantics(
         label: 'Trailer: $_showName',
         isButton: true,
         hasTapAction: true,
@@ -780,7 +780,7 @@ void main() {
     expect(find.bySemanticsLabel('Actor 2, as Role 2, 2 of 2'), findsOneWidget);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Actor 1, as Role 1, 1 of 2')),
-      containsSemantics(
+      isSemantics(
         label: 'Actor 1, as Role 1, 1 of 2',
         isButton: true,
         hasTapAction: true,
