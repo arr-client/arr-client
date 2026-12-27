@@ -30,8 +30,17 @@ class _CountingHttp extends HttpOverrides {
 ImageProvider<Object> _unwrap(ImageProvider<Object> provider) =>
     provider is ResizeImage ? _unwrap(provider.imageProvider) : provider;
 
-bool _fromNetwork(Widget widget) =>
-    widget is Image && _unwrap(widget.image) is NetworkImage;
+bool _network(ImageProvider<Object>? provider) =>
+    provider != null && _unwrap(provider) is NetworkImage;
+
+bool _fromNetwork(Widget widget) => switch (widget) {
+  Image() => _network(widget.image),
+  FadeInImage() => _network(widget.image) || _network(widget.placeholder),
+  DecoratedBox(decoration: final BoxDecoration decoration) => _network(
+    decoration.image?.image,
+  ),
+  _ => false,
+};
 
 Answer _page(List<_Map> results) => json({
   'page': 1,

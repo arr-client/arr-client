@@ -347,14 +347,19 @@ class TabHarness {
     double textScale = 1,
     bool trueBlack = false,
     DateTime? now,
+    DateTime Function()? clock,
     List<Override> overrides = const [],
     String at = '/discover',
   }) async {
+    router.go(at);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appServicesProvider.overrideWithValue(app.services),
-          if (now != null) clockProvider.overrideWithValue(() => now),
+          if (clock != null)
+            clockProvider.overrideWithValue(clock)
+          else if (now != null)
+            clockProvider.overrideWithValue(() => now),
           ...overrides,
         ],
         retry: (_, _) => null,
@@ -374,7 +379,6 @@ class TabHarness {
       ),
     );
     await settle(tester);
-    router.go(at);
     await settle(tester);
     await tester.pump(const Duration(milliseconds: 200));
   }

@@ -47,6 +47,7 @@ Future<QuickChoice?> showDiscoverQuickSheet(
   required bool canRequest,
   bool isStale = false,
   PosterChip? held,
+  bool stateKnown = true,
 }) => showModalBottomSheet<QuickChoice>(
   context: context,
   isScrollControlled: true,
@@ -61,6 +62,7 @@ Future<QuickChoice?> showDiscoverQuickSheet(
     canRequest: canRequest,
     isStale: isStale,
     held: held,
+    stateKnown: stateKnown,
   ),
 );
 
@@ -73,6 +75,7 @@ class DiscoverQuickSheet extends ConsumerWidget {
     required this.canRequest,
     this.isStale = false,
     this.held,
+    this.stateKnown = true,
     super.key,
   });
 
@@ -89,6 +92,8 @@ class DiscoverQuickSheet extends ConsumerWidget {
   final bool isStale;
 
   final PosterChip? held;
+
+  final bool stateKnown;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -128,6 +133,10 @@ class DiscoverQuickSheet extends ConsumerWidget {
       (_, TitleStanding.requested) => (
         Icons.hourglass_top,
         strings.discoverRequested,
+      ),
+      (_, null) when !stateKnown => (
+        Icons.help_outline,
+        strings.discoverQuickStateUnknown,
       ),
       (_, null) => (
         Icons.add_circle_outline,

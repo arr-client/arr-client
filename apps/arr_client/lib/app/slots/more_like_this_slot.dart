@@ -76,7 +76,8 @@ class MoreLikeThisSlot extends ConsumerWidget {
     if (provider == null) return const SizedBox.shrink();
     final artwork = scope.instance(read.discoveryId!)?.context.artwork;
     final now = ref.read(clockProvider)();
-    final stamp = read.reading ? null : read.staleSince(now);
+    final old = read.staleSince(now);
+    final stamp = read.reading ? null : old;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(
@@ -106,7 +107,7 @@ class MoreLikeThisSlot extends ConsumerWidget {
                 title: entry,
                 artwork: artwork,
                 reason: reason,
-                isStale: stamp != null,
+                isStale: old != null,
                 held: heldChip,
                 onOpen: () => _open(context, ref, provider, entry, held),
                 onRequested: () => unawaited(notifier.reload()),

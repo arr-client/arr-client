@@ -91,6 +91,7 @@ class DiscoverBecauseRail extends ConsumerWidget {
             artwork: artwork,
             reason: reason,
             isStale: stale != null,
+            stateKnown: false,
             onOpen: () => _open(context, ref, entry),
             onRequested: () =>
                 ref.read(discoverReloadProvider.notifier).again(),

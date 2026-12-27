@@ -11,6 +11,7 @@ import 'package:arr_client/app/slots/detail_slots.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/discover/discover_browse.dart';
 import 'package:arr_client/features/discover/discover_quick_sheet.dart';
+import 'package:arr_client/features/discover/discover_rails_data.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter/semantics.dart';
@@ -24,7 +25,8 @@ import 'package:ui/ui.dart';
 import '../../app/fake_library.dart';
 import '../../app/support.dart';
 import '../../text_fits.dart';
-import '../home/support.dart' show ArtworkSpy;
+import '../home/services_strip_test.dart' show noon;
+import '../home/support.dart' show ArtworkSpy, HomeHarness;
 import 'support.dart' as plain;
 import 'tab_support.dart';
 
@@ -46,8 +48,17 @@ class _CountingHttp extends HttpOverrides {
 ImageProvider<Object> _unwrap(ImageProvider<Object> provider) =>
     provider is ResizeImage ? _unwrap(provider.imageProvider) : provider;
 
-bool _fromNetwork(Widget widget) =>
-    widget is Image && _unwrap(widget.image) is NetworkImage;
+bool _network(ImageProvider<Object>? provider) =>
+    provider != null && _unwrap(provider) is NetworkImage;
+
+bool _fromNetwork(Widget widget) => switch (widget) {
+  Image() => _network(widget.image),
+  FadeInImage() => _network(widget.image) || _network(widget.placeholder),
+  DecoratedBox(decoration: final BoxDecoration decoration) => _network(
+    decoration.image?.image,
+  ),
+  _ => false,
+};
 
 class _Setup {
   const _Setup({
@@ -58,6 +69,7 @@ class _Setup {
     this.permissions,
     this.sessionFailure,
     this.request = true,
+    this.clock,
   });
 
   final Size size;
@@ -67,6 +79,7 @@ class _Setup {
   final Set<ServicePermission>? permissions;
   final ServiceFailure? sessionFailure;
   final bool request;
+  final DateTime Function()? clock;
 }
 
 abstract class _Run {
@@ -93,6 +106,8 @@ class _Place {
     this.start, {
     this.held = false,
     this.overview = false,
+    this.unknown = false,
+    this.asked = true,
   });
 
   final String name;
@@ -102,6 +117,10 @@ class _Place {
   final bool held;
 
   final bool overview;
+
+  final bool unknown;
+
+  final bool asked;
 }
 
 SessionUser _user(Set<ServicePermission>? permissions) => SessionUser(
@@ -220,6 +239,7 @@ Future<_Run> _startBecause(WidgetTester tester, _Setup setup) async {
     now: _noon,
     textScale: setup.scale,
     trueBlack: setup.trueBlack,
+    clock: setup.clock,
     overrides: [spy.override],
   );
   return _TabRun(home, () => library.failure = const Unreachable(), spy);
@@ -254,6 +274,7 @@ Future<_Run> _startDiscover(WidgetTester tester, _Setup setup) async {
     now: _noon,
     textScale: setup.scale,
     trueBlack: setup.trueBlack,
+    clock: setup.clock,
     overrides: [spy.override],
   );
   return _TabRun(
@@ -262,6 +283,146 @@ Future<_Run> _startDiscover(WidgetTester tester, _Setup setup) async {
         home.seerr.pages[DiscoveryCategory.trending] = const Err(Unreachable()),
     spy,
   );
+}
+
+class _HomeSeerrModule extends FakeModule {
+  _HomeSeerrModule(this.seerr)
+    : super(
+        'seerr',
+        offers: const {CapabilityKind.discovery, CapabilityKind.request},
+        category: ModuleCategory.requests,
+        permissions: TabHarness.browsing,
+      );
+
+  final TabSeerr seerr;
+
+  @override
+  T? capability<T extends Capability>(InstanceContext context) {
+    seerr.instanceId = context.instance.id;
+    final Capability? found = switch (T) {
+      const (DiscoveryProvider) => seerr,
+      const (RequestProvider) => seerr,
+      _ => null,
+    };
+    return found as T?;
+  }
+}
+
+class _HomeRun implements _Run {
+  _HomeRun(this.tester, this.home, this.seerr, this.spy, this.semantics);
+
+  final SemanticsHandle semantics;
+  final WidgetTester tester;
+  final HomeHarness home;
+  final TabSeerr seerr;
+
+  @override
+  final ArtworkSpy spy;
+
+  @override
+  GoRouter get router => GoRouter.of(
+    tester.element(find.byType(Navigator, skipOffstage: false).first),
+  );
+
+  @override
+  Finder card(String title) => find
+      .ancestor(
+        of: find.text(title, skipOffstage: false),
+        matching: find.byType(PosterCard, skipOffstage: false),
+      )
+      .first;
+
+  @override
+  Finder get scroller => find
+      .descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+
+  @override
+  int get sessionReads => seerr.sessionReads;
+
+  @override
+  Future<void> reveal(WidgetTester tester, String title) async {
+    for (var drag = 0; drag < 100; drag++) {
+      if (find.text(title).evaluate().isNotEmpty) break;
+      await tester.drag(scroller, const Offset(0, -300));
+      await tester.pump();
+    }
+    await tester.ensureVisible(card(title));
+    await tester.pump();
+  }
+
+  @override
+  Future<void> makeStale(WidgetTester tester) async {
+    seerr.pages[DiscoveryCategory.trending] = const Err(Unreachable());
+    unawaited(
+      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  @override
+  Future<void> stop(WidgetTester tester) async {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 11));
+    await home.app.stop(tester);
+    semantics.dispose();
+  }
+}
+
+Future<_Run> _startHome(WidgetTester tester, _Setup setup) async {
+  final semantics = tester.ensureSemantics();
+  final seerr = TabSeerr()
+    ..sessionUser = _user(setup.permissions)
+    ..sessionFailure = setup.sessionFailure
+    ..pages[DiscoveryCategory.trending] = tabPage([
+      entry(
+        4,
+        _rated,
+        rating: 7.4,
+        poster: 'plain',
+        overview: 'A film about a desert.',
+      ),
+    ]);
+  final module = _HomeSeerrModule(seerr);
+  final home = await HomeHarness.start(
+    tester,
+    now: noon,
+    size: setup.size,
+    offers: const {
+      CapabilityKind.calendar,
+      CapabilityKind.health,
+      CapabilityKind.queue,
+      CapabilityKind.wanted,
+      CapabilityKind.library,
+      CapabilityKind.lookup,
+      CapabilityKind.history,
+    },
+    extra: [module],
+  );
+  home.airing('Films', 'Night Show', DateTime(2026, 11, 26, 20, 30));
+  await home.app.add(module, 'Requests');
+  if (!setup.artwork) {
+    await home.app.services.preferences.setLoadThirdPartyArtwork(false);
+  }
+  final spy = ArtworkSpy();
+  await home.pump(
+    tester,
+    textScale: setup.scale,
+    trueBlack: setup.trueBlack,
+    clock: setup.clock,
+    overrides: [spy.override],
+  );
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 100));
+  final run = _HomeRun(tester, home, seerr, spy, semantics);
+  await run.reveal(tester, _rated);
+  return run;
 }
 
 class _LikeSeerr extends plain.FakeSeerr implements RequestProvider {
@@ -503,7 +664,7 @@ Future<_Run> _startLike(WidgetTester tester, _Setup setup) async {
       overrides: [
         appServicesProvider.overrideWithValue(app.services),
         spy.override,
-        clockProvider.overrideWithValue(() => _noon),
+        clockProvider.overrideWithValue(setup.clock ?? () => _noon),
       ],
       retry: (_, _) => null,
       child: Consumer(
@@ -550,6 +711,13 @@ Finder _openButton() => find
     )
     .first;
 
+Future<void> _rebuild(WidgetTester tester) async {
+  for (final element in tester.allElements) {
+    element.markNeedsBuild();
+  }
+  await tester.pump();
+}
+
 Future<void> _afterSheet(WidgetTester tester) async {
   await settle(tester);
   await tester.pump(const Duration(milliseconds: 400));
@@ -573,7 +741,13 @@ Map<String, int> _actions(WidgetTester tester, String title) {
 
 final _places = [
   _Place('the Discover rails', _startDiscover, overview: true),
-  _Place('the Because you have rail', _startBecause),
+  _Place('the Because you have rail', _startBecause, unknown: true),
+  _Place(
+    'the Home Trending now rail',
+    _startHome,
+    overview: true,
+    asked: false,
+  ),
   _Place(
     'the More like this rail of a title page',
     _startLike,
@@ -602,8 +776,22 @@ void main() {
           place.overview ? findsOneWidget : findsNothing,
         );
         expect(_inSheet(find.byType(ArtworkPoster)), findsOneWidget);
-        expect(_inSheet(find.text('Not requested yet')), findsOneWidget);
-        expect(_inSheet(find.byIcon(Icons.add_circle_outline)), findsOneWidget);
+        expect(
+          _inSheet(find.text('Not requested yet')),
+          place.unknown ? findsNothing : findsOneWidget,
+        );
+        expect(
+          _inSheet(find.text('State not known here')),
+          place.unknown ? findsOneWidget : findsNothing,
+        );
+        expect(
+          _inSheet(find.byIcon(Icons.help_outline)),
+          place.unknown ? findsOneWidget : findsNothing,
+        );
+        expect(
+          _inSheet(find.byIcon(Icons.add_circle_outline)),
+          place.unknown ? findsNothing : findsOneWidget,
+        );
         expect(_request(), findsOneWidget);
         expect(_openText(), findsOneWidget);
         expect(run.sessionReads, 1);
@@ -653,24 +841,29 @@ void main() {
         await run.stop(tester);
       });
 
-      testWidgets('a requested title says so in words and offers no Request', (
-        tester,
-      ) async {
-        final run = await place.start(tester, const _Setup());
+      if (place.asked) {
+        testWidgets(
+          'a requested title says so in words and offers no Request',
+          (tester) async {
+            final run = await place.start(tester, const _Setup());
 
-        await _longPress(tester, run, _asked);
+            await _longPress(tester, run, _asked);
 
-        expect(_inSheet(find.text('Requested')), findsOneWidget);
-        expect(_inSheet(find.byIcon(Icons.hourglass_top)), findsOneWidget);
-        expect(
-          _inSheet(find.text('Already requested. Open the page to follow it.')),
-          findsOneWidget,
+            expect(_inSheet(find.text('Requested')), findsOneWidget);
+            expect(_inSheet(find.byIcon(Icons.hourglass_top)), findsOneWidget);
+            expect(
+              _inSheet(
+                find.text('Already requested. Open the page to follow it.'),
+              ),
+              findsOneWidget,
+            );
+            expect(_request(), findsNothing);
+            expect(_openText(), findsOneWidget);
+            expect(run.sessionReads, 0);
+            await run.stop(tester);
+          },
         );
-        expect(_request(), findsNothing);
-        expect(_openText(), findsOneWidget);
-        expect(run.sessionReads, 0);
-        await run.stop(tester);
-      });
+      }
 
       testWidgets('an account that may not request is offered Open page only', (
         tester,
@@ -735,6 +928,28 @@ void main() {
         await run.stop(tester);
       });
 
+      testWidgets('a shelf is fresh at 15 minutes and old a second later', (
+        tester,
+      ) async {
+        var later = Duration.zero;
+        final run = await place.start(
+          tester,
+          _Setup(clock: () => _noon.add(later)),
+        );
+        expect(_actions(tester, _rated).keys, ['Request']);
+
+        later = discoverRailStale;
+        await _rebuild(tester);
+        await run.reveal(tester, _rated);
+        expect(_actions(tester, _rated).keys, ['Request']);
+
+        later = discoverRailStale + const Duration(seconds: 1);
+        await _rebuild(tester);
+        await run.reveal(tester, _rated);
+        expect(_actions(tester, _rated).keys, ['Quick look']);
+        await run.stop(tester);
+      });
+
       testWidgets('the poster has a screen reader action for the sheet', (
         tester,
       ) async {
@@ -742,7 +957,15 @@ void main() {
 
         final labels = _actions(tester, _rated);
         expect(labels.keys, ['Request']);
-        expect(_actions(tester, _asked).keys, ['Quick look']);
+        if (place.asked) {
+          expect(_actions(tester, _asked).keys, ['Quick look']);
+        } else {
+          await run.makeStale(tester);
+          await run.reveal(tester, _rated);
+          expect(_actions(tester, _rated).keys, ['Quick look']);
+          await run.stop(tester);
+          return;
+        }
         final data = tester
             .getSemantics(find.bySemanticsLabel(RegExp('^$_rated')))
             .getSemanticsData();
@@ -901,6 +1124,33 @@ void main() {
           expect(_inSheet(find.text('Available')), findsOneWidget);
           expect(_inSheet(find.byIcon(Icons.check_circle)), findsOneWidget);
           expect(_request(), findsNothing);
+          await run.stop(tester);
+        });
+
+        testWidgets('an old rail that is being read again does not offer '
+            'Request', (tester) async {
+          var later = Duration.zero;
+          final run = await place.start(
+            tester,
+            _Setup(clock: () => _noon.add(later)),
+          ) as _LikeRun;
+          later = const Duration(minutes: 20);
+          final gate = Completer<void>();
+          run.seerr.gate = gate;
+          await tester.tap(find.byIcon(Icons.refresh));
+          await run.step(tester);
+          await run.toEnd(tester);
+
+          await _longPress(tester, run, _rated);
+
+          expect(_sheet(), findsOneWidget);
+          expect(_request(), findsNothing);
+          expect(
+            _inSheet(find.textContaining('read a while ago')),
+            findsOneWidget,
+          );
+          gate.complete();
+          await run.step(tester);
           await run.stop(tester);
         });
 

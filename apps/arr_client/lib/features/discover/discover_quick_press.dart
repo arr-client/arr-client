@@ -25,6 +25,7 @@ QuickPress discoverQuickPress(
   required VoidCallback onRequested,
   bool isStale = false,
   PosterChip? held,
+  bool stateKnown = true,
 }) {
   final strings = AppLocalizations.of(context);
   final requests = ref
@@ -48,6 +49,7 @@ QuickPress discoverQuickPress(
       canRequest: requests != null,
       isStale: isStale,
       held: held,
+      stateKnown: stateKnown,
     );
     if (!context.mounted) return;
     switch (choice) {
