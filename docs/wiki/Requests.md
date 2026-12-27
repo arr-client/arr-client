@@ -13,7 +13,11 @@ best-effort basis; add them as Seerr (see
   its kind and year (on the upcoming rows, the day it comes out). Tap a poster for its title page, where the
   **Request** button is; **See all** opens the full list of that row. A poster shows a star and the vote average
   out of 10 in a corner (and a screen reader says "Rated 7.2 out of 10") only where people have voted; a title
-  nobody voted on shows nothing, and the title page says the same number under the name. When your profile has
+  nobody voted on shows nothing, and the title page says the same number under the name. Above these rows, when you
+  have asked Seerr for anything, **Ready to watch** shows your own requests that Seerr says are available, and **Your
+  requests** the others (the newest 20 in all, never other people's), each poster saying **Ready**, **Waiting for
+  approval**, **Being added**, **Declined** or another state in words and an icon. A tap opens the title page and
+  **See all** the Requests screen; with no request of yours neither row is there. When your profile has
   a Radarr or a Sonarr, the second row is **Because you have these movies** (or **series**): titles Seerr
   recommends from the titles in your library, the most recommended first, each saying which of yours it follows;
   what you already have is left out, and the row is left out when your library has nothing to base it on. With a
