@@ -154,7 +154,7 @@ void main() {
       ),
     );
 
-    final chip = find.byType(StateCornerChip);
+    final chip = find.byType(CoverStateChip);
     expect(chip, findsOneWidget);
     expect(
       find.descendant(of: chip, matching: find.text('Missing')),
@@ -189,7 +189,7 @@ void main() {
                     child: Align(
                       alignment: AlignmentDirectional.topEnd,
                       child: Builder(
-                        builder: (context) => StateCornerChip(
+                        builder: (context) => CoverStateChip(
                           state: state,
                           word: state.label(AppLocalizations.of(context)),
                           limit: width - 8,
@@ -206,7 +206,7 @@ void main() {
       for (final state in ItemState.values) {
         final chip = find.ancestor(
           of: find.byIcon(state.icon),
-          matching: find.byType(StateCornerChip),
+          matching: find.byType(CoverStateChip),
         );
         expect(chip, findsOneWidget, reason: '$state');
         expect(tester.getSize(chip).width, lessThanOrEqualTo(width - 8));
@@ -226,7 +226,7 @@ void main() {
         );
         expect(
           find.descendant(of: chip, matching: find.byType(Column)),
-          width < StateCornerChip.stackBelow ? findsOneWidget : findsNothing,
+          width < CoverStateChip.stackBelow ? findsOneWidget : findsNothing,
           reason: '$state stacks only on the narrow tile',
         );
       }

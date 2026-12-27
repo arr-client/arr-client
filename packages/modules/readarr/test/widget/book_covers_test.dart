@@ -3,7 +3,6 @@ import 'dart:ui' show SemanticsAction;
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:readarr/src/screens/book_covers.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
@@ -287,9 +286,9 @@ void main() {
         (1, ItemState.downloaded, Icons.check_circle, 'Downloaded'),
         (3, ItemState.missing, Icons.error_outline, 'Missing'),
       ]) {
-        final chip = _inCover(id, find.byType(BookCoverChip));
+        final chip = _inCover(id, find.byType(CoverStateChip));
         expect(chip, findsOneWidget, reason: word);
-        expect(tester.widget<BookCoverChip>(chip).state, state);
+        expect(tester.widget<CoverStateChip>(chip).state, state);
         final glyph = tester.widget<Icon>(
           find.descendant(of: chip, matching: find.byIcon(icon)),
         );
@@ -319,7 +318,7 @@ void main() {
 
       for (final id in [1, 2, 3]) {
         final poster = tester.getRect(_inCover(id, find.byType(ArtworkPoster)));
-        final chip = tester.getRect(_inCover(id, find.byType(BookCoverChip)));
+        final chip = tester.getRect(_inCover(id, find.byType(CoverStateChip)));
         expect(chip.left, closeTo(poster.left + 4, 1), reason: '$id');
         expect(chip.bottom, closeTo(poster.bottom - 4, 1), reason: '$id');
         expect(chip.width, lessThanOrEqualTo(poster.width * 0.6 + 0.5));
@@ -347,10 +346,10 @@ void main() {
         expect(line, below ? findsOneWidget : findsNothing);
         final chip = find.descendant(
           of: tile,
-          matching: find.byType(BookCoverChip),
+          matching: find.byType(CoverStateChip),
         );
-        final word = tester.widget<BookCoverChip>(chip).word;
-        expect(tester.widget<BookCoverChip>(chip).withWord, !below);
+        final word = tester.widget<CoverStateChip>(chip).word;
+        expect(tester.widget<CoverStateChip>(chip).withWord, !below);
         expect(
           find.descendant(of: chip, matching: find.text(word)),
           below ? findsNothing : findsOneWidget,
@@ -632,7 +631,7 @@ void main() {
         findsNothing,
       );
       expect(
-        find.byType(BookCoverChip, skipOffstage: false).evaluate().length,
+        find.byType(CoverStateChip, skipOffstage: false).evaluate().length,
         lessThan(30),
       );
     });
@@ -665,7 +664,7 @@ void main() {
 
           expect(tester.takeException(), isNull);
           expect(_tiles, findsWidgets);
-          for (final element in find.byType(BookCoverChip).evaluate()) {
+          for (final element in find.byType(CoverStateChip).evaluate()) {
             final chip = tester.getRect(
               find.byElementPredicate((e) => e == element),
             );

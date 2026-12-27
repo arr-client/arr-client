@@ -209,8 +209,8 @@ void main() {
         (2, ItemState.downloaded, Icons.check_circle, 'Downloaded'),
         (3, ItemState.missing, Icons.error_outline, 'Missing'),
       ]) {
-        final badge = tester.widget<AlbumStateBadge>(
-          _inCover(id, find.byType(AlbumStateBadge)),
+        final badge = tester.widget<CoverStateChip>(
+          _inCover(id, find.byType(CoverStateChip)),
         );
         expect(badge.state, state, reason: word);
         expect(badge.word, word, reason: word);
@@ -253,9 +253,7 @@ void main() {
 
       for (final id in [1, 2, 3]) {
         final cover = tester.getSize(_inCover(id, find.byType(ArtworkPoster)));
-        final badge = tester.getSize(
-          _inCover(id, find.byType(AlbumStateBadge)),
-        );
+        final badge = tester.getSize(_inCover(id, find.byType(CoverStateChip)));
         expect(badge.width, badge.height, reason: 'album $id');
         expect(
           badge.width * badge.height / (cover.width * cover.height),
@@ -559,7 +557,7 @@ void main() {
       expect(_cover(2), findsOneWidget);
       expect(
         tester
-            .widget<AlbumStateBadge>(_inCover(3, find.byType(AlbumStateBadge)))
+            .widget<CoverStateChip>(_inCover(3, find.byType(CoverStateChip)))
             .state,
         ItemState.missing,
       );
@@ -807,7 +805,7 @@ void main() {
 
             expect(tester.takeException(), isNull);
             final badge = tester.getSize(
-              _inCover(3, find.byType(AlbumStateBadge)),
+              _inCover(3, find.byType(CoverStateChip)),
             );
             final cover = tester.getSize(
               _inCover(3, find.byType(ArtworkPoster)),
