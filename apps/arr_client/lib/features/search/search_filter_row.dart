@@ -46,7 +46,7 @@ class SearchFilterRow extends StatelessWidget {
             for (final filter in SearchFilter.values)
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: constraints.maxWidth - 2 * margin,
+                  maxWidth: (constraints.maxWidth - 2 * margin) * 1.25,
                 ),
                 child: WrappingChip.choice(
                   label: label(filter),
