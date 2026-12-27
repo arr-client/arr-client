@@ -1,6 +1,9 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
@@ -18,6 +21,45 @@ enum PersonQuickChoice { request, open }
 const personQuickPosterWidth = 96.0;
 
 const personQuickButtonHeight = 48.0;
+
+typedef QuickLookPress = ({VoidCallback onLongPress, String longPressLabel});
+
+QuickLookPress quickLookPress(
+  BuildContext context, {
+  required SeerrSource source,
+  required PersonCredit credit,
+  required bool isStale,
+  required Future<void> Function() onOpen,
+  required VoidCallback onChanged,
+}) {
+  final strings = SeerrLocalizations.of(context);
+  Future<void> show() async {
+    final choice = await showPersonQuickSheet(
+      context,
+      source: source,
+      credit: credit,
+      isStale: isStale,
+    );
+    if (!context.mounted) return;
+    switch (choice) {
+      case PersonQuickChoice.open:
+        await onOpen();
+      case PersonQuickChoice.request:
+        await context.push<void>(
+          source.requests.requestRoute(credit.title, is4k: false).location,
+        );
+        onChanged();
+      case null:
+    }
+  }
+
+  return (
+    onLongPress: () => unawaited(show()),
+    longPressLabel: creditLook(strings, credit.title) == null
+        ? strings.personQuickActionRequest
+        : strings.personQuickActionLook,
+  );
+}
 
 Future<PersonQuickChoice?> showPersonQuickSheet(
   BuildContext context, {
