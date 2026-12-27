@@ -81,75 +81,6 @@ class TileFrame extends StatelessWidget {
   }
 }
 
-class StateCornerChip extends StatelessWidget {
-  const StateCornerChip({
-    required this.state,
-    required this.word,
-    required this.limit,
-    super.key,
-  });
-
-  final ItemState state;
-  final String word;
-  final double limit;
-
-  static const stackBelow = 112.0;
-
-  @override
-  Widget build(BuildContext context) {
-    const cinema = CinemaColors.dark;
-    final tone = ItemStateColors.dark.of(state);
-    final stacked = limit + 8 < stackBelow;
-    final style = Theme.of(context).textTheme.labelSmall
-        ?.copyWith(color: cinema.text, letterSpacing: 0);
-    return ExcludeSemantics(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: math.max(limit, 0)),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: cinema.scrim,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-            child: stacked
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(state.icon, size: 14, color: tone.accent),
-                      Text(
-                        word,
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        textScaler: TextScaler.noScaling,
-                        style: style,
-                      ),
-                    ],
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(state.icon, size: 14, color: tone.accent),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          word,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textScaler: TextScaler.noScaling,
-                          style: style,
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class MarkedPoster extends StatelessWidget {
   const MarkedPoster({
     required this.selected,
@@ -211,10 +142,11 @@ class MarkedPoster extends StatelessWidget {
                 spacing: 4,
                 children: [
                   if (state case final state? when word != null)
-                    StateCornerChip(
+                    CoverStateChip(
                       state: state,
                       word: word!,
                       limit: width - 8,
+                      tooltip: false,
                     ),
                   if (news case SeriesNews(hasNew: true, :final newCount))
                     NewMarker(count: newCount),

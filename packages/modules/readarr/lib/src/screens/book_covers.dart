@@ -240,68 +240,6 @@ class _BookCoverGridState extends State<BookCoverGrid> {
 
 enum _CoverAction { monitor, search }
 
-class BookCoverChip extends StatelessWidget {
-  const BookCoverChip({
-    required this.state,
-    required this.word,
-    required this.width,
-    required this.withWord,
-    super.key,
-  });
-
-  final ItemState state;
-
-  final String word;
-
-  final double width;
-
-  final bool withWord;
-
-  static const widthShare = 0.6;
-
-  @override
-  Widget build(BuildContext context) {
-    const cinema = CinemaColors.dark;
-    final tone = ItemStateColors.dark.of(state);
-    final style = Theme.of(context).textTheme.labelSmall
-        ?.copyWith(color: cinema.text, letterSpacing: 0);
-    return Tooltip(
-      message: word,
-      excludeFromSemantics: true,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: width * widthShare),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: cinema.scrim,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(state.stateIcon, size: 14, color: tone.accent),
-                  if (withWord) ...[
-                    const SizedBox(width: 4),
-                    Text(
-                      word,
-                      maxLines: 1,
-                      textScaler: TextScaler.noScaling,
-                      style: style,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class BookCoverTile extends ConsumerStatefulWidget {
   const BookCoverTile({
     required this.sources,
@@ -405,11 +343,12 @@ class _BookCoverTileState extends ConsumerState<BookCoverTile> {
                           PositionedDirectional(
                             start: 4,
                             bottom: 4,
-                            child: BookCoverChip(
+                            child: CoverStateChip(
                               state: book.state,
                               word: stateWord,
-                              width: width,
+                              limit: width * 0.6,
                               withWord: !wordBelow,
+                              fit: CoverStateChipFit.scaleDown,
                             ),
                           ),
                         ],

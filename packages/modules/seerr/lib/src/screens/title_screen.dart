@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/seerr_localizations.dart';
 import '../routes.dart';
+import 'extras_controllers.dart';
 import 'labels.dart';
 import 'manage/manage_rules.dart';
 import 'request_look.dart';
@@ -18,6 +19,7 @@ import 'title_controller.dart';
 import 'title_extras.dart';
 import 'title_facts.dart';
 import 'title_parts.dart';
+import 'title_rails.dart';
 import 'title_standing.dart';
 
 class TitleScreen extends ConsumerWidget {
@@ -31,9 +33,10 @@ class TitleScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = (source, wanted);
     final state = ref.watch(titleProvider(key));
-    Future<void> refresh() {
+    Future<void> refresh() async {
       ref.invalidate(seasonsProvider);
-      return ref.read(titleProvider(key).notifier).refresh();
+      ref.read(railsRefreshProvider(key).notifier).again();
+      await ref.read(titleProvider(key).notifier).refresh();
     }
 
     return Scaffold(
@@ -111,11 +114,6 @@ class _Title extends ConsumerWidget {
     final user = page.user;
     final offer = _offer(ref, is4k: false);
     final offer4k = shows4k(title, user) ? _offer(ref, is4k: true) : null;
-    final castKey = (
-      source,
-      DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId),
-    );
-    final castOpen = ref.watch(castOpenProvider(castKey));
     final picture = page.facts.backdrop;
     final backdrop = picture == null
         ? null
@@ -178,17 +176,10 @@ class _Title extends ConsumerWidget {
             with4k: offer4k != null,
           ),
           TitleExtrasSection(source: source, extras: page.extras),
-          if (page.extras.cast.isNotEmpty) ...[
-            CastHeader(
-              open: castOpen,
-              onToggle: ref.read(castOpenProvider(castKey).notifier).toggle,
-            ),
-            if (castOpen)
-              for (final member in page.extras.cast)
-                CastRow(source: source, member: member),
-          ],
-          TitleShelves(
+          ...titleRails(
+            context,
             source: source,
+            cast: page.extras.cast,
             wanted: DiscoveryRef(
               mediaType: title.mediaType,
               tmdbId: title.tmdbId,
