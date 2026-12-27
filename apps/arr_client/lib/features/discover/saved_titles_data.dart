@@ -68,10 +68,7 @@ class SavedTitlesNotifier extends Notifier<SavedState> {
       }
     });
     ref.onDispose(() => unawaited(changes.cancel()));
-    ref.listen(discoverReloadProvider, (_, _) {
-      clearNotice();
-      unawaited(_load(scope));
-    });
+    ref.listen(discoverReloadProvider, (_, _) => clearNotice());
     unawaited(_load(scope));
     return const SavedState();
   }

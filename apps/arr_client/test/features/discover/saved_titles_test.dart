@@ -435,6 +435,8 @@ void main() {
         ],
         [5],
       );
+      await _pull(tester);
+      expect(find.text(line), findsNothing);
       semantics.dispose();
       await home.stop(tester);
     });
