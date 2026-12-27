@@ -11,6 +11,8 @@ List<ImportedItem> importedItems(
   List<JsonObject> records, {
   required ItemRef? Function(JsonObject record) itemRef,
   required String Function(JsonObject record) title,
+  ItemRef? Function(JsonObject record)? parentRef,
+  String? Function(JsonObject record)? groupTitle,
   List<MediaImage> Function(JsonObject record)? images,
   String eventWord = downloadFolderImported,
   bool Function(DateTime importedAt)? within,
@@ -25,7 +27,9 @@ List<ImportedItem> importedItems(
       id: id,
       item: ImportedItem(
         itemRef: itemRef(record),
+        parentRef: parentRef?.call(record),
         title: title(record),
+        groupTitle: groupTitle?.call(record),
         importedAt: importedAt,
         quality: recordQuality(record['quality']),
         images: images?.call(record) ?? const [],

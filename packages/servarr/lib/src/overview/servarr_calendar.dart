@@ -26,6 +26,7 @@ final class ServarrCalendar implements CalendarProvider {
     required this._importTitle,
     required this._historyQuery,
     this._importImages,
+    this._importGroupTitle,
     this._importEvent = downloadFolderImported,
     this._startOfDay = _localMidnight,
     this._recentReading,
@@ -44,6 +45,7 @@ final class ServarrCalendar implements CalendarProvider {
   final String Function(JsonObject record) _importTitle;
   final Map<String, List<String>> _historyQuery;
   final List<MediaImage> Function(JsonObject record)? _importImages;
+  final String? Function(JsonObject record)? _importGroupTitle;
   final String _importEvent;
   final DateTime Function(int year, int month, int day) _startOfDay;
   final RecentReading? _recentReading;
@@ -173,7 +175,9 @@ final class ServarrCalendar implements CalendarProvider {
   }) => importedItems(
     records,
     itemRef: (record) => _client.refs(record).item,
+    parentRef: (record) => _client.refs(record).parent,
     title: _importTitle,
+    groupTitle: _importGroupTitle,
     images: _importImages,
     eventWord: _importEvent,
     within: within,
