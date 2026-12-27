@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/ui_localizations.dart';
@@ -29,6 +30,8 @@ class PosterCard extends StatelessWidget {
     this.chip,
     this.rating,
     this.onTap,
+    this.onLongPress,
+    this.longPressLabel,
     this.hint,
     this.index,
     this.count,
@@ -55,6 +58,10 @@ class PosterCard extends StatelessWidget {
   final double? rating;
 
   final VoidCallback? onTap;
+
+  final VoidCallback? onLongPress;
+
+  final String? longPressLabel;
 
   final String? hint;
 
@@ -129,9 +136,15 @@ class PosterCard extends StatelessWidget {
         label: _label(context),
         hint: hint,
         onTap: onTap,
+        onLongPress: onLongPress,
+        customSemanticsActions: {
+          if (onLongPress != null && longPressLabel != null)
+            CustomSemanticsAction(label: longPressLabel!): onLongPress!,
+        },
         excludeSemantics: true,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           borderRadius: radius,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

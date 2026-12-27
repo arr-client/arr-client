@@ -344,6 +344,32 @@ void main() {
     );
   });
 
+  testWidgets('builds the More like this slot only near the end', (
+    tester,
+  ) async {
+    final slots = <DetailSlotName>{};
+
+    await pump(
+      tester,
+      Harness(_server()),
+      size: const Size(320, 568),
+      wrap: (child) => DetailSlotScope(
+        builder: (context, slot) {
+          slots.add(slot.name);
+          return const SizedBox.shrink();
+        },
+        child: child,
+      ),
+    );
+
+    expect(slots, isNot(contains(DetailSlotName.moreLikeThis)));
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
+    await tester.pumpAndSettle();
+
+    expect(slots, contains(DetailSlotName.moreLikeThis));
+  });
+
   testWidgets('places its slots with the movie', (tester) async {
     final slots = <DetailSlotName, ItemRef>{};
     final tmdbIds = <DetailSlotName, int?>{};
@@ -365,6 +391,7 @@ void main() {
       DetailSlotName.downloadProgress: movieRef(1),
       DetailSlotName.requestedInSeerr: movieRef(1),
       DetailSlotName.subtitles: movieRef(1),
+      DetailSlotName.moreLikeThis: movieRef(1),
     });
     expect(tmdbIds[DetailSlotName.requestedInSeerr], isNotNull);
   });
