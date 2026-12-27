@@ -127,10 +127,10 @@ class CollectionShelfRail extends ConsumerWidget {
     CollectionGap gap,
   ) async {
     final movie = gap.next;
-    final seerr = provider;
+    final titlePages = provider;
     final router = GoRouter.of(context);
-    if (seerr != null) {
-      final route = seerr.detailRoute(
+    if (titlePages != null) {
+      final route = titlePages.detailRoute(
         DiscoveryTitle(
           tmdbId: movie.tmdbId,
           mediaType: DiscoveryMediaType.movie,
