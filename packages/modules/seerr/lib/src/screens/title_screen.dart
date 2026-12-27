@@ -21,6 +21,7 @@ import 'title_facts.dart';
 import 'title_parts.dart';
 import 'title_rails.dart';
 import 'title_standing.dart';
+import 'title_watch.dart';
 
 class TitleScreen extends ConsumerWidget {
   const TitleScreen({required this.source, required this.wanted, super.key});
@@ -185,6 +186,7 @@ class _Title extends ConsumerWidget {
               tmdbId: title.tmdbId,
             ),
           ),
+          WhereToWatch(source: source, regions: page.facts.watch),
           if (user != null && mayReport(user) && title.mediaId != null) ...[
             const SizedBox(height: 24),
             Align(
