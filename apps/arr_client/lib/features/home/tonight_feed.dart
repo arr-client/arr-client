@@ -22,6 +22,7 @@ import 'dashboard/music_rails_logic.dart';
 import 'home_data.dart';
 import 'home_freshness.dart';
 import 'home_section.dart';
+import 'home_trending.dart';
 import 'library_suggestions.dart';
 import 'quiet_home.dart';
 import 'quiet_service_lines.dart';
@@ -191,6 +192,7 @@ class TonightFeed extends ConsumerWidget {
                       artworkOf: artworkOf,
                       discoverOffered: discoverOffered,
                     ),
+                  const HomeTrending(),
                   Padding(
                     padding: EdgeInsets.only(
                       top: 32,
