@@ -3,6 +3,7 @@ library;
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -125,6 +126,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(seerr.count('detail 50'), 2);
+    await _finish(tester, home);
+  });
+
+  testWidgets('a pull on Home clears the line about a removed poster', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final home = await _open(tester, saved: 2);
+    final node = find.semantics.byPredicate(
+      (node) =>
+          node.label.startsWith('Kept Film 0') &&
+          (node.getSemanticsData().customSemanticsActionIds?.isNotEmpty ??
+              false),
+    );
+    final data = node.evaluate().first.getSemanticsData();
+    final remove = (data.customSemanticsActionIds ?? const <int>[]).firstWhere(
+      (id) => CustomSemanticsAction.getAction(id)!.label == 'Remove from saved',
+    );
+
+    tester.semantics.performAction(
+      node,
+      SemanticsAction.customAction,
+      args: remove,
+    );
+    await tester.pumpAndSettle();
+    const line = 'Kept Film 0 removed from saved.';
+    expect(find.text(line), findsOneWidget);
+
+    unawaited(
+      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(line), findsNothing);
+    expect(find.text('Kept Film 1'), findsWidgets);
+    semantics.dispose();
     await _finish(tester, home);
   });
 

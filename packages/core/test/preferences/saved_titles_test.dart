@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:core/core.dart';
@@ -162,13 +163,85 @@ void main() {
       expect(await work.read(), hasLength(1));
     });
 
-    test('holds twenty at most even when written longer', () async {
+    Future<void> storeRaw(String profile, String filters) => database
+        .into(database.viewPreferences)
+        .insert(
+          ViewPreferencesCompanion.insert(
+            profileId: profile,
+            library: 'saved-titles',
+            layout: 'grid',
+            sort: '{}',
+            filters: filters,
+          ),
+        );
+
+    String thirty() => jsonEncode({
+      'titles': [
+        for (var id = 1; id <= 30; id++)
+          {'service': 's', 'type': 'movie', 'tmdb': id, 'title': 'T $id'},
+      ],
+    });
+
+    test('stores twenty at most even when written longer', () async {
       await addProfile('home');
       await repository.saveSavedTitles('home', [
         for (var id = 1; id <= 30; id++) _title(id),
       ]);
 
-      expect(await repository.savedTitles('home'), hasLength(20));
+      final row = await (database.select(
+        database.viewPreferences,
+      )..where((row) => row.profileId.equals('home'))).getSingle();
+      final stored =
+          (jsonDecode(row.filters) as Map<String, Object?>)['titles']
+              as List<Object?>;
+
+      expect(stored, hasLength(20));
+    });
+
+    test('reads twenty at most from a row stored longer', () async {
+      await addProfile('home');
+      await storeRaw('home', thirty());
+
+      final read = await repository.savedTitles('home');
+
+      expect(read, hasLength(20));
+      expect(read.first.tmdbId, 1);
+    });
+
+    test('lets go of a year or poster of the wrong type, keeps the row', () async {
+      await addProfile('home');
+      await storeRaw(
+        'home',
+        '{"titles":['
+            '{"service":"s","type":"movie","tmdb":1,"title":"A","year":"2024"},'
+            '{"service":"s","type":"movie","tmdb":2,"title":"B","poster":7},'
+            '{"service":"s","type":"movie","tmdb":3,"title":"C","year":2020,'
+            '"poster":"/c.jpg"}]}',
+      );
+
+      final read = await repository.savedTitles('home');
+
+      expect(read.map((title) => title.tmdbId), [1, 2, 3]);
+      expect(read[0].year, isNull);
+      expect(read[1].poster, isNull);
+      expect(read[2].year, 2020);
+      expect(read[2].poster, '/c.jpg');
+    });
+
+    test('removes the list with the profile', () async {
+      await addProfile('home');
+      await addProfile('work');
+      await repository.saveSavedTitles('home', [_title(1)]);
+      await repository.saveSavedTitles('work', [_title(2)]);
+
+      await (database.delete(
+        database.profiles,
+      )..where((row) => row.id.equals('home'))).go();
+
+      expect(await repository.savedTitles('home'), isEmpty);
+      expect(await repository.savedTitles('work'), hasLength(1));
+      final rows = await database.select(database.viewPreferences).get();
+      expect(rows.where((row) => row.profileId == 'home'), isEmpty);
     });
 
     test('lets go of an entry it cannot read and keeps the rest', () async {
@@ -185,6 +258,7 @@ void main() {
                   '{"titles":[{"nonsense":1},{"service":"s","type":"movie",'
                   '"tmdb":5,"title":"Kept"},"x",'
                   '{"service":"s","type":"movie","tmdb":0,"title":"Zero"},'
+                  '{"service":"s","type":"movie","tmdb":-3,"title":"Less"},'
                   '{"service":"s","type":"movie","tmdb":6,"title":"  "},'
                   '{"service":"","type":"movie","tmdb":7,"title":"NoService"},'
                   '{"service":"s","type":"bogus","tmdb":8,"title":"NoType"},'

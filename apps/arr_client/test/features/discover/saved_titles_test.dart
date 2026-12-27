@@ -217,6 +217,27 @@ void main() {
       await home.stop(tester);
     });
 
+    testWidgets('saving a series from the quick sheet keeps it as a series', (
+      tester,
+    ) async {
+      final home = await _open(tester);
+
+      await _longPress(tester, _card('Plain Show'));
+      await _tapSheet(tester, 'Save for later');
+      expect(_sheetButton('Remove from saved'), findsOneWidget);
+      await _closeSheet(tester);
+
+      final profile = await home.app.activeProfile;
+      final kept = await home.app.services.preferences.savedTitles(profile);
+      expect(kept.single.tmdbId, 5);
+      expect(kept.single.mediaType, DiscoveryMediaType.series);
+      await _longPress(tester, _inRail('Plain Show'));
+      await _tapSheet(tester, 'Remove from saved');
+      expect(await home.app.services.preferences.savedTitles(profile), isEmpty);
+      await _closeSheet(tester);
+      await home.stop(tester);
+    });
+
     testWidgets('saving from the quick sheet puts a poster above the shelves '
         'and says so in a live region', (tester) async {
       final semantics = tester.ensureSemantics();

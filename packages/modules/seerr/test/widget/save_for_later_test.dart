@@ -125,6 +125,31 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a series is saved and taken off as a series', (tester) async {
+    final server = FakeSeerr()
+      ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin')))
+      ..set('GET api/v1/user/1/quota', ok(fixture('quota_used')))
+      ..set('GET api/v1/tv/1396', ok(fixture('tv_credits')));
+    final scope = _Scope();
+    await openSeerr(
+      tester,
+      server,
+      at: 'seerr/titles/series/1396',
+      saved: scope,
+    );
+
+    await tapOn(tester, _save());
+
+    expect(scope.saved, hasLength(1));
+    expect(scope.saved.single.mediaType, DiscoveryMediaType.series);
+    expect(scope.saved.single.tmdbId, 1396);
+    expect(_unsave(), findsOneWidget);
+
+    await tapOn(tester, _unsave());
+
+    expect(scope.saved, isEmpty);
+  });
+
   testWidgets('a saved title can be taken off again, and says so', (
     tester,
   ) async {
