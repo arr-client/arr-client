@@ -3,17 +3,23 @@ import 'dart:convert';
 import 'package:core/core.dart';
 
 import '../api/radarr_api.dart';
+import '../models/collection_gaps.dart';
 import '../models/credit_record.dart';
 import '../models/media_file_record.dart';
 import '../models/movie_record.dart';
 import '../movie_route.dart';
+import 'collections.dart';
 import 'library_ordering.dart';
 import 'manage.dart';
 import 'queued_movies.dart';
 
 final class RadarrLibraryAdapter
     with RadarrLibraryWrites
-    implements LibraryOrdering, RenameGated, MovieCollectionsEntry {
+    implements
+        LibraryOrdering,
+        RenameGated,
+        MovieCollectionsEntry,
+        MovieCollectionGaps {
   RadarrLibraryAdapter(this._api, this._context);
 
   final RadarrApi _api;
@@ -160,6 +166,13 @@ final class RadarrLibraryAdapter
   ServiceResult<List<Credit>> credits(ItemRef ref) async =>
       switch (await _api.credits(ref.remoteId)) {
         Ok(:final value) => _decode(() => value.map(readCredit).toList()),
+        Err(:final error) => Err(error),
+      };
+
+  @override
+  ServiceResult<List<CollectionGap>> unfinishedCollections() async =>
+      switch (await RadarrCollections(_api).collections()) {
+        Ok(:final value) => Ok(collectionGaps(value)),
         Err(:final error) => Err(error),
       };
 

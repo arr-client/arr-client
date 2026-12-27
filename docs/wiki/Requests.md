@@ -16,7 +16,11 @@ best-effort basis; add them as Seerr (see
   nobody voted on shows nothing, and the title page says the same number under the name. When your profile has
   a Radarr or a Sonarr, the second row is **Because you have these movies** (or **series**): titles Seerr
   recommends from the titles in your library, the most recommended first, each saying which of yours it follows;
-  what you already have is left out, and the row is left out when your library has nothing to base it on. Below the rows are tiles for movie genres,
+  what you already have is left out, and the row is left out when your library has nothing to base it on. With a
+  Radarr, the row after it is **Finish the collection**: one poster for each film collection of which your Radarr
+  holds some films but not all (the fullest collection first, at most 20), showing the earliest film you lack
+  with "Part of Alien collection, 2 of 5 held"; a film not out yet says **Not released yet** and its year, and
+  a tap opens its Seerr page. The row is left out when no collection is part held. Below the rows are tiles for movie genres,
   series genres, studios and networks; a tile opens the list of that genre, studio or network. While a row is
   read for the first time grey blocks stand in for the posters and the row says it is loading; a row that cannot
   be read says so with **Retry** and the other rows stay; a row that was read before and fails again keeps its
