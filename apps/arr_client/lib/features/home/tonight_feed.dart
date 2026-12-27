@@ -19,6 +19,7 @@ import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
 import 'dashboard/music_rails.dart';
 import 'dashboard/music_rails_logic.dart';
+import 'explore_chips.dart';
 import 'home_data.dart';
 import 'home_freshness.dart';
 import 'home_section.dart';
@@ -205,6 +206,7 @@ class TonightFeed extends ConsumerWidget {
                       discoverOffered: discoverOffered,
                     ),
                   const HomeTrending(),
+                  const HomeExplore(),
                   Padding(
                     padding: EdgeInsets.only(
                       top: 32,
