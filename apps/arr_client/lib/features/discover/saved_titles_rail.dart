@@ -10,7 +10,6 @@ import 'package:ui/ui.dart';
 
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
-import '../calendar/today.dart';
 import 'discover_quick_sheet.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
@@ -64,7 +63,6 @@ class SavedTitlesRail extends ConsumerWidget {
           ? const SizedBox.shrink()
           : Padding(padding: const EdgeInsets.only(top: 16), child: noticeLine);
     }
-    final now = ref.read(clockProvider)();
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(
@@ -86,7 +84,6 @@ class SavedTitlesRail extends ConsumerWidget {
                 width: width,
                 provider: provider,
                 artwork: active.context.artwork,
-                now: now,
               );
             },
           ),
@@ -105,7 +102,6 @@ class _SavedTile extends ConsumerWidget {
     required this.width,
     required this.provider,
     required this.artwork,
-    required this.now,
     super.key,
   });
 
@@ -121,15 +117,12 @@ class _SavedTile extends ConsumerWidget {
 
   final ArtworkLoader? artwork;
 
-  final DateTime now;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final standing = ref.watch(
+    final read = ref.watch(
       savedStandingProvider((saved.serviceId, saved.mediaType, saved.tmdbId)),
     );
-    final read = standing.title;
     final entry = read ?? skeletonOf(saved);
     final movie = saved.mediaType == DiscoveryMediaType.movie;
     final kind = movie ? strings.discoverKindMovie : strings.discoverKindSeries;

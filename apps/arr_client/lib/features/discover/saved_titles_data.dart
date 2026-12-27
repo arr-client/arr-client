@@ -6,7 +6,6 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
-import '../calendar/today.dart';
 import 'discover_rails_data.dart';
 
 enum SavedNoticeKind { saved, removed, failed }
@@ -151,44 +150,14 @@ typedef SavedStandingKey = (
   int tmdbId,
 );
 
-final class SavedStanding {
-  const SavedStanding({
-    this.title,
-    this.readAt,
-    this.reading = false,
-    this.failure,
-  });
-
-  final DiscoveryTitle? title;
-
-  final DateTime? readAt;
-
-  final bool reading;
-
-  final ServiceFailure? failure;
-
-  SavedStanding loading() =>
-      SavedStanding(title: title, readAt: readAt, reading: true);
-
-  SavedStanding failed(ServiceFailure failure) =>
-      SavedStanding(title: title, readAt: readAt, failure: failure);
-
-  DateTime? staleSince(DateTime now) {
-    final at = readAt;
-    if (title == null || at == null) return null;
-    if (failure != null || now.difference(at) > discoverRailStale) return at;
-    return null;
-  }
-}
-
 final savedStandingProvider =
     NotifierProvider.family<
       SavedStandingNotifier,
-      SavedStanding,
+      DiscoveryTitle?,
       SavedStandingKey
     >(SavedStandingNotifier.new);
 
-class SavedStandingNotifier extends Notifier<SavedStanding> {
+class SavedStandingNotifier extends Notifier<DiscoveryTitle?> {
   SavedStandingNotifier(this.key);
 
   final SavedStandingKey key;
@@ -196,39 +165,29 @@ class SavedStandingNotifier extends Notifier<SavedStanding> {
   var _round = 0;
 
   @override
-  SavedStanding build() {
+  DiscoveryTitle? build() {
     ref.listen(discoverReloadProvider, (_, _) => unawaited(reload()));
     Future.microtask(reload);
-    return const SavedStanding(reading: true);
+    return null;
   }
 
   Future<void> reload() async {
     if (!ref.mounted) return;
     final round = ++_round;
-    state = state.loading();
     final provider = ref
         .read(scopeProvider)
         ?.instance(key.$1)
         ?.capability(CapabilityKind.discovery);
-    if (provider == null) {
-      state = state.failed(const NotFound());
-      return;
-    }
+    if (provider == null) return;
     Result<DiscoveryTitle, ServiceFailure> answer;
     try {
       answer = await provider.detail(
         DiscoveryRef(mediaType: key.$2, tmdbId: key.$3),
       );
     } on Object {
-      answer = const Err(MalformedResponse());
+      return;
     }
     if (!ref.mounted || round != _round) return;
-    state = switch (answer) {
-      Ok(:final value) => SavedStanding(
-        title: value,
-        readAt: ref.read(clockProvider)(),
-      ),
-      Err(:final error) => state.failed(error),
-    };
+    if (answer case Ok(:final value)) state = value;
   }
 }
