@@ -124,9 +124,10 @@ class FakeSeerr implements DiscoveryProvider {
   }) async {
     asked.add('similar ${ref.tmdbId}');
     similarRefs.add(ref);
+    final answer = similars[ref.tmdbId] ?? pageOf(const []);
     await gate?.future;
     if (similarThrows case final error?) throw error;
-    return similars[ref.tmdbId] ?? pageOf(const []);
+    return answer;
   }
 
   @override

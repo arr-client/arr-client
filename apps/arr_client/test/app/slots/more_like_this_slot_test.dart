@@ -7,6 +7,7 @@ import 'package:arr_client/app/navigation/router.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/app/slots/detail_refresh.dart';
 import 'package:arr_client/app/slots/detail_slots.dart';
+import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -121,7 +122,16 @@ DiscoveryTitle _like(
   availability: availability,
   availability4k: Availability.unknown,
   requestStatus: requested,
+  rating: 7.5,
 );
+
+bool _fetchesFromNetwork(Image image) {
+  var provider = image.image;
+  while (provider is ResizeImage) {
+    provider = provider.imageProvider;
+  }
+  return provider is NetworkImage;
+}
 
 Movie _held(String filmsId, int remoteId, String name, int tmdb) => Movie(
   ref: ItemRef(instanceId: filmsId, kind: MediaKind.movie, remoteId: remoteId),
@@ -133,8 +143,16 @@ Movie _held(String filmsId, int remoteId, String name, int tmdb) => Movie(
 );
 
 class _Run {
-  _Run(this.app, this.seerr, this.router, this.spy, this.filmsId);
+  _Run(
+    this.app,
+    this.seerr,
+    this.router,
+    this.spy,
+    this.filmsId,
+    this.seerrModule,
+  );
 
+  final FakeModule seerrModule;
   final TestApp app;
   final FakeSeerr seerr;
   final GoRouter router;
@@ -148,6 +166,7 @@ Future<_Run> _start(
   bool artwork = false,
   double scale = 1,
   Size size = const Size(400, 800),
+  DateTime Function()? clock,
   void Function(FakeSeerr seerr, FakeLibrary library, String filmsId)? setUp,
 }) async {
   useScreenSize(tester, size.width, size.height);
@@ -175,6 +194,7 @@ Future<_Run> _start(
       overrides: [
         appServicesProvider.overrideWithValue(app.services),
         spy.override,
+        if (clock != null) clockProvider.overrideWithValue(clock),
       ],
       retry: (_, _) => null,
       child: Consumer(
@@ -196,7 +216,7 @@ Future<_Run> _start(
   );
   await settle(tester);
   await _step(tester);
-  return _Run(app, seerr, router, spy, filmsId);
+  return _Run(app, seerr, router, spy, filmsId, seerrModule);
 }
 
 Future<void> _stop(WidgetTester tester, _Run run) async {
@@ -525,6 +545,13 @@ void main() {
 
     expect(find.text('Alpha'), findsWidgets);
     expect(run.spy.served, isEmpty);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Image && _fetchesFromNetwork(widget),
+        skipOffstage: false,
+      ),
+      findsNothing,
+    );
     await _stop(tester, run);
   });
 
@@ -558,9 +585,258 @@ void main() {
     await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
     await _toEnd(tester);
 
-    expect(find.bySemanticsLabel(RegExp('^Beta, Requested')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Gamma')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('^Beta, Requested.*1 of 2')),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp(r'^Gamma.*2 of 2')), findsOneWidget);
     semantics.dispose();
+    await _stop(tester, run);
+  });
+
+  testWidgets('each poster shows its year and rating', (tester) async {
+    final run = await _start(
+      tester,
+      setUp: (seerr, _, _) => seerr.similars[603] = pageOf([_like(1, 'Alpha')]),
+    );
+
+    await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+    await _toEnd(tester);
+
+    expect(_card(tester, 'Alpha').reason, '2020');
+    expect(_card(tester, 'Alpha').rating, 7.5);
+    await _stop(tester, run);
+  });
+
+  testWidgets('keeps twenty titles of a longer list', (tester) async {
+    final run = await _start(
+      tester,
+      setUp: (seerr, _, _) => seerr.similars[603] = pageOf([
+        for (var id = 1; id <= 25; id++) _like(id, 'Title $id'),
+      ]),
+    );
+
+    await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+    await _toEnd(tester);
+
+    expect(_card(tester, 'Title 1').count, 20);
+    final rail = find.descendant(
+      of: find.byType(PosterRail),
+      matching: find.byType(Scrollable),
+    );
+    await tester.drag(rail.first, const Offset(-20000, 0));
+    await _step(tester);
+    expect(find.text('Title 20'), findsWidgets);
+    expect(find.text('Title 21'), findsNothing);
+    await _stop(tester, run);
+  });
+
+  testWidgets('a held series wears its state, opens its page and is drawn as '
+      'a series', (tester) async {
+    final run = await _start(
+      tester,
+      setUp: (seerr, library, filmsId) {
+        library.items = [show(filmsId, 52, 'Alpha', tmdb: 1)];
+        seerr.similars[1399] = pageOf([
+          _like(1, 'Alpha', type: DiscoveryMediaType.series),
+          _like(2, 'Beta', type: DiscoveryMediaType.series),
+        ]);
+      },
+    );
+
+    await _open(tester, run, MediaKind.series, 5, tmdb: 1399);
+    await _toEnd(tester);
+
+    expect(_card(tester, 'Alpha').chip?.label, 'Downloaded');
+    expect(_card(tester, 'Alpha').kind, MediaKind.series);
+    expect(_card(tester, 'Beta').chip, isNull);
+    expect(_card(tester, 'Beta').kind, MediaKind.series);
+
+    await tester.tap(find.text('Alpha').first);
+    await _step(tester);
+    expect(find.text('Library page 52'), findsOneWidget);
+    await _stop(tester, run);
+  });
+
+  testWidgets('a title of the other kind with the same TMDB id is not the '
+      'title itself', (tester) async {
+    final run = await _start(
+      tester,
+      setUp: (seerr, _, _) => seerr.similars[1399] = pageOf([
+        _like(1399, 'Itself', type: DiscoveryMediaType.series),
+        _like(1399, 'Namesake'),
+      ]),
+    );
+
+    await _open(tester, run, MediaKind.series, 5, tmdb: 1399);
+    await _toEnd(tester);
+
+    expect(find.text('Itself'), findsNothing);
+    expect(find.text('Namesake'), findsWidgets);
+    expect(_card(tester, 'Namesake').kind, MediaKind.movie);
+    await _stop(tester, run);
+  });
+
+  testWidgets('a movie page does not mistake a held series for a held '
+      'movie', (tester) async {
+    final run = await _start(
+      tester,
+      setUp: (seerr, library, filmsId) {
+        library.items = [show(filmsId, 52, 'Alpha', tmdb: 1)];
+        seerr.similars[603] = pageOf([_like(1, 'Alpha')]);
+      },
+    );
+
+    await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+    await _toEnd(tester);
+
+    expect(_card(tester, 'Alpha').chip, isNull);
+    await _stop(tester, run);
+  });
+
+  testWidgets('an old successful read says when it was read', (tester) async {
+    final base = DateTime(2026, 12, 26, 12);
+    var calls = 0;
+    final gate = Completer<void>();
+    final run = await _start(
+      tester,
+      clock: () => base.add(Duration(minutes: calls++ == 0 ? 0 : 20)),
+      setUp: (seerr, _, _) {
+        seerr.gate = gate;
+        seerr.similars[603] = pageOf([_like(1, 'Alpha')]);
+      },
+    );
+
+    await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+    await _toEnd(tester);
+    calls = 0;
+    gate.complete();
+    await _step(tester);
+
+    expect(find.text('Alpha'), findsWidgets);
+    expect(find.textContaining('Read at'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    await _stop(tester, run);
+  });
+
+  testWidgets('a fresh successful read carries no stamp', (tester) async {
+    final run = await _start(
+      tester,
+      clock: () => DateTime(2026, 12, 26, 12),
+      setUp: (seerr, _, _) => seerr.similars[603] = pageOf([_like(1, 'Alpha')]),
+    );
+
+    await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+    await _toEnd(tester);
+
+    expect(find.text('Alpha'), findsWidgets);
+    expect(find.textContaining('Read at'), findsNothing);
+    await _stop(tester, run);
+  });
+
+  testWidgets('reads again when the profile changes', (tester) async {
+    final run = await _start(
+      tester,
+      setUp: (seerr, _, _) => seerr.similars[603] = pageOf([_like(1, 'Alpha')]),
+    );
+
+    await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+    await _toEnd(tester);
+    expect(run.seerr.count('similar 603'), 1);
+
+    await run.app.add(run.seerrModule, 'Second Seerr');
+    await _step(tester);
+    await _step(tester);
+
+    expect(run.seerr.count('similar 603'), greaterThan(1));
+    await _stop(tester, run);
+  });
+
+  testWidgets('a slow failed read that ends after a newer one does not mark '
+      'it failed', (tester) async {
+    final slow = Completer<void>();
+    final run = await _start(
+      tester,
+      setUp: (seerr, _, _) {
+        seerr.gate = slow;
+        seerr.similars[603] = const Err(ServerError(statusCode: 500));
+      },
+    );
+
+    await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+    await _toEnd(tester);
+    run.seerr.gate = null;
+    run.seerr.similars[603] = pageOf([_like(2, 'Fresh')]);
+    await tester.tap(find.byIcon(Icons.refresh));
+    await _step(tester);
+    await _toEnd(tester);
+    expect(find.text('Fresh'), findsWidgets);
+
+    slow.complete();
+    await _step(tester);
+    await _toEnd(tester);
+
+    expect(find.text('Fresh'), findsWidgets);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.textContaining('Read at'), findsNothing);
+    await _stop(tester, run);
+  });
+
+  testWidgets('a read slow in the library that ends after a newer one does '
+      'not replace it', (tester) async {
+    final slow = Completer<void>();
+    late FakeLibrary shelf;
+    final run = await _start(
+      tester,
+      setUp: (seerr, library, _) {
+        shelf = library..gate = slow;
+        seerr.similars[603] = pageOf([_like(1, 'Old')]);
+      },
+    );
+
+    await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+    await _toEnd(tester);
+    shelf.gate = null;
+    run.seerr.similars[603] = pageOf([_like(2, 'Fresh')]);
+    await tester.tap(find.byIcon(Icons.refresh));
+    await _step(tester);
+    await _toEnd(tester);
+    expect(find.text('Fresh'), findsWidgets);
+
+    slow.complete();
+    await _step(tester);
+
+    expect(find.text('Fresh'), findsWidgets);
+    expect(find.text('Old'), findsNothing);
+    await _stop(tester, run);
+  });
+
+  testWidgets('a slow read that ends after a newer one does not replace it', (
+    tester,
+  ) async {
+    final slow = Completer<void>();
+    final run = await _start(
+      tester,
+      setUp: (seerr, _, _) {
+        seerr.gate = slow;
+        seerr.similars[603] = pageOf([_like(1, 'Old')]);
+      },
+    );
+
+    await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+    await _toEnd(tester);
+    run.seerr.gate = null;
+    run.seerr.similars[603] = pageOf([_like(2, 'Fresh')]);
+    await tester.tap(find.byIcon(Icons.refresh));
+    await _step(tester);
+    await _toEnd(tester);
+    expect(find.text('Fresh'), findsWidgets);
+
+    slow.complete();
+    await _step(tester);
+
+    expect(find.text('Fresh'), findsWidgets);
+    expect(find.text('Old'), findsNothing);
     await _stop(tester, run);
   });
 
