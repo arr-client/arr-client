@@ -4,6 +4,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:core/core.dart';
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor;
+import 'package:drift/native.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -55,6 +58,22 @@ void _expectWhole(Finder text) {
       isFalse,
       reason: '"${paragraph.text.toPlainText()}" is cut off by a line limit',
     );
+  }
+}
+
+class _Writes extends QueryInterceptor {
+  var failing = false;
+
+  @override
+  Future<int> runInsert(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
+    if (failing && statement.contains('view_preferences')) {
+      throw StateError('unwritable');
+    }
+    return executor.runInsert(statement, args);
   }
 }
 
@@ -265,6 +284,34 @@ void main() {
       expect(find.text(line), findsNothing);
       final profile = await home.app.activeProfile;
       expect(await home.app.services.preferences.savedTitles(profile), isEmpty);
+      semantics.dispose();
+      await home.stop(tester);
+    });
+
+    testWidgets('says so when the list cannot be written, and stays as it '
+        'was', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final writes = _Writes();
+      final home = await TabHarness.start(
+        tester,
+        seed: _seed,
+        database: NativeDatabase.memory().interceptWith(writes),
+      );
+      await home.pump(tester, now: _noon);
+
+      writes.failing = true;
+      await _longPress(tester, _card('Plain Film'));
+      await _tapSheet(tester, 'Save for later');
+
+      const line = 'Could not keep this on the device. Try again.';
+      expect(find.text(line), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text(line)),
+        isSemantics(label: line, isLiveRegion: true),
+      );
+      expect(_sheetButton('Save for later'), findsOneWidget);
+      await _closeSheet(tester);
+      expect(find.text('Saved for later'), findsNothing);
       semantics.dispose();
       await home.stop(tester);
     });

@@ -8,6 +8,7 @@ import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -318,6 +319,7 @@ class TabHarness {
     void Function(TabSeerr seerr)? seed,
     List<TabLibrary> libraries = const [],
     List<FakeModule> extra = const [],
+    QueryExecutor? database,
   }) async {
     tester.view
       ..physicalSize = size
@@ -345,6 +347,7 @@ class TabHarness {
     final app = await TestApp.start(
       tester,
       modules: [module, for (final (_, held) in held) held, ...extra],
+      database: database,
     );
     final id = await app.add(module, 'Seerr');
     final libraryIds = {
