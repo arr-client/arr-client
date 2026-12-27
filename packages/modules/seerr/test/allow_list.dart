@@ -38,6 +38,10 @@ final _positiveNumber = RegExp(r'^[1-9][0-9]{0,5}$');
 
 bool _isPositiveNumber(String value) => _positiveNumber.hasMatch(value);
 
+final _day = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+bool _isDay(String value) => _day.hasMatch(value);
+
 final allowList = AllowList([
   AllowedRequest.read('imageproxy/**'),
   _read('auth/me'),
@@ -49,7 +53,23 @@ final allowList = AllowList([
   ),
   _read('settings/public'),
   _read('search', query: {'query': _text, ..._page}),
-  _read('discover/{trending|movies|tv}', query: _page),
+  _read('discover/trending', query: _page),
+  _read(
+    'discover/{movies|tv}',
+    query: {
+      ..._page,
+      'sortBy': ParamRule.only({
+        'vote_average.desc',
+        'primary_release_date.desc',
+        'first_air_date.desc',
+      }, required: false),
+      'voteCountGte': ParamRule.matching(_isPositiveNumber, required: false),
+      'primaryReleaseDateGte': ParamRule.matching(_isDay, required: false),
+      'primaryReleaseDateLte': ParamRule.matching(_isDay, required: false),
+      'firstAirDateGte': ParamRule.matching(_isDay, required: false),
+      'firstAirDateLte': ParamRule.matching(_isDay, required: false),
+    },
+  ),
   _read('discover/{movies|tv}/upcoming', query: _page),
   _read('genres/{movie|tv}'),
   _read('discover/{movies|tv}/genre/{id}', query: _page),
