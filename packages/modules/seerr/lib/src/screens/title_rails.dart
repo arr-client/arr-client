@@ -115,6 +115,14 @@ class TitleRail extends ConsumerStatefulWidget {
 class _TitleRailState extends ConsumerState<TitleRail> {
   var _askedAt = -1;
 
+  Future<void> _open(DiscoveryTitle entry) async {
+    await context.push<void>(
+      widget.source.discovery.detailRoute(entry).location,
+    );
+    if (!mounted) return;
+    await ref.read(shelfProvider(widget.shelf).notifier).refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final source = widget.source;
@@ -123,6 +131,10 @@ class _TitleRailState extends ConsumerState<TitleRail> {
     final strings = SeerrLocalizations.of(context);
     final state = ref.watch(shelfProvider(shelf));
     final controller = ref.read(shelfProvider(shelf).notifier);
+    ref.listen(
+      railsRefreshProvider((shelf.$1, shelf.$2)),
+      (_, _) => unawaited(controller.refresh()),
+    );
     final items = state.items;
     final failure = state.failure;
     void retry() => unawaited(controller.refresh());
@@ -147,16 +159,19 @@ class _TitleRailState extends ConsumerState<TitleRail> {
       content = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (failure != null)
+            _Quiet(
+              message: strings.railStale(heading),
+              onRetry: retry,
+              retryLabel: strings.railRetry(heading),
+            ),
           PosterRail(
             title: heading,
             itemCount: items.length,
             withReason: true,
             itemBuilder: (context, index, width) {
               if (index >= items.length - TitleRail.nearEnd &&
-                  items.length != _askedAt &&
-                  state.hasMore &&
-                  !state.loadingMore &&
-                  state.moreFailure == null) {
+                  items.length != _askedAt) {
                 _askedAt = items.length;
                 scheduleMicrotask(controller.more);
               }
@@ -173,11 +188,7 @@ class _TitleRailState extends ConsumerState<TitleRail> {
                 rating: entry.rating,
                 index: index,
                 count: items.length,
-                onTap: () => unawaited(
-                  context.push<void>(
-                    source.discovery.detailRoute(entry).location,
-                  ),
-                ),
+                onTap: () => unawaited(_open(entry)),
               );
             },
           ),

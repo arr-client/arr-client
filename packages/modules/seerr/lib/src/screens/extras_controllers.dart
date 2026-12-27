@@ -108,6 +108,22 @@ final class CollectionController extends ReadController<TitleCollection> {
 
 enum ShelfKind { similar, recommended }
 
+typedef RailsKey = (SeerrSource, DiscoveryRef);
+
+final railsRefreshProvider = NotifierProvider.autoDispose
+    .family<RailsRefresh, int, RailsKey>(RailsRefresh.new);
+
+final class RailsRefresh extends Notifier<int> {
+  RailsRefresh(this.key);
+
+  final RailsKey key;
+
+  @override
+  int build() => 0;
+
+  void again() => state++;
+}
+
 typedef ShelfKey = (SeerrSource, DiscoveryRef, ShelfKind);
 
 final class ShelfState {

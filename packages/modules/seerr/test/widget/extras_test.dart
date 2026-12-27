@@ -79,6 +79,12 @@ Future<GoRouter> _open(
   trueBlack: trueBlack,
 );
 
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await settle(tester);
+  await tapOn(tester, finder);
+}
+
 Finder _poster(String title) => find.byWidgetPredicate(
   (widget) => widget is PosterCard && widget.title == title,
 );

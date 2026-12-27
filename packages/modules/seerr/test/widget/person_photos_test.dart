@@ -238,7 +238,17 @@ void main() {
         final film = recorded('movie_credits', product);
         final people = _distinct(film);
         expect(people.length, greaterThan(5));
-        for (final member in people.take(3)) {
+        final at = tester.getCenter(_tile(people.first['name']! as String));
+        for (final member in people) {
+          for (
+            var step = 0;
+            step < 60 &&
+                find.text(member['name']! as String).evaluate().isEmpty;
+            step++
+          ) {
+            await tester.dragFrom(at, const Offset(-300, 0));
+            await tester.pump();
+          }
           final image = _imageIn(_tile(member['name']! as String));
           expect(image, findsOneWidget);
           expect(
@@ -562,6 +572,30 @@ void main() {
     expect(find.text(last), findsOneWidget);
     expect(loader.headshots.length, greaterThan(first));
     expect(loader.headshots.length, lessThanOrEqualTo(41));
+  });
+
+  testWidgets('the cast asks for nothing until its rail comes near', (
+    tester,
+  ) async {
+    final loader = _Loader();
+    await _open(
+      tester,
+      _server(Product.seerr),
+      artwork: loader,
+      size: const Size(400, 400),
+      textScale: 3,
+    );
+
+    final film = recorded('movie_credits');
+    expect(
+      {for (final image in loader.headshots) '${image.remoteUrl}'}
+          .difference({_tmdb('w185', _director(film)['profilePath'])}),
+      isEmpty,
+    );
+
+    await _openCast(tester);
+
+    expect(loader.headshots.length, greaterThan(1));
   });
 
   testWidgets('the photo is a round poster-wide picture above the name and '

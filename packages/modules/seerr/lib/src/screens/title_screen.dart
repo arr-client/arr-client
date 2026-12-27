@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 
 import '../l10n/generated/seerr_localizations.dart';
 import '../routes.dart';
+import 'extras_controllers.dart';
 import 'labels.dart';
 import 'manage/manage_rules.dart';
 import 'request_look.dart';
@@ -32,9 +33,10 @@ class TitleScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = (source, wanted);
     final state = ref.watch(titleProvider(key));
-    Future<void> refresh() {
+    Future<void> refresh() async {
       ref.invalidate(seasonsProvider);
-      return ref.read(titleProvider(key).notifier).refresh();
+      ref.read(railsRefreshProvider(key).notifier).again();
+      await ref.read(titleProvider(key).notifier).refresh();
     }
 
     return Scaffold(

@@ -138,6 +138,8 @@
   "@railReadingMore": {"description": "Shown under a rail while its next page is read."},
   "railFailed": "{title} could not be read. {reason}",
   "@railFailed": {"description": "A rail on the title page could not be read.", "placeholders": {"title": {"type": "String"}, "reason": {"type": "String"}}},
+  "railStale": "Showing {title} as it was last read. Reading it again failed.",
+  "@railStale": {"description": "A rail shows its earlier titles because reading it again failed.", "placeholders": {"title": {"type": "String"}}},
   "railMoreFailed": "More titles could not be read. {reason}",
   "@railMoreFailed": {"description": "The next page of a rail could not be read.", "placeholders": {"reason": {"type": "String"}}},
   "railRetry": "Retry {title}",

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:seerr/src/screens/title_rails.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
@@ -71,19 +73,20 @@ _Map _standing(_Map result, {int? status, int? requestStatus}) => {
   },
 };
 
-Future<void> _open(
+Future<GoRouter> _open(
   WidgetTester tester,
   FakeSeerr server, {
+  String at = _movie,
   Size size = const Size(400, 3000),
   double textScale = 1,
   Brightness brightness = Brightness.light,
   bool trueBlack = false,
   ArtworkLoader? artwork,
-}) async {
-  await openSeerr(
+}) {
+  return openSeerr(
     tester,
     server,
-    at: _movie,
+    at: at,
     size: size,
     textScale: textScale,
     brightness: brightness,
@@ -97,6 +100,36 @@ Finder _card(String title) => find.byWidgetPredicate(
 );
 
 String _titleOf(_Map result) => result['title']! as String;
+
+ImageProvider<Object> _unwrap(ImageProvider<Object> provider) =>
+    provider is ResizeImage ? _unwrap(provider.imageProvider) : provider;
+
+List<ImageProvider<Object>> _providers(WidgetTester tester) => [
+  for (final element in find.byType(Image).evaluate())
+    _unwrap((element.widget as Image).image),
+];
+
+HeldServer _held() => HeldServer()
+  ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin')))
+  ..set('GET api/v1/user/1/quota', ok(fixture('quota_used')))
+  ..set('GET api/v1/settings/public', ok(fixture('settings_public')))
+  ..set('GET api/v1/movie/155', ok(fixture('movie_credits')))
+  ..set('GET api/v1/movie/155/similar', ok(fixture('similar_movie')))
+  ..set(
+    'GET api/v1/movie/155/recommendations',
+    ok(fixture('recommendations_movie')),
+  );
+
+Finder _refreshButton() => find.byIcon(Icons.refresh);
+
+Future<void> _pull(WidgetTester tester) async {
+  expect(find.byType(RefreshIndicator), findsOneWidget);
+  unawaited(
+    tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh(),
+  );
+}
+
+Future<void> _press(WidgetTester tester) => tester.tap(_refreshButton());
 
 void main() {
   group('the standing chip of a poster', () {
@@ -232,6 +265,9 @@ void main() {
       await _open(tester, server, artwork: loader);
 
       expect(loader.asked, isEmpty);
+      expect(find.byType(Image), findsNothing);
+      expect(_providers(tester).whereType<NetworkImage>(), isEmpty);
+      expect(find.byType(CastRail), findsOneWidget);
       expect(find.byType(PosterCard), findsWidgets);
       expect(find.text(_titleOf(results('similar_movie').first)), findsWidgets);
       for (final request in server.requests) {
@@ -277,6 +313,7 @@ void main() {
     });
 
     testWidgets('say a failed read in words and retry it once', (tester) async {
+      final semantics = tester.ensureSemantics();
       final server = _server(similar: answered(500, '{"message":"x"}'));
       await _open(tester, server);
 
@@ -284,6 +321,14 @@ void main() {
         find.textContaining('More like this could not be read.'),
         findsOneWidget,
       );
+      expect(
+        tester
+            .getSemantics(find.text('More like this'))
+            .flagsCollection
+            .isHeader,
+        isTrue,
+      );
+      semantics.dispose();
       final retry = find.text('Retry');
       expect(retry, findsOneWidget);
       expect(
@@ -323,6 +368,17 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Retry'), findsOneWidget);
+      expect(
+        tester
+            .getSize(
+              find.ancestor(
+                of: find.text('Retry'),
+                matching: find.byType(TextButton),
+              ),
+            )
+            .height,
+        greaterThanOrEqualTo(48),
+      );
 
       server.set(
         'GET api/v1/movie/155/similar',
@@ -351,6 +407,217 @@ void main() {
       }
 
       expect(server.reads('movie/155/similar'), hasLength(1));
+    });
+
+    testWidgets('say a page is being read, as a live region', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final first = results('similar_movie');
+      final server = _held()
+        ..set('GET api/v1/movie/155/similar', _page(first, pages: 3));
+      await _open(tester, server);
+      final rail = tester.getCenter(_card(_titleOf(first.first)));
+      server.held['GET api/v1/movie/155/similar'] = Completer<void>();
+
+      for (
+        var step = 0;
+        step < 12 && find.text('Reading more titles').evaluate().isEmpty;
+        step++
+      ) {
+        await tester.dragFrom(rail, const Offset(-700, 0));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      expect(find.text('Reading more titles'), findsOneWidget);
+      expect(
+        tester
+            .getSemantics(find.text('Reading more titles'))
+            .flagsCollection
+            .isLiveRegion,
+        isTrue,
+      );
+      server.held['GET api/v1/movie/155/similar']!.complete();
+      await settle(tester);
+      expect(find.text('Reading more titles'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('show the rating of each poster', (tester) async {
+      await _open(tester, _server());
+
+      final first = results('similar_movie').first;
+      expect(first['voteAverage'], isNotNull);
+      expect(
+        find.descendant(
+          of: _card(_titleOf(first)),
+          matching: find.byIcon(Icons.star),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('read a series page as series', (tester) async {
+      final server = FakeSeerr()
+        ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin')))
+        ..set('GET api/v1/user/1/quota', ok(fixture('quota_used')))
+        ..set('GET api/v1/settings/public', ok(fixture('settings_public')))
+        ..set('GET api/v1/tv/1396', ok(fixture('tv_credits')))
+        ..set('GET api/v1/tv/1396/similar', ok(fixture('similar_tv')));
+      final router = await _open(
+        tester,
+        server,
+        at: 'seerr/titles/series/1396',
+      );
+      final first = results('similar_tv').first;
+      final name = first['name']! as String;
+
+      final card = _card(name);
+      expect(card, findsOneWidget);
+      expect(tester.widget<PosterCard>(card).kind, MediaKind.series);
+      expect(
+        find.descendant(of: card, matching: find.textContaining('Series')),
+        findsWidgets,
+      );
+
+      await tapOn(tester, card);
+
+      expect(
+        router.state.uri.path,
+        '/instances/i1/seerr/titles/series/${first['id']}',
+      );
+    });
+
+    testWidgets('a rail is read again when a poster page is left', (
+      tester,
+    ) async {
+      final server = _server();
+      final router = await _open(tester, server);
+      expect(server.reads('movie/155/similar'), hasLength(1));
+      final first = results('similar_movie').first;
+
+      await tapOn(tester, _card(_titleOf(first)));
+      expect(server.reads('movie/155/similar'), hasLength(1));
+      router.pop();
+      await settle(tester);
+
+      expect(server.reads('movie/155/similar'), hasLength(2));
+      expect(_card(_titleOf(first)), findsOneWidget);
+    });
+
+    for (final (how, refresh)
+        in <(String, Future<void> Function(WidgetTester))>[
+          ('the refresh button', _press),
+          ('pulling down', _pull),
+        ]) {
+      testWidgets('$how reads the rails again and keeps the posters', (
+        tester,
+      ) async {
+        final server = _held();
+        await _open(tester, server);
+        final first = results('similar_movie').first;
+        expect(server.reads('movie/155/similar'), hasLength(1));
+        expect(server.reads('movie/155/recommendations'), hasLength(1));
+        server.held['GET api/v1/movie/155/similar'] = Completer<void>();
+
+        await refresh(tester);
+        await tester.pump(const Duration(milliseconds: 600));
+
+        expect(server.reads('movie/155/similar'), hasLength(2));
+        expect(server.reads('movie/155/recommendations'), hasLength(2));
+        expect(_card(_titleOf(first)), findsOneWidget);
+        expect(find.bySemanticsLabel('Reading More like this'), findsNothing);
+        server.held['GET api/v1/movie/155/similar']!.complete();
+        await settle(tester);
+        expect(_card(_titleOf(first)), findsOneWidget);
+      });
+
+      testWidgets('$how says an older rail is shown when reading fails', (
+        tester,
+      ) async {
+        final server = _held();
+        await _open(tester, server);
+        final first = results('similar_movie').first;
+        const stale =
+            'Showing More like this as it was last read. Reading it again failed.';
+        expect(find.text(stale), findsNothing);
+        server.set(
+          'GET api/v1/movie/155/similar',
+          answered(500, '{"message":"x"}'),
+        );
+
+        await refresh(tester);
+        await settle(tester);
+
+        expect(find.text(stale), findsOneWidget);
+        expect(_card(_titleOf(first)), findsOneWidget);
+        final retry = find.descendant(
+          of: find
+              .ancestor(of: find.text(stale), matching: find.byType(Column))
+              .first,
+          matching: find.text('Retry'),
+        );
+        expect(
+          tester
+              .getSize(
+                find.ancestor(of: retry, matching: find.byType(TextButton)),
+              )
+              .height,
+          greaterThanOrEqualTo(48),
+        );
+        server.set(
+          'GET api/v1/movie/155/similar',
+          ok(fixture('similar_movie')),
+        );
+        await tapOn(tester, retry);
+        expect(find.text(stale), findsNothing);
+        expect(_card(_titleOf(first)), findsOneWidget);
+      });
+    }
+
+    testWidgets('leave out the cast rail when there is no cast', (
+      tester,
+    ) async {
+      final movie = recorded('movie_credits');
+      final credits = movie['credits']! as _Map;
+      final server = _server()
+        ..set(
+          'GET api/v1/movie/155',
+          json({
+            ...movie,
+            'credits': {...credits, 'cast': <Object?>[]},
+          }),
+        );
+      await _open(tester, server);
+
+      expect(find.byType(CastRail), findsNothing);
+      expect(find.text('Cast'), findsNothing);
+      expect(find.text('More like this'), findsOneWidget);
+    });
+
+    testWidgets('See all lists every member of the cast', (tester) async {
+      await _open(tester, _server());
+      final credits = recorded('movie_credits')['credits']! as _Map;
+      final cast = (credits['cast']! as List<Object?>).take(40).toList();
+      final last = (cast.last! as _Map)['name']! as String;
+      expect(cast.length, greaterThan(3));
+
+      await tapOn(tester, find.text('See all'));
+
+      expect(
+        tester.widget<CastListScreen>(find.byType(CastListScreen)).cast,
+        hasLength(cast.length),
+      );
+      await tester.scrollUntilVisible(
+        find.descendant(
+          of: find.byType(CastListScreen),
+          matching: find.text(last),
+        ),
+        300,
+        maxScrolls: 200,
+        scrollable: find.descendant(
+          of: find.byType(CastListScreen),
+          matching: find.byType(Scrollable),
+        ),
+      );
     });
   });
 
