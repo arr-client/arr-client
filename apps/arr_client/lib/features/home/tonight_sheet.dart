@@ -1,20 +1,33 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../calendar/service_answer.dart';
+import '../calendar/today.dart';
+import 'library_suggestions.dart';
 import 'tonight_pick.dart';
 
 typedef TonightArtwork = ArtworkLoader? Function(String instanceId);
+
+enum TonightSource { fresh, library }
+
+const tonightLibraryPage = 4;
 
 Future<void> showTonightSheet(
   BuildContext context, {
   required List<TonightPick> picks,
   required TonightArtwork artworkOf,
   required void Function(TonightPick pick) onOpen,
+  required int seed,
+  TonightSource source = TonightSource.fresh,
   VoidCallback? onDiscover,
+  VoidCallback? onLibrary,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -22,7 +35,9 @@ Future<void> showTonightSheet(
   showDragHandle: true,
   builder: (context) => TonightSheet(
     picks: picks,
+    source: source,
     artworkOf: artworkOf,
+    seed: seed,
     onOpen: (pick) {
       Navigator.of(context).pop();
       onOpen(pick);
@@ -33,31 +48,47 @@ Future<void> showTonightSheet(
             Navigator.of(context).pop();
             onDiscover();
           },
+    onLibrary: onLibrary == null
+        ? null
+        : () {
+            Navigator.of(context).pop();
+            onLibrary();
+          },
   ),
 );
 
-class TonightSheet extends StatefulWidget {
+class TonightSheet extends ConsumerStatefulWidget {
   const TonightSheet({
     required this.picks,
     required this.artworkOf,
     required this.onOpen,
+    required this.seed,
+    this.source = TonightSource.fresh,
     this.onDiscover,
+    this.onLibrary,
     super.key,
   });
 
   final List<TonightPick> picks;
 
+  final TonightSource source;
+
   final TonightArtwork artworkOf;
 
   final void Function(TonightPick pick) onOpen;
 
+  final int seed;
+
   final VoidCallback? onDiscover;
 
+  final VoidCallback? onLibrary;
+
   @override
-  State<TonightSheet> createState() => _TonightSheetState();
+  ConsumerState<TonightSheet> createState() => _TonightSheetState();
 }
 
-class _TonightSheetState extends State<TonightSheet> {
+class _TonightSheetState extends ConsumerState<TonightSheet> {
+  late var _source = widget.source;
   var _kind = TonightKind.all;
   var _availableOnly = true;
   var _step = 0;
@@ -68,6 +99,44 @@ class _TonightSheetState extends State<TonightSheet> {
     _step = 0;
   });
 
+  @override
+  void initState() {
+    super.initState();
+    if (_source == TonightSource.library) scheduleMicrotask(_reread);
+  }
+
+  void _reread() {
+    if (mounted && ref.read(libraryHeldProvider.exists)) {
+      unawaited(ref.read(libraryHeldProvider.notifier).reload());
+    }
+  }
+
+  void _choose(TonightSource source) {
+    if (source == TonightSource.library) _reread();
+    setState(() {
+      _source = source;
+      _step = 0;
+      if (source == TonightSource.library &&
+          (_kind == TonightKind.music || _kind == TonightKind.books)) {
+        _kind = TonightKind.all;
+      }
+    });
+  }
+
+  TonightPick _pickOf(LibraryCandidate candidate, DateTime now) {
+    final item = candidate.item;
+    return TonightPick(
+      instanceId: candidate.instanceId,
+      itemRef: item.ref,
+      title: item.title,
+      images: item.images,
+      reason: TonightReason.addedDaysAgo,
+      available: true,
+      fromImport: false,
+      days: libraryAddedDaysAgo(item, now) ?? 0,
+    );
+  }
+
   String _kindLabel(AppLocalizations strings, TonightKind kind) =>
       switch (kind) {
         TonightKind.all => strings.tonightKindAll,
@@ -77,9 +146,13 @@ class _TonightSheetState extends State<TonightSheet> {
         TonightKind.books => strings.tonightKindBooks,
       };
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
+  String _sourceLabel(AppLocalizations strings, TonightSource source) =>
+      switch (source) {
+        TonightSource.fresh => strings.tonightSourceNew,
+        TonightSource.library => strings.tonightSourceLibrary,
+      };
+
+  List<Widget> _fresh(AppLocalizations strings) {
     final shown = tonightFiltered(
       widget.picks,
       kind: _kind,
@@ -87,6 +160,161 @@ class _TonightSheetState extends State<TonightSheet> {
     );
     final suggestions = tonightSuggestions(shown, step: _step);
     final filtered = _kind != TonightKind.all || _availableOnly;
+    return [
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(strings.tonightDownloadedOnly),
+        value: _availableOnly,
+        onChanged: (value) => setState(() {
+          _availableOnly = value;
+          _step = 0;
+        }),
+      ),
+      const SizedBox(height: 8),
+      if (suggestions.isEmpty)
+        _Empty(
+          onClear: filtered ? _clear : null,
+          onDiscover: widget.onDiscover,
+          onLibrary: () {
+            _kind = TonightKind.all;
+            _choose(TonightSource.library);
+          },
+        )
+      else ...[
+        for (final (index, pick) in suggestions.indexed)
+          _Suggestion(
+            key: ValueKey(('pick', pick.instanceId, pick.itemRef)),
+            pick: pick,
+            artwork: widget.artworkOf(pick.instanceId),
+            lead: index == 0,
+            onTap: () => widget.onOpen(pick),
+          ),
+        if (shown.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: FilledButton.tonal(
+              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => setState(() => _step++),
+              child: Text(strings.tonightSomethingElse),
+            ),
+          ),
+      ],
+    ];
+  }
+
+  List<Widget> _library(AppLocalizations strings) {
+    final answers = ref.watch(libraryHeldProvider);
+    final now = ref.read(clockProvider)();
+    final saved = <LibraryCandidate>[];
+    final readAts = <DateTime>[];
+    ServiceFailure? failure;
+    var reading = false;
+    for (final answer in answers ?? const <ServiceAnswer<SavedItem>>[]) {
+      final value = answer.value;
+      if (value == null) {
+        if (answer.loading) reading = true;
+        failure ??= answer.failure;
+        continue;
+      }
+      failure ??= answer.failure;
+      for (final entry in value) {
+        saved.add((instanceId: answer.instanceId, item: entry.item));
+        readAts.add(entry.readAt);
+      }
+    }
+    void retry() => unawaited(ref.read(libraryHeldProvider.notifier).reload());
+    if (saved.isEmpty) {
+      if (reading) return [_Reading(label: strings.tonightLibraryReading)];
+      if (failure != null) {
+        return [
+          QuietReadFailure(
+            failure: failure,
+            heading: strings.tonightLibraryReadLine,
+            onRetry: retry,
+          ),
+        ];
+      }
+      return [
+        _LibraryEmpty(
+          title: strings.tonightLibrarySavedTitle,
+          body: strings.tonightLibrarySavedBody,
+          onLibrary: widget.onLibrary,
+          onClear: null,
+        ),
+      ];
+    }
+    final held = tonightLibrary(saved, seed: widget.seed, kind: _kind);
+    final shown = tonightSuggestions(
+      held,
+      step: _step * tonightLibraryPage,
+      limit: tonightLibraryPage,
+    );
+    final oldest = readAts.reduce((a, b) => a.isBefore(b) ? a : b);
+    final stale = now.difference(oldest) > librarySuggestionStale;
+    if (shown.isEmpty) {
+      return [
+        _LibraryEmpty(
+          title: strings.tonightLibraryNoneTitle,
+          body: strings.tonightLibraryNoneBody,
+          onLibrary: null,
+          onClear: _kind == TonightKind.all ? null : _clear,
+        ),
+      ];
+    }
+    return [
+      if (failure != null)
+        QuietReadFailure(
+          failure: failure,
+          heading: strings.tonightLibraryReadLine,
+          onRetry: retry,
+        ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Semantics(
+          liveRegion: true,
+          container: true,
+          child: Text(
+            strings.tonightLibraryCount(shown.length, held.length),
+            style: CinemaText.reason(context),
+          ),
+        ),
+      ),
+      for (final (index, candidate) in shown.indexed)
+        _LibraryRow(
+          key: ValueKey(('library', candidate.instanceId, candidate.item.ref)),
+          item: candidate.item,
+          days: libraryAddedDaysAgo(candidate.item, now),
+          artwork: widget.artworkOf(candidate.instanceId),
+          lead: index == 0,
+          onTap: () => widget.onOpen(_pickOf(candidate, now)),
+        ),
+      if (held.length > tonightLibraryPage)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: FilledButton.tonal(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              tapTargetSize: MaterialTapTargetSize.padded,
+            ),
+            onPressed: () => setState(() => _step++),
+            child: Text(strings.tonightSomethingElse),
+          ),
+        ),
+      if (stale || failure != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: ReadStamp(readAt: oldest, now: now),
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final library = _source == TonightSource.library;
+    final kinds = library
+        ? const [TonightKind.all, TonightKind.movies, TonightKind.series]
+        : TonightKind.values;
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.fromSTEB(
         PosterRail.margin,
@@ -109,9 +337,28 @@ class _TonightSheetState extends State<TonightSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final kind in TonightKind.values)
+              for (final source in TonightSource.values)
                 ChoiceChip(
-                  label: Text(_kindLabel(strings, kind)),
+                  key: ValueKey(('source', source)),
+                  label: Text(_sourceLabel(strings, source)),
+                  selected: _source == source,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: (_) => _choose(source),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final kind in kinds)
+                ChoiceChip(
+                  label: Text(
+                    library && kind == TonightKind.all
+                        ? strings.tonightKindBoth
+                        : _kindLabel(strings, kind),
+                  ),
                   selected: _kind == kind,
                   onSelected: (_) => setState(() {
                     _kind = kind;
@@ -120,42 +367,199 @@ class _TonightSheetState extends State<TonightSheet> {
                 ),
             ],
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(strings.tonightDownloadedOnly),
-            value: _availableOnly,
-            onChanged: (value) => setState(() {
-              _availableOnly = value;
-              _step = 0;
-            }),
+          ...library ? _library(strings) : _fresh(strings),
+        ],
+      ),
+    );
+  }
+}
+
+class TonightLibraryButton extends StatelessWidget {
+  const TonightLibraryButton({required this.onPressed, super.key});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(
+      PosterRail.margin - 8,
+      8,
+      PosterRail.margin,
+      0,
+    ),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+        onPressed: onPressed,
+        child: Text(AppLocalizations.of(context).homePickFromLibrary),
+      ),
+    ),
+  );
+}
+
+class _Reading extends StatelessWidget {
+  const _Reading({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 16),
+    child: Semantics(
+      liveRegion: true,
+      container: true,
+      child: Text(label, style: CinemaText.reason(context)),
+    ),
+  );
+}
+
+class _LibraryRow extends StatelessWidget {
+  const _LibraryRow({
+    required this.item,
+    required this.days,
+    required this.artwork,
+    required this.lead,
+    required this.onTap,
+    super.key,
+  });
+
+  final LibraryItem item;
+
+  final int? days;
+
+  final ArtworkLoader? artwork;
+
+  final bool lead;
+
+  final VoidCallback onTap;
+
+  static const _poster = 56.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final added = days;
+    final reason = added == null
+        ? strings.tonightLibraryHeld
+        : added == 0
+        ? strings.tonightLibraryAddedToday
+        : strings.tonightLibraryAddedDays(added);
+    final year = item.year;
+    final label = [item.title, ?year?.toString(), reason].join(', ');
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: _poster,
+                  height: _poster * 1.5,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: ArtworkPoster(
+                      kind: item.ref.kind,
+                      images: item.images,
+                      artwork: artwork,
+                      width: _poster,
+                      title: item.title,
+                      typographic: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        style: lead
+                            ? Theme.of(context).textTheme.titleMedium
+                            : CinemaText.cardTitle(context),
+                      ),
+                      if (year != null)
+                        Text('$year', style: CinemaText.reason(context)),
+                      Text(reason, style: CinemaText.reason(context)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LibraryEmpty extends StatelessWidget {
+  const _LibraryEmpty({
+    required this.title,
+    required this.body,
+    required this.onLibrary,
+    required this.onClear,
+  });
+
+  final String title;
+
+  final String body;
+
+  final VoidCallback? onLibrary;
+
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(title, style: CinemaText.railHeading(context)),
           ),
           const SizedBox(height: 8),
-          if (suggestions.isEmpty)
-            _Empty(
-              onClear: filtered ? _clear : null,
-              onDiscover: widget.onDiscover,
-            )
-          else ...[
-            for (final (index, pick) in suggestions.indexed)
-              _Suggestion(
-                key: ValueKey(('pick', pick.instanceId, pick.itemRef)),
-                pick: pick,
-                artwork: widget.artworkOf(pick.instanceId),
-                lead: index == 0,
-                onTap: () => widget.onOpen(pick),
-              ),
-            if (shown.length > 1)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: FilledButton.tonal(
-                  style: FilledButton.styleFrom(
+          Text(body, style: CinemaText.reason(context)),
+          Wrap(
+            spacing: 8,
+            children: [
+              if (onLibrary != null)
+                TextButton(
+                  style: TextButton.styleFrom(
                     minimumSize: const Size(48, 48),
+                    tapTargetSize: MaterialTapTargetSize.padded,
                   ),
-                  onPressed: () => setState(() => _step++),
-                  child: Text(strings.tonightSomethingElse),
+                  onPressed: onLibrary,
+                  child: Text(strings.tonightOpenLibrary),
                 ),
-              ),
-          ],
+              if (onClear != null)
+                TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  onPressed: onClear,
+                  child: Text(strings.tonightKindBoth),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -260,11 +664,17 @@ class _Suggestion extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.onClear, required this.onDiscover});
+  const _Empty({
+    required this.onClear,
+    required this.onDiscover,
+    required this.onLibrary,
+  });
 
   final VoidCallback? onClear;
 
   final VoidCallback? onDiscover;
+
+  final VoidCallback onLibrary;
 
   @override
   Widget build(BuildContext context) {
@@ -281,9 +691,20 @@ class _Empty extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(strings.tonightEmptyBody, style: CinemaText.reason(context)),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            FilledButton.tonal(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              onPressed: onLibrary,
+              child: Text(strings.tonightSourceLibrary),
+            ),
             if (onClear != null)
               TextButton(
                 style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
