@@ -591,6 +591,82 @@ void main() {
     });
   });
 
+  group('search layout', () {
+    openInMemory();
+
+    test('is unset until a layout is chosen', () async {
+      await addProfile('home');
+      expect(await repository.searchLayout('home'), isNull);
+
+      await repository.saveSearchLayout('home', LibraryLayout.grid);
+      expect(await repository.searchLayout('home'), LibraryLayout.grid);
+
+      await repository.saveSearchLayout('home', LibraryLayout.list);
+      expect(await repository.searchLayout('home'), LibraryLayout.list);
+    });
+
+    test('is kept for each profile and goes with it', () async {
+      await addProfile('home');
+      await addProfile('work');
+      await repository.saveSearchLayout('home', LibraryLayout.grid);
+
+      expect(await repository.searchLayout('work'), isNull);
+      await (database.delete(
+        database.profiles,
+      )..where((row) => row.id.equals('home'))).go();
+      expect(await repository.searchLayout('home'), isNull);
+    });
+
+    test('does not change the discover layout or a library', () async {
+      await addProfile('home');
+      await repository.saveSearchLayout('home', LibraryLayout.grid);
+
+      expect(await repository.discoverLayout('home'), LibraryLayout.list);
+      expect(
+        (await repository.view('home', MediaKind.movie)).layout,
+        LibraryLayout.grid,
+      );
+      await repository.saveDiscoverLayout('home', LibraryLayout.list);
+      expect(await repository.searchLayout('home'), LibraryLayout.grid);
+    });
+
+    test('is copied with the views of a profile', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveSearchLayout('home', LibraryLayout.list);
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {},
+      );
+
+      expect(await repository.searchLayout('copy'), LibraryLayout.list);
+    });
+
+    test('turns an overview into the list', () async {
+      await addProfile('home');
+      await repository.saveSearchLayout('home', LibraryLayout.overview);
+      expect(await repository.searchLayout('home'), LibraryLayout.list);
+    });
+
+    test('reads a stored overview as the list', () async {
+      await addProfile('home');
+      await database
+          .into(database.viewPreferences)
+          .insert(
+            ViewPreferencesCompanion.insert(
+              profileId: 'home',
+              library: 'search-layout',
+              layout: LibraryLayout.overview.name,
+              sort: '{}',
+              filters: '{}',
+            ),
+          );
+      expect(await repository.searchLayout('home'), LibraryLayout.list);
+    });
+  });
+
   group('calendar view', () {
     openInMemory();
 

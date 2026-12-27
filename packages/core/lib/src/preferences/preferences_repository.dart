@@ -30,6 +30,7 @@ class PreferencesRepository {
   static const _queueLibrary = 'queue';
   static const _episodeColumnsLibrary = 'episode-columns';
   static const _discoverLibrary = 'discover';
+  static const _searchLayoutLibrary = 'search-layout';
 
   static const _albumsLayoutLibrary = 'albums-layout';
 
@@ -369,6 +370,35 @@ class PreferencesRepository {
 
   DiscoverLayoutScope discoverLayoutScope(String profileId) =>
       _ProfileDiscoverLayout(this, profileId);
+
+  Future<LibraryLayout?> searchLayout(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_searchLayoutLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return null;
+    return _view(row).layout == LibraryLayout.grid
+        ? LibraryLayout.grid
+        : LibraryLayout.list;
+  }
+
+  Future<void> saveSearchLayout(String profileId, LibraryLayout layout) =>
+      _database
+          .into(_database.viewPreferences)
+          .insertOnConflictUpdate(
+            _row(
+              profileId,
+              _searchLayoutLibrary,
+              LibraryView(
+                layout: layout == LibraryLayout.grid
+                    ? layout
+                    : LibraryLayout.list,
+              ),
+            ),
+          );
 
   Future<CoversLayout> albumsLayout(String profileId) => _coversLayout(
     profileId,

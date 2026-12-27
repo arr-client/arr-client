@@ -15,11 +15,11 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 
 | Status | Rows |
 |---|---|
-| Done | 65 |
+| Done | 66 |
 | Partial | 5 |
 | Missing | 0 |
 | Out of scope | 17 |
-| Total | 87 |
+| Total | 88 |
 
 Left, in order of priority:
 
@@ -161,6 +161,7 @@ Left, in order of priority:
 
 | Seerr feature | What the app does | Status | Our refs | Story | Note |
 |---|---|---|---|---|---|
+| Search results as a poster wall with the request state in a corner | A Seerr title among the search results is a poster with the corner word and icon Available, Partly available, Requested or Request (In library or Add when a library service also has it), read from the title the search already holds. A filter chip row (All, Not in your library, In your library) counts the tab; a title Seerr says is available counts as in the library. The row version with its Request button is unchanged. | Done | `apps/arr_client/lib/features/search/search_wall.dart`, `search_standing.dart`, `search_filter_row.dart`, `search_layout.dart`; `apps/arr_client/test/features/search/search_wall_test.dart`, `search_standing_test.dart`; `docs/decisions/2026-12-27-search-poster-wall-and-filter.md` | #936 | The wall reads the state of a title as the search first got it and does not read each title again, so a request made a moment ago shows after the next search; the list row still reads it. A long press does what a tap does: the quick sheet is not on the search poster. Widget tests on a fake provider only; nothing on a phone or with TalkBack. The release check **Search results as a poster wall (#936)** is unticked. |
 | Request from the app-wide search | A result from Seerr shows its status and Request. | Done | `apps/arr_client/lib/features/search/search_request_status.dart`; `search_requests.dart` | none | |
 | Discover and Request from the Sonarr and Radarr pages | Offered when the profile has a Seerr; the Request button opens the Seerr request form and sends nothing itself. | Done | `docs/decisions/2026-12-05-the-sonarr-page-offers-discover-shows-only.md`; `2026-12-06-discover-for-movies-354-item-14-is.md`; `apps/arr_client/lib/features/discover/discover_data.dart` | none | |
 | A Sonarr series or Radarr movie says whether it was requested in Seerr | When the profile has a Seerr and Sonarr or Radarr gives the TMDB id, one read of the Seerr title when the page opens (and on refresh) fills the line "Requested in Seerr by (name)" with the state as word, icon and colour of the shared palette; tap opens the Seerr title page; an account that cannot see other requests sees only its own; no line without a request, a TMDB id or a Seerr; "Seerr could not be read" (orange) with Retry when the read fails; with several Seerr the first that knows the title, named; nothing is written. | Done | `core/lib/src/module/capabilities/request_lookup.dart`; `seerr/lib/src/screens/request_lookup.dart`; `seerr/lib/src/screens/requested_lines.dart`; `seerr/lib/src/adapters/discovery.dart`; `apps/arr_client/lib/app/slots/requested_in_seerr_slot.dart`; `seerr/test/contract/title_requests_test.dart`; `seerr/test/widget/requested_lines_test.dart`; `apps/arr_client/test/app/slots/requested_in_seerr_slot_test.dart`; `docs/decisions/2026-12-14-requested-in-seerr-line.md`; `S movie.ts` 15-50; `S Media.ts` 98-115, 440-455 | none | The Sonarr page passes the TMDB id Sonarr sends and nothing is searched by name. Reads recorded from Seerr 3.5.2, Jellyseerr 2.7.3 and Overseerr 1.35.0; the requests of another account are tested on edited copies of a recording. No real server was started for this row and no screen was run on a device. |
