@@ -1,5 +1,6 @@
 library;
 
+import 'package:arr_client/features/discover/discover_browse.dart';
 import 'package:arr_client/features/search/search_request_status.dart';
 import 'package:arr_client/features/search/search_tile.dart';
 import 'package:core/core.dart';
@@ -560,13 +561,24 @@ extension on AppHarness {
   Future<void> openDiscover() async {
     await goTo(strings.navDiscover);
     await tap(find.widgetWithText(Tab, strings.tabBrowse));
+    final trending = find.byWidgetPredicate(
+      (widget) =>
+          widget is PosterRail && widget.title == strings.discoverRailTrending,
+    );
+    await tester.dragUntilVisible(
+      trending,
+      find
+          .descendant(
+            of: find.byType(DiscoverBrowse),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      const Offset(0, -200),
+    );
+    await settle();
     await tap(
       find.descendant(
-        of: find.byWidgetPredicate(
-          (widget) =>
-              widget is PosterRail &&
-              widget.title == strings.discoverRailTrending,
-        ),
+        of: trending,
         matching: find.widgetWithText(TextButton, 'See all'),
       ),
     );
