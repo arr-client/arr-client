@@ -175,6 +175,35 @@ void main() {
       ]);
     });
 
+    test('only an episode under a series is grouped', () {
+      ImportedItem item(int id, MediaKind kind, MediaKind parent) =>
+          ImportedItem(
+            title: 'Item $id',
+            importedAt: day,
+            itemRef: _ref(kind, id),
+            parentRef: _ref(parent, 50),
+          );
+      final groups = recentlyAddedGroups([
+        _answer([
+          item(1, MediaKind.movie, MediaKind.series),
+          item(2, MediaKind.movie, MediaKind.series),
+          item(3, MediaKind.episode, MediaKind.artist),
+          item(4, MediaKind.episode, MediaKind.artist),
+          item(5, MediaKind.episode, MediaKind.series),
+          item(6, MediaKind.episode, MediaKind.series),
+        ]),
+      ], _now);
+
+      expect(groups.map((group) => group.count), [1, 1, 1, 1, 2]);
+      expect(groups.map((group) => group.several), [
+        false,
+        false,
+        false,
+        false,
+        true,
+      ]);
+    });
+
     test('the same series id on two services is two groups', () {
       final groups = recentlyAddedGroups([
         _answer([_episode(1, 1, day, instance: 'a')], instance: 'a'),
