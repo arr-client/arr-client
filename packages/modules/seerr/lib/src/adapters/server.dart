@@ -27,6 +27,12 @@ final class SeerrServer {
     _ => true,
   };
 
+  bool get ranksDiscovery => switch (_product) {
+    'Overseerr' => _since('1.33.0'),
+    'Jellyseerr' => _since('2.0.0'),
+    _ => true,
+  };
+
   bool get narrowsRequestsByType => switch (_product) {
     'Overseerr' => false,
     'Jellyseerr' => _since('2.6.0'),
