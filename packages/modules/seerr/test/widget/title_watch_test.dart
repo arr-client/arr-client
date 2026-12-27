@@ -898,6 +898,35 @@ void main() {
       expect(browser.opened.single.$1, _link('GB'));
     });
 
+    testWidgets('on the apex host names that host in the question', (
+      tester,
+    ) async {
+      final browser = _browser();
+      await _open(
+        tester,
+        _server(
+          movie: (wire) => _with(wire, [
+            {
+              'iso_3166_1': 'AU',
+              'link': 'https://themoviedb.org/movie/155/watch',
+              'flatrate': [_service(1, 1)],
+            },
+          ]),
+        ),
+      );
+
+      await tapOn(tester, _provider('Service 1'));
+      expect(
+        find.text('TMDB listing for AU on themoviedb.org'),
+        findsOneWidget,
+      );
+      await tapOn(tester, find.widgetWithText(FilledButton, 'Open'));
+      expect(
+        browser.opened.single.$1,
+        'https://themoviedb.org/movie/155/watch',
+      );
+    });
+
     testWidgets('without an https link is shown but cannot be opened', (
       tester,
     ) async {
