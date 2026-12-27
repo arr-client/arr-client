@@ -91,6 +91,29 @@ class TonightFeed extends ConsumerWidget {
     );
     void seeLibrary() =>
         context.go(destinationLocation(AppDestination.library));
+    final libraryOffered =
+        scope
+            ?.providers(CapabilityKind.library)
+            .any(
+              (found) =>
+                  found.$2.itemKind == MediaKind.movie ||
+                  found.$2.itemKind == MediaKind.series,
+            ) ??
+        false;
+    void openSheet(TonightSource source) => unawaited(
+      showTonightSheet(
+        context,
+        picks: picks,
+        source: source,
+        seed: tonightSeed(today),
+        onLibrary: seeLibrary,
+        artworkOf: artworkOf,
+        onOpen: (pick) => openItem(context, ref, pick.itemRef, pick.title),
+        onDiscover: discoverOffered
+            ? () => context.go(destinationLocation(AppDestination.discover))
+            : null,
+      ),
+    );
 
     return HomeFreshness(
       child: SafeArea(
@@ -121,20 +144,11 @@ class TonightFeed extends ConsumerWidget {
                           : (events == null ? null : readSince(events)),
                       onOpen: () =>
                           openItem(context, ref, hero.itemRef, hero.title),
-                      onMore: () => unawaited(
-                        showTonightSheet(
-                          context,
-                          picks: picks,
-                          artworkOf: artworkOf,
-                          onOpen: (pick) =>
-                              openItem(context, ref, pick.itemRef, pick.title),
-                          onDiscover: discoverOffered
-                              ? () => context.go(
-                                  destinationLocation(AppDestination.discover),
-                                )
-                              : null,
-                        ),
-                      ),
+                      onMore: () => openSheet(TonightSource.fresh),
+                    )
+                  else if (!loading && libraryOffered)
+                    TonightLibraryButton(
+                      onPressed: () => openSheet(TonightSource.library),
                     ),
                   _EventRail(
                     title: strings.homeRailTonight,

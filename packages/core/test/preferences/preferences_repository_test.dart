@@ -850,6 +850,7 @@ void main() {
       collapse: true,
       showEpisodeInformation: false,
       premieresOnly: true,
+      showNotInLibrary: true,
       tags: {
         const InstanceOptionId('shows', 3),
         const InstanceOptionId('anime', 9),
@@ -866,7 +867,27 @@ void main() {
       expect(options.collapse, isFalse);
       expect(options.showEpisodeInformation, isTrue);
       expect(options.premieresOnly, isFalse);
+      expect(options.showNotInLibrary, isFalse);
       expect(options.tags, isEmpty);
+    });
+
+    test('keep the choice to show what is not in the library', () async {
+      await addProfile('home');
+      await addProfile('work');
+
+      await repository.saveCalendarOptions(
+        'home',
+        const CalendarOptions(showNotInLibrary: true),
+      );
+
+      expect(
+        (await repository.calendarOptions('home')).showNotInLibrary,
+        isTrue,
+      );
+      expect(
+        (await repository.calendarOptions('work')).showNotInLibrary,
+        isFalse,
+      );
     });
 
     test('are kept for each profile and go with it', () async {

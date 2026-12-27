@@ -40,6 +40,130 @@ class FakeServer {
   var kind = MediaKind.movie;
 }
 
+class FakeUpcoming {
+  final pages = <DiscoveryCategory, List<List<DiscoveryTitle>>>{};
+
+  final asks = <(DiscoveryCategory, int)>[];
+
+  ServiceFailure? failure;
+
+  Completer<void>? held;
+
+  var permissions = <ServicePermission>{
+    ServicePermission.requestMovies,
+    ServicePermission.requestSeries,
+    ServicePermission.autoApproveMovies,
+    ServicePermission.autoApproveSeries,
+  };
+
+  void movies(List<DiscoveryTitle> titles) =>
+      pages[DiscoveryCategory.upcomingMovies] = [titles];
+
+  void series(List<DiscoveryTitle> titles) =>
+      pages[DiscoveryCategory.upcomingSeries] = [titles];
+
+  int get reads => asks.length;
+}
+
+DiscoveryTitle upcoming(
+  int tmdbId,
+  String name,
+  DateTime day, {
+  DiscoveryMediaType type = DiscoveryMediaType.movie,
+  Availability availability = Availability.unknown,
+  Availability availability4k = Availability.unknown,
+  RequestStatus? requestStatus,
+  RequestStatus? requestStatus4k,
+  bool hasActiveRequest = false,
+  List<ExistingRequest> requests = const [],
+  bool poster = false,
+}) => DiscoveryTitle(
+  tmdbId: tmdbId,
+  mediaType: type,
+  title: name,
+  year: day.year,
+  releaseDate: day,
+  availability: availability,
+  availability4k: availability4k,
+  requestStatus: requestStatus,
+  requestStatus4k: requestStatus4k,
+  hasActiveRequest: hasActiveRequest,
+  requests: requests,
+  poster: poster
+      ? MediaImage(
+          type: MediaImageType.poster,
+          remoteUrl: Uri.parse('https://images.invalid/$tmdbId.jpg'),
+        )
+      : null,
+);
+
+class _Seerr implements DiscoveryProvider, RequestProvider {
+  _Seerr(this.server, this.instanceId);
+
+  final FakeUpcoming server;
+  final String instanceId;
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> discover(
+    DiscoveryCategory category, {
+    int page = 1,
+  }) async {
+    server.asks.add((category, page));
+    await server.held?.future;
+    if (server.failure case final failure?) return Err(failure);
+    final pages = server.pages[category] ?? const <List<DiscoveryTitle>>[];
+    return Ok(
+      ResultPage(
+        items: page <= pages.length ? pages[page - 1] : const [],
+        page: page,
+        hasMore: page < pages.length,
+      ),
+    );
+  }
+
+  @override
+  ModuleRoute detailRoute(DiscoveryTitle title) =>
+      ModuleRoute(instanceId: instanceId, path: 'items/title-${title.tmdbId}');
+
+  @override
+  ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k}) =>
+      ModuleRoute(
+        instanceId: instanceId,
+        path: 'items/request-${title.tmdbId}',
+      );
+
+  @override
+  ServiceResult<SessionUser> session() async =>
+      Ok(SessionUser(id: 1, name: 'Me', permissions: server.permissions));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _SeerrModule extends FakeModule {
+  _SeerrModule(this.server, {required bool requests})
+    : super(
+        'seerr-calendar',
+        offers: {
+          CapabilityKind.discovery,
+          if (requests) CapabilityKind.request,
+        },
+      );
+
+  final FakeUpcoming server;
+
+  @override
+  T? capability<T extends Capability>(InstanceContext context) {
+    final _Seerr seerr = _Seerr(server, context.instance.id);
+    final Capability? found = switch (T) {
+      const (DiscoveryProvider) => seerr,
+      const (RequestProvider) => seerr,
+      _ => null,
+    };
+    return found as T?;
+  }
+}
+
 class _Calendar implements CalendarProvider {
   _Calendar(this.server);
 
@@ -128,7 +252,9 @@ class _CalendarModule extends FakeModule {
 }
 
 class CalendarHarness {
-  CalendarHarness._(this.app, this._module, this.ids, this.now);
+  CalendarHarness._(this.app, this._module, this.ids, this.now, this.seerr);
+
+  final FakeUpcoming? seerr;
 
   final TestApp app;
   final _CalendarModule _module;
@@ -146,15 +272,22 @@ class CalendarHarness {
     List<String> names = const ['Films', 'Shows'],
     Size size = const Size(400, 800),
     Map<String, LibraryCommands> commands = const {},
+    bool withSeerr = false,
+    bool seerrRequests = true,
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final module = _CalendarModule(commands);
-    final app = await TestApp.start(tester, modules: [module]);
+    final upcoming = withSeerr ? FakeUpcoming() : null;
+    final seerrModule = upcoming == null
+        ? null
+        : _SeerrModule(upcoming, requests: seerrRequests);
+    final app = await TestApp.start(tester, modules: [module, ?seerrModule]);
     final ids = {for (final name in names) name: await app.add(module, name)};
-    return CalendarHarness._(app, module, ids, now);
+    if (seerrModule != null) ids['Seerr'] = await app.add(seerrModule, 'Seerr');
+    return CalendarHarness._(app, module, ids, now, upcoming);
   }
 
   void release(
