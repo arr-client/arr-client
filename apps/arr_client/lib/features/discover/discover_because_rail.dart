@@ -12,6 +12,7 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/today.dart';
 import 'discover_because_data.dart';
+import 'discover_quick_press.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
 
@@ -70,14 +71,30 @@ class DiscoverBecauseRail extends ConsumerWidget {
           ?.instance(discoveryId)
           ?.context
           .artwork;
+      final stale = rail.staleSince(now);
       content = PosterRail(
         title: title,
         note: note,
         itemCount: entries.length,
-        readAt: rail.staleSince(now),
+        readAt: stale,
         withReason: true,
         itemBuilder: (context, index, width) {
           final entry = entries[index];
+          final reason = entry.becauseOf.isEmpty
+              ? null
+              : strings.discoverBecause(entry.becauseOf.join(', '));
+          final press = discoverQuickPress(
+            context,
+            ref,
+            instanceId: discoveryId,
+            title: _titleOf(entry),
+            artwork: artwork,
+            reason: reason,
+            isStale: stale != null,
+            onOpen: () => _open(context, ref, entry),
+            onRequested: () =>
+                ref.read(discoverReloadProvider.notifier).again(),
+          );
           return PosterCard(
             key: ValueKey((entry.mediaType, entry.tmdbId)),
             kind: movies ? MediaKind.movie : MediaKind.series,
@@ -85,9 +102,7 @@ class DiscoverBecauseRail extends ConsumerWidget {
             artwork: artwork,
             title: entry.title,
             width: width,
-            reason: entry.becauseOf.isEmpty
-                ? null
-                : strings.discoverBecause(entry.becauseOf.join(', ')),
+            reason: reason,
             chip: entry.requested
                 ? PosterChip(
                     icon: Icons.hourglass_top,
@@ -98,6 +113,8 @@ class DiscoverBecauseRail extends ConsumerWidget {
             index: index,
             count: entries.length,
             onTap: () => unawaited(_open(context, ref, entry)),
+            onLongPress: press.onLongPress,
+            longPressLabel: press.longPressLabel,
           );
         },
       );
@@ -105,20 +122,25 @@ class DiscoverBecauseRail extends ConsumerWidget {
     return Padding(padding: const EdgeInsets.only(top: 16), child: content);
   }
 
+  DiscoveryTitle _titleOf(DiscoveryEntry entry) => DiscoveryTitle(
+    tmdbId: entry.tmdbId,
+    mediaType: entry.mediaType,
+    title: entry.title,
+    tvdbId: entry.tvdbId,
+    year: entry.year,
+    rating: entry.rating,
+    poster: entry.poster,
+    availability: entry.requested ? Availability.pending : Availability.unknown,
+    availability4k: Availability.unknown,
+    requestStatus: entry.requested ? RequestStatus.pending : null,
+  );
+
   Future<void> _open(
     BuildContext context,
     WidgetRef ref,
     DiscoveryEntry entry,
   ) async {
-    final route = provider.detailRoute(
-      DiscoveryTitle(
-        tmdbId: entry.tmdbId,
-        mediaType: entry.mediaType,
-        title: entry.title,
-        availability: Availability.unknown,
-        availability4k: Availability.unknown,
-      ),
-    );
+    final route = provider.detailRoute(_titleOf(entry));
     await context.push<void>(route.location);
     if (context.mounted) ref.read(discoverReloadProvider.notifier).again();
   }

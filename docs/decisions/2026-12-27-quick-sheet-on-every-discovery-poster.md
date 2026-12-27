@@ -1,0 +1,13 @@
+---
+date: 2026-12-27
+title: "A long press opens the quick sheet on every poster of a title you can request, not only on the Discover rails"
+---
+
+The sheet of #895 opened from the Discover rails only, so the same kind of poster on a title page or a Because you have rail did nothing on a long press, which read as broken (#926).
+
+- **Four more places, one builder each side.** The Because you have rail, More like this on a Sonarr or Radarr title page, and Recommended and More like this on a Seerr title page now carry `onLongPress` and `longPressLabel`. In the app they all call `discoverQuickPress`, which the Discover rails use too and which holds the sheet, the open and the request route; in the Seerr module they call `quickLookPress`, which the person page uses too. A test over the source fails when a poster of a discovery title has a tap and no long press.
+- **Seerr module keeps its own smaller sheet.** The module cannot import the app, so the title page rails open the sheet of the person page (#917), not the app sheet. Its words differ a little: Waiting for approval for a request waiting, and Quick request as the screen reader action. The issue asked for the same words; that is relaxed because making the module reach the app sheet would need a new slot for no gain a person can see.
+- **No new requests.** The sheet reads the account once, only when it opens, as before. A poster with no request source offers Open only.
+- **Request is withheld, in words, when it should not be offered.** When the shelf is old (the read stamp is shown), the sheet says the shelf was read a while ago and offers Open page only; this also applies to the Discover rails now. When the library already holds the title (More like this), the sheet shows the library state with its icon and word and offers Open page, which opens the library page. The Seerr module already withheld Request for an old list, an account that may not request and one that could not be read.
+- **Because you have posters carry less.** Their data has no synopsis or availability, only a requested flag, so the sheet shows the poster, title, kind and year, rating and the reason, and treats a requested flag as Requested.
+- **Not done: the Sonarr library rails and Finish the collection.** The issue named `series_discover_view.dart`, but its posters are `Series` of the Sonarr library and Finish the collection posters are movies of a collection, not discovery titles; neither has request standing, and Sonarr has no request source to offer. They have no long press. The `_Entry` posters of the Discover page already have Request and Add buttons under them and are left as they are.
