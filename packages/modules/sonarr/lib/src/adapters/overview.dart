@@ -56,6 +56,7 @@ final class SonarrCalendarAdapter implements CalendarProvider {
         calendarQuery: _calendarQuery,
         importTitle: _importTitle,
         importImages: _importImages,
+        importGroupTitle: _seriesTitle,
         historyQuery: const {
           ..._includeSeries,
           'includeEpisode': ['true'],

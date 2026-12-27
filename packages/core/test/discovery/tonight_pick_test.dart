@@ -481,6 +481,76 @@ void main() {
     );
   });
 
+  group('episodes of one series', () {
+    ImportedItem episode(
+      int id,
+      DateTime at, {
+      int series = 7,
+      MediaKind parentKind = MediaKind.series,
+      bool withParent = true,
+    }) => ImportedItem(
+      title: 'Show $series - E$id',
+      groupTitle: 'Show $series',
+      importedAt: at,
+      itemRef: _ref(id),
+      parentRef: withParent ? _ref(series, kind: parentKind) : null,
+    );
+
+    test('are one pick of the series, titled by the series', () {
+      final picks = _picks(
+        imports: [
+          for (var i = 1; i <= 5; i++) episode(i, DateTime(2026, 11, 26, i)),
+        ],
+      );
+
+      expect(picks, hasLength(1));
+      expect(picks.single.itemRef, _ref(7, kind: MediaKind.series));
+      expect(picks.single.title, 'Show 7');
+      expect(picks.single.at, DateTime(2026, 11, 26, 5));
+    });
+
+    test('keep two series as two picks, the newest first', () {
+      final picks = _picks(
+        imports: [
+          episode(1, DateTime(2026, 11, 26, 3), series: 7),
+          episode(2, DateTime(2026, 11, 26, 9), series: 8),
+          episode(3, DateTime(2026, 11, 26, 5), series: 7),
+        ],
+      );
+
+      expect(_titles(picks), ['Show 8', 'Show 7']);
+    });
+
+    test('stay single picks when the series is unknown', () {
+      final picks = _picks(
+        imports: [
+          episode(1, DateTime(2026, 11, 26, 3), withParent: false),
+          episode(2, DateTime(2026, 11, 26, 4), withParent: false),
+          episode(3, DateTime(2026, 11, 26, 5), parentKind: MediaKind.artist),
+        ],
+      );
+
+      expect(picks, hasLength(3));
+      expect(picks.map((pick) => pick.itemRef.kind), [
+        MediaKind.episode,
+        MediaKind.episode,
+        MediaKind.episode,
+      ]);
+    });
+
+    test('leave a film beside the series', () {
+      final picks = _picks(
+        imports: [
+          episode(1, DateTime(2026, 11, 26, 3)),
+          episode(2, DateTime(2026, 11, 26, 4)),
+          _import(9, DateTime(2026, 11, 26, 5)),
+        ],
+      );
+
+      expect(_titles(picks), ['Import 9', 'Show 7']);
+    });
+  });
+
   test('something else steps on and wraps, capped at six', () {
     final picks = _picks(
       imports: [

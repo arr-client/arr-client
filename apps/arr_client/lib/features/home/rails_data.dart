@@ -89,32 +89,111 @@ List<FeedEntry<CalendarEvent>> musicComingEvents(
   ], feedRailLimit);
 }
 
-List<FeedEntry<ImportedItem>> _newest(
-  Iterable<FeedEntry<ImportedItem>> imports,
+final class ImportGroup {
+  const ImportGroup({
+    required this.latest,
+    required this.count,
+    required this.atLeast,
+    required this.series,
+  });
+
+  final FeedEntry<ImportedItem> latest;
+
+  final int count;
+
+  final bool atLeast;
+
+  final ItemRef? series;
+
+  String get title => series == null
+      ? latest.value.title
+      : latest.value.groupTitle ?? latest.value.title;
+
+  ItemRef? get target => series ?? latest.value.itemRef;
+
+  MediaKind? get kind => target?.kind;
+
+  bool get several => series != null && count > 1;
+}
+
+ItemRef? _seriesOf(ImportedItem item) {
+  final parent = item.parentRef;
+  return item.itemRef?.kind == MediaKind.episode &&
+          parent != null &&
+          parent.kind == MediaKind.series
+      ? parent
+      : null;
+}
+
+Set<String> _partialServices(ServiceAnswers<ImportedItem> answers) => {
+  for (final answer in answers)
+    if (answer.value case final RecentImports imports when imports.partial)
+      answer.instanceId,
+};
+
+List<ImportGroup> _newest(
+  ServiceAnswers<ImportedItem> answers,
+  FeedKind kind,
   DateTime now,
   int days,
 ) {
   final since = now.subtract(Duration(days: days));
   final indexed =
       [
-        for (final entry in imports)
+        for (final entry in _importsOf(answers, kind))
           if (!entry.value.importedAt.isBefore(since)) entry,
       ].indexed.toList()..sort((a, b) {
         final byTime = b.$2.value.importedAt.compareTo(a.$2.value.importedAt);
         return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
       });
-  return [for (final (_, entry) in indexed.take(feedRailLimit)) entry];
+  final partial = _partialServices(answers);
+  final counts = <(String, ItemRef), int>{};
+  for (final (_, entry) in indexed) {
+    if (_seriesOf(entry.value) case final series?) {
+      counts.update(
+        (entry.instanceId, series),
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
+  }
+  final seen = <(String, ItemRef)>{};
+  final groups = <ImportGroup>[];
+  for (final (_, entry) in indexed) {
+    final series = _seriesOf(entry.value);
+    if (series != null && !seen.add((entry.instanceId, series))) continue;
+    groups.add(
+      ImportGroup(
+        latest: entry,
+        count: series == null ? 1 : counts[(entry.instanceId, series)]!,
+        atLeast: series != null && partial.contains(entry.instanceId),
+        series: series,
+      ),
+    );
+    if (groups.length == feedRailLimit) break;
+  }
+  return groups;
 }
+
+List<ImportGroup> recentlyAddedGroups(
+  ServiceAnswers<ImportedItem> answers,
+  DateTime now,
+) => _newest(answers, FeedKind.screen, now, recentlyAddedDays);
+
+List<ImportGroup> newMusicGroups(
+  ServiceAnswers<ImportedItem> answers,
+  DateTime now,
+) => _newest(answers, FeedKind.music, now, newAlbumDays);
 
 List<FeedEntry<ImportedItem>> recentlyAddedImports(
   ServiceAnswers<ImportedItem> answers,
   DateTime now,
-) => _newest(_importsOf(answers, FeedKind.screen), now, recentlyAddedDays);
+) => [for (final group in recentlyAddedGroups(answers, now)) group.latest];
 
 List<FeedEntry<ImportedItem>> newMusicImports(
   ServiceAnswers<ImportedItem> answers,
   DateTime now,
-) => _newest(_importsOf(answers, FeedKind.music), now, newAlbumDays);
+) => [for (final group in newMusicGroups(answers, now)) group.latest];
 
 ItemState? posterStateOf(ItemState state) => switch (state) {
   ItemState.downloaded => ItemState.downloaded,
