@@ -13,6 +13,7 @@ class MonthGrid extends StatelessWidget {
     required this.selected,
     required this.stats,
     required this.onSelected,
+    this.unlisted = const {},
     super.key,
   });
 
@@ -21,6 +22,7 @@ class MonthGrid extends StatelessWidget {
   final DateTime selected;
 
   final Map<DateTime, DayStats> stats;
+  final Map<DateTime, int> unlisted;
   final ValueChanged<DateTime> onSelected;
 
   @override
@@ -93,6 +95,7 @@ class MonthGrid extends StatelessWidget {
                     today: today,
                     selected: selected,
                     stats: stats,
+                    unlisted: unlisted,
                     onSelected: onSelected,
                   ),
               ],
@@ -110,6 +113,7 @@ class _Day extends StatelessWidget {
     required this.today,
     required this.selected,
     required this.stats,
+    required this.unlisted,
     required this.onSelected,
   });
 
@@ -118,6 +122,7 @@ class _Day extends StatelessWidget {
   final DateTime today;
   final DateTime selected;
   final Map<DateTime, DayStats> stats;
+  final Map<DateTime, int> unlisted;
   final ValueChanged<DateTime> onSelected;
 
   @override
@@ -129,7 +134,11 @@ class _Day extends StatelessWidget {
     final dayStats = stats[day] ?? DayStats.empty;
     final isToday = day == today;
     final isSelected = day == selected;
-    final counts = dayStats.describe(strings);
+    final extras = unlisted[day] ?? 0;
+    final counts = [
+      if (dayStats.total > 0 || extras == 0) dayStats.describe(strings),
+      if (extras > 0) strings.calendarNotInLibraryCount(extras),
+    ].join(', ');
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(8),
       side: isToday
@@ -180,6 +189,7 @@ class _Day extends StatelessWidget {
                         ),
                       ),
                       if (dayStats.total > 0) DayMarkers(stats: dayStats),
+                      if (extras > 0) UnlistedMarker(count: extras),
                     ],
                   ),
                 ),
@@ -187,6 +197,37 @@ class _Day extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class UnlistedMarker extends StatelessWidget {
+  const UnlistedMarker({required this.count, super.key});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.add_circle_outline,
+            size: scaler.scale(10),
+            color: theme.colorScheme.onSurface,
+          ),
+          Text(
+            MaterialLocalizations.of(context).formatDecimal(count),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -208,21 +249,24 @@ class DayMarkers extends StatelessWidget {
       children: [
         for (final state in MarkerState.values)
           if (stats[state] > 0)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  state.icon,
-                  size: scaler.scale(10),
-                  color: state.color(context),
-                ),
-                Text(
-                  material.formatDecimal(stats[state]),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurface,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    state.icon,
+                    size: scaler.scale(10),
+                    color: state.color(context),
                   ),
-                ),
-              ],
+                  Text(
+                    material.formatDecimal(stats[state]),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
             ),
       ],
     );

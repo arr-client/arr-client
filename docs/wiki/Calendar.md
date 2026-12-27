@@ -56,6 +56,15 @@ The Calendar options button opens a sheet. The choices are kept for each profile
 - Show episode information: off shows only the show's name.
 - Premieres only: only the first episode of a series or of a season.
 - Tags: show only the shows and movies with one of the chosen tags.
+- Show releases not in my library: offered only when the profile has a Seerr, off by default and kept for
+  each profile. When on, the coming movies and new series that Seerr lists, and that you neither have nor
+  have asked for, appear in the agenda, the month and the week as outlined entries with a plus mark and the
+  words "Not in library". Dates come from Seerr, which does not say whether a movie date is in cinemas or
+  digital, so the app does not either. The app reads the first three pages of each of Seerr's two upcoming
+  lists when you open the calendar, pull to refresh, return to the app or come back from a title, never on a timer, so a title
+  far ahead may be missing. Tap an entry to open its Seerr title page, where Request is; press and hold (or
+  swipe in the agenda) for the quick request sheet. If Seerr cannot be read, the options say so once with
+  Retry and the rest of the calendar stays.
 
 Show unmonitored and Tags apply to Sonarr's episodes and to Radarr's movies; a movie with an in cinemas,
 a digital and a physical date is on three days. Show unmonitored applies to Lidarr's albums too: off
