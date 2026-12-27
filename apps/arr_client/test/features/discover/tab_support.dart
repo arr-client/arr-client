@@ -53,8 +53,45 @@ DiscoveryTitle entry(
         ),
 );
 
-class TabSeerr implements DiscoveryProvider, RequestProvider, RequestOverview {
+class TabSeerr
+    implements
+        DiscoveryProvider,
+        RankedDiscovery,
+        RequestProvider,
+        RequestOverview {
   String instanceId = '';
+  var ranks = false;
+  final rankedPages = <(DiscoveryMediaType, DiscoveryOrder), TabPage>{};
+  final rankedAsks = <(DiscoveryMediaType, DiscoveryOrder, DateTime)>[];
+  final browsed = <int, TabPage>{};
+  final browseAsks = <int>[];
+
+  @override
+  bool get ranksTitles => ranks;
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> ranked(
+    DiscoveryMediaType mediaType,
+    DiscoveryOrder order, {
+    required DateTime today,
+    int page = 1,
+  }) async {
+    rankedAsks.add((mediaType, order, today));
+    await gate?.future;
+    return rankedPages[(mediaType, order)] ?? tabPage(const []);
+  }
+
+  @override
+  ServiceResult<ResultPage<DiscoveryTitle>> browse(
+    DiscoveryMediaType mediaType,
+    DiscoveryFacet facet, {
+    int page = 1,
+  }) async {
+    browseAsks.add(facet.id);
+    await gate?.future;
+    return browsed[facet.id] ?? tabPage(const []);
+  }
+
   final pages = <DiscoveryCategory, TabPage>{};
   final asked = <DiscoveryCategory>[];
   final related_ = <int, TabPage>{};

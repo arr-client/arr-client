@@ -13,6 +13,7 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'discover_because_data.dart';
 import 'discover_because_rail.dart';
+import 'discover_extra_rail.dart';
 import 'discover_facet_tiles.dart';
 import 'discover_invitation.dart';
 import 'discover_rail_view.dart';
@@ -76,6 +77,7 @@ class DiscoverBrowse extends ConsumerWidget {
               provider: provider,
             ),
       ],
+      ...discoverExtraSections(scope, instanceId, provider),
       DiscoverGenres(
         instanceId: instanceId,
         provider: provider,
