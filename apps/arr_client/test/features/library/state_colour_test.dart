@@ -83,7 +83,7 @@ void main() {
       final tone = ItemStateColors.dark.of(state);
       final chip = find.ancestor(
         of: find.byIcon(state.stateIcon),
-        matching: find.byType(StateCornerChip),
+        matching: find.byType(CoverStateChip),
       );
       expect(chip, findsOneWidget, reason: 'chip of $state');
       final icon = tester.widget<Icon>(

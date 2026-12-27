@@ -210,6 +210,7 @@ export 'src/module/capabilities/lookup_provider.dart';
 export 'src/module/capabilities/movie_collection_gaps.dart';
 export 'src/module/capabilities/movie_collections_entry.dart';
 export 'src/module/capabilities/queue_provider.dart';
+export 'src/module/capabilities/ranked_discovery.dart';
 export 'src/module/capabilities/release_controls.dart';
 export 'src/module/capabilities/release_provider.dart';
 export 'src/module/capabilities/request_lookup.dart';

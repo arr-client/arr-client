@@ -47,7 +47,7 @@ String albumCoverYear(BuildContext context, Album album) {
   ).format(released.year);
 }
 
-const albumBadgeSize = 28.0;
+const albumBadgeSize = CoverStateChip.circleSize;
 
 const albumWordBelowScale = 1.3;
 
@@ -66,33 +66,6 @@ class _Caption {
   final TextStyle detail;
   final TextStyle chip;
   final double icon;
-}
-
-class AlbumStateBadge extends StatelessWidget {
-  const AlbumStateBadge({required this.state, required this.word, super.key});
-
-  final ItemState state;
-
-  final String word;
-
-  @override
-  Widget build(BuildContext context) {
-    const cinema = CinemaColors.dark;
-    return Tooltip(
-      message: word,
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: cinema.scrim, shape: BoxShape.circle),
-        child: SizedBox.square(
-          dimension: albumBadgeSize,
-          child: Icon(
-            state.stateIcon,
-            size: 16,
-            color: ItemStateColors.dark.of(state).accent,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 double _textHeight(
@@ -359,9 +332,11 @@ class _AlbumCoverTileState extends ConsumerState<AlbumCoverTile> {
                         PositionedDirectional(
                           top: 4,
                           start: 4,
-                          child: AlbumStateBadge(
+                          child: CoverStateChip(
                             state: album.state,
                             word: word,
+                            limit: albumBadgeSize,
+                            circle: true,
                           ),
                         ),
                       ],
