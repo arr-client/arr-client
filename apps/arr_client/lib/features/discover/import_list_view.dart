@@ -13,6 +13,8 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/today.dart';
 import '../search/add_request.dart';
+import 'collection_shelf_data.dart';
+import 'collection_shelf_rail.dart';
 import 'discover_data.dart';
 import 'discover_rail_view.dart'
     show DiscoverRailEmpty, DiscoverRailFailed, DiscoverRailSkeleton;
@@ -60,15 +62,27 @@ class ImportListMoviesBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => RefreshIndicator(
-    onRefresh: () =>
-        ref.read(importListRailProvider(instanceId).notifier).reload(),
+    onRefresh: () async {
+      if (offersCollectionShelf(ref.read(scopeProvider), instanceId)) {
+        unawaited(
+          ref.read(collectionShelfProvider(instanceId).notifier).reload(),
+        );
+      }
+      await ref.read(importListRailProvider(instanceId).notifier).reload();
+    },
     child: CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverSafeArea(
           top: false,
           sliver: SliverToBoxAdapter(
-            child: ImportListMoviesRail(instanceId: instanceId),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CollectionShelfRail(libraryId: instanceId),
+                ImportListMoviesRail(instanceId: instanceId),
+              ],
+            ),
           ),
         ),
       ],

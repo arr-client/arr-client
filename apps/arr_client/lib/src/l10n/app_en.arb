@@ -5351,5 +5351,15 @@
   "discoverQuickNotPermitted": "Your account may not request this. Open the page to see why.",
   "@discoverQuickNotPermitted": {"description": "Sentence on the quick sheet when the account has no permission to request the title."},
   "discoverQuickBlocklisted": "Seerr blocks requests for this title. Open the page to see why.",
-  "@discoverQuickBlocklisted": {"description": "Sentence on the quick sheet when the title is blocklisted."}
+  "@discoverQuickBlocklisted": {"description": "Sentence on the quick sheet when the title is blocklisted."},
+  "discoverRailFinishCollection": "Finish the collection",
+  "@discoverRailFinishCollection": {"description": "Heading of the Discover rail of movies that complete a film collection the library already holds part of."},
+  "discoverFinishCollectionNote": "The next film of a series you already have part of.",
+  "@discoverFinishCollectionNote": {"description": "Line under the Finish the collection rail heading."},
+  "discoverFinishCollectionReason": "Part of {collection} collection, {held} of {total} held",
+  "@discoverFinishCollectionReason": {"description": "Under a poster of the Finish the collection rail: the collection of the movie and how many of its movies the library holds.", "placeholders": {"collection": {"type": "String"}, "held": {"type": "int"}, "total": {"type": "int"}}},
+  "discoverFinishCollectionReasonYear": "{year}, part of {collection} collection, {held} of {total} held",
+  "@discoverFinishCollectionReasonYear": {"description": "Under a poster of the Finish the collection rail when the movie has a release year: the year, then the collection and how many of its movies the library holds.", "placeholders": {"year": {"type": "int"}, "collection": {"type": "String"}, "held": {"type": "int"}, "total": {"type": "int"}}},
+  "discoverFinishCollectionNotReleased": "Not released yet",
+  "@discoverFinishCollectionNotReleased": {"description": "Word on a Finish the collection poster for a movie that is announced or has no release plan yet."}
 }
