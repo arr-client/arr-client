@@ -215,44 +215,41 @@ class _CastCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: open,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: Column(
-            children: [
-              ExcludeSemantics(
-                child: SizedBox(
-                  width: width,
-                  height: width,
-                  child: ClipOval(
-                    child: ArtworkPoster(
-                      kind: MediaKind.movie,
-                      images: [?credit.photo],
-                      artwork: artwork,
-                      width: width,
-                      title: name,
-                      initials: true,
-                    ),
+        child: Column(
+          children: [
+            ExcludeSemantics(
+              child: SizedBox(
+                width: width,
+                height: width,
+                child: ClipOval(
+                  child: ArtworkPoster(
+                    kind: MediaKind.movie,
+                    images: [?credit.photo],
+                    artwork: artwork,
+                    width: width,
+                    title: name,
+                    initials: true,
                   ),
                 ),
               ),
-              const SizedBox(height: PosterCard.gap),
+            ),
+            const SizedBox(height: PosterCard.gap),
+            Text(
+              name,
+              maxLines: large ? 3 : 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: CinemaText.cardTitle(context),
+            ),
+            if (role != null)
               Text(
-                name,
-                maxLines: large ? 3 : 2,
+                role,
+                maxLines: large ? 2 : 1,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: CinemaText.cardTitle(context),
+                style: CinemaText.reason(context),
               ),
-              if (role != null)
-                Text(
-                  role,
-                  maxLines: large ? 2 : 1,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: CinemaText.reason(context),
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );
