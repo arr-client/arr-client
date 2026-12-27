@@ -738,6 +738,34 @@ void main() {
     await _stop(tester, run);
   });
 
+  testWidgets('a cast card with only a name is still at least 48 dp', (
+    tester,
+  ) async {
+    final run = await _start(
+      tester,
+      setUp: (seerr) => seerr.answers[1399] = Ok(
+        TitleCastAndTrailer(
+          cast: [
+            CastCredit(
+              name: 'Al',
+              route: ModuleRoute(instanceId: 's', path: 'seerr/items/p-1'),
+            ),
+          ],
+        ),
+      ),
+    );
+    await _open(tester, run, MediaKind.series, 5, tmdb: 1399);
+
+    final card = find.descendant(
+      of: find.byType(PosterRail),
+      matching: find.byType(InkWell),
+    );
+    expect(card, findsOneWidget);
+    expect(tester.getSize(card).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(card).width, greaterThanOrEqualTo(48));
+    await _stop(tester, run);
+  });
+
   testWidgets('each cast member is one stop with name, role and place', (
     tester,
   ) async {
