@@ -351,6 +351,8 @@ void main() {
       );
 
       expect(find.text('Behind the camera'), findsOneWidget);
+      expect(find.text('Blocklisted'), findsNothing);
+      await tapOn(tester, find.text('See all').last);
       expect(find.text('Blocklisted'), findsWidgets);
     });
 
