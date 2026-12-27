@@ -2,10 +2,8 @@ library;
 
 import 'package:arr_client/features/calendar/service_answer.dart';
 import 'package:arr_client/features/home/rails_data.dart';
-import 'package:arr_client/features/home/tonight_pick.dart';
 import 'package:arr_client/features/home/tonight_sheet.dart';
 import 'package:core/core.dart';
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -565,6 +563,14 @@ void main() {
       expect(
         spy.served,
         contains(Uri.parse('https://images.invalid/series.jpg')),
+      );
+      final shown = tester.widget<PosterCard>(card('Show 1'));
+      expect(shown.images.map((image) => image.remoteUrl), [
+        Uri.parse('https://images.invalid/series.jpg'),
+      ]);
+      expect(
+        find.descendant(of: card('Show 1'), matching: find.byType(Image)),
+        findsOneWidget,
       );
       await finish(tester, home);
     });
