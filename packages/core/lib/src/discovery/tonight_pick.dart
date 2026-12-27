@@ -275,8 +275,8 @@ TonightPick? tonightHero(List<TonightPick> picks, int seed) {
   return top[seed % top.length];
 }
 
-List<TonightPick> tonightSuggestions(
-  List<TonightPick> picks, {
+List<T> tonightSuggestions<T>(
+  List<T> picks, {
   required int step,
   int limit = 6,
 }) {
