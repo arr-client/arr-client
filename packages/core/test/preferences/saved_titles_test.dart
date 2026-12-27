@@ -184,7 +184,12 @@ void main() {
               sort: '{}',
               filters:
                   '{"titles":[{"nonsense":1},{"service":"s","type":"movie",'
-                  '"tmdb":5,"title":"Kept"},"x"]}',
+                  '"tmdb":5,"title":"Kept"},"x",'
+                  '{"service":"s","type":"movie","tmdb":0,"title":"Zero"},'
+                  '{"service":"s","type":"movie","tmdb":6,"title":"  "},'
+                  '{"service":"","type":"movie","tmdb":7,"title":"NoService"},'
+                  '{"service":"s","type":"bogus","tmdb":8,"title":"NoType"},'
+                  '{"service":"s","type":"series","tmdb":"9","title":"Text"}]}',
             ),
           );
 

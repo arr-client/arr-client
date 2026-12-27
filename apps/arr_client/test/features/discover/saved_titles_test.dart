@@ -316,6 +316,46 @@ void main() {
       await home.stop(tester);
     });
 
+    testWidgets('keeps the poster and says so when the screen reader action '
+        'cannot write', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final writes = _Writes();
+      final home = await TabHarness.start(
+        tester,
+        seed: _seed,
+        database: NativeDatabase.memory().interceptWith(writes),
+      );
+      final profile = await home.app.activeProfile;
+      await home.app.services.preferences.saveSavedTitles(profile, [
+        _saved(home.instanceId, 4, 'Plain Film'),
+      ]);
+      await home.pump(tester, now: _noon);
+      final id = _actions(tester, 'Plain Film.*1 of 1')['Remove from saved'];
+
+      writes.failing = true;
+      tester.semantics.performAction(
+        find.semantics.byPredicate(
+          (node) =>
+              node.label.startsWith('Plain Film') &&
+              node.label.contains('1 of 1') &&
+              (node.getSemanticsData().customSemanticsActionIds?.isNotEmpty ??
+                  false),
+        ),
+        SemanticsAction.customAction,
+        args: id,
+      );
+      await settle(tester);
+
+      const line = 'Could not keep this on the device. Try again.';
+      expect(_inRail('Plain Film'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text(line)),
+        isSemantics(label: line, isLiveRegion: true),
+      );
+      semantics.dispose();
+      await home.stop(tester);
+    });
+
     testWidgets('puts the newest first', (tester) async {
       final home = await _open(tester, saved: [(5, 'Plain Show')]);
 
