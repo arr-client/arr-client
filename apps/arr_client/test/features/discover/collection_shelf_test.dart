@@ -5,7 +5,10 @@ import 'dart:io' show HttpClient, HttpOverrides, SecurityContext;
 
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/discover/collection_shelf_data.dart';
 import 'package:arr_client/features/discover/discover_browse.dart';
+import 'package:arr_client/features/discover/discover_rails_data.dart'
+    show discoverRailStale;
 import 'package:arr_client/features/search/add/add_screen.dart';
 import 'package:core/core.dart';
 import 'package:flutter/painting.dart'
@@ -227,6 +230,48 @@ int _realPictures(WidgetTester tester) {
 }
 
 void main() {
+  group('how old the shelf is', () {
+    final read = DateTime(2026, 12, 27, 12);
+
+    test('a fresh read is not stale', () {
+      final shelf = CollectionShelf(gaps: const [], readAt: read);
+
+      expect(shelf.staleSince(read.add(const Duration(minutes: 5))), isNull);
+      expect(shelf.staleSince(read.add(discoverRailStale)), isNull);
+    });
+
+    test(
+      'a read older than the rails stay fresh is stale since it was read',
+      () {
+        final shelf = CollectionShelf(gaps: const [], readAt: read);
+
+        expect(
+          shelf.staleSince(
+            read.add(discoverRailStale + const Duration(seconds: 1)),
+          ),
+          read,
+        );
+      },
+    );
+
+    test('a failed later read makes the shelf stale at once', () {
+      final shelf = CollectionShelf(
+        gaps: const [],
+        readAt: read,
+      ).failed(const Unreachable());
+
+      expect(shelf.staleSince(read), read);
+    });
+
+    test('a shelf never read has no age', () {
+      expect(const CollectionShelf(reading: true).staleSince(read), isNull);
+      expect(
+        const CollectionShelf().failed(const Unreachable()).staleSince(read),
+        isNull,
+      );
+    });
+  });
+
   testWidgets('the Radarr tab leads with posters of the next film of each '
       'part-held collection, the fullest first', (tester) async {
     final library = _GapLibrary()
@@ -470,7 +515,17 @@ void main() {
   testWidgets('a poster opens the add page for that movie and nothing is '
       'added', (tester) async {
     final library = _GapLibrary()
-      ..answer = _ok([_gap('Alien', 3, 5, title: 'Alien 4')]);
+      ..answer = _ok([
+        _gap(
+          'Alien',
+          3,
+          5,
+          title: 'Alien 4',
+          tmdb: 10,
+          year: 1997,
+          status: MovieStatus.announced,
+        ),
+      ]);
     final lookup = _Radarr();
     final home = await _radarr(tester, library, lookup: lookup);
     await _pumpRadarr(tester, home);
@@ -481,6 +536,14 @@ void main() {
     expect(find.byType(AddScreen), findsOneWidget);
     expect(find.text('Alien 4'), findsWidgets);
     expect(lookup.added, 0);
+    final request = tester.widget<AddScreen>(find.byType(AddScreen)).request;
+    expect(request.artworkInstanceId, isNotNull);
+    final candidate = request.candidate;
+    expect(candidate.kind, MediaKind.movie);
+    expect(candidate.externalIds.tmdbId, 11);
+    expect(candidate.title, 'Alien 4');
+    expect(candidate.year, 1997);
+    expect(candidate.facts.movieStatus, MovieStatus.announced);
     await home.stop(tester);
   });
 
