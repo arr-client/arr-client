@@ -5375,5 +5375,15 @@
   "discoverRequestBlocklisted": "Blocklisted",
   "@discoverRequestBlocklisted": {"description": "Word on a poster of a request whose title Seerr blocks."},
   "discoverRequestOpenTitle": "Open title page",
-  "@discoverRequestOpenTitle": {"description": "Name of the screen reader action on a request poster that opens the title page; the same as a long press."}
+  "@discoverRequestOpenTitle": {"description": "Name of the screen reader action on a request poster that opens the title page; the same as a long press."},
+  "discoverRailFinishCollection": "Finish the collection",
+  "@discoverRailFinishCollection": {"description": "Heading of the Discover rail of movies that complete a film collection the library already holds part of."},
+  "discoverFinishCollectionNote": "The next film of a series you already have part of.",
+  "@discoverFinishCollectionNote": {"description": "Line under the Finish the collection rail heading."},
+  "discoverFinishCollectionReason": "Part of {collection} collection, {held} of {total} held",
+  "@discoverFinishCollectionReason": {"description": "Under a poster of the Finish the collection rail: the collection of the movie and how many of its movies the library holds.", "placeholders": {"collection": {"type": "String"}, "held": {"type": "int"}, "total": {"type": "int"}}},
+  "discoverFinishCollectionReasonYear": "{year}, part of {collection} collection, {held} of {total} held",
+  "@discoverFinishCollectionReasonYear": {"description": "Under a poster of the Finish the collection rail when the movie has a release year: the year, then the collection and how many of its movies the library holds.", "placeholders": {"year": {"type": "int"}, "collection": {"type": "String"}, "held": {"type": "int"}, "total": {"type": "int"}}},
+  "discoverFinishCollectionNotReleased": "Not released yet",
+  "@discoverFinishCollectionNotReleased": {"description": "Word on a Finish the collection poster for a movie that is announced or has no release plan yet."}
 }
