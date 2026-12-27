@@ -19,6 +19,7 @@ import 'discover_facet_tiles.dart';
 import 'discover_invitation.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
+import 'discover_requests_rail.dart';
 import 'discover_search_row.dart';
 import 'discover_waiting.dart';
 import 'library_discover_tab.dart';
@@ -61,6 +62,14 @@ class DiscoverBrowse extends ConsumerWidget {
     final sections = <Widget>[
       if (canSearch) const DiscoverSearchRow(),
       for (final id in approvals) WaitingApprovalLine(instanceId: id),
+      if (first.capability(CapabilityKind.request)
+          case final RequestProvider requests)
+        DiscoverRequestsRail(
+          key: ValueKey((instanceId, 'requests')),
+          instanceId: instanceId,
+          provider: provider,
+          requests: requests,
+        ),
       for (final category in discoverRailCategories) ...[
         DiscoverCategoryRail(
           key: ValueKey((instanceId, category)),
