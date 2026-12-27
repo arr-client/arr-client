@@ -87,6 +87,7 @@ final class SeerrDiscoveryAdapter implements DiscoveryProvider {
     fallback: ref.mediaType,
   );
 
+  @override
   ServiceResult<ResultPage<DiscoveryTitle>> similar(
     DiscoveryRef ref, {
     int page = 1,

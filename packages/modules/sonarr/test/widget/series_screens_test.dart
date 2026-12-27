@@ -106,6 +106,30 @@ void main() {
     expect(sources(renamed), same(sources(given)));
   });
 
+  testWidgets('a series builds the More like this slot only near its end', (
+    tester,
+  ) async {
+    _smallPhone(tester);
+    final screens = Screens();
+    await screens.open(tester, _route(screens, seriesRef(1)), textScale: 3);
+
+    expect(
+      screens.slots.map((slot) => slot.name),
+      isNot(contains(DetailSlotName.moreLikeThis)),
+    );
+
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    expect(
+      screens.slots.map((slot) => slot.name),
+      contains(DetailSlotName.moreLikeThis),
+    );
+  });
+
   testWidgets('a series shows its facts, seasons, history and slots', (
     tester,
   ) async {
@@ -186,7 +210,10 @@ void main() {
     expect(find.text(_title), findsOneWidget);
     expect(find.text('HDTV-720p'), findsWidgets);
     expect(
-      screens.slots.map((slot) => (slot.name, slot.item, slot.parent)).toSet(),
+      screens.slots
+          .where((slot) => slot.name != DetailSlotName.moreLikeThis)
+          .map((slot) => (slot.name, slot.item, slot.parent))
+          .toSet(),
       {
         (DetailSlotName.downloadProgress, episodeRef(13), seriesRef(1)),
         (DetailSlotName.subtitles, episodeRef(13), seriesRef(1)),
