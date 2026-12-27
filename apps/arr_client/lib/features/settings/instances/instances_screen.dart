@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 
 import '../../../app/navigation/locations.dart';
 import '../../../app/providers.dart';
+import '../../../app/screens/read_failed.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../home/service_mark.dart';
 import 'change_instance.dart';
@@ -53,10 +54,8 @@ class InstancesScreen extends ConsumerWidget {
           icon: Icons.dns_outlined,
           message: strings.noServicesInProfile,
         ),
-        AsyncError() => StateMessage(
-          icon: Icons.error_outline,
-          message: strings.loadFailed,
-          announce: true,
+        AsyncError(isLoading: false) => ReadFailedMessage(
+          onRetry: () => ref.invalidate(profileInstancesProvider),
         ),
         _ => Center(
           child: CircularProgressIndicator(

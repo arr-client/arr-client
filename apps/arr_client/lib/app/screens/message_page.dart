@@ -10,6 +10,7 @@ class MessagePage extends StatelessWidget {
     this.icon = Icons.info_outline,
     this.title,
     this.action,
+    this.announce = false,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class MessagePage extends StatelessWidget {
   final IconData icon;
   final String? title;
   final Widget? action;
+  final bool announce;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,7 @@ class MessagePage extends StatelessWidget {
         child: StateMessage(
           icon: icon,
           message: message,
+          announce: announce,
           action: actions.isEmpty
               ? null
               : Column(mainAxisSize: MainAxisSize.min, children: actions),

@@ -30,6 +30,7 @@ import '../navigation/destinations.dart';
 import '../navigation/locations.dart';
 import '../providers.dart';
 import 'message_page.dart';
+import 'read_failed.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -60,10 +61,8 @@ class HomeScreen extends ConsumerWidget {
         AsyncData(value: final active?) when active.instances.isNotEmpty =>
           HomeBody(instances: active.instances),
         AsyncData() => const EmptyHome(),
-        AsyncError() => StateMessage(
-          icon: Icons.error_outline,
-          message: strings.loadFailed,
-          announce: true,
+        AsyncError(isLoading: false) => ReadFailedMessage(
+          onRetry: () => ref.invalidate(profileInstancesProvider),
         ),
         _ => const _Loading(),
       },

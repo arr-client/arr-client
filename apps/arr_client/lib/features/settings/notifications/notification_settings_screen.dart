@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../../app/providers.dart';
+import '../../../app/screens/read_failed.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'delivery_explanation.dart';
 import 'instance_subscriptions.dart';
@@ -31,10 +32,13 @@ class NotificationSettingsScreen extends ConsumerWidget {
         )
             when profile.profile.id == scope.profileId =>
           _body(context, ref, scope, profile, enabled),
-        (_, AsyncError(), _) || (_, _, AsyncError()) => StateMessage(
-          icon: Icons.error_outline,
-          message: strings.loadFailed,
-          announce: true,
+        (_, AsyncError(isLoading: false), _) ||
+        (_, _, AsyncError(isLoading: false)) => ReadFailedMessage(
+          onRetry: () {
+            ref
+              ..invalidate(profileInstancesProvider)
+              ..invalidate(notificationSubscriptionsProvider);
+          },
         ),
         _ => Center(
           child: CircularProgressIndicator(
