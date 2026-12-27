@@ -120,7 +120,12 @@ class _TitleRailState extends ConsumerState<TitleRail> {
       widget.source.discovery.detailRoute(entry).location,
     );
     if (!mounted) return;
-    await ref.read(shelfProvider(widget.shelf).notifier).refresh();
+    await _reload();
+  }
+
+  Future<void> _reload() {
+    _askedAt = -1;
+    return ref.read(shelfProvider(widget.shelf).notifier).refresh();
   }
 
   @override
@@ -133,11 +138,11 @@ class _TitleRailState extends ConsumerState<TitleRail> {
     final controller = ref.read(shelfProvider(shelf).notifier);
     ref.listen(
       railsRefreshProvider((shelf.$1, shelf.$2)),
-      (_, _) => unawaited(controller.refresh()),
+      (_, _) => unawaited(_reload()),
     );
     final items = state.items;
     final failure = state.failure;
-    void retry() => unawaited(controller.refresh());
+    void retry() => unawaited(_reload());
     final Widget content;
     if (items == null) {
       content = failure == null
@@ -173,7 +178,13 @@ class _TitleRailState extends ConsumerState<TitleRail> {
               if (index >= items.length - TitleRail.nearEnd &&
                   items.length != _askedAt) {
                 _askedAt = items.length;
-                scheduleMicrotask(controller.more);
+                scheduleMicrotask(() {
+                  if (!mounted) return;
+                  unawaited(controller.more());
+                  if (!ref.read(shelfProvider(shelf)).loadingMore) {
+                    _askedAt = -1;
+                  }
+                });
               }
               final entry = items[index];
               return PosterCard(

@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:seerr/src/screens/extras_controllers.dart';
 import 'package:seerr/src/screens/title_rails.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/testing/text_fits.dart';
@@ -121,6 +123,13 @@ HeldServer _held() => HeldServer()
   );
 
 Finder _refreshButton() => find.byIcon(Icons.refresh);
+
+ShelfController _controller(WidgetTester tester) {
+  final element = tester.element(find.byType(TitleRail).first);
+  final rail = element.widget as TitleRail;
+  return ProviderScope.containerOf(element)
+      .read(shelfProvider(rail.shelf).notifier);
+}
 
 Future<void> _pull(WidgetTester tester) async {
   expect(find.byType(RefreshIndicator), findsOneWidget);
@@ -572,6 +581,177 @@ void main() {
         expect(_card(_titleOf(first)), findsOneWidget);
       });
     }
+
+    testWidgets('read no page while the rail is being read again', (
+      tester,
+    ) async {
+      final first = results('similar_movie');
+      final server = _held()
+        ..set('GET api/v1/movie/155/similar', _page(first, pages: 3));
+      await _open(tester, server);
+      final rail = tester.getCenter(_card(_titleOf(first.first)));
+      server.held['GET api/v1/movie/155/similar'] = Completer<void>();
+
+      await tester.tap(_refreshButton());
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(server.reads('movie/155/similar'), hasLength(2));
+      for (var step = 0; step < 12; step++) {
+        await tester.dragFrom(rail, const Offset(-700, 0));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      expect(server.reads('movie/155/similar'), hasLength(2));
+      server.held['GET api/v1/movie/155/similar']!.complete();
+      await settle(tester);
+      expect(server.reads('movie/155/similar'), hasLength(3));
+      expect(server.reads('movie/155/similar').last.query, {
+        'page': ['2'],
+      });
+    });
+
+    testWidgets('a page asked for during a read of the rail is not read', (
+      tester,
+    ) async {
+      final first = results('similar_movie');
+      final server = _held()
+        ..set('GET api/v1/movie/155/similar', _page(first, pages: 3));
+      await _open(tester, server);
+      final controller = _controller(tester);
+      server.held['GET api/v1/movie/155/similar'] = Completer<void>();
+      await tester.tap(_refreshButton());
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(server.reads('movie/155/similar'), hasLength(2));
+
+      await controller.more();
+      await controller.more();
+
+      expect(server.reads('movie/155/similar'), hasLength(2));
+      server.held['GET api/v1/movie/155/similar']!.complete();
+      await settle(tester);
+    });
+
+    testWidgets('a page asked for twice at once is read once', (tester) async {
+      final first = results('similar_movie');
+      final server = _held()
+        ..set('GET api/v1/movie/155/similar', _page(first, pages: 3));
+      await _open(tester, server);
+      final controller = _controller(tester);
+      server.held['GET api/v1/movie/155/similar'] = Completer<void>();
+
+      unawaited(controller.more());
+      unawaited(controller.more());
+      await tester.pump();
+
+      expect(server.reads('movie/155/similar'), hasLength(2));
+      server.held['GET api/v1/movie/155/similar']!.complete();
+      await settle(tester);
+      expect(server.reads('movie/155/similar'), hasLength(2));
+    });
+
+    testWidgets('ask once when a retry is pressed twice', (tester) async {
+      final first = results('similar_movie');
+      final server = _held()
+        ..set('GET api/v1/movie/155/similar', _page(first, pages: 3));
+      await _open(tester, server);
+      final rail = tester.getCenter(_card(_titleOf(first.first)));
+      server.set(
+        'GET api/v1/movie/155/similar',
+        answered(500, '{"message":"x"}'),
+      );
+      for (var step = 0; step < 12; step++) {
+        await tester.dragFrom(rail, const Offset(-700, 0));
+        await settle(tester);
+      }
+      expect(server.reads('movie/155/similar'), hasLength(2));
+      server.set(
+        'GET api/v1/movie/155/similar',
+        _page(first, page: 2, pages: 3),
+      );
+      server.held['GET api/v1/movie/155/similar'] = Completer<void>();
+      final retry = find.text('Retry');
+
+      await tester.tap(retry);
+      await tester.tap(retry);
+      await tester.pump();
+
+      expect(server.reads('movie/155/similar'), hasLength(3));
+      server.held['GET api/v1/movie/155/similar']!.complete();
+      await settle(tester);
+      expect(server.reads('movie/155/similar'), hasLength(3));
+    });
+
+    testWidgets('keep a rail free of titles it already shows', (tester) async {
+      final first = results('similar_movie');
+      final server = _server(similar: _page(first, pages: 3));
+      await _open(tester, server);
+      final rail = tester.getCenter(_card(_titleOf(first.first)));
+
+      for (var step = 0; step < 14; step++) {
+        await tester.dragFrom(rail, const Offset(-700, 0));
+        await settle(tester);
+      }
+
+      expect(server.reads('movie/155/similar'), hasLength(2));
+      final railWidget = tester.widget<PosterRail>(
+        find.byWidgetPredicate(
+          (widget) => widget is PosterRail && widget.title == 'More like this',
+        ),
+      );
+      expect(railWidget.itemCount, first.length);
+    });
+
+    testWidgets('page again after a failed page and a read of the rail', (
+      tester,
+    ) async {
+      final first = results('similar_movie');
+      final server = _server(similar: _page(first, pages: 3));
+      await _open(tester, server);
+      final rail = tester.getCenter(_card(_titleOf(first.first)));
+      server.set(
+        'GET api/v1/movie/155/similar',
+        answered(500, '{"message":"x"}'),
+      );
+      for (var step = 0; step < 12; step++) {
+        await tester.dragFrom(rail, const Offset(-700, 0));
+        await settle(tester);
+      }
+      expect(
+        find.textContaining('More titles could not be read.'),
+        findsOneWidget,
+      );
+      expect(server.reads('movie/155/similar'), hasLength(2));
+      server.set('GET api/v1/movie/155/similar', _page(first, pages: 3));
+
+      await tapOn(tester, _refreshButton());
+
+      expect(
+        find.textContaining('More titles could not be read.'),
+        findsNothing,
+      );
+      expect(server.reads('movie/155/similar'), hasLength(4));
+      expect(server.reads('movie/155/similar').last.query, {
+        'page': ['2'],
+      });
+    });
+
+    testWidgets('a cast card opens the person page by its tap action', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final router = await _open(tester, _server());
+      final credits = recorded('movie_credits')['credits']! as _Map;
+      final name =
+          ((credits['cast']! as List<Object?>).first! as _Map)['name']!
+              as String;
+
+      tester.semantics.tap(
+        find.semantics.byLabel(RegExp('^${RegExp.escape(name)}, ')),
+      );
+      await settle(tester);
+
+      expect(router.state.uri.path, startsWith('/instances/i1/seerr/people/'));
+      semantics.dispose();
+    });
 
     testWidgets('leave out the cast rail when there is no cast', (
       tester,
