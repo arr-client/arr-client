@@ -18,7 +18,7 @@ class PosterChip {
   final String label;
 }
 
-class PosterCard extends StatelessWidget {
+class PosterCard extends StatefulWidget {
   const PosterCard({
     required this.kind,
     required this.images,
@@ -36,6 +36,7 @@ class PosterCard extends StatelessWidget {
     this.index,
     this.count,
     this.square = false,
+    this.heroTag,
     super.key,
   });
 
@@ -70,6 +71,8 @@ class PosterCard extends StatelessWidget {
   final int? count;
 
   final bool square;
+
+  final Object? heroTag;
 
   static const gap = 8.0;
 
@@ -124,22 +127,93 @@ class PosterCard extends StatelessWidget {
   }
 
   @override
+  State<PosterCard> createState() => _PosterCardState();
+}
+
+class _PosterCardState extends State<PosterCard> {
+  static _PosterCardState? _flying;
+
+  bool _armed = false;
+
+  Animation<double>? _covered;
+
+  PosterCard get _card => widget;
+
+  bool get _hasPicture {
+    final loader = _card.artwork;
+    return loader != null &&
+        _card.images.any((image) => loader.image(image) != null);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = ModalRoute.of(context)?.secondaryAnimation;
+    if (next == _covered) return;
+    _covered?.removeStatusListener(_onCovered);
+    _covered = next?..addStatusListener(_onCovered);
+  }
+
+  @override
+  void dispose() {
+    _covered?.removeStatusListener(_onCovered);
+    super.dispose();
+  }
+
+  void _onCovered(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed) _release();
+  }
+
+  void _release() {
+    if (_armed && mounted) setState(() => _armed = false);
+  }
+
+  void _arm() {
+    if (_card.heroTag == null ||
+        !_hasPicture ||
+        MediaQuery.disableAnimationsOf(context)) {
+      return;
+    }
+    _flying?._release();
+    _flying = this;
+    setState(() => _armed = true);
+  }
+
+  VoidCallback? _tap() {
+    final onTap = _card.onTap;
+    if (onTap == null) return null;
+    return () {
+      _arm();
+      onTap();
+    };
+  }
+
+  Widget _posterOf(BuildContext context, Widget poster) {
+    if (!_armed) return poster;
+    return Hero(tag: _card.heroTag!, child: poster);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(_cornerRadius);
-    final note = reason;
-    final badge = chip;
+    final card = _card;
+    final width = card.width;
+    final radius = BorderRadius.circular(PosterCard._cornerRadius);
+    final note = card.reason;
+    final badge = card.chip;
+    final onTap = _tap();
+    final onLongPress = card.onLongPress;
     return SizedBox(
       width: width,
       child: Semantics(
         container: true,
         button: onTap != null,
-        label: _label(context),
-        hint: hint,
+        label: card._label(context),
+        hint: card.hint,
         onTap: onTap,
         onLongPress: onLongPress,
         customSemanticsActions: {
-          if (onLongPress != null && longPressLabel != null)
-            CustomSemanticsAction(label: longPressLabel!): onLongPress!,
+          if (onLongPress != null && card.longPressLabel != null)
+            CustomSemanticsAction(label: card.longPressLabel!): onLongPress,
         },
         excludeSemantics: true,
         child: InkWell(
@@ -149,50 +223,57 @@ class PosterCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: width,
-                height: width * (square ? _squareAspect : _aspect),
-                child: ClipRRect(
-                  borderRadius: radius,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ArtworkPoster(
-                        kind: kind,
-                        images: images,
-                        artwork: artwork,
-                        width: width,
-                        title: title,
-                        detail: detail,
-                        typographic: true,
-                        fade: true,
-                      ),
-                      if (rating case final rating?)
-                        PositionedDirectional(
-                          bottom: 4,
-                          start: 4,
-                          child: _Rating(rating: rating, limit: width - 8),
+              _posterOf(
+                context,
+                SizedBox(
+                  width: width,
+                  height:
+                      width *
+                      (card.square
+                          ? PosterCard._squareAspect
+                          : PosterCard._aspect),
+                  child: ClipRRect(
+                    borderRadius: radius,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ArtworkPoster(
+                          kind: card.kind,
+                          images: card.images,
+                          artwork: card.artwork,
+                          width: width,
+                          title: card.title,
+                          detail: card.detail,
+                          typographic: true,
+                          fade: true,
                         ),
-                      if (badge != null)
-                        PositionedDirectional(
-                          top: 4,
-                          end: 4,
-                          child: _Chip(
-                            chip: badge,
-                            withWord: width >= _chipFloor,
-                            limit: width - 8,
+                        if (card.rating case final rating?)
+                          PositionedDirectional(
+                            bottom: 4,
+                            start: 4,
+                            child: _Rating(rating: rating, limit: width - 8),
                           ),
-                        ),
-                    ],
+                        if (badge != null)
+                          PositionedDirectional(
+                            top: 4,
+                            end: 4,
+                            child: _Chip(
+                              chip: badge,
+                              withWord: width >= PosterCard._chipFloor,
+                              limit: width - 8,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: gap),
+              const SizedBox(height: PosterCard.gap),
               Text(
-                title,
+                card.title,
                 maxLines:
                     MediaQuery.textScalerOf(context).scale(14) / 14 >=
-                        _largeText
+                        PosterCard._largeText
                     ? 3
                     : 2,
                 overflow: TextOverflow.ellipsis,
@@ -203,7 +284,7 @@ class PosterCard extends StatelessWidget {
                   note,
                   maxLines:
                       MediaQuery.textScalerOf(context).scale(14) / 14 >=
-                          _largeText
+                          PosterCard._largeText
                       ? 2
                       : 1,
                   overflow: TextOverflow.ellipsis,

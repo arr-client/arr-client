@@ -228,6 +228,18 @@ void main() {
       },
     );
 
+    testWidgets('the poster of a title is the end of the Discover Hero', (
+      tester,
+    ) async {
+      await _open(tester, _server());
+
+      expect(tester.widget<Hero>(find.byType(Hero)).tag, (
+        'title-poster',
+        DiscoveryMediaType.movie,
+        155,
+      ));
+    });
+
     testWidgets('each page shows the synopsis of its own title', (
       tester,
     ) async {
