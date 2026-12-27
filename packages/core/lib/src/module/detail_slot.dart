@@ -10,6 +10,7 @@ class DetailSlot extends StatelessWidget {
     required this.item,
     this.parent,
     this.tmdbId,
+    this.title,
     super.key,
   });
 
@@ -20,6 +21,8 @@ class DetailSlot extends StatelessWidget {
   final ItemRef? parent;
 
   final int? tmdbId;
+
+  final String? title;
 
   @override
   Widget build(BuildContext context) =>
