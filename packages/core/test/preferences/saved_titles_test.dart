@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:core/core.dart';
 import 'package:core/src/storage/database.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -101,6 +103,30 @@ void main() {
     Future<void> addProfile(String id) => database
         .into(database.profiles)
         .insert(ProfilesCompanion.insert(id: id, name: id));
+
+    test(
+      'is still there after the database is closed and opened again',
+      () async {
+        final directory = await Directory.systemTemp.createTemp('saved-titles');
+        addTearDown(() => directory.delete(recursive: true));
+        final file = File('${directory.path}/db.sqlite');
+        final first = AppDatabase(NativeDatabase(file));
+        await first
+            .into(first.profiles)
+            .insert(ProfilesCompanion.insert(id: 'home', name: 'home'));
+        await PreferencesRepository(first)
+            .savedTitlesScope('home')
+            .add(_title(7, poster: '/kept.jpg'));
+        await first.close();
+
+        final second = AppDatabase(NativeDatabase(file));
+        addTearDown(second.close);
+        final read = await PreferencesRepository(second).savedTitles('home');
+
+        expect(read.single.tmdbId, 7);
+        expect(read.single.poster, '/kept.jpg');
+      },
+    );
 
     test('is empty until one is saved', () async {
       await addProfile('home');

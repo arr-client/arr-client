@@ -301,9 +301,9 @@ class PreferencesRepository {
     if (row == null) return const [];
     final titles = decodeObject(row.filters)['titles'];
     if (titles is! List<Object?>) return const [];
-    return [
-      for (final title in titles) ?SavedTitle.fromJson(title),
-    ].take(savedTitleLimit).toList();
+    return [for (final title in titles) ?SavedTitle.fromJson(title)]
+        .take(savedTitleLimit)
+        .toList();
   }
 
   Future<void> saveSavedTitles(
@@ -694,10 +694,7 @@ class PreferencesRepository {
         }
         continue;
       }
-      if (row.library == _recentSearchesLibrary ||
-          row.library == _savedTitlesLibrary) {
-        continue;
-      }
+      if (row.library == _recentSearchesLibrary) continue;
       if (row.library == _seenAlertsLibrary) {
         final marks = _marks(row);
         final without = {
