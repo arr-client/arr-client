@@ -1,5 +1,8 @@
 library;
 
+import 'dart:async';
+
+import 'package:arr_client/app/navigation/locations.dart';
 import 'package:arr_client/features/home/service_mark.dart';
 import 'package:arr_client/features/onboarding/empty_home.dart';
 import 'package:arr_client/features/onboarding/service_choices.dart';
@@ -7,6 +10,7 @@ import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
@@ -138,20 +142,10 @@ void _expectTrueBlack(WidgetTester tester) {
 }
 
 Future<void> _picker(WidgetTester tester) async {
-  final button = find.widgetWithText(FilledButton, 'Add service');
-  await tester.scrollUntilVisible(
-    button,
-    100,
-    scrollable: find
-        .descendant(
-          of: find.byType(EmptyHome),
-          matching: find.byType(Scrollable),
-        )
-        .first,
+  unawaited(
+    GoRouter.of(tester.element(find.byType(Scaffold).first))
+        .push(addInstanceLocation),
   );
-  await tester.ensureVisible(button);
-  await tester.pumpAndSettle();
-  await tester.tap(button);
   await tester.pumpAndSettle();
 }
 
@@ -290,6 +284,164 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Add Subbox'), findsOneWidget);
     await app.stop(tester);
   });
+
+  testWidgets('the first screen of the empty Home at 320x640 welcomes and '
+      'shows the first row of logos with no Add service button', (
+    tester,
+  ) async {
+    final app = await _open(tester, size: const Size(320, 640));
+
+    expect(find.text(strings.emptyHomeTitle), findsOneWidget);
+    expect(find.text(strings.emptyHomeLead), findsOneWidget);
+    expect(find.text('Add service'), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
+    final viewport = tester.getRect(find.byType(EmptyHome));
+    for (final name in ['Filmbox', 'Showbox']) {
+      final card = tester.getRect(_card(name));
+      expect(card.top, greaterThanOrEqualTo(viewport.top), reason: name);
+      expect(card.bottom, lessThanOrEqualTo(viewport.bottom), reason: name);
+    }
+    expect(
+      tester.getTopLeft(find.text(strings.emptyHomeTitle)).dy,
+      lessThan(tester.getTopLeft(find.text(strings.emptyHomeLead)).dy),
+    );
+    expect(
+      tester.getBottomLeft(find.text(strings.emptyHomeLead)).dy,
+      lessThan(tester.getTopLeft(_card('Filmbox')).dy),
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('the empty Home keeps installer words for the add form', (
+    tester,
+  ) async {
+    final app = await _open(tester, size: const Size(320, 640));
+
+    expect(find.textContaining('API key'), findsNothing);
+    expect(find.textContaining('address'), findsNothing);
+    expect(find.textContaining('sign-in'), findsNothing);
+    expect(find.textContaining('No services yet'), findsNothing);
+    await app.stop(tester);
+  });
+
+  testWidgets('the empty Home says its welcome in these words', (tester) async {
+    final app = await _open(tester, size: const Size(320, 640));
+
+    expect(find.text('Welcome'), findsOneWidget);
+    expect(
+      find.text(
+        'See what is on tonight, find something new and request it. '
+        'Choose a service to start.',
+      ),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('a logo on the empty Home goes to the add form of its own '
+      'service', (tester) async {
+    for (final module in [_films, _asks]) {
+      final app = await _open(tester, size: const Size(320, 640));
+      await tester.ensureVisible(_card(module.name));
+      await tester.pumpAndSettle();
+      await tester.tap(_card(module.name));
+      await tester.pumpAndSettle();
+
+      final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        addServiceFormLocation(module.id),
+      );
+      await app.stop(tester);
+    }
+  });
+
+  testWidgets('the welcome heading is a heading for TalkBack', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final app = await _open(tester, size: const Size(320, 640));
+
+    final data = tester
+        .getSemantics(find.text(strings.emptyHomeTitle))
+        .getSemanticsData();
+    expect(data.flagsCollection.isHeader, isTrue);
+    expect(data.label, strings.emptyHomeTitle);
+    semantics.dispose();
+    await app.stop(tester);
+  });
+
+  testWidgets('at 300% text the empty Home scrolls, keeps the heading on top '
+      'and opens the form of a logo reached by scrolling', (tester) async {
+    final app = await _open(tester, size: const Size(320, 640), scale: 3);
+
+    final scrollable = find
+        .descendant(
+          of: find.byType(EmptyHome),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final position = tester.state<ScrollableState>(scrollable).position;
+    expect(position.maxScrollExtent, greaterThan(0));
+    expect(find.text(strings.emptyHomeTitle), findsOneWidget);
+    expect(find.text('Add service'), findsNothing);
+    await tester.scrollUntilVisible(
+      _card('Findbox'),
+      100,
+      scrollable: scrollable,
+    );
+    expect(position.pixels, greaterThan(0));
+    await tester.tap(_card('Findbox'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(AppBar, 'Add Findbox'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
+    for (final mode in ['light', 'dark', 'true black']) {
+      testWidgets('every logo on the empty Home is at least 48 dp at '
+          '${scale * 100}% text in $mode', (tester) async {
+        final app = await _open(
+          tester,
+          size: const Size(320, 640),
+          scale: scale,
+          trueBlack: mode == 'true black',
+        );
+        if (mode == 'dark') {
+          tester.platformDispatcher.platformBrightnessTestValue =
+              Brightness.dark;
+          addTearDown(
+            tester.platformDispatcher.clearPlatformBrightnessTestValue,
+          );
+          await tester.pumpAndSettle();
+        }
+        if (mode == 'true black') _expectTrueBlack(tester);
+
+        final scrollable = find
+            .descendant(
+              of: find.byType(EmptyHome),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        for (final module in _all) {
+          await tester.scrollUntilVisible(
+            _card(module.name),
+            100,
+            scrollable: scrollable,
+          );
+          final size = tester.getSize(_card(module.name));
+          expect(size.height, greaterThanOrEqualTo(48), reason: module.id);
+          expect(size.width, greaterThanOrEqualTo(48), reason: module.id);
+          expect(
+            tester.getRect(_card(module.name)).right,
+            lessThanOrEqualTo(320),
+            reason: module.id,
+          );
+        }
+        expect(tester.takeException(), isNull);
+        await app.stop(tester);
+      });
+    }
+  }
 
   testWidgets('reads each card as one button with name, category and what it '
       'needs', (tester) async {

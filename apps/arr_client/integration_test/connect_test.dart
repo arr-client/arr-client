@@ -36,7 +36,7 @@ void main() {
     final movies = find.widgetWithText(Tab, strings.tabMovies);
     final series = find.widgetWithText(Tab, strings.tabSeries);
 
-    await app.waitFor(find.text(strings.noServicesYet));
+    await app.waitFor(find.text(strings.emptyHomeTitle));
     expect(app.activeProfile('Default'), findsOneWidget);
     expect(library, findsNothing);
     expect(activity, findsNothing);

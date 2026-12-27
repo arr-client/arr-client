@@ -6,8 +6,8 @@ active profile can fill them.
 
 ## Add a service
 
-1. Open **More**, then **Services**, then **Add service** (Home offers it too while there are no
-   services).
+1. Open **More**, then **Services**, then **Add service** (Home shows the service logos to start from
+   while there are no services).
 2. Choose the service. Each one is a card with its coloured mark, its name, its kind, what it is for
    and what its form asks for, grouped as Library, Downloads, Requests, Subtitles and Indexers (Home
    shows the same marks while there are no services, and the Services list shows them beside each
