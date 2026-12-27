@@ -57,7 +57,9 @@ List<SemanticsData> _tree(WidgetTester tester) {
     });
   }
 
-  walk(tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+  walk(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
   return nodes;
 }
 
