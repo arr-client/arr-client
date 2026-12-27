@@ -457,6 +457,11 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     final view = ref.watch(requestViewProvider(source.instanceId));
     final query = view.choices.resolve(view.user);
     final focus = widget.focus;
+    final user = view.user;
+    final ownOnly =
+        query.owner == RequestOwner.mine ||
+        (user != null &&
+            !user.permissions.contains(ServicePermission.viewRequests));
     _widen(view, query);
     _say(state);
     _seek(state);
@@ -487,7 +492,25 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       emptyMessage: requestsEmptyMessage(
         strings,
         query,
-        ownOnlyChoice: query.owner == RequestOwner.mine,
+        ownOnlyChoice: ownOnly,
+      ),
+      emptyBuilder: (context, {required isStale}) => requestsEmpty(
+        context,
+        query,
+        ownOnlyChoice: ownOnly,
+        isStale: isStale,
+        focused: focus != null,
+        onDiscover: () => unawaited(
+          context.push<void>(
+            ModuleRoute(
+              instanceId: source.instanceId,
+              path: discoverPattern,
+            ).location,
+          ),
+        ),
+        onShowAll: () => ref
+            .read(requestViewProvider(source.instanceId).notifier)
+            .choose(const RequestChoices(filter: RequestFilter.all)),
       ),
       row: (listing, request, {required isStale}) => _RequestRow(
         key: ValueKey(request.id),

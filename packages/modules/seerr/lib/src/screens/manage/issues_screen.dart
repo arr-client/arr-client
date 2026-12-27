@@ -72,6 +72,22 @@ class _IssuesScreenState extends ConsumerState<IssuesScreen> {
       controller: ref.read(issueListProvider(source).notifier),
       header: permitted ? IssueFilterBar(source: source) : null,
       emptyMessage: issuesEmptyMessage(strings, choices.filter),
+      emptyBuilder: (context, {required isStale}) => issuesEmpty(
+        context,
+        choices.filter,
+        isStale: isStale,
+        onDiscover: () => unawaited(
+          context.push<void>(
+            ModuleRoute(
+              instanceId: source.instanceId,
+              path: discoverPattern,
+            ).location,
+          ),
+        ),
+        onShowAll: () => ref
+            .read(issueViewProvider(source.instanceId).notifier)
+            .choose(choices.copyWith(filter: IssueFilter.all)),
+      ),
       refusedMessage: strings.issuesRefused,
       row: (listing, issue, {required isStale}) =>
           _IssueRow(source: source, listing: listing, issue: issue),

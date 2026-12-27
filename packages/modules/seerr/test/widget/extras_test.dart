@@ -632,6 +632,41 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('offers no Browse trending where the switch hides all', (
+      tester,
+    ) async {
+      final page = recorded('discover_movies');
+      final all = [
+        for (final result in results('discover_movies'))
+          {
+            ...result,
+            'mediaInfo': {
+              'id': 1,
+              'mediaType': 'movie',
+              'status': 5,
+              'status4k': 1,
+            },
+          },
+      ];
+      final server = hidingServer()
+        ..set(
+          'GET api/v1/discover/movies',
+          json({...page, 'results': all, 'totalPages': 1}),
+        );
+      for (final result in all) {
+        server.set('GET api/v1/movie/${result['id']}', json(result));
+      }
+
+      await _open(tester, server);
+      await _tapVisible(tester, find.text('Popular movies'));
+
+      expect(
+        find.text('Every title of this list is hidden by the switch above.'),
+        findsOneWidget,
+      );
+      expect(find.text('Browse trending'), findsNothing);
+    });
   });
 
   group('on a narrow screen with large text', () {

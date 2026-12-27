@@ -248,6 +248,7 @@ class ListingScaffold<T> extends StatelessWidget {
     required this.controller,
     required this.emptyMessage,
     required this.row,
+    this.emptyBuilder,
     this.refusedMessage,
     this.forbiddenMessage,
     this.rejectedMessage,
@@ -267,6 +268,9 @@ class ListingScaffold<T> extends StatelessWidget {
   final ListingController<T> controller;
 
   final String emptyMessage;
+
+  final Widget Function(BuildContext context, {required bool isStale})?
+  emptyBuilder;
 
   final String? refusedMessage;
 
@@ -356,6 +360,10 @@ class ListingScaffold<T> extends StatelessWidget {
           isEmpty: (listing) =>
               listing.permitted && listing.items.isEmpty && !listing.hasMore,
           emptyMessage: emptyMessage,
+          emptyBuilder: emptyBuilder == null
+              ? null
+              : (context, listing, {required isStale}) =>
+                    emptyBuilder!(context, isStale: isStale),
           builder: (context, listing, {required isStale}) => ListAgeFrame(
             readAt: isStale ? null : listing.readAt,
             child: LayoutBuilder(

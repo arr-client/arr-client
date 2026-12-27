@@ -93,6 +93,12 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(_segmented, findsOneWidget);
         expectTextFits(
+          find.descendant(
+            of: find.byType(ChoiceChip),
+            matching: find.byType(Text),
+          ),
+        );
+        expectTextFits(
           find.descendant(of: _segmented, matching: find.text('Music')),
         );
         expectTextFits(

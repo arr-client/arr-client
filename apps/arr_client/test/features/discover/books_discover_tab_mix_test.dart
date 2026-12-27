@@ -430,7 +430,14 @@ void main() {
           tester.platformDispatcher.textScaleFactorTestValue = scale;
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 100));
+          await home.pump(tester, textScale: scale, trueBlack: black);
           _expectChoice(tester, view, 320);
+          expectTextFits(
+            find.descendant(
+              of: find.byType(ChoiceChip),
+              matching: find.byType(Text),
+            ),
+          );
         }
         final tops = {
           for (final label in ['Movies', 'Music', 'Books'])
