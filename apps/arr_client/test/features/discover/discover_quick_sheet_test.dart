@@ -1,19 +1,35 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:arr_client/features/discover/discover_quick_sheet.dart';
 import 'package:core/core.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../app/support.dart' show settle;
+import '../home/support.dart' show ArtworkSpy;
 import 'tab_support.dart';
 
 final _noon = DateTime(2026, 12, 24, 12);
+
+class _CountingHttp extends HttpOverrides {
+  var clients = 0;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    clients++;
+    return super.createHttpClient(context);
+  }
+}
+
+bool _networkImage(Widget widget) =>
+    widget is Image && widget.image is NetworkImage;
 
 void _seed(TabSeerr seerr) {
   seerr.pages[DiscoveryCategory.trending] = tabPage([
@@ -49,10 +65,16 @@ Future<TabHarness> _open(
   void Function(TabSeerr seerr)? seed,
   double textScale = 1,
   bool trueBlack = false,
+  bool artwork = true,
+  List<Override> overrides = const [],
 }) async {
   final home = await TabHarness.start(tester, size: size, seed: seed ?? _seed);
+  if (!artwork) {
+    await home.app.services.preferences.setLoadThirdPartyArtwork(false);
+  }
   await home.pump(
     tester,
+    overrides: overrides,
     now: _noon,
     textScale: textScale,
     trueBlack: trueBlack,
@@ -199,6 +221,71 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('with artwork off the sheet asks for no picture at all', (
+    tester,
+  ) async {
+    final counter = _CountingHttp();
+    final previous = HttpOverrides.current;
+    HttpOverrides.global = counter;
+    addTearDown(() => HttpOverrides.global = previous);
+    final spy = ArtworkSpy();
+    final home = await _open(
+      tester,
+      artwork: false,
+      overrides: [spy.override],
+      seed: (seerr) {
+        seerr.pages[DiscoveryCategory.trending] = tabPage([
+          entry(4, 'Plain Film', poster: 'plain'),
+        ]);
+      },
+    );
+
+    await _longPress(tester, 'Plain Film');
+
+    expect(_sheet(), findsOneWidget);
+    expect(_inSheet(find.byType(ArtworkPoster)), findsOneWidget);
+    expect(_inSheet(find.byType(Image, skipOffstage: false)), findsNothing);
+    expect(
+      find.byWidgetPredicate(_networkImage, skipOffstage: false),
+      findsNothing,
+    );
+    expect(spy.served, isEmpty);
+    expect(counter.clients, 0);
+    await home.stop(tester);
+  });
+
+  testWidgets('a blocklisted title says so and offers Open page only', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      seed: (seerr) {
+        _seed(seerr);
+        seerr.pages[DiscoveryCategory.trending] = tabPage([
+          entry(6, 'Blocked Film', availability: Availability.blocklisted),
+        ]);
+      },
+    );
+
+    await _longPress(tester, 'Blocked Film');
+
+    expect(
+      _inSheet(
+        find.text(
+          'Seerr blocks requests for this title. Open the page to see why.',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      _inSheet(find.textContaining('Your account may not request this')),
+      findsNothing,
+    );
+    expect(_request(), findsNothing);
+    expect(_open_(), findsOneWidget);
+    await home.stop(tester);
+  });
+
   testWidgets('an account that cannot be read says so and still lets the '
       'form decide', (tester) async {
     final home = await _open(
@@ -335,10 +422,24 @@ void main() {
     await tester.tap(_request());
     await settle(tester);
     await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('item request-4'), findsOneWidget);
+    final before = home.seerr.count(DiscoveryCategory.trending);
+    final refused = await tester.runAsync(
+      () => home.seerr.request(entry(4, 'Plain Film'), is4k: false),
+    );
+    expect(refused, isA<Err<MediaRequest, ServiceFailure>>());
+    expect(
+      (refused! as Err<MediaRequest, ServiceFailure>).error,
+      isA<Forbidden>(),
+    );
+    expect(home.seerr.requestsMade, [4]);
     home.router.pop();
     await settle(tester);
     await tester.pump(const Duration(milliseconds: 400));
 
+    expect(home.seerr.count(DiscoveryCategory.trending), before + 1);
+    expect(find.textContaining('Could not read'), findsNothing);
+    expect(_card('Plain Film'), findsOneWidget);
     expect(
       find.descendant(
         of: _card('Plain Film'),

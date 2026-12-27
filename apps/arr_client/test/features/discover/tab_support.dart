@@ -97,6 +97,19 @@ class TabSeerr implements DiscoveryProvider, RequestProvider, RequestOverview {
     return failure == null ? Ok(sessionUser) : Err(failure);
   }
 
+  ServiceFailure? requestFailure;
+  final requestsMade = <int>[];
+
+  @override
+  ServiceResult<MediaRequest> request(
+    DiscoveryTitle title, {
+    required bool is4k,
+    List<int> seasons = const [],
+  }) async {
+    requestsMade.add(title.tmdbId);
+    return Err(requestFailure ?? const Forbidden());
+  }
+
   @override
   ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k}) =>
       ModuleRoute(

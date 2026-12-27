@@ -1,9 +1,11 @@
 library;
 
+import 'package:arr_client/features/discover/discover_quick_sheet.dart';
 import 'package:arr_client/features/discover/discover_rail_view.dart';
 import 'package:arr_client/features/search/search_screen.dart';
 import 'package:arr_client/features/search/search_start.dart';
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -109,6 +111,57 @@ void main() {
         contains('items/11'),
       );
       await search.stop(tester);
+    });
+
+    testWidgets('a long press on a Trending poster opens the quick sheet', (
+      tester,
+    ) async {
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        served: {
+          'Requests': _trending([title('Heat', 11)]),
+        },
+      );
+
+      await tester.longPress(find.byType(PosterCard));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DiscoverQuickSheet), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DiscoverQuickSheet),
+          matching: find.text('Open page'),
+        ),
+        findsOneWidget,
+      );
+      await search.stop(tester);
+    });
+
+    testWidgets('a Trending poster has the quick look screen reader action', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        served: {
+          'Requests': _trending([title('Heat', 11)]),
+        },
+      );
+
+      final data = tester
+          .getSemantics(find.bySemanticsLabel(RegExp('^Heat')))
+          .getSemanticsData();
+      expect(
+        [
+          for (final id in data.customSemanticsActionIds ?? const <int>[])
+            CustomSemanticsAction.getAction(id)!.label!,
+        ],
+        ['Quick look'],
+      );
+      await search.stop(tester);
+      handle.dispose();
     });
 
     testWidgets('a Trending that cannot be read says so and retries', (
