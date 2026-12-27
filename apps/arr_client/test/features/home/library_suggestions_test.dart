@@ -458,7 +458,7 @@ void main() {
       );
 
       expect(find.text('From your library'), findsNothing);
-      expect(busy.saved, 0);
+      expect(busy.listed, 0);
       await _finish(tester, home);
 
       final quiet = _CountingLibrary();

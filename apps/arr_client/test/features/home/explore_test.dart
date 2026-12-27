@@ -219,11 +219,6 @@ List<String> _titles(WidgetTester tester) => [
   for (final widget in tester.widgetList<PosterCard>(_cards())) widget.title,
 ];
 
-Finder _rail(String title) => find.byWidgetPredicate(
-  (widget) => widget is PosterRail && widget.title == title,
-  skipOffstage: false,
-);
-
 Finder _stamp() => find.descendant(
   of: find.byType(HomeExplore),
   matching: find.byType(ReadStamp),
