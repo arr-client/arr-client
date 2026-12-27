@@ -169,6 +169,12 @@ class _SeriesBody extends ConsumerWidget {
               const SizedBox(height: 8),
               ExpandableText(overview),
             ],
+            DetailSlot(
+              DetailSlotName.castAndTrailer,
+              item: series.ref,
+              tmdbId: series.ids.tmdb,
+              title: series.title,
+            ),
             DetailSlot(DetailSlotName.subtitles, item: series.ref),
             SectionTitle(strings.details),
             ExpandableFacts(_facts(strings, options)),
