@@ -169,9 +169,7 @@ void main() {
       );
     });
 
-    testWidgets('the button follows the words by default', (
-      tester,
-    ) async {
+    testWidgets('the button follows the words by default', (tester) async {
       await _open(tester);
       await _search(tester);
 
