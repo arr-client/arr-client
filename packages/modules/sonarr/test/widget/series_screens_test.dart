@@ -143,8 +143,23 @@ void main() {
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
       (DetailSlotName.downloadProgress, seriesRef(1)),
       (DetailSlotName.requestedInSeerr, seriesRef(1)),
+      (DetailSlotName.castAndTrailer, seriesRef(1)),
       (DetailSlotName.subtitles, seriesRef(1)),
     });
+    final names = screens.slots.map((slot) => slot.name).toList();
+    final requested = names.indexOf(DetailSlotName.requestedInSeerr);
+    final cast = names.indexOf(DetailSlotName.castAndTrailer);
+    final subtitles = names.indexOf(DetailSlotName.subtitles);
+    expect(requested, greaterThanOrEqualTo(0));
+    expect(cast, greaterThan(requested));
+    expect(subtitles, greaterThan(cast));
+    expect(
+      screens.slots
+          .where((slot) => slot.name == DetailSlotName.castAndTrailer)
+          .map((slot) => (slot.tmdbId, slot.title))
+          .toSet(),
+      {(1930, _title)},
+    );
     expect(
       screens.slots
           .where((slot) => slot.name == DetailSlotName.requestedInSeerr)
