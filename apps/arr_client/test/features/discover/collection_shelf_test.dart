@@ -3,7 +3,6 @@ library;
 import 'dart:async';
 import 'dart:io' show HttpClient, HttpOverrides, SecurityContext;
 
-import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/discover/collection_shelf_data.dart';
 import 'package:arr_client/features/discover/discover_browse.dart';
@@ -11,8 +10,6 @@ import 'package:arr_client/features/discover/discover_rails_data.dart'
     show discoverRailStale;
 import 'package:arr_client/features/search/add/add_screen.dart';
 import 'package:core/core.dart';
-import 'package:flutter/painting.dart'
-    show AssetImage, MemoryImage, ResizeImage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
