@@ -17,6 +17,7 @@ class EmptyHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final modules = ref.watch(appServicesProvider).modules.modules.toList();
 
     void choose(ServiceModule module) =>
@@ -31,19 +32,16 @@ class EmptyHome extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                strings.noServicesYet,
-                style: Theme.of(context).textTheme.bodyLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              Center(
-                child: FilledButton(
-                  onPressed: () => context.push(addInstanceLocation),
-                  child: Text(strings.addService),
+              Semantics(
+                header: true,
+                child: Text(
+                  strings.emptyHomeTitle,
+                  style: theme.textTheme.headlineSmall,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 8),
+              Text(strings.emptyHomeLead, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 16),
               ServiceChoices(
                 modules: modules,
                 onChoose: choose,

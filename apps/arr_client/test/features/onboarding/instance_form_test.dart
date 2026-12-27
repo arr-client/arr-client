@@ -115,7 +115,8 @@ Future<void> enter(WidgetTester tester, String name, String text) async {
 }
 
 Future<void> openForm(WidgetTester tester) async {
-  await press(tester, button('Add service'));
+  expect(find.text('Welcome'), findsOneWidget);
+  expect(button('Add service'), findsNothing);
   await press(
     tester,
     find.descendant(
