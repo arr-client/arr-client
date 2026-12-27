@@ -115,7 +115,9 @@ Future<void> enter(WidgetTester tester, String name, String text) async {
 }
 
 Future<void> openForm(WidgetTester tester) async {
-  await press(tester, button('Add service'));
+  if (button('Add service').evaluate().isNotEmpty) {
+    await press(tester, button('Add service'));
+  }
   await press(
     tester,
     find.descendant(

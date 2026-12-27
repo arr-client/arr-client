@@ -52,7 +52,7 @@ void main() {
     await app.pump(tester);
 
     expect(bar(tester), ['Home', 'More']);
-    expect(find.textContaining('No services yet'), findsOneWidget);
+    expect(find.text('Welcome'), findsOneWidget);
     expect(find.byTooltip('Search'), findsNothing);
     await open(tester, 'More');
     expect(find.text('Services'), findsOneWidget);
@@ -74,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(bar(tester), ['Home', 'Library', 'Activity', 'More']);
-    expect(find.textContaining('No services yet'), findsNothing);
+    expect(find.text('Welcome'), findsNothing);
     expect(find.byTooltip('Search'), findsOneWidget);
     await open(tester, 'Library');
     expect(tabs(tester), ['Movies']);
@@ -110,7 +110,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(bar(tester), ['Home', 'More']);
-    expect(find.textContaining('No services yet'), findsOneWidget);
+    expect(find.text('Welcome'), findsOneWidget);
     await app.stop(tester);
   });
 
@@ -122,7 +122,7 @@ void main() {
     await app.pump(tester);
 
     expect(bar(tester), ['Home', 'More']);
-    expect(find.textContaining('No services yet'), findsNothing);
+    expect(find.text('Welcome'), findsNothing);
     await app.stop(tester);
   });
 

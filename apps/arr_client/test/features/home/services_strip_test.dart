@@ -127,13 +127,16 @@ void main() {
     await app.stop(tester);
   });
 
-  testWidgets('offers adding a service when there is none', (tester) async {
+  testWidgets('welcomes with the service logos when there is none', (
+    tester,
+  ) async {
     usePhone(tester);
     final app = await TestApp.start(tester);
     await app.pump(tester);
 
     expect(find.byType(ServicesStrip), findsNothing);
-    expect(find.text('Add service'), findsOneWidget);
+    expect(find.text('Welcome'), findsOneWidget);
+    expect(find.text('Add service'), findsNothing);
     await app.stop(tester);
   });
 
