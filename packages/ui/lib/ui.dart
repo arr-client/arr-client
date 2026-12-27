@@ -35,6 +35,7 @@ export 'src/widgets/command_progress_view.dart';
 export 'src/widgets/confirm_dialog.dart';
 export 'src/widgets/count_badge.dart';
 export 'src/widgets/day_heading.dart';
+export 'src/widgets/empty_state.dart';
 export 'src/widgets/external_links.dart';
 export 'src/widgets/fact_list.dart';
 export 'src/widgets/failure_message.dart';
