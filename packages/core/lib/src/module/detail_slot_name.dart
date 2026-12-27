@@ -3,4 +3,5 @@ enum DetailSlotName {
   downloadProgress,
   requestedInSeerr,
   moreLikeThis,
+  castAndTrailer,
 }
