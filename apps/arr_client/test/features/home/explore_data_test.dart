@@ -235,6 +235,77 @@ void main() {
       );
     });
 
+    test('a film and a series of the same title and year are both counted', () {
+      final titles = [
+        _title(_movie(1, title: 'Same', year: 2000, genres: ['Drama'])),
+        _title(_series(2, title: 'Same', genres: ['Drama'])),
+        _title(_movie(3, title: 'Other', genres: ['Drama'])),
+      ];
+      final withYear = [
+        _title(_movie(1, title: 'Same', year: 2000, genres: ['Drama'])),
+        _title(
+          Series(
+            ref: const ItemRef(
+              instanceId: 'shows',
+              kind: MediaKind.series,
+              remoteId: 2,
+            ),
+            title: 'Same',
+            sortTitle: 'Same',
+            monitored: true,
+            state: ItemState.downloaded,
+            year: 2000,
+            genres: const ['Drama'],
+          ),
+        ),
+        _title(_movie(3, title: 'Other', genres: ['Drama'])),
+      ];
+
+      expect(_counts(exploreGenres(titles)), {'Drama': 3});
+      expect(_counts(exploreGenres(withYear)), {'Drama': 3});
+      final rails = exploreRails(withYear, const ExploreChoice.genre('Drama'));
+      expect(
+        [for (final rail in rails) rail.kind],
+        [MediaKind.movie, MediaKind.series],
+      );
+    });
+
+    test('a title with spaces around it is the same title', () {
+      final titles = [
+        _title(_movie(1, title: 'Twin', year: 2001, genres: ['Drama'])),
+        _title(
+          _movie(
+            2,
+            title: '  Twin ',
+            year: 2001,
+            genres: ['Drama'],
+            instance: 'second',
+          ),
+          instanceId: 'second',
+        ),
+        _title(_movie(3, title: 'Other', genres: ['Drama'])),
+        _title(_movie(4, title: 'Another', genres: ['Drama'])),
+      ];
+
+      expect(_counts(exploreGenres(titles)), {'Drama': 3});
+    });
+
+    test('rails sort titles without regard to case', () {
+      final titles = _all([
+        _movie(1, title: 'banana', genres: ['Drama']),
+        _movie(2, title: 'Apple', genres: ['Drama']),
+        _movie(3, title: 'cherry', genres: ['Drama']),
+        _movie(4, title: 'Damson', genres: ['Drama']),
+      ]);
+
+      final rails = exploreRails(titles, const ExploreChoice.genre('Drama'));
+
+      expect(
+        [for (final t in rails.single.titles) t.item.title],
+        ['Apple', 'banana', 'cherry', 'Damson'],
+      );
+    });
+
     test('blank genres are ignored', () {
       final titles = _all([
         for (var i = 1; i <= 4; i++) _movie(i, genres: ['', '   ']),
