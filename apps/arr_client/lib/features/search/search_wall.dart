@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../discover/discover_quick_press.dart';
 import 'search_hit.dart';
 import 'search_standing.dart';
 
@@ -56,6 +57,7 @@ class SearchWallSliver extends StatelessWidget {
     required this.screenWidth,
     required this.available,
     required this.onOpen,
+    required this.pressOf,
     super.key,
   });
 
@@ -70,6 +72,13 @@ class SearchWallSliver extends StatelessWidget {
   final double available;
 
   final VoidCallback? Function(SearchHit hit) onOpen;
+
+  final QuickPress? Function(
+    BuildContext context,
+    SearchHit hit,
+    PosterChip? held,
+  )
+  pressOf;
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +114,17 @@ class SearchWallSliver extends StatelessWidget {
             ?hit.parentTitle,
             if (hit.year case final year?) '$year',
           ].join(', ');
+          final open = onOpen(hit);
+          final press = pressOf(
+            context,
+            hit,
+            standing == SearchStanding.inLibrary && word != null
+                ? PosterChip(
+                    icon: searchStandingState(standing!).stateIcon,
+                    label: word,
+                  )
+                : null,
+          );
           return Align(
             alignment: AlignmentDirectional.topStart,
             child: PosterCard(
@@ -129,7 +149,9 @@ class SearchWallSliver extends StatelessWidget {
                     ),
               index: index,
               count: hits.length,
-              onTap: onOpen(hit),
+              onTap: open,
+              onLongPress: press?.onLongPress ?? open,
+              longPressLabel: press?.longPressLabel,
             ),
           );
         },

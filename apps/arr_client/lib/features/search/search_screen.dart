@@ -11,6 +11,7 @@ import 'package:ui/ui.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../discover/discover_quick_press.dart';
 import '../home/open_link.dart';
 import 'add_request.dart';
 import 'recent_searches.dart';
@@ -398,6 +399,23 @@ class _Results extends ConsumerWidget {
               available: constraints.maxWidth - 2 * margin,
               onOpen: (hit) =>
                   _open(context, ref, requests, hit, foundOf(hit).firstOrNull),
+              pressOf: (cell, hit, held) {
+                final found = foundOf(hit).firstOrNull;
+                if (found == null) return null;
+                final (active, _, title) = found;
+                return discoverQuickPress(
+                  cell,
+                  ref,
+                  instanceId: active.instance.id,
+                  title: title,
+                  artwork: active.context.artwork,
+                  reason: null,
+                  held: held,
+                  onOpen: () async =>
+                      _open(cell, ref, requests, hit, found)?.call(),
+                  onRequested: () {},
+                );
+              },
             )
           else
             SliverList.builder(

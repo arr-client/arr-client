@@ -2,8 +2,10 @@ library;
 
 import 'dart:io';
 
+import 'package:arr_client/features/discover/discover_quick_sheet.dart';
 import 'package:arr_client/features/search/search_tile.dart';
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -834,6 +836,95 @@ void main() {
       expect(find.widgetWithText(AppBar, 'Add'), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);
       await list.stop(tester);
+    });
+
+    testWidgets('a long press on a request title opens the quick sheet', (
+      tester,
+    ) async {
+      final search = await _mixed(tester, size: const Size(840, 900));
+      await tester.longPress(_card('Zorro'));
+      await settle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(DiscoverQuickSheet), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DiscoverQuickSheet),
+          matching: find.text('Zorro'),
+        ),
+        findsWidgets,
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DiscoverQuickSheet),
+          matching: find.text('Open page'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Wishes item 9 null'), findsOneWidget);
+      await search.stop(tester);
+    });
+
+    testWidgets('a long press on a title the library holds offers Open page', (
+      tester,
+    ) async {
+      final search = await _mixed(tester, size: const Size(840, 900));
+      await tester.longPress(_card('Dune'));
+      await settle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(DiscoverQuickSheet), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DiscoverQuickSheet),
+          matching: find.widgetWithText(FilledButton, 'Request'),
+        ),
+        findsNothing,
+      );
+      await search.stop(tester);
+    });
+
+    testWidgets('a long press on a title held and known to Seerr says held', (
+      tester,
+    ) async {
+      final search = await Search.start(
+        tester,
+        instances: _both,
+        size: const Size(840, 900),
+        layout: LibraryLayout.grid,
+      );
+      await typeAndWait(tester, 'alien');
+      search['Films'].answer([
+        search.movie('Films', 'Alien', 1, inLibrary: true),
+      ]);
+      search['Wishes'].answerTitles([_title('Alien', 1)]);
+      await tester.pumpAndSettle();
+      await tester.longPress(_card('Alien'));
+      await settle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.descendant(
+          of: find.byType(DiscoverQuickSheet),
+          matching: find.text('In library'),
+        ),
+        findsOneWidget,
+      );
+      await search.stop(tester);
+    });
+
+    testWidgets('a poster with a quick sheet offers it to TalkBack', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final search = await _mixed(tester, size: const Size(840, 900));
+      final data = tester
+          .getSemantics(find.bySemanticsLabel(RegExp('^Zorro')))
+          .getSemanticsData();
+      final labels = {
+        for (final id in data.customSemanticsActionIds ?? const <int>[])
+          CustomSemanticsAction.getAction(id)!.label,
+      };
+      expect(labels, contains('Quick look'));
+      semantics.dispose();
+      await search.stop(tester);
     });
 
     testWidgets('a poster of a hit that cannot be opened is not a button', (
