@@ -81,8 +81,8 @@ class WhereToWatch extends ConsumerWidget {
     final listed = {for (final region in regions) region.code: region};
     final saved = ref.watch(watchRegionProvider(source));
     final device = deviceRegionOf(context);
-    final shown = listed[saved] ?? listed[device];
     final named = saved ?? device;
+    final shown = listed[named];
     Future<void> change() async {
       final picked = await showModalBottomSheet<String>(
         context: context,
@@ -205,7 +205,7 @@ class _Provider extends StatelessWidget {
     final confirmed = await showConfirmDialog(
       context,
       title: strings.watchAskTitle,
-      target: strings.watchAskTarget(region.code),
+      target: strings.watchAskTarget(region.code, link.host),
       consequence: strings.watchAskConsequence,
       confirmLabel: strings.watchAskOpen,
       destructive: false,

@@ -119,8 +119,8 @@ void main() {
           expect(_shown(shown.buy), _expected(au, 'buy'));
           expect(shown.stream, isNotEmpty);
           expect(shown.buy.isNotEmpty, _group(au, 'buy').isNotEmpty);
-          expect(shown.link, Uri.parse(au['link']! as String));
-          expect(shown.link?.scheme, 'https');
+          expect(au['link'], startsWith('https://redacted.invalid/'));
+          expect(shown.link, isNull);
         });
 
         test(
@@ -331,12 +331,43 @@ void main() {
           },
       ]);
 
-      expect(facts.watch, hasLength(maxWatchRegions));
+      expect(facts.watch, hasLength(300));
+    });
+
+    test('keeps 300 regions when exactly 301 are sent', () async {
+      String code(int number) =>
+          '${String.fromCharCode(65 + number ~/ 26 % 26)}'
+          '${String.fromCharCode(65 + number % 26)}';
+      final facts = await read([
+        for (var number = 0; number < 301; number++)
+          {
+            'iso_3166_1': code(number),
+            'flatrate': [_provider(1, 1)],
+          },
+      ]);
+
+      expect(facts.watch, hasLength(300));
+      expect(facts.watch.last.code, code(299));
     });
 
     test('takes only an https link and otherwise offers none', () async {
       for (final (link, kept) in [
-        ('https://redacted.invalid/1', true),
+        ('https://www.themoviedb.org/movie/1/watch?locale=AU', true),
+        ('https://themoviedb.org/movie/1/watch', true),
+        ('https://WWW.THEMOVIEDB.ORG/movie/1/watch', true),
+        ('https://www.themoviedb.org./movie/1/watch', false),
+        ('https://themoviedb.org.evil.com/movie/1', false),
+        ('https://evilthemoviedb.org/movie/1', false),
+        ('https://evil.com/themoviedb.org', false),
+        ('https://api.themoviedb.org/movie/1', false),
+        ('https://www.themoviedb.org@evil.com/movie/1', false),
+        ('https://evil.com@www.themoviedb.org/movie/1', false),
+        ('https://user:pass@www.themoviedb.org/movie/1', false),
+        ('https://www.themoviedb.org:8443/movie/1', false),
+        ('https://www.themoviedb.org:443/movie/1', true),
+        ('https://www.themoviedb.org:80/movie/1', false),
+        ('http://www.themoviedb.org/movie/1', false),
+        ('https://redacted.invalid/1', false),
         ('http://redacted.invalid/1', false),
         ('javascript:alert(1)', false),
         ('intent://x#Intent;end', false),

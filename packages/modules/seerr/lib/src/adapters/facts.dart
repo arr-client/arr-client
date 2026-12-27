@@ -194,10 +194,18 @@ const maxWatchRegions = 300;
 
 const _logoSize = 'w92';
 
+const _tmdbHosts = {'themoviedb.org', 'www.themoviedb.org'};
+
 Uri? _watchLink(Object? value) {
   if (value is! String) return null;
   final uri = Uri.tryParse(value.trim());
-  if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      !_tmdbHosts.contains(uri.host) ||
+      uri.userInfo.isNotEmpty ||
+      uri.hasPort) {
+    return null;
+  }
   return uri;
 }
 

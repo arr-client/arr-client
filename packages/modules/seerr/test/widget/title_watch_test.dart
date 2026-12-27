@@ -120,7 +120,7 @@ FakeSeerr _server({
   _Wire Function(_Wire wire)? movie,
   Answer? answer,
 }) {
-  final film = recorded('movie_credits', product);
+  final film = _tmdbLinks(recorded('movie_credits', product));
   final server = HeldServer(product: product)
     ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin', product)))
     ..set('GET api/v1/user/1/quota', ok(fixture('quota_used', product)))
@@ -131,9 +131,24 @@ FakeSeerr _server({
   return server;
 }
 
+String _link(Object? code) =>
+    'https://www.themoviedb.org/movie/155/watch?locale=$code';
+
+List<_Wire> _tmdbRegions(List<_Wire> regions) => [
+  for (final region in regions)
+    '${region['link']}'.startsWith('https://redacted.invalid/')
+        ? {...region, 'link': _link(region['iso_3166_1'])}
+        : region,
+];
+
+_Wire _tmdbLinks(_Wire wire) => {
+  ...wire,
+  'watchProviders': _tmdbRegions(_regions(wire)),
+};
+
 _Wire _with(_Wire wire, List<_Wire> regions) => {
   ...wire,
-  'watchProviders': regions,
+  'watchProviders': _tmdbRegions(regions),
 };
 
 _Wire _service(int id, int priority) => {
@@ -340,7 +355,7 @@ void main() {
     final server = FakeSeerr()
       ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin')))
       ..set('GET api/v1/user/1/quota', ok(fixture('quota_used')))
-      ..set('GET api/v1/tv/${wire['id']}', json(wire));
+      ..set('GET api/v1/tv/${wire['id']}', json(_tmdbLinks(wire)));
     tester.platformDispatcher.localeTestValue = const Locale('en', 'AU');
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
     await openSeerr(
@@ -385,6 +400,26 @@ void main() {
       expect(_inSection(find.byType(OutlinedButton)), findsNothing);
       expect(_change(), findsOneWidget);
     });
+
+    for (final code in ['419', 'A1', 'AUS', '1', 'a-']) {
+      testWidgets(
+        'of the device that is not two letters asks to choose, $code',
+        (tester) async {
+          await _open(
+            tester,
+            _server(),
+            locale: Locale.fromSubtags(languageCode: 'es', countryCode: code),
+          );
+
+          expect(
+            find.text('Choose a country to see where this title is listed.'),
+            findsOneWidget,
+          );
+          expect(find.textContaining('No streaming listing'), findsNothing);
+          expect(find.textContaining('Country:'), findsNothing);
+        },
+      );
+    }
 
     testWidgets('of the device is read in capitals', (tester) async {
       await _open(
@@ -508,14 +543,28 @@ void main() {
       expect(find.text('Country: NZ'), findsOneWidget);
     });
 
-    testWidgets('chosen but not listed here falls back to the device', (
-      tester,
-    ) async {
-      final wire = recorded('movie_credits');
-      await _open(tester, _server(), scope: _Scope(saved: _absent(wire)));
+    testWidgets(
+      'chosen but not listed here is said, not swapped for the device',
+      (tester) async {
+        final wire = recorded('movie_credits');
+        final absent = _absent(wire);
+        await _open(tester, _server(), scope: _Scope(saved: absent));
 
-      expect(find.text('Country: AU'), findsOneWidget);
-    });
+        expect(find.text('No streaming listing for $absent'), findsOneWidget);
+        expect(find.text('Country: AU'), findsNothing);
+        expect(find.textContaining('Country:'), findsNothing);
+        for (final name in _names(_region(wire, 'AU'), 'flatrate')) {
+          expect(find.text(name), findsNothing);
+        }
+        expect(_change(), findsOneWidget);
+
+        await tapOn(tester, _change());
+        await _pick(tester, 'AU');
+
+        expect(find.text('Country: AU'), findsOneWidget);
+        expect(find.textContaining('No streaming listing'), findsNothing);
+      },
+    );
 
     testWidgets('chosen and the device both not listed names the chosen', (
       tester,
@@ -820,7 +869,10 @@ void main() {
 
       await tapOn(tester, _provider(name));
       expect(find.text('Open TMDB?'), findsOneWidget);
-      expect(find.text('TMDB listing for AU'), findsOneWidget);
+      expect(
+        find.text('TMDB listing for AU on www.themoviedb.org'),
+        findsOneWidget,
+      );
       expect(browser.opened, isEmpty);
 
       await tapOn(tester, find.text('Cancel'));
@@ -830,7 +882,7 @@ void main() {
       await tapOn(tester, find.widgetWithText(FilledButton, 'Open'));
 
       expect(browser.opened, [
-        (au['link']! as String, PreferredLaunchMode.externalApplication),
+        (_link('AU'), PreferredLaunchMode.externalApplication),
       ]);
     });
 
@@ -843,7 +895,7 @@ void main() {
       await tapOn(tester, _provider(_names(gb, 'flatrate').first));
       await tapOn(tester, find.widgetWithText(FilledButton, 'Open'));
 
-      expect(browser.opened.single.$1, gb['link']);
+      expect(browser.opened.single.$1, _link('GB'));
     });
 
     testWidgets('without an https link is shown but cannot be opened', (
@@ -865,6 +917,37 @@ void main() {
       expect(find.text('Service 1'), findsOneWidget);
       expect(_inSection(find.byType(OutlinedButton)), findsNothing);
     });
+
+    for (final link in [
+      'https://evil.example/movie/1',
+      'https://themoviedb.org.evil.example/movie/1',
+      'https://evilthemoviedb.org/movie/1',
+      'https://www.themoviedb.org@evil.example/movie/1',
+      'https://user:pass@www.themoviedb.org/movie/1',
+      'https://www.themoviedb.org:8443/movie/1',
+    ]) {
+      testWidgets('with a link off TMDB is shown but cannot be opened, $link', (
+        tester,
+      ) async {
+        final browser = _browser();
+        await _open(
+          tester,
+          _server(
+            movie: (wire) => _with(wire, [
+              {
+                'iso_3166_1': 'AU',
+                'link': link,
+                'flatrate': [_service(1, 1)],
+              },
+            ]),
+          ),
+        );
+
+        expect(find.text('Service 1'), findsOneWidget);
+        expect(_inSection(find.byType(OutlinedButton)), findsNothing);
+        expect(browser.opened, isEmpty);
+      });
+    }
 
     testWidgets('is named for the screen reader with where it goes', (
       tester,
@@ -899,6 +982,37 @@ void main() {
         tester.getSemantics(find.text('Country: AU')).label,
         contains('Country: AU'),
       );
+      handle.dispose();
+    });
+  });
+
+  group('the groups', () {
+    testWidgets('are labelled for the screen reader around their services', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final wire = recorded('movie_credits');
+      final au = _region(wire, 'AU');
+      await _open(tester, _server());
+
+      String? groupOf(String name) {
+        SemanticsNode? node = tester.getSemantics(_provider(name)).parent;
+        while (node != null) {
+          if (!node.getSemanticsData().flagsCollection.isHeader &&
+              (node.label == 'Stream' || node.label == 'Buy')) {
+            return node.label;
+          }
+          node = node.parent;
+        }
+        return null;
+      }
+
+      for (final name in _names(au, 'flatrate')) {
+        expect(groupOf(name), 'Stream', reason: name);
+      }
+      for (final name in _names(au, 'buy')) {
+        expect(groupOf(name), 'Buy', reason: name);
+      }
       handle.dispose();
     });
   });
@@ -1075,6 +1189,59 @@ void main() {
           }
         });
       }
+    }
+
+    for (final scale in [1.0, 3.0]) {
+      testWidgets('by their own size when the theme shrinks every target, '
+          'text $scale', (tester) async {
+        final wire = recorded('movie_credits');
+        final au = _region(wire, 'AU');
+        await _open(
+          tester,
+          _server(),
+          size: const Size(320, 30000),
+          textScale: scale,
+          wrap: (child) => Builder(
+            builder: (context) => Theme(
+              data: Theme.of(context).copyWith(
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: const VisualDensity(),
+                outlinedButtonTheme: OutlinedButtonThemeData(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                textButtonTheme: TextButtonThemeData(
+                  style: TextButton.styleFrom(
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+              ),
+              child: child,
+            ),
+          ),
+        );
+
+        for (final name in [..._names(au, 'flatrate'), ..._names(au, 'buy')]) {
+          final size = tester.getSize(_provider(name));
+          expect(size.height, greaterThanOrEqualTo(48), reason: name);
+          expect(size.width, greaterThanOrEqualTo(48), reason: name);
+        }
+        final change = tester.getSize(_change());
+        expect(change.height, greaterThanOrEqualTo(48));
+        expect(change.width, greaterThanOrEqualTo(48));
+
+        await tapOn(tester, _change());
+        for (final code in (_listedCodes(wire)..sort()).take(6)) {
+          expect(
+            tester.getSize(_row(code)).height,
+            greaterThanOrEqualTo(48),
+            reason: code,
+          );
+        }
+      });
     }
 
     testWidgets('and the empty section offers a 48 dp change button', (
