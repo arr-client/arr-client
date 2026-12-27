@@ -872,7 +872,7 @@
   "@homeAddedEpisodesSpoken": {"description": "Spoken caption of a series poster in Recently added: the count of imported episodes and when the latest arrived.", "placeholders": {"count": {"type": "int"}, "when": {"type": "String"}}},
   "homeAddedEpisodesAtLeastSpoken": "{count, plural, one{At least {count} episode added, {when}} other{At least {count} episodes added, {when}}}",
   "@homeAddedEpisodesAtLeastSpoken": {"description": "Spoken caption of a series poster in Recently added when the read stopped early, so the count may be higher.", "placeholders": {"count": {"type": "int"}, "when": {"type": "String"}}},
-  "homeNothingAdded":"Nothing has been added yet.",
+  "homeNothingAdded": "Nothing has been added yet.",
   "@homeNothingAdded": {"description": "Home, when no service has imported anything."},
   "homeYesterdayDate": "Yesterday, {date}",
   "@homeYesterdayDate": {"description": "Heading of yesterday's recently added items.", "placeholders": {"date": {"type": "String"}}},
