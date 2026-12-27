@@ -243,7 +243,10 @@ void main() {
       expect(find.text('There are no resolved issues.'), findsOneWidget);
 
       await _choose(tester, 'All: 5');
-      expect(find.text('There are no issues.'), findsOneWidget);
+      expect(
+        find.text('There are no issues. See what is popular.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('count only their own for an account that sees its own', (
