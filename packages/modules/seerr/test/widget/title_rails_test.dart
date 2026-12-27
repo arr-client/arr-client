@@ -622,8 +622,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       expect(server.reads('movie/155/similar'), hasLength(2));
 
-      await controller.more();
-      await controller.more();
+      unawaited(controller.more());
+      unawaited(controller.more());
+      await tester.pump();
 
       expect(server.reads('movie/155/similar'), hasLength(2));
       server.held['GET api/v1/movie/155/similar']!.complete();

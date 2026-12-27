@@ -179,7 +179,6 @@ class _TitleRailState extends ConsumerState<TitleRail> {
                   items.length != _askedAt) {
                 _askedAt = items.length;
                 scheduleMicrotask(() {
-                  if (!mounted) return;
                   unawaited(controller.more());
                   if (!ref.read(shelfProvider(shelf)).loadingMore) {
                     _askedAt = -1;
