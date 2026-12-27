@@ -18,10 +18,10 @@ DiscoveryTitle _withPoster(int id, String name) => title(
 );
 
 Future<DiscoverHarness> _open(
-  WidgetTester tester, {
+  WidgetTester tester,
+  ArtworkSpy spy, {
   bool artwork = true,
 }) async {
-  final spy = ArtworkSpy();
   final home = await DiscoverHarness.start(tester);
   if (!artwork) {
     await home.app.services.preferences.setLoadThirdPartyArtwork(false);
@@ -49,7 +49,7 @@ void main() {
   testWidgets('no Discover poster is a Hero until one is tapped', (
     tester,
   ) async {
-    final home = await _open(tester);
+    final home = await _open(tester, ArtworkSpy());
 
     expect(find.byType(PosterCard), findsWidgets);
     expect(find.byType(Hero), findsNothing);
@@ -58,7 +58,9 @@ void main() {
 
   testWidgets('a tapped Discover poster is the one Hero, and the same title in '
       'another rail does not clash', (tester) async {
-    final home = await _open(tester);
+    final spy = ArtworkSpy();
+    final home = await _open(tester, spy);
+    expect(spy.served, contains(Uri.parse('https://images.invalid/201.jpg')));
     final twice = find.byWidgetPredicate(
       (widget) => widget is PosterCard && widget.title == 'Fresh One',
     );
@@ -84,7 +86,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    final home = await _open(tester);
+    final home = await _open(tester, ArtworkSpy());
 
     await tester.tap(_firstCard());
     await tester.pump();
@@ -97,12 +99,14 @@ void main() {
 
   testWidgets('with artwork off a Discover poster is typographic and never a '
       'Hero', (tester) async {
-    final home = await _open(tester, artwork: false);
+    final spy = ArtworkSpy();
+    final home = await _open(tester, spy, artwork: false);
 
     await tester.tap(_firstCard());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
+    expect(spy.served, isEmpty);
     expect(find.byType(Hero), findsNothing);
     expect(find.byType(Image, skipOffstage: false), findsNothing);
     expect(tester.takeException(), isNull);

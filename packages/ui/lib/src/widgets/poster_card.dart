@@ -161,6 +161,7 @@ class _PosterCardState extends State<PosterCard> {
   @override
   void dispose() {
     _covered?.removeStatusListener(_onCovered);
+    if (_flying == this) _flying = null;
     super.dispose();
   }
 
@@ -169,7 +170,7 @@ class _PosterCardState extends State<PosterCard> {
   }
 
   void _release() {
-    if (_armed && mounted) setState(() => _armed = false);
+    if (_armed) setState(() => _armed = false);
   }
 
   void _arm() {
