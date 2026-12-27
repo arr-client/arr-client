@@ -49,6 +49,8 @@ stay. Pull down, or use the refresh button, to read everything again.
 
 ## Collections and extra files
 
+On the **Discover** tab of a profile with a Radarr and no Seerr, the first row is **Finish the collection**: one poster for each collection of which Radarr holds some movies but not all, the fullest first, at most 20, each showing the earliest movie you lack with "Part of Alien collection, 2 of 5 held". A movie not out yet says **Not released yet** and its year. A tap opens the form to add the movie. The row is left out when no collection is part held, and a failed read says so with **Retry**.
+
 **Collections** among the shortcuts of the Radarr page lists the collections Radarr knows from the movies
 in your library (a film series, for example). Each card shows the poster, how many of its movies the
 library has, how many are missing (a movie on Radarr's exclusion list is not counted), and whether the

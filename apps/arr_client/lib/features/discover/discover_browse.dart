@@ -11,8 +11,10 @@ import 'package:ui/ui.dart';
 import '../../app/navigation/destinations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import 'collection_shelf_rail.dart';
 import 'discover_because_data.dart';
 import 'discover_because_rail.dart';
+import 'discover_extra_rail.dart';
 import 'discover_facet_tiles.dart';
 import 'discover_invitation.dart';
 import 'discover_rail_view.dart';
@@ -75,7 +77,17 @@ class DiscoverBrowse extends ConsumerWidget {
               mediaType: mediaType,
               provider: provider,
             ),
+        if (category == discoverRailCategories.first)
+          for (final (libraryId, mediaType) in becauseLibraries(scope))
+            if (mediaType == DiscoveryMediaType.movie)
+              CollectionShelfRail(
+                key: ValueKey((instanceId, libraryId, 'collection')),
+                libraryId: libraryId,
+                provider: provider,
+                artworkId: instanceId,
+              ),
       ],
+      ...discoverExtraSections(scope, instanceId, provider),
       DiscoverGenres(
         instanceId: instanceId,
         provider: provider,

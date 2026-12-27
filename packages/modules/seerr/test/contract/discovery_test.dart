@@ -276,6 +276,183 @@ void main() {
     });
   });
 
+  group('ranked shelves', () {
+    final today = DateTime(2026, 12, 27);
+
+    RankedDiscovery ranked(DiscoveryProvider provider) =>
+        provider as RankedDiscovery;
+
+    for (final (type, path, name) in [
+      (DiscoveryMediaType.movie, 'discover/movies', 'discover_movies'),
+      (DiscoveryMediaType.series, 'discover/tv', 'discover_tv'),
+    ]) {
+      test(
+        'asks for the highest rated ${type.name} with enough votes',
+        () async {
+          final http = FakeSeerr()..set('GET api/v1/$path', ok(fixture(name)));
+
+          final page = valueOf(
+            await ranked(discovery(http))
+                .ranked(type, DiscoveryOrder.topRated, today: today),
+          );
+
+          expect(http.reads(path).single.query, {
+            'page': ['1'],
+            'sortBy': ['vote_average.desc'],
+            'voteCountGte': ['200'],
+          });
+          final wire = _titles(name);
+          expect(page.items, hasLength(wire.length));
+          for (final (index, found) in page.items.indexed) {
+            _expectMatches(found, wire[index]);
+          }
+          expect(http.writes, isEmpty);
+        },
+      );
+    }
+
+    for (final (type, path, name) in [
+      (DiscoveryMediaType.movie, 'discover/movies', 'discover_movies'),
+      (DiscoveryMediaType.series, 'discover/tv', 'discover_tv'),
+    ]) {
+      test(
+        'reads a ranked result that names no media type as ${type.name}',
+        () async {
+          final wire = results(name);
+          final http = FakeSeerr()
+            ..set(
+              'GET api/v1/$path',
+              json({
+                ...recorded(name),
+                'results': [
+                  for (final result in wire)
+                    {
+                      for (final MapEntry(:key, :value) in result.entries)
+                        if (key != 'mediaType') key: value,
+                    },
+                ],
+              }),
+            );
+
+          final page = valueOf(
+            await ranked(discovery(http))
+                .ranked(type, DiscoveryOrder.topRated, today: today),
+          );
+
+          expect(page.items, hasLength(wire.length));
+          expect(
+            page.items.map((title) => title.mediaType),
+            everyElement(type),
+          );
+        },
+      );
+    }
+
+    test('asks for films of the last 14 days, newest first', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/discover/movies', ok(fixture('discover_movies')));
+
+      valueOf(
+        await ranked(discovery(http)).ranked(
+          DiscoveryMediaType.movie,
+          DiscoveryOrder.justReleased,
+          today: today,
+          page: 2,
+        ),
+      );
+
+      expect(http.reads('discover/movies').single.query, {
+        'page': ['2'],
+        'sortBy': ['primary_release_date.desc'],
+        'primaryReleaseDateGte': ['2026-12-13'],
+        'primaryReleaseDateLte': ['2026-12-27'],
+      });
+    });
+
+    test('asks for series first aired in the last 14 days', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/discover/tv', ok(fixture('discover_tv')));
+
+      valueOf(
+        await ranked(discovery(http)).ranked(
+          DiscoveryMediaType.series,
+          DiscoveryOrder.justReleased,
+          today: DateTime(2027, 1, 5),
+        ),
+      );
+
+      expect(http.reads('discover/tv').single.query, {
+        'page': ['1'],
+        'sortBy': ['first_air_date.desc'],
+        'firstAirDateGte': ['2026-12-22'],
+        'firstAirDateLte': ['2027-01-05'],
+      });
+    });
+
+    test('every product of a recent version can rank', () {
+      for (final product in Product.values) {
+        expect(
+          ranked(discovery(FakeSeerr(product: product))).ranksTitles,
+          isTrue,
+          reason: product.label,
+        );
+      }
+    });
+
+    test('Overseerr from 1.33.0 and Jellyseerr from 2.0.0 can', () {
+      for (final (product, version) in [
+        (Product.overseerr, '1.33.0'),
+        (Product.jellyseerr, '2.0.0'),
+      ]) {
+        expect(
+          ranked(discovery(FakeSeerr(product: product), version: version))
+              .ranksTitles,
+          isTrue,
+          reason: product.label,
+        );
+      }
+    });
+
+    test('Overseerr before 1.33 and Jellyseerr before 2.0 cannot', () async {
+      for (final (product, version) in [
+        (Product.overseerr, '1.32.5'),
+        (Product.jellyseerr, '1.9.2'),
+      ]) {
+        final http = FakeSeerr(product: product);
+        final provider = discovery(http, version: version);
+
+        expect(ranked(provider).ranksTitles, isFalse, reason: product.label);
+        expect(
+          failureOf(
+            await ranked(provider).ranked(
+              DiscoveryMediaType.movie,
+              DiscoveryOrder.topRated,
+              today: today,
+            ),
+          ),
+          isA<Validation>(),
+        );
+        expect(http.requests, isEmpty);
+      }
+    });
+
+    test('reports a failure of the server', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/discover/movies', answered(500, '{"message":"x"}'));
+
+      expect(
+        failureOf(
+          await ranked(discovery(http)).ranked(
+            DiscoveryMediaType.movie,
+            DiscoveryOrder.topRated,
+            today: today,
+          ),
+        ),
+        isA<ServerError>(),
+      );
+    });
+  });
+
   group('related', () {
     const show = DiscoveryRef(
       mediaType: DiscoveryMediaType.series,
