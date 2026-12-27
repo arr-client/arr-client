@@ -7,6 +7,7 @@ import 'calendar_data.dart';
 import 'calendar_page.dart';
 import 'calendar_tiles.dart';
 import 'merge.dart';
+import 'not_in_library_tiles.dart';
 import 'today.dart';
 
 class AgendaView extends StatelessWidget {
@@ -33,6 +34,7 @@ class AgendaView extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     return CalendarPage<CalendarEvent>(
       provider: agendaEventsProvider(today),
+      range: (from: today, to: addDays(today, days)),
       hidden: hidden,
       onHiddenChanged: onHiddenChanged,
       builder: (content) {
@@ -49,7 +51,8 @@ class AgendaView extends StatelessWidget {
         final listed = {
           today,
           ...byDay.keys.where((day) => !day.isBefore(today)),
-        };
+          ...content.unlisted.keys,
+        }.toList()..sort();
         return [
           for (final day in listed) ...[
             DayHeading(heading(day)),
@@ -59,8 +62,15 @@ class AgendaView extends StatelessWidget {
                   release: release,
                   showService: content.several,
                   swipe: true,
-                )
-            else
+                ),
+            if (content.unlisted[day] case final extras?)
+              for (final release in extras)
+                NotInLibraryTile(
+                  release: release,
+                  showService: content.several,
+                  swipe: true,
+                ),
+            if (byDay[day] == null && content.unlisted[day] == null)
               CalendarNote(
                 content.isComplete
                     ? strings.calendarNothingToday

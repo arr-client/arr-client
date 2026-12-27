@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +11,7 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'calendar_look.dart';
 import 'calendar_options_data.dart';
+import 'not_in_library_data.dart';
 
 Future<void> showCalendarLegend(BuildContext context) =>
     showModalBottomSheet<void>(
@@ -177,6 +180,17 @@ class CalendarOptionsSheet extends ConsumerWidget {
     final options = ref.watch(calendarOptionsProvider);
     final notifier = ref.read(calendarOptionsProvider.notifier);
     final groups = ref.watch(calendarTagChoicesProvider).value ?? const [];
+    final hasSeerr =
+        ref
+            .watch(scopeProvider)
+            ?.providers(CapabilityKind.discovery)
+            .isNotEmpty ??
+        false;
+    final unlistedFailed =
+        ref
+            .watch(notInLibraryProvider)
+            ?.any((answer) => answer.failure != null) ??
+        false;
 
     Widget toggle(
       String title,
@@ -227,6 +241,42 @@ class CalendarOptionsSheet extends ConsumerWidget {
           options.premieresOnly,
           (on) => options.copyWith(premieresOnly: on),
         ),
+        if (hasSeerr) ...[
+          toggle(
+            strings.calendarOptionShowNotInLibrary,
+            strings.calendarOptionShowNotInLibraryHint,
+            options.showNotInLibrary,
+            (on) => options.copyWith(showNotInLibrary: on),
+          ),
+          if (options.showNotInLibrary && unlistedFailed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        strings.calendarNotInLibraryFailed,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => unawaited(
+                      ref.read(notInLibraryProvider.notifier).reload(),
+                    ),
+                    child: Text(
+                      UiLocalizations.of(context).retry,
+                      semanticsLabel: strings.calendarNotInLibraryRetry,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
         _Heading(strings.calendarOptionTags),
         Text(
           strings.calendarOptionTagsHint,

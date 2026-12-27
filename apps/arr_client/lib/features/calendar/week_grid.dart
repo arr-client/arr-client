@@ -13,6 +13,7 @@ import 'calendar_search.dart';
 import 'calendar_tiles.dart';
 import 'marker_state.dart';
 import 'merge.dart';
+import 'not_in_library_tiles.dart';
 import 'today.dart';
 
 class GuideRow {
@@ -30,6 +31,8 @@ class GuideRow {
 
   final days = <int, List<DatedRelease>>{};
 
+  final unlisted = <int, List<UnlistedRelease>>{};
+
   bool get isDaily {
     final all = [for (final cell in days.values) ...cell];
     return days.length > 1 &&
@@ -43,11 +46,23 @@ class GuideRow {
 
 List<GuideRow> guideRows(
   Map<DateTime, List<DatedRelease>> byDay,
-  DateTime from,
-) {
+  DateTime from, {
+  Map<DateTime, List<UnlistedRelease>> unlisted = const {},
+}) {
   final rows = <(String, String), GuideRow>{};
   for (var i = 0; i < 7; i++) {
     final day = DateTime(from.year, from.month, from.day + i);
+    for (final release in unlisted[day] ?? <UnlistedRelease>[]) {
+      final row = rows.putIfAbsent(
+        (release.instanceId, release.title.title),
+        () =>
+            GuideRow(release.title.title, release.service, release.instanceId),
+      );
+      if (!row.hasPicture && release.title.poster != null) {
+        row.images = [release.title.poster!];
+      }
+      (row.unlisted[i] ??= []).add(release);
+    }
     for (final release in byDay[day] ?? <DatedRelease>[]) {
       final event = release.event;
       final key = (event.itemRef.instanceId, event.groupTitle ?? event.title);
@@ -433,6 +448,9 @@ class _GuideRowViewState extends State<_GuideRowView> {
                                   ? collapsedReleases(row.days[i] ?? [])
                                   : row.days[i] ?? <DatedRelease>[])
                             GuideCell(release: release),
+                          for (final release
+                              in row.unlisted[i] ?? <UnlistedRelease>[])
+                            NotInLibraryCell(release: release),
                         ],
                       ),
                     ),

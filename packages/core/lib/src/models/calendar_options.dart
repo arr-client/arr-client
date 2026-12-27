@@ -9,6 +9,7 @@ final class CalendarOptions {
     this.collapse = false,
     this.showEpisodeInformation = true,
     this.premieresOnly = false,
+    this.showNotInLibrary = false,
     this.tags = const {},
   });
 
@@ -20,6 +21,8 @@ final class CalendarOptions {
 
   final bool premieresOnly;
 
+  final bool showNotInLibrary;
+
   final Set<InstanceOptionId> tags;
 
   CalendarOptions copyWith({
@@ -27,6 +30,7 @@ final class CalendarOptions {
     bool? collapse,
     bool? showEpisodeInformation,
     bool? premieresOnly,
+    bool? showNotInLibrary,
     Set<InstanceOptionId>? tags,
   }) => CalendarOptions(
     showUnmonitored: showUnmonitored ?? this.showUnmonitored,
@@ -34,6 +38,7 @@ final class CalendarOptions {
     showEpisodeInformation:
         showEpisodeInformation ?? this.showEpisodeInformation,
     premieresOnly: premieresOnly ?? this.premieresOnly,
+    showNotInLibrary: showNotInLibrary ?? this.showNotInLibrary,
     tags: tags ?? this.tags,
   );
 
@@ -42,6 +47,7 @@ final class CalendarOptions {
     'collapse': collapse,
     'showEpisodeInformation': showEpisodeInformation,
     'premieresOnly': premieresOnly,
+    'showNotInLibrary': showNotInLibrary,
     'calendarTags': [
       for (final id in tags) [id.instanceId, id.optionId],
     ],
@@ -59,6 +65,7 @@ final class CalendarOptions {
       collapse: flag('collapse', false),
       showEpisodeInformation: flag('showEpisodeInformation', true),
       premieresOnly: flag('premieresOnly', false),
+      showNotInLibrary: flag('showNotInLibrary', false),
       tags: {
         if (tags is List<Object?>)
           for (final entry in tags)
@@ -75,6 +82,7 @@ final class CalendarOptions {
       other.collapse == collapse &&
       other.showEpisodeInformation == showEpisodeInformation &&
       other.premieresOnly == premieresOnly &&
+      other.showNotInLibrary == showNotInLibrary &&
       setEquals(other.tags, tags);
 
   @override
@@ -83,6 +91,7 @@ final class CalendarOptions {
     collapse,
     showEpisodeInformation,
     premieresOnly,
+    showNotInLibrary,
     Object.hashAllUnordered(tags),
   );
 }

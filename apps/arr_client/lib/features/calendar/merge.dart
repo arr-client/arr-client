@@ -13,6 +13,76 @@ typedef DatedRelease = ({
 
 typedef DatedImport = ({ImportedItem item, String service});
 
+typedef UnlistedRelease = ({
+  DiscoveryTitle title,
+  String instanceId,
+  String service,
+});
+
+bool isHeldOrAsked(DiscoveryTitle title) =>
+    title.availability != Availability.unknown ||
+    title.availability4k != Availability.unknown ||
+    title.requestStatus != null ||
+    title.requestStatus4k != null ||
+    title.hasActiveRequest ||
+    title.requests.isNotEmpty;
+
+Map<DateTime, List<UnlistedRelease>> unlistedByDay(
+  ServiceAnswers<DiscoveryTitle>? answers,
+  Iterable<CalendarEvent> library, {
+  required DateTime from,
+  required DateTime to,
+}) {
+  String name(String text) =>
+      text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  final held = <(bool, String)>{
+    for (final event in library)
+      (
+        event.itemRef.kind == MediaKind.movie,
+        name(event.groupTitle ?? event.title),
+      ),
+  };
+  final seen = <(String, DiscoveryMediaType, int)>{};
+  final found = <UnlistedRelease>[];
+  for (final answer in answers ?? <ServiceAnswer<DiscoveryTitle>>[]) {
+    for (final title in answer.value ?? <DiscoveryTitle>[]) {
+      final date = title.releaseDate;
+      if (date == null || isHeldOrAsked(title)) continue;
+      final day = localDay(date);
+      if (day.isBefore(from) || !day.isBefore(to)) continue;
+      if (held.contains((
+        title.mediaType == DiscoveryMediaType.movie,
+        name(title.title),
+      ))) {
+        continue;
+      }
+      if (!seen.add((answer.instanceId, title.mediaType, title.tmdbId))) {
+        continue;
+      }
+      found.add((
+        title: title,
+        instanceId: answer.instanceId,
+        service: answer.name,
+      ));
+    }
+  }
+  final indexed = found.indexed.toList()
+    ..sort((a, b) {
+      final byDate = localDay(a.$2.title.releaseDate!)
+          .compareTo(localDay(b.$2.title.releaseDate!));
+      if (byDate != 0) return byDate;
+      final byName = a.$2.title.title.toLowerCase().compareTo(
+        b.$2.title.title.toLowerCase(),
+      );
+      return byName != 0 ? byName : a.$1.compareTo(b.$1);
+    });
+  final days = <DateTime, List<UnlistedRelease>>{};
+  for (final (_, release) in indexed) {
+    (days[localDay(release.title.releaseDate!)] ??= []).add(release);
+  }
+  return days;
+}
+
 Map<DateTime, List<DatedRelease>> releasesByDay(
   ServiceAnswers<CalendarEvent> answers, {
   CalendarOptions options = const CalendarOptions(),
