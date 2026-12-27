@@ -194,7 +194,14 @@ List<TonightPick> tonightPicks({
   }
 
   for (final (:instanceId, :item) in imports) {
-    final ref = item.itemRef;
+    final own = item.itemRef;
+    final parent = item.parentRef;
+    final grouped =
+        own != null &&
+        own.kind == MediaKind.episode &&
+        parent != null &&
+        parent.kind == MediaKind.series;
+    final ref = grouped ? parent : own;
     if (ref == null || !_candidate(ref.kind)) {
       order++;
       continue;
@@ -221,7 +228,7 @@ List<TonightPick> tonightPicks({
       TonightPick(
         instanceId: instanceId,
         itemRef: ref,
-        title: item.title,
+        title: grouped ? item.groupTitle ?? item.title : item.title,
         images: item.images,
         reason: reason,
         available: true,

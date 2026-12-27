@@ -81,6 +81,20 @@ void main() {
         ]);
       });
 
+      test('names the series of each episode, to group a pack by', () async {
+        final listed = await imports(FakeOverview());
+
+        expect(listed.map((item) => item.parentRef), [
+          seriesRef(2),
+          for (var i = 0; i < 5; i++) seriesRef(1),
+        ]);
+        expect(listed.map((item) => item.groupTitle).toSet(), hasLength(2));
+        expect(listed.map((item) => item.groupTitle), everyElement(isNotEmpty));
+        for (final item in listed) {
+          expect(item.title, startsWith(item.groupTitle!));
+        }
+      });
+
       test('gives the time and quality of the latest import', () async {
         final upgraded = (await imports(FakeOverview())).first;
 
