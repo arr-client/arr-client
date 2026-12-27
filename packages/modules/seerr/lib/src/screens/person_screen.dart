@@ -8,10 +8,10 @@ import 'package:ui/ui.dart';
 import '../adapters/extras.dart';
 import '../l10n/generated/seerr_localizations.dart';
 import 'extras_controllers.dart';
+import 'person_credits.dart';
 import 'person_photo.dart';
 import 'seerr_source.dart';
 import 'title_extras.dart';
-import 'title_line.dart';
 
 class PersonScreen extends ConsumerWidget {
   const PersonScreen({required this.source, required this.id, super.key});
@@ -57,6 +57,7 @@ class PersonScreen extends ConsumerWidget {
               builder: (context, page, {required isStale}) => _Person(
                 source: source,
                 page: page,
+                isStale: isStale,
                 onRetry: () => unawaited(refresh()),
               ),
             ),
@@ -67,41 +68,11 @@ class PersonScreen extends ConsumerWidget {
   }
 }
 
-sealed class _Row {
-  const _Row();
-}
-
-final class _Heading extends _Row {
-  const _Heading(this.text);
-
-  final String text;
-}
-
-final class _Credit extends _Row {
-  const _Credit(this.credit);
-
-  final PersonCredit credit;
-}
-
-final class _Unread extends _Row {
-  const _Unread(this.failure);
-
-  final ServiceFailure failure;
-}
-
-final class _Facts extends _Row {
-  const _Facts(this.detail);
-
-  final PersonDetail detail;
-}
-
-int _newestFirst(PersonCredit a, PersonCredit b) =>
-    (b.title.year ?? 0).compareTo(a.title.year ?? 0);
-
-class _Person extends StatelessWidget {
+class _Person extends StatefulWidget {
   const _Person({
     required this.source,
     required this.page,
+    required this.isStale,
     required this.onRetry,
   });
 
@@ -109,72 +80,180 @@ class _Person extends StatelessWidget {
 
   final PersonPage page;
 
+  final bool isStale;
+
+  final VoidCallback onRetry;
+
+  @override
+  State<_Person> createState() => _PersonState();
+}
+
+class _PersonState extends State<_Person> {
+  var _filter = CreditFilter.all;
+
+  final _open = <String>{};
+
+  void _toggle(String section) => setState(
+    () => _open.contains(section) ? _open.remove(section) : _open.add(section),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = SeerrLocalizations.of(context);
+    final page = widget.page;
+    final credits = page.credits;
+    final cast = newestFirst([...?credits?.cast]);
+    final crew = newestFirst([...?credits?.crew]);
+    final every = [...cast, ...crew];
+    final counts = {
+      for (final filter in CreditFilter.values)
+        filter: every.where((credit) => creditMatches(filter, credit)).length,
+    };
+    final shownCast = [
+      for (final credit in cast)
+        if (creditMatches(_filter, credit)) credit,
+    ];
+    final shownCrew = [
+      for (final credit in crew)
+        if (creditMatches(_filter, credit)) credit,
+    ];
+    final none = credits != null && every.isEmpty;
+    final filteredOut =
+        every.isNotEmpty && shownCast.isEmpty && shownCrew.isEmpty;
+    CreditSection section(
+      String key,
+      String heading,
+      List<PersonCredit> list,
+    ) => CreditSection(
+      heading: heading,
+      source: widget.source,
+      credits: list,
+      expanded: _open.contains(key),
+      onToggle: () => _toggle(key),
+      isStale: widget.isStale,
+      onChanged: widget.onRetry,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final margin = screenMargin(constraints.maxWidth);
+        return CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(margin, margin, margin, 0),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _PersonFacts(
+                      detail: page.detail,
+                      artwork: widget.source.artwork,
+                    ),
+                    if (page.creditsFailure case final failure?)
+                      _Unread(failure: failure, onRetry: widget.onRetry),
+                    if (none) _Heading(strings.personNoCredits),
+                  ],
+                ),
+              ),
+            ),
+            if (every.isNotEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: CreditFilterRow(
+                    selected: _filter,
+                    counts: counts,
+                    onSelected: (filter) => setState(() => _filter = filter),
+                  ),
+                ),
+              ),
+            if (filteredOut)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: margin),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(strings.personFilterNone),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: () =>
+                            setState(() => _filter = CreditFilter.all),
+                        child: Text(strings.personFilterClear),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (shownCast.isNotEmpty)
+              ...section(
+                'cast',
+                strings.personActing,
+                shownCast,
+              ).slivers(context),
+            if (shownCrew.isNotEmpty)
+              ...section(
+                'crew',
+                strings.personCrew,
+                shownCrew,
+              ).slivers(context),
+            SliverToBoxAdapter(child: SizedBox(height: margin)),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 4),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    ),
+  );
+}
+
+class _Unread extends StatelessWidget {
+  const _Unread({required this.failure, required this.onRetry});
+
+  final ServiceFailure failure;
+
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final strings = SeerrLocalizations.of(context);
-    final credits = page.credits;
-    final cast = [...?credits?.cast]..sort(_newestFirst);
-    final crew = [...?credits?.crew]..sort(_newestFirst);
-    final rows = <_Row>[
-      _Facts(page.detail),
-      if (page.creditsFailure case final failure?) _Unread(failure),
-      if (credits != null && cast.isEmpty && crew.isEmpty)
-        _Heading(strings.personNoCredits),
-      if (cast.isNotEmpty) ...[
-        _Heading(strings.personActing),
-        for (final credit in cast) _Credit(credit),
-      ],
-      if (crew.isNotEmpty) ...[
-        _Heading(strings.personCrew),
-        for (final credit in crew) _Credit(credit),
-      ],
-    ];
-    return LayoutBuilder(
-      builder: (context, constraints) => ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.all(screenMargin(constraints.maxWidth)),
-        itemCount: rows.length,
-        itemBuilder: (context, index) => switch (rows[index]) {
-          _Facts(:final detail) => _PersonFacts(
-            detail: detail,
-            artwork: source.artwork,
-          ),
-          _Unread(:final failure) => Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    isUnknownRoute(failure)
-                        ? strings.shelfNotOffered
-                        : failureMessage(context, failure),
-                  ),
-                ),
-                if (!isUnknownRoute(failure))
-                  TextButton(
-                    onPressed: onRetry,
-                    child: Text(UiLocalizations.of(context).retry),
-                  ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              isUnknownRoute(failure)
+                  ? strings.shelfNotOffered
+                  : failureMessage(context, failure),
             ),
           ),
-          _Heading(:final text) => Padding(
-            padding: const EdgeInsets.only(top: 16, bottom: 4),
-            child: Semantics(
-              header: true,
-              child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+          if (!isUnknownRoute(failure))
+            TextButton(
+              onPressed: onRetry,
+              child: Text(UiLocalizations.of(context).retry),
             ),
-          ),
-          _Credit(:final credit) => TitleLine(
-            source: source,
-            title: credit.title,
-            role: credit.role,
-          ),
-        },
+        ],
       ),
     );
   }

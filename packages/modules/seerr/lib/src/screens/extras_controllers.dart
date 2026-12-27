@@ -80,9 +80,12 @@ final class PersonController extends ReadController<PersonPage> {
       (Ok(value: final detail), Ok(value: final credits)) => Ok(
         PersonPage(detail: detail, credits: credits),
       ),
-      (Ok(value: final detail), Err(:final error)) => Ok(
-        PersonPage(detail: detail, creditsFailure: error),
-      ),
+      (Ok(value: final detail), Err(:final error)) => switch (state) {
+        ViewData<PersonPage>(:final value) when value.credits != null => Err(
+          error,
+        ),
+        _ => Ok(PersonPage(detail: detail, creditsFailure: error)),
+      },
     };
   }
 }
