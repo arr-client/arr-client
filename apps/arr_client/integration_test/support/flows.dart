@@ -10,7 +10,8 @@ import 'harness.dart';
 
 extension Flows on AppHarness {
   Future<void> openAddForm(String service) async {
-    await tap(find.text(strings.addService));
+    final add = find.text(strings.addService);
+    if (add.evaluate().isNotEmpty) await tap(add);
     final card = find.descendant(
       of: find.widgetWithText(ServiceChoiceCard, service).last,
       matching: find.text(service),
