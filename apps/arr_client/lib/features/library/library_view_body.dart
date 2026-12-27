@@ -12,6 +12,7 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../activity/queue/queue_watch.dart';
 import '../server_commands/server_commands_page.dart';
+import 'empty_next_steps.dart';
 import 'library_active_filters.dart';
 import 'library_controller.dart';
 import 'library_details.dart' show tileState;
@@ -136,6 +137,14 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       widget.kind == MediaKind.movie;
 
   bool get _showsStatus => _series || _artists || _authors;
+
+  IconData get _emptyIcon => switch (widget.kind) {
+    MediaKind.series => Icons.tv_outlined,
+    MediaKind.artist => Icons.library_music_outlined,
+    MediaKind.author => Icons.person_outline,
+    MediaKind.book => Icons.menu_book_outlined,
+    _ => Icons.movie_outlined,
+  };
 
   LibraryController get _controller =>
       ref.read(libraryProvider(widget.kind).notifier);
@@ -514,25 +523,38 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
           ),
         );
       }
-      if (state.shown.any(
-        (source) =>
-            source.entries == null ||
-            source.fetchedAt != null ||
-            source.failure != null,
-      )) {
+      if (state.shown.any((source) => source.entries == null)) {
         return const SliverToBoxAdapter();
       }
       final strings = AppLocalizations.of(context);
+      final old = state.shown.any((source) => source.fetchedAt != null);
+      final scope = ref.watch(scopeProvider);
+      final ids = [for (final source in state.shown) source.id];
       return SliverFillRemaining(
-        child: StateMessage(
-          icon: Icons.inbox_outlined,
-          message: switch (widget.kind) {
-            MediaKind.series => strings.libraryNoSeries,
-            MediaKind.artist => strings.libraryNoArtists,
-            MediaKind.author => strings.libraryNoAuthors,
-            MediaKind.book => strings.libraryNoBooks,
-            _ => strings.libraryNoMovies,
-          },
+        hasScrollBody: false,
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(
+              screenMargin(MediaQuery.sizeOf(context).width),
+            ),
+            child: old
+                ? EmptyStateBody(
+                    icon: _emptyIcon,
+                    message: strings.libraryEmptyStale(widget.kind.name),
+                  )
+                : EmptyStateBody(
+                    icon: _emptyIcon,
+                    message: switch (widget.kind) {
+                      MediaKind.series => strings.libraryNoSeries,
+                      MediaKind.artist => strings.libraryNoArtists,
+                      MediaKind.author => strings.libraryNoAuthors,
+                      MediaKind.book => strings.libraryNoBooks,
+                      _ => strings.libraryNoMovies,
+                    },
+                    note: strings.libraryEmptyNote,
+                    actions: libraryNextSteps(context, scope, ids, widget.kind),
+                  ),
+          ),
         ),
       );
     }

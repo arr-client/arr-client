@@ -164,10 +164,15 @@ class _Commands implements CommandProvider {
 }
 
 class _WantedModule extends FakeModule {
-  _WantedModule({required bool commands})
+  _WantedModule({required bool commands, required bool discover})
     : super(
         'wanted',
-        offers: {CapabilityKind.wanted, if (commands) CapabilityKind.command},
+        offers: {
+          CapabilityKind.wanted,
+          if (commands) CapabilityKind.command,
+          if (discover) ...{CapabilityKind.calendar, CapabilityKind.library},
+        },
+        category: discover ? ModuleCategory.music : ModuleCategory.movies,
       );
 
   final servers = <String, FakeServer>{};
@@ -203,13 +208,14 @@ class WantedHarness {
     WidgetTester tester, {
     List<String> names = const ['Films', 'Shows'],
     bool commands = true,
+    bool discover = false,
     Size size = const Size(400, 800),
   }) async {
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final module = _WantedModule(commands: commands);
+    final module = _WantedModule(commands: commands, discover: discover);
     final app = await TestApp.start(tester, modules: [module]);
     final ids = {for (final name in names) name: await app.add(module, name)};
     return WantedHarness._(app, module, ids);
@@ -353,6 +359,12 @@ class WantedHarness {
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (context, state) => const WantedScreen()),
+        GoRoute(
+          path: '/service/:instanceId/discover',
+          builder: (context, state) => Scaffold(
+            body: Text('discover ${state.pathParameters['instanceId']}'),
+          ),
+        ),
       ],
     );
     addTearDown(router.dispose);
