@@ -53,9 +53,7 @@ class HomeTrending extends ConsumerWidget {
     final note = strings.homeRailTrendingNote(active.instance.name);
     final read = rail.titles;
     if (read == null) {
-      if (rail.failure != null && !rail.reading) {
-        return const SizedBox.shrink();
-      }
+      if (rail.failure != null) return const SizedBox.shrink();
       return Padding(
         padding: const EdgeInsets.only(top: 16),
         child: DiscoverRailSkeleton(title: title, note: note),

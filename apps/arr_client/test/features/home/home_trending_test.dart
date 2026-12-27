@@ -2,9 +2,12 @@ library;
 
 import 'dart:async';
 
+import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/features/discover/discover_rails_data.dart';
 import 'package:arr_client/features/home/home_trending.dart';
 import 'package:arr_client/features/home/services_strip.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -27,9 +30,9 @@ const _offers = {
 };
 
 class _SeerrModule extends FakeModule {
-  _SeerrModule(this.seerr)
+  _SeerrModule(this.seerr, [String id = 'seerr'])
     : super(
-        'seerr',
+        id,
         offers: {CapabilityKind.discovery},
         category: ModuleCategory.requests,
       );
@@ -67,6 +70,28 @@ void _seedLibrary(HomeHarness home) {
     ..imported('Films', 'Fresh Import', DateTime(2026, 11, 26, 9), id: 3);
 }
 
+void _seedMusic(HomeHarness home) {
+  final id = home.ids['Films']!;
+  home.server('Films')
+    ..imports.add(
+      ImportedItem(
+        title: 'New Album',
+        importedAt: DateTime(2026, 11, 26, 9).toUtc(),
+        itemRef: ItemRef(instanceId: id, kind: MediaKind.album, remoteId: 40),
+        quality: const Quality(id: 7, name: 'FLAC'),
+      ),
+    )
+    ..releases.add(
+      CalendarEvent(
+        itemRef: ItemRef(instanceId: id, kind: MediaKind.album, remoteId: 41),
+        title: 'Coming Album',
+        date: DateTime(2026, 11, 30),
+        dateKind: CalendarDateKind.digitalRelease,
+        state: ItemState.missing,
+      ),
+    );
+}
+
 Future<(HomeHarness, FakeSeerr)> _open(
   WidgetTester tester, {
   Size size = const Size(400, 3600),
@@ -78,6 +103,8 @@ Future<(HomeHarness, FakeSeerr)> _open(
   List<DiscoveryTitle>? titles,
   Page? answer,
   bool library = true,
+  bool music = false,
+  FakeSeerr? other,
 }) async {
   final seerr = FakeSeerr()..gate = gate;
   if (answer != null) {
@@ -86,15 +113,18 @@ Future<(HomeHarness, FakeSeerr)> _open(
     seerr.pages[DiscoveryCategory.trending] = pageOf(titles ?? _fresh());
   }
   final module = _SeerrModule(seerr);
+  final second = other == null ? null : _SeerrModule(other, 'other');
   final home = await HomeHarness.start(
     tester,
     now: noon,
     size: size,
     offers: _offers,
-    extra: [if (source) module],
+    extra: [if (source) module, ?second],
   );
   if (library) _seedLibrary(home);
+  if (music) _seedMusic(home);
   if (source) await home.app.add(module, 'Requests');
+  if (second != null) await home.app.add(second, 'Other');
   if (!artwork) {
     await home.app.services.preferences.setLoadThirdPartyArtwork(false);
   }
@@ -179,6 +209,19 @@ void main() {
       );
 
       expect(trendingNotHeld([requested]), isEmpty);
+    });
+
+    test('a title that is only available in 4K is kept like Discover does', () {
+      final fourK = DiscoveryTitle(
+        tmdbId: 8,
+        mediaType: DiscoveryMediaType.movie,
+        title: 'Four K Only',
+        availability: Availability.unknown,
+        availability4k: Availability.available,
+      );
+
+      expect(standingOf(fourK), isNull);
+      expect(trendingNotHeld([fourK]), [fourK]);
     });
 
     test('has no key without a discovery source', () {
@@ -302,6 +345,175 @@ void main() {
     expect(_top(tester, 'Tonight'), lessThan(_top(tester, 'Trending now')));
     expect(find.text('Night Show'), findsWidgets);
     await _finish(tester, home);
+  });
+
+  testWidgets('sits after the music rails', (tester) async {
+    final (home, _) = await _open(tester, music: true);
+
+    expect(find.text('New music'), findsOneWidget);
+    expect(find.text('Music coming soon'), findsOneWidget);
+    final order = [
+      _top(tester, 'New music'),
+      _top(tester, 'Music coming soon'),
+      _top(tester, 'Trending now'),
+      _top(tester, 'Your services'),
+    ];
+    expect(order, [...order]..sort());
+    await _finish(tester, home);
+  });
+
+  testWidgets('on a quiet day sits under the quiet lines and above the '
+      'services', (tester) async {
+    final (home, _) = await _open(tester, library: false);
+
+    expect(find.text('A quiet day'), findsOneWidget);
+    final order = [
+      _top(tester, 'A quiet day'),
+      _top(tester, 'Trending now'),
+      _top(tester, 'Your services'),
+    ];
+    expect(order, [...order]..sort());
+    await _finish(tester, home);
+  });
+
+  testWidgets('with two services the first one is read and shown', (
+    tester,
+  ) async {
+    final other = FakeSeerr();
+    other.pages[DiscoveryCategory.trending] = pageOf([
+      title(70, name: 'Other Show'),
+    ]);
+    final (home, seerr) = await _open(tester, other: other);
+
+    expect(_card('Fresh Show'), findsOneWidget);
+    expect(find.text('Other Show', skipOffstage: false), findsNothing);
+    expect(
+      find.text('Trending on Requests. Not picked for you.'),
+      findsOneWidget,
+    );
+    expect(seerr.count('trending'), 1);
+    expect(other.count('trending'), 0);
+
+    await _pull(tester);
+
+    expect(seerr.count('trending'), 2);
+    expect(other.count('trending'), 0);
+    expect(find.text('Other Show', skipOffstage: false), findsNothing);
+    await _finish(tester, home);
+  });
+
+  testWidgets('a failed read after a good one keeps the posters and says '
+      'when they were read', (tester) async {
+    final (home, seerr) = await _open(tester);
+    final rail = _railOf('Trending now');
+    expect(
+      find.descendant(of: rail, matching: find.textContaining('Read at')),
+      findsNothing,
+    );
+
+    seerr.pages[DiscoveryCategory.trending] = const Err(Unreachable());
+    await _pull(tester);
+
+    expect(_card('Fresh Show'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: _railOf('Trending now'),
+        matching: find.textContaining('Read at'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.error_outline), findsNothing);
+    await _finish(tester, home);
+  });
+
+  testWidgets('a read older than 15 minutes says when it was read', (
+    tester,
+  ) async {
+    final (home, seerr) = await _open(tester);
+    expect(
+      find.descendant(
+        of: _railOf('Trending now'),
+        matching: find.textContaining('Read at'),
+      ),
+      findsNothing,
+    );
+
+    seerr.gate = Completer<void>();
+    home.now = noon.add(const Duration(minutes: 20));
+    unawaited(
+      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(_card('Fresh Show'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: _railOf('Trending now'),
+        matching: find.textContaining('Read at'),
+      ),
+      findsOneWidget,
+    );
+    seerr.gate!.complete();
+    await tester.pumpAndSettle();
+    await _finish(tester, home);
+  });
+
+  testWidgets('a failed rail that is read again shows the skeleton, then the '
+      'posters', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final (home, seerr) = await _open(tester, answer: const Err(Unreachable()));
+    expect(find.text('Trending now'), findsNothing);
+
+    seerr.pages[DiscoveryCategory.trending] = pageOf(_fresh());
+    seerr.gate = Completer<void>();
+    unawaited(
+      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.bySemanticsLabel('Loading Trending now'), findsOneWidget);
+    expect(find.text('Trending now'), findsOneWidget);
+    seerr.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Loading Trending now'), findsNothing);
+    expect(_card('Fresh Show'), findsOneWidget);
+    semantics.dispose();
+    await _finish(tester, home);
+  });
+
+  testWidgets('reloading Trending does not read it when Home never built '
+      'the rail', (tester) async {
+    final standalone = FakeSeerr();
+    final module = _SeerrModule(standalone);
+    final probe = await HomeHarness.start(
+      tester,
+      now: noon,
+      offers: _offers,
+      extra: [module],
+    );
+    await probe.app.add(module, 'Requests');
+    late WidgetRef captured;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appServicesProvider.overrideWithValue(probe.app.services)],
+        child: Consumer(
+          builder: (context, ref, _) {
+            captured = ref;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    await settle(tester);
+
+    await reloadTrending(captured);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(standalone.asked, isEmpty);
+    await probe.app.stop(tester);
   });
 
   testWidgets('See all opens Discover', (tester) async {
