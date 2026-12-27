@@ -324,6 +324,38 @@ void main() {
     await app.stop(tester);
   });
 
+  testWidgets('the empty Home says its welcome in these words', (tester) async {
+    final app = await _open(tester, size: const Size(320, 640));
+
+    expect(find.text('Welcome'), findsOneWidget);
+    expect(
+      find.text(
+        'See what is on tonight, find something new and request it. '
+        'Choose a service to start.',
+      ),
+      findsOneWidget,
+    );
+    await app.stop(tester);
+  });
+
+  testWidgets('a logo on the empty Home goes to the add form of its own '
+      'service', (tester) async {
+    for (final module in [_films, _asks]) {
+      final app = await _open(tester, size: const Size(320, 640));
+      await tester.ensureVisible(_card(module.name));
+      await tester.pumpAndSettle();
+      await tester.tap(_card(module.name));
+      await tester.pumpAndSettle();
+
+      final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        addServiceFormLocation(module.id),
+      );
+      await app.stop(tester);
+    }
+  });
+
   testWidgets('the welcome heading is a heading for TalkBack', (tester) async {
     final semantics = tester.ensureSemantics();
     final app = await _open(tester, size: const Size(320, 640));
