@@ -198,6 +198,25 @@ void main() {
       expect(gaps.map((gap) => gap.collectionTitle), ['Bond', 'Apex', 'Zed']);
     });
 
+    test('names that differ only in case are ordered without regard to it', () {
+      final gaps = collectionGaps([
+        _collection(1, 'Bond', [_film(1, held: true), _film(2)]),
+        _collection(2, 'apex', [_film(3, held: true), _film(4)]),
+      ]);
+
+      expect(gaps.map((gap) => gap.collectionTitle), ['apex', 'Bond']);
+    });
+
+    test('collections of the same name and count are ordered by id', () {
+      final gaps = collectionGaps([
+        _collection(5, 'Alien', [_film(1, held: true), _film(2)]),
+        _collection(3, 'Alien', [_film(3, held: true), _film(4)]),
+        _collection(4, 'alien', [_film(5, held: true), _film(6)]),
+      ]);
+
+      expect(gaps.map((gap) => gap.collectionTmdbId), [30, 40, 50]);
+    });
+
     test('at most twenty collections are offered, the fullest first', () {
       final gaps = collectionGaps([
         for (var n = 1; n <= 25; n++)

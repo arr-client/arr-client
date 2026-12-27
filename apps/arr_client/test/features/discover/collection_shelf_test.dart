@@ -28,12 +28,18 @@ class _GapLibrary extends FakeLibrary implements MovieCollectionGaps {
   Result<List<CollectionGap>, ServiceFailure> answer = const Ok([]);
   var reads = 0;
   Completer<void>? readGate;
+  final queuedGates = <Completer<void>>[];
+  Object? throws;
 
   @override
   ServiceResult<List<CollectionGap>> unfinishedCollections() async {
     reads++;
+    final mine = answer;
+    final thrown = throws;
+    if (thrown != null) throw thrown;
+    if (queuedGates.isNotEmpty) await queuedGates.removeAt(0).future;
     await readGate?.future;
-    return answer;
+    return mine;
   }
 }
 
@@ -42,9 +48,11 @@ class _Radarr extends FakeSonarrLookup implements ImportListMovies {
     kinds = const {MediaKind.movie};
   }
 
+  List<AddCandidate> movies = const [];
+
   @override
   ServiceResult<ImportListMovieShelf> importListMovies() async =>
-      const Ok(ImportListMovieShelf(movies: [], inLibrary: 0));
+      Ok(ImportListMovieShelf(movies: movies, inLibrary: 0));
 }
 
 CollectionGap _gap(
@@ -144,14 +152,20 @@ Future<(TabHarness, _GapLibrary)> _seerr(
   bool artwork = true,
   ArtworkSpy? spy,
   void Function(_GapLibrary library)? prepare,
+  bool because = false,
 }) async {
   final library = _GapLibrary()..answer = _ok(gaps);
   final home = await TabHarness.start(
     tester,
     size: size,
-    seed: (seerr) => seerr.pages[DiscoveryCategory.trending] = tabPage([
-      entry(1, 'Trending Film'),
-    ]),
+    seed: (seerr) {
+      seerr.pages[DiscoveryCategory.trending] = tabPage([
+        entry(1, 'Trending Film'),
+      ]);
+      if (because) {
+        seerr.related_[5] = tabPage([entry(20, 'Kin Film')]);
+      }
+    },
     libraries: [
       (name: 'Radarr', category: ModuleCategory.movies, library: library),
     ],
@@ -588,7 +602,7 @@ void main() {
     ('light and dark', false),
     ('true black', true),
   ]) {
-    for (final scale in [1.0, 2.0, 3.0]) {
+    for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
       testWidgets('the Radarr tab at 320 dp and ${scale * 100}% text in $name '
           'fits and is accessible', (tester) async {
         final library = _GapLibrary()
@@ -616,6 +630,190 @@ void main() {
       });
     }
   }
+
+  for (final (name, black) in [
+    ('light and dark', false),
+    ('true black', true),
+  ]) {
+    for (final scale in [2.0, 3.0]) {
+      testWidgets('the failed rail at 320 dp and ${scale * 100}% text in '
+          '$name fits and is accessible', (tester) async {
+        final library = _GapLibrary()..answer = const Err(Unreachable());
+        final home = await _radarr(tester, library, size: const Size(320, 640));
+        await _pumpRadarr(tester, home, textScale: scale, trueBlack: black);
+
+        expect(tester.takeException(), isNull);
+        expectTextFits(find.text('Could not read $_heading'));
+        expectTextFits(find.text(_heading));
+        await expectAccessibleThroughout(
+          tester,
+          scrollable: _scroll(),
+          bothThemes: !black,
+        );
+        await home.stop(tester);
+      });
+
+      testWidgets('the loading rail at 320 dp and ${scale * 100}% text in '
+          '$name fits and is accessible', (tester) async {
+        final library = _GapLibrary()
+          ..readGate = Completer<void>()
+          ..answer = _ok([_gap('Alien', 3, 5)]);
+        final home = await _radarr(tester, library, size: const Size(320, 640));
+        await _pumpRadarr(tester, home, textScale: scale, trueBlack: black);
+
+        expect(tester.takeException(), isNull);
+        expect(find.bySemanticsLabel('Loading $_heading'), findsOneWidget);
+        expectTextFits(find.text(_heading));
+        await expectAccessibleThroughout(
+          tester,
+          scrollable: _scroll(),
+          bothThemes: !black,
+        );
+        await home.stop(tester);
+      });
+    }
+  }
+
+  testWidgets('coming back from the Seerr page of a movie reads the '
+      'collections again', (tester) async {
+    final (home, library) = await _seerr(
+      tester,
+      gaps: [_gap('Alien', 3, 5, title: 'Alien 4', tmdb: 10)],
+    );
+    expect(library.reads, 1);
+
+    library.answer = _ok([_gap('Bond', 2, 3, title: 'Dr. No', tmdb: 30)]);
+    await tester.tap(_card('Alien 4'));
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('item title-11'), findsOneWidget);
+    expect(library.reads, 1);
+
+    home.router.pop();
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(library.reads, 2);
+    expect(find.text('Dr. No'), findsWidgets);
+    expect(find.text('Alien 4', skipOffstage: false), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('coming back from the add form reads the collections again', (
+    tester,
+  ) async {
+    final library = _GapLibrary()
+      ..answer = _ok([_gap('Alien', 3, 5, title: 'Alien 4', tmdb: 10)]);
+    final home = await _radarr(tester, library);
+    await _pumpRadarr(tester, home);
+    expect(library.reads, 1);
+
+    library.answer = _ok([_gap('Bond', 2, 3, title: 'Dr. No', tmdb: 30)]);
+    await tester.tap(_card('Alien 4'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddScreen), findsOneWidget);
+    expect(library.reads, 1);
+
+    home.router.pop();
+    await tester.pumpAndSettle();
+
+    expect(library.reads, 2);
+    expect(_titles(tester), ['Dr. No']);
+    await home.stop(tester);
+  });
+
+  testWidgets('a read that is overtaken by a later one never replaces it', (
+    tester,
+  ) async {
+    final slow = Completer<void>();
+    final library = _GapLibrary()
+      ..queuedGates.add(slow)
+      ..answer = _ok([_gap('Alien', 3, 5, title: 'Alien 4', tmdb: 10)]);
+    final home = await _radarr(tester, library);
+    await _pumpRadarr(tester, home);
+    expect(library.reads, 1);
+    expect(_titles(tester), isEmpty);
+
+    library.answer = _ok([_gap('Bond', 2, 3, title: 'Dr. No', tmdb: 30)]);
+    unawaited(
+      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+    );
+    await tester.pump();
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(library.reads, 2);
+    expect(_titles(tester), ['Dr. No']);
+
+    slow.complete();
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(_titles(tester), ['Dr. No']);
+    await home.stop(tester);
+  });
+
+  testWidgets('a collection read that throws anything says it could not be '
+      'read and offers Retry', (tester) async {
+    final library = _GapLibrary()..throws = ArgumentError('boom');
+    final home = await _radarr(tester, library);
+    await _pumpRadarr(tester, home);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Could not read $_heading'), findsOneWidget);
+    library
+      ..throws = null
+      ..answer = _ok([_gap('Alien', 3, 5, title: 'Alien 4')]);
+    await tester.tap(find.bySemanticsLabel('Retry $_heading'));
+    await settle(tester);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(_titles(tester), ['Alien 4']);
+    await home.stop(tester);
+  });
+
+  testWidgets('on the Radarr tab the collection rail sits above the import '
+      'list rail', (tester) async {
+    final library = _GapLibrary()
+      ..answer = _ok([_gap('Alien', 3, 5, title: 'Alien 4')]);
+    final lookup = _Radarr()
+      ..movies = [
+        AddCandidate(
+          kind: MediaKind.movie,
+          title: 'Listed Film',
+          externalIds: const ExternalIds(tmdbId: 900),
+          year: 2026,
+        ),
+      ];
+    final home = await _radarr(tester, library, lookup: lookup);
+    await _pumpRadarr(tester, home);
+
+    expect(find.text('From your import lists'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(_heading)).dy,
+      lessThan(tester.getTopLeft(find.text('From your import lists')).dy),
+    );
+    await home.stop(tester);
+  });
+
+  testWidgets('the rail follows Because you have, and Popular follows it', (
+    tester,
+  ) async {
+    final (home, _) = await _seerr(
+      tester,
+      because: true,
+      gaps: [_gap('Alien', 3, 5, title: 'Alien 4')],
+    );
+
+    final because = tester.getTopLeft(
+      find.text('Because you have these movies'),
+    );
+    final finish = tester.getTopLeft(find.text(_heading));
+    expect(because.dy, lessThan(finish.dy));
+    expect(
+      finish.dy,
+      lessThan(tester.getTopLeft(find.text('Popular movies')).dy),
+    );
+    await home.stop(tester);
+  });
 
   testWidgets('the Discover tab shows the rail after Because you have and '
       'before Popular', (tester) async {
