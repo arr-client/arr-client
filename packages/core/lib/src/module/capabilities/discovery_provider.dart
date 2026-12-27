@@ -21,6 +21,11 @@ abstract interface class DiscoveryProvider implements Capability {
     int page = 1,
   });
 
+  ServiceResult<ResultPage<DiscoveryTitle>> similar(
+    DiscoveryRef ref, {
+    int page = 1,
+  });
+
   ServiceResult<List<DiscoveryFacet>> genres(DiscoveryMediaType mediaType);
 
   ServiceResult<ResultPage<DiscoveryTitle>> browse(
