@@ -89,25 +89,12 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
         child: state is ViewLoading<List<SubtitleCandidate>>
             ? ProgressMessage(message: strings.searching)
             : _nothingFound(state)
-            ? StateMessage(
-                icon: Icons.inbox_outlined,
-                message: strings.searchNone,
-                action: FilledButton.icon(
-                  onPressed: () => unawaited(
-                    context.push<void>(
-                      providersRoute(target.source.instanceId).location,
-                    ),
-                  ),
-                  icon: const Icon(Icons.dns_outlined),
-                  label: Text(strings.seeProviders),
-                ),
-              )
+            ? _nothing()
             : StateScaffold<List<SubtitleCandidate>>(
                 state: state,
                 onRetry: _searchAgain,
                 itemId: target.media,
                 isEmpty: (candidates) => candidates.isEmpty,
-                emptyMessage: strings.searchNone,
                 builder: (_, candidates, {required isStale}) => _results(
                   _bestFirst ? bestMatchFirst(candidates) : candidates,
                   request,
@@ -116,6 +103,25 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
                 ),
               ),
       ),
+    );
+  }
+
+  Widget _nothing() {
+    final strings = BazarrLocalizations.of(context);
+    return EmptyState(
+      icon: Icons.inbox_outlined,
+      message: strings.searchNone,
+      actions: [
+        EmptyAction(
+          icon: Icons.dns_outlined,
+          label: strings.seeProviders,
+          onPressed: () => unawaited(
+            context.push<void>(
+              providersRoute(widget.target.source.instanceId).location,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

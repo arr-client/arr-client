@@ -80,9 +80,12 @@ final class PersonController extends ReadController<PersonPage> {
       (Ok(value: final detail), Ok(value: final credits)) => Ok(
         PersonPage(detail: detail, credits: credits),
       ),
-      (Ok(value: final detail), Err(:final error)) => Ok(
-        PersonPage(detail: detail, creditsFailure: error),
-      ),
+      (Ok(value: final detail), Err(:final error)) => switch (state) {
+        ViewData<PersonPage>(:final value) when value.credits != null => Err(
+          error,
+        ),
+        _ => Ok(PersonPage(detail: detail, creditsFailure: error)),
+      },
     };
   }
 }
@@ -107,6 +110,22 @@ final class CollectionController extends ReadController<TitleCollection> {
 }
 
 enum ShelfKind { similar, recommended }
+
+typedef RailsKey = (SeerrSource, DiscoveryRef);
+
+final railsRefreshProvider = NotifierProvider.autoDispose
+    .family<RailsRefresh, int, RailsKey>(RailsRefresh.new);
+
+final class RailsRefresh extends Notifier<int> {
+  RailsRefresh(this.key);
+
+  final RailsKey key;
+
+  @override
+  int build() => 0;
+
+  void again() => state++;
+}
 
 typedef ShelfKey = (SeerrSource, DiscoveryRef, ShelfKind);
 

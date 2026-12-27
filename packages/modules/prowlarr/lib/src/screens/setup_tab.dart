@@ -91,6 +91,7 @@ class _SetupTabState extends ConsumerState<SetupTab>
               note: strings.applicationsNote,
               icon: Icons.hub_outlined,
               empty: strings.applicationsNone,
+              emptyStale: strings.applicationsNoneStale,
               state: applications,
               onRetry: () => unawaited(
                 ref.read(applicationsProvider(source).notifier).refresh(),
@@ -125,6 +126,7 @@ class _SetupTabState extends ConsumerState<SetupTab>
               note: strings.downloadClientsNote,
               icon: Icons.download_for_offline_outlined,
               empty: strings.downloadClientsNone,
+              emptyStale: strings.downloadClientsNoneStale,
               state: clients,
               onRetry: () => unawaited(
                 ref.read(downloadClientsProvider(source).notifier).refresh(),
@@ -138,6 +140,7 @@ class _SetupTabState extends ConsumerState<SetupTab>
               title: strings.tagsTitle,
               icon: Icons.sell_outlined,
               empty: strings.tagsNone,
+              emptyStale: strings.tagsNoneStale,
               state: tags,
               onRetry: () =>
                   unawaited(ref.read(tagsProvider(source).notifier).refresh()),
@@ -182,6 +185,7 @@ class _Section<T> extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.empty,
+    required this.emptyStale,
     required this.state,
     required this.onRetry,
     required this.rows,
@@ -196,6 +200,8 @@ class _Section<T> extends StatelessWidget {
   final IconData icon;
 
   final String empty;
+
+  final String emptyStale;
 
   final ViewState<List<T>> state;
 
@@ -253,7 +259,7 @@ class _Section<T> extends StatelessWidget {
             if (value.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(empty),
+                child: Text(staleness == null ? empty : emptyStale),
               ),
             ...rows(context, value),
           ],

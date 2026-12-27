@@ -221,7 +221,7 @@ void main() {
     final server = _Server()..pages['1'] = _page([]);
     await _open(tester, server: server);
 
-    expect(find.text('Prowlarr has no history yet.'), findsOneWidget);
+    expect(find.text('Nothing here yet.'), findsOneWidget);
     expect(find.byType(ListTile), findsNothing);
   });
 
@@ -267,7 +267,10 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Sign-ins'));
     await tester.pumpAndSettle();
 
-    expect(find.text('No history matches these filters.'), findsOneWidget);
+    expect(
+      find.text('Nothing matches these filters. Clear them to see every line.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('opens the history of one indexer from the indexers board', (

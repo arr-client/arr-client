@@ -24,9 +24,17 @@
   "@torrentsTitle": {
     "description": "Title of the screen listing the torrents of qBittorrent."
   },
-  "torrentsEmpty": "qBittorrent has no torrents.",
+  "torrentsEmpty": "Nothing is downloading right now.",
   "@torrentsEmpty": {
     "description": "The server lists no torrent."
+  },
+  "torrentsEmptyNote": "qBittorrent lists no torrents at all.",
+  "@torrentsEmptyNote": {
+    "description": "Second sentence under the empty torrent list, the plain fact."
+  },
+  "torrentsEmptyStale": "qBittorrent listed no torrents when it was last read.",
+  "@torrentsEmptyStale": {
+    "description": "The empty torrent list when the last read failed: said as old, with no good news."
   },
   "torrentRowOpen": "Shows the details, files and trackers.",
   "@torrentRowOpen": {
@@ -421,9 +429,13 @@
       }
     }
   },
-  "torrentsNoMatch": "No torrent matches the filters or the name.",
+  "torrentsNoMatch": "Nothing matches. Try another word or clear the filters.",
   "@torrentsNoMatch": {
     "description": "Nothing is left by the filters."
+  },
+  "torrentsNoMatchStale": "No torrent in the list as last read matches the filters or the name.",
+  "@torrentsNoMatchStale": {
+    "description": "Nothing is left by the filters in a list that could not be read again."
   },
   "torrentsShowEvery": "Show every torrent",
   "@torrentsShowEvery": {

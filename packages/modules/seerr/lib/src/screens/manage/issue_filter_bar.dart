@@ -3,10 +3,10 @@ library;
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui/ui.dart';
 
 import '../../adapters/issue_query.dart';
 import '../../l10n/generated/seerr_localizations.dart';
-import '../empty_state.dart';
 import '../seerr_source.dart';
 import 'list_controllers.dart';
 import 'request_filter_bar.dart';
