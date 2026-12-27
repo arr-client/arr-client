@@ -277,6 +277,7 @@ export 'src/preferences/library_view.dart';
 export 'src/preferences/preferences.dart';
 export 'src/preferences/preferences_repository.dart';
 export 'src/preferences/saved_filters.dart';
+export 'src/preferences/watch_region.dart';
 export 'src/progress/match_progress.dart';
 export 'src/registry/active_instance.dart';
 export 'src/registry/aggregate.dart';

@@ -7,6 +7,7 @@ import '../platform/file_chooser.dart';
 import '../preferences/covers_layout.dart';
 import '../preferences/episode_columns.dart';
 import '../preferences/library_layout.dart';
+import '../preferences/watch_region.dart';
 import '../seen/seen_repository.dart';
 import 'app_navigator.dart';
 import 'session_authenticator.dart';
@@ -25,6 +26,7 @@ final class InstanceContext {
     this.discoverLayout,
     this.albumsLayout,
     this.booksLayout,
+    this.watchRegion,
     this.files,
   });
 
@@ -51,6 +53,8 @@ final class InstanceContext {
   final CoversLayoutScope? albumsLayout;
 
   final CoversLayoutScope? booksLayout;
+
+  final WatchRegionScope? watchRegion;
 
   final FileChooser? files;
 }
