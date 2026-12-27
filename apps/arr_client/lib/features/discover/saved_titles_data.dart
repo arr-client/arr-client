@@ -147,6 +147,10 @@ typedef SavedStandingKey = (
   int tmdbId,
 );
 
+final savedReloadProvider = NotifierProvider<DiscoverReload, int>(
+  DiscoverReload.new,
+);
+
 final savedStandingProvider =
     NotifierProvider.family<
       SavedStandingNotifier,
@@ -164,6 +168,7 @@ class SavedStandingNotifier extends Notifier<DiscoveryTitle?> {
   @override
   DiscoveryTitle? build() {
     ref.listen(discoverReloadProvider, (_, _) => unawaited(reload()));
+    ref.listen(savedReloadProvider, (_, _) => unawaited(reload()));
     Future.microtask(reload);
     return null;
   }

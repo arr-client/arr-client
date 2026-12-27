@@ -131,6 +131,12 @@ class FakeSeerr implements DiscoveryProvider {
   }
 
   @override
+  ServiceResult<DiscoveryTitle> detail(DiscoveryRef ref) async {
+    asked.add('detail ${ref.tmdbId}');
+    return const Err(NotFound());
+  }
+
+  @override
   ModuleRoute entryRoute() =>
       ModuleRoute(instanceId: instanceId, path: 'seerr/items/discover');
 

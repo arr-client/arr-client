@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,8 +47,9 @@ Future<HomeHarness> _open(
   required int saved,
   double textScale = 1,
   bool trueBlack = false,
+  FakeSeerr? server,
 }) async {
-  final seerr = FakeSeerr()
+  final seerr = server ?? FakeSeerr()
     ..pages[DiscoveryCategory.trending] = pageOf([
       title(1, name: 'Fresh Show'),
     ]);
@@ -103,6 +106,25 @@ void main() {
       tester.getTopLeft(find.text('Saved for later')).dy,
       lessThan(tester.getTopLeft(find.text('Trending now')).dy),
     );
+    await _finish(tester, home);
+  });
+
+  testWidgets('a pull on Home reads the standing of the saved posters again', (
+    tester,
+  ) async {
+    final seerr = FakeSeerr()
+      ..pages[DiscoveryCategory.trending] = pageOf([
+        title(1, name: 'Fresh Show'),
+      ]);
+    final home = await _open(tester, saved: 1, server: seerr);
+    expect(seerr.count('detail 50'), 1);
+
+    unawaited(
+      tester.state<RefreshIndicatorState>(find.byType(RefreshIndicator)).show(),
+    );
+    await tester.pumpAndSettle();
+
+    expect(seerr.count('detail 50'), 2);
     await _finish(tester, home);
   });
 

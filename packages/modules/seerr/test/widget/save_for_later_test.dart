@@ -43,7 +43,7 @@ class _Scope implements SavedTitlesScope {
   Stream<List<SavedTitle>> changes() => _changes.stream;
 }
 
-FakeSeerr _server({Map<String, Object?>? media, bool held = false}) {
+FakeSeerr _server({bool held = false}) {
   final server = FakeSeerr()
     ..set('GET api/v1/auth/me', ok(fixture('auth_me_admin')))
     ..set('GET api/v1/user/1/quota', ok(fixture('quota_used')));
@@ -53,7 +53,13 @@ FakeSeerr _server({Map<String, Object?>? media, bool held = false}) {
     json({
       ...wire,
       'mediaInfo': held
-          ? {'id': 2, 'tmdbId': 155, 'status': 5, 'status4k': 1, 'requests': []}
+          ? {
+              'id': 2,
+              'tmdbId': 155,
+              'status': 5,
+              'status4k': 1,
+              'requests': <Object?>[],
+            }
           : null,
     }),
   );
