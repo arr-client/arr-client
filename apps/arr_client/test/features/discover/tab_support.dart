@@ -183,6 +183,20 @@ class TabSeerr
     int page = 1,
   }) async => searches[term] ?? tabPage(const []);
 
+  final details = <int, DiscoveryTitle>{};
+  final detailAsks = <int>[];
+  ServiceFailure? detailFailure;
+  Completer<void>? detailGate;
+
+  @override
+  ServiceResult<DiscoveryTitle> detail(DiscoveryRef ref) async {
+    detailAsks.add(ref.tmdbId);
+    await detailGate?.future;
+    if (detailFailure case final failure?) return Err(failure);
+    final found = details[ref.tmdbId];
+    return found == null ? const Err(NotFound()) : Ok(found);
+  }
+
   @override
   ServiceResult<List<DiscoveryFacet>> genres(
     DiscoveryMediaType mediaType,

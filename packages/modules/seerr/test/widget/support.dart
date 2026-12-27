@@ -124,6 +124,7 @@ Future<GoRouter> openSeerr(
   AuthKind authKind = AuthKind.userPassword,
   ArtworkLoader? artwork,
   DiscoverLayoutScope? layout,
+  SavedTitlesScope? saved,
   Widget Function(Widget child) wrap = _same,
 }) async {
   tester.view.physicalSize = size;
@@ -138,6 +139,7 @@ Future<GoRouter> openSeerr(
     cache: _Cache(),
     logger: _Logger(),
     discoverLayout: layout,
+    savedTitles: saved,
   );
   final module = SeerrModule();
   final router = GoRouter(

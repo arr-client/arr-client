@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../activity/queue/queue_controller.dart';
 import '../calendar/calendar_data.dart';
 import '../calendar/today.dart';
+import '../discover/discover_rails_data.dart';
 import 'dashboard/client_board_data.dart';
 import 'dashboard/indexer_board_data.dart';
 import 'dashboard/missing_board_data.dart';
@@ -24,6 +25,7 @@ Future<void> reloadHome(WidgetRef ref) {
     reloadImports(ref),
     reloadBoardCounts(ref),
     reloadTrending(ref),
+    Future.sync(() => ref.read(discoverReloadProvider.notifier).again()),
     if (ref.read(libraryHeldProvider.exists))
       ref.read(libraryHeldProvider.notifier).reload(),
   ]);

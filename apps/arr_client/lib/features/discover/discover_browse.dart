@@ -22,6 +22,7 @@ import 'discover_rails_data.dart';
 import 'discover_search_row.dart';
 import 'discover_waiting.dart';
 import 'library_discover_tab.dart';
+import 'saved_titles_rail.dart';
 
 class DiscoverBrowse extends ConsumerWidget {
   const DiscoverBrowse({super.key});
@@ -61,6 +62,7 @@ class DiscoverBrowse extends ConsumerWidget {
     final sections = <Widget>[
       if (canSearch) const DiscoverSearchRow(),
       for (final id in approvals) WaitingApprovalLine(instanceId: id),
+      const SavedTitlesRail(),
       for (final category in discoverRailCategories) ...[
         DiscoverCategoryRail(
           key: ValueKey((instanceId, category)),

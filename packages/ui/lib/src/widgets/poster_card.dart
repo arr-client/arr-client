@@ -33,6 +33,7 @@ class PosterCard extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.longPressLabel,
+    this.extraActions = const {},
     this.hint,
     this.index,
     this.count,
@@ -65,6 +66,8 @@ class PosterCard extends StatelessWidget {
   final VoidCallback? onLongPress;
 
   final String? longPressLabel;
+
+  final Map<String, VoidCallback> extraActions;
 
   final String? hint;
 
@@ -144,6 +147,8 @@ class PosterCard extends StatelessWidget {
         customSemanticsActions: {
           if (onLongPress != null && longPressLabel != null)
             CustomSemanticsAction(label: longPressLabel!): onLongPress!,
+          for (final MapEntry(:key, :value) in extraActions.entries)
+            CustomSemanticsAction(label: key): value,
         },
         excludeSemantics: true,
         child: InkWell(

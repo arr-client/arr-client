@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import 'package:ui/ui.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'discover_rails_data.dart';
+import 'saved_titles_data.dart';
 
 enum QuickChoice { request, open }
 
@@ -38,20 +41,26 @@ Future<QuickChoice?> showDiscoverQuickSheet(
   required ArtworkLoader? artwork,
   required String? reason,
   required bool canRequest,
-}) => showModalBottomSheet<QuickChoice>(
-  context: context,
-  isScrollControlled: true,
-  useRootNavigator: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  builder: (context) => DiscoverQuickSheet(
-    title: title,
-    instanceId: instanceId,
-    artwork: artwork,
-    reason: reason,
-    canRequest: canRequest,
-  ),
-);
+}) {
+  ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(savedTitlesProvider.notifier).clearNotice();
+  return showModalBottomSheet<QuickChoice>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (context) => DiscoverQuickSheet(
+      title: title,
+      instanceId: instanceId,
+      artwork: artwork,
+      reason: reason,
+      canRequest: canRequest,
+    ),
+  );
+}
 
 class DiscoverQuickSheet extends ConsumerWidget {
   const DiscoverQuickSheet({
@@ -239,9 +248,106 @@ class DiscoverQuickSheet extends ConsumerWidget {
                 ),
               if (canSend) const SizedBox(height: 8),
               _OpenButton(primary: !canSend),
+              _SaveRow(
+                title: title,
+                instanceId: instanceId,
+                held: standing == TitleStanding.available,
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SaveRow extends ConsumerWidget {
+  const _SaveRow({
+    required this.title,
+    required this.instanceId,
+    required this.held,
+  });
+
+  final DiscoveryTitle title;
+
+  final String instanceId;
+
+  final bool held;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final saved = ref.watch(savedTitlesProvider);
+    final isSaved = saved.contains(title.mediaType, title.tmdbId);
+    if (ref.watch(scopeProvider.select((scope) => scope == null)) ||
+        (held && !isSaved)) {
+      return const SizedBox.shrink();
+    }
+    final notice = saved.notice;
+    final line = switch (notice) {
+      SavedNotice(kind: SavedNoticeKind.saved, :final title) =>
+        strings.savedDoneSaved(title),
+      SavedNotice(kind: SavedNoticeKind.removed, :final title) =>
+        strings.savedDoneRemoved(title),
+      SavedNotice(kind: SavedNoticeKind.failed) => strings.savedNotWritten,
+      null => null,
+    };
+    final notifier = ref.read(savedTitlesProvider.notifier);
+    void toggle() => unawaited(
+      isSaved
+          ? notifier.remove(title.mediaType, title.tmdbId, title.title)
+          : notifier.save(
+              SavedTitle(
+                serviceId: instanceId,
+                mediaType: title.mediaType,
+                tmdbId: title.tmdbId,
+                title: title.title,
+                year: title.year,
+                poster: SavedTitle.posterOf(title.poster),
+              ),
+            ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            label: isSaved
+                ? strings.savedActionRemoveSpoken(title.title)
+                : strings.savedActionSaveSpoken(title.title),
+            button: true,
+            excludeSemantics: true,
+            onTap: toggle,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(48, quickButtonHeight),
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              onPressed: toggle,
+              icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border),
+              label: Text(
+                isSaved ? strings.savedActionRemove : strings.savedActionSave,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              strings.savedRailNote,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+          if (line != null)
+            Semantics(
+              liveRegion: true,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(line, style: theme.textTheme.bodyMedium),
+              ),
+            ),
+        ],
       ),
     );
   }
