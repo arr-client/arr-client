@@ -480,6 +480,7 @@ class _EntryState extends ConsumerState<_Entry> {
           kind: movie ? MediaKind.movie : MediaKind.series,
           images: [?entry.poster],
           artwork: widget.artwork,
+          heroTag: ('title-poster', entry.mediaType, entry.tmdbId),
           title: entry.title,
           width: widget.width,
           reason: reason,
