@@ -172,8 +172,6 @@
   "@searchAgain": {"description": "Button that repeats the manual search."},
   "searchNone": "Nothing found. No provider offered a subtitle for this title.",
   "@searchNone": {"description": "The manual search found nothing."},
-  "searchNoneStale": "Nothing was found when this search was last read.",
-  "@searchNoneStale": {"description": "A manual search with no candidates whose last read failed, said as old."},
   "seeProviders": "See the providers",
   "@seeProviders": {"description": "Opens the list of subtitle providers; a tooltip and a button."},
   "providersTitle": "Providers",

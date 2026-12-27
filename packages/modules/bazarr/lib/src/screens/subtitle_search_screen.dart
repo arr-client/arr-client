@@ -95,7 +95,6 @@ class _SubtitleSearchScreenState extends ConsumerState<SubtitleSearchScreen> {
                 onRetry: _searchAgain,
                 itemId: target.media,
                 isEmpty: (candidates) => candidates.isEmpty,
-                emptyMessage: strings.searchNoneStale,
                 builder: (_, candidates, {required isStale}) => _results(
                   _bestFirst ? bestMatchFirst(candidates) : candidates,
                   request,

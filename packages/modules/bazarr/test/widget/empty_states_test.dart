@@ -27,7 +27,6 @@ const _profilesStale =
     'Bazarr listed no language profiles when it was last read.';
 const _searchNone =
     'Nothing found. No provider offered a subtitle for this title.';
-const _searchStale = 'Nothing was found when this search was last read.';
 const _seeProviders = 'See the providers';
 
 FakeBazarr _server() => FakeBazarr()
@@ -209,7 +208,6 @@ void main() {
 
       expect(find.text('Retry'), findsOneWidget);
       expect(find.text(_searchNone), findsNothing);
-      expect(find.text(_searchStale), findsNothing);
       expect(find.text(_seeProviders), findsNothing);
     });
 
@@ -222,7 +220,6 @@ void main() {
       await _openHeld(tester, held);
 
       expect(find.text(_searchNone), findsNothing);
-      expect(find.text(_searchStale), findsNothing);
       gate.complete();
       await tester.pumpAndSettle();
     });
@@ -232,7 +229,6 @@ void main() {
       await _open(tester, _movieSearch, server: server);
 
       expect(find.text(_searchNone), findsNothing);
-      expect(find.text(_searchStale), findsNothing);
       expect(find.text('Retry'), findsOneWidget);
     });
   });

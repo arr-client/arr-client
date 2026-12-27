@@ -169,6 +169,30 @@ void main() {
       );
     });
 
+    testWidgets('the button follows the words by default', (
+      tester,
+    ) async {
+      await _open(tester);
+      await _search(tester);
+
+      expect(
+        tester.getTopLeft(find.text(_none)).dy,
+        lessThan(tester.getTopLeft(find.text(_again)).dy),
+      );
+    });
+
+    testWidgets('the button comes before the words with larger text', (
+      tester,
+    ) async {
+      await _open(tester, textScale: 2);
+      await _search(tester);
+
+      expect(
+        tester.getTopLeft(find.text(_again)).dy,
+        lessThan(tester.getTopLeft(find.text(_none)).dy),
+      );
+    });
+
     testWidgets('Search again asks the indexers once more', (tester) async {
       final server = await _open(tester);
       await _search(tester);
@@ -270,6 +294,7 @@ void main() {
 
       expect(find.text(_historyNone), findsOneWidget);
       expect(find.text(_historyNote), findsOneWidget);
+      expect(find.text('Clear filters'), findsNothing);
       expect(find.byIcon(Icons.history), findsWidgets);
       expect(find.textContaining('has no history'), findsNothing);
       expectColourNotAlone(tester);
@@ -287,6 +312,7 @@ void main() {
       expect(find.text(_historyStale), findsOneWidget);
       expect(find.text(_historyNone), findsNothing);
       expect(find.text(_historyNote), findsNothing);
+      expect(find.text('Clear filters'), findsNothing);
     });
 
     testWidgets('a failed history is no empty state', (tester) async {
