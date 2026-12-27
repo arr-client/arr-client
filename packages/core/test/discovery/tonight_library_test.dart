@@ -175,6 +175,22 @@ void main() {
       );
     });
 
+    test('the day is the local day of an instant given in UTC', () {
+      final local = DateTime(2026, 12, 27, 0, 10);
+
+      expect(
+        libraryAddedDaysAgo(_movie(1, addedAt: local.toUtc()).item, now),
+        0,
+      );
+      expect(
+        libraryAddedDaysAgo(
+          _movie(1, addedAt: DateTime(2026, 12, 26, 23, 50).toUtc()).item,
+          now.toUtc(),
+        ),
+        1,
+      );
+    });
+
     test('a date in the future is not claimed', () {
       expect(
         libraryAddedDaysAgo(

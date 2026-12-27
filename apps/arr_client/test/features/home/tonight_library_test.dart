@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:arr_client/features/home/tonight_sheet.dart';
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -196,6 +197,18 @@ Future<void> _openFromHero(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(_source('From my library'));
   await tester.pumpAndSettle();
+}
+
+void _expectNotCut(Finder text) {
+  for (final element in text.evaluate()) {
+    final paragraph = element.renderObject;
+    if (paragraph is! RenderParagraph) continue;
+    expect(
+      paragraph.didExceedMaxLines,
+      isFalse,
+      reason: '"${paragraph.text.toPlainText()}" is cut off by a line limit',
+    );
+  }
 }
 
 Finder _sheetScroll() => _inSheet(find.byType(Scrollable)).first;
@@ -824,7 +837,6 @@ void main() {
       await tester.tap(_source('From my library'));
       await tester.pumpAndSettle();
       expect(_rows(), findsNWidgets(4));
-      expect(_inSheet(find.textContaining('Read at')), findsNothing);
 
       flaky.savedFailure = const Unreachable();
       await tester.tap(_source('New and coming'));
@@ -842,7 +854,7 @@ void main() {
       await _finish(tester, home);
     });
 
-    testWidgets('read today carries no stamp, read days ago says when', (
+    testWidgets('always says when the list was read, today or days ago', (
       tester,
     ) async {
       final fresh = await _open(
@@ -850,7 +862,7 @@ void main() {
         seed: (home) => _save(home, _many(home, 5)),
       );
       await _openLibrary(tester);
-      expect(_inSheet(find.textContaining('Read at')), findsNothing);
+      expect(_inSheet(find.textContaining('Read at')), findsOneWidget);
       await _finish(tester, fresh);
 
       final old = await _open(
@@ -862,6 +874,206 @@ void main() {
       expect(_inSheet(find.textContaining('Read at')), findsOneWidget);
       expect(_rows(), findsNWidgets(4));
       await _finish(tester, old);
+    });
+  });
+
+  group('edges', () {
+    testWidgets('five titles already need Something else, four do not', (
+      tester,
+    ) async {
+      final home = await _open(
+        tester,
+        seed: (home) => _save(home, _many(home, 5)),
+      );
+      await _openLibrary(tester);
+
+      expect(_rows(), findsNWidgets(4));
+      expect(_else(), findsOneWidget);
+      await tester.tap(_else());
+      await tester.pumpAndSettle();
+      expect(_rows(), findsNWidgets(4));
+      await _finish(tester, home);
+    });
+
+    testWidgets('the read time is the oldest of the services', (tester) async {
+      final home = await _open(
+        tester,
+        seed: (home) {
+          _save(home, _many(home, 3), readAt: DateTime(2026, 11, 26, 9, 5));
+          home.server('Shows').library.cached = Cached([
+            _movie(home.ids['Shows']!, 1),
+            _movie(home.ids['Shows']!, 2),
+          ], fetchedAt: DateTime(2026, 11, 26, 11, 40));
+        },
+      );
+      await _openLibrary(tester);
+
+      final stamp = find.descendant(
+        of: _sheet(),
+        matching: find.byType(ReadStamp),
+      );
+      expect(stamp, findsOneWidget);
+      expect(
+        tester.widget<ReadStamp>(stamp).readAt,
+        DateTime(2026, 11, 26, 9, 5),
+      );
+      await _finish(tester, home);
+    });
+
+    testWidgets('the oldest read wins whichever service holds it', (
+      tester,
+    ) async {
+      final home = await _open(
+        tester,
+        seed: (home) {
+          _save(home, _many(home, 3), readAt: DateTime(2026, 11, 26, 11, 40));
+          home.server('Shows').library.cached = Cached([
+            _movie(home.ids['Shows']!, 1),
+          ], fetchedAt: DateTime(2026, 11, 26, 9, 5));
+        },
+      );
+      await _openLibrary(tester);
+
+      final stamp = find.descendant(
+        of: _sheet(),
+        matching: find.byType(ReadStamp),
+      );
+      expect(
+        tester.widget<ReadStamp>(stamp).readAt,
+        DateTime(2026, 11, 26, 9, 5),
+      );
+      await _finish(tester, home);
+    });
+
+    testWidgets('Something else starts again from the first four when the '
+        'kind changes', (tester) async {
+      late List<LibraryItem> items;
+      final home = await _open(
+        tester,
+        seed: (home) {
+          items = _many(home, 9);
+          _save(home, items);
+        },
+      );
+      await _openLibrary(tester);
+      await tester.tap(_else());
+      await tester.pumpAndSettle();
+      expect(_shown(tester), _expected(home, items).sublist(4, 8));
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Movies'));
+      await tester.pumpAndSettle();
+
+      expect(
+        _shown(tester),
+        _expected(home, items, kind: TonightKind.movies).take(4).toList(),
+      );
+      await _finish(tester, home);
+    });
+
+    testWidgets('Something else starts again from the first four when the '
+        'source changes', (tester) async {
+      late List<LibraryItem> items;
+      final home = await _open(
+        tester,
+        seed: (home) {
+          _hero(home);
+          items = _many(home, 9);
+          _save(home, items);
+        },
+      );
+      await _openFromHero(tester);
+      await tester.tap(_else());
+      await tester.pumpAndSettle();
+      expect(_shown(tester), _expected(home, items).sublist(4, 8));
+
+      await tester.tap(_source('New and coming'));
+      await tester.pumpAndSettle();
+      await tester.tap(_source('From my library'));
+      await tester.pumpAndSettle();
+
+      expect(_shown(tester), _expected(home, items).take(4).toList());
+      await _finish(tester, home);
+    });
+
+    testWidgets('a choice with nothing downloaded offers Both only when Both '
+        'is not already chosen', (tester) async {
+      final home = await _open(
+        tester,
+        seed: (home) => _save(home, [
+          for (var i = 1; i <= 3; i++)
+            _movie(home.ids['Films']!, i, state: ItemState.missing),
+        ]),
+      );
+      await _openLibrary(tester);
+
+      expect(find.text('No downloaded titles in this choice'), findsOne);
+      expect(find.widgetWithText(TextButton, 'Both'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Movies'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextButton, 'Both'), findsOneWidget);
+      await _finish(tester, home);
+    });
+
+    testWidgets('Books chosen before the library falls back to Both', (
+      tester,
+    ) async {
+      late List<LibraryItem> items;
+      final home = await _open(
+        tester,
+        seed: (home) {
+          _hero(home);
+          items = _many(home, 6);
+          _save(home, items);
+        },
+      );
+      await tester.tap(_more());
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Books'));
+      await tester.pumpAndSettle();
+      await tester.tap(_source('From my library'));
+      await tester.pumpAndSettle();
+
+      expect(_shown(tester), _expected(home, items).take(4).toList());
+      await _finish(tester, home);
+    });
+
+    testWidgets('Open Library closes the sheet and it is not there when '
+        'Home is back', (tester) async {
+      final home = await _open(tester);
+      await _openLibrary(tester);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Open Library'));
+      await tester.pumpAndSettle();
+      expect(location(tester), '/library');
+      expect(_sheet(), findsNothing);
+
+      await tester.tap(find.text('Home').last);
+      await tester.pumpAndSettle();
+      expect(location(tester), '/');
+      expect(_sheet(), findsNothing);
+      expect(find.byType(BottomSheet), findsNothing);
+      await _finish(tester, home);
+    });
+
+    testWidgets('no pick button for a profile whose libraries hold music or '
+        'books only', (tester) async {
+      final home = await _open(
+        tester,
+        seed: (home) {
+          home.server('Films').library = FakeLibrary(
+            itemKind: MediaKind.album,
+            items: <LibraryItem>[],
+          );
+          home.server('Shows').library = FakeLibrary(
+            itemKind: MediaKind.book,
+            items: <LibraryItem>[],
+          );
+        },
+      );
+
+      expect(_pickButton(), findsNothing);
+      await _finish(tester, home);
     });
   });
 
@@ -1026,6 +1238,115 @@ void main() {
       await expectAccessibleThroughout(tester, scrollable: _sheetScroll());
       semantics.dispose();
       await _finish(tester, home);
+    });
+  }
+
+  for (final (name, dark, black) in [
+    ('light', false, false),
+    ('dark', true, false),
+    ('true black', true, true),
+  ]) {
+    Future<void> sweep(
+      WidgetTester tester, {
+      required void Function(HomeHarness home) seed,
+      required Future<void> Function(WidgetTester tester) open,
+      required List<Finder Function()> texts,
+      required List<Finder Function()> targets,
+    }) async {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final semantics = tester.ensureSemantics();
+      final home = await _open(
+        tester,
+        size: const Size(320, 3600),
+        trueBlack: black,
+        seed: seed,
+      );
+      await open(tester);
+      for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(tester.takeException(), isNull);
+        for (final text in texts) {
+          expectTextFits(text());
+          _expectNotCut(text());
+        }
+        for (final target in targets) {
+          expect(tester.getSize(target()).height, greaterThanOrEqualTo(48));
+        }
+      }
+      await expectAccessibleThroughout(tester, scrollable: _sheetScroll());
+      semantics.dispose();
+      await _finish(tester, home);
+    }
+
+    testWidgets('the failed read line and Retry fit 320 dp from 100% to 300% '
+        'text, $name', (tester) async {
+      final broken = _SavedLibrary()..savedFailure = const Unreachable();
+      await sweep(
+        tester,
+        seed: (home) {
+          home.server('Films').library = broken;
+          _save(home, _many(home, 5));
+        },
+        open: _openLibrary,
+        texts: [
+          () => find.textContaining('The saved library could not be read'),
+          () => _inSheet(find.text('Retry')),
+        ],
+        targets: [() => _inSheet(find.widgetWithText(TextButton, 'Retry'))],
+      );
+    });
+
+    testWidgets('the no downloaded titles line and Both fit 320 dp from 100% '
+        'to 300% text, $name', (tester) async {
+      await sweep(
+        tester,
+        seed: (home) => _save(home, _many(home, 5)),
+        open: (tester) async {
+          await _openLibrary(tester);
+          await tester.tap(find.widgetWithText(ChoiceChip, 'Series'));
+          await tester.pumpAndSettle();
+        },
+        texts: [
+          () => find.text('No downloaded titles in this choice'),
+          () => find.textContaining('Only films and series'),
+          () => find.widgetWithText(TextButton, 'Both'),
+        ],
+        targets: [() => find.widgetWithText(TextButton, 'Both')],
+      );
+    });
+
+    testWidgets('the empty New and coming offer fits 320 dp from 100% to '
+        '300% text, $name', (tester) async {
+      await sweep(
+        tester,
+        seed: (home) {
+          _hero(home);
+          _save(home, _many(home, 5));
+        },
+        open: (tester) async {
+          await tester.tap(_more());
+          await tester.pumpAndSettle();
+          await tester.tap(find.widgetWithText(ChoiceChip, 'Series'));
+          await tester.pumpAndSettle();
+        },
+        texts: [
+          () => find.text('Nothing new arrived this week'),
+          () => find.textContaining('Titles that air today'),
+          () => _inSheet(find.text('From my library')).last,
+          () => find.text('Show everything'),
+        ],
+        targets: [
+          () => find.widgetWithText(FilledButton, 'From my library'),
+          () => find.widgetWithText(TextButton, 'Show everything'),
+        ],
+      );
     });
   }
 

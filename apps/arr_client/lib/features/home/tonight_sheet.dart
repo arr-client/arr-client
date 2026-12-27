@@ -250,7 +250,6 @@ class _TonightSheetState extends ConsumerState<TonightSheet> {
       limit: tonightLibraryPage,
     );
     final oldest = readAts.reduce((a, b) => a.isBefore(b) ? a : b);
-    final stale = now.difference(oldest) > librarySuggestionStale;
     if (shown.isEmpty) {
       return [
         _LibraryEmpty(
@@ -300,11 +299,10 @@ class _TonightSheetState extends ConsumerState<TonightSheet> {
             child: Text(strings.tonightSomethingElse),
           ),
         ),
-      if (stale || failure != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: ReadStamp(readAt: oldest, now: now),
-        ),
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: ReadStamp(readAt: oldest, now: now),
+      ),
     ];
   }
 
