@@ -165,10 +165,11 @@ void main() {
       final gaps = collectionGaps([
         _collection(1, 'Alien', [
           _film(1, held: true),
-          _film(2, year: 2012),
           _film(3),
-          _film(4, year: 1992),
+          _film(2, year: 2012),
           _film(5, year: 1992),
+          _film(4, year: 1992),
+          _film(6),
         ]),
       ]);
 
