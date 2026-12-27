@@ -1,10 +1,8 @@
 library;
 
 import 'package:arr_client/app/localization.dart';
-import 'package:arr_client/features/calendar/merge.dart';
 import 'package:arr_client/features/calendar/not_in_library_tiles.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
-import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
