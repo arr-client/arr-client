@@ -320,6 +320,21 @@ void main() {
       await _finish(tester, calendar);
     });
 
+    testWidgets('ends the shown days on the last day and not the day after', (
+      tester,
+    ) async {
+      final calendar = await _start(tester, size: const Size(400, 4000));
+      calendar.seerr!.movies([
+        upcoming(1, 'Last Day Film', DateTime(2026, 12, 25)),
+        upcoming(2, 'Day After Film', DateTime(2026, 12, 26)),
+      ]);
+      await calendar.pump(tester);
+
+      expect(find.text('Last Day Film'), findsOneWidget);
+      expect(find.text('Day After Film'), findsNothing);
+      await _finish(tester, calendar);
+    });
+
     testWidgets('keeps the library entries while the read is still going', (
       tester,
     ) async {
@@ -395,6 +410,55 @@ void main() {
         upcoming(9, 'Newer Film', DateTime(2026, 11, 29)),
       ]);
       await _pull(tester);
+
+      expect(calendar.seerr!.reads, first * 2);
+      expect(find.text('Newer Film'), findsOneWidget);
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('reads again when the app is resumed', (tester) async {
+      final calendar = await _start(tester);
+      calendar.seerr!.movies([upcoming(7, 'Far Film', DateTime(2026, 11, 28))]);
+      await calendar.pump(tester);
+      final first = calendar.seerr!.reads;
+      expect(first, 2);
+
+      calendar.seerr!.movies([
+        upcoming(7, 'Far Film', DateTime(2026, 11, 28)),
+        upcoming(9, 'Newer Film', DateTime(2026, 11, 29)),
+      ]);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(calendar.seerr!.reads, first * 2);
+      expect(find.text('Newer Film'), findsOneWidget);
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('reads again on the refresh button of the calendar', (
+      tester,
+    ) async {
+      final calendar = await _start(tester);
+      calendar.seerr!.movies([upcoming(7, 'Far Film', DateTime(2026, 11, 28))]);
+      await calendar.pump(tester);
+      final first = calendar.seerr!.reads;
+      expect(first, 2);
+
+      calendar.seerr!.movies([
+        upcoming(7, 'Far Film', DateTime(2026, 11, 28)),
+        upcoming(9, 'Newer Film', DateTime(2026, 11, 29)),
+      ]);
+      await tester.tap(find.byIcon(Icons.refresh));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
 
       expect(calendar.seerr!.reads, first * 2);
       expect(find.text('Newer Film'), findsOneWidget);
@@ -561,6 +625,38 @@ void main() {
       );
       await _done(tester);
       expect(find.text('Far Film'), findsOneWidget);
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('give the failed line a live region and Retry 48 dp', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await _start(tester);
+      calendar.seerr!
+        ..failure = const Unreachable()
+        ..movies([upcoming(7, 'Far Film', DateTime(2026, 11, 28))]);
+      await calendar.pump(tester);
+
+      await _options(tester);
+      final line = find.text(
+        'The releases that are not in your library could not be read.',
+      );
+      expect(
+        tester
+            .getSemantics(line)
+            .getSemanticsData()
+            .flagsCollection
+            .isLiveRegion,
+        isTrue,
+      );
+      final retry = find.widgetWithText(TextButton, 'Retry');
+      await tester.ensureVisible(retry);
+      await tester.pumpAndSettle();
+      final size = tester.getSize(retry);
+      expect(size.height, greaterThanOrEqualTo(48));
+      expect(size.width, greaterThanOrEqualTo(48));
+      semantics.dispose();
       await _finish(tester, calendar);
     });
 
@@ -759,6 +855,13 @@ void main() {
       );
       expect(
         find.descendant(
+          of: find.byType(UnlistedMarker),
+          matching: find.byIcon(Icons.add_circle_outline),
+        ),
+        findsNWidgets(2),
+      );
+      expect(
+        find.descendant(
           of: find.byType(UnlistedMarker).first,
           matching: find.text('2'),
         ),
@@ -877,6 +980,39 @@ void main() {
         findsOneWidget,
       );
       expect(tester.getSize(cell).height, greaterThanOrEqualTo(48));
+      final edge = Theme.of(tester.element(cell)).colorScheme.outline;
+      final outline = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(of: cell, matching: find.byType(DecoratedBox)),
+          )
+          .map((box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .where(
+            (decoration) =>
+                decoration.border is Border &&
+                (decoration.border! as Border).top.color == edge &&
+                (decoration.border! as Border).top.width >= 1,
+          );
+      expect(outline, hasLength(1));
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('offers the quick request to a screen reader on a cell', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await _start(tester);
+      calendar.seerr!.movies([upcoming(7, 'Far Film', DateTime(2026, 11, 28))]);
+      await calendar.pump(tester, tab: CalendarTab.week);
+
+      final data = tester.getSemantics(_cell('Far Film')).getSemanticsData();
+      expect(data.customSemanticsActionIds, isNotNull);
+      final labels = [
+        for (final id in data.customSemanticsActionIds!)
+          CustomSemanticsAction.getAction(id)!.label,
+      ];
+      expect(labels, contains('Quick request Far Film'));
+      semantics.dispose();
       await _finish(tester, calendar);
     });
 

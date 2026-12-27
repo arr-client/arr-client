@@ -61,8 +61,11 @@ The Calendar options button opens a sheet. The choices are kept for each profile
   have asked for, appear in the agenda, the month and the week as outlined entries with a plus mark and the
   words "Not in library". Dates come from Seerr, which does not say whether a movie date is in cinemas or
   digital, so the app does not either. The app reads the first three pages of each of Seerr's two upcoming
-  lists when you open the calendar, pull to refresh, return to the app or come back from a title, never on a timer, so a title
-  far ahead may be missing. Tap an entry to open its Seerr title page, where Request is; press and hold (or
+  lists once when the option is on for the profile, then when you pull to refresh or press the refresh
+  button, whenever the app returns to the front (anywhere in the app, while the option is on), and when you
+  come back from a title or the request form, never on a timer, so a title far ahead may be missing. A
+  title is matched with your library by its name, which is a guess, so a differently named title may show
+  twice. Tap an entry to open its Seerr title page, where Request is; press and hold (or
   swipe in the agenda) for the quick request sheet. If Seerr cannot be read, the options say so once with
   Retry and the rest of the calendar stays.
 
