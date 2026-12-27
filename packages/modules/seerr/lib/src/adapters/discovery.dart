@@ -14,7 +14,7 @@ String _day(DateTime date) =>
     '${date.day.toString().padLeft(2, '0')}';
 
 final class SeerrDiscoveryAdapter
-    implements DiscoveryProvider, RankedDiscovery {
+    implements DiscoveryProvider, RankedDiscovery, TitleCast {
   SeerrDiscoveryAdapter(InstanceContext context)
     : _api = SeerrApi(context),
       _server = SeerrServer.of(context.instance.lastProbe),
@@ -287,6 +287,32 @@ final class SeerrDiscoveryAdapter
       switch (await _detail(ref, withViewer: false)) {
         Err(:final error) => Err(error),
         Ok(:final value) => Ok(value.title),
+      };
+
+  @override
+  ServiceResult<TitleCastAndTrailer> castAndTrailer(DiscoveryRef ref) async =>
+      switch (await _detail(ref, withViewer: false)) {
+        Err(:final error) => Err(error),
+        Ok(:final value) => Ok(
+          TitleCastAndTrailer(
+            cast: [
+              for (final member in value.extras.cast)
+                CastCredit(
+                  name: member.person.name,
+                  character: member.character,
+                  photo: member.person.photo,
+                  route: ModuleRoute(
+                    instanceId: _instanceId,
+                    path: personPath(member.person.id),
+                  ),
+                ),
+            ],
+            trailer: value.facts.videos
+                .where((video) => video.kind == VideoKind.trailer)
+                .firstOrNull
+                ?.url,
+          ),
+        ),
       };
 
   ServiceResult<TitleDetail> detailWithStanding(DiscoveryRef ref) =>
