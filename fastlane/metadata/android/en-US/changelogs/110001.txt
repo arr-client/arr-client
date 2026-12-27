@@ -1,0 +1,1 @@
+Discover now works without Seerr: rails from your Sonarr, Radarr import lists, Lidarr and Readarr libraries. A quiet Home suggests titles from your library. Search has recent searches and a Trending rail. Empty Requests and Issues screens point to Discover. Swipe a missing calendar row to search it. Not run on a phone or a real server. Beta, one user.
