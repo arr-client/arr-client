@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seerr/seerr_module.dart';
+import 'package:ui/ui.dart';
 
 import 'support/fake_seerr.dart';
 import 'support/fake_server.dart';
@@ -559,7 +560,16 @@ extension on AppHarness {
   Future<void> openDiscover() async {
     await goTo(strings.navDiscover);
     await tap(find.widgetWithText(Tab, strings.tabBrowse));
-    await tap(find.widgetWithText(TextButton, 'See all').first);
+    await tap(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) =>
+              widget is PosterRail &&
+              widget.title == strings.discoverRailTrending,
+        ),
+        matching: find.widgetWithText(TextButton, 'See all'),
+      ),
+    );
   }
 
   Future<void> openRequests() => _openDiscoverTab(strings.tabRequests);
