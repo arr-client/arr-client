@@ -329,7 +329,7 @@ void main() {
     await _open(tester, run, MediaKind.movie, 7);
     await _toEnd(tester);
 
-    expect(run.seerr.asked, isEmpty);
+    expect(run.seerr.asked, ['trending']);
     expect(find.text(_heading), findsNothing);
     await _stop(tester, run);
   });
@@ -342,7 +342,7 @@ void main() {
     await _open(tester, run, MediaKind.movie, 7, tmdb: 0);
     await _toEnd(tester);
 
-    expect(run.seerr.asked, isEmpty);
+    expect(run.seerr.asked, ['trending']);
     expect(find.text(_heading), findsNothing);
     await _stop(tester, run);
   });
@@ -702,10 +702,10 @@ void main() {
       tester,
       clock: () => base.add(Duration(minutes: calls++ == 0 ? 0 : 20)),
       setUp: (seerr, _, _) {
-        seerr.gate = gate;
         seerr.similars[603] = pageOf([_like(1, 'Alpha')]);
       },
     );
+    run.seerr.gate = gate;
 
     await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
     await _toEnd(tester);

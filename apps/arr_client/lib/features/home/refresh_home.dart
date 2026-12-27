@@ -11,6 +11,7 @@ import 'dashboard/missing_board_data.dart';
 import 'dashboard/request_board_data.dart';
 import 'dashboard/subtitle_board_data.dart';
 import 'home_data.dart';
+import 'home_trending.dart';
 import 'library_suggestions.dart';
 
 Future<void> refreshHome(WidgetRef ref) =>
@@ -22,6 +23,7 @@ Future<void> reloadHome(WidgetRef ref) {
     ref.read(calendarEventsProvider(upcomingRange(today)).notifier).reload(),
     reloadImports(ref),
     reloadBoardCounts(ref),
+    reloadTrending(ref),
     if (ref.read(libraryHeldProvider.exists))
       ref.read(libraryHeldProvider.notifier).reload(),
   ]);
