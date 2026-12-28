@@ -263,7 +263,7 @@ final class SeerrDiscoveryAdapter
       case Err(:final error):
         return Err(error);
       case Ok(:final value):
-        final cacheImages = await _cacheImages(value.results);
+        final cacheImages = await _cacheImages(value.results, backdrop: true);
         return reading(
           () => ResultPage(
             items: [
