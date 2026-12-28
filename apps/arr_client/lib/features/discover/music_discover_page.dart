@@ -61,9 +61,9 @@ class MusicDiscoverBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final library = ref.watch(musicLibraryProvider(instanceId));
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final margin = screenMargin(constraints.maxWidth);
+    return Builder(
+      builder: (context) {
+        final margin = pageMargin(context);
         return ListTileTheme.merge(
           contentPadding: EdgeInsets.symmetric(horizontal: margin),
           child: RefreshIndicator(

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io' show HttpClient, HttpOverrides, SecurityContext;
 
 import 'package:arr_client/features/discover/music_discover_data.dart';
+import 'package:arr_client/features/discover/music_discover_page.dart';
 import 'package:arr_client/features/discover/music_discover_parts.dart';
 import 'package:arr_client/features/discover/music_more_rail.dart';
 import 'package:core/core.dart';
@@ -518,6 +519,29 @@ void main() {
     expect(_heading, findsNothing);
     await finishMusic(tester, opened);
   });
+
+  for (final width in [360.0, 600.0]) {
+    for (final rtl in [false, true]) {
+      testWidgets('the rail heading, its note and its first cover start at '
+          'the page edge, ${width.round()} dp ${rtl ? 'right to left' : 'left '
+                    'to right'}', (tester) async {
+        final opened = await openMusicDiscover(
+          tester,
+          size: Size(width, 4000),
+          rtl: rtl,
+          seed: _seed,
+        );
+
+        final margin = width < 600 ? 16.0 : 24.0;
+        final page = tester.getRect(find.byType(MusicDiscoverBody));
+        double edge(Rect rect) =>
+            rtl ? page.right - rect.right : rect.left - page.left;
+        expect(edge(tester.getRect(_heading)), margin);
+        expect(edge(tester.getRect(_card('Air - Fresh Single'))), margin);
+        await finishMusic(tester, opened);
+      });
+    }
+  }
 
   testWidgets('a card says its release day and Monitor monitors it', (
     tester,

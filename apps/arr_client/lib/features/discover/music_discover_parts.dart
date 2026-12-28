@@ -85,10 +85,7 @@ class MusicHeading extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: CinemaText.railHeading(context)),
-          ),
+          SectionHeading(title, maxLines: 6),
           if (text != null)
             Text(
               text,
