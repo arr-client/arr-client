@@ -279,7 +279,6 @@ class _PosterRailState extends State<PosterRail> {
                       child: ScrollConfiguration(
                         behavior: ScrollConfiguration.of(context).copyWith(
                           dragDevices: PosterRail.dragDevices,
-                          scrollbars: false,
                         ),
                         child: NotificationListener<ScrollMetricsNotification>(
                           onNotification: (note) => _read(note.metrics),
