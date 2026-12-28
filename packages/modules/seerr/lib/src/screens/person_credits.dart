@@ -110,8 +110,8 @@ class CreditFilterRow extends StatelessWidget {
       explicitChildNodes: true,
       label: strings.personFilterGroup,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: PosterRail.margin,
+        padding: EdgeInsets.symmetric(
+          horizontal: pageMargin(context),
           vertical: 8,
         ),
         child: Wrap(
@@ -122,7 +122,8 @@ class CreditFilterRow extends StatelessWidget {
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth:
-                      MediaQuery.sizeOf(context).width - 2 * PosterRail.margin,
+                      MediaQuery.sizeOf(context).width -
+                      2 * pageMargin(context),
                 ),
                 child: WrappingChip.choice(
                   selected: selected == filter,
@@ -283,10 +284,10 @@ class CreditSection {
     return [
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            PosterRail.margin,
+          padding: EdgeInsets.fromLTRB(
+            pageMargin(context),
             16,
-            PosterRail.margin,
+            pageMargin(context),
             0,
           ),
           child: Column(
@@ -314,7 +315,7 @@ class CreditSection {
         ),
       ),
       SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+        padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
         sliver: SliverLayoutBuilder(
           builder: (context, constraints) {
             const gap = PosterCard.gap;

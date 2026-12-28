@@ -214,7 +214,7 @@ class ServiceReadNotices extends ConsumerWidget {
             answer.failure != null &&
             answer.fetchedAt != null)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+            padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
             child: Row(
               children: [
                 Expanded(
@@ -263,10 +263,10 @@ class ServiceChips extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final more = onMore;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        PosterRail.margin,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        pageMargin(context),
         8,
-        PosterRail.margin,
+        pageMargin(context),
         0,
       ),
       child: Wrap(

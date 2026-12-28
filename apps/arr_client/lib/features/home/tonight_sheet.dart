@@ -314,10 +314,10 @@ class _TonightSheetState extends ConsumerState<TonightSheet> {
         ? const [TonightKind.all, TonightKind.movies, TonightKind.series]
         : TonightKind.values;
     return SingleChildScrollView(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        PosterRail.margin,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        pageMargin(context),
         0,
-        PosterRail.margin,
+        pageMargin(context),
         24,
       ),
       child: Column(
@@ -379,10 +379,10 @@ class TonightLibraryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(
-      PosterRail.margin - 8,
+    padding: EdgeInsetsDirectional.fromSTEB(
+      pageMargin(context) - 8,
       8,
-      PosterRail.margin,
+      pageMargin(context),
       0,
     ),
     child: Align(

@@ -186,7 +186,7 @@ class _Empty extends StatelessWidget {
       children: [
         DiscoverRailEmpty(title: title, note: note, message: message),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+          padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
           child: TextButton(
             style: TextButton.styleFrom(
               minimumSize: const Size(48, importListButtonHeight),

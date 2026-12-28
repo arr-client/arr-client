@@ -251,7 +251,7 @@ class DiscoverRailSkeleton extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+          padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -266,7 +266,7 @@ class DiscoverRailSkeleton extends StatelessWidget {
           label: AppLocalizations.of(context).discoverLoadingShelf(title),
           child: ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.only(left: PosterRail.margin),
+              padding: EdgeInsetsDirectional.only(start: pageMargin(context)),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 physics: const NeverScrollableScrollPhysics(),
@@ -320,7 +320,7 @@ class DiscoverRailFailed extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+      padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -367,7 +367,7 @@ class DiscoverRailEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+    padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

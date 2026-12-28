@@ -177,7 +177,7 @@ class _OtherServers extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+            padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
             child: Semantics(
               header: true,
               child: Text(

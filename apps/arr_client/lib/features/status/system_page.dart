@@ -9,7 +9,7 @@ import 'package:ui/ui.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 
-EdgeInsetsGeometry pageMargin(BuildContext context) =>
+EdgeInsetsGeometry pageInsets(BuildContext context) =>
     ListTileTheme.of(context).contentPadding ??
     const EdgeInsets.symmetric(horizontal: 16);
 

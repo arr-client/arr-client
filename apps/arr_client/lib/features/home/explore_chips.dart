@@ -29,7 +29,7 @@ class HomeExplore extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final readAt = choices.readAt;
     return Padding(
-      padding: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.only(top: SectionSpacing.betweenSections),
       child: Semantics(
         container: true,
         explicitChildNodes: true,
@@ -37,8 +37,8 @@ class HomeExplore extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: PosterRail.margin,
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: pageMargin(context),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,10 +55,10 @@ class HomeExplore extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SectionSpacing.headingToContent),
             Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: PosterRail.margin,
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: pageMargin(context),
               ),
               child: Wrap(
                 spacing: 8,
