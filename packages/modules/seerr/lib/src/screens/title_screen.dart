@@ -13,6 +13,7 @@ import 'labels.dart';
 import 'manage/manage_rules.dart';
 import 'request_look.dart';
 import 'request_rules.dart';
+import 'save_for_later.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_controller.dart';
@@ -21,6 +22,7 @@ import 'title_facts.dart';
 import 'title_parts.dart';
 import 'title_rails.dart';
 import 'title_standing.dart';
+import 'title_watch.dart';
 
 class TitleScreen extends ConsumerWidget {
   const TitleScreen({required this.source, required this.wanted, super.key});
@@ -161,6 +163,7 @@ class _Title extends ConsumerWidget {
               ),
             ),
           ],
+          SaveForLater(source: source, title: title),
           ..._variant(context, offer, is4k: false),
           if (offer4k != null) ..._variant(context, offer4k, is4k: true),
           SeasonsSection(
@@ -185,6 +188,7 @@ class _Title extends ConsumerWidget {
               tmdbId: title.tmdbId,
             ),
           ),
+          WhereToWatch(source: source, regions: page.facts.watch),
           if (user != null && mayReport(user) && title.mediaId != null) ...[
             const SizedBox(height: 24),
             Align(

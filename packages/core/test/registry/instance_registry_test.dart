@@ -69,6 +69,24 @@ void main() {
       );
     });
 
+    test(
+      'gives each instance the watch region of the active profile',
+      () async {
+        final away = await world.profile('Away');
+        final first = await world.add('First', server.url);
+        await world.preferences.saveWatchRegion(world.home, 'AU');
+        await world.preferences.saveWatchRegion(away, 'NZ');
+        await registry().refresh();
+
+        final scope = world.active(first).context.watchRegion;
+        expect(scope, isNotNull);
+        expect(await scope!.read(), 'AU');
+        await scope.save('GB');
+        expect(await world.preferences.watchRegion(world.home), 'GB');
+        expect(await world.preferences.watchRegion(away), 'NZ');
+      },
+    );
+
     test('follows what is saved without being asked', () async {
       final changed = registry().changes.first;
 

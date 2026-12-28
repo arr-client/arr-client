@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../features/calendar/today.dart';
+import '../../features/discover/discover_quick_press.dart';
 import '../../features/discover/discover_rail_view.dart';
 import '../../features/discover/discover_rails_data.dart';
 import '../../src/l10n/generated/app_localizations.dart';
@@ -75,7 +76,8 @@ class MoreLikeThisSlot extends ConsumerWidget {
     if (provider == null) return const SizedBox.shrink();
     final artwork = scope.instance(read.discoveryId!)?.context.artwork;
     final now = ref.read(clockProvider)();
-    final stamp = read.reading ? null : read.staleSince(now);
+    final old = read.staleSince(now);
+    final stamp = read.reading ? null : old;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(
@@ -90,6 +92,26 @@ class MoreLikeThisSlot extends ConsumerWidget {
             itemBuilder: (context, index, width) {
               final entry = titles[index];
               final held = read.held[entry.tmdbId];
+              final heldChip = held == null
+                  ? null
+                  : PosterChip(
+                      icon: held.state.stateIcon,
+                      label: held.state.stateLabel(UiLocalizations.of(context)),
+                      color: held.state.tone(context).accent,
+                    );
+              final reason = entry.year?.toString();
+              final press = discoverQuickPress(
+                context,
+                ref,
+                instanceId: read.discoveryId!,
+                title: entry,
+                artwork: artwork,
+                reason: reason,
+                isStale: old != null,
+                held: heldChip,
+                onOpen: () => _open(context, ref, provider, entry, held),
+                onRequested: () => unawaited(notifier.reload()),
+              );
               return PosterCard(
                 key: ValueKey((entry.mediaType, entry.tmdbId)),
                 kind: entry.mediaType == DiscoveryMediaType.movie
@@ -99,13 +121,15 @@ class MoreLikeThisSlot extends ConsumerWidget {
                 artwork: artwork,
                 title: entry.title,
                 width: width,
-                reason: entry.year?.toString(),
-                chip: _chip(context, strings, entry, held),
+                reason: reason,
+                chip: heldChip ?? _requestedChip(strings, entry),
                 rating: entry.rating,
                 index: index,
                 count: titles.length,
                 onTap: () =>
                     unawaited(_open(context, ref, provider, entry, held)),
+                onLongPress: press.onLongPress,
+                longPressLabel: press.longPressLabel,
               );
             },
           ),
@@ -116,27 +140,10 @@ class MoreLikeThisSlot extends ConsumerWidget {
     );
   }
 
-  PosterChip? _chip(
-    BuildContext context,
-    AppLocalizations strings,
-    DiscoveryTitle entry,
-    LibraryItem? held,
-  ) {
-    if (held != null) {
-      return PosterChip(
-        icon: held.state.stateIcon,
-        label: held.state.stateLabel(UiLocalizations.of(context)),
-        color: held.state.tone(context).accent,
-      );
-    }
-    if (standingOf(entry) == TitleStanding.requested) {
-      return PosterChip(
-        icon: Icons.hourglass_top,
-        label: strings.discoverRequested,
-      );
-    }
-    return null;
-  }
+  PosterChip? _requestedChip(AppLocalizations strings, DiscoveryTitle entry) =>
+      standingOf(entry) == TitleStanding.requested
+      ? PosterChip(icon: Icons.hourglass_top, label: strings.discoverRequested)
+      : null;
 
   Future<void> _open(
     BuildContext context,

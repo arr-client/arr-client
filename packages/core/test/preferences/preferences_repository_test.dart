@@ -591,6 +591,93 @@ void main() {
     });
   });
 
+  group('watch region', () {
+    openInMemory();
+
+    test(
+      'is nothing until one is chosen and is kept for the profile',
+      () async {
+        await addProfile('home');
+        await addProfile('work');
+        expect(await repository.watchRegion('home'), isNull);
+
+        await repository.saveWatchRegion('home', 'AU');
+        await repository.saveWatchRegion('work', 'NZ');
+        expect(await repository.watchRegion('home'), 'AU');
+        expect(await repository.watchRegion('work'), 'NZ');
+
+        await repository.saveWatchRegion('home', 'GB');
+        expect(await repository.watchRegion('home'), 'GB');
+      },
+    );
+
+    test('refuses what is not a country code', () async {
+      await addProfile('home');
+      expect(
+        () => repository.saveWatchRegion('home', 'au'),
+        throwsArgumentError,
+      );
+      expect(
+        () => repository.saveWatchRegion('home', 'AUS'),
+        throwsArgumentError,
+      );
+      expect(await repository.watchRegion('home'), isNull);
+    });
+
+    test('reads nothing from a stored value that is no country code', () async {
+      await addProfile('home');
+      for (final stored in ['au', 'AUS', '', 'title']) {
+        await database
+            .into(database.viewPreferences)
+            .insertOnConflictUpdate(
+              ViewPreferencesCompanion(
+                profileId: const Value('home'),
+                library: const Value('watch-region'),
+                layout: Value(LibraryLayout.grid.name),
+                sort: Value('{"field":"$stored","ascending":true}'),
+                filters: const Value('{}'),
+                instanceScope: const Value(null),
+              ),
+            );
+        expect(await repository.watchRegion('home'), isNull, reason: stored);
+      }
+    });
+
+    test('is read and saved through the scope of a profile', () async {
+      await addProfile('home');
+      final scope = repository.watchRegionScope('home');
+      expect(await scope.read(), isNull);
+
+      await scope.save('US');
+
+      expect(await scope.read(), 'US');
+      expect(await repository.watchRegion('home'), 'US');
+    });
+
+    test('does not change the discover layout or a library view', () async {
+      await addProfile('home');
+      await repository.saveDiscoverLayout('home', LibraryLayout.grid);
+      await repository.saveWatchRegion('home', 'AU');
+
+      expect(await repository.discoverLayout('home'), LibraryLayout.grid);
+      expect(await repository.watchRegion('home'), 'AU');
+    });
+
+    test('is copied with the views of a profile', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveWatchRegion('home', 'AU');
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {},
+      );
+
+      expect(await repository.watchRegion('copy'), 'AU');
+    });
+  });
+
   group('calendar view', () {
     openInMemory();
 

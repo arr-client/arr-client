@@ -1,5 +1,7 @@
 library;
 
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import 'package:ui/ui.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'discover_rails_data.dart';
+import 'saved_titles_data.dart';
 
 enum QuickChoice { request, open }
 
@@ -31,27 +34,46 @@ final discoverQuickSessionProvider = FutureProvider.autoDispose
       }
     });
 
+bool quickAsks({
+  required DiscoveryTitle title,
+  required bool canRequest,
+  required bool isStale,
+  required bool held,
+}) => canRequest && !isStale && !held && standingOf(title) == null;
+
 Future<QuickChoice?> showDiscoverQuickSheet(
   BuildContext context, {
   required DiscoveryTitle title,
   required String instanceId,
   required ArtworkLoader? artwork,
   required String? reason,
-  bool canRequest = false,
-}) => showModalBottomSheet<QuickChoice>(
-  context: context,
-  isScrollControlled: true,
-  useRootNavigator: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  builder: (context) => DiscoverQuickSheet(
-    title: title,
-    instanceId: instanceId,
-    artwork: artwork,
-    reason: reason,
-    canRequest: canRequest,
-  ),
-);
+  required bool canRequest,
+  bool isStale = false,
+  PosterChip? held,
+  bool stateKnown = true,
+}) {
+  ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(savedTitlesProvider.notifier).clearNotice();
+  return showModalBottomSheet<QuickChoice>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (context) => DiscoverQuickSheet(
+      title: title,
+      instanceId: instanceId,
+      artwork: artwork,
+      reason: reason,
+      canRequest: canRequest,
+      isStale: isStale,
+      held: held,
+      stateKnown: stateKnown,
+    ),
+  );
+}
 
 class DiscoverQuickSheet extends ConsumerWidget {
   const DiscoverQuickSheet({
@@ -60,6 +82,9 @@ class DiscoverQuickSheet extends ConsumerWidget {
     required this.artwork,
     required this.reason,
     required this.canRequest,
+    this.isStale = false,
+    this.held,
+    this.stateKnown = true,
     super.key,
   });
 
@@ -73,12 +98,23 @@ class DiscoverQuickSheet extends ConsumerWidget {
 
   final bool canRequest;
 
+  final bool isStale;
+
+  final PosterChip? held;
+
+  final bool stateKnown;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final standing = standingOf(title);
-    final asking = standing == null && canRequest;
+    final asking = quickAsks(
+      title: title,
+      canRequest: canRequest,
+      isStale: isStale,
+      held: held != null,
+    );
     final session = asking
         ? ref.watch(discoverQuickSessionProvider(instanceId))
         : null;
@@ -93,25 +129,35 @@ class DiscoverQuickSheet extends ConsumerWidget {
     final overview = title.overview?.trim();
     final rating = title.rating;
     final movie = title.mediaType == DiscoveryMediaType.movie;
-    final (stateIcon, stateWord) = switch (standing) {
-      TitleStanding.available => (
+    final (stateIcon, stateWord) = switch ((held, standing)) {
+      (final held?, _) => (held.icon, held.label),
+      (_, TitleStanding.available) => (
         Icons.check_circle,
         strings.discoverAvailable,
       ),
-      TitleStanding.partly => (
+      (_, TitleStanding.partly) => (
         Icons.incomplete_circle,
         strings.discoverPartlyAvailable,
       ),
-      TitleStanding.requested => (
+      (_, TitleStanding.requested) => (
         Icons.hourglass_top,
         strings.discoverRequested,
       ),
-      null => (Icons.add_circle_outline, strings.discoverQuickNotRequested),
+      (_, null) when !stateKnown => (
+        Icons.help_outline,
+        strings.discoverQuickStateUnknown,
+      ),
+      (_, null) => (
+        Icons.add_circle_outline,
+        strings.discoverQuickNotRequested,
+      ),
     };
     final explanation = switch (standing) {
+      _ when held != null => strings.discoverQuickStateHeld,
       TitleStanding.available => strings.discoverQuickStateAvailable,
       TitleStanding.partly => strings.discoverQuickStatePartly,
       TitleStanding.requested => strings.discoverQuickStateRequested,
+      null when isStale => strings.discoverQuickStale,
       null when !canRequest => null,
       null => switch ((session, block, user)) {
         (null, _, _) => null,
@@ -239,9 +285,106 @@ class DiscoverQuickSheet extends ConsumerWidget {
                 ),
               if (canSend) const SizedBox(height: 8),
               _OpenButton(primary: !canSend),
+              _SaveRow(
+                title: title,
+                instanceId: instanceId,
+                held: standing == TitleStanding.available || held != null,
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SaveRow extends ConsumerWidget {
+  const _SaveRow({
+    required this.title,
+    required this.instanceId,
+    required this.held,
+  });
+
+  final DiscoveryTitle title;
+
+  final String instanceId;
+
+  final bool held;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final saved = ref.watch(savedTitlesProvider);
+    final isSaved = saved.contains(title.mediaType, title.tmdbId);
+    if (ref.watch(scopeProvider.select((scope) => scope == null)) ||
+        (held && !isSaved)) {
+      return const SizedBox.shrink();
+    }
+    final notice = saved.notice;
+    final line = switch (notice) {
+      SavedNotice(kind: SavedNoticeKind.saved, :final title) =>
+        strings.savedDoneSaved(title),
+      SavedNotice(kind: SavedNoticeKind.removed, :final title) =>
+        strings.savedDoneRemoved(title),
+      SavedNotice(kind: SavedNoticeKind.failed) => strings.savedNotWritten,
+      null => null,
+    };
+    final notifier = ref.read(savedTitlesProvider.notifier);
+    void toggle() => unawaited(
+      isSaved
+          ? notifier.remove(title.mediaType, title.tmdbId, title.title)
+          : notifier.save(
+              SavedTitle(
+                serviceId: instanceId,
+                mediaType: title.mediaType,
+                tmdbId: title.tmdbId,
+                title: title.title,
+                year: title.year,
+                poster: SavedTitle.posterOf(title.poster),
+              ),
+            ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            label: isSaved
+                ? strings.savedActionRemoveSpoken(title.title)
+                : strings.savedActionSaveSpoken(title.title),
+            button: true,
+            excludeSemantics: true,
+            onTap: toggle,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(48, quickButtonHeight),
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              onPressed: toggle,
+              icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border),
+              label: Text(
+                isSaved ? strings.savedActionRemove : strings.savedActionSave,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              strings.savedRailNote,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+          if (line != null)
+            Semantics(
+              liveRegion: true,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(line, style: theme.textTheme.bodyMedium),
+              ),
+            ),
+        ],
       ),
     );
   }

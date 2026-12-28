@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
 import '../models/add_choices.dart';
 import '../models/calendar_options.dart';
+import '../models/discovery_media_type.dart';
 import '../models/media_kind.dart';
 import '../models/queue_view.dart';
 import '../module/capabilities/wanted_provider.dart';
@@ -23,6 +25,8 @@ import 'library_view.dart';
 import 'preferences.dart';
 import 'preferences_json.dart';
 import 'saved_filters.dart';
+import 'saved_titles.dart';
+import 'watch_region.dart';
 
 class PreferencesRepository {
   static const _wantedLibrary = 'wanted';
@@ -45,9 +49,15 @@ class PreferencesRepository {
 
   static const _recentSearchesLibrary = 'recent-searches';
 
+  static const _savedTitlesLibrary = 'saved-titles';
+
+  static const _watchRegionLibrary = 'watch-region';
+
   PreferencesRepository(this._database);
 
   final AppDatabase _database;
+
+  final _savedChanges = StreamController<String>.broadcast();
 
   Future<Preferences> read() async => _preferences(
     await _database.select(_database.appPreferences).getSingleOrNull(),
@@ -283,6 +293,51 @@ class PreferencesRepository {
             ),
           );
 
+  Future<List<SavedTitle>> savedTitles(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_savedTitlesLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return const [];
+    final titles = decodeObject(row.filters)['titles'];
+    if (titles is! List<Object?>) return const [];
+    return [for (final title in titles) ?SavedTitle.fromJson(title)]
+        .take(savedTitleLimit)
+        .toList();
+  }
+
+  Future<void> saveSavedTitles(
+    String profileId,
+    List<SavedTitle> titles,
+  ) async {
+    await _database
+        .into(_database.viewPreferences)
+        .insertOnConflictUpdate(
+          ViewPreferencesCompanion(
+            profileId: Value(profileId),
+            library: const Value(_savedTitlesLibrary),
+            layout: Value(LibraryLayout.grid.name),
+            sort: Value(encodeSort(const LibrarySort())),
+            filters: Value(
+              jsonEncode({
+                'titles': [
+                  for (final title in titles.take(savedTitleLimit))
+                    title.toJson(),
+                ],
+              }),
+            ),
+            instanceScope: const Value(null),
+          ),
+        );
+    _savedChanges.add(profileId);
+  }
+
+  SavedTitlesScope savedTitlesScope(String profileId) =>
+      _ProfileSavedTitles(this, profileId);
+
   Set<AlertMark> _marks(ViewPreferenceRow row) {
     final marks = decodeObject(row.filters)['marks'];
     if (marks is! List<Object?>) return const {};
@@ -456,6 +511,37 @@ class PreferencesRepository {
           LibraryView(sort: LibrarySort(field: view.name)),
         ),
       );
+
+  Future<String?> watchRegion(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_watchRegionLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return null;
+    final region = _view(row).sort.field;
+    return isRegionCode(region) ? region : null;
+  }
+
+  Future<void> saveWatchRegion(String profileId, String region) {
+    if (!isRegionCode(region)) {
+      throw ArgumentError.value(region, 'region', 'is not a country code');
+    }
+    return _database
+        .into(_database.viewPreferences)
+        .insertOnConflictUpdate(
+          _row(
+            profileId,
+            _watchRegionLibrary,
+            LibraryView(sort: LibrarySort(field: region)),
+          ),
+        );
+  }
+
+  WatchRegionScope watchRegionScope(String profileId) =>
+      _ProfileWatchRegion(this, profileId);
 
   Future<String?> calendarView(String profileId) async {
     final row = await (_database.select(
@@ -702,7 +788,8 @@ class PreferencesRepository {
         continue;
       }
       if (row.library == _seenAlertsLibrary ||
-          row.library == _recentSearchesLibrary) {
+          row.library == _recentSearchesLibrary ||
+          row.library == _savedTitlesLibrary) {
         continue;
       }
       if (_isDisplay(row)) {
@@ -805,6 +892,35 @@ class PreferencesRepository {
   );
 }
 
+final class _ProfileSavedTitles implements SavedTitlesScope {
+  _ProfileSavedTitles(this._repository, this._profileId);
+
+  final PreferencesRepository _repository;
+  final String _profileId;
+
+  @override
+  Future<List<SavedTitle>> read() => _repository.savedTitles(_profileId);
+
+  @override
+  Future<List<SavedTitle>> add(SavedTitle title) async {
+    final next = savedWith(await read(), title);
+    await _repository.saveSavedTitles(_profileId, next);
+    return next;
+  }
+
+  @override
+  Future<List<SavedTitle>> remove(DiscoveryMediaType type, int tmdbId) async {
+    final next = savedWithout(await read(), type, tmdbId);
+    await _repository.saveSavedTitles(_profileId, next);
+    return next;
+  }
+
+  @override
+  Stream<List<SavedTitle>> changes() => _repository._savedChanges.stream
+      .where((profile) => profile == _profileId)
+      .asyncMap((_) => read());
+}
+
 final class _ProfileEpisodeColumns implements EpisodeColumnsScope {
   _ProfileEpisodeColumns(this._repository, this._profileId);
 
@@ -817,6 +933,20 @@ final class _ProfileEpisodeColumns implements EpisodeColumnsScope {
   @override
   Future<void> save(Set<EpisodeColumn> columns) =>
       _repository.saveEpisodeColumns(_profileId, columns);
+}
+
+final class _ProfileWatchRegion implements WatchRegionScope {
+  _ProfileWatchRegion(this._repository, this._profileId);
+
+  final PreferencesRepository _repository;
+  final String _profileId;
+
+  @override
+  Future<String?> read() => _repository.watchRegion(_profileId);
+
+  @override
+  Future<void> save(String region) =>
+      _repository.saveWatchRegion(_profileId, region);
 }
 
 final class _ProfileDiscoverLayout implements DiscoverLayoutScope {

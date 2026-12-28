@@ -270,6 +270,7 @@ class _RequestPoster extends ConsumerWidget {
       instanceId: instanceId,
       artwork: artwork,
       reason: reason,
+      canRequest: false,
     );
     if (!context.mounted) return;
     if (choice == QuickChoice.open) await _open(context, ref, title);

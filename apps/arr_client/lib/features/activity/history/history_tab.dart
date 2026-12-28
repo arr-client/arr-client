@@ -4,7 +4,9 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../library/empty_next_steps.dart';
 import 'activity_feed.dart';
 import 'feed_list.dart';
 import 'history_controls.dart';
@@ -53,7 +55,26 @@ class _HistoryTabState extends ConsumerState<HistoryTab> {
       dateOf: (event) => event.date,
       emptyMessage: filtered
           ? strings.historyFilterNoMatches
-          : strings.historyNone,
+          : strings.historyNothingYet,
+      empty: filtered
+          ? (
+              icon: Icons.filter_list_off,
+              message: strings.historyFilterNoMatches,
+              note: null,
+              stale: strings.historyFilterStale,
+              actions: const [],
+            )
+          : (
+              icon: Icons.history,
+              message: strings.historyNothingYet,
+              note: null,
+              stale: strings.historyEmptyStale,
+              actions: [
+                ?discoverStep(context, ref.watch(scopeProvider), [
+                  for (final source in feed.sources) source.id,
+                ]),
+              ],
+            ),
       older: (
         show: strings.historyShowOlder,
         failed: strings.historyOlderFailed,
