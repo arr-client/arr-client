@@ -87,6 +87,14 @@ const calendarPath = '/calendar';
 String calendarLocation(String tab) =>
     Uri(path: calendarPath, queryParameters: {'tab': tab}).toString();
 
+const explorePath = '/explore';
+
+String exploreGenreLocation(String genre) =>
+    Uri(path: explorePath, queryParameters: {'genre': genre}).toString();
+
+String exploreLengthLocation(String length) =>
+    Uri(path: explorePath, queryParameters: {'length': length}).toString();
+
 const searchLocation = '/search';
 
 String searchTermLocation(String term) =>
