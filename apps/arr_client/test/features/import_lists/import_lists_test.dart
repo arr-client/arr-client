@@ -9,6 +9,7 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../discover/support.dart';
+import '../home/support.dart' show openServiceMore;
 
 const _trakt = ImportList(
   id: 1,
@@ -203,6 +204,7 @@ void main() {
   testWidgets('the Sonarr page leads to the lists', (tester) async {
     final home = await DiscoverHarness.start(tester, withSeerr: false);
     await home.pump(tester, at: serviceLocation(home.sonarrId));
+    await openServiceMore(tester);
 
     await tester.tap(find.text('Import lists'));
     await tester.pumpAndSettle();

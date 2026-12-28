@@ -11,7 +11,6 @@ import 'movie_links_block.dart';
 import 'movie_week_block.dart';
 
 List<Widget> bookDashboard(BuildContext context, String instanceId) => [
-  BookRecentRail(instanceId: instanceId),
   BookComingSoonRail(instanceId: instanceId),
   DownloadingBlock(instanceId: instanceId, kind: MediaKind.book),
   MissingBlock(instanceId: instanceId),
