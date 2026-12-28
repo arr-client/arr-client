@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/calendar_tiles.dart';
+import '../calendar/today.dart';
 import 'music_discover_data.dart';
 import 'music_discover_parts.dart';
 
@@ -17,9 +18,15 @@ DateTime releaseDay(DateTime release) =>
     DateTime(release.year, release.month, release.day);
 
 class MusicMoreRail extends ConsumerStatefulWidget {
-  const MusicMoreRail({required this.instanceId, super.key});
+  const MusicMoreRail({
+    required this.instanceId,
+    this.lately = false,
+    super.key,
+  });
 
   final String instanceId;
+
+  final bool lately;
 
   @override
   ConsumerState<MusicMoreRail> createState() => _MusicMoreRailState();
@@ -76,15 +83,19 @@ class _MusicMoreRailState extends ConsumerState<MusicMoreRail> {
     final albums = ref.watch(unmonitoredAlbumsProvider(id));
     final library = ref.watch(musicLibraryProvider(id));
     void retry() => ref.invalidate(unmonitoredAlbumsProvider(id));
+    final lately = widget.lately;
     final heading = MusicHeading(
-      title: strings.musicMoreHeading,
-      note: strings.musicMoreNote,
+      title: lately ? strings.musicLatelyHeading : strings.musicMoreHeading,
+      note: lately ? strings.musicLatelyNote : strings.musicMoreNote,
     );
     Widget framed(Widget child) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [heading, child],
     );
     final read = albums.value;
+    if (lately && (read == null || read is Err)) {
+      return const SizedBox.shrink();
+    }
     if (read == null) {
       if (albums.hasError) {
         return framed(
@@ -111,14 +122,28 @@ class _MusicMoreRailState extends ConsumerState<MusicMoreRail> {
       case Ok(:final value):
         final artists = library.value;
         if (artists == null) {
-          return library.hasError
+          return library.hasError || lately
               ? const SizedBox.shrink()
               : framed(MusicSkeleton(label: strings.musicLoadingMore));
         }
         if (artists is! Ok<MusicLibrary, ServiceFailure>) {
           return const SizedBox.shrink();
         }
-        final more = moreFromFollowed(value, artists.value.artists);
+        final more = lately
+            ? releasedLately(
+                value,
+                artists.value.artists,
+                calendarDate(ref.watch(todayProvider)),
+              )
+            : moreFromFollowed(
+                value,
+                artists.value.artists,
+                except: releasedLately(
+                  value,
+                  artists.value.artists,
+                  calendarDate(ref.watch(todayProvider)),
+                ).shown,
+              );
         if (more.shown.isEmpty) return const SizedBox.shrink();
         final stale = artists.value.staleSince;
         final capped = more.total > more.shown.length;
@@ -149,7 +174,9 @@ class _MusicMoreRailState extends ConsumerState<MusicMoreRail> {
                 padding: musicMargin(context)
                     .add(const EdgeInsets.only(top: 4)),
                 child: Text(
-                  strings.musicMoreCapped(more.shown.length, more.total),
+                  lately
+                      ? strings.musicLatelyCapped(more.shown.length, more.total)
+                      : strings.musicMoreCapped(more.shown.length, more.total),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
