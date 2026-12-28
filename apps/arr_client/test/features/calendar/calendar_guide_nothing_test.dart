@@ -243,6 +243,23 @@ void main() {
       }
     }
 
+    testWidgets('reads the full date on the Show button', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final calendar = await CalendarHarness.start(tester, now: at(12));
+      _seedNothingTonight(calendar);
+      await calendar.pump(tester);
+      await _tapTonight(tester);
+
+      expect(_show, findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Show Friday, November 27, 2026'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Show Fri, Nov 27'), findsNothing);
+      semantics.dispose();
+      await calendar.stop(tester);
+    });
+
     testWidgets('keeps the Tonight chip and the Show button 48 dp', (
       tester,
     ) async {
