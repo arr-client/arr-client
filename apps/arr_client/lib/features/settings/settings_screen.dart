@@ -9,6 +9,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'artwork/third_party_artwork_tile.dart';
 import 'display/display_settings.dart';
 import 'lock/app_lock_tiles.dart';
+import 'settings_heading.dart';
 import 'storage/clear_cache_tile.dart';
 import 'theme/theme_settings.dart';
 
@@ -27,8 +28,11 @@ class SettingsScreen extends StatelessWidget {
           );
           return ListView(
             children: [
+              SettingsHeading(strings.settingsGroupLook, padding: padding),
               ThemeSettings(padding: padding),
-              const Divider(),
+              DisplaySettings(padding: padding),
+              ThirdPartyArtworkTile(contentPadding: padding),
+              SettingsHeading(strings.settingsGroupTells, padding: padding),
               ListTile(
                 contentPadding: padding,
                 leading: const Icon(Icons.notifications_outlined),
@@ -43,13 +47,11 @@ class SettingsScreen extends StatelessWidget {
                 subtitle: Text(strings.serviceHealthSummary),
                 onTap: () => context.go(serviceHealthLocation),
               ),
-              ThirdPartyArtworkTile(contentPadding: padding),
-              ClearCacheTile(contentPadding: padding),
-              const Divider(),
-              DisplaySettings(padding: padding),
-              const Divider(),
+              SettingsHeading(strings.settingsGroupPrivacy, padding: padding),
               AppLockTile(contentPadding: padding),
               AppLockDelayTile(contentPadding: padding),
+              SettingsHeading(strings.settingsGroupData, padding: padding),
+              ClearCacheTile(contentPadding: padding),
               ListTile(
                 contentPadding: padding,
                 leading: const Icon(Icons.import_export),
@@ -64,6 +66,7 @@ class SettingsScreen extends StatelessWidget {
                 subtitle: Text(strings.diagnosticLogSummary),
                 onTap: () => context.go(diagnosticLogLocation),
               ),
+              SettingsHeading(strings.settingsGroupApp, padding: padding),
               ListTile(
                 contentPadding: padding,
                 leading: const Icon(Icons.info_outline),

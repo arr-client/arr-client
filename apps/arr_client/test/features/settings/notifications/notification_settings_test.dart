@@ -534,6 +534,7 @@ void main() {
       find.text('Notifications'),
       200,
       scrollable: find.byType(Scrollable).last,
+      maxScrolls: 200,
     );
     await _tap(tester, find.text('Notifications'));
     await tester.scrollUntilVisible(
@@ -573,6 +574,7 @@ void main() {
       find.text('Notifications'),
       200,
       scrollable: find.byType(Scrollable).last,
+      maxScrolls: 200,
     );
     await _tap(tester, find.text('Notifications'));
 
