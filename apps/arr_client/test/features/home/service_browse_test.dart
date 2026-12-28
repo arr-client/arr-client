@@ -32,14 +32,30 @@ const _offers = {
 };
 
 enum _Svc {
-  sonarr('Shows', ModuleCategory.series, MediaKind.series),
-  radarr('Films', ModuleCategory.movies, MediaKind.movie);
+  sonarr('Shows', ModuleCategory.series, MediaKind.series, MediaKind.series),
+  radarr('Films', ModuleCategory.movies, MediaKind.movie, MediaKind.movie),
+  lidarr('Music', ModuleCategory.music, MediaKind.artist, MediaKind.album),
+  readarr('Books', ModuleCategory.books, MediaKind.book, MediaKind.book);
 
-  const _Svc(this.name, this.category, this.kind);
+  const _Svc(this.name, this.category, this.kind, this.importKind);
 
   final String name;
   final ModuleCategory category;
   final MediaKind kind;
+  final MediaKind importKind;
+
+  String get openLabel => switch (this) {
+    sonarr || radarr => 'Open title',
+    lidarr => 'Open album',
+    readarr => 'Open book',
+  };
+
+  MediaKind get eventKind => switch (this) {
+    sonarr => MediaKind.episode,
+    radarr => MediaKind.movie,
+    lidarr => MediaKind.album,
+    readarr => MediaKind.book,
+  };
 }
 
 class _CountingHttp extends HttpOverrides {
@@ -77,27 +93,49 @@ LibraryItem _item(
     kind: svc.kind,
     remoteId: id,
   );
-  return svc == _Svc.sonarr
-      ? Series(
-          ref: ref,
-          title: title,
-          sortTitle: title.toLowerCase(),
-          monitored: true,
-          state: ItemState.downloaded,
-          year: year,
-          addedAt: addedAt,
-          images: images,
-        )
-      : Movie(
-          ref: ref,
-          title: title,
-          sortTitle: title.toLowerCase(),
-          monitored: true,
-          state: ItemState.downloaded,
-          year: year,
-          addedAt: addedAt,
-          images: images,
-        );
+  final sortTitle = title.toLowerCase();
+  return switch (svc) {
+    _Svc.sonarr => Series(
+      ref: ref,
+      title: title,
+      sortTitle: sortTitle,
+      monitored: true,
+      state: ItemState.downloaded,
+      year: year,
+      addedAt: addedAt,
+      images: images,
+    ),
+    _Svc.radarr => Movie(
+      ref: ref,
+      title: title,
+      sortTitle: sortTitle,
+      monitored: true,
+      state: ItemState.downloaded,
+      year: year,
+      addedAt: addedAt,
+      images: images,
+    ),
+    _Svc.lidarr => Artist(
+      ref: ref,
+      title: title,
+      sortTitle: sortTitle,
+      monitored: true,
+      state: ItemState.downloaded,
+      year: year,
+      addedAt: addedAt,
+      images: images,
+    ),
+    _Svc.readarr => Book(
+      ref: ref,
+      title: title,
+      sortTitle: sortTitle,
+      monitored: true,
+      state: ItemState.downloaded,
+      year: year,
+      addedAt: addedAt,
+      images: images,
+    ),
+  };
 }
 
 void _save(
@@ -128,7 +166,7 @@ void _event(
       CalendarEvent(
         itemRef: ItemRef(
           instanceId: home.ids[svc.name]!,
-          kind: svc == _Svc.sonarr ? MediaKind.episode : MediaKind.movie,
+          kind: svc.eventKind,
           remoteId: id,
         ),
         title: title,
@@ -220,7 +258,7 @@ Future<HomeHarness> _open(
     names: [svc.name],
     size: size,
     category: svc.category,
-    itemKind: svc.kind,
+    itemKind: svc.importKind,
     offers: _offers,
   );
   (seed ?? (home) => _seed(svc, home))(home);
@@ -283,6 +321,11 @@ ProviderContainer _container(WidgetTester tester) =>
 
 Finder _failed() =>
     find.text('Part of this page could not be read. Open to see why.');
+
+Finder _seeAll(String heading) => find.descendant(
+  of: find.ancestor(of: _heading(heading), matching: find.byType(PosterRail)),
+  matching: find.text('See all'),
+);
 
 Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
@@ -433,7 +476,7 @@ void main() {
           'opens the calendar', (tester) async {
         final home = await _open(tester, svc);
 
-        await tester.tap(find.widgetWithText(FilledButton, 'Open title'));
+        await tester.tap(find.widgetWithText(FilledButton, svc.openLabel));
         await tester.pumpAndSettle();
         expect(location(tester), '/instances/${home.ids[svc.name]}/item');
         await _finish(tester, home);
@@ -455,6 +498,139 @@ void main() {
         await tester.tap(see);
         await tester.pumpAndSettle();
         expect(location(tester), '/calendar');
+        await _finish(tester, home);
+      });
+
+      testWidgets('no two posters of the page share a transition tag', (
+        tester,
+      ) async {
+        final home = await _open(tester, svc);
+
+        final tags = [
+          for (final hero in tester.widgetList<Hero>(
+            find.byType(Hero, skipOffstage: false),
+          ))
+            hero.tag,
+        ];
+        expect(tags.toSet(), hasLength(tags.length));
+        final cards = tester.widgetList<PosterCard>(
+          find.byType(PosterCard, skipOffstage: false),
+        );
+        final tagged = [
+          for (final card in cards)
+            if (card.heroTag != null) card.heroTag,
+        ];
+        expect(tagged.toSet(), hasLength(tagged.length));
+        await _finish(tester, home);
+      });
+
+      testWidgets('Recently added See all opens the Library for this service', (
+        tester,
+      ) async {
+        final home = await _open(tester, svc);
+        final container = _container(tester);
+
+        await _scrollTo(tester, _seeAll('Recently added'));
+        await tester.tap(_seeAll('Recently added'));
+        await tester.pumpAndSettle();
+        final request = container.read(libraryRequestProvider);
+        expect(request?.instanceId, home.ids[svc.name]);
+        expect(request?.kind, svc.kind);
+        expect(location(tester), '/library');
+        await _finish(tester, home);
+      });
+
+      if (sonarr) {
+        testWidgets('Next up See all opens the calendar', (tester) async {
+          final home = await _open(tester, svc);
+          final container = _container(tester);
+
+          await _scrollTo(tester, _seeAll('Next up'));
+          await tester.tap(_seeAll('Next up'));
+          await tester.pumpAndSettle();
+          expect(location(tester), '/calendar');
+          expect(container.read(libraryRequestProvider), isNull);
+          await _finish(tester, home);
+        });
+      }
+
+      testWidgets('a failed saved-library read says so in the details', (
+        tester,
+      ) async {
+        final home = await _open(
+          tester,
+          svc,
+          seed: (home) {
+            _seed(svc, home);
+            home.server(svc.name).library.cachedFailure = const Unreachable();
+          },
+        );
+
+        expect(_failed(), findsOneWidget);
+        expect(_heading('Recently added'), findsOneWidget);
+        expect(_heading('From your library'), findsNothing);
+        await _finish(tester, home);
+      });
+
+      testWidgets('a failed recent-imports read says so in the details', (
+        tester,
+      ) async {
+        final home = await _open(
+          tester,
+          svc,
+          seed: (home) {
+            _seed(svc, home);
+            home.server(svc.name).recentFailure = const Unreachable();
+          },
+        );
+
+        expect(_failed(), findsOneWidget);
+        expect(_heading('Coming this week'), findsOneWidget);
+        expect(_heading('Recently added'), findsNothing);
+        await _finish(tester, home);
+      });
+
+      testWidgets('a failed calendar read says so in the details', (
+        tester,
+      ) async {
+        final home = await _open(
+          tester,
+          svc,
+          seed: (home) {
+            _seed(svc, home);
+            home.server(svc.name).eventsFailure = const Unreachable();
+          },
+        );
+
+        expect(_failed(), findsOneWidget);
+        expect(_heading('Coming this week'), findsNothing);
+        expect(_heading('Recently added'), findsOneWidget);
+        await _finish(tester, home);
+      });
+
+      testWidgets('an old calendar answer stamps Coming this week'
+          '${sonarr ? ' and Next up' : ''}', (tester) async {
+        final home = await _open(tester, svc);
+        expect(find.textContaining('Read at'), findsNothing);
+
+        home.server(svc.name).eventsFailure = const Unreachable();
+        await tester.tap(find.byTooltip('Refresh'));
+        await tester.pumpAndSettle();
+
+        expect(
+          inRail('Coming this week', find.textContaining('Read at')),
+          findsOneWidget,
+        );
+        expect(
+          inRail('Recently added', find.textContaining('Read at')),
+          findsNothing,
+        );
+        if (sonarr) {
+          expect(
+            inRail('Next up', find.textContaining('Read at')),
+            findsOneWidget,
+          );
+        }
         await _finish(tester, home);
       });
 
@@ -500,7 +676,7 @@ void main() {
           names: [svc.name],
           size: const Size(400, 4200),
           category: svc.category,
-          itemKind: svc.kind,
+          itemKind: svc.importKind,
           offers: _offers,
         );
         _seed(svc, home);
@@ -613,7 +789,7 @@ void main() {
             names: [svc.name],
             size: const Size(400, 4200),
             category: svc.category,
-            itemKind: svc.kind,
+            itemKind: svc.importKind,
             offers: _offers,
           );
           _seed(svc, home);
@@ -646,29 +822,36 @@ void main() {
         final spy = ArtworkSpy();
         final home = await _open(tester, svc, artwork: false, spy: spy);
 
+        void drawsNoPicture() {
+          expect(
+            find.byWidgetPredicate((widget) {
+              if (widget is! Image) return false;
+              var provider = widget.image;
+              while (provider is ResizeImage) {
+                provider = provider.imageProvider;
+              }
+              return provider is! AssetImage;
+            }, skipOffstage: false),
+            findsNothing,
+          );
+          expect(find.byType(FadeInImage, skipOffstage: false), findsNothing);
+          expect(
+            find.byWidgetPredicate((widget) {
+              if (widget is! DecoratedBox) return false;
+              return widget.decoration is BoxDecoration &&
+                  (widget.decoration as BoxDecoration).image != null;
+            }, skipOffstage: false),
+            findsNothing,
+          );
+        }
+
         expect(find.byType(TonightHero), findsNothing);
         expect(_heading('Recently added'), findsOneWidget);
         expect(find.byType(PosterCard), findsWidgets);
-        expect(
-          find.byWidgetPredicate((widget) {
-            if (widget is! Image) return false;
-            var provider = widget.image;
-            while (provider is ResizeImage) {
-              provider = provider.imageProvider;
-            }
-            return provider is! AssetImage;
-          }, skipOffstage: false),
-          findsNothing,
-        );
-        expect(find.byType(FadeInImage, skipOffstage: false), findsNothing);
-        expect(
-          find.byWidgetPredicate((widget) {
-            if (widget is! DecoratedBox) return false;
-            return widget.decoration is BoxDecoration &&
-                (widget.decoration as BoxDecoration).image != null;
-          }, skipOffstage: false),
-          findsNothing,
-        );
+        drawsNoPicture();
+        await _scrollTo(tester, _heading('From your library'));
+        expect(find.byType(PosterCard), findsWidgets);
+        drawsNoPicture();
         expect(spy.served, isEmpty);
         expect(counter.clients, 0);
         await _finish(tester, home);
@@ -700,6 +883,7 @@ void main() {
         expect(labels, [
           'Library',
           'Calendar',
+          if (svc == _Svc.lidarr) 'Discover music',
           'Search and add',
           'Wanted',
           'Activity',
@@ -895,6 +1079,35 @@ void main() {
     await _finish(tester, home);
   });
 
+  testWidgets('a screen reader hears Service details first and then why, as '
+      'a live region', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final home = await _open(
+      tester,
+      _Svc.sonarr,
+      seed: (home) {
+        _seed(_Svc.sonarr, home);
+        home.server('Shows').eventsFailure = const Unreachable();
+      },
+    );
+    await _scrollTo(tester, _failed());
+
+    expect(
+      tester.getSemantics(serviceDetailsHeader()),
+      isSemantics(
+        label:
+            'Service details\n'
+            'Part of this page could not be read. Open to see why.',
+        isHeader: true,
+        isLiveRegion: true,
+        hasExpandedState: true,
+        isExpanded: false,
+      ),
+    );
+    semantics.dispose();
+    await _finish(tester, home);
+  });
+
   testWidgets('a screen reader hears each rail with its count, headings as '
       'headers, and the details as expandable', (tester) async {
     final semantics = tester.ensureSemantics();
@@ -962,6 +1175,7 @@ void main() {
       },
     );
     final one = pick(tester.widget(find.byType(TonightHero)));
+    expect(one, 'Pick 0');
     await _finish(tester, first);
 
     final again = await _open(

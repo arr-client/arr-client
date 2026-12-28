@@ -53,6 +53,13 @@ Finder inRail(String heading, Finder finder) => find.descendant(
   matching: finder,
 );
 
+Finder railCard(String heading, String title) => inRail(
+  heading,
+  find.byWidgetPredicate(
+    (widget) => widget is PosterCard && widget.title == title,
+  ),
+);
+
 Finder serviceDetailsHeader() => find.byKey(const ValueKey('service-details'));
 
 Future<void> openServiceDetails(WidgetTester tester) async {
@@ -171,6 +178,10 @@ class FakeServer {
 
   ServiceFailure? failure;
 
+  ServiceFailure? eventsFailure;
+
+  ServiceFailure? recentFailure;
+
   Completer<void>? held;
 
   var importReads = 0;
@@ -228,6 +239,8 @@ class _Calendar implements CalendarProvider {
     bool unmonitored = false,
   }) {
     server.eventReads++;
+    final failure = server.eventsFailure;
+    if (failure != null) return Future.value(Err(failure));
     return server.answer([
       for (final event in server.releases)
         if (!event.date.isBefore(from) &&
@@ -250,6 +263,8 @@ class _Calendar implements CalendarProvider {
   @override
   ServiceResult<List<ImportedItem>> recentlyAdded() {
     server.recentReads++;
+    final failure = server.recentFailure;
+    if (failure != null) return Future.value(Err(failure));
     final coverage = server.importCoverage;
     return server.answer<ImportedItem>(
       coverage == null

@@ -546,7 +546,7 @@ void main() {
     );
 
     expect(find.text('Recently added'), findsOneWidget);
-    expect(inRail('Recently added', find.text('Dune')), findsWidgets);
+    expect(railCard('Recently added', 'Dune'), findsOneWidget);
     expect(find.text('Long Ago'), findsNothing);
     expect(find.text('Today'), findsWidgets);
     await home.stop(tester);
@@ -676,7 +676,7 @@ void main() {
     );
 
     expect(inBlocks(find.text('Film Release')), findsOneWidget);
-    expect(inRail('Recently added', find.text('Film Import')), findsWidgets);
+    expect(railCard('Recently added', 'Film Import'), findsOneWidget);
     expect(find.text('Film.Download'), findsOneWidget);
     expect(find.text('Fourk Release'), findsNothing);
     expect(find.text('Fourk Import'), findsNothing);
@@ -693,7 +693,7 @@ void main() {
 
     await openServiceDetails(tester);
     expect(inBlocks(find.text('Fourk Release')), findsOneWidget);
-    expect(inRail('Recently added', find.text('Fourk Import')), findsWidgets);
+    expect(railCard('Recently added', 'Fourk Import'), findsOneWidget);
     expect(find.text('Fourk.Download'), findsOneWidget);
     expect(find.text('Film Release'), findsNothing);
     expect(find.text('Film.Download'), findsNothing);

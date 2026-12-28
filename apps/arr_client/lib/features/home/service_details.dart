@@ -71,9 +71,12 @@ class _ServiceDetailsState extends ConsumerState<ServiceDetails> {
                   ),
                 ),
                 subtitle: failed
-                    ? Text(
-                        strings.serviceDetailsFailed,
-                        style: CinemaText.reason(context),
+                    ? Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          strings.serviceDetailsFailed,
+                          style: CinemaText.reason(context),
+                        ),
                       )
                     : null,
                 trailing: ExcludeSemantics(

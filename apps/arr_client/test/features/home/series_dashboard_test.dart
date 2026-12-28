@@ -163,7 +163,7 @@ void main() {
     );
 
     expect(find.text('Recently added'), findsOneWidget);
-    expect(inRail('Recently added', find.text('Andor - S02E03')), findsWidgets);
+    expect(railCard('Recently added', 'Andor - S02E03'), findsOneWidget);
     expect(find.text('Long Ago - S01E01'), findsNothing);
     expect(find.text('Today'), findsOneWidget);
     await home.stop(tester);
@@ -509,7 +509,7 @@ void main() {
 
     expect(location(tester), '/service/${home.ids['Shows']}');
     expect(inBlocks(find.text('Show Episode')), findsOneWidget);
-    expect(inRail('Recently added', find.text('Show Import')), findsWidgets);
+    expect(railCard('Recently added', 'Show Import'), findsOneWidget);
     expect(find.text('Show.Download'), findsOneWidget);
     expect(find.text('Anime Episode'), findsNothing);
     expect(find.text('Anime Import'), findsNothing);
@@ -527,7 +527,7 @@ void main() {
     expect(location(tester), '/service/${home.ids['Anime']}');
     await openServiceDetails(tester);
     expect(inBlocks(find.text('Anime Episode')), findsOneWidget);
-    expect(inRail('Recently added', find.text('Anime Import')), findsWidgets);
+    expect(railCard('Recently added', 'Anime Import'), findsOneWidget);
     expect(find.text('Anime.Download'), findsOneWidget);
     expect(find.text('Show Episode'), findsNothing);
     expect(find.text('Show Import'), findsNothing);
