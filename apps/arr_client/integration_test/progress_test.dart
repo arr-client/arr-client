@@ -58,10 +58,7 @@ void main() {
     }
 
     await app.goTo(strings.navActivity);
-    await expectRow(row(1), [
-      'Anchor.Active',
-      strings.queueGlanceReadyIn('10 min'),
-    ]);
+    await expectRow(row(1), ['Anchor.Active', strings.queueDownloading]);
     await app.waitFor(within(row(1), app.barAt(0.5)));
     expect(within(row(1), find.textContaining(client)), findsNothing);
 

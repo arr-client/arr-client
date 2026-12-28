@@ -624,6 +624,32 @@ void main() {
       expect(_inRow('Days', find.text('Ready in 1 d 3 h')), findsOneWidget);
     });
 
+    testWidgets('says when a torrent getting its metadata will be ready', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent('Magnet', 'metaDL', progress: 0.1, more: {'eta': 300}),
+            _torrent('Magnet.Later', 'metaDL', progress: 0.1),
+            _torrent('Waiting', 'queuedDL', progress: 0.1, more: {'eta': 300}),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      expect(_inRow('Magnet', find.text('Ready in 5 min')), findsOneWidget);
+      expect(
+        _inRow('Magnet.Later', find.textContaining('Ready in')),
+        findsNothing,
+      );
+      expect(
+        _inRow('Magnet.Later', find.text('Getting metadata')),
+        findsOneWidget,
+      );
+      expect(_inRow('Waiting', find.textContaining('Ready in')), findsNothing);
+    });
+
     testWidgets('names an errored torrent by its state word, not a time', (
       tester,
     ) async {

@@ -261,6 +261,23 @@ void main() {
     });
   }
 
+  testWidgets('the menu refresh reads the client again as well as the server', (
+    tester,
+  ) async {
+    await start(tester);
+    films.items = [entry(1, 'A film', downloadId: 'abc')];
+    client.torrents = [torrent('abc')];
+    await open(tester);
+    final clientReads = client.reads;
+    final queueReads = films.reads;
+
+    await chooseFromMore(tester, 'Refresh the queue');
+
+    expect(films.reads, queueReads + 1);
+    expect(client.reads, clientReads + 1);
+    await app.stop(tester);
+  });
+
   testWidgets('of several clients, the first that has it is named', (
     tester,
   ) async {

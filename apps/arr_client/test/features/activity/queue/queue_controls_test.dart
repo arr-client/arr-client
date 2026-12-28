@@ -502,6 +502,7 @@ void main() {
 
   testWidgets('shows the columns of Sonarr on the row', (tester) async {
     await start(tester);
+    await app.services.preferences.setTimeFormat(TimeFormat.twentyFourHour);
     shows.items = [
       entry(
         1,
@@ -509,8 +510,8 @@ void main() {
         details: _details(
           indexer: 'NZBgeek',
           languages: ['English', 'French'],
-          added: DateTime.now().toUtc().subtract(const Duration(hours: 2)),
-          due: DateTime.utc(2030, 1, 2, 15, 30),
+          added: DateTime(2026, 11, 1, 13, 30).toUtc(),
+          due: DateTime(2030, 1, 2, 15, 30).toUtc(),
         ),
       ),
     ];
@@ -533,7 +534,10 @@ void main() {
     expect(find.text('WEBDL-1080p'), findsOneWidget);
     expect(find.text('Torrents'), findsOneWidget);
     expect(find.text('Added'), findsOneWidget);
+    expect(find.text('Nov 1, 13:30'), findsOneWidget);
     expect(find.text('Expected to finish'), findsOneWidget);
+    expect(find.text('Jan 2, 15:30'), findsOneWidget);
+    expect(find.textContaining(' ago'), findsNothing);
     await app.stop(tester);
   });
 
@@ -563,7 +567,9 @@ void main() {
     await step(tester);
 
     expect(find.text('Added'), findsOneWidget);
-    expect(find.textContaining('15:30'), findsWidgets);
+    expect(find.text('Nov 1, 15:30'), findsOneWidget);
+    expect(find.text('Expected to finish'), findsOneWidget);
+    expect(find.text('Jan 2, 15:30'), findsOneWidget);
     expect(find.textContaining(' ago'), findsNothing);
     await app.stop(tester);
   });

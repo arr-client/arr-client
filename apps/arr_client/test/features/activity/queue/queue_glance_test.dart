@@ -9,6 +9,7 @@ import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/artwork/row_thumbnail.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -188,6 +189,33 @@ void main() {
       await app.stop(tester);
     });
 
+    testWidgets('draws a bar from sizes that are odd, never outside 0 to 1', (
+      tester,
+    ) async {
+      await start(tester);
+      QueueItem sized(int id, String title, num size, num left) => entry(
+        id,
+        title,
+        progress: QueueItem.progressFrom(size: size, sizeLeft: left),
+      );
+      films.items = [
+        sized(1, 'Over', 100, -50),
+        sized(2, 'Under', 100, 150),
+        sized(3, 'Empty', 0, 0),
+        sized(4, 'Done', 100, 0),
+        sized(5, 'Quarter', 100, 75),
+      ];
+
+      await open(tester);
+
+      expect(barOf(tester, row('Over')), 1);
+      expect(barOf(tester, row('Under')), 0);
+      expect(barOf(tester, row('Empty')), 0);
+      expect(barOf(tester, row('Done')), 1);
+      expect(barOf(tester, row('Quarter')), 0.25);
+      await app.stop(tester);
+    });
+
     testWidgets('a release that waits has no bar and says so', (tester) async {
       await start(tester);
       films.items = [
@@ -230,6 +258,10 @@ void main() {
         'Ready in 3 h 7 min',
       ),
       ('a day', const Duration(hours: 25), 'Ready in 1 d 1 h'),
+      ('59 minutes', const Duration(minutes: 59), 'Ready in 59 min'),
+      ('60 minutes', const Duration(minutes: 60), 'Ready in 1 h 0 min'),
+      ('23 hours', const Duration(hours: 23), 'Ready in 23 h 0 min'),
+      ('24 hours', const Duration(hours: 24), 'Ready in 1 d 0 h'),
     ]) {
       testWidgets('says $label as "$line"', (tester) async {
         await start(tester);
@@ -770,6 +802,37 @@ void main() {
           final inRows = written(find.byType(ListTile));
           expect(inRows, findsNWidgets(9));
           expectTextFits(inRows);
+          final movieTitle = find.text(
+            'A very long title of a movie with a long second part (2021)',
+          );
+          final movie = tester.widget<Text>(movieTitle);
+          expect(movie.maxLines, 3);
+          expect(movie.overflow, TextOverflow.ellipsis);
+          if (scale == 1.0) {
+            expect(
+              tester.renderObject<RenderParagraph>(movieTitle).size.height,
+              greaterThan(0),
+            );
+            expect(
+              tester
+                  .renderObject<RenderParagraph>(find.text('Waiting'))
+                  .didExceedMaxLines,
+              isFalse,
+            );
+            expect(
+              tester
+                  .renderObject<RenderParagraph>(find.text('Stalled'))
+                  .didExceedMaxLines,
+              isFalse,
+            );
+          }
+          final release = tester.widget<Text>(
+            find.text(
+              'A.Very.Long.Release.Name.Of.A.Show.S02E05.2160p.UHD.BluRay-GRP',
+            ),
+          );
+          expect(release.overflow, TextOverflow.ellipsis);
+          expect(release.maxLines, 3);
           await tester.tap(moreButton);
           await step(tester);
           expectTextFits(find.textContaining('Sort:'));

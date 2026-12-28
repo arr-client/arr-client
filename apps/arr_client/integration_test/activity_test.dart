@@ -92,7 +92,8 @@ void main() {
 
     radarr.queue.single['sizeleft'] = 200000000;
     await app.goTo(strings.navActivity);
-    await expectRow(radarrRow(1), ['90%']);
+    await app.waitFor(within(radarrRow(1), app.barAt(0.9)));
+    await expectRow(radarrRow(1), [strings.queuePaused]);
     app
       ..expectNoMoreChanges(radarr)
       ..expectNoMoreChanges(sonarr);
