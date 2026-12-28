@@ -109,6 +109,11 @@ const editInstancePath = '/services/:instanceId/edit';
 String editInstanceLocation(String instanceId) =>
     Uri(path: '/services/$instanceId/edit').toString();
 
+const serviceWelcomePath = '/services/:instanceId/welcome';
+
+String serviceWelcomeLocation(String instanceId) =>
+    Uri(path: '/services/$instanceId/welcome').toString();
+
 const instanceLinksPath = '/services/:instanceId/links';
 
 String instanceLinksLocation(String instanceId) =>

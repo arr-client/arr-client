@@ -610,16 +610,13 @@ void main() {
         find.widgetWithText(ListTile, 'Lock after leaving'),
       );
       expect(delay.label, isNot(contains('App lock')));
+      expect(toggle.label, contains('App lock'));
       expect(
-        MatrixUtils.transformRect(
-          delay.transform ?? Matrix4.identity(),
-          delay.rect,
-        ).overlaps(
-          MatrixUtils.transformRect(
-            toggle.transform ?? Matrix4.identity(),
-            toggle.rect,
-          ).deflate(1),
-        ),
+        tester
+            .getRect(find.widgetWithText(ListTile, 'Lock after leaving'))
+            .overlaps(
+              tester.getRect(find.byType(SwitchListTile).last).deflate(1),
+            ),
         isFalse,
       );
       semantics.dispose();
