@@ -84,6 +84,15 @@ Future<TestGesture> _hover(WidgetTester tester) async {
   return mouse;
 }
 
+Future<TestGesture> _hoverAt(WidgetTester tester, Finder target) async {
+  final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  await mouse.addPointer(location: const Offset(1, 1));
+  await tester.pump();
+  await mouse.moveTo(tester.getCenter(target));
+  await tester.pump();
+  return mouse;
+}
+
 Finder get _left => find.byTooltip('Scroll left');
 
 Finder get _right => find.byTooltip('Scroll right');
@@ -207,6 +216,33 @@ void main() {
       await _hover(tester);
       expect(_left, findsNothing);
       expect(_right, findsOneWidget);
+    });
+
+    testWidgets('showing and hiding them does not rebuild the posters', (
+      tester,
+    ) async {
+      useScreenSize(tester, 1280, 800);
+      var builds = 0;
+      await tester.pumpWidget(
+        _page(
+          PosterRail(
+            title: 'Recently added',
+            itemCount: 20,
+            itemBuilder: (context, index, width) {
+              builds++;
+              return SizedBox(width: width, child: Text('Title $index'));
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+      final before = builds;
+      final mouse = await _hoverAt(tester, find.byType(PosterRail));
+      expect(_right, findsOneWidget);
+      await mouse.moveTo(const Offset(1, 790));
+      await tester.pump();
+      expect(_right, findsNothing);
+      expect(builds, before);
     });
 
     testWidgets('go away when the pointer leaves', (tester) async {
@@ -417,6 +453,22 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pump();
       expect(_focusedTitle(), 'Title 1');
+    });
+
+    testWidgets('the arrow key reaches every poster of a wide rail', (
+      tester,
+    ) async {
+      useScreenSize(tester, 1280, 800);
+      await tester.pumpWidget(_page(_rail()));
+      await _focusRail(tester);
+      for (var i = 1; i < 20; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expect(_focusedTitle(), 'Title $i');
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(_focusedTitle(), 'Title 19');
     });
 
     testWidgets('the rail scrolls the focused poster into view', (

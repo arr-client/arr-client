@@ -68,6 +68,8 @@ class PosterRail extends StatefulWidget {
 class _PosterRailState extends State<PosterRail> {
   final _controller = ScrollController();
 
+  final _arrows = ValueNotifier<int>(0);
+
   late final _policy = ReadingOrderTraversalPolicy(
     requestFocusCallback: _focusAndReveal,
   );
@@ -90,11 +92,12 @@ class _PosterRailState extends State<PosterRail> {
   void dispose() {
     FocusManager.instance.removeHighlightModeListener(_onHighlightMode);
     _controller.dispose();
+    _arrows.dispose();
     super.dispose();
   }
 
   void _onHighlightMode(FocusHighlightMode mode) {
-    if (mounted) setState(() {});
+    if (mounted) _arrows.value++;
   }
 
   void _focusAndReveal(
@@ -123,10 +126,9 @@ class _PosterRailState extends State<PosterRail> {
     final before = metrics.extentBefore > 0.5;
     final after = metrics.extentAfter > 0.5;
     if (before != _before || after != _after) {
-      setState(() {
-        _before = before;
-        _after = after;
-      });
+      _before = before;
+      _after = after;
+      _arrows.value++;
     }
     return false;
   }
@@ -224,14 +226,9 @@ class _PosterRailState extends State<PosterRail> {
             ),
           );
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final keyboard =
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-    final wanted = _hovered || (_focused && keyboard);
     final posterHeight =
         width * (widget.square ? PosterCard.squareAspect : PosterCard.aspect);
     final arrowTop = posterHeight / 2 - PosterRail.arrowSize / 2;
-    final showLeft = wanted && (rtl ? _after : _before);
-    final showRight = wanted && (rtl ? _before : _after);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -260,12 +257,21 @@ class _PosterRailState extends State<PosterRail> {
           SizedBox(
             height: height + widget.extraHeight,
             child: MouseRegion(
-              onEnter: (_) => setState(() => _hovered = true),
-              onExit: (_) => setState(() => _hovered = false),
+              onEnter: (_) {
+                _hovered = true;
+                _arrows.value++;
+              },
+              onExit: (_) {
+                _hovered = false;
+                _arrows.value++;
+              },
               child: Focus(
                 canRequestFocus: false,
                 skipTraversal: true,
-                onFocusChange: (focused) => setState(() => _focused = focused),
+                onFocusChange: (focused) {
+                  _focused = focused;
+                  _arrows.value++;
+                },
                 child: Stack(
                   children: [
                     FocusTraversalGroup(
@@ -283,9 +289,6 @@ class _PosterRailState extends State<PosterRail> {
                               controller: _controller,
                               scrollDirection: Axis.horizontal,
                               itemExtent: width + PosterCard.gap,
-                              scrollCacheExtent: ScrollCacheExtent.pixels(
-                                (width + PosterCard.gap) * 2,
-                              ),
                               padding: const EdgeInsetsDirectional.only(
                                 start: PosterRail.margin,
                               ),
@@ -305,10 +308,38 @@ class _PosterRailState extends State<PosterRail> {
                         ),
                       ),
                     ),
-                    if (showLeft)
-                      _arrow(context, left: true, top: arrowTop, rtl: rtl),
-                    if (showRight)
-                      _arrow(context, left: false, top: arrowTop, rtl: rtl),
+                    Positioned.fill(
+                      child: ListenableBuilder(
+                        listenable: _arrows,
+                        builder: (context, _) {
+                          final wanted =
+                              _hovered ||
+                              (_focused &&
+                                  FocusManager.instance.highlightMode ==
+                                      FocusHighlightMode.traditional);
+                          final showLeft = wanted && (rtl ? _after : _before);
+                          final showRight = wanted && (rtl ? _before : _after);
+                          return Stack(
+                            children: [
+                              if (showLeft)
+                                _arrow(
+                                  context,
+                                  left: true,
+                                  top: arrowTop,
+                                  rtl: rtl,
+                                ),
+                              if (showRight)
+                                _arrow(
+                                  context,
+                                  left: false,
+                                  top: arrowTop,
+                                  rtl: rtl,
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),
