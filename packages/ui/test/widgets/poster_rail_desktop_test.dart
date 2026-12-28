@@ -602,26 +602,27 @@ void main() {
       useScreenSize(tester, 1280, 800);
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(_page(_rail()));
-      final card = find.byType(PosterCard).first;
-      final before = tester.getSemantics(card);
-      var nodes = 0;
-      void count(SemanticsNode node) {
-        nodes++;
-        node.visitChildren((child) {
-          count(child);
-          return true;
-        });
+      List<String> labels() {
+        final found = <String>[];
+        void visit(SemanticsNode node) {
+          if (!node.label.startsWith('Scroll ') &&
+              !node.tooltip.startsWith('Scroll ')) {
+            found.add(node.label);
+          }
+          node.visitChildren((child) {
+            visit(child);
+            return true;
+          });
+        }
+
+        visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+        return found;
       }
 
-      count(before);
-      final unfocused = nodes;
+      final before = labels();
       await _focusRail(tester);
       expect(find.byKey(PosterCard.focusRingKey), findsOneWidget);
-      final after = tester.getSemantics(card);
-      nodes = 0;
-      count(after);
-      expect(nodes, unfocused);
-      expect(after.label, before.label);
+      expect(labels(), before);
       handle.dispose();
     });
 
