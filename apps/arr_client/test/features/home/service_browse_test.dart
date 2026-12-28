@@ -278,11 +278,13 @@ Future<HomeHarness> _open(
 }
 
 Future<void> _finish(WidgetTester tester, HomeHarness home) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 300)),
-  );
-  await tester.pump();
-  await tester.pump(const Duration(seconds: 11));
+  for (var round = 0; round < 3; round++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 500)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 11));
+  }
   await home.stop(tester);
 }
 
