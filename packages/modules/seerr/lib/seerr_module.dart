@@ -114,6 +114,7 @@ final class SeerrModule implements ServiceModule {
       artwork: context.artwork,
       logger: context.logger,
       layout: context.discoverLayout,
+      saved: context.savedTitles,
       watchRegion: context.watchRegion,
     );
   });

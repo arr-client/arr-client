@@ -611,7 +611,7 @@ void main() {
 
     await open(tester);
 
-    expect(find.text('Nothing is in the queue.'), findsOneWidget);
+    expect(find.text('Nothing is downloading.'), findsOneWidget);
     await app.stop(tester);
   });
 

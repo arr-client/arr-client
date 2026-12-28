@@ -8,6 +8,7 @@ import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -70,6 +71,18 @@ MediaRequest askedFor(
   is4k: false,
   createdAt: created,
 );
+
+class _DetailsByTmdb {
+  _DetailsByTmdb(this._known);
+
+  final Map<DiscoveryRef, DiscoveryTitle> _known;
+
+  void operator []=(int tmdbId, DiscoveryTitle title) {
+    for (final type in DiscoveryMediaType.values) {
+      _known[DiscoveryRef(mediaType: type, tmdbId: tmdbId)] = title;
+    }
+  }
+}
 
 class TabSeerr
     implements
@@ -201,6 +214,9 @@ class TabSeerr
     int page = 1,
   }) async => searches[term] ?? tabPage(const []);
 
+  late final details = _DetailsByTmdb(knownTitles);
+  ServiceFailure? detailFailure;
+
   @override
   ServiceResult<List<DiscoveryFacet>> genres(
     DiscoveryMediaType mediaType,
@@ -263,6 +279,7 @@ class TabSeerr
     if (detailActive > detailPeak) detailPeak = detailActive;
     try {
       await detailGate?.future;
+      if (detailFailure case final failure?) return Err(failure);
       if (detailThrows.contains(ref)) throw StateError('the lookup broke');
       final known = knownTitles[ref];
       if (detailFails.contains(ref) || known == null) {
@@ -387,6 +404,7 @@ class TabHarness {
     void Function(TabSeerr seerr)? seed,
     List<TabLibrary> libraries = const [],
     List<FakeModule> extra = const [],
+    QueryExecutor? database,
   }) async {
     tester.view
       ..physicalSize = size
@@ -414,6 +432,7 @@ class TabHarness {
     final app = await TestApp.start(
       tester,
       modules: [module, for (final (_, held) in held) held, ...extra],
+      database: database,
     );
     final id = await app.add(module, 'Seerr');
     final libraryIds = {

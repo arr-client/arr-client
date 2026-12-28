@@ -8,7 +8,8 @@ import 'package:ui/ui.dart';
 
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
-import '../calendar/calendar_tiles.dart' show CalendarNote, openItem;
+import '../calendar/calendar_tiles.dart' show openItem;
+import '../library/empty_next_steps.dart';
 import '../library/manage/bulk_dispatch.dart' show selectionAfterSent;
 import 'wanted_controller.dart';
 import 'wanted_monitor.dart';
@@ -254,12 +255,26 @@ class _WantedViewState extends ConsumerState<WantedView>
         );
       }
       if (read != null) {
-        if (read.items.isEmpty && !read.hasMore && failure == null) {
+        if (read.items.isEmpty) {
+          final old = failure != null;
+          final next = old ? null : discoverStep(context, scope, [id]);
           rows.add(
-            CalendarNote(switch (widget.kind) {
-              WantedKind.missing => strings.wantedNoneMissing,
-              WantedKind.cutoffUnmet => strings.wantedNoneCutoff,
-            }),
+            Padding(
+              padding: EdgeInsets.all(
+                screenMargin(MediaQuery.sizeOf(context).width),
+              ),
+              child: EmptyStateBody(
+                icon: Icons.inbox_outlined,
+                message: switch ((widget.kind, old)) {
+                  (WantedKind.missing, false) => strings.wantedNoneMissing,
+                  (WantedKind.cutoffUnmet, false) => strings.wantedNoneCutoff,
+                  (WantedKind.missing, true) => strings.wantedEmptyStaleMissing,
+                  (WantedKind.cutoffUnmet, true) =>
+                    strings.wantedEmptyStaleCutoff,
+                },
+                actions: [?next],
+              ),
+            ),
           );
         }
         for (final item in read.items) {

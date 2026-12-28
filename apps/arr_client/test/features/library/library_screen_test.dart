@@ -731,7 +731,7 @@ void main() {
 
     await openLibrary(tester, app);
 
-    expect(find.text('No movies yet.'), findsOneWidget);
+    expect(find.text('Your movie library is empty.'), findsOneWidget);
     await app.stop(tester);
   });
 
@@ -744,7 +744,7 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Bare'));
     await tester.pumpAndSettle();
 
-    expect(find.text('No movies yet.'), findsOneWidget);
+    expect(find.text('Your movie library is empty.'), findsOneWidget);
     expect(find.text('Alpha'), findsNothing);
     await app.stop(tester);
   });

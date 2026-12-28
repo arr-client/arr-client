@@ -168,7 +168,7 @@ void main() {
       await step(tester);
 
       expect(find.text('No event fits the filters.'), findsOneWidget);
-      expect(find.text('No history yet.'), findsNothing);
+      expect(find.text('Nothing has happened yet.'), findsNothing);
 
       await tester.tap(find.text('Clear filters'));
       await step(tester);

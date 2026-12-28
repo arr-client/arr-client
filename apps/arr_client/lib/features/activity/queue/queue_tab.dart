@@ -7,7 +7,9 @@ import 'package:ui/ui.dart';
 
 import '../../../app/navigation/destination_panes.dart';
 import '../../../app/navigation/locations.dart';
+import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
+import '../../library/empty_next_steps.dart';
 import 'client_progress_controller.dart';
 import 'client_progress_for.dart';
 import 'client_progress_lines.dart';
@@ -191,10 +193,41 @@ class _QueueListState extends ConsumerState<_QueueList> {
     ];
 
     final Widget list;
+    final oldEmpty =
+        all.isEmpty &&
+        notices.isNotEmpty &&
+        queues.every((queue) => queue.items != null);
     if (all.isEmpty && notices.isEmpty) {
-      list = StateMessage(
+      list = EmptyState(
         icon: Icons.inbox_outlined,
-        message: strings.queueEmpty,
+        message: strings.queueNothingDownloading,
+        actions: [
+          ?discoverStep(context, ref.watch(scopeProvider), [
+            for (final queue in queues) queue.instance.instance.id,
+          ]),
+        ],
+      );
+    } else if (oldEmpty) {
+      list = ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          for (final queue in notices)
+            QueueInstanceNotice(
+              key: ValueKey(queue.instance.instance.id),
+              queue: queue,
+              onRetry: () =>
+                  unawaited(controller.retry(queue.instance.instance.id)),
+            ),
+          Padding(
+            padding: EdgeInsets.all(
+              screenMargin(MediaQuery.sizeOf(context).width),
+            ),
+            child: EmptyStateBody(
+              icon: Icons.inbox_outlined,
+              message: strings.queueEmptyStale,
+            ),
+          ),
+        ],
       );
     } else {
       list = ListView.builder(

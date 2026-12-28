@@ -10,6 +10,14 @@ import 'activity_feed.dart';
 
 typedef OlderLabels = ({String show, String failed, String retry});
 
+typedef FeedEmpty = ({
+  IconData icon,
+  String message,
+  String? note,
+  String stale,
+  List<EmptyAction> actions,
+});
+
 class FeedList<T> extends ConsumerWidget {
   const FeedList({
     required this.feed,
@@ -18,9 +26,12 @@ class FeedList<T> extends ConsumerWidget {
     required this.controller,
     required this.emptyMessage,
     required this.older,
+    this.empty,
     this.head = const [],
     super.key,
   });
+
+  final FeedEmpty? empty;
 
   final FeedState<T> feed;
   final Widget Function(FeedRow<T> row) rowBuilder;
@@ -33,6 +44,7 @@ class FeedList<T> extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sources = feed.sources;
+    final empty = this.empty;
     if (sources.every((s) => s.items == null && s.failure == null)) {
       final spinner = Center(
         child: CircularProgressIndicator(
@@ -86,13 +98,28 @@ class FeedList<T> extends ConsumerWidget {
         Widget inset(Widget child) => Padding(padding: margin, child: child);
         final above = [...head, ...notices];
         final below = [
-          if (rows.isEmpty && notices.isEmpty && feed.next.isEmpty)
-            inset(
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 32),
-                child: Text(emptyMessage, textAlign: TextAlign.center),
+          if (rows.isEmpty && feed.next.isEmpty)
+            if (notices.isEmpty)
+              inset(
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  child: empty == null
+                      ? Text(emptyMessage, textAlign: TextAlign.center)
+                      : EmptyStateBody(
+                          icon: empty.icon,
+                          message: empty.message,
+                          note: empty.note,
+                          actions: empty.actions,
+                        ),
+                ),
+              )
+            else if (empty != null && sources.every((s) => s.items != null))
+              inset(
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  child: EmptyStateBody(icon: empty.icon, message: empty.stale),
+                ),
               ),
-            ),
           for (final source in sources)
             if (source.moreFailure case final failure?)
               inset(

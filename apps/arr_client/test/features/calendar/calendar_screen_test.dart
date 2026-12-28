@@ -118,7 +118,10 @@ void main() {
     calendar.release('Films', 'Far off', DateTime(2027, 1, 5));
 
     await calendar.pump(tester);
-    expect(find.text('No releases in the following 29 days.'), findsOneWidget);
+    expect(
+      find.text('Nothing is coming in the following 29 days.'),
+      findsOneWidget,
+    );
     expect(calendar.server('Films').ranges.last, (
       DateTime(2026, 11, 26),
       DateTime(2026, 12, 26),

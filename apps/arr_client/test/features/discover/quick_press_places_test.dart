@@ -1094,6 +1094,23 @@ void main() {
           await run.stop(tester);
         });
 
+        testWidgets('a title the library holds is not offered Save for '
+            'later, while one it does not hold is', (tester) async {
+          final run = await place.start(tester, const _Setup());
+
+          await _longPress(tester, run, 'Held Film');
+
+          expect(_inSheet(find.text('Save for later')), findsNothing);
+          expect(_inSheet(find.text('Remove from saved')), findsNothing);
+          await tester.tapAt(const Offset(10, 10));
+          await _afterSheet(tester);
+
+          await _longPress(tester, run, _rated);
+
+          expect(_inSheet(find.text('Save for later')), findsOneWidget);
+          await run.stop(tester);
+        });
+
         testWidgets('a blocklisted title says so and offers Open page only', (
           tester,
         ) async {
