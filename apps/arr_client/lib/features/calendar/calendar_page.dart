@@ -14,6 +14,8 @@ import 'not_in_library_data.dart';
 import 'service_answer.dart';
 import 'today.dart';
 
+const pinnedFilterUpTo = 1.3;
+
 class CalendarPage<T> extends ConsumerWidget {
   const CalendarPage({
     required this.provider,
@@ -21,11 +23,17 @@ class CalendarPage<T> extends ConsumerWidget {
     required this.onHiddenChanged,
     required this.builder,
     this.leading = const [],
+    this.chips = const [],
+    this.controller,
     this.range,
     super.key,
   });
 
   final DateRange? range;
+
+  final List<Widget> chips;
+
+  final ScrollController? controller;
 
   final NotifierProvider<CalendarReadNotifier<T>, ServiceAnswers<T>?> provider;
 
@@ -75,15 +83,26 @@ class CalendarPage<T> extends ConsumerWidget {
           : const {},
     );
 
+    final filter = answers != null && (answers.length > 1 || chips.isNotEmpty)
+        ? _Filter(
+            services: answers.length > 1
+                ? [
+                    for (final answer in answers)
+                      (answer.instanceId, answer.name),
+                  ]
+                : const [],
+            chips: answers.isEmpty ? const [] : chips,
+            hidden: hidden,
+            onChanged: onHiddenChanged,
+          )
+        : null;
+    final pinned =
+        filter != null &&
+        chips.isNotEmpty &&
+        MediaQuery.textScalerOf(context).scale(14) / 14 <= pinnedFilterUpTo;
+
     final rows = <Widget>[
-      if (answers != null && answers.length > 1)
-        _Filter(
-          services: [
-            for (final answer in answers) (answer.instanceId, answer.name),
-          ],
-          hidden: hidden,
-          onChanged: onHiddenChanged,
-        ),
+      if (filter != null && !pinned) filter,
       ...leading,
       if (answers == null)
         loading
@@ -114,12 +133,13 @@ class CalendarPage<T> extends ConsumerWidget {
       ],
     ];
 
-    return RefreshIndicator(
+    final list = RefreshIndicator(
       onRefresh: () => Future.wait([
         ref.read(provider.notifier).reload(),
         if (withUnlisted) ref.read(notInLibraryProvider.notifier).reload(),
       ]),
       child: ListView.builder(
+        controller: controller,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
           bottom: 16 + MediaQuery.paddingOf(context).bottom,
@@ -128,6 +148,14 @@ class CalendarPage<T> extends ConsumerWidget {
         itemBuilder: (context, index) => rows[index],
       ),
     );
+    return pinned
+        ? Column(
+            children: [
+              filter,
+              Expanded(child: list),
+            ],
+          )
+        : list;
   }
 }
 
@@ -162,21 +190,19 @@ final class CalendarContent<T> {
 class _Filter extends StatelessWidget {
   const _Filter({
     required this.services,
+    required this.chips,
     required this.hidden,
     required this.onChanged,
   });
 
   final List<(String, String)> services;
+  final List<Widget> chips;
   final Set<String> hidden;
   final ValueChanged<Set<String>> onChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal: screenMargin(MediaQuery.sizeOf(context).width),
-      vertical: 4,
-    ),
-    child: Semantics(
+  Widget build(BuildContext context) {
+    final group = Semantics(
       container: true,
       label: AppLocalizations.of(context).calendarFilter,
       explicitChildNodes: true,
@@ -193,6 +219,20 @@ class _Filter extends StatelessWidget {
             ),
         ],
       ),
-    ),
-  );
+    );
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: screenMargin(MediaQuery.sizeOf(context).width),
+        vertical: 4,
+      ),
+      child: chips.isEmpty
+          ? group
+          : Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [...chips, if (services.isNotEmpty) group],
+            ),
+    );
+  }
 }
