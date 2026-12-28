@@ -29,7 +29,7 @@ class HomeExplore extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final readAt = choices.readAt;
     return Padding(
-      padding: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.only(top: SectionSpacing.betweenSections),
       child: Semantics(
         container: true,
         explicitChildNodes: true,
@@ -43,19 +43,13 @@ class HomeExplore extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      strings.exploreHeading,
-                      style: CinemaText.railHeading(context),
-                    ),
-                  ),
+                  SectionHeading(strings.exploreHeading),
                   Text(strings.exploreNote, style: CinemaText.reason(context)),
                   if (readAt != null) ReadStamp(readAt: readAt),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SectionSpacing.headingToContent),
             Padding(
               padding: EdgeInsetsDirectional.symmetric(
                 horizontal: pageMargin(context),

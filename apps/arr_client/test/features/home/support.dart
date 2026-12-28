@@ -547,6 +547,7 @@ class HomeHarness {
     WidgetTester tester, {
     double textScale = 1,
     bool trueBlack = false,
+    bool rtl = false,
     DisplayPreferences display = const DisplayPreferences(),
     DateTime Function()? clock,
     List<Override> overrides = const [],
@@ -566,12 +567,15 @@ class HomeHarness {
           darkTheme: ArrTheme.dark(trueBlack: trueBlack),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => DisplayFormatsScope(
-            preferences: display,
-            child: MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.linear(textScale)),
-              child: child!,
+          builder: (context, child) => Directionality(
+            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+            child: DisplayFormatsScope(
+              preferences: display,
+              child: MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(textScale)),
+                child: child!,
+              ),
             ),
           ),
           routerConfig: router,

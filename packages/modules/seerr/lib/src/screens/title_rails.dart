@@ -76,23 +76,6 @@ List<Widget> titleRails(
   ];
 }
 
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Text(
-      text,
-      maxLines: 3,
-      overflow: TextOverflow.ellipsis,
-      style: CinemaText.railHeading(context),
-    ),
-  );
-}
-
 class TitleRail extends ConsumerStatefulWidget {
   const TitleRail({
     required this.source,
@@ -311,7 +294,7 @@ class _RailNote extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Heading(heading),
+          SectionHeading(heading),
           const SizedBox(height: 4),
           Semantics(
             liveRegion: true,
@@ -363,7 +346,7 @@ class _RailSkeleton extends StatelessWidget {
           children: [
             Padding(
               padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
-              child: _Heading(heading),
+              child: SectionHeading(heading),
             ),
             const SizedBox(height: 8),
             Padding(

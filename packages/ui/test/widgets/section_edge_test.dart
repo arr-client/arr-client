@@ -110,6 +110,37 @@ void main() {
       handle.dispose();
     });
 
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      testWidgets('is a header in the rail heading style in $name', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            localizationsDelegates: uiLocalizationsDelegates,
+            supportedLocales: UiLocalizations.supportedLocales,
+            home: const Scaffold(body: SectionHeading('Health')),
+          ),
+        );
+        expect(
+          tester.getSemantics(find.text('Health')),
+          isSemantics(label: 'Health', isHeader: true),
+        );
+        final context = tester.element(find.text('Health'));
+        expect(
+          tester.widget<Text>(find.text('Health')).style,
+          CinemaText.railHeading(context),
+        );
+        expect(CinemaText.railHeading(context).color, isNotNull);
+        handle.dispose();
+      });
+    }
+
     testWidgets('a poster rail uses it for its title', (tester) async {
       await tester.pumpWidget(_page(_rail()));
       final heading = tester.widget<SectionHeading>(
@@ -135,6 +166,32 @@ void main() {
         poster.top - (heading.bottom > button.bottom ? heading : button).bottom,
         8,
       );
+    });
+
+    testWidgets('a very long heading stops at three lines with an ellipsis', (
+      tester,
+    ) async {
+      useScreenSize(tester, narrowWidth);
+      const long =
+          'Recently added to the library of every service on this phone '
+          'and also everything the other people on the server added '
+          'before this week and the weeks before that one as well';
+      await tester.pumpWidget(
+        testApp(
+          const SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [SectionHeading('Health'), SectionHeading(long)],
+            ),
+          ),
+          textScale: null,
+        ),
+      );
+      final one = tester.getSize(find.text('Health')).height;
+      final many = tester.getSize(find.text(long)).height;
+      expect(many, closeTo(3 * one, 0.5));
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(long));
+      expect(paragraph.didExceedMaxLines, isTrue);
     });
 
     for (var step = 0; step <= 8; step++) {

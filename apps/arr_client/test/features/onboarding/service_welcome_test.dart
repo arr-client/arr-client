@@ -830,6 +830,47 @@ void main() {
       await rig.stop(tester);
     });
 
+    for (final width in [360.0, 600.0]) {
+      for (final rtl in [false, true]) {
+        testWidgets('the skeleton rail starts at the page edge, 24 dp under '
+            'the button, at ${width.round()} dp '
+            '${rtl ? 'right to left' : 'left to right'}', (tester) async {
+          final gate = Completer<void>();
+          _seeds['Den TV'] = _plain(4);
+          _setups['Den TV'] = (library) => library.gate = gate;
+          final rig = await _open(
+            tester,
+            existing: ['Den TV'],
+            size: Size(width, 900),
+            rtl: rtl,
+          );
+          final id = await _idOf(rig, 'Den TV');
+          rig.router.go(serviceWelcomeLocation(id));
+          await tester.pumpAndSettle();
+
+          final skeleton = find.byWidgetPredicate(
+            (widget) => widget.runtimeType.toString() == '_SkeletonRail',
+          );
+          final rail = tester.getRect(skeleton);
+          final box = tester.getRect(
+            find
+                .descendant(of: skeleton, matching: find.byType(DecoratedBox))
+                .first,
+          );
+          final margin = width < 600 ? 16.0 : 24.0;
+          if (rtl) {
+            expect(width - box.right, margin);
+          } else {
+            expect(box.left, margin);
+          }
+          expect(box.top - rail.top, 24);
+          gate.complete();
+          await tester.pumpAndSettle();
+          await rig.stop(tester);
+        });
+      }
+    }
+
     testWidgets('the counts arrive when the read ends', (tester) async {
       final gate = Completer<void>();
       _seeds['Den TV'] = _plain(4);
