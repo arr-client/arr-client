@@ -519,7 +519,7 @@ void main() {
       tester,
     ) async {
       _seeds['Shows'] = _mixed();
-      final rig = await _open(tester, size: const Size(2000, 900));
+      final rig = await _open(tester, size: const Size(4000, 900));
 
       expect(find.text('Welcome'), findsOneWidget);
       await _chooseShows(tester);
@@ -987,7 +987,7 @@ void main() {
       final rig = await _open(
         tester,
         existing: ['Den TV'],
-        size: const Size(2000, 900),
+        size: const Size(4000, 900),
       );
       final id = await _idOf(rig, 'Den TV');
       rig.router.go(serviceWelcomeLocation(id));
@@ -1033,7 +1033,7 @@ void main() {
       final rig = await _open(
         tester,
         existing: ['Den TV'],
-        size: const Size(2000, 900),
+        size: const Size(4000, 900),
         artwork: false,
         overrides: [spy.override],
       );

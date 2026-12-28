@@ -599,6 +599,10 @@
     "description": "Spoken name of the See all button beside the heading of a rail of posters.",
     "placeholders": {"title": {"type": "String"}}
   },
+  "posterRailScrollLeft": "Scroll left",
+  "@posterRailScrollLeft": {"description": "Name of the arrow button at the left edge of a rail of posters, shown when a mouse is over the rail or the keyboard is in it."},
+  "posterRailScrollRight": "Scroll right",
+  "@posterRailScrollRight": {"description": "Name of the arrow button at the right edge of a rail of posters, shown when a mouse is over the rail or the keyboard is in it."},
   "posterCardPosition": "{index} of {count}",
   "@posterCardPosition": {
     "description": "Spoken place of a poster in its rail, said last.",
