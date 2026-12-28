@@ -36,7 +36,14 @@ extension Flows on AppHarness {
 
   Future<void> closeForm(String label) async {
     await tap(button(label));
-    await waitUntilGone(find.byKey(const ValueKey('address')));
+    final form = find.byKey(const ValueKey('address'));
+    final welcome = find.text(strings.serviceWelcomeOpenHome);
+    await waitUntil(
+      () => form.evaluate().isEmpty || welcome.evaluate().isNotEmpty,
+      reason: 'the form to close or the welcome to open',
+    );
+    if (welcome.evaluate().isNotEmpty) await back();
+    await waitUntilGone(form);
   }
 
   Future<void> addService(
