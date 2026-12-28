@@ -75,6 +75,7 @@ class MovieDetailScreen extends ConsumerWidget {
             child: StateScaffold<Movie>(
               state: state.movie,
               itemId: source.item,
+              skeleton: (_) => const TitleSkeleton(),
               onRetry: () => unawaited(refresh()),
               builder: (context, movie, {required isStale}) => _Content(
                 movie,

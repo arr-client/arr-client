@@ -48,6 +48,18 @@ double _gridPosterWidth(PosterSize size) => switch (size) {
 
 const _gridSpacing = 8.0;
 
+int _gridColumns(BuildContext context, double available, PosterSize size) {
+  final scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(
+    1.0,
+    1.5,
+  );
+  return math.max(
+    2,
+    (available + _gridSpacing) ~/
+        (_gridPosterWidth(size) * scale + _gridSpacing),
+  );
+}
+
 class LibraryViewBody extends ConsumerStatefulWidget {
   const LibraryViewBody({required this.kind, this.header, super.key});
 
@@ -189,8 +201,15 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
     final state = ref.watch(libraryProvider(widget.kind));
     final panes = ListDetail.of(context);
     final shown = _viewState(state);
+    final skeletonLayout = _skeletonLayout(state);
+    final skeletonDisplay = _rich && state.view != null
+        ? ref
+              .watch(libraryDisplayProvider(widget.kind))
+              .of(skeletonLayout, kind: widget.kind)
+        : const LibraryDisplay(shown: {LibraryDetail.title});
     final scaffold = StateScaffold<LibraryState>(
       state: shown,
+      skeleton: (_) => _skeleton(skeletonLayout, skeletonDisplay),
       onRetry: () => unawaited(_controller.refresh()),
       builder: (context, state, {required isStale}) => _content(state, panes),
     );
@@ -202,6 +221,49 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
         header,
         Expanded(child: scaffold),
       ],
+    );
+  }
+
+  LibraryLayout _skeletonLayout(LibraryState state) {
+    final layout = state.view?.layout;
+    if (layout == null) return LibraryLayout.grid;
+    return _rich || layout != LibraryLayout.overview
+        ? layout
+        : LibraryLayout.grid;
+  }
+
+  Widget _skeleton(LibraryLayout layout, LibraryDisplay display) {
+    if (layout != LibraryLayout.grid) {
+      return PosterListSkeleton(
+        itemExtent: LibraryListTile.height(
+          context,
+          kind: widget.kind,
+          display: display,
+        ),
+        posterWidth: LibraryListTile.posterWidth,
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final margin = screenMargin(constraints.maxWidth);
+        final available = constraints.maxWidth - 2 * margin;
+        final columns = _gridColumns(context, available, display.posterSize);
+        final width = (available - (columns - 1) * _gridSpacing) / columns;
+        return PosterGridSkeleton(
+          columns: columns,
+          posterWidth: width,
+          extent: LibraryGridTile.height(
+            context,
+            width,
+            showsInstance: false,
+            kind: widget.kind,
+            display: display,
+          ),
+          padding: EdgeInsets.fromLTRB(margin, 4, margin, margin),
+          crossSpacing: _gridSpacing,
+          mainSpacing: _gridSpacing * 2,
+        );
+      },
     );
   }
 
@@ -726,15 +788,7 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
       builder: (context, constraints) {
         final margin = screenMargin(constraints.crossAxisExtent);
         final available = constraints.crossAxisExtent - 2 * margin;
-        final scale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(
-          1.0,
-          1.5,
-        );
-        final columns = math.max(
-          2,
-          (available + _gridSpacing) ~/
-              (_gridPosterWidth(display.posterSize) * scale + _gridSpacing),
-        );
+        final columns = _gridColumns(context, available, display.posterSize);
         final width = (available - (columns - 1) * _gridSpacing) / columns;
         return SliverPadding(
           padding: EdgeInsets.fromLTRB(margin, 4, margin, margin),
