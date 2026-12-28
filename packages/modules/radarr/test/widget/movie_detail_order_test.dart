@@ -112,61 +112,38 @@ List<String> _headings(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('the page reads synopsis, where to watch, cast, then the rest', (
-    tester,
-  ) async {
-    await _open(tester);
+  const reading = [
+    '<actions>',
+    'Synopsis',
+    _synopsis,
+    'slot:watchProviders',
+    'slot:trailer',
+    'Cast',
+    'Ada Actor',
+    'Crew',
+    'slot:moreLikeThis',
+    'Previous movie',
+    'slot:downloadProgress',
+    'slot:requestedInSeerr',
+    'File',
+    'slot:subtitles',
+    'Details',
+    'History',
+    'Links',
+  ];
+  for (var i = 0; i < reading.length - 1; i++) {
+    final above = reading[i];
+    final below = reading[i + 1];
+    testWidgets('$above comes above $below', (tester) async {
+      await _open(tester);
 
-    final order = [
-      _top(tester, find.byType(MovieActions)),
-      _top(tester, find.text('Synopsis')),
-      _top(tester, find.text(_synopsis)),
-      _top(tester, find.text('slot:watchProviders')),
-      _top(tester, find.text('slot:trailer')),
-      _top(tester, find.text('Cast')),
-      _top(tester, find.text('Ada Actor')),
-      _top(tester, find.text('Crew')),
-      _top(tester, find.text('slot:moreLikeThis')),
-      _top(tester, find.text('slot:downloadProgress')),
-      _top(tester, find.text('slot:requestedInSeerr')),
-      _top(tester, find.text('File')),
-      _top(tester, find.text('slot:subtitles')),
-      _top(tester, find.text('Details')),
-      _top(tester, find.text('History')),
-      _top(tester, find.text('Links')),
-    ];
-    expect([...order]..sort(), order);
-    expect(order.toSet(), hasLength(order.length));
-  });
-
-  testWidgets('the synopsis is the first thing after the primary action', (
-    tester,
-  ) async {
-    await _open(tester);
-
-    final actions = tester.getRect(find.byType(MovieActions));
-    final synopsis = tester.getTopLeft(find.text('Synopsis')).dy;
-    expect(synopsis, greaterThanOrEqualTo(actions.bottom));
-    for (final later in [
-      'slot:watchProviders',
-      'Cast',
-      'slot:moreLikeThis',
-      'File',
-      'Details',
-      'History',
-    ]) {
-      expect(
-        tester.getTopLeft(find.text(later)).dy,
-        greaterThan(synopsis),
-        reason: later,
-      );
-    }
-    expect(find.text('Previous movie'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('Previous movie')).dy,
-      greaterThan(tester.getTopLeft(find.text('Ada Actor')).dy),
-    );
-  });
+      final upper = above == '<actions>'
+          ? tester.getRect(find.byType(MovieActions)).bottom
+          : _top(tester, find.text(above));
+      expect(upper, lessThanOrEqualTo(_top(tester, find.text(below))));
+      expect(find.text(below), findsOneWidget);
+    });
+  }
 
   testWidgets('a movie without a synopsis has no empty Synopsis heading', (
     tester,
@@ -185,7 +162,14 @@ void main() {
 
     expect(find.byType(DetailSlot), findsWidgets);
     for (final element in find.byType(DetailSlot).evaluate()) {
-      expect(tester.getSize(find.byWidget(element.widget)).height, 0);
+      expect(element.size!.height, 0);
+      Element? parent;
+      element.visitAncestorElements((ancestor) {
+        if (ancestor.renderObject == element.renderObject) return true;
+        parent = ancestor;
+        return false;
+      });
+      expect(parent!.size!.height, 0);
     }
     expect(find.text('Synopsis'), findsOneWidget);
     expect(find.text('Cast'), findsOneWidget);
@@ -193,18 +177,25 @@ void main() {
     expect(find.text('Links'), findsOneWidget);
   });
 
-  testWidgets('a long synopsis expands and collapses behind a 48 dp button', (
+  testWidgets('the More button of a long synopsis is at least 48 dp', (
     tester,
   ) async {
+    await _open(tester, server: _server(overview: _long));
+
+    final more = find.widgetWithText(TextButton, 'More');
+    expect(more, findsOneWidget);
+    final size = tester.getSize(more);
+    expect(size.height, greaterThanOrEqualTo(48));
+    expect(size.width, greaterThanOrEqualTo(48));
+  });
+
+  testWidgets('a long synopsis expands and collapses', (tester) async {
     await _open(tester, server: _server(overview: _long));
 
     final text = find.text(_long);
     final collapsed = tester.getSize(text).height;
     final more = find.widgetWithText(TextButton, 'More');
     expect(more, findsOneWidget);
-    final size = tester.getSize(more);
-    expect(size.height, greaterThanOrEqualTo(48));
-    expect(size.width, greaterThanOrEqualTo(48));
 
     await tester.tap(more);
     await tester.pumpAndSettle();

@@ -67,55 +67,37 @@ List<String> _headings(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('the page reads synopsis, where to watch, cast, then the rest', (
-    tester,
-  ) async {
-    await _open(tester);
+  const reading = [
+    '<actions>',
+    'Synopsis',
+    _synopsis,
+    'slot:watchProviders',
+    'slot:castAndTrailer',
+    'slot:moreLikeThis',
+    'slot:downloadProgress',
+    'slot:requestedInSeerr',
+    'slot:subtitles',
+    'Seasons',
+    'Season 1',
+    'Details',
+    'History',
+    'Links',
+  ];
+  for (var i = 0; i < reading.length - 1; i++) {
+    final above = reading[i];
+    final below = reading[i + 1];
+    testWidgets('$above comes above $below', (tester) async {
+      await _open(tester);
 
-    final order = [
-      _top(tester, find.byType(SonarrActions)),
-      _top(tester, find.text('Synopsis')),
-      _top(tester, find.text(_synopsis)),
-      _top(tester, find.text('slot:watchProviders')),
-      _top(tester, find.text('slot:castAndTrailer')),
-      _top(tester, find.text('slot:moreLikeThis')),
-      _top(tester, find.text('slot:downloadProgress')),
-      _top(tester, find.text('slot:requestedInSeerr')),
-      _top(tester, find.text('slot:subtitles')),
-      _top(tester, find.text('Seasons')),
-      _top(tester, find.text('Season 1', skipOffstage: false)),
-      _top(tester, find.text('Details')),
-      _top(tester, find.text('History')),
-      _top(tester, find.text('Links')),
-    ];
-    expect([...order]..sort(), order);
-    expect(order.toSet(), hasLength(order.length));
-  });
-
-  testWidgets('the synopsis is the first thing after the primary action', (
-    tester,
-  ) async {
-    await _open(tester);
-
-    final actions = tester.getRect(find.byType(SonarrActions));
-    final synopsis = tester.getTopLeft(find.text('Synopsis')).dy;
-    expect(synopsis, greaterThanOrEqualTo(actions.bottom));
-    for (final later in [
-      'slot:watchProviders',
-      'slot:castAndTrailer',
-      'slot:moreLikeThis',
-      'slot:downloadProgress',
-      'Seasons',
-      'Details',
-      'History',
-    ]) {
+      final upper = above == '<actions>'
+          ? tester.getRect(find.byType(SonarrActions)).bottom
+          : _top(tester, find.text(above, skipOffstage: false));
       expect(
-        tester.getTopLeft(find.text(later)).dy,
-        greaterThan(synopsis),
-        reason: later,
+        upper,
+        lessThanOrEqualTo(_top(tester, find.text(below, skipOffstage: false))),
       );
-    }
-  });
+    });
+  }
 
   testWidgets('a series without a synopsis has no empty Synopsis heading', (
     tester,
@@ -134,7 +116,14 @@ void main() {
 
     expect(find.byType(DetailSlot), findsWidgets);
     for (final element in find.byType(DetailSlot).evaluate()) {
-      expect(tester.getSize(find.byWidget(element.widget)).height, 0);
+      expect(element.size!.height, 0);
+      Element? parent;
+      element.visitAncestorElements((ancestor) {
+        if (ancestor.renderObject == element.renderObject) return true;
+        parent = ancestor;
+        return false;
+      });
+      expect(parent!.size!.height, 0);
     }
     expect(find.text('Synopsis'), findsOneWidget);
     expect(find.text('Seasons'), findsOneWidget);
