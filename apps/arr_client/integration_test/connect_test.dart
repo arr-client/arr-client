@@ -59,7 +59,7 @@ void main() {
     expect(series, findsNothing);
 
     await app.goTo(strings.navActivity);
-    await app.waitFor(find.textContaining('50%'));
+    await app.waitFor(app.barAt(0.5));
     expect(find.textContaining('qBittorrent'), findsNothing);
 
     await app.openServices();
@@ -92,7 +92,7 @@ void main() {
     await app.waitFor(find.text('Example Movie'));
     expect(series, findsNothing);
     await app.goTo(strings.navActivity);
-    await app.waitFor(find.textContaining('50%'));
+    await app.waitFor(app.barAt(0.5));
     await app.openServices();
     expect(find.text(sonarr.address), findsOneWidget);
     expect(sonarr.requests, hasLength(sent));
