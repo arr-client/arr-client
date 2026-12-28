@@ -263,6 +263,10 @@ final class InstanceRegistry {
         final profileId? => _preferences.booksLayoutScope(profileId),
         null => null,
       },
+      savedTitles: switch (_activation?.profileId) {
+        final profileId? => _preferences.savedTitlesScope(profileId),
+        null => null,
+      },
       watchRegion: switch (_activation?.profileId) {
         final profileId? => _preferences.watchRegionScope(profileId),
         null => null,
