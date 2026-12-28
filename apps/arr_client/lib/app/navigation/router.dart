@@ -11,6 +11,8 @@ import '../../features/discover/discover_page.dart';
 import '../../features/discover/music_genre_page.dart';
 import '../../features/discover/series_discover_data.dart';
 import '../../features/discover/series_facet_page.dart';
+import '../../features/home/explore_data.dart';
+import '../../features/home/explore_page.dart';
 import '../../features/home/service_page.dart';
 import '../../features/import_existing/import_screen.dart';
 import '../../features/import_lists/import_lists_screen.dart';
@@ -202,6 +204,22 @@ GoRouter createRouter(ModuleRegistry modules) {
           calendarTab: CalendarTab.values
               .asNameMap()[state.uri.queryParameters['tab']],
         ),
+      ),
+      GoRoute(
+        path: explorePath,
+        builder: (context, state) {
+          final genre = state.uri.queryParameters['genre'];
+          final length = ExploreLength.values
+              .asNameMap()[state.uri.queryParameters['length']];
+          return ExplorePage(
+            key: ValueKey(state.uri.toString()),
+            choice: genre != null
+                ? ExploreChoice.genre(genre)
+                : length != null
+                ? ExploreChoice.lengthOf(length)
+                : null,
+          );
+        },
       ),
       GoRoute(
         path: searchLocation,

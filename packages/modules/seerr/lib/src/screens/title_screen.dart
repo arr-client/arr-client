@@ -13,6 +13,7 @@ import 'labels.dart';
 import 'manage/manage_rules.dart';
 import 'request_look.dart';
 import 'request_rules.dart';
+import 'save_for_later.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_controller.dart';
@@ -162,6 +163,7 @@ class _Title extends ConsumerWidget {
               ),
             ),
           ],
+          SaveForLater(source: source, title: title),
           ..._variant(context, offer, is4k: false),
           if (offer4k != null) ..._variant(context, offer4k, is4k: true),
           SeasonsSection(
