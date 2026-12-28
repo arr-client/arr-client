@@ -699,7 +699,9 @@ extension on AppHarness {
     await goTo(strings.navMore);
     await goTo(strings.navMore);
     await tap(find.widgetWithText(ListTile, strings.moreSettings));
-    await tap(find.widgetWithText(ListTile, strings.notificationSettings));
+    final row = find.widgetWithText(ListTile, strings.notificationSettings);
+    await reveal(row);
+    await tap(row);
     await waitFor(find.text(strings.deliveryTitle));
   }
 
