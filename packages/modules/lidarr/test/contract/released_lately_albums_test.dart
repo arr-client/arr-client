@@ -46,11 +46,10 @@ void main() {
         (harness.library as UnmonitoredAlbums).unmonitoredAlbums(),
       );
 
-      expect({for (final album in albums) album.albumType}, {
-        'Album',
-        'EP',
-        'Single',
-      });
+      expect(
+        {for (final album in albums) album.albumType},
+        {'Album', 'EP', 'Single'},
+      );
     });
   });
 }

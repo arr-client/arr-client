@@ -8,7 +8,6 @@ import 'package:arr_client/features/discover/music_discover_parts.dart';
 import 'package:arr_client/features/discover/music_more_rail.dart';
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart' show DecorationImage, ResizeImage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -586,11 +585,7 @@ void main() {
   testWidgets('a genre tile is a mosaic of the covers of its three newest '
       'artists', (tester) async {
     final spy = ArtworkSpy();
-    final opened = await openMusicDiscover(
-      tester,
-      spy: spy,
-      seed: seedRock,
-    );
+    final opened = await openMusicDiscover(tester, spy: spy, seed: seedRock);
 
     final rock = find.ancestor(
       of: find.text('Rock'),
