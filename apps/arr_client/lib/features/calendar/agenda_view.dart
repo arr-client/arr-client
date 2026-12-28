@@ -52,7 +52,9 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
   final _controller = ScrollController();
   final _nowKey = GlobalKey();
   final _dayKey = GlobalKey();
+  final _noteKey = GlobalKey();
 
+  var _noteShown = false;
   var _tonight = false;
   var _opened = false;
   var _moved = false;
@@ -79,7 +81,6 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
     setState(() {
       _tonight = value;
       _moved = false;
-      _wantedDay = null;
     });
     _reveal(_nowKey);
   }
@@ -92,12 +93,18 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
     _reveal(_dayKey);
   }
 
-  bool _isShown(GlobalKey key) =>
-      identical(key, _nowKey) ? _nowShown : _dayShown;
+  bool _isShown(GlobalKey key) => identical(key, _nowKey)
+      ? _nowShown
+      : identical(key, _noteKey)
+      ? _noteShown
+      : _dayShown;
 
-  void _reveal(GlobalKey key, [int step = 0]) {
+  void _reveal(GlobalKey first, [int step = 0]) {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_controller.hasClients) return;
+      final key = identical(first, _nowKey) && !_nowShown && _noteShown
+          ? _noteKey
+          : first;
       final target = key.currentContext;
       if (target != null) {
         _align(target, identical(key, _nowKey) ? _nowAlignment : 0);
@@ -117,7 +124,7 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
           ),
         );
       }
-      _reveal(key, step + 1);
+      _reveal(first, step + 1);
     });
     SchedulerBinding.instance.ensureVisualUpdate();
   }
@@ -180,6 +187,7 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
                   ...content.unlisted.keys,
                 }.toList()..sort());
           _nowShown = false;
+          _noteShown = false;
           _dayShown = false;
           final rows = <Widget>[];
           for (final day in listed) {
@@ -323,8 +331,12 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
       ...byDay.keys,
       ...content.unlisted.keys,
     ]);
+    _noteShown = true;
     return [
-      CalendarNote(strings.calendarNothingTonight),
+      KeyedSubtree(
+        key: _noteKey,
+        child: CalendarNote(strings.calendarNothingTonight),
+      ),
       if (next != null)
         Padding(
           padding: EdgeInsets.symmetric(
@@ -335,7 +347,10 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
             child: OutlinedButton(
               onPressed: () => _showDay(next),
               child: Text(
-                strings.calendarTonightNextDay(formatDay(context, next)),
+                strings.calendarTonightNextDay(formatMediumDay(context, next)),
+                semanticsLabel: strings.calendarTonightNextDay(
+                  formatDay(context, next),
+                ),
               ),
             ),
           ),

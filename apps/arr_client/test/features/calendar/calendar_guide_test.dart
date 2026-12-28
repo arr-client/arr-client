@@ -675,10 +675,7 @@ void main() {
 
       expect(find.text('Nothing on tonight'), findsOneWidget);
       expect(titles(tester), isEmpty);
-      final next = find.widgetWithText(
-        OutlinedButton,
-        'Show Friday, November 27, 2026',
-      );
+      final next = find.widgetWithText(OutlinedButton, 'Show Fri, Nov 27');
       expect(next, findsOneWidget);
 
       await tester.tap(next);
@@ -711,9 +708,7 @@ void main() {
 
       await tester.tap(_tonight);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.widgetWithText(OutlinedButton, 'Show Friday, November 27, 2026'),
-      );
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Show Fri, Nov 27'));
       await tester.pumpAndSettle();
 
       expect(inView(tester, find.text('Day after 0')), isTrue);
@@ -730,7 +725,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Nothing on tonight'), findsOneWidget);
-      expect(find.textContaining('Show Friday'), findsNothing);
+      expect(find.textContaining('Show Fri'), findsNothing);
       expect(find.textContaining('Nothing is coming'), findsNothing);
       expect(find.byType(OutlinedButton), findsOneWidget);
       await calendar.stop(tester);

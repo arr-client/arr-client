@@ -15,6 +15,8 @@ What was built, and where the issue's criteria were relaxed because the data doe
 - On open, on a change of the service filter and on a tap of Tonight the list scrolls so the Now line, with the next item under it, is on screen. It does not scroll again when the clock moves or the list is read again, and it never takes over once the person has scrolled: if data arrives late, a list the person already moved stays where they left it. A filter change or a tap on Tonight is an explicit act and scrolls again.
 - The filter row is pinned above the list in the agenda up to 1.3 times text, so Tonight stays reachable after the list has scrolled to what is next. At larger text it scrolls with the list, because pinned chips would take half of a 320 dp screen.
 
+- The "Show <day>" button uses the short date ("Fri, Nov 27") and reads the full date to a screen reader. With the full date the button was 360 dp tall at 3.0 text on a 320 by 640 screen and, with the 240 dp message above it, did not fit the 536 dp of list under the app bar. After a Tonight tap with nothing on, the message is scrolled to the top of the list, and at every text size from 1.0 to 3.0 the message and the button are in view without scrolling.
+
 Relaxed or not done:
 
 - The TalkBack wording "Next, 22:00, ..." is not built. Prefixing the label of a list tile would mean replacing its merged semantics. The reader hears the aired items, "Now, 9:05 PM", then the next items in that order.
