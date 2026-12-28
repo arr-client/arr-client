@@ -29,6 +29,7 @@ class PosterCard extends StatefulWidget {
     this.reason,
     this.spokenReason,
     this.chip,
+    this.corner,
     this.rating,
     this.onTap,
     this.onLongPress,
@@ -59,6 +60,8 @@ class PosterCard extends StatefulWidget {
   final String? spokenReason;
 
   final PosterChip? chip;
+
+  final Widget? corner;
 
   final double? rating;
 
@@ -263,6 +266,8 @@ class _PosterCardState extends State<PosterCard> {
                             start: 4,
                             child: _Rating(rating: rating, limit: width - 8),
                           ),
+                        if (card.corner case final corner? when badge == null)
+                          PositionedDirectional(top: 4, end: 4, child: corner),
                         if (badge != null)
                           PositionedDirectional(
                             top: 4,
