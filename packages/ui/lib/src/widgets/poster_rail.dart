@@ -277,9 +277,8 @@ class _PosterRailState extends State<PosterRail> {
                     FocusTraversalGroup(
                       policy: _policy,
                       child: ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(context).copyWith(
-                          dragDevices: PosterRail.dragDevices,
-                        ),
+                        behavior: ScrollConfiguration.of(context)
+                            .copyWith(dragDevices: PosterRail.dragDevices),
                         child: NotificationListener<ScrollMetricsNotification>(
                           onNotification: (note) => _read(note.metrics),
                           child: NotificationListener<ScrollNotification>(
