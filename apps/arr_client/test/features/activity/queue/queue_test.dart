@@ -94,10 +94,7 @@ void main() {
     expect(find.text('A film'), findsOneWidget);
     expect(find.text('Ready in 5 min'), findsOneWidget);
     expect(find.text('An episode'), findsOneWidget);
-    expect(
-      find.text('Needs a look: No files found are eligible for import'),
-      findsOneWidget,
-    );
+    expect(find.text('Needs a choice from you'), findsOneWidget);
     for (final text in [
       'Downloading',
       '50% · 1.5 GiB left · 5 min remaining',
@@ -182,10 +179,7 @@ void main() {
 
     await open(tester);
 
-    expect(
-      find.text('Needs a look: The download is stalled with no connections'),
-      findsOneWidget,
-    );
+    expect(find.text('Taking longer than usual'), findsOneWidget);
     expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
     expect(find.text('Ready in 5 min'), findsOneWidget);
     expect(find.text('Warning · Download client warning'), findsNothing);
@@ -898,17 +892,10 @@ void main() {
 
     await open(tester);
 
-    expect(
-      find.text('Needs a look: Unable to parse episodes from title'),
-      findsOneWidget,
-    );
-    expect(find.text('Needs a look: Failed'), findsOneWidget);
-    expect(
-      find.text('Needs a look: Download client unavailable'),
-      findsOneWidget,
-    );
+    expect(find.text('Taking longer than usual'), findsNWidgets(2));
+    expect(find.text('That copy did not download'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Waiting as a fallback'),
+      find.text('Waiting in line'),
       100,
       scrollable: find
           .descendant(
@@ -917,7 +904,7 @@ void main() {
           )
           .first,
     );
-    expect(find.text('Waiting as a fallback'), findsOneWidget);
+    expect(find.text('Waiting in line'), findsOneWidget);
     await app.stop(tester);
   });
 
@@ -950,10 +937,7 @@ void main() {
           )
           .first,
     );
-    expect(
-      find.text('Needs a look: The download is stalled with no connections'),
-      findsOneWidget,
-    );
+    expect(find.text('Taking longer than usual'), findsOneWidget);
     await expectAccessibleThroughout(tester);
 
     await tester.tap(find.text('Stalled'));
