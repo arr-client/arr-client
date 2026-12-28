@@ -138,6 +138,9 @@ List<List<MediaImage>> genreCovers(Iterable<Artist> artists, String genre) {
   return [for (final artist in of.take(genreCoverCount)) _coverOf(artist)];
 }
 
+int _dayNumber(DateTime instant) =>
+    instant.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+
 MoreAlbums releasedLately(
   Iterable<Album> albums,
   Iterable<Artist> artists,
@@ -156,10 +159,7 @@ MoreAlbums releasedLately(
         !followed.contains(parent)) {
       continue;
     }
-    final utc = release.toUtc();
-    final age = today
-        .difference(DateTime.utc(utc.year, utc.month, utc.day))
-        .inDays;
+    final age = _dayNumber(today) - _dayNumber(release);
     if (age < 0 || age > latelyDays) continue;
     if (!seen.add(album.ref.remoteId)) continue;
     fresh.add((album, age));

@@ -340,6 +340,58 @@ void main() {
       );
     });
 
+    for (final type in [
+      MediaImageType.banner,
+      MediaImageType.fanart,
+      MediaImageType.clearlogo,
+      MediaImageType.screenshot,
+      MediaImageType.other,
+    ]) {
+      test('skip an artist whose only image is a ${type.name}', () {
+        final artist = singer(
+          'm',
+          1,
+          'Wide',
+          genres: ['Rock'],
+          images: [
+            MediaImage(
+              type: type,
+              remoteUrl: Uri.parse('https://images.invalid/x.jpg'),
+            ),
+          ],
+        );
+
+        expect(genreCovers([artist], 'Rock'), isEmpty);
+      });
+    }
+
+    for (final type in [
+      MediaImageType.poster,
+      MediaImageType.cover,
+      MediaImageType.headshot,
+    ]) {
+      test('keep an artist with a ${type.name}', () {
+        final artist = singer(
+          'm',
+          1,
+          'Tall',
+          genres: ['Rock'],
+          images: [
+            MediaImage(
+              type: MediaImageType.fanart,
+              remoteUrl: Uri.parse('https://images.invalid/f.jpg'),
+            ),
+            MediaImage(
+              type: type,
+              remoteUrl: Uri.parse('https://images.invalid/x.jpg'),
+            ),
+          ],
+        );
+
+        expect(genreCovers([artist], 'Rock'), hasLength(1));
+      });
+    }
+
     test('are none when no artist has a picture', () {
       expect(
         genreCovers([
@@ -391,6 +443,79 @@ void main() {
       find.descendant(of: _rail, matching: find.text('Not monitored')),
       findsNWidgets(2),
     );
+    await finishMusic(tester, opened);
+  });
+
+  testWidgets('the rows read Coming soon, New for you, Released lately, then '
+      'the genres', (tester) async {
+    final opened = await openMusicDiscover(
+      tester,
+      seed: (opened) {
+        _seed(opened);
+        opened.home
+          ..imported(
+            'Music',
+            'Artist - Fresh Import',
+            DateTime(2026, 11, 24, 18),
+            id: 201,
+          )
+          ..premiere(
+            'Music',
+            'Band - Next One',
+            DateTime(2026, 11, 27),
+            id: 301,
+            kind: CalendarDateKind.releaseDate,
+            state: ItemState.unreleased,
+          );
+      },
+    );
+
+    final order = [
+      for (final title in [
+        'Coming soon',
+        'New for you',
+        'Released lately',
+        'By genre',
+        'More from artists you follow',
+      ])
+        tester.getTopLeft(find.text(title)).dy,
+    ];
+    expect(order, [...order]..sort());
+    expect(order.toSet(), hasLength(5));
+    await finishMusic(tester, opened);
+  });
+
+  testWidgets('while the artists load the albums row shows no skeleton of '
+      'its own', (tester) async {
+    final hold = Completer<void>();
+    final opened = await openMusicDiscover(tester, seed: _seed);
+    opened.library.gate = hold;
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discover music').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(MusicSkeleton), findsNWidgets(2));
+    expect(_heading, findsNothing);
+    hold.complete();
+    await tester.pumpAndSettle();
+    expect(_heading, findsOneWidget);
+    await finishMusic(tester, opened);
+  });
+
+  testWidgets('when the artists cannot be read the albums row is not there', (
+    tester,
+  ) async {
+    final opened = await openMusicDiscover(
+      tester,
+      seed: (opened) {
+        _seed(opened);
+        opened.library.failure = const Unreachable();
+      },
+    );
+
+    expect(_heading, findsNothing);
     await finishMusic(tester, opened);
   });
 
@@ -763,6 +888,41 @@ void main() {
             in find
                 .textContaining('Extremely Long', skipOffstage: false)
                 .evaluate()) {
+          final paragraph = element.renderObject! as RenderParagraph;
+          expect(paragraph.didExceedMaxLines, isFalse);
+        }
+      }
+      await expectAccessibleThroughout(tester, scrollable: _scrollable());
+      semantics.dispose();
+      await finishMusic(tester, opened);
+    });
+
+    testWidgets('the empty page and its Search button fit 320 dp from 100% to '
+        '300% text and are accessible, $name', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final semantics = tester.ensureSemantics();
+      final opened = await openMusicDiscover(
+        tester,
+        size: const Size(320, 3600),
+        trueBlack: black,
+      );
+
+      for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(tester.takeException(), isNull);
+        expectTextFits(find.text('Search'));
+        expectTextFits(find.textContaining('Nothing to discover yet'));
+        final button = find.widgetWithText(FilledButton, 'Search');
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+        expect(tester.getSize(button).width, lessThanOrEqualTo(320));
+        for (final element in find.text('Search').evaluate()) {
           final paragraph = element.renderObject! as RenderParagraph;
           expect(paragraph.didExceedMaxLines, isFalse);
         }
