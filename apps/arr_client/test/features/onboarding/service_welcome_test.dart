@@ -8,6 +8,7 @@ import 'package:arr_client/app/navigation/destinations.dart';
 import 'package:arr_client/app/navigation/locations.dart';
 import 'package:arr_client/app/navigation/router.dart';
 import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/features/home/service_mark.dart';
 import 'package:arr_client/features/onboarding/service_choices.dart';
 import 'package:arr_client/features/onboarding/service_welcome_data.dart';
 import 'package:arr_client/features/onboarding/service_welcome_screen.dart';
@@ -42,10 +43,11 @@ Series _show(
   String title, {
   ItemState state = ItemState.downloaded,
   bool art = false,
+  String? sortTitle,
 }) => Series(
   ref: ItemRef(instanceId: instance, kind: MediaKind.series, remoteId: id),
   title: title,
-  sortTitle: title,
+  sortTitle: sortTitle ?? title,
   monitored: true,
   state: state,
   images: art
@@ -182,6 +184,7 @@ Future<_Rig> _open(
   bool dark = false,
   bool trueBlack = false,
   bool artwork = true,
+  bool rtl = false,
   List<Override> overrides = const [],
   List<String> existing = const [],
   String? location,
@@ -216,10 +219,13 @@ Future<_Rig> _open(
         darkTheme: ArrTheme.dark(trueBlack: trueBlack),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+        builder: (context, child) => Directionality(
+          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
         ),
         routerConfig: router,
       ),
@@ -250,6 +256,7 @@ Future<_Rig> _openWelcome(
   bool dark = false,
   bool trueBlack = false,
   bool artwork = true,
+  bool rtl = false,
   List<Override> overrides = const [],
 }) async {
   final rig = await _open(
@@ -260,6 +267,7 @@ Future<_Rig> _openWelcome(
     dark: dark,
     trueBlack: trueBlack,
     artwork: artwork,
+    rtl: rtl,
     overrides: overrides,
     existing: [name],
   );
@@ -365,6 +373,32 @@ void main() {
         ['Zulu 11', 'Zulu 12', 'Zulu 13', 'Zulu 14'],
       );
       expect(posters.last.title, 'Alpha 08');
+    });
+
+    test('posters follow the sort title without regard to case, not the '
+        'order they arrive in', () {
+      final items = [
+        _show('a', 1, 'alpha', sortTitle: 'Banana'),
+        _show('a', 2, 'Zed', sortTitle: 'apple'),
+        _show('a', 3, 'Mango', sortTitle: 'cherry'),
+      ];
+      expect(
+        [for (final item in welcomePosters(items)) item.title],
+        ['Zed', 'alpha', 'Mango'],
+      );
+    });
+
+    test('artwork first keeps the sort title order inside each group', () {
+      final items = [
+        _show('a', 1, 'plain one', sortTitle: 'Delta'),
+        _show('a', 2, 'art one', sortTitle: 'echo', art: true),
+        _show('a', 3, 'plain two', sortTitle: 'alpha'),
+        _show('a', 4, 'art two', sortTitle: 'Bravo', art: true),
+      ];
+      expect(
+        [for (final item in welcomePosters(items)) item.title],
+        ['art two', 'art one', 'plain two', 'plain one'],
+      );
     });
 
     test(
@@ -656,6 +690,110 @@ void main() {
       expect(_welcome(), findsNothing);
       expect(find.text('Add service'), findsNothing);
       expect(rig.path, '/');
+      await rig.stop(tester);
+    });
+  });
+
+  group('another service of the same kind', () {
+    testWidgets('that failed to read does not touch the new one counts or '
+        'posters', (tester) async {
+      _seeds['Den TV'] = _plain(5);
+      _setups['Den TV'] = (library) => library.failure = const Unreachable();
+      _seeds['Attic TV'] = _plain(9, onTheWay: 2);
+      final rig = await _open(
+        tester,
+        existing: ['Den TV'],
+        size: const Size(2000, 900),
+      );
+
+      unawaited(rig.router.push<void>(addInstanceLocation));
+      await tester.pumpAndSettle();
+      await _chooseShows(tester);
+      await _fillAndAdd(tester, name: 'Attic TV');
+
+      expect(_welcome(), findsOneWidget);
+      expect(find.text('9 series, 2 on the way'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.textContaining('could not be read'), findsNothing);
+      final attic = await _idOf(rig, 'Attic TV');
+      final keys = [
+        for (final card in tester.widgetList<PosterCard>(_cards()))
+          (card.key! as ValueKey<(String, ItemRef)>).value.$2.instanceId,
+      ];
+      expect(keys, hasLength(9));
+      expect(keys.toSet(), {attic});
+      await rig.stop(tester);
+    });
+
+    testWidgets('that is still reading does not make the new one read', (
+      tester,
+    ) async {
+      _seeds['Den TV'] = _plain(5);
+      final gate = Completer<void>();
+      _setups['Den TV'] = (library) => library.gate = gate;
+      _seeds['Attic TV'] = _plain(4);
+      final rig = await _open(
+        tester,
+        existing: ['Den TV'],
+        size: const Size(2000, 900),
+      );
+
+      unawaited(rig.router.push<void>(addInstanceLocation));
+      await tester.pumpAndSettle();
+      await _chooseShows(tester);
+      await _fillAndAdd(tester, name: 'Attic TV');
+
+      expect(find.text('4 series'), findsOneWidget);
+      expect(_titles(tester), hasLength(4));
+      gate.complete();
+      await rig.stop(tester);
+    });
+  });
+
+  group('every way in', () {
+    testWidgets('the Settings services list Add service shows the welcome', (
+      tester,
+    ) async {
+      _seeds['Attic TV'] = _plain(6);
+      final rig = await _open(tester, existing: ['Den TV']);
+      rig.router.go(moreLocation(MoreEntry.services));
+      await tester.pumpAndSettle();
+
+      await _press(tester, find.text('Add service'));
+      await _chooseShows(tester);
+      await _fillAndAdd(tester, name: 'Attic TV');
+
+      expect(_welcome(), findsOneWidget);
+      expect(find.text('6 series'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(_welcome(), findsNothing);
+      expect(find.text('Add service'), findsOneWidget);
+      expect(rig.path, moreLocation(MoreEntry.services));
+      await rig.stop(tester);
+    });
+
+    testWidgets('the service picker shows the welcome', (tester) async {
+      _seeds['Shows'] = _plain(2);
+      final rig = await _open(tester);
+      unawaited(rig.router.push<void>(addInstanceLocation));
+      await tester.pumpAndSettle();
+      await _chooseShows(tester);
+      await _fillAndAdd(tester);
+
+      expect(_welcome(), findsOneWidget);
+      expect(find.text('2 series'), findsOneWidget);
+      await rig.stop(tester);
+    });
+
+    testWidgets('the empty Home shows the welcome', (tester) async {
+      _seeds['Shows'] = _plain(2);
+      final rig = await _open(tester);
+      await _chooseShows(tester);
+      await _fillAndAdd(tester);
+
+      expect(_welcome(), findsOneWidget);
+      expect(find.text('2 series'), findsOneWidget);
       await rig.stop(tester);
     });
   });
@@ -996,6 +1134,80 @@ void main() {
         }
       });
     }
+
+    for (final (theme, dark, black) in [
+      ('light', false, false),
+      ('dark', true, false),
+      ('true black', true, true),
+    ]) {
+      testWidgets('a failed read with Retry fits at 320 dp from 1x to 3x text '
+          'in $theme and Retry stays 48 dp', (tester) async {
+        for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
+          _libraries.clear();
+          _seeds['A Very Long Family Room Television Name'] = _plain(2);
+          _setups['A Very Long Family Room Television Name'] = (library) =>
+              library.failure = const Unreachable();
+          final rig = await _openWelcome(
+            tester,
+            name: 'A Very Long Family Room Television Name',
+            offers: const {CapabilityKind.library, CapabilityKind.discovery},
+            size: const Size(320, 640),
+            textScale: scale,
+            dark: dark,
+            trueBlack: black,
+          );
+
+          expect(tester.takeException(), isNull, reason: '$scale in $theme');
+          final texts = find.descendant(
+            of: _welcome(),
+            matching: find.byType(RichText),
+          );
+          expectTextFits(texts);
+          _expectNotCut(texts);
+          final retry = _button('Retry');
+          expect(retry, findsOneWidget);
+          await tester.ensureVisible(retry);
+          await tester.pumpAndSettle();
+          expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
+          expect(tester.getSize(retry).width, greaterThanOrEqualTo(48));
+          expect(_button('Open Home'), findsOneWidget);
+          await rig.stop(tester);
+        }
+      });
+    }
+
+    testWidgets('right to left puts the mark on the right and keeps '
+        'everything inside the screen', (tester) async {
+      _seeds['Den TV'] = _plain(3, onTheWay: 1);
+      final rig = await _openWelcome(
+        tester,
+        size: const Size(320, 640),
+        textScale: 2,
+        rtl: true,
+      );
+
+      expect(tester.takeException(), isNull);
+      final mark = tester.getCenter(
+        find.descendant(of: _welcome(), matching: find.byType(ServiceMark)),
+      );
+      final name = tester.getCenter(find.text('Den TV'));
+      expect(mark.dx, greaterThan(name.dx));
+      final texts = find.descendant(
+        of: _welcome(),
+        matching: find.byType(RichText),
+      );
+      expectTextFits(texts);
+      _expectNotCut(texts);
+      expect(
+        tester.getTopLeft(_button('Open Home')).dx,
+        greaterThanOrEqualTo(0),
+      );
+      expect(
+        tester.getTopRight(_button('Open Home')).dx,
+        lessThanOrEqualTo(320),
+      );
+      await rig.stop(tester);
+    });
 
     testWidgets('a failed read fits at 320 dp and 3x text', (tester) async {
       _seeds['Den TV'] = _plain(2);
