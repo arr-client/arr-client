@@ -548,7 +548,13 @@ void main() {
     expect(find.text('Recently added'), findsOneWidget);
     expect(railCard('Recently added', 'Dune'), findsOneWidget);
     expect(find.text('Long Ago'), findsNothing);
-    expect(find.text('Today'), findsWidgets);
+    expect(
+      find.descendant(
+        of: railCard('Recently added', 'Dune'),
+        matching: find.text('Today'),
+      ),
+      findsOneWidget,
+    );
     await home.stop(tester);
   });
 

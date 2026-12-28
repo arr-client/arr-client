@@ -165,7 +165,13 @@ void main() {
     expect(find.text('Recently added'), findsOneWidget);
     expect(railCard('Recently added', 'Andor - S02E03'), findsOneWidget);
     expect(find.text('Long Ago - S01E01'), findsNothing);
-    expect(find.text('Today'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: railCard('Recently added', 'Andor - S02E03'),
+        matching: find.text('Today'),
+      ),
+      findsOneWidget,
+    );
     await home.stop(tester);
   });
 
@@ -462,7 +468,14 @@ void main() {
     home.server('Shows').failure = null;
     home.airing('Shows', 'Slow Horses - S06E02', DateTime(2026, 11, 26, 21));
 
-    await tester.tap(find.text('Retry').at(1));
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(ServiceNotice<CalendarEvent>),
+            matching: find.text('Retry'),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
 
     expect(home.server('Shows').eventReads, reads + 1);
