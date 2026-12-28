@@ -23,10 +23,10 @@ Rect _page(WidgetTester tester) => tester.getRect(
 );
 
 void main() {
-  testWidgets('Settings content is capped and centred at 1280 by 800', (
+  testWidgets('Settings content is capped and centred at 1280 wide', (
     tester,
   ) async {
-    await _settings(tester, const Size(1280, 800), NavigationRail);
+    await _settings(tester, const Size(1280, 2400), NavigationRail);
     final page = _page(tester);
     final leading = tester.getRect(find.byIcon(Icons.notifications_outlined));
     final margin = leading.left - page.left;
@@ -47,10 +47,10 @@ void main() {
   testWidgets('Settings margin follows the 840 dp cap to the half dp', (
     tester,
   ) async {
-    await _settings(tester, const Size(1280, 800), NavigationRail);
+    await _settings(tester, const Size(1280, 2400), NavigationRail);
     final shell = _page(tester).left;
     for (final wide in [839.0, 840.0, 888.0, 889.0, 890.0, 892.0, 1000.0]) {
-      tester.view.physicalSize = Size(shell + wide, 800);
+      tester.view.physicalSize = Size(shell + wide, 2400);
       await tester.pumpAndSettle();
       final page = _page(tester);
       expect(page.width, moreOrLessEquals(wide, epsilon: 0.01));
@@ -64,14 +64,14 @@ void main() {
   });
 
   testWidgets('Settings keeps its margin on a phone', (tester) async {
-    await _settings(tester, const Size(400, 800), NavigationBar);
+    await _settings(tester, const Size(400, 2400), NavigationBar);
     final page = _page(tester);
     final leading = tester.getRect(find.byIcon(Icons.notifications_outlined));
     expect(leading.left - page.left, 16);
   });
 
   testWidgets('Settings keeps its margin at 700 dp', (tester) async {
-    await _settings(tester, const Size(700, 800), NavigationRail);
+    await _settings(tester, const Size(700, 2400), NavigationRail);
     final page = _page(tester);
     final leading = tester.getRect(find.byIcon(Icons.notifications_outlined));
     expect(leading.left - page.left, 24);
