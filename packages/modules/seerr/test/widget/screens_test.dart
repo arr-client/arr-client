@@ -714,7 +714,7 @@ void main() {
     testWidgets('sends a movie once and shows its status', (tester) async {
       final server = _server()..held['POST api/v1/request'] = Completer<void>();
       await openRequest(tester, server);
-      expect(find.text('2 of 2 used in the last 7 days'), findsOneWidget);
+      expect(find.text('No requests left this week'), findsOneWidget);
 
       await tester.tap(filledButton('Request movie'));
       await tester.pump();
@@ -766,16 +766,11 @@ void main() {
         final server = _server();
         await openRequest(tester, server);
 
+        expect(find.text('A manager will look at this first.'), findsOneWidget);
         expect(
           find.text(
-            'Waits for a manager to approve it. '
-            'Nothing is sent to Radarr or Sonarr until then.',
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.text(
-            'Approved at once. Seerr passes it on to Radarr if one is set up.',
+            'This is approved as soon as you send it, '
+            'so it can start downloading.',
           ),
           findsNothing,
         );
@@ -802,7 +797,8 @@ void main() {
 
         expect(
           find.text(
-            'Approved at once. Seerr passes it on to Radarr if one is set up.',
+            'This is approved as soon as you send it, '
+            'so it can start downloading.',
           ),
           findsOneWidget,
         );
@@ -829,7 +825,8 @@ void main() {
 
         expect(
           find.text(
-            'Approved at once. Seerr passes it on to Sonarr if one is set up.',
+            'This is approved as soon as you send it, '
+            'so it can start downloading.',
           ),
           findsOneWidget,
         );
@@ -921,12 +918,15 @@ void main() {
           await settle(tester);
 
           expect(tester.takeException(), isNull);
+          final plan = me == 'auth_me_admin'
+              ? find.textContaining('This is approved as soon as you send it')
+              : find.text('A manager will look at this first.');
           await tester.scrollUntilVisible(
-            find.textContaining('Radarr'),
+            plan,
             100,
             scrollable: find.byType(Scrollable).last,
           );
-          expect(find.textContaining('Radarr'), findsOneWidget);
+          expect(plan, findsOneWidget);
           expect(tester.takeException(), isNull);
         });
       }

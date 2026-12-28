@@ -12,7 +12,7 @@ const _movie = 'seerr/titles/movie/19';
 const _series = 'seerr/titles/series/1100';
 const _advanced = 'auth_me_advanced';
 const _approvedMovie =
-    'Approved at once. Seerr passes it on to Radarr if one is set up.';
+    'This is approved as soon as you send it, so it can start downloading.';
 const _heading = 'Where it goes';
 
 Map<String, Object?> _wire(String name) => recorded(name);
