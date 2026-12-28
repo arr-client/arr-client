@@ -192,6 +192,7 @@ void main() {
       expect(many, closeTo(3 * one, 0.5));
       final paragraph = tester.renderObject<RenderParagraph>(find.text(long));
       expect(paragraph.didExceedMaxLines, isTrue);
+      expect(paragraph.overflow, TextOverflow.ellipsis);
     });
 
     for (var step = 0; step <= 8; step++) {

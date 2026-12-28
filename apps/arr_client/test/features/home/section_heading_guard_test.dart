@@ -84,6 +84,10 @@ const _headerExceptions = <String, HeaderException>{
     headers: 1,
     why: _screenOwn,
   ),
+  'packages/modules/bazarr/lib/src/screens/subtitle_series_screen.dart': (
+    headers: 1,
+    why: _screenOwn,
+  ),
   'packages/modules/bazarr/lib/src/screens/subtitle_title_screen.dart': (
     headers: 1,
     why: _screenOwn,
@@ -191,7 +195,45 @@ const _homeTitleMedium = <String, ({int uses, String why})>{
 
 final _titleMedium = RegExp('titleMedium');
 
-final _headerSemantics = RegExp('header:true,');
+final _headerMarker = RegExp('header:true|headingLevel:');
+
+List<String> _headerCalls(String squeezed) {
+  final starts = <int>{};
+  for (final marker in _headerMarker.allMatches(squeezed)) {
+    var depth = 0;
+    for (var at = marker.start - 1; at >= 0; at--) {
+      final char = squeezed[at];
+      if (char == ')') {
+        depth++;
+      } else if (char == '(') {
+        if (depth == 0) {
+          if (squeezed.substring(0, at).endsWith('Semantics')) {
+            starts.add(at);
+            break;
+          }
+        } else {
+          depth--;
+        }
+      }
+    }
+  }
+  return [
+    for (final start in starts)
+      squeezed.substring(start, _closing(squeezed, start)),
+  ];
+}
+
+int _closing(String source, int open) {
+  var depth = 0;
+  for (var at = open; at < source.length; at++) {
+    if (source[at] == '(') depth++;
+    if (source[at] == ')') {
+      depth--;
+      if (depth == 0) return at + 1;
+    }
+  }
+  return source.length;
+}
 
 String _squeezed(String source) => source.replaceAll(RegExp(r'\s+'), '');
 
@@ -208,13 +250,9 @@ List<String> rawHeadings(
   final found = <String>[];
   sources.forEach((path, source) {
     final squeezed = _squeezed(source);
-    var headers = 0;
-    for (final header in _headerSemantics.allMatches(squeezed)) {
-      final end = (header.end + 320).clamp(0, squeezed.length);
-      if (squeezed.substring(header.end, end).contains('titleMedium')) {
-        headers++;
-      }
-    }
+    final headers = _headerCalls(squeezed)
+        .where((call) => call.contains('titleMedium'))
+        .length;
     final permitted = exceptions[path]?.headers ?? 0;
     if (headers != permitted) {
       found.add(
@@ -349,6 +387,62 @@ Semantics(
         'apps/arr_client/lib/features/statistics/new_screen.dart': split,
       }),
       isNotEmpty,
+    );
+  });
+
+  test('a header with the text written before the flag is found', () {
+    const reversed = '''
+Semantics(
+  child: Text(t, style: Theme.of(context).textTheme.titleMedium),
+  header: true,
+)
+''';
+    expect(
+      rawHeadings({
+        'apps/arr_client/lib/features/discover/reversed.dart': reversed,
+      }),
+      isNotEmpty,
+    );
+  });
+
+  test('a header with a long chain of wrappers before the text is found', () {
+    final wrappers = StringBuffer();
+    for (var i = 0; i < 40; i++) {
+      wrappers.write('Padding(padding: const EdgeInsets.all(1), child: ');
+    }
+    final source =
+        'Semantics(header: true, child: $wrappers'
+        'Text(t, style: Theme.of(context).textTheme.titleMedium)'
+        '${')' * 40})';
+    expect(
+      rawHeadings({'packages/modules/seerr/lib/src/screens/deep.dart': source}),
+      isNotEmpty,
+    );
+  });
+
+  test('a heading level in titleMedium is found', () {
+    const level = '''
+Semantics(
+  headingLevel: 2,
+  child: Text(t, style: Theme.of(context).textTheme.titleMedium),
+)
+''';
+    expect(
+      rawHeadings({'apps/arr_client/lib/features/library/level.dart': level}),
+      isNotEmpty,
+    );
+  });
+
+  test('a header in an unrelated call after it is not flagged', () {
+    const apart = '''
+Column(children: [
+  Semantics(header: true, child: SectionHeading(t)),
+  ListTile(title: Text(r, style: Theme.of(context).textTheme.titleMedium)),
+])
+''';
+    expect(
+      rawHeadings({'apps/arr_client/lib/features/library/apart.dart': apart}),
+      isEmpty,
     );
   });
 
