@@ -50,7 +50,7 @@ class ServiceWelcomeScreen extends ConsumerWidget {
       appBar: AppBar(),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final margin = screenMargin(constraints.maxWidth);
+          final margin = contentMargin(constraints.maxWidth);
           return SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 24),
             child: Column(
@@ -232,7 +232,10 @@ class _SkeletonRail extends StatelessWidget {
     final raised = CinemaColors.of(context).raised;
     return ExcludeSemantics(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(PosterRail.margin, 24, 0, 0),
+        padding: EdgeInsetsDirectional.only(
+          start: pageMargin(context),
+          top: SectionSpacing.betweenSections,
+        ),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const NeverScrollableScrollPhysics(),

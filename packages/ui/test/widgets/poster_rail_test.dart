@@ -267,9 +267,9 @@ void main() {
       _page(_Rail().widget(), direction: TextDirection.rtl),
     );
     final first = tester.getRect(find.byType(PosterCard).first);
-    expect(first.right, narrowWidth - PosterRail.margin);
+    expect(first.right, narrowWidth - screenMargin(narrowWidth));
     final heading = tester.getRect(find.text('Recently added'));
-    expect(heading.right, narrowWidth - PosterRail.margin);
+    expect(heading.right, narrowWidth - screenMargin(narrowWidth));
     final button = tester.getRect(find.byType(TextButton));
     expect(button.left, lessThan(heading.left));
   });

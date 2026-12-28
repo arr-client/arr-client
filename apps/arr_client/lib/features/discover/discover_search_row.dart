@@ -17,10 +17,10 @@ class DiscoverSearchRow extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final cinema = CinemaColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        PosterRail.margin,
+      padding: EdgeInsets.fromLTRB(
+        pageMargin(context),
         8,
-        PosterRail.margin,
+        pageMargin(context),
         0,
       ),
       child: Semantics(

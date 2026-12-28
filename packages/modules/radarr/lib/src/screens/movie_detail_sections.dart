@@ -6,19 +6,18 @@ import 'package:ui/ui.dart';
 import '../l10n/generated/radarr_localizations.dart';
 import 'movie_header_parts.dart';
 
-class SectionHeading extends StatelessWidget {
-  const SectionHeading(this.text, {super.key});
+class MovieSectionHeading extends StatelessWidget {
+  const MovieSectionHeading(this.text, {super.key});
 
   final String text;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 24, bottom: 8),
-    child: Semantics(
-      container: true,
-      header: true,
-      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    padding: const EdgeInsets.only(
+      top: SectionSpacing.betweenSections,
+      bottom: SectionSpacing.headingToContent,
     ),
+    child: Semantics(container: true, child: SectionHeading(text)),
   );
 }
 
@@ -196,7 +195,7 @@ List<Widget> movieCreditChildren(
 
   return [
     if (cast.isNotEmpty || others.isEmpty)
-      inset(SectionHeading(strings.movieCast)),
+      inset(MovieSectionHeading(strings.movieCast)),
     inset(_SectionStatus(state: state, offline: offline, onRetry: onRetry)),
     if (cast.isNotEmpty)
       ...rows(
@@ -211,7 +210,7 @@ List<Widget> movieCreditChildren(
         },
       ),
     if (others.isNotEmpty) ...[
-      inset(SectionHeading(strings.movieCrew)),
+      inset(MovieSectionHeading(strings.movieCrew)),
       ...rows(
         others,
         _crewShown,
@@ -251,7 +250,7 @@ class MovieHistory extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeading(strings.movieHistory),
+        MovieSectionHeading(strings.movieHistory),
         if (state is ViewLoading)
           LinearProgressIndicator(semanticsLabel: strings.movieHistory),
         if (failure != null) ...[

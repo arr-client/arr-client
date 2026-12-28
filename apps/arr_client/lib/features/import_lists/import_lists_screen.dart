@@ -36,7 +36,7 @@ class ImportListsScreen extends ConsumerWidget {
       onRefresh: (ref) =>
           ref.read(importListsProvider(instanceId).notifier).reload(),
       slivers: (context, ref) {
-        final margin = pageMargin(context);
+        final margin = pageInsets(context);
         return [
           SliverPadding(
             padding: margin.add(const EdgeInsets.only(top: 8)),

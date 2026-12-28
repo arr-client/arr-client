@@ -401,7 +401,7 @@ class _Suggestions extends ConsumerWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(PosterRail.margin),
+              padding: EdgeInsets.all(pageMargin(context)),
               child: TextField(
                 controller: term,
                 textInputAction: TextInputAction.search,
@@ -428,10 +428,10 @@ class _Suggestions extends ConsumerWidget {
           if (staleness != null)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  PosterRail.margin,
+                padding: EdgeInsets.fromLTRB(
+                  pageMargin(context),
                   0,
-                  PosterRail.margin,
+                  pageMargin(context),
                   8,
                 ),
                 child: Text(
@@ -443,9 +443,7 @@ class _Suggestions extends ConsumerWidget {
           if (staleness case Staleness(:final failure?))
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: PosterRail.margin,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
                 child: Row(
                   children: [
                     Expanded(
@@ -472,10 +470,10 @@ class _Suggestions extends ConsumerWidget {
           if (genres.isNotEmpty)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  PosterRail.margin,
+                padding: EdgeInsets.fromLTRB(
+                  pageMargin(context),
                   16,
-                  PosterRail.margin,
+                  pageMargin(context),
                   0,
                 ),
                 child: Column(
@@ -527,10 +525,10 @@ class _Suggestions extends ConsumerWidget {
           if (chosen != null) ...[
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  PosterRail.margin,
+                padding: EdgeInsets.fromLTRB(
+                  pageMargin(context),
                   16,
-                  PosterRail.margin,
+                  pageMargin(context),
                   8,
                 ),
                 child: Semantics(
@@ -543,9 +541,7 @@ class _Suggestions extends ConsumerWidget {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: PosterRail.margin,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
               sliver: SliverGrid.builder(
                 gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: width + PosterCard.gap * 2,
@@ -578,7 +574,7 @@ class _Suggestions extends ConsumerWidget {
           if (empty)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(PosterRail.margin),
+                padding: EdgeInsets.all(pageMargin(context)),
                 child: Text(
                   strings.bookDiscoverEmpty,
                   style: Theme.of(context).textTheme.bodyLarge,
@@ -599,7 +595,7 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+    padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
     child: Semantics(
       header: true,
       child: Text(text, style: CinemaText.railHeading(context)),
@@ -616,7 +612,7 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+    padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
     child: Row(
       children: [
         Expanded(child: Text(text, style: CinemaText.reason(context))),

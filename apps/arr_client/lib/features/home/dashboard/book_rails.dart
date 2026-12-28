@@ -199,23 +199,13 @@ class _RailSection<T> extends StatelessWidget {
             )
           else
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: PosterRail.margin,
-              ),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
+              padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
+              child: SectionHeading(title),
             ),
           ...notices,
           for (final answer in stale)
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: PosterRail.margin,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
               child: Row(
                 children: [
                   Expanded(
