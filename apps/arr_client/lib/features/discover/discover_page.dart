@@ -109,9 +109,19 @@ class DiscoverPage extends ConsumerWidget {
           movies,
           refresh,
         ),
-        null => Center(
-          child: CircularProgressIndicator(
-            semanticsLabel: UiLocalizations.of(context).loading,
+        null => const LoadingSkeleton(
+          child: SingleChildScrollView(
+            physics: NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.only(top: 16),
+            child: Column(
+              children: [
+                PosterRailSkeleton(),
+                SizedBox(height: 24),
+                PosterRailSkeleton(),
+                SizedBox(height: 24),
+                PosterRailSkeleton(),
+              ],
+            ),
           ),
         ),
       };

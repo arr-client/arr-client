@@ -1,0 +1,7 @@
+## Library, title pages and Discover load as a skeleton (#963): device checklist
+
+All 3 steps below are unchecked. On a phone, with a release build of the tagged commit, a Sonarr 4, a Radarr 5 and a Seerr, the network throttled or a server made slow so a read takes several seconds, and TalkBack on for the second step.
+
+- [ ] **The shape is on screen at once.** Open the library with the server slow: poster tiles in the grid you chose (or rows in the list layout) are on screen straight away, with no centred spinner, and they fill in with the real posters when the read ends without the tiles moving. Open a movie and a Seerr title: a backdrop band, a poster and two lines of text appear at once, and the real page replaces them. Open Discover on a Radarr: poster rails appear at once. Themes: [ ], [ ], [ ]. 320 dp: [ ]. Tablet: [ ].
+- [ ] **TalkBack and Remove animations.** With TalkBack on, opening the library reads one "Loading" and not one per tile. Switch on Remove animations in the system settings and open the library again: the tiles do not pulse. Switch it off: they pulse softly. 200%: [ ]. 300%: [ ].
+- [ ] **A failure is never a skeleton.** Stop the server and open the library, a movie and a Seerr title: each shows the failure with a Retry button of at least 48 dp, not a skeleton that never ends. Start the server and tap Retry: the skeleton shows, then the content. Pull to refresh a screen that already has content: the content stays and no skeleton replaces it.

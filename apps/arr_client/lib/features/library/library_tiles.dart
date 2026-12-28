@@ -640,7 +640,7 @@ class LibraryListTile extends StatelessWidget {
 
   final DateTime? now;
 
-  static const _posterWidth = 64.0;
+  static const posterWidth = 64.0;
 
   static double height(
     BuildContext context, {
@@ -672,7 +672,7 @@ class LibraryListTile extends StatelessWidget {
             ? progressHeight(context, lines: tileStateLines(context)) + 2
             : 0) +
         (showsNews ? tileMarkerHeight(context) : 0);
-    return math.max(lines, _posterWidth * 1.5) + 16;
+    return math.max(lines, posterWidth * 1.5) + 16;
   }
 
   @override
@@ -729,8 +729,8 @@ class LibraryListTile extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(
-                width: _posterWidth,
-                height: _posterWidth * 1.5,
+                width: posterWidth,
+                height: posterWidth * 1.5,
                 child: MarkedPoster(
                   selected: selected,
                   poster: ClipRRect(
@@ -739,7 +739,7 @@ class LibraryListTile extends StatelessWidget {
                       kind: item.ref.kind,
                       images: item.images,
                       artwork: artwork,
-                      width: _posterWidth,
+                      width: posterWidth,
                       title: item.title,
                     ),
                   ),

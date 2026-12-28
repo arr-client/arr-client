@@ -6,6 +6,7 @@ import 'auto_retry.dart';
 import 'failure_message.dart';
 import 'item_gone_view.dart';
 import 'quiet_stale_notice.dart';
+import 'skeleton.dart';
 import 'stale_notice.dart';
 import 'state_message.dart';
 import 'view_state.dart';
@@ -23,8 +24,11 @@ class StateScaffold<T> extends StatelessWidget {
     this.quietStale = false,
     this.quietHeadingOf,
     this.quietRereadBar = true,
+    this.skeleton,
     super.key,
   }) : assert(onGone == null || itemId != null);
+
+  final WidgetBuilder? skeleton;
 
   final bool quietStale;
 
@@ -54,11 +58,14 @@ class StateScaffold<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (state) {
-      ViewLoading() => Center(
-        child: CircularProgressIndicator(
-          semanticsLabel: UiLocalizations.of(context).loading,
-        ),
-      ),
+      ViewLoading() =>
+        skeleton != null
+            ? LoadingSkeleton(child: skeleton!(context))
+            : Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: UiLocalizations.of(context).loading,
+                ),
+              ),
       ViewError(failure: NotFound()) ||
       ViewData(
         staleness: Staleness(failure: NotFound()),

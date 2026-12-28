@@ -59,6 +59,7 @@ export 'src/widgets/row_actions.dart';
 export 'src/widgets/screen_margin.dart';
 export 'src/widgets/screen_messages.dart'
     show ScreenMessages, clearScreenMessages, showLastingSnackBar;
+export 'src/widgets/skeleton.dart';
 export 'src/widgets/stale_notice.dart';
 export 'src/widgets/state_accent.dart';
 export 'src/widgets/state_badge.dart';
