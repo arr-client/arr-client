@@ -461,6 +461,7 @@ class TabHarness {
     DateTime Function()? clock,
     List<Override> overrides = const [],
     String at = '/discover',
+    bool rtl = false,
   }) async {
     router.go(at);
     await tester.pumpWidget(
@@ -483,7 +484,12 @@ class TabHarness {
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+            child: rtl
+                ? Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: child!,
+                  )
+                : child!,
           ),
           routerConfig: router,
         ),

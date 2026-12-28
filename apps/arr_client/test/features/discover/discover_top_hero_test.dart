@@ -84,6 +84,7 @@ Future<TabHarness> _open(
   void Function(TabSeerr seerr)? seed,
   double textScale = 1,
   bool trueBlack = false,
+  bool rtl = false,
   bool artwork = true,
   Set<ServicePermission> permissions = TabHarness.browsing,
   DateTime Function()? clock,
@@ -112,6 +113,7 @@ Future<TabHarness> _open(
     clock: clock ?? () => _noon,
     textScale: textScale,
     trueBlack: trueBlack,
+    rtl: rtl,
   );
   return home;
 }
@@ -262,6 +264,39 @@ void main() {
       }
       await _done(tester, home);
     });
+  });
+
+  group('the page edge', () {
+    for (final width in [360.0, 600.0]) {
+      final margin = width < 600 ? 16.0 : 24.0;
+      for (final rtl in [false, true]) {
+        testWidgets(
+          'the name and the buttons start ${margin.round()} dp from the '
+          'edge at ${width.round()} dp, '
+          '${rtl ? 'right to left' : 'left to right'}',
+          (tester) async {
+            final home = await _open(tester, size: Size(width, 3200), rtl: rtl);
+
+            final page = tester.getRect(_hero());
+            double edge(Finder finder) {
+              final rect = tester.getRect(finder.first);
+              return rtl ? page.right - rect.right : rect.left - page.left;
+            }
+
+            expect(edge(_inHero(find.text('Fresh One'))), margin);
+            expect(edge(_inHero(find.textContaining('Trending now'))), margin);
+            expect(edge(_request()), margin);
+            expect(edge(_save()), margin);
+            expect(
+              edge(_inHero(find.byType(TitleHeader))),
+              0,
+              reason: 'the picture bleeds to the edge',
+            );
+            await _done(tester, home);
+          },
+        );
+      }
+    }
   });
 
   group('who leads', () {

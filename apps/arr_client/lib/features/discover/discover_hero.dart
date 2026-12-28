@@ -165,17 +165,18 @@ class _HeroBody extends StatelessWidget {
               title: title.title,
               backdrop: backdrop,
               bleed: true,
-              inset: PosterRail.margin,
+              inset: pageMargin(context),
+              titleInset: pageMargin(context),
               compact: true,
               factLine: facts,
             ),
           ),
         ),
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            PosterRail.margin,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            pageMargin(context),
             0,
-            PosterRail.margin,
+            pageMargin(context),
             8,
           ),
           child: Column(
