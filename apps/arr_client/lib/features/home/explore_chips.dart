@@ -43,7 +43,13 @@ class HomeExplore extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SectionHeading(strings.exploreHeading),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      strings.exploreHeading,
+                      style: CinemaText.railHeading(context),
+                    ),
+                  ),
                   Text(strings.exploreNote, style: CinemaText.reason(context)),
                   if (readAt != null) ReadStamp(readAt: readAt),
                 ],
