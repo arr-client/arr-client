@@ -15,11 +15,11 @@ Status: product owner reading of `main` at 2752ff25 (2026-12-11), with rows late
 
 | Status | Rows |
 |---|---|
-| Done | 68 |
+| Done | 69 |
 | Partial | 5 |
 | Missing | 0 |
 | Out of scope | 17 |
-| Total | 90 |
+| Total | 91 |
 
 Left, in order of priority:
 
