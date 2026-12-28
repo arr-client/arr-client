@@ -666,7 +666,7 @@ void main() {
       final rig = await _open(
         tester,
         existing: ['Den TV'],
-        size: const Size(2000, 900),
+        size: const Size(3000, 900),
       );
 
       unawaited(rig.router.push<void>(addInstanceLocation));
@@ -703,7 +703,7 @@ void main() {
       final rig = await _open(
         tester,
         existing: ['Den TV'],
-        size: const Size(2000, 900),
+        size: const Size(3000, 900),
       );
 
       unawaited(rig.router.push<void>(addInstanceLocation));
@@ -829,6 +829,47 @@ void main() {
       semantics.dispose();
       await rig.stop(tester);
     });
+
+    for (final width in [360.0, 600.0]) {
+      for (final rtl in [false, true]) {
+        testWidgets('the skeleton rail starts at the page edge, 24 dp under '
+            'the button, at ${width.round()} dp '
+            '${rtl ? 'right to left' : 'left to right'}', (tester) async {
+          final gate = Completer<void>();
+          _seeds['Den TV'] = _plain(4);
+          _setups['Den TV'] = (library) => library.gate = gate;
+          final rig = await _open(
+            tester,
+            existing: ['Den TV'],
+            size: Size(width, 900),
+            rtl: rtl,
+          );
+          final id = await _idOf(rig, 'Den TV');
+          rig.router.go(serviceWelcomeLocation(id));
+          await tester.pumpAndSettle();
+
+          final skeleton = find.byWidgetPredicate(
+            (widget) => widget.runtimeType.toString() == '_SkeletonRail',
+          );
+          final rail = tester.getRect(skeleton);
+          final box = tester.getRect(
+            find
+                .descendant(of: skeleton, matching: find.byType(DecoratedBox))
+                .first,
+          );
+          final margin = width < 600 ? 16.0 : 24.0;
+          if (rtl) {
+            expect(width - box.right, margin);
+          } else {
+            expect(box.left, margin);
+          }
+          expect(box.top - rail.top, 24);
+          gate.complete();
+          await tester.pumpAndSettle();
+          await rig.stop(tester);
+        });
+      }
+    }
 
     testWidgets('the counts arrive when the read ends', (tester) async {
       final gate = Completer<void>();
@@ -1059,6 +1100,41 @@ void main() {
   });
 
   group('for everyone', () {
+    for (final width in [360.0, 599.0, 600.0, 839.0, 840.0, 1200.0]) {
+      final margin = width < 600
+          ? 16.0
+          : (width <= 888 ? 24.0 : (width - 840) / 2);
+      testWidgets('the counts, the button and the first poster share the '
+          'page edge at ${width.round()} dp', (tester) async {
+        _seeds['Den TV'] = _plain(4);
+        final rig = await _openWelcome(tester, size: Size(width, 900));
+
+        final poster = tester.getRect(_cards().first).left;
+        final counts = tester.getTopLeft(find.text('4 series')).dx;
+        final open = tester.getTopLeft(_button('Open Home')).dx;
+        expect(poster, margin);
+        expect(counts, margin);
+        expect(open, margin);
+        await rig.stop(tester);
+      });
+
+      testWidgets('the same edge on the right in right to left at '
+          '${width.round()} dp', (tester) async {
+        _seeds['Den TV'] = _plain(4);
+        final rig = await _openWelcome(
+          tester,
+          size: Size(width, 900),
+          rtl: true,
+        );
+
+        final poster = tester.getRect(_cards().first).right;
+        final counts = tester.getRect(find.text('4 series')).right;
+        expect(poster, width - margin);
+        expect(counts, width - margin);
+        await rig.stop(tester);
+      });
+    }
+
     testWidgets('the buttons and Retry are at least 48 dp, drawn and tapped', (
       tester,
     ) async {

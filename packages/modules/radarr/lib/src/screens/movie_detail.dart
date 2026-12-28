@@ -163,7 +163,7 @@ class _ContentState extends ConsumerState<_Content> {
               ),
             ),
             if (movie.overview case final overview?) ...[
-              inset(SectionHeading(strings.movieSynopsis)),
+              inset(MovieSectionHeading(strings.movieSynopsis)),
               inset(MovieOverview(overview)),
             ],
             DetailSlot(
@@ -215,7 +215,7 @@ class _ContentState extends ConsumerState<_Content> {
                 tmdbId: movie.ids.tmdb,
               ),
             ),
-            inset(SectionHeading(strings.movieFileHeading)),
+            inset(MovieSectionHeading(strings.movieFileHeading)),
             inset(
               MovieFiles(
                 missing: movie.state == ItemState.missing,
@@ -236,7 +236,7 @@ class _ContentState extends ConsumerState<_Content> {
             ),
             inset(DetailSlot(DetailSlotName.subtitles, item: movie.ref)),
             inset(MovieExtras(source: source, offline: offline)),
-            inset(SectionHeading(strings.movieDetails)),
+            inset(MovieSectionHeading(strings.movieDetails)),
             inset(
               MovieFacts(
                 movie: movie,

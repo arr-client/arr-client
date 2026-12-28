@@ -262,7 +262,7 @@ class TonightHero extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => _column(
         context,
-        contentMargin(constraints.maxWidth, PosterRail.margin),
+        contentMargin(constraints.maxWidth),
         strings: strings,
         loader: loader,
         stage: stage,

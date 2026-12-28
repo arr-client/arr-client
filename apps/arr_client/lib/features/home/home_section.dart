@@ -47,12 +47,13 @@ class HomeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: _margin(context)
-              .add(const EdgeInsets.only(top: 16, bottom: 8)),
-          child: Semantics(
-            header: true,
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          padding: _margin(context).add(
+            const EdgeInsets.only(
+              top: 16,
+              bottom: SectionSpacing.headingToContent,
+            ),
           ),
+          child: SectionHeading(title),
         ),
         ...children,
       ],

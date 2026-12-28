@@ -106,7 +106,7 @@ void main() {
       await tester.pumpAndSettle();
       final seen = _lefts(tester);
       expect(seen.width, moreOrLessEquals(wide, epsilon: 0.01));
-      final margin = max(16.0, (wide - 840) / 2);
+      final margin = max(24.0, (wide - 840) / 2);
       expect(seen.title, moreOrLessEquals(margin, epsilon: 0.01));
       expect(seen.button, moreOrLessEquals(margin, epsilon: 0.01));
     }

@@ -41,7 +41,7 @@ class EventsScreen extends ConsumerWidget {
           ),
         );
         final entries = state.entries ?? const <ServerLogEntry>[];
-        final margin = pageMargin(context);
+        final margin = pageInsets(context);
         return [
           SliverToBoxAdapter(
             child: Column(

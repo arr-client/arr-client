@@ -95,10 +95,10 @@ class SeriesDiscoverBody extends ConsumerWidget {
         return [
           if (stale != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                PosterRail.margin,
+              padding: EdgeInsets.fromLTRB(
+                pageMargin(context),
                 16,
-                PosterRail.margin,
+                pageMargin(context),
                 0,
               ),
               child: Column(
@@ -270,7 +270,7 @@ class _FacetTiles extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final shown = facets.take(seriesFacetChipLimit).toList();
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+      padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
