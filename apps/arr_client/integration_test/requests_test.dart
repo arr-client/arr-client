@@ -58,7 +58,7 @@ void main() {
     expect(find.text(words.variant4k), findsNothing);
     expect(app.button(words.request4k), findsNothing);
     await app.tap(app.button(words.request));
-    await app.waitFor(find.text(words.quotaUsedInDays(2, 20, 7)));
+    await app.waitFor(find.text(words.quotaLeftWeek(18)));
     await app.tap(app.button(words.requestMovie));
     await app.expectWrite(seerr, member, 'POST request', {
       'mediaType': 'movie',

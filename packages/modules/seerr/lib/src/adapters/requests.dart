@@ -134,10 +134,12 @@ base class SeerrRequestAdapter implements RequestProvider {
     final usage = asObject(value);
     final limit = usage['limit'];
     final days = usage['days'];
+    final remaining = usage['remaining'];
     return QuotaUsage(
       used: requireInt(usage, 'used'),
       limit: limit is int && limit > 0 ? limit : null,
       days: days is int && days > 0 ? days : null,
+      remaining: remaining is int && remaining >= 0 ? remaining : null,
     );
   }
 
