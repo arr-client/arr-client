@@ -73,7 +73,7 @@ class SearchStart extends ConsumerWidget {
       children: [
         if (recents.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+            padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -120,7 +120,7 @@ class SearchStart extends ConsumerWidget {
           ),
         if (told)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+            padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
             child: Row(
               children: [
                 const ExcludeSemantics(child: Icon(Icons.check_circle_outline)),
@@ -139,10 +139,10 @@ class SearchStart extends ConsumerWidget {
           ),
         SearchTrending(scope: scope),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            PosterRail.margin,
+          padding: EdgeInsets.fromLTRB(
+            pageMargin(context),
             16,
-            PosterRail.margin,
+            pageMargin(context),
             0,
           ),
           child: Text(hint, style: CinemaText.reason(context)),
@@ -177,7 +177,7 @@ class SearchNoResult extends StatelessWidget {
       ),
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+          padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
           child: Column(
             children: [
               ExcludeSemantics(
@@ -205,10 +205,10 @@ class SearchNoResult extends StatelessWidget {
         ),
         if (browse) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              PosterRail.margin,
-              24,
-              PosterRail.margin,
+            padding: EdgeInsets.fromLTRB(
+              pageMargin(context),
+              SectionSpacing.betweenSections,
+              pageMargin(context),
               0,
             ),
             child: Semantics(
@@ -220,10 +220,10 @@ class SearchNoResult extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              PosterRail.margin,
+            padding: EdgeInsets.fromLTRB(
+              pageMargin(context),
               8,
-              PosterRail.margin,
+              pageMargin(context),
               0,
             ),
             child: Align(

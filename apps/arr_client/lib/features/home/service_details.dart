@@ -53,14 +53,14 @@ class _ServiceDetailsState extends ConsumerState<ServiceDetails> {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(top: 24),
+            padding: const EdgeInsets.only(top: SectionSpacing.betweenSections),
             child: Semantics(
               container: true,
               expanded: _open,
               child: ListTile(
                 key: const ValueKey('service-details'),
-                contentPadding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: PosterRail.margin,
+                contentPadding: EdgeInsetsDirectional.symmetric(
+                  horizontal: pageMargin(context),
                 ),
                 minTileHeight: 48,
                 title: Semantics(

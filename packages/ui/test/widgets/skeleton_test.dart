@@ -256,7 +256,7 @@ void main() {
 
       expect(find.bySemanticsLabel('Loading'), findsOneWidget);
       final node = tester.getSemantics(find.bySemanticsLabel('Loading'));
-      expect(node.hasFlag(SemanticsFlag.isLiveRegion), isTrue);
+      expect(node.getSemanticsData().flagsCollection.isLiveRegion, isTrue);
       var labelled = 0;
       void walk(SemanticsNode node) {
         if (node.label.isNotEmpty) labelled++;
@@ -487,7 +487,7 @@ void main() {
       );
 
       final first = tester.getTopRight(find.byType(SkeletonBlock).at(1));
-      expect(first.dx, 320 - PosterRail.margin);
+      expect(first.dx, 320 - 16);
     });
 
     testWidgets('meets the accessibility guidelines', (tester) async {

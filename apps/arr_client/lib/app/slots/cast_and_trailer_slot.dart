@@ -149,8 +149,8 @@ class _TrailerButton extends StatelessWidget {
     );
     return Padding(
       padding: EdgeInsets.only(
-        left: PosterRail.margin,
-        right: PosterRail.margin,
+        left: pageMargin(context),
+        right: pageMargin(context),
         bottom: hasCast ? 8 : 0,
       ),
       child: Align(

@@ -50,10 +50,10 @@ class QuietHome extends ConsumerWidget {
       children: [
         if (unread != null)
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              PosterRail.margin,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              pageMargin(context),
               16,
-              PosterRail.margin,
+              pageMargin(context),
               0,
             ),
             child: QuietReadFailure(
@@ -92,10 +92,10 @@ class QuietHome extends ConsumerWidget {
           ),
         if (bare)
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              PosterRail.margin,
-              24,
-              PosterRail.margin,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              pageMargin(context),
+              SectionSpacing.betweenSections,
+              pageMargin(context),
               0,
             ),
             child: Column(
@@ -119,10 +119,10 @@ class QuietHome extends ConsumerWidget {
             ),
           ),
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            PosterRail.margin - 8,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            pageMargin(context) - 8,
             8,
-            PosterRail.margin,
+            pageMargin(context),
             0,
           ),
           child: Wrap(

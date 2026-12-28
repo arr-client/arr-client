@@ -61,10 +61,10 @@ class WaitingApprovalLine extends ConsumerWidget {
         ?.capability(CapabilityKind.request);
     final board = _answer(ref, instanceId)?.value?.firstOrNull;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        PosterRail.margin,
+      padding: EdgeInsets.fromLTRB(
+        pageMargin(context),
         8,
-        PosterRail.margin,
+        pageMargin(context),
         0,
       ),
       child: Column(

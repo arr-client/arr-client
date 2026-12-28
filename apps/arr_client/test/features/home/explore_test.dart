@@ -146,6 +146,7 @@ Future<HomeHarness> _open(
   ArtworkSpy? spy,
   void Function(HomeHarness home)? seed,
   bool saved = true,
+  bool rtl = false,
 }) async {
   final home = await HomeHarness.start(
     tester,
@@ -162,6 +163,7 @@ Future<HomeHarness> _open(
     tester,
     textScale: textScale,
     trueBlack: trueBlack,
+    rtl: rtl,
     overrides: [?spy?.override],
   );
   await tester.pumpAndSettle();
@@ -253,6 +255,48 @@ void _expectNotCut(Finder text) {
 }
 
 void main() {
+  group('the choices on Home sit on the page edge', () {
+    for (final width in [360.0, 600.0]) {
+      for (final rtl in [false, true]) {
+        testWidgets(
+          '${width.round()} dp ${rtl ? 'right to left' : 'left to right'}',
+          (tester) async {
+            final home = await _open(tester, size: Size(width, 6000), rtl: rtl);
+            final margin = width < 600 ? 16.0 : 24.0;
+            final section = tester.getRect(find.byType(HomeExplore));
+            final heading = tester.getRect(_heading());
+            final wrap = tester.getRect(
+              find
+                  .descendant(
+                    of: find.byType(HomeExplore),
+                    matching: find.byType(Wrap),
+                  )
+                  .first,
+            );
+            final chip = tester.getRect(_chips().first);
+            if (rtl) {
+              expect(section.right - heading.right, margin);
+              expect(section.right - chip.right, margin);
+            } else {
+              expect(heading.left - section.left, margin);
+              expect(chip.left - section.left, margin);
+            }
+            expect(heading.top - section.top, 24);
+            final note = tester.getRect(
+              find.text('Sorted from the titles saved on this phone.'),
+            );
+            final stamps = find.byType(ReadStamp);
+            final above = stamps.evaluate().isEmpty
+                ? note.bottom
+                : tester.getRect(stamps).bottom;
+            expect(wrap.top - above, 8);
+            await _finish(tester, home);
+          },
+        );
+      }
+    }
+  });
+
   group('the choices on Home', () {
     testWidgets('come from the saved library, most titles first, with the real '
         'counts, and ask nothing of any server', (tester) async {

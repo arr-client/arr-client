@@ -174,7 +174,7 @@ class _Retry extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+      padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton(

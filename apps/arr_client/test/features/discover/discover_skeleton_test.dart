@@ -3,7 +3,6 @@ library;
 import 'dart:async';
 
 import 'package:core/core.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -25,7 +24,9 @@ void main() {
     expect(
       tester
           .getSemantics(find.bySemanticsLabel('Loading'))
-          .hasFlag(SemanticsFlag.isLiveRegion),
+          .getSemanticsData()
+          .flagsCollection
+          .isLiveRegion,
       isTrue,
     );
 

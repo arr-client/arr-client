@@ -51,7 +51,7 @@ class MovieCollectionSection extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            inset(SectionHeading(strings.movieCollection)),
+            inset(MovieSectionHeading(strings.movieCollection)),
             switch (view) {
               ViewLoading() => inset(
                 LinearProgressIndicator(semanticsLabel: ui.loading),

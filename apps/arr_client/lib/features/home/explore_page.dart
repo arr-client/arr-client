@@ -51,7 +51,7 @@ class ExplorePage extends ConsumerWidget {
       );
     } else if (rails.isEmpty && failure != null) {
       body = ListView(
-        padding: const EdgeInsets.all(PosterRail.margin),
+        padding: EdgeInsets.all(pageMargin(context)),
         children: [
           QuietReadFailure(
             failure: failure,
@@ -121,10 +121,10 @@ class _Rails extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 24),
       children: [
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            PosterRail.margin,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            pageMargin(context),
             8,
-            PosterRail.margin,
+            pageMargin(context),
             0,
           ),
           child: Column(

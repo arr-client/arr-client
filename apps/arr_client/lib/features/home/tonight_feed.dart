@@ -128,10 +128,10 @@ class TonightFeed extends ConsumerWidget {
               SliverList.list(
                 children: [
                   Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      PosterRail.margin,
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      pageMargin(context),
                       8,
-                      PosterRail.margin,
+                      pageMargin(context),
                       0,
                     ),
                     child: QuietServiceLines(instances: instances),
@@ -395,7 +395,10 @@ class _SkeletonRail extends StatelessWidget {
       label: UiLocalizations.of(context).loading,
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(PosterRail.margin, 24, 0, 0),
+          padding: EdgeInsetsDirectional.only(
+            start: pageMargin(context),
+            top: SectionSpacing.betweenSections,
+          ),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             physics: const NeverScrollableScrollPhysics(),

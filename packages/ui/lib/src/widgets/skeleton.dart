@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/generated/ui_localizations.dart';
 import '../theme/cinema_colors.dart';
 import 'poster_card.dart';
-import 'poster_rail.dart';
 import 'screen_margin.dart';
+import 'section_heading.dart';
 import 'title_header.dart';
 
 class SkeletonPulse extends StatefulWidget {
@@ -200,18 +200,23 @@ class PosterRailSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = PosterCard.widthFor(MediaQuery.sizeOf(context).width);
+    final margin = pageMargin(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsetsDirectional.only(start: PosterRail.margin),
-          child: SkeletonBlock(width: 160, height: headingHeight, radius: 4),
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: margin),
+          child: const SkeletonBlock(
+            width: 160,
+            height: headingHeight,
+            radius: 4,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SectionSpacing.headingToContent),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsetsDirectional.only(start: PosterRail.margin),
+          padding: EdgeInsetsDirectional.only(start: margin),
           child: Row(
             children: [
               for (var i = 0; i < count; i++)

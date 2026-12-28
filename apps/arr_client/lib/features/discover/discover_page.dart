@@ -116,9 +116,9 @@ class DiscoverPage extends ConsumerWidget {
             child: Column(
               children: [
                 PosterRailSkeleton(),
-                SizedBox(height: 24),
+                SizedBox(height: SectionSpacing.betweenSections),
                 PosterRailSkeleton(),
-                SizedBox(height: 24),
+                SizedBox(height: SectionSpacing.betweenSections),
                 PosterRailSkeleton(),
               ],
             ),
