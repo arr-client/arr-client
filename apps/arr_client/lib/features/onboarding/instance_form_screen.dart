@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../app/composition.dart';
+import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../app/screens/message_page.dart';
 import '../../app/screens/read_failed.dart';
@@ -436,7 +437,11 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
             ),
           ),
         );
-        _close(value.id);
+        if (_instance == null) {
+          await _welcome(value.id);
+        } else {
+          _close(value.id);
+        }
       case Err(error: RuleViolation.nameTaken):
         setState(() => _nameError = strings.formNameTaken);
       case Err(error: RuleViolation.nameLength):
@@ -444,6 +449,18 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
       case Err():
         messenger.showSnackBar(SnackBar(content: Text(strings.saveFailed)));
     }
+  }
+
+  Future<void> _welcome(String id) async {
+    final router = GoRouter.of(context);
+    final welcome = serviceWelcomeLocation(id);
+    if (!router.canPop()) {
+      router.go('/');
+      unawaited(router.push<void>(welcome));
+      return;
+    }
+    await router.push<void>(welcome);
+    if (mounted) _close(id);
   }
 
   void _close([String? savedId]) =>

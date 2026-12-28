@@ -18,6 +18,7 @@ import '../../features/library/manage/manage_pages.dart';
 import '../../features/library/releases/releases_screen.dart';
 import '../../features/onboarding/instance_form_screen.dart';
 import '../../features/onboarding/service_picker_screen.dart';
+import '../../features/onboarding/service_welcome_screen.dart';
 import '../../features/search/add/add_screen.dart';
 import '../../features/search/add_request.dart';
 import '../../features/search/search_screen.dart';
@@ -241,6 +242,13 @@ GoRouter createRouter(ModuleRegistry modules) {
         builder: (context, state) => InstanceFormScreen.edit(
           instanceId: state.pathParameters['instanceId'] ?? '',
         ),
+      ),
+      GoRoute(
+        path: serviceWelcomePath,
+        builder: (context, state) {
+          final id = state.pathParameters['instanceId'] ?? '';
+          return ServiceWelcomeScreen(key: ValueKey(id), instanceId: id);
+        },
       ),
       GoRoute(
         path: instanceStatisticsPath,
