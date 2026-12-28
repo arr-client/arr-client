@@ -62,7 +62,9 @@ List<String> _headings(WidgetTester tester) {
         .forEach(visit);
   }
 
-  visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
   return found;
 }
 

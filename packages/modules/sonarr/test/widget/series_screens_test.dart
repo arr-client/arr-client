@@ -159,15 +159,6 @@ void main() {
       {1930},
     );
 
-    await showMoreDetails(tester);
-    await scrollTo(tester, find.text('Rating'));
-    expect(find.text('7.3 · 12,680 votes'), findsOneWidget);
-    await scrollTo(tester, find.text('Quality profile'));
-    final profile = screens.server.qualityProfiles.singleWhere(
-      (p) => p['id'] == 6,
-    );
-    expect(find.text(profile['name']! as String), findsOneWidget);
-
     await scrollTo(tester, find.text('3 of 36 episodes'));
     expect(find.text('Season 1'), findsOneWidget);
     await scrollTo(tester, find.text('Specials'));
@@ -178,6 +169,15 @@ void main() {
       ),
     );
     expect(find.text('12 episodes'), findsOneWidget);
+
+    await showMoreDetails(tester);
+    await scrollTo(tester, find.text('Rating'));
+    expect(find.text('7.3 · 12,680 votes'), findsOneWidget);
+    await scrollTo(tester, find.text('Quality profile'));
+    final profile = screens.server.qualityProfiles.singleWhere(
+      (p) => p['id'] == 6,
+    );
+    expect(find.text(profile['name']! as String), findsOneWidget);
 
     await scrollTo(tester, find.text('Show all history'));
     expect(find.textContaining('Download failed'), findsOneWidget);

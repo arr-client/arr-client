@@ -6,11 +6,11 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:seerr/seerr_module.dart' show WatchHost, WhereToWatch;
 import 'package:ui/ui.dart';
 
 import '../../features/calendar/today.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../modules.dart';
 import '../providers.dart';
 import 'cast_and_trailer_data.dart';
 import 'detail_refresh.dart';
@@ -34,25 +34,6 @@ Uri? safeTrailer(Uri? url) {
 }
 
 enum CastAndTrailerPart { castAndTrailer, trailer, watchProviders }
-
-final class _WatchHost implements WatchHost {
-  const _WatchHost(this.instanceId, this.watchRegion, this.artwork);
-
-  final String instanceId;
-
-  @override
-  final WatchRegionScope? watchRegion;
-
-  @override
-  final ArtworkLoader artwork;
-
-  @override
-  bool operator ==(Object other) =>
-      other is _WatchHost && other.instanceId == instanceId;
-
-  @override
-  int get hashCode => instanceId.hashCode;
-}
 
 class CastAndTrailerSlot extends ConsumerWidget {
   const CastAndTrailerSlot({
@@ -114,9 +95,11 @@ class CastAndTrailerSlot extends ConsumerWidget {
     if (part == CastAndTrailerPart.watchProviders) {
       if (holder == null) return const SizedBox.shrink();
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
-        child: WhereToWatch(
-          source: _WatchHost(id, holder.watchRegion, holder.artwork),
+        padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
+        child: whereToWatch(
+          instanceId: id,
+          region: holder.watchRegion,
+          artwork: holder.artwork,
           regions: read.watch,
         ),
       );
