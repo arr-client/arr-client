@@ -665,6 +665,22 @@ void main() {
           );
       expect(await repository.searchLayout('home'), LibraryLayout.list);
     });
+
+    test('reads a stored layout it does not know as no choice', () async {
+      await addProfile('home');
+      await database
+          .into(database.viewPreferences)
+          .insert(
+            ViewPreferencesCompanion.insert(
+              profileId: 'home',
+              library: 'search-layout',
+              layout: 'carousel',
+              sort: '{}',
+              filters: '{}',
+            ),
+          );
+      expect(await repository.searchLayout('home'), isNull);
+    });
   });
 
   group('calendar view', () {

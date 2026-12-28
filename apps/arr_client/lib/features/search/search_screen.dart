@@ -73,6 +73,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   void _submit(String text) {
     _cleared = false;
+    _filter = SearchFilter.all;
     ref.read(searchProvider.notifier).submit(text);
     unawaited(ref.read(recentSearchesProvider.notifier).remember(text));
   }
@@ -109,7 +110,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           border: InputBorder.none,
         ),
         onChanged: (text) {
-          if (_cleared) setState(() => _cleared = false);
+          setState(() {
+            _cleared = false;
+            _filter = SearchFilter.all;
+          });
           notifier.type(text);
         },
         onSubmitted: _submit,

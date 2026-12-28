@@ -150,7 +150,7 @@ class SearchWallSliver extends StatelessWidget {
               index: index,
               count: hits.length,
               onTap: open,
-              onLongPress: press?.onLongPress ?? open,
+              onLongPress: press?.onLongPress,
               longPressLabel: press?.longPressLabel,
             ),
           );

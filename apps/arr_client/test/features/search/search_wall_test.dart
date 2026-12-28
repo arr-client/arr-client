@@ -55,10 +55,12 @@ Future<Search> _mixed(
   double scale = 1,
   bool artwork = true,
   bool pictures = false,
+  List<String> recents = const [],
 }) async {
   if (scale != 1) useTextScale(tester, scale);
   final search = await Search.start(
     tester,
+    recents: recents,
     instances: _both,
     size: size,
     layout: layout,
@@ -491,6 +493,106 @@ void main() {
       expect(
         tester.widget<ChoiceChip>(_chip('In your library (2)')).selected,
         isFalse,
+      );
+      await search.stop(tester);
+    });
+
+    testWidgets('chips are at most a quarter wider than the screen', (
+      tester,
+    ) async {
+      const room = 320.0 - 2 * 16;
+      final plain = await _mixed(tester, size: const Size(320, 640));
+      final one = tester.getSize(find.byType(ChoiceChip).at(1));
+      final line = tester.getSize(find.byType(ChoiceChip).at(0));
+      expect(one.height, line.height);
+      expect(one.width, greaterThan(room));
+      expect(one.width, lessThanOrEqualTo(room * 1.25));
+      await plain.stop(tester);
+
+      final large = await _mixed(tester, size: const Size(320, 640), scale: 2);
+      for (final chip in find.byType(ChoiceChip).evaluate()) {
+        final width = tester.getSize(find.byWidget(chip.widget)).width;
+        expect(width, lessThanOrEqualTo(room * 1.25));
+      }
+      expect(
+        tester.getSize(find.byType(ChoiceChip).at(1)).width,
+        greaterThan(room),
+      );
+      await large.stop(tester);
+    });
+
+    testWidgets('starts on All again with a new search', (tester) async {
+      final search = await _mixed(tester, size: const Size(840, 900));
+      await _pick(tester, _chip('Not in your library (4)'));
+      await tester.pumpAndSettle();
+      await typeAndWait(tester, 'heat');
+      search['Films'].answer([
+        search.movie('Films', 'Alien', 1, inLibrary: true),
+        search.movie('Films', 'Heat', 2),
+      ]);
+      search['Wishes'].answerTitles([]);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(_chip('All (2)')).selected, isTrue);
+      expect(tab('Movies (2)'), findsOneWidget);
+      await search.stop(tester);
+    });
+
+    testWidgets('starts on All again after the field is cleared', (
+      tester,
+    ) async {
+      final search = await _mixed(tester, size: const Size(840, 900));
+      await _pick(tester, _chip('Not in your library (4)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pumpAndSettle();
+      await typeAndWait(tester, 'alien');
+      search['Films'].answer([
+        search.movie('Films', 'Alien', 1, inLibrary: true),
+        search.movie('Films', 'Heat', 2),
+      ]);
+      search['Wishes'].answerTitles([]);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(_chip('All (2)')).selected, isTrue);
+      await search.stop(tester);
+    });
+
+    testWidgets('starts on All again with a search taken from the recents', (
+      tester,
+    ) async {
+      final search = await _mixed(
+        tester,
+        size: const Size(840, 900),
+        recents: ['heat'],
+      );
+      await _pick(tester, _chip('Not in your library (4)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('heat'));
+      await step(tester);
+      search['Films'].answer([
+        search.movie('Films', 'Alien', 1, inLibrary: true),
+        search.movie('Films', 'Heat', 2),
+      ]);
+      search['Wishes'].answerTitles([]);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(_chip('All (2)')).selected, isTrue);
+      await search.stop(tester);
+    });
+
+    testWidgets('keeps the filter across the kind tabs of one search', (
+      tester,
+    ) async {
+      final search = await _mixed(tester, size: const Size(840, 900));
+      await _pick(tester, _chip('Not in your library (4)'));
+      await tester.pumpAndSettle();
+      await tester.tap(tab('Series (0)'));
+      await tester.pumpAndSettle();
+      await tester.tap(tab('Movies (4)'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ChoiceChip>(_chip('Not in your library (4)')).selected,
+        isTrue,
       );
       await search.stop(tester);
     });

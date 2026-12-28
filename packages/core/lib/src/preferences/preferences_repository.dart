@@ -380,9 +380,11 @@ class PreferencesRepository {
             ))
             .getSingleOrNull();
     if (row == null) return null;
-    return _view(row).layout == LibraryLayout.grid
-        ? LibraryLayout.grid
-        : LibraryLayout.list;
+    return switch (LibraryLayout.values.asNameMap()[row.layout]) {
+      null => null,
+      LibraryLayout.grid => LibraryLayout.grid,
+      _ => LibraryLayout.list,
+    };
   }
 
   Future<void> saveSearchLayout(String profileId, LibraryLayout layout) =>
