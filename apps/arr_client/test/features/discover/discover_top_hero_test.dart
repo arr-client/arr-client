@@ -160,6 +160,9 @@ Future<void> _pullToRefresh(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
+int _depth(TabHarness home) =>
+    home.router.routerDelegate.currentConfiguration.matches.length;
+
 Future<void> _done(WidgetTester tester, TabHarness home) async {
   await home.stop(tester);
 }
@@ -223,6 +226,16 @@ void main() {
       expect(trending, lessThan(approvals));
       expect(approvals, lessThan(saved));
       expect(saved, lessThan(requests));
+      final popularMovies = _top(
+        tester,
+        find.text('Popular movies', skipOffstage: false),
+      );
+      final popularSeries = _top(
+        tester,
+        find.text('Popular series', skipOffstage: false),
+      );
+      expect(requests, lessThan(popularMovies));
+      expect(popularMovies, lessThan(popularSeries));
       await _done(tester, home);
     });
 
@@ -295,6 +308,55 @@ void main() {
       expect(tester.getSize(_hero()).height, 0);
       expect(find.byType(DiscoverHeroSkeleton), findsNothing);
       expect(find.byType(TitleHeader), findsNothing);
+      await _done(tester, home);
+    });
+
+    testWidgets('a blocklisted or deleted title never leads', (tester) async {
+      final home = await _open(
+        tester,
+        seed: (seerr) {
+          seerr.pages[DiscoveryCategory.trending] = tabPage([
+            entry(
+              1,
+              'Barred Film',
+              availability: Availability.blocklisted,
+              backdrop: 'barred',
+            ),
+            entry(
+              2,
+              'Gone Film',
+              availability: Availability.deleted,
+              backdrop: 'gone',
+            ),
+          ]);
+        },
+      );
+
+      expect(tester.getSize(_hero()).height, 0);
+      expect(find.byType(TitleHeader), findsNothing);
+      await _done(tester, home);
+    });
+
+    testWidgets('a blocklisted title is skipped for the next one', (
+      tester,
+    ) async {
+      final home = await _open(
+        tester,
+        seed: (seerr) {
+          seerr.pages[DiscoveryCategory.trending] = tabPage([
+            entry(
+              1,
+              'Barred Film',
+              availability: Availability.blocklisted,
+              backdrop: 'barred',
+            ),
+            entry(2, 'Open Film', backdrop: 'open'),
+          ]);
+        },
+      );
+
+      expect(_inHero(find.text('Open Film')), findsOneWidget);
+      expect(_inHero(find.text('Barred Film')), findsNothing);
       await _done(tester, home);
     });
 
@@ -408,6 +470,38 @@ void main() {
       await settle(tester);
 
       expect(find.textContaining('item request-4'), findsOneWidget);
+      home.router.pop();
+      await settle(tester);
+      await _done(tester, home);
+    });
+
+    testWidgets('Request once: a double tap opens one request screen', (
+      tester,
+    ) async {
+      final home = await _open(tester);
+      final before = _depth(home);
+
+      await tester.tap(_request());
+      await tester.tap(_request(), warnIfMissed: false);
+      await settle(tester);
+
+      expect(_depth(home), before + 1);
+      home.router.pop();
+      await settle(tester);
+      await _done(tester, home);
+    });
+
+    testWidgets('a double tap on the picture opens one title page', (
+      tester,
+    ) async {
+      final home = await _open(tester);
+      final before = _depth(home);
+
+      await tester.tap(_inHero(find.text('Fresh One')));
+      await tester.tap(_inHero(find.text('Fresh One')), warnIfMissed: false);
+      await settle(tester);
+
+      expect(_depth(home), before + 1);
       home.router.pop();
       await settle(tester);
       await _done(tester, home);

@@ -48,6 +48,12 @@ void main() {
       });
     }
 
+    for (final barred in [Availability.blocklisted, Availability.deleted]) {
+      test('a title that is ${barred.name} may not', () {
+        expect(heroEligible(_title(1, availability: barred)), isFalse);
+      });
+    }
+
     for (final status in [RequestStatus.pending, RequestStatus.approved]) {
       test('a title with a ${status.name} request may not', () {
         expect(heroEligible(_title(1, requestStatus: status)), isFalse);

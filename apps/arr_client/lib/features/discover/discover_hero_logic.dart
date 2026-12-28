@@ -27,6 +27,8 @@ final discoverHeroStepProvider = NotifierProvider<DiscoverHeroStep, int>(
 bool heroEligible(DiscoveryTitle title) =>
     title.backdrop != null &&
     standingOf(title) == null &&
+    title.availability != Availability.blocklisted &&
+    title.availability != Availability.deleted &&
     !title.hasActiveRequest;
 
 List<DiscoveryTitle> heroCandidates(List<DiscoveryTitle> titles) => [

@@ -80,17 +80,24 @@ class _DiscoverHeroState extends ConsumerState<DiscoverHero> {
     );
   }
 
+  var _going = false;
+
   Future<void> _open(DiscoveryTitle title) async {
+    if (_going) return;
+    _going = true;
     await context.push<void>(widget.provider.detailRoute(title).location);
+    _going = false;
     if (mounted) ref.read(discoverReloadProvider.notifier).again();
   }
 
   Future<void> _request(DiscoveryTitle title) async {
     final requests = widget.requests;
-    if (requests == null) return;
+    if (requests == null || _going) return;
+    _going = true;
     await context.push<void>(
       requests.requestRoute(title, is4k: false).location,
     );
+    _going = false;
     if (mounted) ref.read(discoverReloadProvider.notifier).again();
   }
 }
