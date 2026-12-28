@@ -112,7 +112,7 @@ void main() {
     final (app, _) = await startWith(tester, module, ['Cellar']);
     await openHistoryTab(tester);
 
-    expect(find.text('No history yet.'), findsOneWidget);
+    expect(find.text('Nothing has happened yet.'), findsOneWidget);
     await app.stop(tester);
   });
 
