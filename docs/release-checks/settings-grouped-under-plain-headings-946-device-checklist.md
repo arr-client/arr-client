@@ -1,0 +1,8 @@
+## Settings is grouped under plain headings (#946): device checklist
+
+All 4 steps below are unchecked. On a phone, with a release build of the tagged commit and TalkBack available.
+
+- [ ] **The groups read top to bottom.** Open More, then Settings. In order you see the headings Look (Theme, Dates and times, Artwork from public sites), What the app tells you (Notifications, Service health), Privacy and security (App lock, and Lock after leaving once App lock is on), Data and storage (Clear cached data, Export and import, Diagnostic log) and This app (About). No row is missing and none shows twice, and no divider line is left between the groups. Themes: [ ], [ ], [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **TalkBack moves heading to heading.** Turn TalkBack on, open Settings and set the reading control to Headings. Swipe down: it lands on Look, What the app tells you, Privacy and security, Data and storage, This app, in that order, and each is announced as a heading. Swipe up goes back the same way.
+- [ ] **Every row still goes where it went.** Tap Notifications, Service health, Export and import, Diagnostic log and About: each opens its own screen and Back returns to the same place in Settings. Clear cached data asks before it clears, and Lock after leaving opens its list of delays. Each row is at least 48 dp tall.
+- [ ] **Large text keeps headings and rows whole.** Set the system font size to the largest, and the display size to the largest, then scroll Settings from top to bottom: every heading and row wraps onto more lines, no word is cut off at the edge, and nothing overlaps. Repeat in the light, dark and true black themes.

@@ -47,6 +47,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
       finder,
       100,
       scrollable: find.byType(Scrollable).last,
+      maxScrolls: 200,
     );
   }
   await tester.ensureVisible(finder);
