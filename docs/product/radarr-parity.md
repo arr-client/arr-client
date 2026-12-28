@@ -14,11 +14,11 @@ Status: read of `main` at 29c5768f (2026-12-06), after the merged pull requests 
 
 | Status | Rows |
 |---|---|
-| Done | 74 |
+| Done | 75 |
 | Partial | 0 |
 | Missing | 0 |
 | Out of scope | 7 |
-| Total | 81 |
+| Total | 82 |
 
 Left, in one place:
 
