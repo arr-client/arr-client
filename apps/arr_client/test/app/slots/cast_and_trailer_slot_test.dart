@@ -11,6 +11,7 @@ import 'package:arr_client/app/slots/detail_slots.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -74,6 +75,7 @@ class _CastSeerr extends FakeSeerr implements TitleCast {
               ),
           ],
           trailer: value.trailer,
+          watch: value.watch,
         ),
       ),
     };
@@ -109,12 +111,14 @@ class _Films extends FakeModule {
           body: ListView(
             key: const Key('page'),
             children: [
-              DetailSlot(
-                DetailSlotName.castAndTrailer,
-                item: item,
-                tmdbId: int.tryParse(parameters['tmdb'] ?? ''),
-                title: parameters['title'],
-              ),
+              for (final name
+                  in (parameters['slots'] ?? 'castAndTrailer').split(','))
+                DetailSlot(
+                  DetailSlotName.values.byName(name),
+                  item: item,
+                  tmdbId: int.tryParse(parameters['tmdb'] ?? ''),
+                  title: parameters['title'],
+                ),
               const SizedBox(key: Key('end'), height: 48),
             ],
           ),
@@ -282,8 +286,10 @@ Future<void> _open(
   int id, {
   int? tmdb,
   String? title = _showName,
+  String? slots,
 }) async {
   final query = [
+    if (slots != null) 'slots=$slots',
     if (tmdb != null) 'tmdb=$tmdb',
     if (title != null) 'title=${Uri.encodeQueryComponent(title)}',
   ].join('&');
@@ -1222,4 +1228,500 @@ void main() {
       });
     }
   }
+
+  group('where to watch and the trailer on a library page', () {
+    const strip = 'watchProviders';
+
+    testWidgets('a missing movie shows where it streams, from the one read', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+
+      expect(find.text('Where to watch'), findsOneWidget);
+      expect(find.text('Country: AU'), findsOneWidget);
+      expect(find.text('Netflix'), findsOneWidget);
+      expect(find.text('Stan'), findsOneWidget);
+      expect(find.text('Apple TV'), findsOneWidget);
+      expect(find.text('Neon'), findsNothing);
+      expect(find.text(_heading), findsNothing);
+      expect(run.cast.reads, hasLength(1));
+      await _stop(tester, run);
+    });
+
+    testWidgets('the saved country of the profile wins over the device', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localeTestValue = const Locale('en', 'NZ');
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(),
+      );
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+      expect(find.text('Country: NZ'), findsOneWidget);
+      expect(find.text('Neon'), findsOneWidget);
+
+      run.router.pop();
+      await _step(tester);
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.addProfile('Other'),
+        'NZ',
+      );
+      await _open(tester, run, MediaKind.movie, 6, tmdb: 603, slots: strip);
+
+      expect(find.text('Country: AU'), findsOneWidget);
+      expect(find.text('Netflix'), findsOneWidget);
+      expect(find.text('Neon'), findsNothing);
+      await _stop(tester, run);
+    });
+
+    testWidgets('shows nothing without Seerr and asks nothing', (tester) async {
+      final run = await _start(
+        tester,
+        withSeerr: false,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(),
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+
+      expect(find.text('Where to watch'), findsNothing);
+      expect(find.byType(Text), findsNothing);
+      expect(run.cast.reads, isEmpty);
+      _expectNothingDrawn(tester);
+      await _stop(tester, run);
+    });
+
+    testWidgets('a failed read draws nothing, not a message', (tester) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) =>
+            seerr.answers[603] = const Err(ServerError(statusCode: 500)),
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+
+      expect(run.cast.reads, hasLength(1));
+      expect(find.byType(Text), findsNothing);
+      _expectNothingDrawn(tester);
+      await _stop(tester, run);
+    });
+
+    testWidgets('while reading nothing is drawn, then the strip appears', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) {
+          seerr.answers[603] = _watchRead();
+          seerr.castGate = Completer<void>();
+        },
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+      expect(find.byType(Text), findsNothing);
+      _expectNothingDrawn(tester);
+
+      run.cast.castGate!.complete();
+      await _step(tester);
+
+      expect(find.text('Where to watch'), findsOneWidget);
+      await _stop(tester, run);
+    });
+
+    testWidgets('a title with no providers draws nothing and no gap', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) =>
+            seerr.answers[603] = _watchRead(watch: const <WatchRegion>[]),
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+
+      expect(find.byType(Text), findsNothing);
+      _expectNothingDrawn(tester);
+      await _stop(tester, run);
+    });
+
+    testWidgets('the strip, the cast and the trailer share one read', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) =>
+            seerr.answers[1399] = _watchRead(cast: 3, trailer: _trailer),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+
+      await _open(
+        tester,
+        run,
+        MediaKind.series,
+        5,
+        tmdb: 1399,
+        slots: 'watchProviders,castAndTrailer',
+      );
+
+      expect(find.text('Where to watch'), findsOneWidget);
+      expect(find.text(_heading), findsOneWidget);
+      expect(_trailerButton, findsOneWidget);
+      expect(run.cast.reads, hasLength(1));
+      expect(
+        tester.getTopLeft(find.text('Where to watch')).dy,
+        lessThan(tester.getTopLeft(_trailerButton).dy),
+      );
+      expect(
+        tester.getTopLeft(_trailerButton).dy,
+        lessThan(tester.getTopLeft(find.text(_heading)).dy),
+      );
+      await _stop(tester, run);
+    });
+
+    testWidgets('a refresh reads once more however many slots listen', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[1399] = _watchRead(cast: 2),
+      );
+      await _open(
+        tester,
+        run,
+        MediaKind.series,
+        5,
+        tmdb: 1399,
+        slots: 'watchProviders,castAndTrailer',
+      );
+      expect(run.cast.reads, hasLength(1));
+
+      await tester.tap(find.byIcon(Icons.refresh));
+      await _step(tester);
+
+      expect(run.cast.reads, hasLength(2));
+      await _stop(tester, run);
+    });
+
+    testWidgets('the trailer slot shows the button and not the cast', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) =>
+            seerr.answers[603] = _watchRead(cast: 3, trailer: _trailer),
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: 'trailer');
+
+      expect(_trailerButton, findsOneWidget);
+      expect(find.text(_heading), findsNothing);
+      expect(find.byType(PosterRail), findsNothing);
+      expect(find.text('Actor 1'), findsNothing);
+      expect(find.text('Where to watch'), findsNothing);
+      await tester.tap(_trailerButton);
+      await _step(tester);
+      expect(browser.opened, [
+        (_trailer.toString(), PreferredLaunchMode.externalApplication),
+      ]);
+      await _stop(tester, run);
+    });
+
+    for (final address in [
+      'http://www.youtube.com/watch?v=zyxWVU-987',
+      'https://evil.example/watch?v=zyxWVU-987',
+      'https://www.youtube.com.evil.example/watch?v=zyxWVU-987',
+      'javascript:alert(1)',
+    ]) {
+      testWidgets('the trailer slot offers nothing for $address', (
+        tester,
+      ) async {
+        final run = await _start(
+          tester,
+          setUp: (seerr) => seerr.answers[603] = _watchRead(
+            cast: 2,
+            trailer: Uri.parse(address),
+          ),
+        );
+
+        await _open(
+          tester,
+          run,
+          MediaKind.movie,
+          5,
+          tmdb: 603,
+          slots: 'trailer',
+        );
+
+        expect(_trailerButton, findsNothing);
+        expect(find.byType(Text), findsNothing);
+        expect(browser.opened, isEmpty);
+        await _stop(tester, run);
+      });
+    }
+
+    testWidgets('the trailer slot with no trailer draws nothing', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(cast: 3),
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: 'trailer');
+
+      expect(find.byType(Text), findsNothing);
+      await _stop(tester, run);
+    });
+
+    testWidgets('with third-party artwork off no logo is asked for', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(cast: 0),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+
+      expect(find.text('Netflix'), findsOneWidget);
+      expect(run.spy.served, isEmpty);
+      expect(_pictures, findsNothing);
+      await _stop(tester, run);
+    });
+
+    testWidgets('with artwork on the logos are asked for and fetched', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        artwork: true,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(cast: 0),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+
+      expect(run.spy.served, isNotEmpty);
+      expect(_pictures, findsWidgets);
+      await _stop(tester, run);
+    });
+
+    testWidgets('every control of the strip is at least 48 dp', (tester) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(cast: 0),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+
+      final controls = find.descendant(
+        of: find.byType(CastAndTrailerSlot),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is ButtonStyleButton,
+        ),
+      );
+      expect(controls, findsNWidgets(4));
+      for (final control in controls.evaluate()) {
+        final size = control.size!;
+        expect(size.height, greaterThanOrEqualTo(48));
+        expect(size.width, greaterThanOrEqualTo(48));
+      }
+      await _stop(tester, run);
+    });
+
+    testWidgets('the screen reader meets Where to watch, then Cast', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[1399] = _watchRead(cast: 3),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+      await _open(
+        tester,
+        run,
+        MediaKind.series,
+        5,
+        tmdb: 1399,
+        slots: 'watchProviders,castAndTrailer',
+      );
+
+      expect(
+        _headings(tester)
+            .where(['Where to watch', 'Stream', 'Buy', _heading].contains),
+        ['Where to watch', 'Stream', 'Buy', _heading],
+      );
+      semantics.dispose();
+      await _stop(tester, run);
+    });
+
+    for (final (mode, trueBlack, label) in [
+      (ThemeMode.light, false, 'light'),
+      (ThemeMode.dark, false, 'dark'),
+      (ThemeMode.dark, true, 'true black'),
+    ]) {
+      for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
+        testWidgets('the strip fits 320 dp at ${scale * 100}% text in $label', (
+          tester,
+        ) async {
+          final semantics = tester.ensureSemantics();
+          final run = await _start(
+            tester,
+            scale: scale,
+            size: const Size(320, 640),
+            mode: mode,
+            trueBlack: trueBlack,
+            setUp: (seerr) => seerr.answers[1399] = _watchRead(
+              cast: 2,
+              trailer: _trailer,
+              watch: _longRegions,
+            ),
+          );
+          await run.app.services.preferences.saveWatchRegion(
+            await run.app.activeProfile,
+            'AU',
+          );
+          await _open(
+            tester,
+            run,
+            MediaKind.series,
+            5,
+            tmdb: 1399,
+            slots: 'watchProviders,castAndTrailer',
+          );
+
+          expect(tester.takeException(), isNull);
+          for (final text in [
+            find.text('Where to watch'),
+            find.text('Stream'),
+            find.text('Buy'),
+            find.text('Change country'),
+            find.textContaining('Country'),
+            find.textContaining('A streaming service'),
+          ]) {
+            expectTextFits(text);
+            for (final element in text.evaluate()) {
+              expect(
+                (element.renderObject! as RenderParagraph).didExceedMaxLines,
+                isFalse,
+              );
+            }
+          }
+          await expectAccessibleThroughout(
+            tester,
+            scrollable: _scroller,
+            bothThemes: false,
+          );
+          semantics.dispose();
+          await _stop(tester, run);
+        });
+      }
+    }
+  });
+}
+
+WatchProvider _provider(int id, String name) => WatchProvider(
+  id: id,
+  name: name,
+  logo: MediaImage(
+    type: MediaImageType.other,
+    remoteUrl: Uri.parse('https://image.tmdb.org/t/p/w92/p$id.jpg'),
+  ),
+);
+
+final _regions = [
+  WatchRegion(
+    code: 'AU',
+    link: Uri.parse('https://www.themoviedb.org/movie/603/watch?locale=AU'),
+    stream: [_provider(8, 'Netflix'), _provider(9, 'Stan')],
+    buy: [_provider(2, 'Apple TV')],
+  ),
+  WatchRegion(code: 'NZ', stream: [_provider(10, 'Neon')]),
+];
+
+final _longRegions = [
+  WatchRegion(
+    code: 'AU',
+    link: Uri.parse('https://www.themoviedb.org/movie/603/watch?locale=AU'),
+    stream: [
+      _provider(8, 'A streaming service with a very long name indeed'),
+      _provider(9, 'Stan'),
+    ],
+    buy: [_provider(2, 'Apple TV')],
+  ),
+];
+
+Result<TitleCastAndTrailer, ServiceFailure> _watchRead({
+  int cast = 0,
+  Uri? trailer,
+  List<WatchRegion>? watch,
+}) => Ok(
+  TitleCastAndTrailer(
+    cast: [for (var i = 1; i <= cast; i++) _credit(i)],
+    trailer: trailer,
+    watch: watch ?? _regions,
+  ),
+);
+
+bool _decoratedWithPicture(Widget widget) =>
+    widget is DecoratedBox &&
+    widget.decoration is BoxDecoration &&
+    (widget.decoration as BoxDecoration).image != null;
+
+final _pictures = find.byWidgetPredicate(
+  (widget) =>
+      (widget is Image && _fetchesFromNetwork(widget)) ||
+      widget is FadeInImage ||
+      _decoratedWithPicture(widget),
+  skipOffstage: false,
+);
+
+List<String> _headings(WidgetTester tester) {
+  final found = <String>[];
+  void visit(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    if (data.flagsCollection.isHeader && data.label.isNotEmpty) {
+      found.add(data.label);
+    }
+    node
+        .debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)
+        .forEach(visit);
+  }
+
+  visit(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+  return found;
 }

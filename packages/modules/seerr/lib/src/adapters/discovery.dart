@@ -311,6 +311,7 @@ final class SeerrDiscoveryAdapter
                 .where((video) => video.kind == VideoKind.trailer)
                 .firstOrNull
                 ?.url,
+            watch: value.facts.watch,
           ),
         ),
       };

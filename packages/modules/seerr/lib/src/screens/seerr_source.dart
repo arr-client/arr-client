@@ -4,8 +4,9 @@ import '../adapters/destinations.dart';
 import '../adapters/discovery.dart';
 import '../adapters/requests.dart';
 import '../adapters/seasons.dart';
+import 'title_watch.dart';
 
-final class SeerrSource {
+final class SeerrSource implements WatchHost {
   SeerrSource({
     required this.instanceId,
     required this.discovery,
@@ -32,6 +33,7 @@ final class SeerrSource {
 
   final SeerrDestinationAdapter destinations;
 
+  @override
   final ArtworkLoader artwork;
 
   final Logger logger;
@@ -40,6 +42,7 @@ final class SeerrSource {
 
   final SavedTitlesScope? saved;
 
+  @override
   final WatchRegionScope? watchRegion;
 
   ServiceResult<T> guard<T>(

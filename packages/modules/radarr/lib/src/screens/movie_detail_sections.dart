@@ -22,6 +22,66 @@ class SectionHeading extends StatelessWidget {
   );
 }
 
+const _overviewTarget = 48.0;
+
+class MovieOverview extends StatefulWidget {
+  const MovieOverview(this.text, {this.collapsedLines = 4, super.key});
+
+  final String text;
+
+  final int collapsedLines;
+
+  @override
+  State<MovieOverview> createState() => _MovieOverviewState();
+}
+
+class _MovieOverviewState extends State<MovieOverview> {
+  var _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = RadarrLocalizations.of(context);
+    final style = Theme.of(context).textTheme.bodyLarge;
+    final scaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: widget.collapsedLines,
+        )..layout(maxWidth: constraints.maxWidth);
+        final overflows = painter.didExceedMaxLines;
+        painter.dispose();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.text,
+              style: style,
+              maxLines: _expanded || !overflows ? null : widget.collapsedLines,
+              overflow: _expanded ? TextOverflow.clip : TextOverflow.ellipsis,
+            ),
+            if (overflows)
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(_overviewTarget, _overviewTarget),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                ),
+                onPressed: () => setState(() => _expanded = !_expanded),
+                child: Text(
+                  _expanded
+                      ? strings.movieOverviewLess
+                      : strings.movieOverviewMore,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class MovieFacts extends StatelessWidget {
   const MovieFacts({
     required this.movie,

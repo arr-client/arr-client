@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:seerr/seerr_module.dart' show WatchHost, WhereToWatch;
 import 'package:ui/ui.dart';
 
 import '../../features/calendar/today.dart';
@@ -32,13 +33,37 @@ Uri? safeTrailer(Uri? url) {
   return safe ? url : null;
 }
 
+enum CastAndTrailerPart { castAndTrailer, trailer, watchProviders }
+
+final class _WatchHost implements WatchHost {
+  const _WatchHost(this.instanceId, this.watchRegion, this.artwork);
+
+  final String instanceId;
+
+  @override
+  final WatchRegionScope? watchRegion;
+
+  @override
+  final ArtworkLoader artwork;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _WatchHost && other.instanceId == instanceId;
+
+  @override
+  int get hashCode => instanceId.hashCode;
+}
+
 class CastAndTrailerSlot extends ConsumerWidget {
   const CastAndTrailerSlot({
     required this.item,
     required this.tmdbId,
     required this.title,
+    this.part = CastAndTrailerPart.castAndTrailer,
     super.key,
   });
+
+  final CastAndTrailerPart part;
 
   final ItemRef item;
 
@@ -75,18 +100,33 @@ class CastAndTrailerSlot extends ConsumerWidget {
     }
     final key = (item: item, title: wanted);
     final state = ref.watch(castAndTrailerProvider(key));
-    ref.listen(
-      detailRefreshProvider(item),
-      (_, _) =>
-          unawaited(ref.read(castAndTrailerProvider(key).notifier).reload()),
-    );
+    if (part != CastAndTrailerPart.watchProviders) {
+      ref.listen(
+        detailRefreshProvider(item),
+        (_, _) =>
+            unawaited(ref.read(castAndTrailerProvider(key).notifier).reload()),
+      );
+    }
     final read = state.read;
     final id = state.discoveryId;
     if (read == null || id == null) return const SizedBox.shrink();
-    final cast = read.cast.take(castShown).toList();
+    final holder = scope.instance(id)?.context;
+    if (part == CastAndTrailerPart.watchProviders) {
+      if (holder == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+        child: WhereToWatch(
+          source: _WatchHost(id, holder.watchRegion, holder.artwork),
+          regions: read.watch,
+        ),
+      );
+    }
+    final cast = part == CastAndTrailerPart.trailer
+        ? const <CastCredit>[]
+        : read.cast.take(castShown).toList();
     final trailer = safeTrailer(read.trailer);
     if (cast.isEmpty && trailer == null) return const SizedBox.shrink();
-    final artwork = scope.instance(id)?.context.artwork;
+    final artwork = holder?.artwork;
     final stamp = state.reading
         ? null
         : state.staleSince(ref.read(clockProvider)());
