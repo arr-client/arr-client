@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:arr_client/features/discover/discover_browse.dart';
 import 'package:arr_client/features/discover/discover_hero.dart';
@@ -267,8 +268,8 @@ void main() {
   });
 
   group('the page edge', () {
-    for (final width in [360.0, 600.0]) {
-      final margin = width < 600 ? 16.0 : 24.0;
+    for (final width in [360.0, 600.0, 1000.0, 1200.0]) {
+      final margin = width < 600 ? 16.0 : max(24.0, (width - 840) / 2);
       for (final rtl in [false, true]) {
         testWidgets(
           'the name and the buttons start ${margin.round()} dp from the '
@@ -536,6 +537,100 @@ void main() {
       await tester.tap(_inHero(find.text('Fresh One')), warnIfMissed: false);
       await settle(tester);
 
+      expect(_depth(home), before + 1);
+      home.router.pop();
+      await settle(tester);
+      await _done(tester, home);
+    });
+
+    testWidgets('the request screen opens again after it was dismissed', (
+      tester,
+    ) async {
+      final home = await _open(tester);
+      final before = _depth(home);
+
+      await tester.tap(_request());
+      await settle(tester);
+      expect(_depth(home), before + 1);
+      home.router.pop();
+      await settle(tester);
+      expect(_depth(home), before);
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(_request());
+      await settle(tester);
+      expect(_depth(home), before + 1);
+      home.router.pop();
+      await settle(tester);
+      await _done(tester, home);
+    });
+
+    testWidgets('the title page opens again after it was dismissed', (
+      tester,
+    ) async {
+      final home = await _open(tester);
+      final before = _depth(home);
+
+      await tester.tap(_inHero(find.text('Fresh One')));
+      await settle(tester);
+      expect(_depth(home), before + 1);
+      home.router.pop();
+      await settle(tester);
+      expect(_depth(home), before);
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(_inHero(find.text('Fresh One')));
+      await settle(tester);
+      expect(_depth(home), before + 1);
+      home.router.pop();
+      await settle(tester);
+      await _done(tester, home);
+    });
+
+    testWidgets('Request works again after the route failed to open', (
+      tester,
+    ) async {
+      final home = await _open(tester);
+      final before = _depth(home);
+      final errors = <Object>[];
+
+      home.seerr.routeFails = true;
+      await runZonedGuarded(
+        () => tester.tap(_request()),
+        (error, stack) => errors.add(error),
+      );
+      await settle(tester);
+      expect(errors, hasLength(1));
+      expect(_depth(home), before);
+
+      home.seerr.routeFails = false;
+      await tester.tap(_request());
+      await settle(tester);
+      expect(_depth(home), before + 1);
+      home.router.pop();
+      await settle(tester);
+      await _done(tester, home);
+    });
+
+    testWidgets('the title page works again after the route failed to open', (
+      tester,
+    ) async {
+      final home = await _open(tester);
+      final before = _depth(home);
+      final errors = <Object>[];
+
+      home.seerr.routeFails = true;
+      await runZonedGuarded(
+        () => tester.tap(_inHero(find.text('Fresh One'))),
+        (error, stack) => errors.add(error),
+      );
+      await settle(tester);
+      expect(errors, hasLength(1));
+      expect(_depth(home), before);
+
+      home.seerr.routeFails = false;
+      await tester.tap(_inHero(find.text('Fresh One')));
+      await settle(tester);
       expect(_depth(home), before + 1);
       home.router.pop();
       await settle(tester);
