@@ -52,34 +52,36 @@ void main() {
 
     await expectRow(radarrRow(1), [
       'Anchor.Active',
-      strings.queueDownloading,
-      '50%',
-      strings.queueTimeLeft('10 min'),
-      'Bluray-1080p',
-      'qBittorrent',
-      films,
+      strings.queueGlanceReadyIn('10 min'),
     ]);
+    await app.waitFor(within(radarrRow(1), app.barAt(0.5)));
     await expectRow(sonarrRow(1), [
       'Harbor.Active',
-      strings.queueDownloading,
-      '25%',
-      strings.queueTimeLeft('1 h 30 min'),
-      'WEBDL-1080p',
-      'SABnzbd',
-      shows,
+      strings.queueGlanceReadyIn('1 h 30 min'),
     ]);
+    await app.waitFor(within(sonarrRow(1), app.barAt(0.25)));
+    for (final left in ['Bluray-1080p', 'qBittorrent', films, '50%']) {
+      expect(
+        within(radarrRow(1), find.textContaining(left)),
+        findsNothing,
+        reason: left,
+      );
+    }
 
     radarr.queue.single
       ..['sizeleft'] = 500000000
       ..['timeleft'] = '00:04:00'
       ..['status'] = 'paused';
     sonarr.download(2, 'Harbor.Newer');
-    await expectRow(radarrRow(1), [
-      strings.queuePaused,
-      '75%',
-      strings.queueTimeLeft('4 min'),
-    ]);
+    await expectRow(radarrRow(1), [strings.queuePaused]);
+    await app.waitFor(within(radarrRow(1), app.barAt(0.75)));
     await app.waitFor(find.text('Harbor.Newer'));
+
+    await app.tap(find.text('Anchor.Active'));
+    for (final kept in ['Bluray-1080p', 'qBittorrent', films]) {
+      await app.waitFor(find.textContaining(kept));
+    }
+    await app.back();
 
     await app.goTo(strings.navMore);
     await app.idle(const Duration(seconds: 2));
@@ -90,7 +92,8 @@ void main() {
 
     radarr.queue.single['sizeleft'] = 200000000;
     await app.goTo(strings.navActivity);
-    await expectRow(radarrRow(1), ['90%']);
+    await app.waitFor(within(radarrRow(1), app.barAt(0.9)));
+    await expectRow(radarrRow(1), [strings.queuePaused]);
     app
       ..expectNoMoreChanges(radarr)
       ..expectNoMoreChanges(sonarr);
@@ -298,8 +301,7 @@ void main() {
       }
       await app.show(find.text(titles.last));
 
-      await app.show(app.button(strings.queueSelect));
-      await app.tap(app.button(strings.queueSelect));
+      await app.chooseFromMore(strings.queueSelect);
       for (final title in titles) {
         await app.show(find.text(title));
         await app.tap(find.text(title));
@@ -375,7 +377,7 @@ void main() {
     expect(
       within(
         find.byKey(ValueKey(reels.entry(2))),
-        find.text(strings.queueDelayed),
+        find.textContaining(strings.queueGlanceWaiting),
       ),
       findsOneWidget,
     );

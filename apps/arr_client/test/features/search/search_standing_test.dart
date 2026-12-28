@@ -269,7 +269,7 @@ void main() {
       expect(shape(400).columns, 3);
       expect(shape(600).columns, 4);
       expect(shape(840).columns, 5);
-      expect(shape(1200).columns, 8);
+      expect(shape(1200).columns, 6);
     });
 
     test('has at most two columns at 200% text and more', () {

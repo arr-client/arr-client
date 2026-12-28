@@ -63,7 +63,14 @@ void main() {
 
     await open(tester);
 
-    expect(find.text('50% · 1.5 GiB left · 5 min remaining'), findsOneWidget);
+    expect(find.text('Ready in 5 min'), findsOneWidget);
+    expect(find.textContaining('qBittorrent'), findsNothing);
+    expect(find.text('4.0 MiB/s · 3 min remaining'), findsNothing);
+
+    await tester.tap(find.text('A film'));
+    await step(tester);
+
+    expect(find.text('50% · 1.5 GiB left'), findsOneWidget);
     expect(find.text('qBittorrent: 63% · Downloading'), findsOneWidget);
     expect(find.text('4.0 MiB/s · 3 min remaining'), findsOneWidget);
     expect(find.text('For the whole download'), findsNothing);
@@ -96,8 +103,8 @@ void main() {
 
     await open(tester);
 
-    expect(find.text('qBittorrent: 50% · Downloading'), findsNWidgets(2));
-    expect(find.text('For the whole download'), findsNWidgets(2));
+    expect(find.textContaining('qBittorrent'), findsNothing);
+    expect(find.text('For the whole download'), findsNothing);
 
     await tester.tap(find.text('Episode one'));
     await step(tester);
@@ -115,7 +122,14 @@ void main() {
 
     await open(tester);
 
-    expect(find.text('50% · 1.5 GiB left · 5 min remaining'), findsOneWidget);
+    expect(find.text('Ready in 5 min'), findsOneWidget);
+    expect(find.textContaining('qBittorrent'), findsNothing);
+
+    await tester.tap(find.text('A film'));
+    await step(tester);
+
+    expect(find.text('50% · 1.5 GiB left'), findsOneWidget);
+    expect(find.text('5 min remaining'), findsOneWidget);
     expect(find.textContaining('qBittorrent'), findsNothing);
     await app.stop(tester);
   });
@@ -135,7 +149,7 @@ void main() {
 
     expect(find.text(notice), findsOneWidget);
     expect(find.textContaining('qBittorrent:'), findsNothing);
-    expect(find.text('50% · 1.5 GiB left · 5 min remaining'), findsOneWidget);
+    expect(find.text('Ready in 5 min'), findsOneWidget);
 
     await tester.tap(find.text('A film'));
     await step(tester);
@@ -199,6 +213,9 @@ void main() {
     expect(find.textContaining('qBittorrent:'), findsNothing);
     client.readGate!.complete();
     await step(tester);
+    expect(find.textContaining('qBittorrent:'), findsNothing);
+    await tester.tap(find.text('A film'));
+    await step(tester);
     expect(find.textContaining('qBittorrent:'), findsOneWidget);
     await app.stop(tester);
   });
@@ -224,8 +241,7 @@ void main() {
       await tester.pump(interval * 10);
       await go(tester, 'More');
       await go(tester, 'Activity');
-      await tester.tap(find.byTooltip('Refresh the queue'));
-      await step(tester);
+      await chooseFromMore(tester, 'Refresh the queue');
       expect(client.reads, reads);
       expect(find.textContaining('unavailable'), findsOneWidget);
 
@@ -233,6 +249,9 @@ void main() {
       await tester.tap(retry());
       await step(tester);
       expect(client.reads, reads + 1);
+      expect(find.textContaining('qBittorrent:'), findsNothing);
+      await tester.tap(find.text('A film'));
+      await step(tester);
       expect(find.text('qBittorrent: 50% · Downloading'), findsOneWidget);
       final saved = await tester.runAsync(
         () => app.services.profiles.instance(id),
@@ -241,6 +260,23 @@ void main() {
       await app.stop(tester);
     });
   }
+
+  testWidgets('the menu refresh reads the client again as well as the server', (
+    tester,
+  ) async {
+    await start(tester);
+    films.items = [entry(1, 'A film', downloadId: 'abc')];
+    client.torrents = [torrent('abc')];
+    await open(tester);
+    final clientReads = client.reads;
+    final queueReads = films.reads;
+
+    await chooseFromMore(tester, 'Refresh the queue');
+
+    expect(films.reads, queueReads + 1);
+    expect(client.reads, clientReads + 1);
+    await app.stop(tester);
+  });
 
   testWidgets('of several clients, the first that has it is named', (
     tester,
@@ -258,10 +294,19 @@ void main() {
 
     await open(tester);
 
+    expect(find.textContaining('qBittorrent'), findsNothing);
+
+    await tester.tap(find.text('A film'));
+    await step(tester);
     expect(
       find.text('qBittorrent (Seedbox): 10% · Downloading'),
       findsOneWidget,
     );
+    await tester.pageBack();
+    await step(tester);
+
+    await tester.tap(find.text('Another'));
+    await step(tester);
     expect(
       find.text('qBittorrent (Second): 20% · Downloading'),
       findsOneWidget,

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qbittorrent/qbittorrent_module.dart';
+import 'package:qbittorrent/src/screens/torrent_row.dart';
 import 'package:ui/testing/text_fits.dart';
 import 'package:ui/ui.dart';
 
@@ -498,22 +499,22 @@ void main() {
       expect(find.text('Showing 1 of 5 torrents'), findsOneWidget);
     });
 
-    testWidgets('shows facts and chips of a row without paths', (tester) async {
+    testWidgets('leaves category, tags, ratio and up speed to the torrent '
+        'screen', (tester) async {
       await open(tester);
 
-      expect(_inRow('Alpha show', find.text('Category tv')), findsOneWidget);
-      expect(_inRow('Alpha show', find.text('Tag new')), findsOneWidget);
       expect(_inRow('Alpha show', find.text('50%')), findsOneWidget);
-      expect(_inRow('Alpha show', find.text('Ratio 0.00')), findsOneWidget);
-      expect(
-        _inRow('Café Ünïcode', find.textContaining('Up ')),
-        findsOneWidget,
-      );
+      expect(_inRow('Alpha show', find.text('Category tv')), findsNothing);
+      expect(_inRow('Alpha show', find.text('Tag new')), findsNothing);
+      expect(_inRow('Alpha show', find.text('Ratio 0.00')), findsNothing);
+      expect(_inRow('Café Ünïcode', find.textContaining('Up ')), findsNothing);
+      expect(_inRow('Café Ünïcode', find.textContaining('Tag ')), findsNothing);
     });
   });
 
   group('facts', () {
-    testWidgets('shows speeds, time left, seeds and peers', (tester) async {
+    testWidgets('says when it will be ready and leaves speeds, seeds, peers '
+        'and size to the torrent screen', (tester) async {
       final server = _Server(
         (_) => json(
           _full([
@@ -536,8 +537,14 @@ void main() {
       );
       await _open(tester, server);
 
+      for (final text in ['42%', 'Ready in 5 min']) {
+        expect(
+          _inRow('Moving along', find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
       for (final text in [
-        '42%',
         'Down 1.0 MiB/s',
         'Up 2.0 KiB/s',
         '5 min left',
@@ -547,13 +554,167 @@ void main() {
       ]) {
         expect(
           _inRow('Moving along', find.text(text)),
-          findsOneWidget,
+          findsNothing,
           reason: text,
         );
       }
     });
 
-    testWidgets('says a ratio above the maximum, not an old ratio', (
+    testWidgets('names a stalled torrent by its state word, not a time', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent('Stuck', 'stalledDL', progress: 0.3, more: {'eta': 300}),
+            _torrent('On hold', 'pausedDL', progress: 0.3, more: {'eta': 300}),
+            _torrent('Quiet', 'downloading', progress: 0.3),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      expect(_inRow('Stuck', find.text('Stalled')), findsOneWidget);
+      expect(_inRow('On hold', find.text('Paused')), findsOneWidget);
+      expect(_inRow('Quiet', find.text('Downloading')), findsOneWidget);
+      expect(find.textContaining('Ready in'), findsNothing);
+    });
+
+    testWidgets('says how long it will take in minutes, hours and days', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent(
+              'Seconds',
+              'downloading',
+              progress: 0.5,
+              more: {'eta': 30},
+            ),
+            _torrent(
+              'Minutes',
+              'downloading',
+              progress: 0.5,
+              more: {'eta': 720},
+            ),
+            _torrent(
+              'Hours',
+              'downloading',
+              progress: 0.5,
+              more: {'eta': 4500},
+            ),
+            _torrent(
+              'Days',
+              'downloading',
+              progress: 0.5,
+              more: {'eta': 100000},
+            ),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      expect(
+        _inRow('Seconds', find.text('Ready in under 1 min')),
+        findsOneWidget,
+      );
+      expect(_inRow('Minutes', find.text('Ready in 12 min')), findsOneWidget);
+      expect(_inRow('Hours', find.text('Ready in 1 h 15 min')), findsOneWidget);
+      expect(_inRow('Days', find.text('Ready in 1 d 3 h')), findsOneWidget);
+    });
+
+    testWidgets('says when a torrent getting its metadata will be ready', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent('Magnet', 'metaDL', progress: 0.1, more: {'eta': 300}),
+            _torrent('Magnet.Later', 'metaDL', progress: 0.1),
+            _torrent('Waiting', 'queuedDL', progress: 0.1, more: {'eta': 300}),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      expect(_inRow('Magnet', find.text('Ready in 5 min')), findsOneWidget);
+      expect(
+        _inRow('Magnet.Later', find.textContaining('Ready in')),
+        findsNothing,
+      );
+      expect(
+        _inRow('Magnet.Later', find.text('Getting metadata')),
+        findsOneWidget,
+      );
+      expect(_inRow('Waiting', find.textContaining('Ready in')), findsNothing);
+    });
+
+    testWidgets('names an errored torrent by its state word, not a time', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent('Broken', 'error', progress: 0.3, more: {'eta': 300}),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      expect(_inRow('Broken', find.text('Error')), findsOneWidget);
+      expect(_inRow('Broken', find.textContaining('Ready in')), findsNothing);
+    });
+
+    testWidgets('a row has a name, a bar, a percent and one line, no more', (
+      tester,
+    ) async {
+      final server = _Server(
+        (_) => json(
+          _full([
+            _torrent(
+              'Moving along',
+              'downloading',
+              progress: 0.42,
+              more: {
+                'dlspeed': 1048576,
+                'upspeed': 2048,
+                'eta': 300,
+                'ratio': 1.5,
+                'num_seeds': 3,
+                'num_leechs': 4,
+                'category': 'tv',
+                'tags': 'new,old',
+              },
+            ),
+          ]),
+        ),
+      );
+      await _open(tester, server);
+
+      final texts = [
+        for (final element in _inRow(
+          'Moving along',
+          find.byType(Text),
+        ).evaluate())
+          (element.widget as Text).data,
+      ];
+      expect(texts, ['Moving along', '42%', 'Ready in 5 min']);
+      expect(
+        _inRow('Moving along', find.byType(LinearProgressIndicator)),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              _inRow('Moving along', find.byType(LinearProgressIndicator)),
+            )
+            .value,
+        0.42,
+      );
+    });
+
+    testWidgets('ratio never shows on a row, above the maximum or not', (
       tester,
     ) async {
       var round = 0;
@@ -572,16 +733,13 @@ void main() {
         ),
       );
       await _open(tester, server);
-      expect(_inRow('Shared', find.text('Ratio 2.50')), findsOneWidget);
+      expect(_inRow('Shared', find.textContaining('Ratio')), findsNothing);
 
       await tester.tap(find.text('Refresh'));
       await tester.pumpAndSettle();
 
-      expect(
-        _inRow('Shared', find.text('Ratio above the maximum')),
-        findsOneWidget,
-      );
-      expect(find.text('Ratio 2.50'), findsNothing);
+      expect(_inRow('Shared', find.textContaining('Ratio')), findsNothing);
+      expect(_inRow('Shared', find.text('Seeding, idle')), findsOneWidget);
     });
 
     testWidgets('gives no time left for a finished torrent', (tester) async {
@@ -595,6 +753,7 @@ void main() {
       await _open(tester, server);
 
       expect(_inRow('All done', find.textContaining(' left')), findsNothing);
+      expect(_inRow('All done', find.textContaining('Ready in')), findsNothing);
       expect(_inRow('All done', find.text('100%')), findsOneWidget);
     });
 
@@ -616,11 +775,13 @@ void main() {
 
       expect(
         find.bySemanticsLabel(
-          RegExp(
-            r'^Downloading: Moving along\. 42%.*Down 1\.0 MiB/s.*5 min left.*Category tv',
-          ),
+          RegExp(r'^Downloading: Moving along\. 42%, Ready in 5 min$'),
         ),
         findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'Down 1\.0|Category tv')),
+        findsNothing,
       );
       semantics.dispose();
     });
@@ -941,6 +1102,33 @@ void main() {
           await expectLater(tester, meetsGuideline(textContrastGuideline));
           expect(tester.takeException(), isNull);
           semantics.dispose();
+        });
+      }
+    }
+
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
+        testWidgets('keeps every row text in view at 320 dp, $scale x text, '
+            '$name theme', (tester) async {
+          await _open(
+            tester,
+            _Server((_) => json(_full(every()))),
+            size: const Size(320, 20000),
+            textScale: scale,
+            theme: theme,
+          );
+
+          final rows = find.descendant(
+            of: find.byType(TorrentRow),
+            matching: find.byType(Text),
+          );
+          expect(rows, findsWidgets);
+          expectTextFits(rows);
+          expect(tester.takeException(), isNull);
         });
       }
     }

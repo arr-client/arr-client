@@ -170,6 +170,13 @@ class TorrentHeader extends ConsumerWidget {
     final theme = Theme.of(context);
     final reason = serverText(torrent.error);
     final hashes = torrent.hashes;
+    final labels = <(IconData, String)>[
+      if (serverText(torrent.category) case final category?)
+        (Icons.folder_outlined, strings.torrentFactCategory(category)),
+      for (final tag in torrent.tags)
+        if (serverText(tag) case final text?)
+          (Icons.sell_outlined, strings.torrentFactTag(text)),
+    ];
     final card = ToneCard(
       tone: tone,
       spoken: strings.torrentRowLabel(
@@ -177,6 +184,7 @@ class TorrentHeader extends ConsumerWidget {
         name,
         [
           percent,
+          for (final label in labels) label.$2,
           if (reason != null) strings.torrentErrorReason(reason),
         ].join(', '),
       ),
@@ -238,6 +246,18 @@ class TorrentHeader extends ConsumerWidget {
               ],
             ),
           ),
+          if (labels.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  for (final (icon, text) in labels)
+                    ToneFact(icon: icon, text: text, tone: tone),
+                ],
+              ),
+            ),
           if (reason != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
