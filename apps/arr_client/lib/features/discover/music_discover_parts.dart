@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../app/navigation/locations.dart';
+import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'music_discover_data.dart';
 
@@ -84,10 +85,7 @@ class MusicHeading extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: CinemaText.railHeading(context)),
-          ),
+          SectionHeading(title, maxLines: 6),
           if (text != null)
             Text(
               text,
@@ -220,7 +218,8 @@ class MusicGenres extends StatelessWidget {
     );
     switch (library) {
       case AsyncData(value: Ok(:final value)):
-        final genres = genresOf(value.artists);
+        final artists = value.artists;
+        final genres = genresOf(artists);
         if (genres.isEmpty && value.staleSince == null) {
           return const SizedBox.shrink();
         }
@@ -243,7 +242,11 @@ class MusicGenres extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   for (final genre in shown)
-                    MusicGenreChip(instanceId: instanceId, genre: genre),
+                    MusicGenreChip(
+                      instanceId: instanceId,
+                      genre: genre,
+                      covers: genreCovers(artists, genre.name),
+                    ),
                 ],
               ),
             ),
@@ -296,10 +299,15 @@ class MusicGenres extends StatelessWidget {
   }
 }
 
-class MusicGenreChip extends StatelessWidget {
+const genreTileWidth = 156.0;
+
+const genreMosaicHeight = 64.0;
+
+class MusicGenreChip extends ConsumerWidget {
   const MusicGenreChip({
     required this.instanceId,
     required this.genre,
+    this.covers = const [],
     super.key,
   });
 
@@ -307,34 +315,94 @@ class MusicGenreChip extends StatelessWidget {
 
   final Genre genre;
 
+  final List<List<MediaImage>> covers;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final artwork = ref
+        .watch(scopeProvider)
+        ?.instance(instanceId)
+        ?.context
+        .artwork;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    );
     return Semantics(
       button: true,
       label: strings.musicGenreChipLabel(genre.name, genre.count),
       excludeSemantics: true,
-      child: Material(
-        color: scheme.secondaryContainer,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: InkWell(
-          customBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          onTap: () => unawaited(
-            context.push<void>(
-              serviceDiscoverGenreLocation(instanceId, genre.name),
+      child: SizedBox(
+        width: genreTileWidth,
+        child: Material(
+          color: scheme.secondaryContainer,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => unawaited(
+              context.push<void>(
+                serviceDiscoverGenreLocation(instanceId, genre.name),
+              ),
             ),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: musicTarget),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Text(
-                genre.name,
-                style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: scheme.onSecondaryContainer),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: musicTarget),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: genreMosaicHeight,
+                    child: Row(
+                      children: [
+                        for (var slot = 0; slot < genreCoverCount; slot++)
+                          Expanded(
+                            child: slot < covers.length
+                                ? ArtworkPoster(
+                                    key: ValueKey(('cover', slot)),
+                                    kind: MediaKind.artist,
+                                    images: covers[slot],
+                                    artwork: artwork,
+                                    width: genreTileWidth / genreCoverCount,
+                                  )
+                                : ColoredBox(
+                                    color: scheme.surfaceContainerHighest,
+                                    child: ExcludeSemantics(
+                                      child: Icon(
+                                        Icons.album_outlined,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          genre.name,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: scheme.onSecondaryContainer,
+                          ),
+                        ),
+                        Text(
+                          strings.musicGenreTileArtists(genre.count),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSecondaryContainer,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -345,9 +413,11 @@ class MusicGenreChip extends StatelessWidget {
 }
 
 class MusicEmpty extends StatelessWidget {
-  const MusicEmpty({required this.library, super.key});
+  const MusicEmpty({required this.library, required this.onSearch, super.key});
 
   final AsyncValue<Result<MusicLibrary, ServiceFailure>> library;
+
+  final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -359,7 +429,21 @@ class MusicEmpty extends StatelessWidget {
     if (!empty) return const SizedBox.shrink();
     return Padding(
       padding: musicMargin(context).add(const EdgeInsets.only(top: 24)),
-      child: Text(AppLocalizations.of(context).musicDiscoverEmpty),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(AppLocalizations.of(context).musicDiscoverEmpty),
+          const SizedBox(height: 8),
+          FilledButton.tonalIcon(
+            onPressed: onSearch,
+            icon: const Icon(Icons.search),
+            label: Text(AppLocalizations.of(context).musicDiscoverEmptySearch),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(musicTarget, musicTarget),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
