@@ -366,6 +366,12 @@ class CalendarHarness {
           builder: (context, state) => CalendarScreen(initialTab: tab),
         ),
         GoRoute(
+          path: '/service/:instanceId/discover',
+          builder: (context, state) => Scaffold(
+            body: Text('discover ${state.pathParameters['instanceId']}'),
+          ),
+        ),
+        GoRoute(
           path: '/instances/:instanceId/$itemPlaceholderPath',
           builder: (context, state) => Scaffold(
             body: Text('placeholder of ${state.uri.queryParameters['title']}'),

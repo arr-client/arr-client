@@ -7,6 +7,7 @@ import '../platform/file_chooser.dart';
 import '../preferences/covers_layout.dart';
 import '../preferences/episode_columns.dart';
 import '../preferences/library_layout.dart';
+import '../preferences/saved_titles.dart';
 import '../preferences/watch_region.dart';
 import '../seen/seen_repository.dart';
 import 'app_navigator.dart';
@@ -28,6 +29,7 @@ final class InstanceContext {
     this.booksLayout,
     this.watchRegion,
     this.files,
+    this.savedTitles,
   });
 
   final Instance instance;
@@ -57,4 +59,6 @@ final class InstanceContext {
   final WatchRegionScope? watchRegion;
 
   final FileChooser? files;
+
+  final SavedTitlesScope? savedTitles;
 }

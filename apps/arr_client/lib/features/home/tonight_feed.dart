@@ -17,8 +17,10 @@ import '../calendar/calendar_screen.dart';
 import '../calendar/calendar_tiles.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
+import '../discover/saved_titles_rail.dart';
 import 'dashboard/music_rails.dart';
 import 'dashboard/music_rails_logic.dart';
+import 'explore_chips.dart';
 import 'home_data.dart';
 import 'home_freshness.dart';
 import 'home_section.dart';
@@ -204,7 +206,9 @@ class TonightFeed extends ConsumerWidget {
                       artworkOf: artworkOf,
                       discoverOffered: discoverOffered,
                     ),
+                  const SavedTitlesRail(),
                   const HomeTrending(),
+                  const HomeExplore(),
                   Padding(
                     padding: EdgeInsets.only(
                       top: 32,
