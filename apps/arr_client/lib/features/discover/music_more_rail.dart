@@ -161,8 +161,8 @@ class _MusicMoreRailState extends ConsumerState<MusicMoreRail> {
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemExtent: width + PosterCard.gap,
-                  padding: const EdgeInsetsDirectional.only(
-                    start: PosterRail.margin,
+                  padding: EdgeInsetsDirectional.only(
+                    start: pageMargin(context),
                   ),
                   itemCount: more.shown.length,
                   itemBuilder: (context, index) {

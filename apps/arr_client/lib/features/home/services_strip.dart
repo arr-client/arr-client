@@ -60,8 +60,8 @@ class ServicesStrip extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: PosterRail.margin,
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: pageMargin(context),
           ),
           child: Semantics(
             header: true,
@@ -74,8 +74,8 @@ class ServicesStrip extends ConsumerWidget {
         const SizedBox(height: 8),
         if (items.isEmpty)
           Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: PosterRail.margin,
+            padding: EdgeInsetsDirectional.symmetric(
+              horizontal: pageMargin(context),
               vertical: 8,
             ),
             child: Text(
@@ -86,8 +86,8 @@ class ServicesStrip extends ConsumerWidget {
         else
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: PosterRail.margin,
+            padding: EdgeInsetsDirectional.symmetric(
+              horizontal: pageMargin(context),
             ),
             child: IntrinsicHeight(
               child: Row(
@@ -97,8 +97,8 @@ class ServicesStrip extends ConsumerWidget {
             ),
           ),
         Padding(
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: PosterRail.margin - 8,
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: pageMargin(context) - 8,
           ),
           child: Wrap(
             children: [

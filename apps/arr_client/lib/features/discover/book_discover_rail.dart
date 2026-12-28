@@ -96,9 +96,7 @@ class BookRail extends StatelessWidget {
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemExtent: width + PosterCard.gap,
-                padding: const EdgeInsetsDirectional.only(
-                  start: PosterRail.margin,
-                ),
+                padding: EdgeInsetsDirectional.only(start: pageMargin(context)),
                 itemCount: items.length,
                 itemBuilder: (context, index) {
                   final item = items[index];
@@ -157,9 +155,7 @@ class _Heading extends StatelessWidget {
     final text = note;
     final stamp = readAt;
     return Padding(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: PosterRail.margin,
-      ),
+      padding: EdgeInsetsDirectional.symmetric(horizontal: pageMargin(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -246,9 +242,7 @@ class BookSkeletonRail extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 physics: const NeverScrollableScrollPhysics(),
                 itemExtent: width + PosterCard.gap,
-                padding: const EdgeInsetsDirectional.only(
-                  start: PosterRail.margin,
-                ),
+                padding: EdgeInsetsDirectional.only(start: pageMargin(context)),
                 itemCount: 4,
                 itemBuilder: (context, index) => Padding(
                   padding: const EdgeInsetsDirectional.only(

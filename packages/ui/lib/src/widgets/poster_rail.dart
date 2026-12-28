@@ -4,6 +4,8 @@ import '../l10n/generated/ui_localizations.dart';
 import '../theme/cinema_text.dart';
 import 'poster_card.dart';
 import 'read_stamp.dart';
+import 'screen_margin.dart';
+import 'section_heading.dart';
 
 typedef PosterRailItem = Widget Function(
   BuildContext context,
@@ -43,14 +45,14 @@ class PosterRail extends StatelessWidget {
 
   final String? note;
 
-  static const margin = 16.0;
-
   static const _largeText = 2.0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = UiLocalizations.of(context);
-    final width = PosterCard.widthFor(MediaQuery.sizeOf(context).width);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final margin = screenMargin(screenWidth);
+    final width = PosterCard.widthFor(screenWidth);
     final height = PosterCard.heightFor(
       context,
       width: width,
@@ -64,15 +66,7 @@ class PosterRail extends StatelessWidget {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: CinemaText.railHeading(context),
-          ),
-        ),
+        SectionHeading(title),
         if (note case final note?)
           Text(note, style: CinemaText.reason(context)),
         if (stamp != null) ReadStamp(readAt: stamp),
@@ -96,7 +90,7 @@ class PosterRail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.symmetric(horizontal: margin),
+            padding: EdgeInsetsDirectional.symmetric(horizontal: margin),
             child: stacked || button == null
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,7 +104,7 @@ class PosterRail extends StatelessWidget {
                     ],
                   ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SectionSpacing.headingToContent),
           SizedBox(
             height: height + extraHeight,
             child: FocusTraversalGroup(
@@ -118,7 +112,7 @@ class PosterRail extends StatelessWidget {
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemExtent: width + PosterCard.gap,
-                padding: const EdgeInsetsDirectional.only(start: margin),
+                padding: EdgeInsetsDirectional.only(start: margin),
                 itemCount: itemCount,
                 itemBuilder: (context, index) => Padding(
                   padding: const EdgeInsetsDirectional.only(

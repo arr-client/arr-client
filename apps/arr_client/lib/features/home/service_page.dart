@@ -420,12 +420,8 @@ class ServicePage extends ConsumerWidget {
                                     margin,
                                     4,
                                   ),
-                                  child: Semantics(
-                                    header: true,
-                                    child: Text(
-                                      strings.servicePageShortcuts,
-                                      style: theme.textTheme.titleMedium,
-                                    ),
+                                  child: SectionHeading(
+                                    strings.servicePageShortcuts,
                                   ),
                                 ),
                                 for (final (icon, label, onTap) in shortcuts)

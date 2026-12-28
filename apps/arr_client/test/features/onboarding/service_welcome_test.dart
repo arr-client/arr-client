@@ -1059,6 +1059,39 @@ void main() {
   });
 
   group('for everyone', () {
+    for (final width in [360.0, 599.0, 600.0, 839.0, 840.0, 1200.0]) {
+      final margin = width < 600 ? 16.0 : 24.0;
+      testWidgets('the counts, the button and the first poster share the '
+          'page edge at ${width.round()} dp', (tester) async {
+        _seeds['Den TV'] = _plain(4);
+        final rig = await _openWelcome(tester, size: Size(width, 900));
+
+        final poster = tester.getRect(_cards().first).left;
+        final counts = tester.getTopLeft(find.text('4 series')).dx;
+        final open = tester.getTopLeft(_button('Open Home')).dx;
+        expect(poster, margin);
+        expect(counts, margin);
+        expect(open, margin);
+        await rig.stop(tester);
+      });
+
+      testWidgets('the same edge on the right in right to left at '
+          '${width.round()} dp', (tester) async {
+        _seeds['Den TV'] = _plain(4);
+        final rig = await _openWelcome(
+          tester,
+          size: Size(width, 900),
+          rtl: true,
+        );
+
+        final poster = tester.getRect(_cards().first).right;
+        final counts = tester.getRect(find.text('4 series')).right;
+        expect(poster, width - margin);
+        expect(counts, width - margin);
+        await rig.stop(tester);
+      });
+    }
+
     testWidgets('the buttons and Retry are at least 48 dp, drawn and tapped', (
       tester,
     ) async {

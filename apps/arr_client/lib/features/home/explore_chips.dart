@@ -37,8 +37,8 @@ class HomeExplore extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: PosterRail.margin,
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: pageMargin(context),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,8 +57,8 @@ class HomeExplore extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: PosterRail.margin,
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: pageMargin(context),
               ),
               child: Wrap(
                 spacing: 8,

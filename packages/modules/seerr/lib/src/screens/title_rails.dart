@@ -215,8 +215,8 @@ class _TitleRailState extends ConsumerState<TitleRail> {
           ),
           if (state.loadingMore)
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: PosterRail.margin,
+              padding: EdgeInsets.symmetric(
+                horizontal: pageMargin(context),
                 vertical: 8,
               ),
               child: Semantics(
@@ -255,7 +255,7 @@ class _Quiet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+    padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -307,7 +307,7 @@ class _RailNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final retry = onRetry;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+      padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -362,14 +362,12 @@ class _RailSkeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: PosterRail.margin,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
               child: _Heading(heading),
             ),
             const SizedBox(height: 8),
             Padding(
-              padding: const EdgeInsets.only(left: PosterRail.margin),
+              padding: EdgeInsetsDirectional.only(start: pageMargin(context)),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 physics: const NeverScrollableScrollPhysics(),

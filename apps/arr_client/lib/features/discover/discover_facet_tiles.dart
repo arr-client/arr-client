@@ -121,10 +121,10 @@ class FacetTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      PosterRail.margin,
-      24,
-      PosterRail.margin,
+    padding: EdgeInsets.fromLTRB(
+      pageMargin(context),
+      SectionSpacing.betweenSections,
+      pageMargin(context),
       0,
     ),
     child: Column(
@@ -169,7 +169,7 @@ class FacetTile extends StatelessWidget {
       constraints: BoxConstraints(
         minHeight: 48,
         minWidth: 48,
-        maxWidth: width - 2 * PosterRail.margin,
+        maxWidth: width - 2 * screenMargin(width),
       ),
       child: Material(
         color: facetTileColor(facet),
@@ -201,10 +201,10 @@ class _GenresLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      PosterRail.margin,
-      24,
-      PosterRail.margin,
+    padding: EdgeInsets.fromLTRB(
+      pageMargin(context),
+      SectionSpacing.betweenSections,
+      pageMargin(context),
       0,
     ),
     child: Column(
@@ -235,10 +235,10 @@ class _GenresFailed extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        PosterRail.margin,
-        24,
-        PosterRail.margin,
+      padding: EdgeInsets.fromLTRB(
+        pageMargin(context),
+        SectionSpacing.betweenSections,
+        pageMargin(context),
         0,
       ),
       child: Column(

@@ -195,7 +195,7 @@ class _ContentState extends ConsumerState<_Content> {
                 ),
               ),
             MovieCollectionSection(source: source, movie: movie),
-            inset(SectionHeading(strings.movieDetails)),
+            inset(MovieSectionHeading(strings.movieDetails)),
             inset(
               MovieFacts(
                 movie: movie,
@@ -203,7 +203,7 @@ class _ContentState extends ConsumerState<_Content> {
                 onRetry: () => unawaited(controller.retryOptions()),
               ),
             ),
-            inset(SectionHeading(strings.movieFileHeading)),
+            inset(MovieSectionHeading(strings.movieFileHeading)),
             inset(
               MovieFiles(
                 missing: movie.state == ItemState.missing,

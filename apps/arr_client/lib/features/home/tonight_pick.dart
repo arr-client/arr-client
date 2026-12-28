@@ -163,10 +163,10 @@ class _CoverDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final cinema = CinemaColors.of(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        PosterRail.margin,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        pageMargin(context),
         8,
-        PosterRail.margin,
+        pageMargin(context),
         8,
       ),
       child: Column(
@@ -279,7 +279,7 @@ class TonightHero extends StatelessWidget {
             title: pick.title,
             backdrop: backdrop,
             bleed: true,
-            inset: PosterRail.margin,
+            inset: pageMargin(context),
             compact: true,
             poster: hasPoster
                 ? ArtworkPoster(
@@ -298,10 +298,10 @@ class TonightHero extends StatelessWidget {
             ),
           ),
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            PosterRail.margin - 8,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            pageMargin(context) - 8,
             0,
-            PosterRail.margin,
+            pageMargin(context),
             0,
           ),
           child: Wrap(
