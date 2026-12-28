@@ -445,8 +445,9 @@ void main() {
       await _finish(tester, absent);
     });
 
-    testWidgets('does not read the saved library while the rails have '
-        'titles, and does on a quiet day', (tester) async {
+    testWidgets('does not suggest from the saved library while the rails have '
+        'titles, reading it once for Explore, and suggests on a quiet '
+        'day', (tester) async {
       final busy = _CountingLibrary();
       final home = await _open(
         tester,
@@ -458,7 +459,8 @@ void main() {
       );
 
       expect(find.text('From your library'), findsNothing);
-      expect(busy.saved, 0);
+      expect(busy.saved, 1);
+      expect(busy.listed, 0);
       await _finish(tester, home);
 
       final quiet = _CountingLibrary();
