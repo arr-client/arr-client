@@ -251,7 +251,7 @@ void main() {
       'blocklist': 'false',
     });
 
-    await app.waitFor(find.text(strings.queueEmpty));
+    await app.waitFor(find.text(strings.queueNothingDownloading));
     app
       ..expectNoMoreChanges(radarr)
       ..expectNoMoreChanges(sonarr);
