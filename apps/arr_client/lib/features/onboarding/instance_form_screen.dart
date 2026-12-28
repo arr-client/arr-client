@@ -452,14 +452,7 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
   }
 
   Future<void> _welcome(String id) async {
-    final router = GoRouter.of(context);
-    final welcome = serviceWelcomeLocation(id);
-    if (!router.canPop()) {
-      router.go('/');
-      unawaited(router.push<void>(welcome));
-      return;
-    }
-    await router.push<void>(welcome);
+    await GoRouter.of(context).push<void>(serviceWelcomeLocation(id));
     if (mounted) _close(id);
   }
 

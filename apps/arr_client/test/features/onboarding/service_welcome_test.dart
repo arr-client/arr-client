@@ -1021,9 +1021,7 @@ void main() {
     });
 
     testWidgets('the screen reader hears the name, the counts, the buttons '
-        'and then the posters, and the counts are a live region', (
-      tester,
-    ) async {
+        'and then the posters', (tester) async {
       final semantics = tester.ensureSemantics();
       _seeds['Den TV'] = _plain(6, onTheWay: 2);
       final rig = await _open(
@@ -1046,6 +1044,18 @@ void main() {
       expect(home, greaterThan(counts));
       expect(rail, greaterThan(home));
       expect(poster, greaterThan(rail));
+      semantics.dispose();
+      await rig.stop(tester);
+    });
+
+    testWidgets('the counts are a live region', (tester) async {
+      final semantics = tester.ensureSemantics();
+      _seeds['Den TV'] = _plain(6, onTheWay: 2);
+      final rig = await _open(tester, existing: ['Den TV']);
+      final id = await _idOf(rig, 'Den TV');
+      rig.router.go(serviceWelcomeLocation(id));
+      await tester.pumpAndSettle();
+
       expect(
         tester.getSemantics(
           find.bySemanticsLabel('Service added, 6 series, 2 on the way'),
