@@ -123,6 +123,65 @@ String? queueTimeLabel(BuildContext context, QueueItem item) {
       : strings.queueTimeLeft(time);
 }
 
+bool queueNeedsLook(QueueItem item) =>
+    QueueEffect.of(item) == QueueEffect.needsAttention;
+
+QueueSeverity queueGlanceSeverity(QueueItem item) =>
+    queueNeedsLook(item) ? queueShownSeverity(item) : QueueSeverity.ok;
+
+String? queueEpisodeCode(BuildContext context, QueueItem item) {
+  final episode = item.episode;
+  if (episode == null) return null;
+  final code = AppLocalizations.of(context).wantedEpisodeNumber(
+    '${episode.seasonNumber}'.padLeft(2, '0'),
+    '${episode.episodeNumber}'.padLeft(2, '0'),
+  );
+  return queueEpisodeNumbering(context, episode, code) ?? code;
+}
+
+String queueGlanceLine(BuildContext context, QueueItem item) {
+  final strings = AppLocalizations.of(context);
+  final eta = item.eta;
+  if (queueNeedsLook(item)) {
+    return strings.queueGlanceNeedsLookBecause(
+      item.messages.firstOrNull ?? queueStateLabel(strings, item),
+    );
+  }
+  if (isWaitingRelease(item)) {
+    return eta == null
+        ? strings.queueGlanceWaiting
+        : strings.queueGlanceWaitingIn(formatDuration(context, eta));
+  }
+  if (item.trackedState == TrackedState.imported) {
+    return strings.queueGlanceReady;
+  }
+  final coming =
+      eta != null &&
+      item.progress < 1 &&
+      item.status == QueueStatus.downloading &&
+      item.trackedState == TrackedState.downloading;
+  return coming
+      ? strings.queueGlanceReadyIn(formatDuration(context, eta))
+      : queueStateLabel(strings, item);
+}
+
+String queueGlanceSpoken(
+  BuildContext context,
+  QueueItem item,
+  String name,
+  String line,
+) {
+  final strings = AppLocalizations.of(context);
+  if (isWaitingRelease(item)) {
+    return strings.queueGlanceSpokenWaiting(name, line);
+  }
+  return strings.queueGlanceSpoken(
+    name,
+    strings.queueGlancePercentSpoken((item.progress * 100).floor()),
+    line,
+  );
+}
+
 String? queueColumnsLine(BuildContext context, QueueItem item) {
   final details = item.details;
   if (details == null) return null;

@@ -443,7 +443,7 @@ class ServicePage extends ConsumerWidget {
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final margin = screenMargin(constraints.maxWidth);
+          final margin = contentMargin(constraints.maxWidth);
           return ListTileTheme.merge(
             contentPadding: EdgeInsets.symmetric(horizontal: margin),
             child: HomeFreshness(

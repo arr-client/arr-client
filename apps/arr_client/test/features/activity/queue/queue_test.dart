@@ -92,13 +92,77 @@ void main() {
     await open(tester);
 
     expect(find.text('A film'), findsOneWidget);
-    expect(find.text('Downloading'), findsOneWidget);
-    expect(find.text('50% · 1.5 GiB left · 5 min remaining'), findsWidgets);
-    expect(find.text('WEBDL-1080p · Torrents · Films'), findsOneWidget);
+    expect(find.text('Ready in 5 min'), findsOneWidget);
     expect(find.text('An episode'), findsOneWidget);
+    expect(
+      find.text('Needs a look: No files found are eligible for import'),
+      findsOneWidget,
+    );
+    for (final text in [
+      'Downloading',
+      '50% · 1.5 GiB left · 5 min remaining',
+      'WEBDL-1080p · Torrents · Films',
+      'WEBDL-1080p · Torrents · Shows',
+      'Warning · Import blocked',
+      'No files found are eligible for import',
+    ]) {
+      expect(find.text(text), findsNothing, reason: text);
+    }
+    await app.stop(tester);
+  });
+
+  testWidgets('the details of an entry hold what the row leaves out', (
+    tester,
+  ) async {
+    await start(tester, others: ['Shows']);
+    films.items = [entry(1, 'A film')];
+    module.of('Shows').items = [
+      entry(
+        1,
+        'An episode',
+        trackedState: TrackedState.importBlocked,
+        status: QueueStatus.completed,
+        severity: QueueSeverity.warning,
+        messages: ['No files found are eligible for import'],
+      ),
+    ];
+    await open(tester);
+
+    await tester.tap(find.text('A film'));
+    await step(tester);
+
+    expect(find.text('Downloading'), findsOneWidget);
+    expect(find.text('50% · 1.5 GiB left'), findsOneWidget);
+    expect(find.text('5 min remaining'), findsOneWidget);
+    expect(find.text('WEBDL-1080p'), findsOneWidget);
+    expect(find.text('Torrents'), findsOneWidget);
+    expect(find.text('Films'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('the details of a flagged entry give every reason and the '
+      'state in words', (tester) async {
+    await start(tester, others: ['Shows']);
+    films.items = [entry(1, 'A film')];
+    module.of('Shows').items = [
+      entry(
+        1,
+        'An episode',
+        trackedState: TrackedState.importBlocked,
+        status: QueueStatus.completed,
+        severity: QueueSeverity.warning,
+        messages: ['No files found are eligible for import'],
+      ),
+    ];
+    await open(tester);
+
+    await tester.tap(find.text('An episode'));
+    await step(tester);
+
     expect(find.text('Warning · Import blocked'), findsOneWidget);
     expect(find.text('No files found are eligible for import'), findsOneWidget);
-    expect(find.text('WEBDL-1080p · Torrents · Shows'), findsOneWidget);
+    expect(find.text('WEBDL-1080p'), findsOneWidget);
+    expect(find.text('Shows'), findsOneWidget);
     await app.stop(tester);
   });
 
@@ -118,13 +182,14 @@ void main() {
 
     await open(tester);
 
-    expect(find.text('Warning · Download client warning'), findsOneWidget);
-    expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
-    expect(find.text('Downloading'), findsOneWidget);
     expect(
-      find.text('The download is stalled with no connections'),
+      find.text('Needs a look: The download is stalled with no connections'),
       findsOneWidget,
     );
+    expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
+    expect(find.text('Ready in 5 min'), findsOneWidget);
+    expect(find.text('Warning · Download client warning'), findsNothing);
+    expect(find.text('Downloading'), findsNothing);
     await app.stop(tester);
   });
 
@@ -164,7 +229,7 @@ void main() {
 
     expect(find.text('S01E13 · absolute 1'), findsOneWidget);
     expect(find.text('Tuesday, December 1, 2026 · S31E136'), findsOneWidget);
-    expect(find.textContaining('S01E02'), findsNothing);
+    expect(find.text('S01E02'), findsOneWidget);
     expect(find.text('[Group] Anime - 01'), findsOneWidget);
     expect(module.of('Shows').askedWithEpisodes, everyElement(isTrue));
     await app.stop(tester);
@@ -199,6 +264,10 @@ void main() {
     expect(row, findsOneWidget);
     expect(
       find.descendant(of: row, matching: find.text('Dune.2021.1080p.WEB-DL')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('Ready in 5 min')),
       findsOneWidget,
     );
     expect(
@@ -229,8 +298,7 @@ void main() {
 
     final row = tester.getSemantics(find.text('Dune'));
     expect(row, isSemantics(isButton: true));
-    expect(row.label, contains('Dune'));
-    expect(row.label, contains('Dune.2021.1080p'));
+    expect(row.label, 'Dune, 50 percent, Ready in 5 min');
     semantics.dispose();
     await app.stop(tester);
   });
@@ -299,13 +367,19 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expectTextFits(find.textContaining('A very long title of a movie'));
-    expectTextFits(find.textContaining('A.Very.Long.Release.Name'));
+    expect(find.textContaining('A.Very.Long.Release.Name'), findsNothing);
     await expectAccessibleThroughout(tester);
 
     await tester.tap(find.textContaining('A very long title of a movie'));
     await step(tester);
 
     expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(
+      find.textContaining('A.Very.Long.Release.Name'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expectTextFits(find.textContaining('A.Very.Long.Release.Name'));
     await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);
@@ -337,7 +411,7 @@ void main() {
         of: row,
         matching: find.text('Artist.Name-Album.Title-2020-FLAC'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(
       find.descendant(of: row, matching: find.byType(CoverThumbnail)),
@@ -368,8 +442,7 @@ void main() {
 
     final row = tester.getSemantics(find.text('Artist Name - Album Title'));
     expect(row, isSemantics(isButton: true));
-    expect(row.label, contains('Artist Name - Album Title'));
-    expect(row.label, contains('Artist.Name-Album.Title-2020-FLAC'));
+    expect(row.label, 'Artist Name - Album Title, 50 percent, Ready in 5 min');
     semantics.dispose();
     await app.stop(tester);
   });
@@ -436,13 +509,19 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expectTextFits(find.textContaining('Four Long Name'));
-    expectTextFits(find.textContaining('A.Very.Long.Artist'));
+    expect(find.textContaining('A.Very.Long.Artist'), findsNothing);
     await expectAccessibleThroughout(tester);
 
     await tester.tap(find.textContaining('Four Long Name'));
     await step(tester);
 
     expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(
+      find.textContaining('A.Very.Long.Artist'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expectTextFits(find.textContaining('A.Very.Long.Artist'));
     await expectAccessibleThroughout(tester);
     semantics.dispose();
     await app.stop(tester);
@@ -484,7 +563,7 @@ void main() {
         of: row,
         matching: find.text('Author.Name-Book.Title-EPUB'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     final cover = find.descendant(
       of: row,
@@ -601,7 +680,7 @@ void main() {
     final row = tester.getSemantics(find.text('A film'));
     expect(row, isSemantics(isButton: true));
     expect(row.getSemanticsData().role, isNot(SemanticsRole.progressBar));
-    expect(row.label, contains('50%'));
+    expect(row.label, 'A film, 50 percent, Ready in 5 min');
     semantics.dispose();
     await app.stop(tester);
   });
@@ -652,8 +731,7 @@ void main() {
     films.items = [entry(1, 'A film')];
     await open(tester);
 
-    await tester.tap(find.text('Select'));
-    await step(tester);
+    await chooseFromMore(tester, 'Select');
     await tester.tap(find.text('A film'));
     await step(tester);
     await tester.tap(button('Remove selected'));
@@ -740,8 +818,7 @@ void main() {
     expect(find.textContaining('error 500'), findsOneWidget);
     expect(enabled(tester, 'Grab now'), isFalse);
 
-    await tester.tap(find.text('Select'));
-    await step(tester);
+    await chooseFromMore(tester, 'Select');
     await tester.tap(find.text('A film'));
     await step(tester);
     expect(enabled(tester, 'Remove selected'), isFalse);
@@ -821,9 +898,15 @@ void main() {
 
     await open(tester);
 
-    expect(find.text('Warning · Downloading'), findsOneWidget);
-    expect(find.text('Error · Failed'), findsOneWidget);
-    expect(find.text('Warning · Download client unavailable'), findsOneWidget);
+    expect(
+      find.text('Needs a look: Unable to parse episodes from title'),
+      findsOneWidget,
+    );
+    expect(find.text('Needs a look: Failed'), findsOneWidget);
+    expect(
+      find.text('Needs a look: Download client unavailable'),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(
       find.text('Waiting as a fallback'),
       100,
@@ -867,7 +950,10 @@ void main() {
           )
           .first,
     );
-    expect(find.text('Warning · Download client warning'), findsOneWidget);
+    expect(
+      find.text('Needs a look: The download is stalled with no connections'),
+      findsOneWidget,
+    );
     await expectAccessibleThroughout(tester);
 
     await tester.tap(find.text('Stalled'));
@@ -1052,8 +1138,7 @@ void main() {
       ..answer = const Err(Unreachable());
     await open(tester);
 
-    await tester.tap(find.text('Select'));
-    await step(tester);
+    await chooseFromMore(tester, 'Select');
     await tester.tap(find.text('A film'));
     await tester.tap(find.text('Season pack').at(0));
     await tester.tap(find.text('Season pack').at(1));
@@ -1078,7 +1163,8 @@ void main() {
       'removeMany [1, 2] client=true blocklist=false search=false',
     ]);
     expect(find.textContaining('Shows: The server did not answer'), findsOne);
-    expect(find.text('Select'), findsOneWidget, reason: 'no longer selecting');
+    expect(moreButton, findsOneWidget, reason: 'no longer selecting');
+    expect(find.text('Remove selected'), findsNothing);
     await app.stop(tester);
   });
 
@@ -1091,8 +1177,7 @@ void main() {
         entry(i, 'A film with a long release name $i 1080p WEB-DL group'),
     ];
     await open(tester);
-    await tester.tap(find.text('Select'));
-    await step(tester);
+    await chooseFromMore(tester, 'Select');
     for (var i = 1; i <= 3; i++) {
       await tester.tap(find.textContaining('release name $i 1080p'));
     }
@@ -1204,7 +1289,10 @@ void main() {
     await start(tester);
     films.items = [entry(1, 'A film', status: QueueStatus.delayed)];
     await open(tester);
-    expect(find.text('Grabbed in 5 min'), findsOneWidget);
+    expect(
+      find.text('Waiting for a release, grabbed in 5 min'),
+      findsOneWidget,
+    );
     expect(find.byType(LinearProgressIndicator), findsNothing);
 
     await askToRemove(tester, 'A film');
@@ -1284,8 +1372,7 @@ void main() {
     ];
     await open(tester);
 
-    await tester.tap(find.text('Select'));
-    await step(tester);
+    await chooseFromMore(tester, 'Select');
     for (var i = 0; i < 3; i++) {
       final row = find.text('Delayed pack').at(i);
       await tester.ensureVisible(row);

@@ -144,12 +144,15 @@ class _CoverStage extends StatelessWidget {
 
 class _CoverDetails extends StatelessWidget {
   const _CoverDetails({
+    required this.inset,
     required this.title,
     required this.reason,
     required this.action,
     required this.onOpen,
     super.key,
   });
+
+  final double inset;
 
   final String title;
 
@@ -163,12 +166,7 @@ class _CoverDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final cinema = CinemaColors.of(context);
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        pageMargin(context),
-        8,
-        pageMargin(context),
-        8,
-      ),
+      padding: EdgeInsetsDirectional.fromSTEB(inset, 8, inset, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -261,6 +259,32 @@ class TonightHero extends StatelessWidget {
         posterImage != null &&
         artworkImageOf(context, loader, posterImage) != null;
     final stamp = readAt;
+    return LayoutBuilder(
+      builder: (context, constraints) => _column(
+        context,
+        contentMargin(constraints.maxWidth),
+        strings: strings,
+        loader: loader,
+        stage: stage,
+        book: book,
+        backdrop: backdrop,
+        hasPoster: hasPoster,
+        stamp: stamp,
+      ),
+    );
+  }
+
+  Widget _column(
+    BuildContext context,
+    double inset, {
+    required AppLocalizations strings,
+    required ArtworkLoader? loader,
+    required bool stage,
+    required bool book,
+    required ImageProvider<Object>? backdrop,
+    required bool hasPoster,
+    required DateTime? stamp,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -268,6 +292,7 @@ class TonightHero extends StatelessWidget {
           _CoverStage(pick: pick, artwork: loader),
           _CoverDetails(
             key: ValueKey(('hero', pick.instanceId, pick.itemRef)),
+            inset: inset,
             title: pick.title,
             reason: tonightReasonText(context, pick),
             action: book ? strings.homeHeroOpenBook : strings.homeHeroOpenAlbum,
@@ -279,7 +304,8 @@ class TonightHero extends StatelessWidget {
             title: pick.title,
             backdrop: backdrop,
             bleed: true,
-            inset: pageMargin(context),
+            inset: inset,
+            titleInset: inset,
             compact: true,
             poster: hasPoster
                 ? ArtworkPoster(
@@ -298,12 +324,7 @@ class TonightHero extends StatelessWidget {
             ),
           ),
         Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            pageMargin(context) - 8,
-            0,
-            pageMargin(context),
-            0,
-          ),
+          padding: EdgeInsetsDirectional.fromSTEB(inset - 8, 0, inset, 0),
           child: Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,

@@ -231,6 +231,15 @@ Future<void> step(WidgetTester tester) async {
   }
 }
 
+final moreButton = find.widgetWithText(OutlinedButton, 'More');
+
+Future<void> chooseFromMore(WidgetTester tester, String label) async {
+  await tester.tap(moreButton);
+  await step(tester);
+  await tester.tap(find.text(label));
+  await step(tester);
+}
+
 Future<void> go(WidgetTester tester, String destination) async {
   await tester.tap(
     find.descendant(

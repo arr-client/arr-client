@@ -66,6 +66,21 @@ void main() {
 
   Finder seenRow() => find.widgetWithText(TextButton, 'Mark these as seen');
 
+  Future<void> openFilters(WidgetTester tester) async {
+    await tester.tap(moreButton);
+    await step(tester);
+    await tester.tap(find.textContaining('Filters:'));
+    await step(tester);
+  }
+
+  Future<void> expectFilters(WidgetTester tester, String shown) async {
+    await tester.tap(moreButton);
+    await step(tester);
+    expect(find.text('Filters: $shown'), findsOneWidget);
+    await tester.tap(moreButton);
+    await step(tester);
+  }
+
   Future<void> later(WidgetTester tester) async {
     await tester.pump(const Duration(seconds: 5));
     await step(tester);
@@ -141,11 +156,11 @@ void main() {
 
       expect(chip('Needs a look: 2'), findsOneWidget);
       final chipLeft = tester.getTopLeft(chip('Needs a look: 2'));
-      final filtersLeft = tester.getTopLeft(find.textContaining('Filters'));
+      final moreLeft = tester.getTopLeft(moreButton);
       expect(
-        chipLeft.dy < filtersLeft.dy || chipLeft.dx < filtersLeft.dx,
+        chipLeft.dy < moreLeft.dy || chipLeft.dx < moreLeft.dx,
         isTrue,
-        reason: 'the chip comes before the sort and filter buttons',
+        reason: 'the chip comes before the More button',
       );
       expect(seenRow(), findsNothing);
       await app.stop(tester);
@@ -185,8 +200,7 @@ void main() {
       await open(tester);
 
       await lookAt(tester, 'Needs a look: 1');
-      await tester.tap(find.textContaining('Filters'));
-      await step(tester);
+      await openFilters(tester);
 
       expect(
         tester
@@ -206,8 +220,7 @@ void main() {
         _stuck(3),
       ];
       await open(tester);
-      await tester.tap(find.textContaining('Filters:'));
-      await step(tester);
+      await openFilters(tester);
       for (final label in ['Warning', 'Paused']) {
         final option = find.descendant(
           of: find.byType(BottomSheet),
@@ -233,7 +246,7 @@ void main() {
       expect(find.text('Moving'), findsOneWidget);
       expect(find.text('Stopped'), findsOneWidget);
       expect(find.text('Stuck 3'), findsOneWidget);
-      expect(find.text('Filters: none in use'), findsOneWidget);
+      await expectFilters(tester, 'none in use');
       await app.stop(tester);
     });
 
@@ -248,7 +261,12 @@ void main() {
       ];
       await open(tester);
 
+      await tester.tap(moreButton);
+      await step(tester);
       expect(find.textContaining('Filters'), findsNothing);
+      expect(find.textContaining('Sort:'), findsNothing);
+      await tester.tap(moreButton);
+      await step(tester);
       expect(find.text('Fine'), findsOneWidget);
       await lookAt(tester, 'Needs a look: 2');
       expect(find.text('Fine'), findsNothing);
@@ -293,8 +311,7 @@ void main() {
       ];
       await open(tester);
 
-      await tester.tap(find.textContaining('Filters:'));
-      await step(tester);
+      await openFilters(tester);
       final paused = find.descendant(
         of: find.byType(BottomSheet),
         matching: find.text('Paused'),
@@ -317,10 +334,10 @@ void main() {
       await lookAt(tester, 'Needs a look: 1');
       expect(find.text('Stopped one'), findsNothing);
       expect(find.text('Stuck 4'), findsOneWidget);
-      expect(find.text('Filters: 1 in use'), findsOneWidget);
+      await expectFilters(tester, '1 in use');
 
       await lookAt(tester, 'Needs a look: 1');
-      expect(find.text('Filters: none in use'), findsOneWidget);
+      await expectFilters(tester, 'none in use');
       expect(find.text('Moving'), findsOneWidget);
       expect(find.text('Stopped one'), findsOneWidget);
       expect(find.text('Stopped two'), findsOneWidget);

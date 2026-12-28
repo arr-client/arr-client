@@ -519,7 +519,7 @@ void main() {
       tester,
     ) async {
       _seeds['Shows'] = _mixed();
-      final rig = await _open(tester, size: const Size(2000, 900));
+      final rig = await _open(tester, size: const Size(4000, 900));
 
       expect(find.text('Welcome'), findsOneWidget);
       await _chooseShows(tester);
@@ -666,7 +666,7 @@ void main() {
       final rig = await _open(
         tester,
         existing: ['Den TV'],
-        size: const Size(2000, 900),
+        size: const Size(3000, 900),
       );
 
       unawaited(rig.router.push<void>(addInstanceLocation));
@@ -703,7 +703,7 @@ void main() {
       final rig = await _open(
         tester,
         existing: ['Den TV'],
-        size: const Size(2000, 900),
+        size: const Size(3000, 900),
       );
 
       unawaited(rig.router.push<void>(addInstanceLocation));
@@ -1028,7 +1028,7 @@ void main() {
       final rig = await _open(
         tester,
         existing: ['Den TV'],
-        size: const Size(2000, 900),
+        size: const Size(4000, 900),
       );
       final id = await _idOf(rig, 'Den TV');
       rig.router.go(serviceWelcomeLocation(id));
@@ -1074,7 +1074,7 @@ void main() {
       final rig = await _open(
         tester,
         existing: ['Den TV'],
-        size: const Size(2000, 900),
+        size: const Size(4000, 900),
         artwork: false,
         overrides: [spy.override],
       );
@@ -1101,7 +1101,9 @@ void main() {
 
   group('for everyone', () {
     for (final width in [360.0, 599.0, 600.0, 839.0, 840.0, 1200.0]) {
-      final margin = width < 600 ? 16.0 : 24.0;
+      final margin = width < 600
+          ? 16.0
+          : (width <= 888 ? 24.0 : (width - 840) / 2);
       testWidgets('the counts, the button and the first poster share the '
           'page edge at ${width.round()} dp', (tester) async {
         _seeds['Den TV'] = _plain(4);

@@ -14,8 +14,8 @@ final _breakpoints = <double, double>{
   600: 24,
   839: 24,
   840: 24,
-  1199: 24,
-  1200: 24,
+  1199: 179.5,
+  1200: 180,
 };
 
 Widget _rail() => PosterRail(
@@ -63,7 +63,7 @@ void main() {
   group('the page margin by width', () {
     _breakpoints.forEach((width, margin) {
       test('$width dp is $margin', () {
-        expect(screenMargin(width), margin);
+        expect(contentMargin(width), margin);
       });
     });
   });

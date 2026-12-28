@@ -45,6 +45,7 @@ class TitleHeader extends StatelessWidget {
     this.heroTag,
     this.bleed = false,
     this.inset = 0,
+    this.titleInset = 0,
     this.compact = false,
     this.blurBackdrop = false,
     super.key,
@@ -71,6 +72,8 @@ class TitleHeader extends StatelessWidget {
   final bool bleed;
 
   final double inset;
+
+  final double titleInset;
 
   final bool compact;
 
@@ -244,7 +247,12 @@ class TitleHeader extends StatelessWidget {
                 ColoredBox(
                   color: dark.scrim,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(_gap, 0, _gap, _gap),
+                    padding: EdgeInsets.fromLTRB(
+                      max(_gap, titleInset),
+                      0,
+                      max(_gap, titleInset),
+                      _gap,
+                    ),
                     child: heading,
                   ),
                 ),
@@ -264,7 +272,7 @@ class TitleHeader extends StatelessWidget {
     if (source == null) {
       content = text;
     } else {
-      final logoWidth = (width - 2 * _gap) * logoMaxShare;
+      final logoWidth = (width - 2 * max(_gap, titleInset)) * logoMaxShare;
       final image = ResizeImage(
         source,
         width: (logoWidth * MediaQuery.devicePixelRatioOf(context)).ceil(),

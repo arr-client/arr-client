@@ -50,7 +50,7 @@ class ServiceWelcomeScreen extends ConsumerWidget {
       appBar: AppBar(),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final margin = screenMargin(constraints.maxWidth);
+          final margin = contentMargin(constraints.maxWidth);
           return SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 24),
             child: Column(
