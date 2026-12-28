@@ -13,6 +13,7 @@ import 'destinations_controller.dart';
 import 'labels.dart';
 import 'request_rules.dart';
 import 'request_sends.dart';
+import 'request_summary.dart';
 import 'safe_text.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
@@ -188,7 +189,6 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
 
   Widget _form(BuildContext context, TitlePage page, {required bool isStale}) {
     final strings = SeerrLocalizations.of(context);
-    final theme = Theme.of(context);
     final title = page.title;
     final user = page.user;
     final isSeries = title.mediaType == DiscoveryMediaType.series;
@@ -261,9 +261,29 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
       builder: (context, constraints) => ListView(
         padding: EdgeInsets.all(screenMargin(constraints.maxWidth)),
         children: [
-          Text(title.title, style: theme.textTheme.titleLarge),
-          Text(titleFacts(strings, title)),
-          Text(widget.is4k ? strings.variant4k : strings.variantStandard),
+          TitleHeader(
+            title: title.title,
+            backdrop: switch (page.facts.backdrop) {
+              final picture? => artworkImageOf(
+                context,
+                widget.source.artwork,
+                picture,
+              ),
+              null => null,
+            },
+            poster: TitlePoster(
+              title: title,
+              artwork: widget.source.artwork,
+              width: TitleHeader.posterWidth,
+            ),
+            factLine: titleFacts(strings, title),
+            rating: switch (title.rating) {
+              final rating? => strings.titleRating(rating),
+              null => null,
+            },
+            chips: [if (widget.is4k) const FourKChip()],
+            compact: true,
+          ),
           if (page.userFailure case final failure?) ...[
             const SizedBox(height: 16),
             Text(strings.permissionsUnread),
@@ -295,36 +315,21 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
           if (block case final block?
               when arrived == null || block != RequestBlock.requested) ...[
             const SizedBox(height: 16),
-            Text(switch (block) {
-              RequestBlock.notPermitted => strings.blockNotPermitted,
-              RequestBlock.blocklisted => strings.blockBlocklisted,
-              RequestBlock.available => strings.blockAvailable,
-              RequestBlock.requested => strings.blockRequested,
-            }),
+            RequestBlockNote(title: title, block: block, is4k: widget.is4k),
           ],
           if (offered) ...[
-            if (usage != null) ...[
-              const SizedBox(height: 16),
-              Text(
-                isSeries ? strings.quotaSeries : strings.quotaMovies,
-                style: theme.textTheme.titleSmall,
-              ),
-              Text(quotaLabel(strings, usage)),
-            ],
             if (seasons != null) ..._seasons(context, seasons, open),
             if (destinations != null)
               ..._destinations(context, destinations, servers, title),
+            if (usage != null)
+              RequestQuotaNote(usage: usage, chosen: selected.length),
             const SizedBox(height: 16),
-            Text(switch (title.requestPlan(
-              user.permissions,
-              is4k: widget.is4k,
-            )) {
-              RequestPlan.approvedAtOnce =>
-                isSeries
-                    ? strings.requestPlanApprovedSeries
-                    : strings.requestPlanApprovedMovie,
-              RequestPlan.waiting => strings.requestPlanWaiting,
-            }),
+            Text(
+              requestPlanLine(
+                strings,
+                title.requestPlan(user.permissions, is4k: widget.is4k),
+              ),
+            ),
             if (mark == SendMark.unknown && arrived == null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(strings.sendUnknown)),
