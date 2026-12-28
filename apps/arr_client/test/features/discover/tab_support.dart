@@ -33,6 +33,8 @@ DiscoveryTitle entry(
   Availability availability = Availability.unknown,
   RequestStatus? requestStatus,
   String? poster,
+  String? backdrop,
+  bool hasActiveRequest = false,
   double? rating,
   String? overview,
 }) => DiscoveryTitle(
@@ -44,8 +46,15 @@ DiscoveryTitle entry(
   availability: availability,
   availability4k: Availability.unknown,
   requestStatus: requestStatus,
+  hasActiveRequest: hasActiveRequest,
   rating: rating,
   overview: overview,
+  backdrop: backdrop == null
+      ? null
+      : MediaImage(
+          type: MediaImageType.fanart,
+          remoteUrl: Uri.parse('https://images.invalid/$backdrop.jpg'),
+        ),
   poster: poster == null
       ? null
       : MediaImage(

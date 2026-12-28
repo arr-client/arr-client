@@ -1,0 +1,18 @@
+---
+date: 2026-12-28
+title: "The Discover tab opens on one featured title taken from Trending, then the rails"
+---
+
+Issue #962 asks the Discover tab of a Seerr profile to open on a large featured title with a backdrop, Request and Save for later, then the rails. This records what was built and the parts of the acceptance criteria that the data Seerr gives cannot honestly meet.
+
+- **Where it comes from.** The title is one of the first five titles of the Trending rail that qualify, so it costs no new request. The Trending answer already carries `backdropPath`; the Seerr adapter now keeps it as the backdrop of the discovery title (TMDB size w780, through the server's image proxy or the public TMDB host, as the title page does). A list whose titles have only a backdrop and no poster now also reads the image setting once, as a list with posters always did.
+- **Who may lead.** Never a title that is available, partly available, requested (a pending or approved request, or an availability of pending or processing), that has an active request, or that has no backdrop. A declined request does not stop a title from leading.
+- **Which one, and when it changes.** The pick is made from the local day, with the rule the Home hero uses (`tonightSeed`): the same all day and in any time zone form of the clock, another title tomorrow. A pull to refresh steps to the next title of the five. Nothing changes it on a timer, and coming back from a title page does not. This relaxes "the first title of the Trending rail" to "one of the first five that qualify", so that two days in a row are not the same title.
+- **Staying put after a request.** The title shown is kept while it is in the rail, so after Request it says Requested (or Open page once it is available) instead of being replaced at once by another title. Save for later is not offered for a title that is available and not already saved, as on the quick sheet.
+- **The buttons.** Request opens the existing request screen and sends nothing itself. Open page opens the title page. Requested is a word with an icon, not a button. Request is replaced by Open page when the Trending answer is old (the 15 minute rule of the rails, or the last read failed) and the Read at line shows. Save for later is the quick sheet's own row. The picture and name are also one tap target that opens the title page. Both buttons are at least 48 dp tall, at every text size.
+- **Not shown.** Nothing when Trending is empty, failed, or has no title that may lead: no invitation, no gap, and the Trending rail keeps its own quiet retry. While Trending is first being read, a block of the size of a hero stands in, with the spoken label Loading the featured title.
+- **Artwork.** With third-party artwork off the hero is typographic (the name on a raised panel) and no image is asked for. The hero adds no `Hero` of its own, so the poster transition of a Trending poster has one tag only.
+- **Reading aloud.** One label for the picture and name: title, year, why, kind. The buttons are named for the title.
+- **Order.** Search row, hero, Trending, the approvals line, Saved for later, Your requests, then Because you have and the other rails as before.
+- **Relaxed.** The reason line says Trending now and never "Because you have ..."; a title with no backdrop is skipped, not shown as a poster on a colour wash; the picture is the 16:9 shape of the shared title header, not 40 percent of the screen height. The request button does not read the account's rights first, so a title the account may not request opens the request screen, which says so, exactly as the Request button of the Sonarr and Radarr pages does.
+- **Not done.** Nothing run on a device or against a server.
