@@ -15,11 +15,11 @@ Status: product owner reading of Sonarr's frontend source (2026-12-05), brought 
 
 | Status | Rows |
 |---|---|
-| Done | 94 |
+| Done | 95 |
 | Partial | 1 |
 | Missing | 0 |
 | Out of scope | 16 |
-| Total | 111 |
+| Total | 112 |
 
 All 30 stories (#256 to #285) have a merged pull request except #271, which the owner closed as won't do. Every story issue is closed except #650, which closes with its pull request: the Story column says open or closed for each, and section 4 lists them.
 
@@ -75,6 +75,7 @@ Refs are repository paths or pull requests. `Story` is the GitHub issue; `none` 
 | Lookup by tvdb:, imdb:, tmdb: | Id prefixes in the field. | Done | `search_screen.dart` (start text `searchStartSeriesIds` names the prefixes), `packages/modules/sonarr/lib/src/adapters/lookup.dart`; #293 | #276 (closed) | |
 | Result card facts (year, network, seasons, genres, status, rating, plot, already-in-library) | Informs the pick. | Done | `search_tile.dart`, `search_facts.dart` (network, genres, status, rating, plot); already-in-library (#225); #293 | #276 (closed) | |
 | State of a result already in the library | Not in Sonarr (its add dialog says "Already Exists" without a state). | Done | `apps/arr_client/lib/features/search/search_held.dart` (`heldStateProvider`), `search_tile.dart`, `search_screen.dart`; `apps/arr_client/test/features/search/search_held_test.dart`; `docs/decisions/2026-12-17-search-result-library-state.md` | #766 | A result a library service holds shows that item's state (Downloaded, Missing, Downloading, Unmonitored, Unreleased, Needs attention, Partly downloaded) as the shared state chip with icon and word, and for a series "34 of 40 episodes". The state is read from the saved library item of that service with no server request; a saved item older than a day, absent or unreadable says "State not read". Beyond Sonarr; keep. |
+| Search results as a poster wall, filtered to what is not in the library | Not in Sonarr. | Done | `apps/arr_client/lib/features/search/search_wall.dart`, `search_standing.dart`, `search_filter_row.dart`, `search_layout.dart`, `search_screen.dart`; `packages/ui/lib/src/widgets/poster_card.dart`; `apps/arr_client/test/features/search/search_wall_test.dart`, `search_standing_test.dart`; `docs/decisions/2026-12-27-search-poster-wall-and-filter.md` | #936 | A button in the search app bar switches the results between the list and a wall of posters (the wall is the default from 600 dp; the choice is kept for the profile) with the title and year under each poster and the corner word and icon In library, Available, Partly available, Requested, Add or Request. Three chips above the results (All, Not in your library, In your library) carry the counts of the tab, and the tab count follows the filter; a filter that leaves nothing says "No titles match" with Show all. Read from the answers the search already has, no new request. The list is as before. Widget tests only; nothing on a phone or with TalkBack. The release check **Search results as a poster wall (#936)** is unticked. |
 | Add form (root folder with free space, monitor, quality profile, series type, season folder, tags, search for missing) | Add dialog. | Done | `search/add/add_sheet.dart`, `add_form.dart`, `add_draft.dart` | none | Remembers the last choices. |
 | Monitor new seasons, search for cutoff unmet | Two add options. | Done | `search/add/add_form.dart` (`addMonitorNewSeasons`, `addSearchCutoffUnmet`); #293 | #276 (closed) | |
 | Import existing series (root folder scan) | Scan, match, add many. | Done | `apps/arr_client/lib/features/import_existing/`; #319 | #277 (closed) | Reads the unmapped folders of `GET rootfolder`; no folder browsing; the only place the app sends a path (decision 2026-12-05). |

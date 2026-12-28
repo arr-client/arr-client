@@ -223,6 +223,7 @@ class Search {
     Map<String, Server> served = const {},
     List<String> recents = const [],
     bool artwork = true,
+    LibraryLayout? layout,
   }) async {
     usePhone(tester, size);
     final servers = <String, Server>{...served};
@@ -260,6 +261,12 @@ class Search {
     }
     if (!artwork) {
       await app.services.preferences.setLoadThirdPartyArtwork(false);
+    }
+    if (layout != null) {
+      await app.services.preferences.saveSearchLayout(
+        await app.activeProfile,
+        layout,
+      );
     }
     if (recents.isNotEmpty) {
       await app.services.preferences.saveRecentSearches(
@@ -406,6 +413,7 @@ void main() {
       tester,
       instances: {for (final kind in _musicAndBooks) kind.name: kind.name},
       size: const Size(600, 800),
+      layout: LibraryLayout.list,
     );
     await typeAndWait(tester, 'blue');
     for (final kind in _musicAndBooks) {
