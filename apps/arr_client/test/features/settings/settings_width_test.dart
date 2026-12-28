@@ -44,6 +44,25 @@ void main() {
     expect(text.right, lessThanOrEqualTo(tile.right - margin));
   });
 
+  testWidgets('Settings margin follows the 840 dp cap to the half dp', (
+    tester,
+  ) async {
+    await _settings(tester, const Size(1280, 800), NavigationRail);
+    final shell = _page(tester).left;
+    for (final wide in [839.0, 840.0, 888.0, 889.0, 890.0, 892.0, 1000.0]) {
+      tester.view.physicalSize = Size(shell + wide, 800);
+      await tester.pumpAndSettle();
+      final page = _page(tester);
+      expect(page.width, moreOrLessEquals(wide, epsilon: 0.01));
+      final leading = tester.getRect(find.byIcon(Icons.notifications_outlined));
+      final margin = leading.left - page.left;
+      expect(
+        margin,
+        moreOrLessEquals(wide > 888 ? (wide - 840) / 2 : 24, epsilon: 0.01),
+      );
+    }
+  });
+
   testWidgets('Settings keeps its margin on a phone', (tester) async {
     await _settings(tester, const Size(400, 800), NavigationBar);
     final page = _page(tester);

@@ -85,6 +85,35 @@ void main() {
     await _finish(tester, home);
   });
 
+  testWidgets('the hero margin follows the 840 dp cap to the half dp', (
+    tester,
+  ) async {
+    final home = await _open(tester, const Size(1280, 2000));
+    final shell = tester.getRect(find.byType(TonightHero)).left;
+    for (final wide in [839.0, 840.0, 871.0, 872.0, 873.0, 874.0, 1000.0]) {
+      tester.view.physicalSize = Size(shell + wide, 2000);
+      await tester.pumpAndSettle();
+      final hero = tester.getRect(find.byType(TonightHero));
+      expect(hero.width, moreOrLessEquals(wide, epsilon: 0.01));
+      final margin = wide > 872 ? (wide - 840) / 2 : 16;
+      expect(
+        _gutters(tester).left,
+        moreOrLessEquals(margin.toDouble(), epsilon: 0.01),
+      );
+      final title = tester.getRect(
+        find.descendant(
+          of: find.byType(TonightHero),
+          matching: find.text('Fresh Film'),
+        ),
+      );
+      expect(
+        title.left - hero.left,
+        moreOrLessEquals(margin.toDouble(), epsilon: 0.01),
+      );
+    }
+    await _finish(tester, home);
+  });
+
   testWidgets('the hero keeps its 16 dp margin on a phone', (tester) async {
     final home = await _open(tester, const Size(400, 2000));
     final gutters = _gutters(tester);
