@@ -23,7 +23,7 @@ class SettingsScreen extends StatelessWidget {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final padding = EdgeInsets.symmetric(
-            horizontal: screenMargin(constraints.maxWidth),
+            horizontal: contentMargin(constraints.maxWidth),
           );
           return ListView(
             children: [

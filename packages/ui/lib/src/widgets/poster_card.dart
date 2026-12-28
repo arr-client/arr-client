@@ -79,9 +79,13 @@ class PosterCard extends StatefulWidget {
 
   static const gap = 8.0;
 
-  static const _aspect = 1.5;
+  static const focusRingKey = ValueKey('posterFocusRing');
 
-  static const _squareAspect = 1.0;
+  static const focusRingWidth = 3.0;
+
+  static const aspect = 1.5;
+
+  static const squareAspect = 1.0;
 
   static const _cornerRadius = 8.0;
 
@@ -89,7 +93,12 @@ class PosterCard extends StatefulWidget {
 
   static const _largeText = 2.0;
 
-  static double widthFor(double screenWidth) => screenWidth >= 600 ? 128 : 104;
+  static double widthFor(double screenWidth) {
+    if (screenWidth >= 1200) return 176;
+    if (screenWidth >= 840) return 152;
+    if (screenWidth >= 600) return 128;
+    return 104;
+  }
 
   static double heightFor(
     BuildContext context, {
@@ -109,7 +118,7 @@ class PosterCard extends StatefulWidget {
     final large = scaler.scale(14) / 14 >= _largeText;
     final titleLines = large ? 3 : 2;
     final reasonLines = reason ? (large ? 2 : 1) : 0;
-    return width * (square ? _squareAspect : _aspect) +
+    return width * (square ? squareAspect : aspect) +
         gap +
         titleLines * line(titleStyle) +
         reasonLines * line(reasonStyle) +
@@ -138,6 +147,8 @@ class _PosterCardState extends State<PosterCard> {
   static _PosterCardState? _flying;
 
   bool _armed = false;
+
+  bool _focused = false;
 
   Animation<double>? _covered;
 
@@ -224,6 +235,9 @@ class _PosterCardState extends State<PosterCard> {
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
+          onFocusChange: (focused) {
+            if (focused != _focused) setState(() => _focused = focused);
+          },
           borderRadius: radius,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,8 +249,8 @@ class _PosterCardState extends State<PosterCard> {
                   height:
                       width *
                       (card.square
-                          ? PosterCard._squareAspect
-                          : PosterCard._aspect),
+                          ? PosterCard.squareAspect
+                          : PosterCard.aspect),
                   child: ClipRRect(
                     borderRadius: radius,
                     child: Stack(
@@ -252,6 +266,23 @@ class _PosterCardState extends State<PosterCard> {
                           typographic: true,
                           fade: true,
                         ),
+                        if (_focused)
+                          Positioned.fill(
+                            child: ExcludeSemantics(
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  key: PosterCard.focusRingKey,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: CinemaColors.of(context).accent,
+                                      width: PosterCard.focusRingWidth,
+                                    ),
+                                    borderRadius: radius,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         if (card.rating case final rating?)
                           PositionedDirectional(
                             bottom: 4,
