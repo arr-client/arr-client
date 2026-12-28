@@ -130,6 +130,7 @@ Future<void> _openPage(WidgetTester tester, {bool settled = true}) async {
     entry,
     100,
     scrollable: find.byType(Scrollable).last,
+    maxScrolls: 200,
   );
   await tester.ensureVisible(entry);
   await tester.pumpAndSettle();
