@@ -4,9 +4,9 @@ import 'dart:async';
 
 import 'package:arr_client/features/activity/queue/queue_view_controller.dart';
 import 'package:core/core.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
@@ -64,14 +64,40 @@ void main() {
   double top(WidgetTester tester, String title) =>
       tester.getTopLeft(find.text(title)).dy;
 
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.ensureVisible(moreButton);
+    await tester.pump();
+    await tester.tap(moreButton);
+    await step(tester);
+  }
+
+  Future<void> closeMenu(WidgetTester tester) async {
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await step(tester);
+  }
+
   Future<void> choose(WidgetTester tester, Finder button, String option) async {
+    await openMenu(tester);
     await tester.tap(button);
     await step(tester);
     await tester.tap(find.text(option).last);
     await step(tester);
   }
 
+  Future<void> expectSort(WidgetTester tester, String order) async {
+    await openMenu(tester);
+    expect(sort(order), findsOneWidget);
+    await closeMenu(tester);
+  }
+
+  Future<void> expectFilters(WidgetTester tester, String shown) async {
+    await openMenu(tester);
+    expect(filters(shown), findsOneWidget);
+    await closeMenu(tester);
+  }
+
   Future<void> openFilters(WidgetTester tester) async {
+    await openMenu(tester);
     await tester.tap(find.textContaining('Filters:'));
     await step(tester);
   }
@@ -95,8 +121,11 @@ void main() {
 
     await open(tester);
 
+    await openMenu(tester);
     expect(find.textContaining('Sort:'), findsNothing);
     expect(find.textContaining('Filters:'), findsNothing);
+    expect(find.text('Select'), findsOneWidget);
+    expect(find.text('Refresh the queue'), findsOneWidget);
     expect(top(tester, 'Bravo'), lessThan(top(tester, 'alpha')));
     await app.stop(tester);
   });
@@ -107,8 +136,50 @@ void main() {
 
     await open(tester);
 
-    expect(sort('Added, newest first'), findsOneWidget);
-    expect(filters('none in use'), findsOneWidget);
+    await expectSort(tester, 'Added, newest first');
+    await expectFilters(tester, 'none in use');
+    await app.stop(tester);
+  });
+
+  testWidgets('keeps sort, filters, select and refresh behind one More menu '
+      'and shows nothing else above the first row', (tester) async {
+    await start(tester);
+    shows.items = [entry(1, 'Bravo')];
+
+    await open(tester);
+
+    expect(moreButton, findsOneWidget);
+    expect(find.textContaining('Sort:'), findsNothing);
+    expect(find.textContaining('Filters:'), findsNothing);
+    expect(find.text('Select'), findsNothing);
+    expect(find.byTooltip('Refresh the queue'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(Scaffold).last,
+        matching: find.byType(OutlinedButton),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(FilterChip), findsNothing);
+
+    await openMenu(tester);
+
+    expect(find.text('Sort: Added, newest first'), findsOneWidget);
+    expect(find.text('Filters: none in use'), findsOneWidget);
+    expect(find.text('Select'), findsOneWidget);
+    expect(find.text('Refresh the queue'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('the menu refresh reads the queue again', (tester) async {
+    await start(tester);
+    shows.items = [entry(1, 'Bravo')];
+    await open(tester);
+    final reads = shows.reads;
+
+    await chooseFromMore(tester, 'Refresh the queue');
+
+    expect(shows.reads, reads + 1);
     await app.stop(tester);
   });
 
@@ -120,7 +191,7 @@ void main() {
 
     await choose(tester, sort('Added, newest first'), 'Title, A to Z');
 
-    expect(sort('Title, A to Z'), findsOneWidget);
+    await expectSort(tester, 'Title, A to Z');
     expect(top(tester, 'alpha'), lessThan(top(tester, 'Bravo')));
     expect(top(tester, 'Bravo'), lessThan(top(tester, 'Charlie')));
     final profile = await app.activeProfile;
@@ -176,7 +247,7 @@ void main() {
 
     await open(tester);
 
-    expect(sort('Size, largest first'), findsOneWidget);
+    await expectSort(tester, 'Size, largest first');
     expect(top(tester, 'Large'), lessThan(top(tester, 'Small')));
     await app.stop(tester);
   });
@@ -238,6 +309,7 @@ void main() {
     shows.items = [entry(1, 'Bravo')];
     await open(tester);
 
+    await openMenu(tester);
     await tester.tap(sort('Added, newest first'));
     await step(tester);
 
@@ -268,7 +340,7 @@ void main() {
     expect(find.text('Show 1 entry'), findsOneWidget);
     await tapInSheet(tester, 'Show 1 entry');
 
-    expect(filters('1 in use'), findsOneWidget);
+    await expectFilters(tester, '1 in use');
     expect(find.text('Usenet one'), findsOneWidget);
     expect(find.text('Torrent one'), findsNothing);
     await app.stop(tester);
@@ -299,7 +371,7 @@ void main() {
     expect(find.text('Stuck'), findsOneWidget);
     expect(find.text('Moving'), findsNothing);
     expect(find.text('Broken'), findsNothing);
-    expect(filters('1 in use'), findsOneWidget);
+    await expectFilters(tester, '1 in use');
     await app.stop(tester);
   });
 
@@ -349,7 +421,7 @@ void main() {
     expect(find.text('Other quality'), findsNothing);
     expect(find.text('Other language'), findsNothing);
     expect(find.text('Other series'), findsNothing);
-    expect(filters('3 in use'), findsOneWidget);
+    await expectFilters(tester, '3 in use');
     await app.stop(tester);
   });
 
@@ -367,7 +439,7 @@ void main() {
 
     expect(find.text('Known'), findsOneWidget);
     expect(find.text('Unknown'), findsNothing);
-    expect(filters('1 in use'), findsOneWidget);
+    await expectFilters(tester, '1 in use');
     await app.stop(tester);
   });
 
@@ -389,7 +461,7 @@ void main() {
     await step(tester);
 
     expect(find.text('Torrent one'), findsOneWidget);
-    expect(filters('none in use'), findsOneWidget);
+    await expectFilters(tester, 'none in use');
     await app.stop(tester);
   });
 
@@ -405,7 +477,7 @@ void main() {
 
     expect(find.text('Show 1 entry'), findsOneWidget);
     await tapInSheet(tester, 'Show 1 entry');
-    expect(filters('none in use'), findsOneWidget);
+    await expectFilters(tester, 'none in use');
     await app.stop(tester);
   });
 
@@ -422,8 +494,7 @@ void main() {
     await tapInSheet(tester, 'Usenet');
     await tapInSheet(tester, 'Show 1 entry');
 
-    await tester.tap(find.text('Select'));
-    await step(tester);
+    await chooseFromMore(tester, 'Select');
 
     expect(find.byType(Checkbox), findsOneWidget);
     await app.stop(tester);
@@ -446,16 +517,23 @@ void main() {
 
     await open(tester);
 
-    expect(find.text('Torrent · NZBgeek · English, French'), findsOneWidget);
-    expect(
-      find.text(
-        'Added 2 h 0 min ago · Expected '
-        '${DateFormat.MMMd('en_US').format(DateTime.utc(2030, 1, 2, 15, 30).toLocal())}, '
-        '${const DefaultMaterialLocalizations().formatTimeOfDay(TimeOfDay.fromDateTime(DateTime.utc(2030, 1, 2, 15, 30).toLocal()))}',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('WEBDL-1080p · Torrents'), findsOneWidget);
+    expect(find.text('Torrent · NZBgeek · English, French'), findsNothing);
+    expect(find.textContaining('NZBgeek'), findsNothing);
+    expect(find.textContaining(' ago'), findsNothing);
+    expect(find.textContaining('Expected'), findsNothing);
+    expect(find.text('WEBDL-1080p · Torrents'), findsNothing);
+    expect(find.text('Ready in 5 min'), findsOneWidget);
+
+    await tester.tap(find.text('Release'));
+    await step(tester);
+
+    expect(find.text('NZBgeek'), findsOneWidget);
+    expect(find.text('English, French'), findsOneWidget);
+    expect(find.text('Torrent'), findsOneWidget);
+    expect(find.text('WEBDL-1080p'), findsOneWidget);
+    expect(find.text('Torrents'), findsOneWidget);
+    expect(find.text('Added'), findsOneWidget);
+    expect(find.text('Expected to finish'), findsOneWidget);
     await app.stop(tester);
   });
 
@@ -477,12 +555,15 @@ void main() {
 
     await open(tester);
 
-    expect(
-      find.text(
-        'Added Sunday, November 1, 2026, 15:30 · Expected Jan 2, 15:30',
-      ),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Added'), findsNothing);
+    expect(find.textContaining('15:30'), findsNothing);
+    expect(find.textContaining(' ago'), findsNothing);
+
+    await tester.tap(find.text('Release'));
+    await step(tester);
+
+    expect(find.text('Added'), findsOneWidget);
+    expect(find.textContaining('15:30'), findsWidgets);
     expect(find.textContaining(' ago'), findsNothing);
     await app.stop(tester);
   });
@@ -648,7 +729,7 @@ void main() {
       await step(tester);
 
       expect(find.textContaining('Saved data from'), findsOneWidget);
-      expect(find.textContaining('Needs a look'), findsNothing);
+      expect(find.byType(FilterChip), findsNothing);
       await app.stop(tester);
     });
 
@@ -724,8 +805,12 @@ void main() {
         expect(tester.takeException(), isNull);
         await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
 
-        await tester.ensureVisible(find.textContaining('Filters:'));
-        await tester.pump();
+        await openMenu(tester);
+        expectTextFits(find.textContaining('Sort:'));
+        expectTextFits(find.textContaining('Filters:'));
+        expectTextFits(find.text('Select'));
+        expectTextFits(find.text('Refresh the queue'));
+        await closeMenu(tester);
         await openFilters(tester);
         expect(tester.takeException(), isNull);
         expectChipLabelsFit(['Torrent', 'Usenet', 'German']);
@@ -754,16 +839,27 @@ void main() {
       await open(tester);
 
       expect(
+        find.bySemanticsLabel('More: sort, filter, select and refresh'),
+        findsOneWidget,
+      );
+      var size = tester.getSize(moreButton);
+      expect(size.height, greaterThanOrEqualTo(48));
+      expect(size.width, greaterThanOrEqualTo(48));
+
+      await openMenu(tester);
+      expect(
         find.bySemanticsLabel('Sort the queue: Sort: Added, newest first'),
         findsOneWidget,
       );
-      for (final button in [
+      for (final item in [
         sort('Added, newest first'),
         filters('none in use'),
+        find.text('Select'),
+        find.text('Refresh the queue'),
       ]) {
-        final size = tester.getSize(
+        size = tester.getSize(
           find.ancestor(
-            of: button,
+            of: item,
             matching: find.bySubtype<ButtonStyleButton>(),
           ),
         );

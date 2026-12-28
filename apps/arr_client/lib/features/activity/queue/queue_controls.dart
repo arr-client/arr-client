@@ -15,11 +15,17 @@ import 'queue_view_controller.dart';
 class QueueControlsBar extends ConsumerWidget {
   const QueueControlsBar({
     required this.view,
+    required this.onSelect,
+    required this.onRefresh,
     this.onlyLook = false,
     super.key,
   });
 
   final QueueView view;
+
+  final VoidCallback onSelect;
+
+  final VoidCallback onRefresh;
 
   final bool onlyLook;
 
@@ -34,7 +40,6 @@ class QueueControlsBar extends ConsumerWidget {
     final statuses = view.filter.statuses;
     final looking = statuses.contains(QueueStatusFilter.warning);
     final showChip = alerts.count > 0 || alerts.seen > 0 || looking;
-    if (onlyLook && !showChip) return const SizedBox.shrink();
     return Padding(
       padding: EdgeInsets.fromLTRB(margin, 8, margin, 0),
       child: SizedBox(
@@ -55,52 +60,77 @@ class QueueControlsBar extends ConsumerWidget {
                   ),
                 ),
               ),
-            if (!onlyLook)
-              MenuAnchor(
-                menuChildren: [
-                  for (final (sort, ascending) in queueOrders)
-                    MenuItemButton(
-                      leadingIcon: Icon(
-                        sort == view.sort && ascending == view.ascending
-                            ? Icons.check
-                            : null,
-                      ),
-                      onPressed: () => unawaited(
-                        controller.sortBy(sort, ascending: ascending),
-                      ),
-                      child: Text(
-                        queueOrderName(strings, sort, ascending),
-                        semanticsLabel:
-                            sort == view.sort && ascending == view.ascending
-                            ? '${queueOrderName(strings, sort, ascending)}, '
-                                  '${strings.queueChosen}'
-                            : queueOrderName(strings, sort, ascending),
-                      ),
-                    ),
-                ],
-                builder: (context, menu, _) => OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 48),
+            MenuAnchor(
+              crossAxisUnconstrained: false,
+              style: MenuStyle(
+                maximumSize: WidgetStatePropertyAll(
+                  Size(
+                    MediaQuery.sizeOf(context).width - margin * 2,
+                    double.infinity,
                   ),
-                  icon: const Icon(Icons.sort),
-                  label: Text(
-                    strings.queueSortButton(order),
-                    semanticsLabel:
-                        '${strings.queueSortMenu}: '
-                        '${strings.queueSortButton(order)}',
-                  ),
-                  onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                 ),
               ),
-            if (!onlyLook)
-              OutlinedButton.icon(
+              menuChildren: [
+                if (!onlyLook)
+                  SubmenuButton(
+                    leadingIcon: const Icon(Icons.sort),
+                    menuChildren: [
+                      for (final (sort, ascending) in queueOrders)
+                        MenuItemButton(
+                          leadingIcon: Icon(
+                            sort == view.sort && ascending == view.ascending
+                                ? Icons.check
+                                : null,
+                          ),
+                          onPressed: () => unawaited(
+                            controller.sortBy(sort, ascending: ascending),
+                          ),
+                          child: Text(
+                            queueOrderName(strings, sort, ascending),
+                            semanticsLabel:
+                                sort == view.sort && ascending == view.ascending
+                                ? '${queueOrderName(strings, sort, ascending)}'
+                                      ', ${strings.queueChosen}'
+                                : queueOrderName(strings, sort, ascending),
+                          ),
+                        ),
+                    ],
+                    child: Text(
+                      strings.queueSortButton(order),
+                      semanticsLabel:
+                          '${strings.queueSortMenu}: '
+                          '${strings.queueSortButton(order)}',
+                    ),
+                  ),
+                if (!onlyLook)
+                  MenuItemButton(
+                    leadingIcon: const Icon(Icons.filter_list),
+                    onPressed: () => unawaited(showQueueFilters(context)),
+                    child: Text(filters),
+                  ),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.checklist),
+                  onPressed: onSelect,
+                  child: Text(strings.queueSelect),
+                ),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.refresh),
+                  onPressed: onRefresh,
+                  child: Text(strings.queueRefresh),
+                ),
+              ],
+              builder: (context, menu, _) => OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(48, 48),
                 ),
-                icon: const Icon(Icons.filter_list),
-                label: Text(filters),
-                onPressed: () => unawaited(showQueueFilters(context)),
+                icon: const Icon(Icons.more_horiz),
+                label: Text(
+                  strings.queueMore,
+                  semanticsLabel: strings.queueMoreSpoken,
+                ),
+                onPressed: () => menu.isOpen ? menu.close() : menu.open(),
               ),
+            ),
           ],
         ),
       ),

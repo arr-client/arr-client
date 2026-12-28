@@ -179,6 +179,10 @@ class _Entry extends ConsumerWidget {
             const SizedBox(height: 12),
           ],
           Text(queueName(strings, item), style: theme.textTheme.titleLarge),
+          if (queueEpisodeCode(context, item) case final code?) ...[
+            const SizedBox(height: 4),
+            Text(code),
+          ],
           if (queueIsNamed(item)) ...[
             const SizedBox(height: 4),
             Text(queueTitle(strings, item)),

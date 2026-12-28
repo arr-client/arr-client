@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:core/core.dart';
@@ -40,12 +41,16 @@ Map<String, Object?> _torrent(String name, String state, double progress) => {
 class _Server {
   final routes = <String, Answer>{};
 
+  Map<String, Object?>? listed;
+
   late final FakeHttp http = FakeHttp((request) {
     if (request.path == 'api/v2/sync/maindata') {
       return json({
         'rid': 1,
         'full_update': true,
-        'torrents': {_hash: _torrent('Sample.Show.S01', 'uploading', 1)},
+        'torrents': {
+          _hash: listed ?? _torrent('Sample.Show.S01', 'uploading', 1),
+        },
       });
     }
     return routes[request.path] ??
@@ -261,6 +266,94 @@ void main() {
         expect(request.method, HttpMethod.get);
         expect(request.body, isNull);
       }
+    });
+  });
+
+  group('what the row leaves out', () {
+    testWidgets('the header names the category and every tag', (tester) async {
+      final server = _recordedServer('5.3.1')
+        ..listed = {
+          ..._torrent('Sample.Show.S01', 'downloading', 0.5),
+          'category': 'tv',
+          'tags': 'new,old',
+        };
+      await _open(tester, server);
+
+      expect(find.text('Category tv'), findsOneWidget);
+      expect(find.text('Tag new'), findsOneWidget);
+      expect(find.text('Tag old'), findsOneWidget);
+    });
+
+    testWidgets('a long category and tags fit at 320 dp and 300% text', (
+      tester,
+    ) async {
+      final server = _recordedServer('5.3.1')
+        ..listed = {
+          ..._torrent('Sample.Show.S01', 'downloading', 0.5),
+          'category': 'a category with a very long name',
+          'tags': 'one long tag,another long tag,a third long tag',
+        };
+      await _open(tester, server, size: const Size(320, 20000), textScale: 3);
+
+      expect(find.text('Tag one long tag'), findsOneWidget);
+      expectTextFits(find.byType(Text));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a header without category or tags shows none', (tester) async {
+      await _open(tester, _recordedServer('5.3.1'));
+
+      expect(find.textContaining('Category'), findsNothing);
+      expect(find.textContaining('Tag '), findsNothing);
+    });
+
+    testWidgets('the category and tags are spoken with the header', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final server = _recordedServer('5.3.1')
+        ..listed = {
+          ..._torrent('Sample.Show.S01', 'downloading', 0.5),
+          'category': 'tv',
+          'tags': 'new',
+        };
+      await _open(tester, server);
+
+      expect(
+        find.bySemanticsLabel(RegExp(r'50%, Category tv, Tag new')),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('the details tab holds ratio, speeds, seeds, peers and the '
+        'day it was added', (tester) async {
+      await _open(tester, _recordedServer('5.3.1'));
+
+      for (final label in [
+        'Share ratio',
+        'Speed now',
+        'Average speed',
+        'Seeds',
+        'Peers',
+        'Added',
+        'Time left',
+        'Size',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+    });
+
+    testWidgets('a ratio above the maximum is said in words', (tester) async {
+      final server = _recordedServer('5.3.1')
+        ..routes['api/v2/torrents/properties'] = json({
+          ...(jsonDecode(fixture('5.3.1', 'properties_complete.json'))
+              as Map<String, Object?>),
+          'share_ratio': -1,
+        });
+      await _open(tester, server);
+
+      expect(_allText(tester), contains('Ratio above the maximum'));
     });
   });
 
