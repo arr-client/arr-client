@@ -90,6 +90,7 @@ Future<HomeHarness> _open(
   await tapTile(tester, 'Shows');
   await tester.pumpAndSettle();
   await tester.pump(const Duration(milliseconds: 100));
+  await openServiceDetails(tester);
   return home;
 }
 
@@ -355,7 +356,11 @@ void main() {
 
     expect(find.text('Searching'), findsWidgets);
     expect(
-      tester.widget<FilledButton>(find.byType(FilledButton).first).onPressed,
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Searching').first,
+          )
+          .onPressed,
       isNull,
     );
     expect(find.bySemanticsLabel('Searching'), findsWidgets);
@@ -483,7 +488,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final home = await _open(
         tester,
-        size: const Size(320, 3000),
+        size: const Size(320, 9000),
         textScale: scale,
         seed: (home, server) {
           server.missing = [
@@ -531,7 +536,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     final home = await _open(
       tester,
-      size: const Size(320, 3000),
+      size: const Size(320, 9000),
       textScale: 3,
       trueBlack: true,
       seed: (home, server) => server.missing = _seed(home, 2),

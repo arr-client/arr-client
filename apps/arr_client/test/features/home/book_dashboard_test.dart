@@ -72,12 +72,23 @@ Future<HomeHarness> _open(
   );
   await tapTile(tester, 'Books');
   await tester.pumpAndSettle();
+  await openServiceDetails(tester);
   return home;
 }
+
+const _valperga = 'Mary Shelley - Valperga';
+
+const _emma = 'Jane Austen - Emma';
 
 Finder _card(String title) => find.byWidgetPredicate(
   (widget) => widget is PosterCard && widget.title == title,
 );
+
+Finder _added(String title) => railCard('Recently added', title);
+
+Finder _soon(String title) => railCard('Coming soon', title);
+
+Finder _thisWeek(String title) => railCard('Coming this week', title);
 
 Finder _section(String heading) =>
     find.ancestor(of: find.text(heading), matching: find.byType(Column)).first;
@@ -178,8 +189,11 @@ void main() {
       for (final other in ['movie', 'episode', 'album', 'artist']) {
         expect(find.textContaining(other), findsNothing, reason: other);
       }
-      expect(_card('Mary Shelley - Valperga'), findsOneWidget);
-      expect(_card('Jane Austen - Emma'), findsOneWidget);
+      expect(_soon(_valperga), findsOneWidget);
+      expect(_thisWeek(_valperga), findsOneWidget);
+      expect(_card(_valperga), findsNWidgets(2));
+      expect(_added(_emma), findsOneWidget);
+      expect(_card(_emma), findsOneWidget);
       expect(find.text('Missing books'), findsWidgets);
       await home.stop(tester);
     },
@@ -205,11 +219,12 @@ void main() {
         ),
     );
 
-    for (final (title, name) in [
-      ('Mary Shelley - Valperga', 'valperga'),
-      ('Jane Austen - Emma', 'emma'),
+    for (final (title, name, card) in [
+      (_valperga, 'valperga', _soon(_valperga)),
+      (_valperga, 'valperga', _thisWeek(_valperga)),
+      (_emma, 'emma', _added(_emma)),
     ]) {
-      final cover = tester.widget<PosterCard>(_card(title));
+      final cover = tester.widget<PosterCard>(card);
       expect(cover.kind, MediaKind.book, reason: title);
       expect(cover.images, _cover(name), reason: title);
     }
@@ -286,7 +301,7 @@ void main() {
   ) async {
     final home = await _open(tester, seed: _seed);
 
-    await tester.tap(_card('Jane Austen - Emma'));
+    await tester.tap(_added(_emma));
     await tester.pumpAndSettle();
     expect(location(tester), '/instances/${home.ids['Books']}/item');
     await home.stop(tester);
@@ -295,7 +310,9 @@ void main() {
   testWidgets('See all of Recently added opens the library', (tester) async {
     final home = await _open(tester, seed: _seed);
 
-    await tester.tap(find.text('See all').first);
+    final seeAll = inRail('Recently added', find.text('See all'));
+    await tester.scrollUntilVisible(seeAll, -200, scrollable: _scrollable());
+    await tester.tap(seeAll);
     await tester.pumpAndSettle();
     expect(location(tester), '/library');
     await home.stop(tester);
@@ -317,7 +334,7 @@ void main() {
         ..imported('Books', 'Old Book', DateTime(2026, 10, 1), id: 2),
     );
 
-    expect(_card('New Book'), findsOneWidget);
+    expect(_added('New Book'), findsOneWidget);
     expect(find.text('Old Book'), findsNothing);
     await home.stop(tester);
   });
@@ -371,7 +388,10 @@ void main() {
 
     expect(spy.served, isEmpty);
     expect(find.byType(Image), findsNothing);
-    expect(find.byType(PosterCard), findsNWidgets(2));
+    expect(_soon(_valperga), findsOneWidget);
+    expect(_thisWeek(_valperga), findsOneWidget);
+    expect(_added(_emma), findsOneWidget);
+    expect(find.byType(PosterCard), findsNWidgets(3));
     expect(find.text('Jane Austen - Emma'), findsWidgets);
     expect(find.text('Downloaded'), findsWidgets);
     await home.stop(tester);
@@ -390,7 +410,7 @@ void main() {
 
     expect(find.textContaining('Read at'), findsOneWidget);
     expect(find.bySemanticsLabel('Retry Books'), findsWidgets);
-    expect(_card('Jane Austen - Emma'), findsOneWidget);
+    expect(_added(_emma), findsOneWidget);
     await home.stop(tester);
   });
 
@@ -419,8 +439,8 @@ void main() {
     tester,
   ) async {
     final home = await _open(tester, seed: _seed);
+    await openServiceMore(tester);
     final shortcut = find.widgetWithText(ListTile, 'Statistics');
-    await tester.scrollUntilVisible(shortcut, 200, scrollable: _scrollable());
     await tester.tap(shortcut);
     await tester.pumpAndSettle();
 

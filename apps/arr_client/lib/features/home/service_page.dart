@@ -28,6 +28,9 @@ import 'home_data.dart';
 import 'home_freshness.dart';
 import 'recently_added_section.dart';
 import 'refresh_home.dart';
+import 'service_browse.dart';
+import 'service_details.dart';
+import 'service_library_shelf.dart';
 import 'service_mark.dart';
 import 'upcoming_section.dart';
 
@@ -94,6 +97,8 @@ class ServicePage extends ConsumerWidget {
     final dashboard = seriesBoard || movieBoard || musicBoard || bookBoard;
     Future<void> refresh() => Future.wait([
       ref.read(healthProvider.notifier).reload(),
+      if (dashboard && ref.read(libraryShelfProvider(instanceId).exists))
+        ref.read(libraryShelfProvider(instanceId).notifier).reload(),
       seriesBoard
           ? refreshSeriesPage(context, ref, instanceId)
           : movieBoard || musicBoard || bookBoard
@@ -339,6 +344,92 @@ class ServicePage extends ConsumerWidget {
       ),
     ];
 
+    final discoverLabels = {
+      strings.discoverShows,
+      strings.discoverMovies,
+      strings.bookDiscoverTitle,
+      strings.musicDiscoverTitle,
+    };
+    ServiceChip? shortcut(bool Function(String label) match) =>
+        shortcuts.where((entry) => match(entry.$2)).firstOrNull;
+    final chips = <ServiceChip>[
+      if (dashboard) ...[
+        ?shortcut((label) => label == strings.navLibrary),
+        ?shortcut((label) => label == strings.moreCalendar),
+        ?shortcut(discoverLabels.contains),
+        ?shortcut((label) => label == strings.servicePageSearchAdd),
+        if (offered.contains(CapabilityKind.wanted))
+          (
+            Icons.search_off_outlined,
+            strings.moreWanted,
+            () => context.go(moreLocation(MoreEntry.wanted)),
+          ),
+        if (offered.contains(CapabilityKind.queue))
+          (
+            Icons.downloading_outlined,
+            strings.navActivity,
+            () => context.go(activityLocation(ActivityTab.queue.name)),
+          ),
+      ],
+    ];
+    final rest = [
+      for (final entry in shortcuts)
+        if (!chips.contains(entry)) entry,
+    ];
+    void openMore() => unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (sheet) => ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: SectionHeading(strings.servicePageShortcuts),
+            ),
+            for (final (icon, label, onTap) in rest)
+              ListTile(
+                key: ValueKey(label),
+                leading: Icon(icon),
+                title: Text(label),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  onTap();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+    final category = descriptor.category;
+    Widget headerOf(double margin) => SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(margin, 16, margin, 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ServiceMark(descriptor: descriptor),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    descriptor.displayName,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  InstanceStatus(instance: instance, module: active.module),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: Text(instance.name),
@@ -365,76 +456,62 @@ class ServicePage extends ConsumerWidget {
                       top: false,
                       sliver: SliverMainAxisGroup(
                         slivers: [
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                margin,
-                                16,
-                                margin,
-                                8,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                          if (dashboard) ...[
+                            ServiceBrowse(
+                              instanceId: instanceId,
+                              category: category,
+                              chips: chips,
+                              onMore: rest.isEmpty ? null : openMore,
+                            ),
+                            ServiceDetails(
+                              instanceId: instanceId,
+                              slivers: [
+                                headerOf(margin),
+                                ServiceReadNotices(instanceId: instanceId),
+                                if (seriesBoard) ...seriesDashboard(instanceId),
+                                if (movieBoard)
+                                  ...movieDashboard(context, instanceId),
+                                if (musicBoard)
+                                  ...musicDashboard(context, instanceId),
+                                if (bookBoard)
+                                  ...bookDashboard(context, instanceId),
+                                HealthSection(instanceId: instanceId),
+                              ],
+                            ),
+                          ] else ...[
+                            headerOf(margin),
+                            if (indexerBoard) ...indexerDashboard(instanceId),
+                            if (subtitleBoard) ...subtitleDashboard(instanceId),
+                            if (clientBoard) ...clientDashboard(instanceId),
+                            if (requestBoard) ...requestDashboard(instanceId),
+                            HealthSection(instanceId: instanceId),
+                            SliverToBoxAdapter(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  ServiceMark(descriptor: descriptor),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          descriptor.displayName,
-                                          style: theme.textTheme.titleMedium,
-                                        ),
-                                        InstanceStatus(
-                                          instance: instance,
-                                          module: active.module,
-                                        ),
-                                      ],
+                                  Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                      margin,
+                                      8,
+                                      margin,
+                                      4,
+                                    ),
+                                    child: SectionHeading(
+                                      strings.servicePageShortcuts,
                                     ),
                                   ),
+                                  for (final (icon, label, onTap) in shortcuts)
+                                    ListTile(
+                                      key: ValueKey(label),
+                                      leading: Icon(icon),
+                                      title: Text(label),
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: onTap,
+                                    ),
                                 ],
                               ),
                             ),
-                          ),
-                          if (seriesBoard) ...seriesDashboard(instanceId),
-                          if (movieBoard)
-                            ...movieDashboard(context, instanceId),
-                          if (musicBoard)
-                            ...musicDashboard(context, instanceId),
-                          if (bookBoard) ...bookDashboard(context, instanceId),
-                          if (indexerBoard) ...indexerDashboard(instanceId),
-                          if (subtitleBoard) ...subtitleDashboard(instanceId),
-                          if (clientBoard) ...clientDashboard(instanceId),
-                          if (requestBoard) ...requestDashboard(instanceId),
-                          HealthSection(instanceId: instanceId),
-                          SliverToBoxAdapter(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Padding(
-                                  padding: EdgeInsets.fromLTRB(
-                                    margin,
-                                    8,
-                                    margin,
-                                    4,
-                                  ),
-                                  child: SectionHeading(
-                                    strings.servicePageShortcuts,
-                                  ),
-                                ),
-                                for (final (icon, label, onTap) in shortcuts)
-                                  ListTile(
-                                    key: ValueKey(label),
-                                    leading: Icon(icon),
-                                    title: Text(label),
-                                    trailing: const Icon(Icons.chevron_right),
-                                    onTap: onTap,
-                                  ),
-                              ],
-                            ),
-                          ),
+                          ],
                           if (!dashboard) ...[
                             UpcomingSection(instanceId: instanceId),
                             DownloadedTodaySection(instanceId: instanceId),

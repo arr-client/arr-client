@@ -6,6 +6,7 @@ import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/navigation/router.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
+import 'package:arr_client/features/home/home_section.dart';
 import 'package:arr_client/features/home/tonight_feed.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
@@ -40,6 +41,54 @@ Future<void> pumpHomeOf(WidgetTester tester, TestApp app, DateTime now) async {
   await settle(tester);
   await tester.pumpAndSettle();
   await tester.pump(const Duration(seconds: 10));
+}
+
+Finder inBlocks(Finder finder) =>
+    find.descendant(of: find.byType(HomeSection), matching: finder);
+
+Finder inRail(String heading, Finder finder) => find.descendant(
+  of: find
+      .ancestor(of: find.text(heading), matching: find.byType(PosterRail))
+      .first,
+  matching: finder,
+);
+
+Finder railCard(String heading, String title) => inRail(
+  heading,
+  find.byWidgetPredicate(
+    (widget) => widget is PosterCard && widget.title == title,
+  ),
+);
+
+Finder serviceDetailsHeader() => find.byKey(const ValueKey('service-details'));
+
+Future<void> openServiceDetails(WidgetTester tester) async {
+  final header = serviceDetailsHeader();
+  await tester.scrollUntilVisible(
+    header,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(header);
+  await tester.pump();
+  await tester.tap(header);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+Finder serviceMoreChip() => find.byKey(const ValueKey(('chip', 'more')));
+
+Future<void> openServiceMore(WidgetTester tester) async {
+  final chip = serviceMoreChip();
+  await tester.scrollUntilVisible(
+    chip,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(chip);
+  await tester.pump();
+  await tester.tap(chip);
+  await tester.pumpAndSettle();
 }
 
 Finder pageCards() => find.byElementPredicate(
@@ -129,6 +178,10 @@ class FakeServer {
 
   ServiceFailure? failure;
 
+  ServiceFailure? eventsFailure;
+
+  ServiceFailure? recentFailure;
+
   Completer<void>? held;
 
   var importReads = 0;
@@ -186,6 +239,8 @@ class _Calendar implements CalendarProvider {
     bool unmonitored = false,
   }) {
     server.eventReads++;
+    final failure = server.eventsFailure;
+    if (failure != null) return Future.value(Err(failure));
     return server.answer([
       for (final event in server.releases)
         if (!event.date.isBefore(from) &&
@@ -208,6 +263,8 @@ class _Calendar implements CalendarProvider {
   @override
   ServiceResult<List<ImportedItem>> recentlyAdded() {
     server.recentReads++;
+    final failure = server.recentFailure;
+    if (failure != null) return Future.value(Err(failure));
     final coverage = server.importCoverage;
     return server.answer<ImportedItem>(
       coverage == null

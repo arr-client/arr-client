@@ -83,6 +83,7 @@ Future<HomeHarness> _page(
   await home.pump(tester, trueBlack: trueBlack);
   await tapTile(tester, 'Music');
   await tester.pumpAndSettle();
+  await openServiceDetails(tester);
   return home;
 }
 

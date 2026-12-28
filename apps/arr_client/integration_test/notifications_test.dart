@@ -264,6 +264,20 @@ void main() {
       await app.expectShown([(title, problem)]);
       await app.goTo(strings.navMore);
       await app.tapNotification(problem);
+      final details = find.byKey(const ValueKey('service-details'));
+      final isOpen = find.descendant(
+        of: details,
+        matching: find.byIcon(Icons.expand_less),
+      );
+      final atTop = find.widgetWithText(FilledButton, strings.serviceChipMore);
+      await app.waitFor(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Films')),
+      );
+      await app.settle();
+      if (details.evaluate().isEmpty) {
+        await app.reveal(details, up: atTop.evaluate().isEmpty);
+      }
+      if (isOpen.evaluate().isEmpty) await app.tap(details);
       await app.reveal(find.text(strings.homeHealth));
       await app.waitFor(find.textContaining(problem));
     }

@@ -27,6 +27,8 @@ class FakeLibrary implements LibraryProvider {
 
   ServiceFailure? optionsFailure;
 
+  ServiceFailure? cachedFailure;
+
   Completer<void>? gate;
 
   ModuleRoute Function(ItemRef ref)? route;
@@ -42,7 +44,10 @@ class FakeLibrary implements LibraryProvider {
   }
 
   @override
-  ServiceResult<Cached<List<LibraryItem>>?> cachedList() async => Ok(cached);
+  ServiceResult<Cached<List<LibraryItem>>?> cachedList() async {
+    final failure = cachedFailure;
+    return failure == null ? Ok(cached) : Err(failure);
+  }
 
   @override
   ServiceResult<Cached<LibraryItem>?> cachedItem(ItemRef ref) async => Ok(

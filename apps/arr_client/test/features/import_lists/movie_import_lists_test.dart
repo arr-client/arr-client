@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
+import '../home/support.dart' show openServiceMore;
 import 'movie_support.dart';
 
 const _tmdb = ImportList(
@@ -233,6 +234,7 @@ void main() {
   testWidgets('the Radarr page leads to the lists', (tester) async {
     final home = await MovieListsHarness.start(tester);
     await home.pump(tester, at: serviceLocation(home.instanceId));
+    await openServiceMore(tester);
 
     final row = find.widgetWithText(ListTile, 'Import lists');
     expect(row, findsOneWidget);
@@ -253,6 +255,7 @@ void main() {
       lookup: FakeRadarrLookupWithoutLists(),
     );
     await home.pump(tester, at: serviceLocation(home.instanceId));
+    await openServiceMore(tester);
 
     expect(find.text('Import lists'), findsNothing);
     await home.stop(tester);
