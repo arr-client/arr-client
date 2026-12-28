@@ -9,6 +9,22 @@ import 'fake_server.dart';
 import 'harness.dart';
 
 extension Flows on AppHarness {
+  Finder get moreButton =>
+      find.widgetWithText(OutlinedButton, strings.queueMore);
+
+  Future<void> chooseFromMore(String label) async {
+    await reveal(moreButton, up: true);
+    await tap(moreButton);
+    await tap(find.widgetWithText(MenuItemButton, label));
+  }
+
+  Finder barAt(double value) => find.byWidgetPredicate(
+    (widget) =>
+        widget is LinearProgressIndicator &&
+        widget.value != null &&
+        (widget.value! - value).abs() < 0.001,
+  );
+
   Future<void> openAddForm(String service) async {
     if (find.text(strings.emptyHomeTitle).evaluate().isEmpty) {
       await tap(find.text(strings.addService));

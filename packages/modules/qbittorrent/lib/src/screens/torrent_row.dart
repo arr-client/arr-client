@@ -25,47 +25,17 @@ class TorrentRow extends StatelessWidget {
     final name = serverText(torrent.name) ?? strings.torrentUntitled;
     final percent = (torrent.progress * 100).floor();
     final eta = torrent.timeLeft;
-    final added = torrent.addedOn;
-    final facts = <(IconData, String)>[
-      (Icons.straighten, formatBytes(context, torrent.size)),
-      if (torrent.downSpeed > 0)
-        (
-          Icons.south,
-          strings.torrentFactDown(formatSpeed(context, torrent.downSpeed)),
-        ),
-      if (torrent.upSpeed > 0)
-        (
-          Icons.north,
-          strings.torrentFactUp(formatSpeed(context, torrent.upSpeed)),
-        ),
-      if (eta != null)
-        (Icons.schedule, strings.torrentFactEta(formatDuration(context, eta))),
-      (
-        Icons.balance,
-        torrent.ratio < 0
-            ? strings.torrentFactRatioAbove
-            : strings.torrentFactRatio(torrent.ratio.toStringAsFixed(2)),
-      ),
-      if (torrent.seeds > 0 || torrent.peers > 0)
-        (
-          Icons.group_outlined,
-          strings.torrentFactPeers(torrent.seeds, torrent.peers),
-        ),
-      if (added != null)
-        (
-          Icons.event,
-          strings.torrentFactAdded(formatDay(context, added.toLocal())),
-        ),
-      if (serverText(torrent.category) case final category?)
-        (Icons.folder_outlined, strings.torrentFactCategory(category)),
-      for (final tag in torrent.tags)
-        if (serverText(tag) case final text?)
-          (Icons.sell_outlined, strings.torrentFactTag(text)),
-    ];
+    final coming =
+        eta != null &&
+        (torrent.state == TorrentState.downloading ||
+            torrent.state == TorrentState.metadata);
+    final glance = coming
+        ? strings.torrentReadyIn(formatDuration(context, eta))
+        : look.word;
     final reason = serverText(torrent.error);
     final spoken = [
       strings.torrentPercent(percent),
-      for (final fact in facts) fact.$2,
+      if (coming) glance,
       if (reason != null) strings.torrentErrorReason(reason),
     ].join(', ');
     final onTone = theme.textTheme.bodyMedium?.copyWith(
@@ -111,21 +81,11 @@ class TorrentRow extends StatelessWidget {
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(color: tone.onContainer),
-                                  ),
-                                  Text(
-                                    look.word,
-                                    style: onTone?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
+                              child: Text(
+                                name,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: tone.onContainer,
+                                ),
                               ),
                             ),
                           ],
@@ -155,13 +115,11 @@ class TorrentRow extends StatelessWidget {
                         ),
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
-                          child: Wrap(
-                            spacing: 12,
-                            runSpacing: 4,
-                            children: [
-                              for (final (icon, text) in facts)
-                                _Fact(icon: icon, text: text, tone: tone),
-                            ],
+                          child: Text(
+                            glance,
+                            style: onTone?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         if (reason != null)
@@ -192,35 +150,4 @@ class TorrentRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.text, required this.tone});
-
-  final IconData icon;
-
-  final String text;
-
-  final StateTone tone;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Icon(
-        icon,
-        size: MediaQuery.textScalerOf(context).scale(16),
-        color: tone.accent,
-      ),
-      const SizedBox(width: 4),
-      Flexible(
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: tone.onContainer),
-        ),
-      ),
-    ],
-  );
 }

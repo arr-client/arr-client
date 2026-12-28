@@ -747,6 +747,15 @@
       }
     }
   },
+  "torrentReadyIn": "Ready in {time}",
+  "@torrentReadyIn": {
+    "description": "The one line of a torrent row for a download that is coming in: when it will be done.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "torrentFactDown": "Down {speed}",
   "@torrentFactDown": {
     "description": "Fact: download speed.",

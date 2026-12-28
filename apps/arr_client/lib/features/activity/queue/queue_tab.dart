@@ -11,8 +11,6 @@ import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import '../../library/empty_next_steps.dart';
 import 'client_progress_controller.dart';
-import 'client_progress_for.dart';
-import 'client_progress_lines.dart';
 import 'client_progress_notice.dart';
 import 'client_progress_watch.dart';
 import 'download_totals.dart';
@@ -20,7 +18,7 @@ import 'download_totals_line.dart';
 import 'queue_actions.dart';
 import 'queue_controller.dart';
 import 'queue_controls.dart';
-import 'queue_entry_summary.dart';
+import 'queue_glance.dart';
 import 'queue_instance_notice.dart';
 import 'queue_labels.dart';
 import 'queue_leading.dart';
@@ -123,7 +121,16 @@ class _QueueListState extends ConsumerState<_QueueList> {
 
     final alerts = ref.watch(queueAlertsProvider);
     final head = <Widget>[
-      if (all.isNotEmpty) QueueControlsBar(view: view, onlyLook: !controlled),
+      if (all.isNotEmpty && selected == null)
+        QueueControlsBar(
+          view: view,
+          onlyLook: !controlled,
+          onSelect: () => _select({}),
+          onRefresh: () {
+            unawaited(controller.refresh());
+            unawaited(progressController.refresh());
+          },
+        ),
       if (all.isNotEmpty && looking && (alerts.count > 0 || alerts.seen > 0))
         _SeenRow(
           alerts: alerts,
@@ -152,15 +159,10 @@ class _QueueListState extends ConsumerState<_QueueList> {
           ),
           child: Text(AppLocalizations.of(context).queueNothingNeedsLook),
         ),
-      if (rows.isNotEmpty)
+      if (selected != null)
         _SelectionBar(
-          count: selected?.length,
-          onSelect: () => _select({}),
+          count: selected.length,
           onCancel: () => _select(null),
-          onRefresh: () {
-            unawaited(controller.refresh());
-            unawaited(progressController.refresh());
-          },
           onRemove: canRemove
               ? () => unawaited(
                   removeQueueEntries(
@@ -241,8 +243,6 @@ class _QueueListState extends ConsumerState<_QueueList> {
             key: ValueKey(key),
             queue: queue,
             item: item,
-            showInstance: queues.length > 1,
-            clientProgress: clientLinesFor(progress, queue, item),
             selected: selected?.contains(key),
             current: panes?.shown == _paneId(key),
             onToggle: () => _toggle(key),
@@ -347,56 +347,39 @@ class _NoMatches extends StatelessWidget {
 class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
     required this.count,
-    required this.onSelect,
     required this.onCancel,
-    required this.onRefresh,
     required this.onRemove,
   });
 
-  final int? count;
+  final int count;
 
-  final VoidCallback onSelect;
   final VoidCallback onCancel;
-  final VoidCallback onRefresh;
 
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final count = this.count;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Wrap(
         alignment: WrapAlignment.end,
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
-        children: count == null
-            ? [
-                IconButton(
-                  icon: const Icon(Icons.refresh),
-                  tooltip: strings.queueRefresh,
-                  onPressed: onRefresh,
-                ),
-                TextButton(
-                  onPressed: onSelect,
-                  child: Text(strings.queueSelect),
-                ),
-              ]
-            : [
-                Semantics(
-                  liveRegion: true,
-                  child: Text(strings.queueSelectedCount(count)),
-                ),
-                TextButton(
-                  onPressed: onCancel,
-                  child: Text(UiLocalizations.of(context).cancel),
-                ),
-                FilledButton.tonal(
-                  onPressed: onRemove,
-                  child: Text(strings.queueRemoveSelected),
-                ),
-              ],
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(strings.queueSelectedCount(count)),
+          ),
+          TextButton(
+            onPressed: onCancel,
+            child: Text(UiLocalizations.of(context).cancel),
+          ),
+          FilledButton.tonal(
+            onPressed: onRemove,
+            child: Text(strings.queueRemoveSelected),
+          ),
+        ],
       ),
     );
   }
@@ -406,20 +389,16 @@ class _QueueRow extends StatelessWidget {
   const _QueueRow({
     required this.queue,
     required this.item,
-    required this.showInstance,
     required this.selected,
     required this.current,
     required this.onToggle,
     required this.onOpen,
     required this.onGrab,
-    this.clientProgress,
     super.key,
   });
 
   final InstanceQueue queue;
   final QueueItem item;
-  final bool showInstance;
-  final ClientProgressLines? clientProgress;
 
   final bool? selected;
 
@@ -433,16 +412,19 @@ class _QueueRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final state = queueItemState(item);
-    final title = Text(
-      queueName(strings, item),
-      maxLines: 3,
-      overflow: TextOverflow.ellipsis,
+    final name = queueName(strings, item);
+    final code = queueEpisodeCode(context, item);
+    final title = Semantics(
+      label: queueGlanceSpoken(
+        context,
+        item,
+        code == null ? name : '$name, $code',
+        queueGlanceLine(context, item),
+      ),
+      excludeSemantics: true,
+      child: Text(name, maxLines: 3, overflow: TextOverflow.ellipsis),
     );
-    final summary = QueueEntrySummary(
-      item: item,
-      instanceName: showInstance ? queue.instance.instance.name : null,
-      clientProgress: clientProgress,
-    );
+    final summary = ExcludeSemantics(child: QueueGlance(item: item));
     final images = queueImages(item);
     final instanceId = queue.instance.instance.id;
     final thumbnail = images == null
