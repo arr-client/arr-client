@@ -72,12 +72,15 @@ Future<HomeHarness> _open(
   );
   await tapTile(tester, 'Books');
   await tester.pumpAndSettle();
+  await openServiceDetails(tester);
   return home;
 }
 
-Finder _card(String title) => find.byWidgetPredicate(
-  (widget) => widget is PosterCard && widget.title == title,
-);
+Finder _card(String title) => find
+    .byWidgetPredicate(
+      (widget) => widget is PosterCard && widget.title == title,
+    )
+    .first;
 
 Finder _section(String heading) =>
     find.ancestor(of: find.text(heading), matching: find.byType(Column)).first;
@@ -295,7 +298,9 @@ void main() {
   testWidgets('See all of Recently added opens the library', (tester) async {
     final home = await _open(tester, seed: _seed);
 
-    await tester.tap(find.text('See all').first);
+    final seeAll = inRail('Recently added', find.text('See all'));
+    await tester.scrollUntilVisible(seeAll, -200, scrollable: _scrollable());
+    await tester.tap(seeAll);
     await tester.pumpAndSettle();
     expect(location(tester), '/library');
     await home.stop(tester);
@@ -371,7 +376,7 @@ void main() {
 
     expect(spy.served, isEmpty);
     expect(find.byType(Image), findsNothing);
-    expect(find.byType(PosterCard), findsNWidgets(2));
+    expect(find.byType(PosterCard), findsNWidgets(3));
     expect(find.text('Jane Austen - Emma'), findsWidgets);
     expect(find.text('Downloaded'), findsWidgets);
     await home.stop(tester);
@@ -419,8 +424,8 @@ void main() {
     tester,
   ) async {
     final home = await _open(tester, seed: _seed);
+    await openServiceMore(tester);
     final shortcut = find.widgetWithText(ListTile, 'Statistics');
-    await tester.scrollUntilVisible(shortcut, 200, scrollable: _scrollable());
     await tester.tap(shortcut);
     await tester.pumpAndSettle();
 

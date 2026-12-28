@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:arr_client/features/home/dashboard/movie_attention_block.dart';
 import 'package:arr_client/features/home/dashboard/music_rails_logic.dart';
+import 'package:arr_client/features/home/service_details.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -128,8 +129,19 @@ Future<HomeHarness> _open(
     await tester.pump();
   }
   await tester.pump(const Duration(milliseconds: 100));
+  await openServiceDetails(tester);
   return home;
 }
+
+Finder _soonCard(String title) => find
+    .ancestor(
+      of: find.descendant(
+        of: find.byType(ServiceDetails),
+        matching: find.text(title, skipOffstage: false),
+      ),
+      matching: pageCards(),
+    )
+    .first;
 
 Finder _card(String title) => find
     .ancestor(of: find.text(title, skipOffstage: false), matching: pageCards())
@@ -205,12 +217,12 @@ void main() {
 
     expect(location(tester), '/service/${home.ids['Music']}');
     final headings = [
-      for (final heading in ['New for you', 'Coming soon', 'This week'])
+      for (final heading in ['Recently added', 'Coming soon', 'This week'])
         tester.getTopLeft(find.text(heading).first).dy,
     ];
     expect(headings, [...headings]..sort());
     expect(
-      tester.getTopLeft(find.text('New for you').first).dy,
+      tester.getTopLeft(find.text('Recently added').first).dy,
       lessThan(tester.getTopLeft(find.text('Your music')).dy),
     );
     expect(find.byType(MovieAttentionBlock, skipOffstage: false), findsNothing);
@@ -244,7 +256,7 @@ void main() {
       find.descendant(of: card, matching: find.byIcon(Icons.check_circle)),
       findsOneWidget,
     );
-    final soon = _card('Daft Punk - Discovery');
+    final soon = _soonCard('Daft Punk - Discovery');
     expect(
       find.descendant(of: soon, matching: find.text('Unreleased')),
       findsOneWidget,
@@ -262,7 +274,7 @@ void main() {
   testWidgets('says the day of each coming album', (tester) async {
     final home = await _open(tester);
 
-    final soon = _card('Daft Punk - Discovery');
+    final soon = _soonCard('Daft Punk - Discovery');
     expect(
       find.descendant(of: soon, matching: find.textContaining('Sat')),
       findsOneWidget,
@@ -280,14 +292,27 @@ void main() {
     await _finish(tester, home);
   });
 
-  testWidgets('See all of New for you opens the library, of Coming soon the '
-      'calendar', (tester) async {
+  testWidgets('See all of Recently added opens the library, of Coming soon '
+      'the calendar', (tester) async {
     final home = await _open(tester);
 
-    final seeAll = find.widgetWithText(TextButton, 'See all');
-    expect(seeAll, findsNWidgets(2));
-    expect(tester.getSize(seeAll.first).height, greaterThanOrEqualTo(48));
-    await tester.tap(seeAll.last);
+    Finder seeAllOf(String heading) => find.descendant(
+      of: find
+          .ancestor(of: find.text(heading), matching: find.byType(PosterRail))
+          .first,
+      matching: find.widgetWithText(TextButton, 'See all'),
+    );
+    expect(
+      tester.getSize(seeAllOf('Recently added')).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(
+      tester.getSize(seeAllOf('Coming soon')).height,
+      greaterThanOrEqualTo(48),
+    );
+    await tester.ensureVisible(seeAllOf('Coming soon'));
+    await tester.pumpAndSettle();
+    await tester.tap(seeAllOf('Coming soon'));
     await tester.pumpAndSettle();
 
     expect(location(tester), '/calendar');
@@ -305,7 +330,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel(RegExp(r'^New for you, 2 titles$')),
+      find.bySemanticsLabel(RegExp(r'^Recently added, 2 titles$')),
       findsOneWidget,
     );
     semantics.dispose();
@@ -315,7 +340,7 @@ void main() {
   testWidgets('leaves out a rail with nothing in it', (tester) async {
     final home = await _open(tester, seed: (home) {});
 
-    expect(find.text('New for you'), findsNothing);
+    expect(find.text('Recently added'), findsNothing);
     expect(find.text('Coming soon'), findsNothing);
     expect(find.byType(PosterCard, skipOffstage: false), findsNothing);
     await _finish(tester, home);
@@ -456,7 +481,7 @@ void main() {
         expectTextFits(
           find.textContaining('A Very Long Band', skipOffstage: false),
         );
-        expectTextFits(find.text('New for you'));
+        expectTextFits(find.text('Recently added'));
       }
       await expectAccessibleThroughout(tester, scrollable: _scrollable());
       semantics.dispose();

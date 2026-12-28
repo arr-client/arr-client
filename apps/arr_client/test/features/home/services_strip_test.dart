@@ -374,7 +374,8 @@ void main() {
           await tester.tap(tile('Films').first);
           await tester.pumpAndSettle();
 
-          expect(find.widgetWithText(ListTile, 'Library'), findsOneWidget);
+          expect(find.widgetWithText(FilledButton, 'Library'), findsOneWidget);
+          await openServiceMore(tester);
           expect(
             find.widgetWithText(ListTile, 'Unmatched files'),
             unmatched ? findsOneWidget : findsNothing,

@@ -12,6 +12,7 @@ import 'package:ui/testing/accessibility.dart';
 
 import '../status/support.dart';
 import '../status/system_support.dart';
+import 'support.dart' show openServiceDetails;
 
 Finder _row() => find.widgetWithText(ListTile, 'Status');
 
@@ -106,6 +107,7 @@ void main() {
     );
     seedStatus(harness);
     await harness.pumpRouted(tester, home: _page);
+    await openServiceDetails(tester);
 
     expect(find.byType(ServicePage), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Status'), findsOneWidget);

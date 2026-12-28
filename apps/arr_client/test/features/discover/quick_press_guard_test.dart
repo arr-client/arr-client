@@ -13,6 +13,10 @@ const _notAnythingToRequest = <String, ({int cards, String why})>{
     cards: 2,
     why: 'music of the library, not titles to request',
   ),
+  'apps/arr_client/lib/features/home/service_browse.dart': (
+    cards: 3,
+    why: 'library items and releases of one service, not titles to request',
+  ),
   'apps/arr_client/lib/features/home/quiet_home.dart': (
     cards: 1,
     why: 'a library item on the quiet Home',

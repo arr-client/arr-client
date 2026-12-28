@@ -59,6 +59,7 @@ Future<HomeHarness> _open(
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
   }
+  await openServiceDetails(tester);
   return home;
 }
 
@@ -111,20 +112,20 @@ void main() {
 
     expect(location(tester), '/service/${home.ids['Films']}');
     expect(find.text('Upcoming releases'), findsOneWidget);
-    expect(find.text('Dune'), findsOneWidget);
-    expect(find.text('Heat'), findsOneWidget);
-    expect(find.text('Alien'), findsOneWidget);
-    expect(find.text('Old One'), findsNothing);
+    expect(inBlocks(find.text('Dune')), findsOneWidget);
+    expect(inBlocks(find.text('Heat')), findsOneWidget);
+    expect(inBlocks(find.text('Alien')), findsOneWidget);
+    expect(inBlocks(find.text('Old One')), findsNothing);
     expect(find.textContaining('In cinemas, Tomorrow'), findsWidgets);
     expect(find.textContaining('Digital release, Mon 30'), findsWidgets);
     expect(find.textContaining('Physical release, Sat 5 Dec'), findsWidgets);
     expect(
-      tester.getTopLeft(find.text('Dune')).dx,
-      lessThan(tester.getTopLeft(find.text('Heat')).dx),
+      tester.getTopLeft(inBlocks(find.text('Dune'))).dx,
+      lessThan(tester.getTopLeft(inBlocks(find.text('Heat'))).dx),
     );
     expect(
-      tester.getTopLeft(find.text('Heat')).dx,
-      lessThan(tester.getTopLeft(find.text('Alien')).dx),
+      tester.getTopLeft(inBlocks(find.text('Heat'))).dx,
+      lessThan(tester.getTopLeft(inBlocks(find.text('Alien'))).dx),
     );
     await home.stop(tester);
   });
@@ -161,7 +162,7 @@ void main() {
     final home = await _open(tester);
 
     expect(find.text('Nothing coming up in the next 30 days.'), findsOneWidget);
-    expect(find.text('Nothing new in the last 7 days.'), findsOneWidget);
+    expect(find.text('Recently added'), findsNothing);
     expect(find.text('Nothing is in the queue.'), findsOneWidget);
     expect(find.text('No release has come out this week yet.'), findsOneWidget);
     await home.stop(tester);
@@ -545,9 +546,9 @@ void main() {
     );
 
     expect(find.text('Recently added'), findsOneWidget);
-    expect(find.text('Dune'), findsOneWidget);
+    expect(inRail('Recently added', find.text('Dune')), findsWidgets);
     expect(find.text('Long Ago'), findsNothing);
-    expect(find.text('Today 8:00 AM'), findsWidgets);
+    expect(find.text('Today'), findsWidgets);
     await home.stop(tester);
   });
 
@@ -570,22 +571,25 @@ void main() {
   ) async {
     final home = await _open(tester);
 
-    expect(find.text('Wanted'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Wanted'), findsNothing);
     expect(find.text('Queue'), findsNothing);
     expect(find.text('Coming up'), findsNothing);
     expect(find.text('Active downloads'), findsNothing);
     expect(find.text('Downloaded today'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Status'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Statistics'), findsNothing);
-    expect(find.widgetWithText(ListTile, 'Library'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Library'), findsOneWidget);
+    expect(find.text('Open'), findsNothing);
+    await openServiceMore(tester);
     expect(find.text('Open'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Library'), findsNothing);
     await home.stop(tester);
   });
 
-  for (final (label, path) in [
-    ('Calendar', '/calendar'),
-    ('History', '/activity'),
-    ('Search and add', '/search'),
+  for (final (label, path, chip) in [
+    ('Calendar', '/calendar', true),
+    ('History', '/activity', false),
+    ('Search and add', '/search', true),
   ]) {
     testWidgets('keeps the shortcut to $label', (tester) async {
       final home = await _open(
@@ -593,7 +597,10 @@ void main() {
         seed: (home) => home.server('Films').queue.items = [],
       );
 
-      final row = find.widgetWithText(ListTile, label);
+      if (!chip) await openServiceMore(tester);
+      final row = chip
+          ? find.byKey(ValueKey(('chip', label)))
+          : find.widgetWithText(ListTile, label);
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await tester.tap(row);
@@ -668,8 +675,8 @@ void main() {
       },
     );
 
-    expect(find.text('Film Release'), findsOneWidget);
-    expect(find.text('Film Import'), findsOneWidget);
+    expect(inBlocks(find.text('Film Release')), findsOneWidget);
+    expect(inRail('Recently added', find.text('Film Import')), findsWidgets);
     expect(find.text('Film.Download'), findsOneWidget);
     expect(find.text('Fourk Release'), findsNothing);
     expect(find.text('Fourk Import'), findsNothing);
@@ -684,8 +691,9 @@ void main() {
     await tester.tap(find.text('4K').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Fourk Release'), findsOneWidget);
-    expect(find.text('Fourk Import'), findsOneWidget);
+    await openServiceDetails(tester);
+    expect(inBlocks(find.text('Fourk Release')), findsOneWidget);
+    expect(inRail('Recently added', find.text('Fourk Import')), findsWidgets);
     expect(find.text('Fourk.Download'), findsOneWidget);
     expect(find.text('Film Release'), findsNothing);
     expect(find.text('Film.Download'), findsNothing);
@@ -701,6 +709,7 @@ void main() {
       seed: (home) => home.server('Films').systemReports = true,
     );
 
+    await openServiceMore(tester);
     final row = find.widgetWithText(ListTile, 'Status');
     expect(row, findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Status'), findsNothing);
@@ -719,6 +728,7 @@ void main() {
   ) async {
     final home = await _open(tester);
 
+    await openServiceMore(tester);
     final row = find.widgetWithText(ListTile, 'Statistics');
     expect(row, findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Statistics'), findsNothing);
@@ -750,6 +760,7 @@ void main() {
           home.server('Films').library = CollectionsLibrary(home.ids['Films']!),
     );
 
+    await openServiceMore(tester);
     final row = find.widgetWithText(ListTile, 'Collections');
     expect(row, findsOneWidget);
     expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
@@ -908,6 +919,17 @@ void main() {
           black ? const Color(0xFF000000) : isNot(const Color(0xFF000000)),
         );
         if (state == 'loading') {
+          for (
+            var i = 0;
+            i < 12 && find.byType(LinearProgressIndicator).evaluate().isEmpty;
+            i++
+          ) {
+            await tester.drag(
+              find.byType(Scrollable).first,
+              const Offset(0, -300),
+            );
+            await tester.pump();
+          }
           expect(find.byType(LinearProgressIndicator), findsWidgets);
           await expectAccessible(tester);
         } else {
