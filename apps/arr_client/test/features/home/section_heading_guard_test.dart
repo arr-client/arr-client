@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-typedef _Exception = ({int headers, String why});
+typedef HeaderException = ({int headers, String why});
 
 const _screenOwn =
     'a heading of a detail, list or settings screen that is not Home, '
@@ -15,7 +15,7 @@ const _seerrOwn =
     'a heading of a Seerr title, request, issue, person or account screen; '
     'moves to SectionHeading when that screen is reworked';
 
-const _headerExceptions = <String, _Exception>{
+const _headerExceptions = <String, HeaderException>{
   'apps/arr_client/lib/app/slots/download_progress_slot.dart': (
     headers: 1,
     why: _screenOwn,
@@ -202,7 +202,7 @@ bool _underHome(String path) =>
 
 List<String> rawHeadings(
   Map<String, String> sources, {
-  Map<String, _Exception> exceptions = _headerExceptions,
+  Map<String, HeaderException> exceptions = _headerExceptions,
   Map<String, ({int uses, String why})> homeAllowed = _homeTitleMedium,
 }) {
   final found = <String>[];
