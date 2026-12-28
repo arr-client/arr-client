@@ -29,6 +29,35 @@ final class TitleVideo {
   Uri get url => Uri.https('www.youtube.com', 'watch', {'v': key});
 }
 
+final class WatchProvider {
+  const WatchProvider({required this.id, required this.name, this.logo});
+
+  final int id;
+
+  final String name;
+
+  final MediaImage? logo;
+}
+
+final class WatchRegion {
+  const WatchRegion({
+    required this.code,
+    this.link,
+    this.stream = const [],
+    this.buy = const [],
+  });
+
+  final String code;
+
+  final Uri? link;
+
+  final List<WatchProvider> stream;
+
+  final List<WatchProvider> buy;
+
+  bool get isListed => stream.isNotEmpty || buy.isNotEmpty;
+}
+
 final class TitleFacts {
   const TitleFacts({
     this.tagline,
@@ -41,6 +70,7 @@ final class TitleFacts {
     this.releaseDate,
     this.backdrop,
     this.videos = const [],
+    this.watch = const [],
   });
 
   final String? tagline;
@@ -62,6 +92,8 @@ final class TitleFacts {
   final MediaImage? backdrop;
 
   final List<TitleVideo> videos;
+
+  final List<WatchRegion> watch;
 }
 
 final _lineEnds = RegExp(r'\r\n?|\u0085| | ');
@@ -156,6 +188,90 @@ List<DiscoveryFacet> _facets(Object? value, DiscoveryFacetKind kind) {
   return found;
 }
 
+const maxWatchProviders = 12;
+
+const maxWatchRegions = 300;
+
+const _logoSize = 'w92';
+
+const _tmdbHosts = {'themoviedb.org', 'www.themoviedb.org'};
+
+Uri? _watchLink(Object? value) {
+  if (value is! String) return null;
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      !_tmdbHosts.contains(uri.host) ||
+      uri.userInfo.isNotEmpty ||
+      uri.hasPort) {
+    return null;
+  }
+  return uri;
+}
+
+List<WatchProvider> _providers(
+  Object? value,
+  SeerrServer server,
+  bool? cacheImages,
+) {
+  if (value is! List<Object?>) return const [];
+  final seen = <int>{};
+  final found = <(int, int, WatchProvider)>[];
+  for (final entry in value) {
+    if (entry is! JsonObject) continue;
+    final id = entry['id'];
+    final name = _text(entry['name'], longest: 60);
+    if (id is! int || id < 0 || name == null || !seen.add(id)) continue;
+    final priority = entry['displayPriority'];
+    found.add((
+      priority is int ? priority : 1 << 30,
+      found.length,
+      WatchProvider(
+        id: id,
+        name: name,
+        logo: tmdbPicture(
+          MediaImageType.cover,
+          entry['logoPath'],
+          _logoSize,
+          server,
+          cacheImages,
+        ),
+      ),
+    ));
+  }
+  found.sort((a, b) {
+    final byPriority = a.$1.compareTo(b.$1);
+    return byPriority != 0 ? byPriority : a.$2.compareTo(b.$2);
+  });
+  return [
+    for (final (_, _, provider) in found.take(maxWatchProviders)) provider,
+  ];
+}
+
+List<WatchRegion> _watchRegions(
+  Object? value,
+  SeerrServer server,
+  bool? cacheImages,
+) {
+  if (value is! List<Object?>) return const [];
+  final seen = <String>{};
+  final found = <WatchRegion>[];
+  for (final entry in value) {
+    if (entry is! JsonObject) continue;
+    final code = entry['iso_3166_1'];
+    if (code is! String || !isRegionCode(code) || !seen.add(code)) continue;
+    final region = WatchRegion(
+      code: code,
+      link: _watchLink(entry['link']),
+      stream: _providers(entry['flatrate'], server, cacheImages),
+      buy: _providers(entry['buy'], server, cacheImages),
+    );
+    if (region.isListed) found.add(region);
+    if (found.length == maxWatchRegions) break;
+  }
+  return found;
+}
+
 TitleFacts titleFactsOf(
   JsonObject object,
   DiscoveryMediaType type, {
@@ -189,5 +305,6 @@ TitleFacts titleFactsOf(
       cacheImages,
     ),
     videos: _videos(object['relatedVideos']),
+    watch: _watchRegions(object['watchProviders'], server, cacheImages),
   );
 }

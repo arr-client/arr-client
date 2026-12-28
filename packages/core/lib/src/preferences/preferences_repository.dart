@@ -26,6 +26,7 @@ import 'preferences.dart';
 import 'preferences_json.dart';
 import 'saved_filters.dart';
 import 'saved_titles.dart';
+import 'watch_region.dart';
 
 class PreferencesRepository {
   static const _wantedLibrary = 'wanted';
@@ -49,6 +50,8 @@ class PreferencesRepository {
   static const _recentSearchesLibrary = 'recent-searches';
 
   static const _savedTitlesLibrary = 'saved-titles';
+
+  static const _watchRegionLibrary = 'watch-region';
 
   PreferencesRepository(this._database);
 
@@ -509,6 +512,37 @@ class PreferencesRepository {
         ),
       );
 
+  Future<String?> watchRegion(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_watchRegionLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return null;
+    final region = _view(row).sort.field;
+    return isRegionCode(region) ? region : null;
+  }
+
+  Future<void> saveWatchRegion(String profileId, String region) {
+    if (!isRegionCode(region)) {
+      throw ArgumentError.value(region, 'region', 'is not a country code');
+    }
+    return _database
+        .into(_database.viewPreferences)
+        .insertOnConflictUpdate(
+          _row(
+            profileId,
+            _watchRegionLibrary,
+            LibraryView(sort: LibrarySort(field: region)),
+          ),
+        );
+  }
+
+  WatchRegionScope watchRegionScope(String profileId) =>
+      _ProfileWatchRegion(this, profileId);
+
   Future<String?> calendarView(String profileId) async {
     final row = await (_database.select(
       _database.calendarViews,
@@ -899,6 +933,20 @@ final class _ProfileEpisodeColumns implements EpisodeColumnsScope {
   @override
   Future<void> save(Set<EpisodeColumn> columns) =>
       _repository.saveEpisodeColumns(_profileId, columns);
+}
+
+final class _ProfileWatchRegion implements WatchRegionScope {
+  _ProfileWatchRegion(this._repository, this._profileId);
+
+  final PreferencesRepository _repository;
+  final String _profileId;
+
+  @override
+  Future<String?> read() => _repository.watchRegion(_profileId);
+
+  @override
+  Future<void> save(String region) =>
+      _repository.saveWatchRegion(_profileId, region);
 }
 
 final class _ProfileDiscoverLayout implements DiscoverLayoutScope {

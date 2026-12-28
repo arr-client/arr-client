@@ -17,6 +17,7 @@ final class SeerrSource {
     required this.logger,
     this.layout,
     this.saved,
+    this.watchRegion,
   });
 
   final String instanceId;
@@ -38,6 +39,8 @@ final class SeerrSource {
   final DiscoverLayoutScope? layout;
 
   final SavedTitlesScope? saved;
+
+  final WatchRegionScope? watchRegion;
 
   ServiceResult<T> guard<T>(
     ServiceResult<T> Function() read, {
