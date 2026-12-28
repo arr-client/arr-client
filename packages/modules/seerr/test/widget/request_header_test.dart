@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:core/core.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -153,6 +153,25 @@ List<ImageProvider<Object>> _providers(WidgetTester tester) {
   tester.binding.rootElement!.visitChildren(visit);
   return found;
 }
+
+void _expectWhole(Finder text) {
+  expect(text, findsOneWidget);
+  expectTextFits(text);
+  final paragraph = _paragraphOf(text);
+  final plain = paragraph.text.toPlainText();
+  expect(paragraph.maxLines, isNull, reason: '"$plain" has a line limit');
+  expect(paragraph.didExceedMaxLines, isFalse, reason: '"$plain" is cut off');
+  expect(paragraph.overflow, isNot(TextOverflow.ellipsis), reason: plain);
+  expect(plain, isNot(contains('…')), reason: plain);
+}
+
+RenderParagraph _paragraphOf(Finder text) =>
+    find
+            .descendant(of: text, matching: find.byType(RichText))
+            .evaluate()
+            .single
+            .renderObject!
+        as RenderParagraph;
 
 List<SemanticsNode> _spoken(WidgetTester tester, String words) {
   final found = <SemanticsNode>[];
@@ -401,6 +420,64 @@ void main() {
       expect(find.text('Ultra HD (4K)'), findsOneWidget);
     });
 
+    for (final (name, status, request, word, state, icon) in [
+      (
+        'partly available',
+        4,
+        2,
+        'Partly available',
+        ItemState.partial,
+        Icons.incomplete_circle,
+      ),
+      (
+        'requested and waiting',
+        2,
+        1,
+        'Waiting for approval',
+        ItemState.needsAttention,
+        Icons.schedule,
+      ),
+      (
+        'requested and approved',
+        3,
+        2,
+        'Approved',
+        ItemState.downloading,
+        Icons.thumb_up_outlined,
+      ),
+      (
+        'a request that failed',
+        2,
+        4,
+        'Failed',
+        ItemState.missing,
+        Icons.error_outline,
+      ),
+      (
+        'blocklisted',
+        6,
+        null,
+        'Blocklisted',
+        ItemState.unmonitored,
+        Icons.block,
+      ),
+    ]) {
+      testWidgets('the 4K version, $name, says its own state', (tester) async {
+        await _open(
+          tester,
+          _server(
+            me: 'auth_me_admin',
+            mediaInfo: _info(status, request: request, is4k: true),
+          ),
+          ask: _asking4k,
+        );
+
+        _expectChip(tester, word, state, icon);
+        expect(find.text('Ultra HD (4K)'), findsOneWidget);
+        expect(find.byType(FilledButton), findsNothing);
+      });
+    }
+
     testWidgets('offers the form again when only the other version is there', (
       tester,
     ) async {
@@ -522,6 +599,33 @@ void main() {
       );
 
       expect(find.text('4 requests left this week'), findsOneWidget);
+    });
+
+    testWidgets('the meter is a share below full at one under the limit', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _server(quota: _quota(_usage(used: 1, limit: 4, remaining: 3))),
+      );
+
+      expect(_meter(tester).value, closeTo(0.75, 1e-9));
+      expect(find.text('3 requests left this week'), findsOneWidget);
+    });
+
+    testWidgets('reads the recorded Jellyseerr and Overseerr quota', (
+      tester,
+    ) async {
+      for (final product in [Product.jellyseerr, Product.overseerr]) {
+        await _open(tester, _server(quota: ok(fixture('quota_used', product))));
+        expect(
+          find.text('No requests left this week'),
+          findsOneWidget,
+          reason: product.label,
+        );
+        expect(_meter(tester).value, 0, reason: product.label);
+        expect(find.text(_mayRefuse), findsOneWidget, reason: product.label);
+      }
     });
 
     testWidgets('the meter never goes past full', (tester) async {
@@ -684,6 +788,11 @@ void main() {
       final size = tester.getSize(filledButton('Request movie'));
       expect(size.height, greaterThanOrEqualTo(48));
       expect(size.width, greaterThanOrEqualTo(48));
+      final handle = tester.ensureSemantics();
+      final node = tester.getSemantics(filledButton('Request movie'));
+      expect(node.rect.height, greaterThanOrEqualTo(48));
+      expect(node.rect.width, greaterThanOrEqualTo(48));
+      handle.dispose();
     });
   });
 
@@ -709,8 +818,8 @@ void main() {
 
           expect(tester.takeException(), isNull);
           expectTextFits(find.text('Ultra HD (4K)'));
-          expectTextFits(find.text('3 requests left this week'));
-          expectTextFits(find.text(_approvesAtOnce));
+          _expectWhole(find.text('3 requests left this week'));
+          _expectWhole(find.text(_approvesAtOnce));
           expectTextFits(find.byType(FilledButton));
         });
 
@@ -727,10 +836,10 @@ void main() {
           await tapOn(tester, find.text('All seasons'));
 
           expect(tester.takeException(), isNull);
-          expectTextFits(find.text('1 request left this week'));
-          expectTextFits(find.text('This uses 2 of them.'));
-          expectTextFits(find.text(_mayRefuse));
-          expectTextFits(find.text(_waits));
+          _expectWhole(find.text('1 request left this week'));
+          _expectWhole(find.text('This uses 2 of them.'));
+          _expectWhole(find.text(_mayRefuse));
+          _expectWhole(find.text(_waits));
         });
 
         testWidgets('a title that is there holds at text $scale, $name', (
@@ -746,8 +855,8 @@ void main() {
           );
 
           expect(tester.takeException(), isNull);
-          expectTextFits(find.text('Waiting for approval'));
-          expectTextFits(find.text('This has already been requested.'));
+          _expectWhole(find.text('Waiting for approval'));
+          _expectWhole(find.text('This has already been requested.'));
         });
       }
     }
