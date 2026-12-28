@@ -387,13 +387,7 @@ class ServicePage extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  strings.servicePageShortcuts,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
+              child: SectionHeading(strings.servicePageShortcuts),
             ),
             for (final (icon, label, onTap) in rest)
               ListTile(
@@ -449,7 +443,7 @@ class ServicePage extends ConsumerWidget {
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final margin = screenMargin(constraints.maxWidth);
+          final margin = contentMargin(constraints.maxWidth);
           return ListTileTheme.merge(
             contentPadding: EdgeInsets.symmetric(horizontal: margin),
             child: HomeFreshness(
@@ -502,12 +496,8 @@ class ServicePage extends ConsumerWidget {
                                       margin,
                                       4,
                                     ),
-                                    child: Semantics(
-                                      header: true,
-                                      child: Text(
-                                        strings.servicePageShortcuts,
-                                        style: theme.textTheme.titleMedium,
-                                      ),
+                                    child: SectionHeading(
+                                      strings.servicePageShortcuts,
                                     ),
                                   ),
                                   for (final (icon, label, onTap) in shortcuts)

@@ -52,7 +52,7 @@ class SavedTitlesRail extends ConsumerWidget {
     final noticeLine = line == null
         ? null
         : Padding(
-            padding: const EdgeInsets.symmetric(horizontal: PosterRail.margin),
+            padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
             child: Semantics(
               liveRegion: true,
               child: Text(line, style: CinemaText.reason(context)),

@@ -36,7 +36,7 @@ class MovieExtras extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SectionHeading(strings.movieExtrasHeading),
+            MovieSectionHeading(strings.movieExtrasHeading),
             Text(strings.movieExtrasFailed),
             Text(failureMessage(context, error)),
             TextButton(
@@ -50,7 +50,7 @@ class MovieExtras extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SectionHeading(strings.movieExtrasHeading),
+            MovieSectionHeading(strings.movieExtrasHeading),
             for (final file in value) _ExtraRow(file: file),
           ],
         );

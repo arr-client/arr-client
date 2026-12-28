@@ -95,7 +95,7 @@ void main() {
       await tester.pumpAndSettle();
       final hero = tester.getRect(find.byType(TonightHero));
       expect(hero.width, moreOrLessEquals(wide, epsilon: 0.01));
-      final margin = wide > 872 ? (wide - 840) / 2 : 16;
+      final margin = wide > 888 ? (wide - 840) / 2 : 24;
       expect(
         _gutters(tester).left,
         moreOrLessEquals(margin.toDouble(), epsilon: 0.01),
@@ -121,14 +121,15 @@ void main() {
     await _finish(tester, home);
   });
 
-  testWidgets('the hero keeps its 16 dp margin when the window is 840 dp', (
-    tester,
-  ) async {
-    final home = await _open(tester, const Size(840, 2000));
-    final hero = tester.getRect(find.byType(TonightHero));
-    final gutters = _gutters(tester);
-    expect(hero.width, lessThan(840));
-    expect(gutters.left, 16);
-    await _finish(tester, home);
-  });
+  testWidgets(
+    'the hero sits on the 24 dp page edge when the window is 840 dp',
+    (tester) async {
+      final home = await _open(tester, const Size(840, 2000));
+      final hero = tester.getRect(find.byType(TonightHero));
+      final gutters = _gutters(tester);
+      expect(hero.width, lessThan(840));
+      expect(gutters.left, 24);
+      await _finish(tester, home);
+    },
+  );
 }

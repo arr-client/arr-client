@@ -6,6 +6,8 @@ import '../theme/cinema_colors.dart';
 import '../theme/cinema_text.dart';
 import 'poster_card.dart';
 import 'read_stamp.dart';
+import 'screen_margin.dart';
+import 'section_heading.dart';
 
 typedef PosterRailItem = Widget Function(
   BuildContext context,
@@ -44,8 +46,6 @@ class PosterRail extends StatefulWidget {
   final double extraHeight;
 
   final String? note;
-
-  static const margin = 16.0;
 
   static const _largeText = 2.0;
 
@@ -186,6 +186,7 @@ class _PosterRailState extends State<PosterRail> {
   Widget build(BuildContext context) {
     final l10n = UiLocalizations.of(context);
     final title = widget.title;
+    final margin = pageMargin(context);
     final width = PosterCard.widthFor(MediaQuery.sizeOf(context).width);
     final height = PosterCard.heightFor(
       context,
@@ -201,15 +202,7 @@ class _PosterRailState extends State<PosterRail> {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: CinemaText.railHeading(context),
-          ),
-        ),
+        SectionHeading(title),
         if (widget.note case final note?)
           Text(note, style: CinemaText.reason(context)),
         if (stamp != null) ReadStamp(readAt: stamp),
@@ -237,9 +230,7 @@ class _PosterRailState extends State<PosterRail> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: PosterRail.margin,
-            ),
+            padding: EdgeInsetsDirectional.symmetric(horizontal: margin),
             child: stacked || button == null
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,7 +244,7 @@ class _PosterRailState extends State<PosterRail> {
                     ],
                   ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SectionSpacing.headingToContent),
           SizedBox(
             height: height + widget.extraHeight,
             child: MouseRegion(
@@ -287,8 +278,8 @@ class _PosterRailState extends State<PosterRail> {
                               controller: _controller,
                               scrollDirection: Axis.horizontal,
                               itemExtent: width + PosterCard.gap,
-                              padding: const EdgeInsetsDirectional.only(
-                                start: PosterRail.margin,
+                              padding: EdgeInsetsDirectional.only(
+                                start: margin,
                               ),
                               itemCount: widget.itemCount,
                               itemBuilder: (context, index) => Padding(
