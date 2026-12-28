@@ -61,9 +61,9 @@ class MusicDiscoverBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final library = ref.watch(musicLibraryProvider(instanceId));
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final margin = screenMargin(constraints.maxWidth);
+    return Builder(
+      builder: (context) {
+        final margin = pageMargin(context);
         return ListTileTheme.merge(
           contentPadding: EdgeInsets.symmetric(horizontal: margin),
           child: RefreshIndicator(
@@ -84,6 +84,12 @@ class MusicDiscoverBody extends ConsumerWidget {
                       MusicComingRail(instanceId: instanceId),
                       MusicNewRail(instanceId: instanceId),
                       SliverToBoxAdapter(
+                        child: MusicMoreRail(
+                          instanceId: instanceId,
+                          lately: true,
+                        ),
+                      ),
+                      SliverToBoxAdapter(
                         child: MusicGenres(
                           instanceId: instanceId,
                           library: library,
@@ -94,7 +100,13 @@ class MusicDiscoverBody extends ConsumerWidget {
                       SliverToBoxAdapter(
                         child: MusicMoreRail(instanceId: instanceId),
                       ),
-                      SliverToBoxAdapter(child: MusicEmpty(library: library)),
+                      SliverToBoxAdapter(
+                        child: MusicEmpty(
+                          library: library,
+                          onSearch: () =>
+                              unawaited(context.push<void>(searchLocation)),
+                        ),
+                      ),
                     ],
                   ),
                 ),

@@ -9,6 +9,10 @@ const genreChipLimit = 24;
 
 const moreAlbumLimit = 20;
 
+const latelyDays = 90;
+
+const genreCoverCount = 3;
+
 typedef MusicLibrary = ({List<Artist> artists, DateTime? staleSince});
 
 typedef Genre = ({String name, int count});
@@ -102,21 +106,89 @@ List<Artist> artistsOfGenre(Iterable<Artist> artists, String genre) {
   );
 }
 
+Set<ItemRef> _followed(Iterable<Artist> artists) => {
+  for (final artist in artists)
+    if (artist.monitored) artist.ref,
+};
+
+List<MediaImage> _coverOf(Artist artist) => artist.images;
+
+bool _hasPicture(Artist artist) => _coverOf(artist).any(
+  (image) =>
+      image.type == MediaImageType.poster ||
+      image.type == MediaImageType.cover ||
+      image.type == MediaImageType.headshot,
+);
+
+List<List<MediaImage>> genreCovers(Iterable<Artist> artists, String genre) {
+  final of = artistsOfGenre(artists, genre).where(_hasPicture).toList()
+    ..sort((a, b) {
+      final left = a.addedAt;
+      final right = b.addedAt;
+      if (left != null && right != null) {
+        final byDate = right.compareTo(left);
+        if (byDate != 0) return byDate;
+      } else if (left != null) {
+        return -1;
+      } else if (right != null) {
+        return 1;
+      }
+      return 0;
+    });
+  return [for (final artist in of.take(genreCoverCount)) _coverOf(artist)];
+}
+
+int _dayNumber(DateTime instant) =>
+    instant.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+
+MoreAlbums releasedLately(
+  Iterable<Album> albums,
+  Iterable<Artist> artists,
+  DateTime today, {
+  int limit = moreAlbumLimit,
+}) {
+  final followed = _followed(artists);
+  final seen = <int>{};
+  final fresh = <(Album, int)>[];
+  for (final album in albums) {
+    final release = album.releaseDate;
+    final parent = album.parent;
+    if (album.monitored ||
+        release == null ||
+        parent == null ||
+        !followed.contains(parent)) {
+      continue;
+    }
+    final age = _dayNumber(today) - _dayNumber(release);
+    if (age < 0 || age > latelyDays) continue;
+    if (!seen.add(album.ref.remoteId)) continue;
+    fresh.add((album, age));
+  }
+  fresh.sort((a, b) {
+    final byAge = a.$2.compareTo(b.$2);
+    return byAge != 0 ? byAge : a.$1.title.compareTo(b.$1.title);
+  });
+  return (
+    shown: [for (final entry in fresh.take(limit)) entry.$1],
+    total: fresh.length,
+  );
+}
+
 MoreAlbums moreFromFollowed(
   Iterable<Album> albums,
   Iterable<Artist> artists, {
   int limit = moreAlbumLimit,
+  Iterable<Album> except = const [],
 }) {
-  final followed = {
-    for (final artist in artists)
-      if (artist.monitored) artist.ref,
-  };
+  final followed = _followed(artists);
+  final skipped = {for (final album in except) album.ref.remoteId};
   final kept =
       [
         for (final album in albums)
           if (!album.monitored &&
               album.parent != null &&
-              followed.contains(album.parent))
+              followed.contains(album.parent) &&
+              !skipped.contains(album.ref.remoteId))
             album,
       ]..sort((a, b) {
         final left = a.releaseDate;

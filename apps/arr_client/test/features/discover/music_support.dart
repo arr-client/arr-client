@@ -40,6 +40,7 @@ Future<MusicOpened> openMusicDiscover(
   ArtworkSpy? spy,
   void Function(MusicOpened opened)? seed,
   bool shortcut = true,
+  bool rtl = false,
 }) async {
   final home = await HomeHarness.start(
     tester,
@@ -61,6 +62,7 @@ Future<MusicOpened> openMusicDiscover(
     tester,
     textScale: textScale,
     trueBlack: trueBlack,
+    rtl: rtl,
     overrides: [?spy?.override],
   );
   await tapTile(tester, 'Music');
