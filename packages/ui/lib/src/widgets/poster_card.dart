@@ -273,17 +273,15 @@ class _PosterCardState extends State<PosterCard> {
                         ),
                         if (_focused)
                           Positioned.fill(
-                            child: ExcludeSemantics(
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  key: PosterCard.focusRingKey,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: CinemaColors.of(context).accent,
-                                      width: PosterCard.focusRingWidth,
-                                    ),
-                                    borderRadius: radius,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                key: PosterCard.focusRingKey,
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: CinemaColors.of(context).accent,
+                                    width: PosterCard.focusRingWidth,
                                   ),
+                                  borderRadius: radius,
                                 ),
                               ),
                             ),

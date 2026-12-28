@@ -2,7 +2,10 @@ import 'dart:io';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -318,7 +321,48 @@ void main() {
         final size = tester.getSize(_button(arrow));
         expect(size.width, greaterThanOrEqualTo(48));
         expect(size.height, greaterThanOrEqualTo(48));
+        final drawn = tester.getSize(
+          find
+              .descendant(of: _button(arrow), matching: find.byType(Material))
+              .first,
+        );
+        expect(drawn.width, greaterThanOrEqualTo(48));
+        expect(drawn.height, greaterThanOrEqualTo(48));
       }
+    });
+
+    testWidgets('sit in the vertical middle of the posters', (tester) async {
+      useScreenSize(tester, 1280, 800);
+      await tester.pumpWidget(_page(_rail()));
+      await tester.pump();
+      await _hover(tester);
+      await tester.tap(_right);
+      await tester.pumpAndSettle();
+      final cover = tester.getRect(find.byType(ArtworkPoster).first);
+      for (final arrow in [_left, _right]) {
+        expect(
+          tester.getCenter(_button(arrow)).dy,
+          moreOrLessEquals(cover.center.dy, epsilon: 0.5),
+        );
+      }
+    });
+
+    testWidgets('a rail has no scrollbar of its own on a desktop', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      useScreenSize(tester, 1280, 800);
+      await tester.pumpWidget(_page(_rail()));
+      await tester.pump();
+      await _hover(tester);
+      expect(
+        find.descendant(
+          of: find.byType(PosterRail),
+          matching: find.byType(RawScrollbar),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('are named for a screen reader', (tester) async {
@@ -503,6 +547,82 @@ void main() {
         ),
       );
       expect(back.left, greaterThanOrEqualTo(0));
+    });
+
+    for (final reduced in [true, false]) {
+      testWidgets('focus reveal ${reduced ? 'jumps' : 'glides'} when motion is '
+          '${reduced ? 'reduced' : 'allowed'}', (tester) async {
+        useScreenSize(tester, 320, 640);
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(disableAnimations: reduced);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        await tester.pumpWidget(_page(_rail()));
+        await _focusRail(tester);
+        for (var i = 0; i < 4; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+          await tester.pump();
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+        final first = _position(tester).pixels;
+        await tester.pumpAndSettle();
+        final settled = _position(tester).pixels;
+        expect(settled, greaterThan(0));
+        if (reduced) {
+          expect(first, settled);
+        } else {
+          expect(first, lessThan(settled));
+        }
+      });
+    }
+
+    testWidgets('the rail can go while hovered and focused', (tester) async {
+      useScreenSize(tester, 1280, 800);
+      await tester.pumpWidget(_page(_rail()));
+      await _focusRail(tester);
+      await _hover(tester);
+      expect(_right, findsOneWidget);
+      await tester.pumpWidget(_page(const SizedBox()));
+      final binding = FocusManager.instance;
+      addTearDown(
+        () => binding.highlightStrategy = FocusHighlightStrategy.automatic,
+      );
+      binding.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
+      await tester.pump();
+      binding.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a focused poster adds nothing to what is read out', (
+      tester,
+    ) async {
+      useScreenSize(tester, 1280, 800);
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_page(_rail()));
+      final card = find.byType(PosterCard).first;
+      final before = tester.getSemantics(card);
+      var nodes = 0;
+      void count(SemanticsNode node) {
+        nodes++;
+        node.visitChildren((child) {
+          count(child);
+          return true;
+        });
+      }
+
+      count(before);
+      final unfocused = nodes;
+      await _focusRail(tester);
+      expect(find.byKey(PosterCard.focusRingKey), findsOneWidget);
+      final after = tester.getSemantics(card);
+      nodes = 0;
+      count(after);
+      expect(nodes, unfocused);
+      expect(after.label, before.label);
+      handle.dispose();
     });
 
     testWidgets('the focused poster is found without animation too', (
