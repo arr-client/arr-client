@@ -60,34 +60,46 @@ void main() {
     await app.goTo(strings.navActivity);
     await expectRow(row(1), [
       'Anchor.Active',
-      '50%',
+      strings.queueGlanceReadyIn('10 min'),
+    ]);
+    await app.waitFor(within(row(1), app.barAt(0.5)));
+    expect(within(row(1), find.textContaining(client)), findsNothing);
+
+    await expectRow(row(2), ['Brisk.Usenet']);
+    expect(within(row(2), find.textContaining('SABnzbd')), findsNothing);
+    final unavailable = find.text(strings.clientProgressUnavailable(client));
+    expect(unavailable, findsNothing);
+
+    await app.tap(find.text('Brisk.Usenet'));
+    await app.waitFor(find.text(strings.queueService));
+    await app.waitFor(find.textContaining('SABnzbd'));
+    expect(find.textContaining('$client:'), findsNothing);
+    await app.back();
+
+    await app.tap(find.text('Anchor.Active'));
+    await app.waitFor(find.text(strings.queueService));
+    for (final fact in [
       '${from('37%')} · ${strings.clientStateDownloading}',
       '${shared.speedPerSecond(shared.sizeMebibytes('2.0'))} · '
           '${strings.queueTimeLeft(shared.durationMinutes(12))}',
-    ]);
-    expect(
-      within(row(1), find.text(strings.clientProgressWholeDownload)),
-      findsNothing,
-    );
-
-    await expectRow(row(2), ['Brisk.Usenet', '50%', 'SABnzbd']);
-    expect(within(row(2), find.textContaining('$client:')), findsNothing);
-    final unavailable = find.text(strings.clientProgressUnavailable(client));
-    expect(unavailable, findsNothing);
+    ]) {
+      await app.waitFor(find.textContaining(fact));
+    }
+    expect(find.text(strings.clientProgressWholeDownload), findsNothing);
 
     torrent
       ..['progress'] = 0.61
       ..['state'] = 'pausedDL'
       ..['dlspeed'] = 0;
-    await expectRow(row(1), ['${from('61%')} · ${strings.clientStatePaused}']);
+    await app.waitFor(
+      find.textContaining('${from('61%')} · ${strings.clientStatePaused}'),
+    );
     expect(
-      within(
-        row(1),
-        find.textContaining(shared.speedPerSecond(shared.sizeMebibytes('2.0'))),
-      ),
+      find.textContaining(shared.speedPerSecond(shared.sizeMebibytes('2.0'))),
       findsNothing,
       reason: 'the speed of a paused torrent',
     );
+    await app.back();
 
     await app.goTo(strings.navMore);
     await app.idle(const Duration(seconds: 2));
@@ -100,9 +112,7 @@ void main() {
       ..['state'] = 'downloading'
       ..['dlspeed'] = 2097152;
     await app.goTo(strings.navActivity);
-    await expectRow(row(1), [
-      '${from('80%')} · ${strings.clientStateDownloading}',
-    ]);
+    await expectRow(row(1), ['Anchor.Active']);
 
     await app.tap(find.text('Anchor.Active'));
     await app.waitFor(find.text(strings.queueService));
@@ -157,17 +167,22 @@ void main() {
     await app.goTo(strings.navActivity);
     for (var id = 1; id <= 3; id++) {
       await app.reveal(row(id));
+      expect(within(row(id), find.textContaining(client)), findsNothing);
+      expect(within(row(id), whole), findsNothing);
+      await app.tap(row(id));
+      await app.waitFor(find.text(strings.queueService));
       await app.waitFor(
-        within(
-          row(id),
-          find.textContaining('${from('40%')} · ${strings.clientStateStalled}'),
-        ),
+        find.textContaining('${from('40%')} · ${strings.clientStateStalled}'),
       );
-      await app.waitFor(within(row(id), whole));
+      await app.waitFor(whole);
+      await app.back();
     }
     await app.reveal(row(4));
-    await app.waitFor(within(row(4), find.textContaining(from('70%'))));
-    expect(within(row(4), whole), findsNothing);
+    await app.tap(row(4));
+    await app.waitFor(find.text(strings.queueService));
+    await app.waitFor(find.textContaining(from('70%')));
+    expect(whole, findsNothing);
+    await app.back();
 
     await app.goTo(strings.navLibrary);
     await app.openTab(strings.tabSeries);
@@ -205,7 +220,7 @@ void main() {
     final row = find.byKey(ValueKey(reels.entry(1)));
     await app.goTo(strings.navActivity);
     await app.waitFor(find.text(strings.clientProgressUnavailable(client)));
-    await app.waitFor(within(row, find.textContaining('50%')));
+    await app.waitFor(within(row, app.barAt(0.5)));
     expect(within(row, find.textContaining('$client:')), findsNothing);
 
     await app.tap(find.text('Anchor.Active'));
@@ -224,10 +239,13 @@ void main() {
     final last = reads.last;
     failing = false;
     await app.tap(app.button(shared.retry));
-    await app.waitFor(within(row, find.textContaining(from('37%'))));
     await app.waitUntilGone(
       find.text(strings.clientProgressUnavailable(client)),
     );
+    await app.tap(find.text('Anchor.Active'));
+    await app.waitFor(find.text(strings.queueService));
+    await app.waitFor(find.textContaining(from('37%')));
+    await app.back();
     final answered = reads.firstWhere((time) => time.isAfter(last));
     expect(
       answered.difference(last),

@@ -371,21 +371,26 @@ void main() {
 
       final active = find.widgetWithText(ListTile, 'Active.Download');
       await app.waitFor(active);
-      for (final fact in [
-        strings.queueDownloading,
-        '50%',
-        '10 min',
-        fake.quality,
-        'qBittorrent',
-      ]) {
+      expect(
+        within(active, find.text(strings.queueGlanceReadyIn('10 min'))),
+        findsOneWidget,
+      );
+      expect(within(active, app.barAt(0.5)), findsOneWidget);
+      for (final left in [fake.quality, 'qBittorrent', '50%']) {
         expect(
-          within(active, find.textContaining(fact)),
-          findsOneWidget,
-          reason: fact,
+          within(active, find.textContaining(left)),
+          findsNothing,
+          reason: left,
         );
       }
       fake.queue.first['sizeleft'] = 500000000;
-      await app.waitFor(within(active, find.textContaining('75%')));
+      await app.waitFor(within(active, app.barAt(0.75)));
+
+      await app.tap(find.text('Active.Download'));
+      for (final kept in [fake.quality, 'qBittorrent']) {
+        await app.waitFor(find.textContaining(kept));
+      }
+      await app.back();
 
       await app.tap(find.text('Stuck.Download'));
       for (final reason in [
@@ -429,8 +434,7 @@ void main() {
       await app.waitFor(find.text(strings.queueEntryGone));
       await app.back();
 
-      await app.reveal(app.button(strings.queueSelect), up: true);
-      await app.tap(app.button(strings.queueSelect));
+      await app.chooseFromMore(strings.queueSelect);
       for (final title in ['Active.Download', 'Delayed.Release']) {
         await app.reveal(find.text(title));
         await app.tap(find.text(title));
