@@ -11,7 +11,6 @@ import 'music_rails.dart';
 import 'music_stats_block.dart';
 
 List<Widget> musicDashboard(BuildContext context, String instanceId) => [
-  MusicNewRail(instanceId: instanceId),
   MusicComingRail(instanceId: instanceId),
   DownloadingBlock(instanceId: instanceId, kind: MediaKind.album, quiet: true),
   MissingBlock(instanceId: instanceId),

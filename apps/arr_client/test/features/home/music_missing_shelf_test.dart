@@ -92,6 +92,7 @@ Future<HomeHarness> _open(
   await tester.tap(tile('Music').first);
   await tester.pumpAndSettle();
   await tester.pump(const Duration(milliseconds: 100));
+  await openServiceDetails(tester);
   return home;
 }
 
@@ -401,7 +402,11 @@ void main() {
 
     expect(find.text('Searching'), findsWidgets);
     expect(
-      tester.widget<FilledButton>(find.byType(FilledButton).first).onPressed,
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Searching').first,
+          )
+          .onPressed,
       isNull,
     );
     expect(find.bySemanticsLabel('Searching'), findsWidgets);

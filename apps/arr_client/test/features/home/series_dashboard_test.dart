@@ -1,6 +1,6 @@
 library;
 
-import 'package:arr_client/features/home/dashboard/dashboard_card.dart';
+import 'package:arr_client/features/calendar/calendar_tiles.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,11 +38,9 @@ Future<HomeHarness> _open(
   await home.pump(tester, textScale: textScale);
   await tapTile(tester, open);
   await tester.pumpAndSettle();
+  await openServiceDetails(tester);
   return home;
 }
-
-Finder _badge(String word) =>
-    find.byWidgetPredicate((w) => w is Tooltip && w.message == word);
 
 void main() {
   testWidgets('shows what is on air now and what airs next', (tester) async {
@@ -80,12 +78,12 @@ void main() {
     expect(find.text('Now and next'), findsOneWidget);
     expect(find.text('On air now'), findsOneWidget);
     expect(find.textContaining('Since 11:45'), findsOneWidget);
-    expect(find.text('Slow Horses - S06E02'), findsOneWidget);
-    expect(find.text('Today 9:00 PM'), findsOneWidget);
-    expect(find.text('Tomorrow 8:00 PM'), findsOneWidget);
-    expect(find.text('Andor - S02E03'), findsOneWidget);
-    expect(find.text('Severance - S03E01'), findsOneWidget);
-    expect(find.text('Already Over - S01E01'), findsNothing);
+    expect(inBlocks(find.text('Slow Horses - S06E02')), findsOneWidget);
+    expect(inBlocks(find.text('Today 9:00 PM')), findsOneWidget);
+    expect(inBlocks(find.text('Tomorrow 8:00 PM')), findsOneWidget);
+    expect(inBlocks(find.text('Andor - S02E03')), findsOneWidget);
+    expect(inBlocks(find.text('Severance - S03E01')), findsOneWidget);
+    expect(inBlocks(find.text('Already Over - S01E01')), findsNothing);
     await home.stop(tester);
   });
 
@@ -102,7 +100,7 @@ void main() {
     );
 
     expect(find.text('On air now'), findsNothing);
-    expect(find.text('Slow Horses - S06E02'), findsNothing);
+    expect(inBlocks(find.text('Slow Horses - S06E02')), findsNothing);
     await home.stop(tester);
   });
 
@@ -164,10 +162,16 @@ void main() {
         ),
     );
 
-    expect(find.text('New for you'), findsOneWidget);
-    expect(find.text('Andor - S02E03'), findsOneWidget);
+    expect(find.text('Recently added'), findsOneWidget);
+    expect(railCard('Recently added', 'Andor - S02E03'), findsOneWidget);
     expect(find.text('Long Ago - S01E01'), findsNothing);
-    expect(find.text('Today 8:00 AM'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: railCard('Recently added', 'Andor - S02E03'),
+        matching: find.text('Today'),
+      ),
+      findsOneWidget,
+    );
     await home.stop(tester);
   });
 
@@ -181,25 +185,18 @@ void main() {
           home.imported('Shows', 'Andor - S02E03', DateTime(2026, 11, 26, 8)),
     );
 
-    final card = find.ancestor(
-      of: find.text('Andor - S02E03'),
-      matching: find.byType(DashboardCard),
+    final card = inRail(
+      'Recently added',
+      find.ancestor(
+        of: find.text('Andor - S02E03'),
+        matching: find.byType(PosterCard),
+      ),
     );
-    expect(
-      find.descendant(of: card, matching: find.text('Downloaded')),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: card, matching: _badge('Downloaded')),
-      findsOneWidget,
-    );
+    expect(card, findsOneWidget);
+    expect(tester.widget<PosterCard>(card).chip?.label, 'Downloaded');
     expect(find.byIcon(Icons.check_circle), findsWidgets);
     expect(
-      find.bySemanticsLabel(
-        RegExp(
-          r'^Andor - S02E03, Arrived Thursday, November 26, 2026.*, Downloaded$',
-        ),
-      ),
+      find.bySemanticsLabel(RegExp(r'^Andor - S02E03, Downloaded, Today')),
       findsOneWidget,
     );
     semantics.dispose();
@@ -217,8 +214,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Not yet aired'), findsOneWidget);
-    expect(find.text('Today 9:00 PM'), findsOneWidget);
+    expect(inBlocks(find.text('Not yet aired')), findsOneWidget);
+    expect(inBlocks(find.text('Today 9:00 PM')), findsOneWidget);
     await home.stop(tester);
   });
 
@@ -236,8 +233,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Tue 8 Dec'), findsOneWidget);
-    expect(find.textContaining('Next'), findsNothing);
+    expect(inBlocks(find.text('Tue 8 Dec')), findsOneWidget);
+    expect(inBlocks(find.textContaining('Next')), findsNothing);
     expect(
       find.bySemanticsLabel(
         RegExp(r'^Severance - S03E01, Tuesday, December 8, 2026, 12:00 PM, '),
@@ -251,7 +248,7 @@ void main() {
   testWidgets('says that nothing is new, and nothing airs', (tester) async {
     final home = await _open(tester);
 
-    expect(find.text('Nothing new in the last 7 days.'), findsOneWidget);
+    expect(find.text('Recently added'), findsNothing);
     expect(find.text('Nothing coming up in the next 30 days.'), findsOneWidget);
     expect(find.text('Nothing is in the queue.'), findsOneWidget);
     await home.stop(tester);
@@ -432,12 +429,17 @@ void main() {
   ) async {
     final home = await _open(tester);
 
-    expect(find.text('Wanted'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Wanted'), findsNothing);
     expect(find.text('Queue'), findsNothing);
     expect(find.text('Coming up'), findsNothing);
     expect(find.text('Active downloads'), findsNothing);
     expect(find.widgetWithText(ListTile, 'Status'), findsNothing);
+    expect(find.text('Open'), findsNothing);
+    await openServiceMore(tester);
     expect(find.text('Open'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Wanted'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Queue'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'Status'), findsNothing);
     await home.stop(tester);
   });
 
@@ -466,12 +468,26 @@ void main() {
     home.server('Shows').failure = null;
     home.airing('Shows', 'Slow Horses - S06E02', DateTime(2026, 11, 26, 21));
 
-    await tester.tap(find.text('Retry').first);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(ServiceNotice<CalendarEvent>),
+            matching: find.text('Retry'),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
 
     expect(home.server('Shows').eventReads, reads + 1);
-    expect(find.text('Slow Horses - S06E02'), findsOneWidget);
+    expect(inBlocks(find.text('Slow Horses - S06E02')), findsOneWidget);
     expect(find.text('Retry'), findsNWidgets(3));
+    expect(
+      find.ancestor(
+        of: find.text('Retry'),
+        matching: find.byType(ServiceNotice<ImportedItem>),
+      ),
+      findsOneWidget,
+    );
     await home.stop(tester);
   });
 
@@ -505,8 +521,8 @@ void main() {
     );
 
     expect(location(tester), '/service/${home.ids['Shows']}');
-    expect(find.text('Show Episode'), findsOneWidget);
-    expect(find.text('Show Import'), findsOneWidget);
+    expect(inBlocks(find.text('Show Episode')), findsOneWidget);
+    expect(railCard('Recently added', 'Show Import'), findsOneWidget);
     expect(find.text('Show.Download'), findsOneWidget);
     expect(find.text('Anime Episode'), findsNothing);
     expect(find.text('Anime Import'), findsNothing);
@@ -522,8 +538,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(location(tester), '/service/${home.ids['Anime']}');
-    expect(find.text('Anime Episode'), findsOneWidget);
-    expect(find.text('Anime Import'), findsOneWidget);
+    await openServiceDetails(tester);
+    expect(inBlocks(find.text('Anime Episode')), findsOneWidget);
+    expect(railCard('Recently added', 'Anime Import'), findsOneWidget);
     expect(find.text('Anime.Download'), findsOneWidget);
     expect(find.text('Show Episode'), findsNothing);
     expect(find.text('Show Import'), findsNothing);

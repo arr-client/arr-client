@@ -53,6 +53,7 @@ Future<HomeHarness> _open(
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
   }
+  await openServiceDetails(tester);
   return home;
 }
 
@@ -154,7 +155,7 @@ void main() {
 
     expect(location(tester), '/service/${home.ids['Music']}');
     for (final heading in [
-      'New for you',
+      'Recently added',
       'Coming soon',
       'Downloading now',
       'This week',
@@ -164,7 +165,11 @@ void main() {
     }
     expect(find.byType(MovieAttentionBlock), findsNothing);
     final top = [
-      for (final heading in ['New for you', 'Coming soon', 'Downloading now'])
+      for (final heading in [
+        'Recently added',
+        'Coming soon',
+        'Downloading now',
+      ])
         tester.getTopLeft(find.text(heading)).dy,
     ];
     expect(top, [...top]..sort());
@@ -180,16 +185,10 @@ void main() {
   testWidgets('shows the shortcuts and the Statistics one', (tester) async {
     final home = await _open(tester, seed: _seed);
 
-    for (final label in [
-      'Library',
-      'Calendar',
-      'History',
-      'Search and add',
-      'Statistics',
-    ]) {
-      final shortcut = find.widgetWithText(ListTile, label);
+    for (final label in ['Library', 'Calendar', 'Search and add']) {
+      final chip = find.byKey(ValueKey(('chip', label)));
       await tester.scrollUntilVisible(
-        shortcut,
+        chip,
         200,
         scrollable: find
             .descendant(
@@ -198,7 +197,15 @@ void main() {
             )
             .first,
       );
-      expect(shortcut, findsOneWidget, reason: label);
+      expect(chip, findsOneWidget, reason: label);
+    }
+    await openServiceMore(tester);
+    for (final label in ['History', 'Statistics']) {
+      expect(
+        find.widgetWithText(ListTile, label),
+        findsOneWidget,
+        reason: label,
+      );
     }
     await home.stop(tester);
   });
@@ -207,17 +214,8 @@ void main() {
     tester,
   ) async {
     final home = await _open(tester, seed: _seed);
+    await openServiceMore(tester);
     final shortcut = find.widgetWithText(ListTile, 'Statistics');
-    await tester.scrollUntilVisible(
-      shortcut,
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(CustomScrollView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
     await tester.tap(shortcut);
     await tester.pumpAndSettle();
 
@@ -268,7 +266,7 @@ void main() {
   ) async {
     final home = await _open(tester);
 
-    expect(find.text('New for you'), findsNothing);
+    expect(find.text('Recently added'), findsNothing);
     expect(find.text('Coming soon'), findsNothing);
     expect(find.text('Downloading now'), findsNothing);
     expect(find.textContaining('Nothing coming up'), findsNothing);
