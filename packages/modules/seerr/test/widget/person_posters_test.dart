@@ -381,6 +381,116 @@ void main() {
     });
   });
 
+  group('a poster of a person as a Hero', () {
+    Finder heroIn(Finder card) => find.descendant(
+      of: card,
+      matching: find.byType(Hero, skipOffstage: false),
+      skipOffstage: false,
+    );
+
+    Finder cards(String title) => find.byWidgetPredicate(
+      (widget) => widget is PosterCard && widget.title == title,
+      skipOffstage: false,
+    );
+
+    Future<void> flight(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    HeldServer twice() => _server(
+      _credits(
+        [_movie(155, 'Alpha', role: 'Lead')],
+        [_movie(155, 'Alpha', role: 'Writer', crew: true)],
+      ),
+    );
+
+    testWidgets('is a plain poster until it is tapped', (tester) async {
+      await _open(tester, twice());
+
+      expect(find.byType(Hero), findsNothing);
+    });
+
+    testWidgets('carries the tag of the title header when tapped', (
+      tester,
+    ) async {
+      await _open(tester, twice());
+
+      await tester.tap(cards('Alpha').first);
+      await flight(tester);
+
+      expect(heroIn(cards('Alpha').first), findsOneWidget);
+      expect(tester.widget<Hero>(heroIn(cards('Alpha').first)).tag, (
+        'title-poster',
+        DiscoveryMediaType.movie,
+        155,
+      ));
+      expect(tester.takeException(), isNull);
+      await settle(tester);
+    });
+
+    testWidgets('the same title in cast and crew shares no tag', (
+      tester,
+    ) async {
+      await _open(tester, twice());
+      expect(cards('Alpha'), findsNWidgets(2));
+
+      await tester.tap(cards('Alpha').first);
+      await flight(tester);
+
+      expect(heroIn(cards('Alpha').first), findsOneWidget);
+      expect(heroIn(cards('Alpha').last), findsNothing);
+      expect(tester.takeException(), isNull);
+      await settle(tester);
+    });
+
+    testWidgets('is not a Hero with Remove animations on', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _open(tester, twice());
+
+      await tester.tap(cards('Alpha').first);
+      await flight(tester);
+
+      expect(heroIn(cards('Alpha').first), findsNothing);
+      expect(tester.takeException(), isNull);
+      await settle(tester);
+    });
+
+    testWidgets('is not a Hero with artwork off', (tester) async {
+      await _open(tester, twice(), artwork: RecordingArtwork(on: false));
+
+      await tester.tap(cards('Alpha').first);
+      await flight(tester);
+
+      expect(heroIn(cards('Alpha').first), findsNothing);
+      expect(tester.takeException(), isNull);
+      await settle(tester);
+    });
+
+    for (final scale in [1.0, 3.0]) {
+      testWidgets('flies without an error at text $scale', (tester) async {
+        await _open(
+          tester,
+          twice(),
+          size: const Size(400, 3000),
+          textScale: scale,
+        );
+
+        await tester.tap(cards('Alpha').first);
+        await flight(tester);
+
+        expect(heroIn(cards('Alpha').first), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   group('the filter of a person', () {
     _Map seed(int id, String title, {int? status, bool show = false}) => show
         ? _show(id, title, status: status)

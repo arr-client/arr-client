@@ -1,0 +1,14 @@
+---
+date: 2026-12-29
+title: "Trending, More like this, Similar, Recommended and person posters fly into the title page, with the same tapped-only Hero"
+---
+
+Second slice of #927. The first slice (#931) gave `PosterCard` an optional `heroTag` that arms the poster as the one Hero only after it is tapped, and used it on the Discover shelves. On origin/main that held: `Hero(` appears once in library code (`title_header.dart`), the Seerr, Radarr, Sonarr and Readarr headers pass a tag, and only the Discover shelves supplied the other end. This slice reuses the same mechanism on the remaining surfaces whose tap opens a Seerr title page, so no new Hero code and no new request were needed.
+
+- **Home Trending now.** Passes `('title-poster', mediaType, tmdbId)`, the tag the Seerr header uses. The rail opens the Seerr page, so the tag has a matching end.
+- **Similar and Recommended on a Seerr title page.** The same tag. A rail can list the title of the page it sits on; the card for that title would put the same tag twice on one route (the header and the armed card), which throws the duplicate-tag error. That card gets no tag. Any other title is safe because only the tapped card is armed.
+- **More like this on a library title.** The same tag, but only for a title that is not in the library: a held title opens its library page, whose header tag is `('title-poster', ref)`, a different shape, so it stays a plain poster. A title that is not held opens its Seerr page.
+- **Person credits.** The same tag. The same title in the cast and the crew rail never clashes because only the tapped card is armed.
+- **Same guards as slice 1, all in `PosterCard`.** Off with no tag, with a typographic tile (artwork off or no picture) and under Remove animations (`MediaQuery.disableAnimationsOf`). Nothing is delayed: the page pushes as before, and the poster that flies is the one already loaded. A title not read before shows its skeleton and has no header poster yet, so it opens without a flight.
+- **Tests.** Each surface is tested for: plain until tapped, the tag, the same title twice, Remove animations, artwork off, and a flight at text 1.0 and 3.0 with no error. The own-page case is tested on Similar. No existing test was changed.
+- **Not done, and why.** The library wall (`LibraryGridTile`) and the Radarr, Sonarr and Readarr headers: the headers' tag carries a library `ItemRef`, so the wall and the rails of library titles on Home (Tonight, Coming to your library, New since you last looked, Wanted, Recently added) need the same tapped-only arming on a second widget (`MarkedPoster`) and each opens a different page per service. That is a separate slice, so the story's "Library wall for the same title" is not met here and the issue stays open. The story's Low-end phone step remains a device check.
