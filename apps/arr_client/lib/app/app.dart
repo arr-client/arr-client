@@ -14,6 +14,8 @@ import 'localization.dart';
 import 'lock/lock_gate.dart';
 import 'navigation/router.dart';
 import 'navigation/shared_link_listener.dart';
+import 'navigation/shortcut_navigation.dart';
+import 'platform/launcher_shortcuts.dart';
 import 'platform/local_network_gate.dart';
 import 'providers.dart';
 import 'slots/detail_refresh.dart';
@@ -32,6 +34,7 @@ class ArrClientApp extends StatefulWidget {
 class _ArrClientAppState extends State<ArrClientApp> {
   late final GoRouter _router = createRouter(widget.services.modules);
   late final AppLifecycleListener _lifecycle;
+  late final StreamSubscription<LauncherShortcut> _shortcuts;
   final AutoRetryGate _gate = AutoRetryGate();
   late final AutoRetryPolicy _autoRetry = AutoRetryPolicy(
     gate: _gate,
@@ -45,6 +48,8 @@ class _ArrClientAppState extends State<ArrClientApp> {
     super.initState();
     widget.services.navigator.router = _router;
     unawaited(widget.services.notifications.openTaps(_openNotification));
+    _shortcuts = widget.services.shortcuts.opened.listen(_openShortcut);
+    unawaited(_openFirstShortcut());
     _lifecycle = AppLifecycleListener(
       onResume: () => unawaited(widget.services.resume()),
     );
@@ -60,8 +65,26 @@ class _ArrClientAppState extends State<ArrClientApp> {
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
+  Future<void> _openFirstShortcut() async {
+    if (await widget.services.shortcuts.initial() case final shortcut?) {
+      _openShortcut(shortcut);
+    }
+  }
+
+  void _openShortcut(LauncherShortcut shortcut) =>
+      unawaited(_openShortcutUnlocked(shortcut));
+
+  Future<void> _openShortcutUnlocked(LauncherShortcut shortcut) async {
+    await widget.services.lock.unlocked;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) openShortcut(_router, shortcut);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   @override
   void dispose() {
+    unawaited(_shortcuts.cancel());
     widget.services.notifications.closeTaps();
     _lifecycle.dispose();
     _gate.dispose();

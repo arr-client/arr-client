@@ -95,6 +95,9 @@
                 <data android:pathPrefix="/movies/" />
                 <data android:pathPrefix="/dataset/series/" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

@@ -34,7 +34,9 @@ import 'message_page.dart';
 import 'read_failed.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({this.tonightVisit, super.key});
+
+  final String? tonightVisit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,7 +64,10 @@ class HomeScreen extends ConsumerWidget {
         AsyncData(value: final active?) when active.instances.isNotEmpty =>
           SharedLinkHold(
             hasServices: true,
-            child: HomeBody(instances: active.instances),
+            child: HomeBody(
+              instances: active.instances,
+              tonightVisit: tonightVisit,
+            ),
           ),
         AsyncData() => const SharedLinkHold(
           hasServices: false,

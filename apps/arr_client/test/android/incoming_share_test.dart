@@ -143,7 +143,7 @@ void main() {
       expect(
         code,
         contains(
-          'valfromHistory=intent.flagsandIntent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY'
+          'valfromHistory=intent.flagsandShortcutRules.LAUNCHED_FROM_HISTORY'
           'if(fromHistory!=0)returnnull',
         ),
       );
@@ -155,20 +155,29 @@ void main() {
       expect(code, contains('constvalLIMIT=4096'));
     });
 
-    test('hands over the launch intent once, and only on a fresh start', () {
+    test('hands over the launch intent once, and not when restored', () {
       expect(
         code,
-        contains('privatevarwaiting:String?=if(fresh)textOf(launch)elsenull'),
+        contains(
+          'classIncomingShare(messenger:BinaryMessenger,launch:Intent?,restored:Boolean)',
+        ),
+      );
+      expect(
+        code,
+        contains(
+          'privatevarwaiting:String?=if(restored)nullelsetextOf(launch)',
+        ),
       );
       expect(code, contains('valtext=waitingwaiting=nullresult.success(text)'));
       expect(code, contains('call.method=="launchedWith"'));
       expect(
         activity,
         contains(
-          'incoming=IncomingShare(flutterEngine.dartExecutor.binaryMessenger,intent,freshStart)',
+          'incoming=IncomingShare(flutterEngine.dartExecutor.binaryMessenger,intent,restored)',
         ),
       );
-      expect(activity, contains('freshStart=savedInstanceState==null'));
+      expect(activity, contains('restored=savedInstanceState!=null'));
+      expect(activity, isNot(contains('freshStart')));
     });
 
     test('hands over a link that arrives to the running app', () {
@@ -176,9 +185,11 @@ void main() {
         activity,
         contains(
           'overridefunonNewIntent(intent:Intent){super.onNewIntent(intent)'
+          'setIntent(intent)shortcuts?.onNewIntent(intent)'
           'incoming?.arrived(intent)}',
         ),
       );
+      expect(RegExp('funonNewIntent').allMatches(activity), hasLength(1));
       expect(
         code,
         contains('textOf(intent)?.let{channel.invokeMethod("arrived",it)}'),

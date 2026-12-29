@@ -36,12 +36,15 @@ import 'rails_data.dart';
 import 'refresh_home.dart';
 import 'services_strip.dart';
 import 'tonight_pick.dart';
+import 'tonight_request.dart';
 import 'tonight_sheet.dart';
 
 class TonightFeed extends ConsumerWidget {
-  const TonightFeed({required this.instances, super.key});
+  const TonightFeed({required this.instances, this.tonightVisit, super.key});
 
   final List<Instance> instances;
+
+  final String? tonightVisit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -129,126 +132,139 @@ class TonightFeed extends ConsumerWidget {
       ),
     );
 
-    return NewSinceWatcher(
-      child: HomeFreshness(
-        child: SafeArea(
-          top: false,
-          bottom: false,
-          child: RefreshIndicator(
-            onRefresh: () => refreshHome(ref),
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverList.list(
-                  children: [
-                    Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        pageMargin(context),
-                        8,
-                        pageMargin(context),
-                        0,
-                      ),
-                      child: QuietServiceLines(instances: instances),
-                    ),
-                    if (hero != null)
-                      TonightHero(
-                        pick: hero,
-                        artwork: artworkOf(hero.instanceId),
-                        readAt: hero.fromImport
-                            ? (read == null ? null : readSince(read))
-                            : (events == null ? null : readSince(events)),
-                        onOpen: () =>
-                            openItem(context, ref, hero.itemRef, hero.title),
-                        onMore: () => openSheet(TonightSource.fresh),
-                      )
-                    else if (!loading && libraryOffered)
-                      TonightLibraryButton(
-                        onPressed: () => openSheet(TonightSource.library),
-                      ),
-                    if (since != null)
-                      NewSinceRail(
-                        groups: arrived,
-                        since: since,
-                        now: now,
-                        atLeast:
-                            arrived.length == feedRailLimit ||
-                            (read != null && arrivedMayBeMore(read)),
-                        artworkOf: artworkOf,
-                        onOpen: (target, title) =>
-                            openItem(context, ref, target, title),
-                      ),
-                    _EventRail(
-                      title: strings.homeRailTonight,
-                      entries: tonight,
-                      answers: events,
-                      onSeeAll: seeCalendar,
-                      artworkOf: artworkOf,
-                      now: now,
-                      withTime: true,
-                    ),
-                    const ComingRail(),
-                    _EventRail(
-                      title: strings.homeRailComingSoon,
-                      entries: soon,
-                      answers: events,
-                      onSeeAll: seeCalendar,
-                      artworkOf: artworkOf,
-                      now: now,
-                      withTime: false,
-                    ),
-                    _ImportRail(
-                      title: strings.homeRecentlyAdded,
-                      entries: recent,
-                      answers: read,
-                      onSeeAll: seeLibrary,
-                      artworkOf: artworkOf,
-                      now: now,
-                    ),
-                    _ImportRail(
-                      title: strings.homeRailNewMusic,
-                      entries: music,
-                      answers: read,
-                      onSeeAll: seeLibrary,
-                      artworkOf: artworkOf,
-                      now: now,
-                      square: true,
-                    ),
-                    _EventRail(
-                      title: strings.homeRailMusicComing,
-                      entries: musicSoon,
-                      answers: events,
-                      onSeeAll: seeCalendar,
-                      artworkOf: artworkOf,
-                      now: now,
-                      withTime: false,
-                      square: true,
-                    ),
-                    if (!shown && loading)
-                      const _SkeletonRail()
-                    else if (!shown)
-                      QuietHome(
-                        instances: instances,
-                        failure: failure,
-                        suggestions: librarySuggestions(
-                          held,
-                          tonightSeed(today),
+    void openTonight() {
+      if (hero != null) {
+        openSheet(TonightSource.fresh);
+      } else if (libraryOffered) {
+        openSheet(TonightSource.library);
+      }
+    }
+
+    return TonightRequest(
+      visit: tonightVisit,
+      ready: !loading,
+      open: openTonight,
+      child: NewSinceWatcher(
+        child: HomeFreshness(
+          child: SafeArea(
+            top: false,
+            bottom: false,
+            child: RefreshIndicator(
+              onRefresh: () => refreshHome(ref),
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverList.list(
+                    children: [
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          pageMargin(context),
+                          8,
+                          pageMargin(context),
+                          0,
                         ),
+                        child: QuietServiceLines(instances: instances),
+                      ),
+                      if (hero != null)
+                        TonightHero(
+                          pick: hero,
+                          artwork: artworkOf(hero.instanceId),
+                          readAt: hero.fromImport
+                              ? (read == null ? null : readSince(read))
+                              : (events == null ? null : readSince(events)),
+                          onOpen: () =>
+                              openItem(context, ref, hero.itemRef, hero.title),
+                          onMore: () => openSheet(TonightSource.fresh),
+                        )
+                      else if (!loading && libraryOffered)
+                        TonightLibraryButton(
+                          onPressed: () => openSheet(TonightSource.library),
+                        ),
+                      if (since != null)
+                        NewSinceRail(
+                          groups: arrived,
+                          since: since,
+                          now: now,
+                          atLeast:
+                              arrived.length == feedRailLimit ||
+                              (read != null && arrivedMayBeMore(read)),
+                          artworkOf: artworkOf,
+                          onOpen: (target, title) =>
+                              openItem(context, ref, target, title),
+                        ),
+                      _EventRail(
+                        title: strings.homeRailTonight,
+                        entries: tonight,
+                        answers: events,
+                        onSeeAll: seeCalendar,
                         artworkOf: artworkOf,
-                        discoverOffered: discoverOffered,
+                        now: now,
+                        withTime: true,
                       ),
-                    const SavedTitlesRail(),
-                    const HomeTrending(),
-                    const HomeExplore(),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: 32,
-                        bottom: 24 + MediaQuery.paddingOf(context).bottom,
+                      const ComingRail(),
+                      _EventRail(
+                        title: strings.homeRailComingSoon,
+                        entries: soon,
+                        answers: events,
+                        onSeeAll: seeCalendar,
+                        artworkOf: artworkOf,
+                        now: now,
+                        withTime: false,
                       ),
-                      child: ServicesStrip(instances: instances),
-                    ),
-                  ],
-                ),
-              ],
+                      _ImportRail(
+                        title: strings.homeRecentlyAdded,
+                        entries: recent,
+                        answers: read,
+                        onSeeAll: seeLibrary,
+                        artworkOf: artworkOf,
+                        now: now,
+                      ),
+                      _ImportRail(
+                        title: strings.homeRailNewMusic,
+                        entries: music,
+                        answers: read,
+                        onSeeAll: seeLibrary,
+                        artworkOf: artworkOf,
+                        now: now,
+                        square: true,
+                      ),
+                      _EventRail(
+                        title: strings.homeRailMusicComing,
+                        entries: musicSoon,
+                        answers: events,
+                        onSeeAll: seeCalendar,
+                        artworkOf: artworkOf,
+                        now: now,
+                        withTime: false,
+                        square: true,
+                      ),
+                      if (!shown && loading)
+                        const _SkeletonRail()
+                      else if (!shown)
+                        QuietHome(
+                          instances: instances,
+                          failure: failure,
+                          suggestions: librarySuggestions(
+                            held,
+                            tonightSeed(today),
+                          ),
+                          artworkOf: artworkOf,
+                          discoverOffered: discoverOffered,
+                        ),
+                      const SavedTitlesRail(),
+                      const HomeTrending(),
+                      const HomeExplore(),
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: 32,
+                          bottom: 24 + MediaQuery.paddingOf(context).bottom,
+                        ),
+                        child: ServicesStrip(instances: instances),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

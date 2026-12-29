@@ -4,9 +4,9 @@ import android.content.Intent
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
-class IncomingShare(messenger: BinaryMessenger, launch: Intent?, fresh: Boolean) {
+class IncomingShare(messenger: BinaryMessenger, launch: Intent?, restored: Boolean) {
     private val channel = MethodChannel(messenger, CHANNEL)
-    private var waiting: String? = if (fresh) textOf(launch) else null
+    private var waiting: String? = if (restored) null else textOf(launch)
 
     init {
         channel.setMethodCallHandler { call, result ->
@@ -30,7 +30,7 @@ class IncomingShare(messenger: BinaryMessenger, launch: Intent?, fresh: Boolean)
 
         fun textOf(intent: Intent?): String? {
             if (intent == null) return null
-            val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY
+            val fromHistory = intent.flags and ShortcutRules.LAUNCHED_FROM_HISTORY
             if (fromHistory != 0) return null
             val text = when (intent.action) {
                 Intent.ACTION_SEND ->

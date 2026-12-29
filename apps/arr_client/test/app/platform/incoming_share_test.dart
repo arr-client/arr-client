@@ -1,5 +1,7 @@
 library;
 
+import 'dart:io';
+
 import 'package:arr_client/app/platform/incoming_share.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +26,6 @@ void main() {
   });
 
   tearDown(() {
-    messenger.setMockMethodCallHandler(SystemIncomingShares.channel, null);
     messenger.setMockMethodCallHandler(SystemIncomingShares.channel, null);
   });
 
@@ -97,6 +98,18 @@ void main() {
     await arrive('arrived', 'Dune');
 
     expect(arrived, isEmpty);
+  });
+
+  test('the app reads the system only when it is not in the background', () {
+    final source = File('lib/app/composition.dart')
+        .readAsStringSync()
+        .replaceAll(RegExp(r'\s+'), '');
+    expect(
+      source,
+      contains(
+        'incoming:inBackground?constNoIncomingShares():SystemIncomingShares(),',
+      ),
+    );
   });
 
   test('nothing comes in from the stand-in', () async {
