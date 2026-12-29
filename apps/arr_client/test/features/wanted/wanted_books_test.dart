@@ -31,7 +31,11 @@ void main() {
     await wanted.pump(tester);
 
     expect(server.queries, [const WantedQuery(sort: WantedSort.releaseDate)]);
-    expect(find.text('Sort: Release date, newest first'), findsOneWidget);
+    await expectInOptions(
+      tester,
+      find.text('Sort: Release date, newest first'),
+      findsOneWidget,
+    );
     await wanted.stop(tester);
   });
 
@@ -66,10 +70,12 @@ void main() {
       ];
     await wanted.pump(tester);
 
-    await tester.tap(find.text('Sort: Release date, newest first'));
-    await tester.pumpAndSettle();
+    await openOptions(tester);
+    expect(find.text('Sort: Release date, newest first'), findsOneWidget);
     expect(find.text('Author, Z to A'), findsOneWidget);
     expect(find.textContaining('Artist'), findsNothing);
+    await tester.ensureVisible(find.text('Author, A to Z'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Author, A to Z'));
     await tester.pumpAndSettle();
 
@@ -77,7 +83,11 @@ void main() {
       server.queries.last,
       const WantedQuery(sort: WantedSort.artist, ascending: true),
     );
-    expect(find.text('Sort: Author, A to Z'), findsOneWidget);
+    await expectInOptions(
+      tester,
+      find.text('Sort: Author, A to Z'),
+      findsOneWidget,
+    );
     await wanted.stop(tester);
   });
 
@@ -95,8 +105,7 @@ void main() {
       ];
     await wanted.pump(tester);
 
-    await tester.tap(find.textContaining('Sort:'));
-    await tester.pumpAndSettle();
+    await openOptions(tester);
 
     expect(find.text('Artist or author, A to Z'), findsOneWidget);
     expect(find.text('Artist or author, Z to A'), findsOneWidget);
@@ -153,13 +162,14 @@ void main() {
         ];
       await wanted.pump(tester);
       if (!monitored) {
-        await tester.tap(find.text('Filter: Monitored'));
+        await openOptions(tester);
+        expect(find.text('Filter: Monitored'), findsOneWidget);
+        await tester.ensureVisible(find.text('Unmonitored').last);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Unmonitored').last);
         await tester.pumpAndSettle();
       }
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('One'));
       await tester.tap(find.text('Two'));
       await tester.pump();
@@ -203,8 +213,7 @@ void main() {
       expectTextFits(find.textContaining('very long title'));
       expectTextFits(find.textContaining('equally long name'));
       await expectAccessibleThroughout(tester);
-      await tester.tap(find.textContaining('Sort:'));
-      await tester.pumpAndSettle();
+      await openOptions(tester);
       expect(tester.takeException(), isNull);
       await expectAccessible(tester);
       semantics.dispose();

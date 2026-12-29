@@ -59,7 +59,9 @@ Movie Function(WantedHarness) _film({
     );
 
 Future<void> _sortBy(WidgetTester tester, String option) async {
-  await tester.tap(find.textContaining('Sort:'));
+  await openOptions(tester);
+  expect(find.textContaining('Sort:'), findsOneWidget);
+  await tester.ensureVisible(find.text(option).last);
   await tester.pumpAndSettle();
   await tester.tap(find.text(option).last);
   await tester.pumpAndSettle();

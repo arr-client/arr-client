@@ -15,7 +15,9 @@ Finder _sort(String order) => find.text('Sort: $order');
 Finder _filter(String shown) => find.text('Filter: $shown');
 
 Future<void> _choose(WidgetTester tester, Finder button, String option) async {
-  await tester.tap(button);
+  await openOptions(tester);
+  expect(button, findsOneWidget);
+  await tester.ensureVisible(find.text(option).last);
   await tester.pumpAndSettle();
   await tester.tap(find.text(option).last);
   await tester.pumpAndSettle();
@@ -44,12 +46,13 @@ void main() {
     ];
     await wanted.pump(tester);
 
+    await openOptions(tester);
     expect(find.textContaining('Sort:'), findsNothing);
     expect(find.textContaining('Filter:'), findsNothing);
     expect(find.text('Film 1'), findsOneWidget);
 
     await tester.tap(find.text('Select'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Monitor selected'), findsNothing);
     expect(find.text('Unmonitor selected'), findsNothing);
     await wanted.stop(tester);
@@ -63,6 +66,7 @@ void main() {
       ];
     await wanted.pump(tester);
 
+    await openOptions(tester);
     expect(_sort('Air date, newest first'), findsOneWidget);
     expect(_filter('Monitored'), findsOneWidget);
     expect(server.queries, [const WantedQuery()]);
@@ -84,7 +88,11 @@ void main() {
       _sort('Air date, newest first'),
       'Last searched, longest ago first',
     );
-    expect(_sort('Last searched, longest ago first'), findsOneWidget);
+    await expectInOptions(
+      tester,
+      _sort('Last searched, longest ago first'),
+      findsOneWidget,
+    );
     expect(
       server.queries.last,
       const WantedQuery(sort: WantedSort.lastSearch, ascending: true),
@@ -114,6 +122,7 @@ void main() {
     ];
     await wanted.pump(tester);
 
+    await openOptions(tester);
     await tester.tap(_sort('Air date, newest first'));
     await tester.pumpAndSettle();
 
@@ -122,7 +131,20 @@ void main() {
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Series, A to Z'), findsOneWidget);
-    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Air date, newest first'),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Series, A to Z'),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsNothing,
+    );
     semantics.dispose();
     await wanted.stop(tester);
   });
@@ -142,7 +164,7 @@ void main() {
 
     await _choose(tester, _sort('Air date, newest first'), 'Series, A to Z');
 
-    await tester.tap(find.text('Cutoff unmet'));
+    await tester.tap(find.text('Could look better'));
     await tester.pumpAndSettle();
 
     expect(server.queries.length, before + 1);
@@ -181,6 +203,7 @@ void main() {
     server.queries.clear();
     await tester.pumpWidget(const SizedBox());
     await wanted.pump(tester);
+    await openOptions(tester);
     expect(_sort('Last searched, most recent first'), findsOneWidget);
     expect(_filter('Unmonitored'), findsOneWidget);
     expect(server.queries, everyElement(left));
@@ -198,6 +221,7 @@ void main() {
 
     await _choose(tester, _filter('Monitored'), 'Unmonitored');
 
+    await openOptions(tester);
     expect(_filter('Unmonitored'), findsOneWidget);
     expect(_filter('Monitored'), findsNothing);
     expect(server.queries.last.monitored, isFalse);
@@ -281,7 +305,7 @@ void main() {
       await wanted.pump(tester);
 
       expect(find.textContaining(RegExp(r'[345] Mar')), findsOneWidget);
-      expect(find.text('Missing'), findsOneWidget);
+      expect(find.text('Not here yet'), findsOneWidget);
       final icon = tester.widget<Icon>(find.byIcon(Icons.error_outline));
       expect(icon.color, isNotNull);
       await wanted.stop(tester);
@@ -332,7 +356,7 @@ void main() {
         ],
       ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Cutoff unmet'));
+      await tester.tap(find.text('Could look better'));
       await tester.pumpAndSettle();
 
       expect(
@@ -359,8 +383,7 @@ void main() {
         ],
       ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       return wanted;
     }
 
@@ -399,8 +422,7 @@ void main() {
         ];
       await wanted.pump(tester);
       await _choose(tester, _filter('Monitored'), 'Unmonitored');
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('S01E07 · Pilot'));
       await tester.pump();
       expect(find.text('Unmonitor selected'), findsNothing);
@@ -488,8 +510,7 @@ void main() {
         [wanted.episode('Shows', 3)],
       ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('Film 1'));
       await tester.pump();
       await tester.tap(find.text('Unmonitor selected'));
@@ -524,8 +545,7 @@ void main() {
         [wanted.episode('Shows', 3)],
       ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('Film 1'));
       await tester.pump();
       await tester.tap(find.text('The Show'));
@@ -554,8 +574,7 @@ void main() {
         [wanted.episode('Shows', 3, title: 'Tres')],
       ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('S01E01 · Uno'));
       await tester.pump();
       await tester.tap(find.text('S01E03 · Tres'));
@@ -636,8 +655,7 @@ void main() {
         [wanted.episode('Shows', 6, title: 'Six')],
       ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('S01E05 · Five'));
       await tester.pump();
       await tester.tap(find.text('S01E06 · Six'));
@@ -674,8 +692,7 @@ void main() {
         [wanted.episode('Shows', 6, title: 'Six')],
       ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('S01E05 · Five'));
       await tester.pump();
       await tester.tap(find.text('S01E06 · Six'));
@@ -732,6 +749,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await expectAccessibleThroughout(tester);
 
+        await openOptions(tester);
         await tester.tap(find.textContaining('Sort:'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -739,25 +757,27 @@ void main() {
         await tester.tapAt(const Offset(2, 2));
         await tester.pumpAndSettle();
 
-        await tester.ensureVisible(find.text('Cutoff unmet'));
-        await tester.tap(find.text('Cutoff unmet'));
+        await tester.ensureVisible(find.text('Could look better'));
+        await tester.tap(find.text('Could look better'));
         await tester.pumpAndSettle();
         await expectAccessibleThroughout(tester);
-        await tester.tap(find.text('Select'));
-        await tester.pumpAndSettle();
+        await startSelecting(tester);
         await tester.scrollUntilVisible(
           find.textContaining('Bluray-2160p Remux'),
           200,
           scrollable: find
               .descendant(
-                of: find.byType(ListView),
+                of: find.byType(CustomScrollView),
                 matching: find.byType(Scrollable),
               )
               .last,
         );
         await tester.tap(find.textContaining('Bluray-2160p Remux'));
         await tester.pumpAndSettle();
-        await tester.drag(find.byType(ListView).last, const Offset(0, 2000));
+        await tester.drag(
+          find.byType(CustomScrollView).last,
+          const Offset(0, 2000),
+        );
         await tester.pumpAndSettle();
         expect(find.text('Unmonitor selected'), findsOneWidget);
         await expectAccessibleThroughout(tester);
