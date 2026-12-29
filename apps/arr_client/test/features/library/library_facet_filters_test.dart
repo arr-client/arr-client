@@ -603,6 +603,8 @@ void main() {
             ? 'dark'
             : 'light'}', (tester) async {
       useScreenSize(tester, 320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final semantics = tester.ensureSemantics();
       final removed = <String>[];
       await tester.pumpWidget(
@@ -612,11 +614,6 @@ void main() {
           themeMode: dark ? ThemeMode.dark : ThemeMode.light,
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(scale)),
-            child: child!,
-          ),
           home: Scaffold(
             body: Column(
               children: [

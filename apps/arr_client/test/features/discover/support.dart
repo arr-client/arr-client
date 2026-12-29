@@ -375,7 +375,7 @@ class DiscoverHarness {
 
   Future<void> pump(
     WidgetTester tester, {
-    double textScale = 1,
+    double? textScale,
     Duration ttl = discoverCacheTtl,
     String? at,
     bool trueBlack = false,
@@ -397,8 +397,10 @@ class DiscoverHarness {
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
+            data: textScale == null
+                ? MediaQuery.of(context)
+                : MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
           routerConfig: router,

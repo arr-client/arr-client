@@ -63,7 +63,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final home = await TabHarness.start(
         tester,
-        size: const Size(320, 2400),
+        size: const Size(320, 14000),
         permissions: TabHarness.managing,
         seed: (seerr) {
           _seed(seerr);

@@ -582,7 +582,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final opened = await openMusicDiscover(
         tester,
-        size: const Size(320, 3600),
+        size: const Size(320, 14000),
         trueBlack: black,
         seed: (opened) {
           _seed(opened);
