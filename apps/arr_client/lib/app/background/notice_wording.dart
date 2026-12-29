@@ -121,9 +121,7 @@ Future<_Words> _words(
       return (
         channel: NotificationChannelId.serviceHealth,
         key: [issue.source, issue.message],
-        title: issue.level == HealthLevel.error
-            ? strings.notificationHealthError
-            : strings.notificationHealthWarning,
+        title: strings.notificationHealthLook(instance.instance.name),
         body: healthWordingText(healthWording(strings, issue)),
         place: NotificationPlace.home,
         item: null,
