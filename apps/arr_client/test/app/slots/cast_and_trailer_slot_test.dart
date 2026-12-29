@@ -1077,6 +1077,51 @@ void main() {
     await _stop(tester, run);
   });
 
+  for (final (age, stamped) in [
+    (const Duration(minutes: 14, seconds: 59), false),
+    (const Duration(minutes: 15), false),
+    (const Duration(minutes: 15, seconds: 1), true),
+  ]) {
+    testWidgets('a read ${age.inSeconds} s old '
+        '${stamped ? 'carries' : 'does not carry'} a stamp on the cast and '
+        'the strip', (tester) async {
+      final base = DateTime(2026, 12, 26, 12);
+      var calls = 0;
+      final gate = Completer<void>();
+      final run = await _start(
+        tester,
+        clock: () => calls++ == 0 ? base : base.add(age),
+        setUp: (seerr) => seerr.answers[1399] = _watchRead(cast: 2),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+      await _open(
+        tester,
+        run,
+        MediaKind.series,
+        5,
+        tmdb: 1399,
+        slots: 'watchProviders,castAndTrailer',
+      );
+      run.cast.castGate = gate;
+      await tester.tap(find.byIcon(Icons.refresh));
+      await _step(tester);
+      calls = 0;
+      gate.complete();
+      await _step(tester);
+
+      expect(find.text('Netflix'), findsOneWidget);
+      expect(find.text('Actor 1'), findsOneWidget);
+      expect(
+        find.textContaining('Read at'),
+        stamped ? findsNWidgets(2) : findsNothing,
+      );
+      await _stop(tester, run);
+    });
+  }
+
   testWidgets('a fresh successful read carries no stamp', (tester) async {
     final run = await _start(
       tester,

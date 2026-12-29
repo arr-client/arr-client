@@ -113,6 +113,28 @@ Future<void> _open(
 Finder _named(String name) =>
     name == 'Last searched' ? find.textContaining(name) : find.text(name);
 
+bool _hasText(RenderObject node) {
+  var found = node is RenderParagraph;
+  node.visitChildren((child) {
+    if (_hasText(child)) found = true;
+  });
+  return found;
+}
+
+void _expectContentFollows(Element slot) {
+  RenderObject? child = slot.renderObject;
+  while (child != null && child.parent is! RenderSliverMultiBoxAdaptor) {
+    child = child.parent;
+  }
+  expect(child, isA<RenderBox>());
+  final list = child!.parent! as RenderSliverMultiBoxAdaptor;
+  var next = list.childAfter(child as RenderBox);
+  while (next != null && next.size.height == 0) {
+    next = list.childAfter(next);
+  }
+  if (next != null) expect(_hasText(next), isTrue);
+}
+
 double _top(WidgetTester tester, Finder finder) =>
     tester.getTopLeft(finder.first).dy;
 
@@ -195,6 +217,7 @@ void main() {
         return false;
       });
       expect(parent!.size!.height, 0);
+      _expectContentFollows(element);
     }
     expect(find.text('Synopsis'), findsOneWidget);
     expect(find.text('Cast'), findsOneWidget);

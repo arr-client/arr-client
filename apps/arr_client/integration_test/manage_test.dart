@@ -613,7 +613,6 @@ void main() {
         SwitchListTile,
         strings.addSeasonFolders,
       );
-      var detailsShown = false;
       Future<void> showDetails() async {
         final toggle = find.byWidgetPredicate(
           (widget) =>
@@ -621,8 +620,8 @@ void main() {
               (widget.data == sonarr.showMoreDetails ||
                   widget.data == sonarr.showFewerDetails),
         );
-        await app.reveal(toggle, up: detailsShown);
-        detailsShown = true;
+        await app.reveal(find.byTooltip(sonarr.moreActions), up: true);
+        await app.reveal(toggle);
         final more = find.text(sonarr.showMoreDetails);
         if (more.evaluate().isEmpty) return;
         await app.tap(more);
