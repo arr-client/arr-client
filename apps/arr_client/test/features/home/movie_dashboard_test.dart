@@ -423,6 +423,14 @@ void main() {
       find.descendant(of: stuck, matching: find.text('Needs attention')),
       findsOneWidget,
     );
+    expect(
+      find.descendant(
+        of: stuck,
+        matching: find.text('Needs a choice from you'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Import blocked'), findsNothing);
     expect(find.text('Healthy.Movie.2026.1080p'), findsOneWidget);
     expect(
       find.widgetWithText(ListTile, 'Healthy.Movie.2026.1080p'),

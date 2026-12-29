@@ -3,9 +3,9 @@ library;
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/features/activity/queue/queue_entry_summary.dart';
 import 'package:arr_client/features/activity/queue/queue_labels.dart';
-import 'package:arr_client/src/l10n/generated/app_localizations_en.dart';
 import 'package:arr_client/features/artwork/row_thumbnail.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations_en.dart';
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -164,7 +164,7 @@ void main() {
             expect(line, isNotEmpty, reason: which);
             final attention = queueAttentionLine(strings, item).toLowerCase();
             for (final word in _forbidden) {
-              expect(attention.contains(word), isFalse, reason: '$which');
+              expect(attention.contains(word), isFalse, reason: which);
             }
           }
         }
@@ -470,6 +470,7 @@ void main() {
           find.ancestor(of: shown, matching: find.byType(SelectionArea)),
           findsOneWidget,
         );
+        expect(SelectionContainer.maybeOf(tester.element(shown)), isNotNull);
       }
       expect(find.text('Warning · Download client warning'), findsOneWidget);
       expect(find.text('Taking longer than usual'), findsNothing);
@@ -532,6 +533,140 @@ void main() {
       expect(find.text('That copy did not download'), findsOneWidget);
       expect(find.textContaining('eligible'), findsNothing);
       expect(find.textContaining('Failed'), findsNothing);
+    });
+
+    for (final direction in TextDirection.values) {
+      testWidgets('says the same in $direction at 320 dp and 300% text', (
+        tester,
+      ) async {
+        useTextScale(tester, 3);
+        useScreen(tester, const Size(320, 3000));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ArrTheme.light(),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) =>
+                Directionality(textDirection: direction, child: child!),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    for (final item in [
+                      entry(
+                        1,
+                        'Stuck',
+                        status: QueueStatus.warning,
+                        messages: [_log],
+                      ),
+                      entry(
+                        2,
+                        'Broken',
+                        status: QueueStatus.failed,
+                        messages: [_log],
+                      ),
+                    ])
+                      QueueEntrySummary(item: item),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Taking longer than usual'), findsOneWidget);
+        expect(find.text('That copy did not download'), findsOneWidget);
+        expectTextFits(find.text('Taking longer than usual'));
+        expectTextFits(find.text('That copy did not download'));
+        final stuck = tester.getRect(find.text('Taking longer than usual'));
+        final icon = tester.getRect(find.byIcon(Icons.warning_amber_outlined));
+        expect(
+          direction == TextDirection.ltr
+              ? icon.right <= stuck.left
+              : stuck.right <= icon.left,
+          isTrue,
+        );
+      });
+    }
+  });
+
+  group('the title page download block', () {
+    Future<void> show(WidgetTester tester, List<QueueItem> items) async {
+      useScreen(tester, const Size(400, 3000));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ArrTheme.light(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  for (final item in items)
+                    QueueEntrySummary(item: item, withReasons: true),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('keeps the state in words and the first message', (
+      tester,
+    ) async {
+      await show(tester, [
+        entry(
+          1,
+          'Stuck',
+          status: QueueStatus.warning,
+          messages: ['Stuck first', 'Stuck second'],
+        ),
+        entry(
+          2,
+          'Broken',
+          status: QueueStatus.failed,
+          severity: QueueSeverity.error,
+          messages: ['Broken first', 'Broken second'],
+        ),
+        entry(
+          3,
+          'Blocked',
+          trackedState: TrackedState.importBlocked,
+          status: QueueStatus.completed,
+          severity: QueueSeverity.warning,
+          messages: ['Blocked first', 'Blocked second'],
+        ),
+      ]);
+
+      for (final text in [
+        'Warning · Download client warning',
+        'Stuck first',
+        'Error · Failed',
+        'Broken first',
+        'Warning · Import blocked',
+        'Blocked first',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      for (final text in ['Stuck second', 'Broken second', 'Blocked second']) {
+        expect(find.text(text), findsNothing, reason: text);
+      }
+      expect(find.text('Taking longer than usual'), findsNothing);
+      expect(find.text('Needs a choice from you'), findsNothing);
+      final first = tester.widget<Text>(find.text('Stuck first'));
+      expect(first.maxLines, 2);
+      expect(first.overflow, TextOverflow.ellipsis);
+    });
+
+    testWidgets('shows no message for an item that is fine', (tester) async {
+      await show(tester, [
+        entry(1, 'Fine', messages: ['Fine first']),
+      ]);
+
+      expect(find.text('Fine first'), findsNothing);
+      expect(find.text('Downloading'), findsOneWidget);
     });
   });
 

@@ -386,6 +386,43 @@ void main() {
     await home.stop(tester);
   });
 
+  testWidgets('says a calm sentence for a download that waits with trouble', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final home = await _open(
+      tester,
+      seed: (home) => home.server('Shows').queue.items = [
+        entry(
+          1,
+          'Waiting.Show',
+          status: QueueStatus.delayed,
+          severity: QueueSeverity.warning,
+          eta: null,
+          messages: ['No files found are eligible for import'],
+        ),
+        entry(
+          2,
+          'Plain.Show',
+          status: QueueStatus.delayed,
+          eta: null,
+          trackedState: TrackedState.unknown,
+        ),
+      ],
+    );
+
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^Waiting.Show, Taking longer than usual,'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('eligible'), findsNothing);
+    expect(find.textContaining('Download client warning'), findsNothing);
+    semantics.dispose();
+    await home.stop(tester);
+  });
+
   testWidgets('leads to the missing episodes and the queue', (tester) async {
     final home = await _open(
       tester,

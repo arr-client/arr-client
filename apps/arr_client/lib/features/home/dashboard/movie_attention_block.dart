@@ -90,7 +90,11 @@ class _StuckRow extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(queueHeadline(strings, item)),
+            Text(
+              queueNeedsLook(item)
+                  ? queueAttentionLine(strings, item)
+                  : queueCalmState(strings, item),
+            ),
             const SizedBox(height: 4),
             ItemStateLine(state),
           ],
