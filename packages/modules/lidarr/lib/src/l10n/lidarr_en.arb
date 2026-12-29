@@ -1191,5 +1191,14 @@
   "overviewLess": "Less",
   "@overviewLess": {
     "description": "Button that collapses a long biography."
+  },
+  "moreByArtist": "More by {artist}",
+  "@moreByArtist": {
+    "description": "Heading of the rail of the other albums of the artist of an album, at the end of the album page.",
+    "placeholders": {"artist": {"type": "String"}}
+  },
+  "moreByThisArtist": "More by this artist",
+  "@moreByThisArtist": {
+    "description": "Heading of the rail of the other albums of the artist of an album when the artist name is not known."
   }
 }

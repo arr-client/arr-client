@@ -128,6 +128,9 @@ void main() {
       'queued', (tester) async {
     _tall(tester);
     server.queue.forEach(makeHealthy);
+    server.albums.removeWhere(
+      (album) => album['artistId'] == 1 && album['id'] != 1,
+    );
     final handle = tester.ensureSemantics();
     await screens.open(tester, _route(screens, albumRef(1)));
 

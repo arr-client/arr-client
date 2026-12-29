@@ -31,12 +31,17 @@ void main() {
         await tester.scrollUntilVisible(
           find.text('Needs attention').first,
           100,
-          scrollable: find.byType(Scrollable).last,
+          scrollable: find.byType(Scrollable).first,
         );
         expect(word, findsAtLeastNWidgets(1));
         expect(find.text('Downloading', skipOffstage: false), findsNothing);
         expect(tester.takeException(), isNull);
-        await expectAccessibleThroughout(tester, bothThemes: false, pages: 80);
+        await expectAccessibleThroughout(
+          tester,
+          scrollable: find.byType(Scrollable).first,
+          bothThemes: false,
+          pages: 80,
+        );
       }
       semantics.dispose();
     });

@@ -969,5 +969,14 @@
   "overviewMore": "More",
   "@overviewMore": {"description": "Button that expands a long description of a book."},
   "overviewLess": "Less",
-  "@overviewLess": {"description": "Button that collapses a long description of a book."}
+  "@overviewLess": {"description": "Button that collapses a long description of a book."},
+  "moreByAuthor": "More by {author}",
+  "@moreByAuthor": {
+    "description": "Heading of the rail of the other books of the author of a book, on the book page.",
+    "placeholders": {"author": {"type": "String"}}
+  },
+  "moreByThisAuthor": "More by this author",
+  "@moreByThisAuthor": {
+    "description": "Heading of the rail of the other books of the author of a book when the author name is not known."
+  }
 }

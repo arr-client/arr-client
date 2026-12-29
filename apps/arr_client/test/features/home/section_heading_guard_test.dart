@@ -92,10 +92,6 @@ const _headerExceptions = <String, HeaderException>{
     headers: 1,
     why: _screenOwn,
   ),
-  'packages/modules/lidarr/lib/src/screens/album_detail.dart': (
-    headers: 1,
-    why: _screenOwn,
-  ),
   'packages/modules/lidarr/lib/src/screens/detail_parts.dart': (
     headers: 1,
     why: _screenOwn,

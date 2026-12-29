@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 
 import '../contract/support.dart';
@@ -37,7 +38,10 @@ void main() {
     expect(find.text('Downloading'), findsNothing);
     useScreenSize(tester, narrowWidth, 568);
     await tester.pumpAndSettle();
-    await expectAccessibleThroughout(tester);
+    await expectAccessibleThroughout(
+      tester,
+      scrollable: find.byType(Scrollable).first,
+    );
     handle.dispose();
   });
 
@@ -55,7 +59,10 @@ void main() {
     );
 
     expect(find.text('Needs attention'), findsWidgets);
-    await expectAccessibleThroughout(tester);
+    await expectAccessibleThroughout(
+      tester,
+      scrollable: find.byType(Scrollable).first,
+    );
     handle.dispose();
   });
 }
