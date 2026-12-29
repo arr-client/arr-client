@@ -37,6 +37,10 @@ const _notAnythingToRequest = <String, ({int cards, String why})>{
     cards: 1,
     why: 'a title already downloading, nothing left to request',
   ),
+  'apps/arr_client/lib/features/home/new_since_rail.dart': (
+    cards: 1,
+    why: 'a title that just arrived in the library, nothing left to request',
+  ),
   'apps/arr_client/lib/features/discover/music_more_rail.dart': (
     cards: 1,
     why: 'a music lookup result, not a Seerr title',
