@@ -240,7 +240,7 @@ Future<HomeHarness> _open(
   WidgetTester tester,
   _Svc svc, {
   Size size = const Size(400, 4200),
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
   bool artwork = true,
   ArtworkSpy? spy,
@@ -336,6 +336,15 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
     scrollable: find.byType(Scrollable).first,
   );
   await tester.pump();
+}
+
+Future<void> _scrollFromTop(WidgetTester tester, Finder finder) async {
+  tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position
+      .jumpTo(0);
+  await tester.pump();
+  await _scrollTo(tester, finder);
 }
 
 void main() {
@@ -1042,11 +1051,11 @@ void main() {
         }
         tester.platformDispatcher.textScaleFactorTestValue = 3;
         await tester.pump();
-        await _scrollTo(tester, _heading('Coming this week'));
+        await _scrollFromTop(tester, _heading('Coming this week'));
         expectTextFits(_heading('Coming this week'));
-        await _scrollTo(tester, _heading('Recently added'));
+        await _scrollFromTop(tester, _heading('Recently added'));
         expectTextFits(_heading('Recently added'));
-        await _scrollTo(tester, _heading('From your library'));
+        await _scrollFromTop(tester, _heading('From your library'));
         expectTextFits(_heading('From your library'));
         await expectAccessibleThroughout(tester, bothThemes: false);
         semantics.dispose();

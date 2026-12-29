@@ -41,7 +41,7 @@ Future<HomeHarness> openDiscover(
   WidgetTester tester, {
   required BookShelfLibrary Function(String instanceId) library,
   Size size = const Size(400, 3600),
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
   bool artwork = true,
   ArtworkSpy? spy,

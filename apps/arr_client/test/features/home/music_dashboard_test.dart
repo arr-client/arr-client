@@ -28,7 +28,7 @@ const _long = 'Long Named Band - Big Album Title Here';
 Future<HomeHarness> _open(
   WidgetTester tester, {
   Size size = const Size(400, 3600),
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
   bool settled = true,
   Completer<void>? hold,

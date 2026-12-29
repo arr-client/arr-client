@@ -21,7 +21,7 @@ const _offers = {
 Future<HomeHarness> _open(
   WidgetTester tester, {
   Size size = const Size(400, 3000),
-  double textScale = 1,
+  double? textScale,
   List<String> names = const ['Shows'],
   String open = 'Shows',
   void Function(HomeHarness home)? seed,
