@@ -125,6 +125,24 @@ Finder _strip() => find.byType(DayPosterStrip);
 
 Finder _allPosters() => find.byType(MonthPoster);
 
+int _sidewaysScrollers(WidgetTester tester) {
+  var found = 0;
+  bool visit(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    if (data.hasAction(SemanticsAction.scrollLeft) ||
+        data.hasAction(SemanticsAction.scrollRight)) {
+      found++;
+    }
+    node.visitChildren(visit);
+    return true;
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return found;
+}
+
 const _busy = 'Thursday, November 26, 2026, Today, ';
 
 void main() {
@@ -244,7 +262,7 @@ void main() {
         },
       );
 
-      expect(find.bySemanticsLabel(RegExp(r'^\+2$')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp(r'\+2')), findsNothing);
       expect(find.bySemanticsLabel(RegExp('Film 27')), findsNothing);
       final today = find.bySemanticsLabel('${_busy}2 releases, 2 missing');
       final tomorrow = find.bySemanticsLabel(
@@ -865,7 +883,7 @@ void main() {
         seed: (calendar) => _seed(
           calendar,
           26,
-          3,
+          9,
           pictures: false,
           mediaKind: MediaKind.episode,
         ),
@@ -873,13 +891,19 @@ void main() {
 
       expect(_strip(), findsOneWidget);
       final strip = tester.getRect(_strip());
-      final texts = find.descendant(of: _strip(), matching: find.byType(Text));
-      expect(texts, findsWidgets);
-      for (final element in texts.evaluate()) {
-        final data = (element.widget as Text).data ?? '';
-        expect(find.bySemanticsLabel(data), findsNothing, reason: data);
-      }
       expect(strip.height, greaterThan(0));
+      final scroll = find.descendant(
+        of: _strip(),
+        matching: find.byType(Scrollable),
+      );
+      expect(scroll, findsOneWidget);
+      final state = tester.state<ScrollableState>(scroll);
+      expect(state.position.maxScrollExtent, greaterThan(0));
+      final withStrip = _sidewaysScrollers(tester);
+      await tester.tap(_cell(28));
+      await tester.pumpAndSettle();
+      expect(_strip(), findsNothing);
+      expect(withStrip, _sidewaysScrollers(tester));
       semantics.dispose();
       await _finish(tester, calendar);
     });
