@@ -67,6 +67,7 @@ final class DiscoverState {
     required this.query,
     required this.listing,
     this.items,
+    this.people = const [],
     this.page = 0,
     this.hasMore = false,
     this.fetchedAt,
@@ -87,6 +88,8 @@ final class DiscoverState {
   final Object listing;
 
   final List<DiscoveryTitle>? items;
+
+  final List<PersonHit> people;
 
   final int page;
 
@@ -136,6 +139,7 @@ final class DiscoverState {
 
   DiscoverState _with({
     List<DiscoveryTitle>? items,
+    List<PersonHit>? people,
     int? page,
     bool? hasMore,
     DateTime? fetchedAt,
@@ -153,6 +157,7 @@ final class DiscoverState {
     query: query,
     listing: listing,
     items: items ?? this.items,
+    people: people ?? this.people,
     page: page ?? this.page,
     hasMore: hasMore ?? this.hasMore,
     fetchedAt: fetchedAt ?? this.fetchedAt,
@@ -329,9 +334,10 @@ final class DiscoverController extends Notifier<DiscoverState> {
     };
     state = switch (answer) {
       Ok(:final value) => state._with(
-        items: List.unmodifiable(value.items),
-        page: value.page,
-        hasMore: value.hasMore,
+        items: List.unmodifiable(value.titles.items),
+        page: value.titles.page,
+        hasMore: value.titles.hasMore,
+        people: List.unmodifiable(value.people),
         fetchedAt: DateTime.now(),
         reads: _dropReads(),
         rules: known,
@@ -375,11 +381,11 @@ final class DiscoverController extends Notifier<DiscoverState> {
         state = state._with(
           items: List.unmodifiable([
             ...items,
-            for (final title in value.items)
+            for (final title in value.titles.items)
               if (seen.add(_refOf(title))) title,
           ]),
-          page: value.page,
-          hasMore: value.hasMore,
+          page: value.titles.page,
+          hasMore: value.titles.hasMore,
           failure: state.failure,
         );
         unawaited(_nameGenres());
@@ -470,20 +476,35 @@ final class DiscoverController extends Notifier<DiscoverState> {
     });
   }
 
-  ServiceResult<ResultPage<DiscoveryTitle>> _read(int page) {
+  ServiceResult<DiscoverySearch> _read(int page) {
     final (:category, :term, :mediaType, :facet) = state.query;
     return source.guard(
       () => switch ((term, mediaType, facet)) {
-        ('', final type?, final chosen?) => source.discovery.browse(
-          type,
-          chosen,
-          page: page,
+        ('', final type?, final chosen?) => _titlesOnly(
+          source.discovery.browse(type, chosen, page: page),
         ),
-        ('', _, _) => source.discovery.discover(category, page: page),
-        _ => source.discovery.search(term, page: page),
+        ('', _, _) => _titlesOnly(
+          source.discovery.discover(category, page: page),
+        ),
+        _ => _search(term, page),
       },
     );
   }
+
+  ServiceResult<DiscoverySearch> _search(String term, int page) {
+    final discovery = source.discovery;
+    if ((discovery as Object) case final PeopleSearch people) {
+      return people.searchWithPeople(term, page: page);
+    }
+    return _titlesOnly(discovery.search(term, page: page));
+  }
+
+  ServiceResult<DiscoverySearch> _titlesOnly(
+    ServiceResult<ResultPage<DiscoveryTitle>> read,
+  ) async => switch (await read) {
+    Err(:final error) => Err(error),
+    Ok(:final value) => Ok(DiscoverySearch(titles: value)),
+  };
 
   static DiscoveryRef _refOf(DiscoveryTitle title) =>
       DiscoveryRef(mediaType: title.mediaType, tmdbId: title.tmdbId);

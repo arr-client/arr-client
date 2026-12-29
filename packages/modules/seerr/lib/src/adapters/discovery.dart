@@ -5,6 +5,7 @@ import '../routes.dart';
 import 'extras.dart';
 import 'facts.dart';
 import 'records.dart';
+import 'search_people.dart';
 import 'server.dart';
 import 'standing.dart';
 
@@ -14,7 +15,7 @@ String _day(DateTime date) =>
     '${date.day.toString().padLeft(2, '0')}';
 
 final class SeerrDiscoveryAdapter
-    implements DiscoveryProvider, RankedDiscovery, TitleCast {
+    implements DiscoveryProvider, RankedDiscovery, TitleCast, PeopleSearch {
   SeerrDiscoveryAdapter(InstanceContext context)
     : _api = SeerrApi(context),
       _server = SeerrServer.of(context.instance.lastProbe),
@@ -243,17 +244,54 @@ final class SeerrDiscoveryAdapter
     int page, {
     Map<String, List<String>> query = const {},
     DiscoveryMediaType? fallback,
+  }) async => switch (await _pageWithPeople(
+    path,
+    page,
+    query: query,
+    fallback: fallback,
+  )) {
+    Err(:final error) => Err(error),
+    Ok(:final value) => Ok(value.titles),
+  };
+
+  @override
+  ServiceResult<DiscoverySearch> searchWithPeople(
+    String term, {
+    int page = 1,
+  }) async {
+    if (term.trim().isEmpty) return const Err(Validation([]));
+    return _pageWithPeople(
+      'search',
+      page,
+      query: {
+        'query': [term],
+      },
+    );
+  }
+
+  ServiceResult<DiscoverySearch> _pageWithPeople(
+    String path,
+    int page, {
+    Map<String, List<String>> query = const {},
+    DiscoveryMediaType? fallback,
   }) async {
     final answer = await readRecord(
       _api,
       path,
-      (object) => (
-        results: [
-          for (final result in asObjects(object['results']))
-            if (_typeOf(result, fallback) != null) result,
-        ],
-        hasMore: page < requireInt(object, 'totalPages'),
-      ),
+      (object) {
+        final all = asObjects(object['results']);
+        return (
+          results: [
+            for (final result in all)
+              if (_typeOf(result, fallback) != null) result,
+          ],
+          people: [
+            for (final result in all)
+              if (isPerson(result)) result,
+          ],
+          hasMore: page < requireInt(object, 'totalPages'),
+        );
+      },
       query: {
         ...query,
         'page': ['$page'],
@@ -263,20 +301,31 @@ final class SeerrDiscoveryAdapter
       case Err(:final error):
         return Err(error);
       case Ok(:final value):
-        final cacheImages = await _cacheImages(value.results, backdrop: true);
+        final cacheImages = await _cacheImages([
+          ...value.results,
+          ...value.people,
+        ], backdrop: true);
         return reading(
-          () => ResultPage(
-            items: [
-              for (final result in value.results)
-                discoveryTitle(
-                  result,
-                  _typeOf(result, fallback)!,
-                  server: _server,
-                  cacheImages: cacheImages,
-                ),
-            ],
-            page: page,
-            hasMore: value.hasMore,
+          () => DiscoverySearch(
+            titles: ResultPage(
+              items: [
+                for (final result in value.results)
+                  discoveryTitle(
+                    result,
+                    _typeOf(result, fallback)!,
+                    server: _server,
+                    cacheImages: cacheImages,
+                  ),
+              ],
+              page: page,
+              hasMore: value.hasMore,
+            ),
+            people: searchPeople(
+              value.people,
+              instanceId: _instanceId,
+              server: _server,
+              cacheImages: cacheImages,
+            ),
           ),
         );
     }
@@ -437,6 +486,7 @@ final class SeerrDiscoveryAdapter
     if (titles.every(
       (title) =>
           title['posterPath'] == null &&
+          title['profilePath'] is! String &&
           (!backdrop || title['backdropPath'] == null) &&
           (!people || !anyPhotoPath(title)),
     )) {

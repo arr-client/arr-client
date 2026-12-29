@@ -346,7 +346,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 onPressed: () => _browse(DiscoveryCategory.trending),
               );
         if (term.isNotEmpty) {
-          return EmptyState(
+          final none = EmptyState(
             icon: Icons.search_off,
             message: strings.searchNoneFor(term),
             actions: [
@@ -359,6 +359,15 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 },
               ),
               ?browse,
+            ],
+          );
+          final people = _peopleRail(context, state);
+          if (people == null) return none;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              people,
+              Expanded(child: none),
             ],
           );
         }
@@ -374,24 +383,32 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         builder: (context, constraints) {
           final titles = state.shown!;
           if (grid) return _grid(context, state, titles, constraints);
+          final people = _peopleRail(context, state);
+          final lead = people == null ? 0 : 1;
           return ListView.builder(
             controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(
-              horizontal: screenMargin(constraints.maxWidth),
-              vertical: 8,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            itemCount: titles.length + (state.hasMore ? 1 : 0),
-            itemBuilder: (context, index) => index == titles.length
-                ? _more(context, state)
-                : _TitleRow(
-                    scope: _scope,
-                    title: titles[index],
-                    read: state.reads[_refOf(titles[index])],
-                    genres: state.genres[titles[index].mediaType],
-                    upcoming: state.upcoming,
-                  ),
+            itemCount: lead + titles.length + (state.hasMore ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (people != null && index == 0) return people;
+              final at = index - lead;
+              return Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenMargin(constraints.maxWidth),
+                ),
+                child: at == titles.length
+                    ? _more(context, state)
+                    : _TitleRow(
+                        scope: _scope,
+                        title: titles[at],
+                        read: state.reads[_refOf(titles[at])],
+                        genres: state.genres[titles[at].mediaType],
+                        upcoming: state.upcoming,
+                      ),
+              );
+            },
           );
         },
       ),
@@ -440,6 +457,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
+        if (_peopleRail(context, state) case final people?)
+          SliverToBoxAdapter(child: people),
         SliverPadding(
           padding: EdgeInsets.fromLTRB(margin, 8, margin, 8),
           sliver: SliverGrid.builder(
@@ -479,6 +498,28 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         ),
         if (state.hasMore) SliverToBoxAdapter(child: _more(context, state)),
       ],
+    );
+  }
+
+  Widget? _peopleRail(BuildContext context, DiscoverState state) {
+    if (state.people.isEmpty) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 16),
+      child: PeopleRail(
+        faces: [
+          for (final person in state.people)
+            PersonFace(
+              name: person.name,
+              knownFor: person.knownFor,
+              photo: person.photo,
+              artwork: widget.source.artwork,
+              onOpen: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                unawaited(context.push<void>(person.route.location));
+              },
+            ),
+        ],
+      ),
     );
   }
 

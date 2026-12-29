@@ -48,6 +48,7 @@ export 'src/widgets/monitor_toggle.dart';
 export 'src/widgets/new_items_fact.dart';
 export 'src/widgets/new_marker.dart';
 export 'src/widgets/open_web_page.dart';
+export 'src/widgets/people_rail.dart';
 export 'src/widgets/poster_card.dart';
 export 'src/widgets/poster_rail.dart';
 export 'src/widgets/progress_message.dart';

@@ -35,6 +35,10 @@ class Server {
 
   var trending = <DiscoveryTitle>[];
 
+  var searchesPeople = false;
+
+  var people = <PersonHit>[];
+
   ServiceFailure? trendingFailure;
 
   List<String> get terms => [for (final question in asked) question.term];
@@ -152,6 +156,21 @@ class _Discovery implements DiscoveryProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _PeopleDiscovery extends _Discovery implements PeopleSearch {
+  _PeopleDiscovery(super.server, super.instanceId);
+
+  @override
+  ServiceResult<DiscoverySearch> searchWithPeople(
+    String term, {
+    int page = 1,
+  }) async => switch (await search(term, page: page)) {
+    Ok(:final value) => Ok(
+      DiscoverySearch(titles: value, people: server.people),
+    ),
+    Err(:final error) => Err(error),
+  };
+}
+
 class SearchModule extends FakeModule {
   SearchModule(
     super.id,
@@ -185,7 +204,10 @@ class SearchModule extends FakeModule {
         explained
             ? _ExplainedLookup(server, itemKinds ?? {itemKind})
             : _Lookup(server, itemKinds ?? {itemKind}),
-      const (DiscoveryProvider) => _Discovery(server, context.instance.id),
+      const (DiscoveryProvider) =>
+        server.searchesPeople
+            ? _PeopleDiscovery(server, context.instance.id)
+            : _Discovery(server, context.instance.id),
       const (LibraryProvider) => libraries[context.instance.name],
       _ => null,
     };

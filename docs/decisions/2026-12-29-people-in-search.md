@@ -1,0 +1,20 @@
+---
+date: 2026-12-29
+title: "Searching a name finds actors and directors as a row of faces that opens their page"
+---
+
+Issue #1000: a search for a name now shows the people the server found, as a People rail above the titles, in the global Search and in the Seerr Discover search box. A face opens the person page that already existed.
+
+- **One request.** The Seerr `search` answer already holds people mixed with the titles; the app used to drop them. The Seerr adapter now reads the same answer once and returns the titles and the people together. The only other request is the existing `settings/public` read that decides whether photos come through the server's image cache, which a search with posters already made; a search that holds only people makes it too, so the photo can be built.
+- **Relaxed: no `searchPeople(term)` method.** A second method would have asked the server a second time. The capability is `PeopleSearch.searchWithPeople(term, page)`, which returns a `DiscoverySearch` (the titles page and the people). `DiscoveryProvider` is unchanged, so a service that cannot find people (and every existing fake) works as before; the app calls `searchWithPeople` when the provider offers it and `search` otherwise.
+- **What a person is.** An id, a name, a photo, one known-for title and the route of the person page. A result is a person when `mediaType` is `person`. A person without a usable name or id is left out, a repeated id is shown once, the order is the server's, and a person the server marks `adult` is left out. The known-for title is the first entry of `knownFor` that has a title (movie) or a name (series).
+- **Where it shows.** In the global Search it is above the filter chips on the Movies tab, which is the first poster tab; if there is no Movies tab it is on Series. In the Discover search box it is above the results, on the list, on the poster wall, and beside the "nothing found" message when only people matched. It is not shown while the search is still being answered, when it failed, or when no person matched. No heading is drawn then. A search on another page of results does not repeat it.
+- **At most ten.** The rail holds ten faces. There is no See all: the issue asked for ten, and there is no page to see all of them on.
+- **Relaxed: Known for.** The line under a name reads "Known for The Matrix", as the issue shows it. A screen reader hears "Ana Lee, known for The Matrix, 1 of 2" and "Ana Lee, 2 of 2" when there is no title.
+- **Large text.** From text 150% the rail becomes rows: a 56 dp photo, the name and the known-for title, each row at least 48 dp tall and the full width. A rail of 104 dp cards cannot hold "Known for" and a title at 150% and above without cutting them. Below 150% it is a rail of round photos, as the cast rail on a title page.
+- **Tap target.** A face is at least 48 dp each way, pinned in the widget (`PersonFaceCard.minTarget`).
+- **Photos.** The same artwork loader as the cast rail; with third-party artwork off no picture is built or asked for and the face shows initials.
+- **No Hero.** A face does not fly into the person page, so it shares no Hero tag with the poster flights of #927 and #998.
+- **Recorded answers.** The Jellyseerr 2.7.3 recording of `search` holds three people (one with a photo and two without; two are known for a series and one for a movie) and the contract tests read it. The Seerr 3.5.2 recording of `search` holds none, so Seerr 3.5.2 people are not recorded: the 3.5.2 test only shows that its titles are unchanged. The adult, nameless, repeated and twelve-person cases are copies of the recorded people with one field changed in the test; no fixture was written by hand.
+- **Not done.** Searching people in Lidarr or Readarr, following people and filtering the library by person are out of scope as the issue says. Nothing was run on a device; the release check is unticked. Right-to-left is tested on the widget and on the Discover page, not on the global Search screen.
+- **Existing tests.** The Search screen test's fake discovery service gained an opt-in `searchesPeople` flag and a people list; no assertion of an existing test changed.
