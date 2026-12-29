@@ -106,14 +106,14 @@ Future<void> searchWanted(
 Future<void> searchAllWanted(
   BuildContext context,
   WidgetRef ref,
-  ActiveInstance instance,
+  List<ActiveInstance> instances,
   WantedKind kind, {
   required void Function(String instanceId) onRefresh,
   WantedQuery query = const WantedQuery(),
+  List<String> leftOut = const [],
 }) async {
   final strings = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final name = instance.instance.name;
   void say(String message) {
     if (messenger.mounted) {
       messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -122,47 +122,55 @@ Future<void> searchAllWanted(
 
   final removals = _Removals(ref.read(appServicesProvider));
   try {
-    final result = await showDialog<Result<WantedPages, ServiceFailure>>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) =>
-          _ReadingAll(instance: instance, kind: kind, query: query),
-    );
-    if (!instance.isCurrent) return say(strings.releaseServiceChanged(name));
-    if (!context.mounted) return;
-    final List<LibraryItem> items;
-    switch (result) {
-      case null:
-        return;
-      case Err(:final error):
-        return say(
-          strings.wantedReadAllFailed(name, failureMessage(context, error)),
-        );
-      case Ok(:final value):
-        items = removals.left(searchable(instance, value.items));
+    final batches = <SearchBatch>[];
+    for (final instance in instances) {
+      final name = instance.instance.name;
+      final result = await showDialog<Result<WantedPages, ServiceFailure>>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) =>
+            _ReadingAll(instance: instance, kind: kind, query: query),
+      );
+      if (!instance.isCurrent) {
+        return say(strings.releaseServiceChanged(name));
+      }
+      if (!context.mounted) return;
+      switch (result) {
+        case null:
+          return;
+        case Err(:final error):
+          return say(
+            strings.wantedReadAllFailed(name, failureMessage(context, error)),
+          );
+        case Ok(:final value):
+          final items = removals.left(searchable(instance, value.items));
+          if (items.isEmpty) {
+            onRefresh(instance.instance.id);
+            say(strings.wantedNothingToSearch(name));
+          } else {
+            batches.add((instance: instance, items: items));
+          }
+      }
     }
-    if (items.isEmpty) {
-      onRefresh(instance.instance.id);
-      return say(strings.wantedNothingToSearch(name));
-    }
+    if (batches.isEmpty) return;
+    final items = [for (final batch in batches) ...batch.items];
     final confirmed = await showConfirmDialog(
       context,
       title: switch (kind) {
         WantedKind.missing => strings.wantedSearchAllMissingTitle,
         WantedKind.cutoffUnmet => strings.wantedSearchAllCutoffTitle,
       },
-      target: strings.wantedItemsOn(items.length, name),
+      target: [
+        for (final (:instance, items: own) in batches)
+          strings.wantedItemsOn(own.length, instance.instance.name),
+        for (final name in leftOut) strings.wantedLeftOut(name),
+      ].join('\n'),
       consequence: _consequence(strings, items),
       confirmLabel: strings.wantedSearchConfirm(items.length),
       destructive: false,
     );
     if (!confirmed || !context.mounted) return;
-    await _send(
-      context,
-      ref,
-      removals.without([(instance: instance, items: items)]),
-      onRefresh,
-    );
+    await _send(context, ref, removals.without(batches), onRefresh);
   } finally {
     removals.close();
   }

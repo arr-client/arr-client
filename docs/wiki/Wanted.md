@@ -1,17 +1,23 @@
 # Wanted
 
 **More**, **Wanted**, or **Missing episodes** on the page of a Sonarr, lists what the services are
-looking for: the episodes Sonarr wants and the movies Radarr wants. It has two tabs: **Missing**
-(monitored items that have no file) and **Cutoff unmet** (items whose file is below the quality
-profile's cutoff). Each service answers on its own: if one
+looking for: the episodes Sonarr wants and the movies Radarr wants. It has two tabs: **Not here yet**
+(monitored items that have no file) and **Could look better** (items whose file is below the quality
+profile's cutoff). Items show as a wall of posters, two or more to a row by the width of the screen,
+each with a state chip (an icon and a word such as Missing) and one line with the episode number and
+the date it aired, or the date of the release. Press and hold a poster for **More actions**: look for
+it, monitor or unmonitor it, or start a selection. The one filled button of the page is **Look for these**.
+The three dots at the top of the list open a sheet with **Select**, **Show as a list** (or **Show as
+posters**), the sort and the filter. The list is the same rows as before; the choice is not kept
+when you leave the page. Each service answers on its own: if one
 cannot be read it says so and offers **Retry**, and the others stay. **Show more** reads the next
 part of a long list.
 
 Under each service's name a coloured chip with an icon says how many are missing ("412 episodes missing", "7
-movies missing") or, on the second tab, how many are below cutoff, as the server counts them with the
+movies missing") or, on the second tab, how many could look better, as the server counts them with the
 filter in force. Beside **Show more** the list says "Showing 20 of 412", and the button is read with how
-many remain. Each tab carries the number, the sum of the services ("Missing 412"), and a screen reader
-reads "Missing, 412". While a list is read again or after a read failed the number says "as last read"
+many remain. Each tab carries the number, the sum of the services ("Not here yet 412"), and a screen reader
+reads "Not here yet, 412". While a list is read again or after a read failed the number says "as last read"
 and the notice above the list gives its age. A service that gave no total
 shows no number rather than 0. Refreshing, searching or changing monitoring reads both tabs again, so
 the number on the other tab is not left behind. After an item leaves the library and the list cannot
@@ -54,9 +60,9 @@ The choices are kept for the profile. Other services keep their own order and ha
 
 ## Search and monitor several
 
-Press and hold a row to start a selection, then tick more rows (or use **Select**). The bar offers:
+Press and hold a row or poster to start a selection, then tick more (or use **Select** in the three dots sheet). The bar offers:
 
-- **Search selected**: asks first how many items it will search and on which service. The indexers are
+- **Look for these**: asks first how many items it will search and on which service. The indexers are
   searched for each item and downloads may start. The question says how many of them are not
   released yet and how many are already downloading.
 - **Monitor selected** (on the Unmonitored filter) or **Unmonitor selected** (on Monitored), Sonarr,
@@ -67,7 +73,7 @@ Press and hold a row to start a selection, then tick more rows (or use **Select*
   were not sent, including those of a service that was changed meanwhile, stay selected; the others
   leave the selection.
 
-**Search all** is a button in the header of each service, shown when nothing is selected. It searches every item of that service, after it has read the whole list (with the sort and filter in use). It asks first, saying how many items it will search and that the indexers are searched for each item and downloads may start, with how many are not released yet and how many are already downloading. The warning about the limits of your indexers is on the **Search all missing** server command, see [The Sonarr page](The-Sonarr-page).
+**Look for these**, with nothing selected, searches every item of every service on the tab, after it has read each whole list (with the sort and filter in use). It asks once, naming how many items it will search on each service and that the indexers are searched for each item and downloads may start, with how many are not released yet and how many are already downloading. While a search is on its way to a service the button is off. The warning about the limits of your indexers is on the **Search all missing** server command, see [The Sonarr page](The-Sonarr-page).
 
 If the connection breaks while a search is sent, the app says the search may or may not have
 started and does not send it again by itself. Check the queue first.

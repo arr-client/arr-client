@@ -172,8 +172,9 @@ DateTime? _known(DateTime? date) =>
   AppLocalizations strings,
   Movie movie,
   WantedSort sort,
-  DateTime now,
-) {
+  DateTime now, {
+  bool bare = false,
+}) {
   final dates = [
     (
       WantedSort.digitalRelease,
@@ -202,11 +203,11 @@ DateTime? _known(DateTime? date) =>
   final spoken = formatDay(context, date);
   return upcoming
       ? (
-          strings.wantedReleaseUpcoming(word, compact),
+          bare ? compact : strings.wantedReleaseUpcoming(word, compact),
           strings.wantedReleaseUpcoming(word, spoken),
         )
       : (
-          strings.wantedRelease(word, compact),
+          bare ? compact : strings.wantedRelease(word, compact),
           strings.wantedRelease(word, spoken),
         );
 }
@@ -215,8 +216,9 @@ DateTime? _known(DateTime? date) =>
   BuildContext context,
   AppLocalizations strings,
   DateTime? releaseDate,
-  DateTime now,
-) {
+  DateTime now, {
+  bool bare = false,
+}) {
   final released = _known(releaseDate);
   if (released == null) return null;
   final date = DateTime(released.year, released.month, released.day);
@@ -226,16 +228,52 @@ DateTime? _known(DateTime? date) =>
   final spoken = formatDay(context, date);
   return upcoming
       ? (
-          strings.wantedReleaseUpcoming(word, compact),
+          bare ? compact : strings.wantedReleaseUpcoming(word, compact),
           strings.wantedReleaseUpcoming(word, spoken),
         )
       : (
-          strings.wantedRelease(word, compact),
+          bare ? compact : strings.wantedRelease(word, compact),
           strings.wantedRelease(word, spoken),
         );
 }
 
 (String, String) _same(String text) => (text, text);
+
+(String, String)? wantedWhen(
+  BuildContext context,
+  AppLocalizations strings,
+  LibraryItem item,
+  WantedSort sort,
+  DateTime now,
+) => switch (item) {
+  Episode(:final airDateUtc?, :final seriesType, :final airDay)
+      when seriesType != SeriesType.daily || airDay == null =>
+    (
+      formatCompactWhen(context, airDateUtc, now: now, withTime: false),
+      strings.wantedAired(formatDay(context, airDateUtc)),
+    ),
+  Movie() => _release(context, strings, item, sort, now, bare: true),
+  Album(:final releaseDate) || Book(:final releaseDate) => _worksRelease(
+    context,
+    strings,
+    releaseDate,
+    now,
+    bare: true,
+  ),
+  _ => null,
+};
+
+String wantedCardTitle(AppLocalizations strings, LibraryItem item) =>
+    _title(strings, item);
+
+String? wantedCardNumber(
+  BuildContext context,
+  AppLocalizations strings,
+  LibraryItem item,
+) => switch (item) {
+  Episode() => _number(context, strings, item),
+  _ => item.parentTitle,
+};
 
 class _Details extends StatelessWidget {
   const _Details({

@@ -20,7 +20,9 @@ Finder _sort(String order) => find.text('Sort: $order');
 Finder _filter(String shown) => find.text('Filter: $shown');
 
 Future<void> _choose(WidgetTester tester, Finder button, String option) async {
-  await tester.tap(button);
+  await openOptions(tester);
+  expect(button, findsOneWidget);
+  await tester.ensureVisible(find.text(option).last);
   await tester.pumpAndSettle();
   await tester.tap(find.text(option).last);
   await tester.pumpAndSettle();
@@ -54,8 +56,7 @@ Future<WantedHarness> _withThree(
     ],
   ];
   await wanted.pump(tester);
-  await tester.tap(find.text('Select'));
-  await tester.pump();
+  await startSelecting(tester);
   return wanted;
 }
 
@@ -69,14 +70,12 @@ void main() {
         ];
       await wanted.pump(tester);
 
+      await openOptions(tester);
       expect(_sort('Title, A to Z'), findsOneWidget);
       expect(_filter('Monitored'), findsOneWidget);
       expect(server.queries, [
         const WantedQuery(sort: WantedSort.title, ascending: true),
       ]);
-
-      await tester.tap(_sort('Title, A to Z'));
-      await tester.pumpAndSettle();
       for (final shown in [
         'Title, A to Z',
         'Title, Z to A',
@@ -118,7 +117,7 @@ void main() {
 
         await _choose(tester, _sort('Title, A to Z'), name);
 
-        expect(_sort(name), findsOneWidget);
+        await expectInOptions(tester, _sort(name), findsOneWidget);
         expect(
           server.queries.last,
           WantedQuery(sort: sort, ascending: ascending),
@@ -145,7 +144,7 @@ void main() {
         _sort('Title, A to Z'),
         'Digital release, newest first',
       );
-      await tester.tap(find.text('Cutoff unmet'));
+      await tester.tap(find.text('Could look better'));
       await tester.pumpAndSettle();
 
       expect(server.queries.length, before + 1);
@@ -170,8 +169,7 @@ void main() {
       ];
       await wanted.pump(tester);
 
-      await tester.tap(_sort('Title, A to Z'));
-      await tester.pumpAndSettle();
+      await openOptions(tester);
 
       expect(find.text('Added, newest first'), findsWidgets);
       expect(find.text('Added, oldest first'), findsWidgets);
@@ -194,7 +192,7 @@ void main() {
       );
       await wanted.pump(tester);
 
-      expect(_sort('Title, A to Z'), findsOneWidget);
+      await expectInOptions(tester, _sort('Title, A to Z'), findsOneWidget);
       expect(
         server.queries,
         everyElement(
@@ -213,9 +211,8 @@ void main() {
         ];
       await wanted.pump(tester);
 
+      await openOptions(tester);
       expect(_sort('Air date, newest first'), findsOneWidget);
-      await tester.tap(_sort('Air date, newest first'));
-      await tester.pumpAndSettle();
       expect(find.text('Series, A to Z'), findsWidgets);
       expect(find.text('Title, A to Z'), findsNothing);
       expect(find.text('In cinemas, newest first'), findsNothing);
@@ -236,8 +233,7 @@ void main() {
         ];
       await wanted.pump(tester);
 
-      await tester.tap(find.textContaining('Sort:'));
-      await tester.pumpAndSettle();
+      await openOptions(tester);
 
       expect(find.text('Title, A to Z'), findsWidgets);
       expect(find.text('Air date, newest first'), findsWidgets);
@@ -416,8 +412,7 @@ void main() {
       await wanted.pump(tester);
       await _choose(tester, _filter('Monitored'), 'Unmonitored');
       expect(server.queries.last.monitored, isFalse);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('Seven'));
       await tester.pump();
       expect(find.text('Unmonitor selected'), findsNothing);
@@ -537,8 +532,7 @@ void main() {
           [wanted.episode('Shows', 6, title: 'Six')],
         ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('One'));
       await tester.pump();
       await tester.tap(find.text('S01E06 · Six'));
@@ -574,8 +568,7 @@ void main() {
           [wanted.episode('Shows', 6, title: 'Six')],
         ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('One'));
       await tester.pump();
       await tester.tap(find.text('S01E06 · Six'));
@@ -609,8 +602,7 @@ void main() {
           [wanted.episode('Shows', 6, title: 'Six')],
         ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       await tester.tap(find.text('One'));
       await tester.pump();
       await tester.tap(find.text('S01E06 · Six'));
@@ -652,29 +644,29 @@ void main() {
         expect(tester.takeException(), isNull);
         await expectAccessibleThroughout(tester);
 
-        await tester.tap(find.textContaining('Sort:'));
-        await tester.pumpAndSettle();
+        await openOptions(tester);
         expect(tester.takeException(), isNull);
         await expectAccessible(tester);
         await tester.tapAt(const Offset(2, 2));
         await tester.pumpAndSettle();
 
-        await tester.ensureVisible(find.text('Select'));
-        await tester.tap(find.text('Select'));
-        await tester.pumpAndSettle();
+        await startSelecting(tester);
         await tester.scrollUntilVisible(
           find.text('Film 2'),
           200,
           scrollable: find
               .descendant(
-                of: find.byType(ListView),
+                of: find.byType(CustomScrollView),
                 matching: find.byType(Scrollable),
               )
               .last,
         );
         await tester.tap(find.text('Film 2'));
         await tester.pumpAndSettle();
-        await tester.drag(find.byType(ListView).last, const Offset(0, 2000));
+        await tester.drag(
+          find.byType(CustomScrollView).last,
+          const Offset(0, 2000),
+        );
         await tester.pumpAndSettle();
         expect(find.text('Unmonitor selected'), findsOneWidget);
         await expectAccessibleThroughout(tester);

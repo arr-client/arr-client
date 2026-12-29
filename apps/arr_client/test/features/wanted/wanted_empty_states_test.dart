@@ -34,9 +34,9 @@ const _tabs = [
   ),
   _Tab(
     'cutoff unmet',
-    'Cutoff unmet',
-    'Nothing is below its cutoff.',
-    'Nothing was below its cutoff when this was last read.',
+    'Could look better',
+    'Nothing could look better.',
+    'Nothing could look better when this was last read.',
   ),
 ];
 
