@@ -372,6 +372,30 @@ void main() {
       }
     });
 
+    testWidgets('does not wait for the series of a book that has no series', (
+      tester,
+    ) async {
+      _screen(tester, 400);
+      byId(server.books, 19)['seriesTitle'] = null;
+      server.holdSeries = Completer<void>();
+      await screens.open(
+        tester,
+        screens.harness.library.detailRoute(bookRef(19)),
+        settle: false,
+      );
+      for (var step = 0; step < 4; step++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      expect(find.byKey(_rail), findsOneWidget);
+      expect(tester.widget<PosterRail>(find.byKey(_rail)).itemCount, 8);
+      server.holdSeries!.complete();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('waits for the series of a named series before it shows', (
       tester,
     ) async {
@@ -525,6 +549,30 @@ void main() {
         findsOneWidget,
       );
       expect(tester.widget<BookScreen>(find.byType(BookScreen).last).bookId, 9);
+    });
+
+    testWidgets('a cover is at least 48 dp in both directions and opens from '
+        'one dp inside each corner', (tester) async {
+      _screen(tester, 400);
+      await open(tester);
+
+      final rect = tester.getRect(_card(9));
+      expect(rect.width, greaterThanOrEqualTo(48));
+      expect(rect.height, greaterThanOrEqualTo(48));
+      for (final point in [
+        rect.topLeft + const Offset(1, 1),
+        rect.bottomRight - const Offset(1, 1),
+      ]) {
+        await tester.tapAt(point);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<BookScreen>(find.byType(BookScreen).last).bookId,
+          9,
+          reason: 'tap at $point',
+        );
+        await screens.back(tester);
+        await scrollTo(tester, find.byKey(_rail));
+      }
     });
 
     testWidgets('See all opens the page of the author', (tester) async {

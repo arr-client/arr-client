@@ -498,6 +498,30 @@ void main() {
       );
     });
 
+    testWidgets('a cover is at least 48 dp in both directions and opens from '
+        'one dp inside each corner', (tester) async {
+      _screen(tester, 400);
+      await open(tester);
+
+      final rect = tester.getRect(_card(3));
+      expect(rect.width, greaterThanOrEqualTo(48));
+      expect(rect.height, greaterThanOrEqualTo(48));
+      for (final point in [
+        rect.topLeft + const Offset(1, 1),
+        rect.bottomRight - const Offset(1, 1),
+      ]) {
+        await tester.tapAt(point);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<AlbumScreen>(find.byType(AlbumScreen).last).albumId,
+          3,
+          reason: 'tap at $point',
+        );
+        await screens.back(tester);
+        await scrollTo(tester, find.byKey(_rail));
+      }
+    });
+
     testWidgets('See all opens the page of the artist', (tester) async {
       _screen(tester, 400);
       await open(tester);
