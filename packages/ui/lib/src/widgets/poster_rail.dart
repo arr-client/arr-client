@@ -25,6 +25,7 @@ class PosterRail extends StatefulWidget {
     this.withReason = false,
     this.square = false,
     this.extraHeight = 0,
+    this.extraReasonLines = 0,
     this.note,
     super.key,
   });
@@ -44,6 +45,8 @@ class PosterRail extends StatefulWidget {
   final bool square;
 
   final double extraHeight;
+
+  final int extraReasonLines;
 
   final String? note;
 
@@ -193,6 +196,7 @@ class _PosterRailState extends State<PosterRail> {
       width: width,
       reason: widget.withReason,
       square: widget.square,
+      extraReasonLines: widget.extraReasonLines,
     );
     final stacked =
         MediaQuery.textScalerOf(context).scale(14) / 14 >=

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -525,6 +526,44 @@ void main() {
     final plain = listHeight(tester);
     await tester.pumpWidget(_page(extras(extraHeight: 48)));
     expect(listHeight(tester), plain + 48);
+  });
+
+  testWidgets('an extra reason line makes the list one line taller and '
+      'lets the reason use it', (tester) async {
+    useScreenSize(tester, narrowWidth);
+    Widget rail({int extra = 0}) => PosterRail(
+      title: 'Missed it?',
+      itemCount: 1,
+      withReason: true,
+      extraReasonLines: extra,
+      itemBuilder: (context, index, width) => PosterCard(
+        kind: MediaKind.movie,
+        images: const [],
+        artwork: null,
+        title: 'Film',
+        width: width,
+        reason: 'A reason that is long enough to need more than one line',
+        extraReasonLines: extra,
+      ),
+    );
+    await tester.pumpWidget(_page(rail()));
+    final plain = listHeight(tester);
+    final reason = find.textContaining('A reason that');
+    expect(tester.renderObject<RenderParagraph>(reason).maxLines, 1);
+    await tester.pumpWidget(_page(rail(extra: 1)));
+    final context = tester.element(find.byType(PosterRail));
+    final width = PosterCard.widthFor(narrowWidth);
+    expect(
+      listHeight(tester),
+      PosterCard.heightFor(
+        context,
+        width: width,
+        reason: true,
+        extraReasonLines: 1,
+      ),
+    );
+    expect(listHeight(tester), greaterThan(plain));
+    expect(tester.renderObject<RenderParagraph>(reason).maxLines, 2);
   });
 
   testWidgets('the default leaves the list height unchanged', (tester) async {
