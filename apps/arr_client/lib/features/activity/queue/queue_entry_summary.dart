@@ -11,8 +11,11 @@ class QueueEntrySummary extends StatelessWidget {
     required this.item,
     this.instanceName,
     this.clientProgress,
+    this.withReasons = false,
     super.key,
   });
+
+  final bool withReasons;
 
   final QueueItem item;
 
@@ -62,13 +65,18 @@ class QueueEntrySummary extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                queueNeedsLook(item)
+                withReasons
+                    ? queueHeadline(strings, item)
+                    : queueNeedsLook(item)
                     ? queueAttentionLine(strings, item)
                     : queueCalmState(strings, item),
               ),
             ),
           ],
         ),
+        if (withReasons && queueShownSeverity(item) != QueueSeverity.ok)
+          if (item.messages.firstOrNull case final message?)
+            Text(message, maxLines: 2, overflow: TextOverflow.ellipsis),
         if (!waiting) ...[
           const SizedBox(height: 8),
           ExcludeSemantics(
