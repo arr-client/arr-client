@@ -48,6 +48,10 @@ Future<void> reloadBoardCounts(WidgetRef ref) {
     if (ref.read(summary.exists)) {
       reads.add(ref.read(summary.notifier).reload());
     }
+    final waiting = subtitleWaitingProvider(active.instance.id);
+    if (ref.read(waiting.exists)) {
+      reads.add(ref.read(waiting.notifier).reload());
+    }
     final providers = subtitleProvidersProvider(active.instance.id);
     if (ref.read(providers.exists)) {
       reads.add(ref.read(providers.notifier).reload());

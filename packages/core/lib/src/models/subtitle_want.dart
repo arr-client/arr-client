@@ -6,7 +6,10 @@ final class SubtitleWant {
     required this.media,
     required this.title,
     required this.missing,
+    this.seriesTitle,
   });
+
+  final String? seriesTitle;
 
   final SubtitleMedia media;
 
