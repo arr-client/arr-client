@@ -285,7 +285,7 @@ class DiscoverQuickSheet extends ConsumerWidget {
                 ),
               if (canSend) const SizedBox(height: 8),
               _OpenButton(primary: !canSend),
-              _SaveRow(
+              SaveTitleRow(
                 title: title,
                 instanceId: instanceId,
                 held: standing == TitleStanding.available || held != null,
@@ -298,11 +298,12 @@ class DiscoverQuickSheet extends ConsumerWidget {
   }
 }
 
-class _SaveRow extends ConsumerWidget {
-  const _SaveRow({
+class SaveTitleRow extends ConsumerWidget {
+  const SaveTitleRow({
     required this.title,
     required this.instanceId,
     required this.held,
+    super.key,
   });
 
   final DiscoveryTitle title;

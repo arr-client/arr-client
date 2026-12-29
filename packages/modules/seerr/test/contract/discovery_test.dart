@@ -103,6 +103,82 @@ void main() {
       expect(page.items.where((title) => title.rating != null), isNotEmpty);
     });
 
+    test('carries the backdrop of each trending title as fanart', () async {
+      final http = FakeSeerr()
+        ..set('GET api/v1/discover/trending', ok(fixture('discover_trending')));
+
+      final page = valueOf(
+        await discovery(http).discover(DiscoveryCategory.trending),
+      );
+
+      final wire = _titles('discover_trending');
+      var seen = 0;
+      for (final (index, found) in page.items.indexed) {
+        final path = wire[index]['backdropPath'];
+        if (path is! String) {
+          expect(found.backdrop, isNull);
+          continue;
+        }
+        seen++;
+        final backdrop = found.backdrop!;
+        expect(backdrop.type, MediaImageType.fanart);
+        expect(
+          backdrop.instancePath ?? backdrop.remoteUrl!.path,
+          endsWith(path),
+        );
+        expect(
+          backdrop.instancePath ?? backdrop.remoteUrl!.path,
+          contains('w780'),
+        );
+      }
+      expect(seen, greaterThan(0));
+    });
+
+    test('a trending title without a backdrop path has no backdrop', () async {
+      final wire = recorded('discover_trending');
+      final edited = {
+        ...wire,
+        'results': [
+          for (final result in wire['results']! as List<Object?>)
+            {...(result! as Map<String, Object?>), 'backdropPath': null},
+        ],
+      };
+      final http = FakeSeerr()
+        ..set('GET api/v1/discover/trending', json(edited));
+
+      final page = valueOf(
+        await discovery(http).discover(DiscoveryCategory.trending),
+      );
+
+      expect(page.items, isNotEmpty);
+      expect(page.items.every((title) => title.backdrop == null), isTrue);
+      expect(page.items.any((title) => title.poster != null), isTrue);
+    });
+
+    test(
+      'a title with only a backdrop still reads the image setting',
+      () async {
+        final wire = recorded('discover_trending');
+        final edited = {
+          ...wire,
+          'results': [
+            for (final result in wire['results']! as List<Object?>)
+              {...(result! as Map<String, Object?>), 'posterPath': null},
+          ],
+        };
+        final http = FakeSeerr()
+          ..set('GET api/v1/discover/trending', json(edited));
+
+        final page = valueOf(
+          await discovery(http).discover(DiscoveryCategory.trending),
+        );
+
+        expect(http.reads('settings/public'), hasLength(1));
+        expect(page.items.every((title) => title.poster == null), isTrue);
+        expect(page.items.any((title) => title.backdrop != null), isTrue);
+      },
+    );
+
     test('asks for a later page and knows the last', () async {
       final http = FakeSeerr()
         ..set(

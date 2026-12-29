@@ -33,6 +33,8 @@ DiscoveryTitle entry(
   Availability availability = Availability.unknown,
   RequestStatus? requestStatus,
   String? poster,
+  String? backdrop,
+  bool hasActiveRequest = false,
   double? rating,
   String? overview,
 }) => DiscoveryTitle(
@@ -44,8 +46,15 @@ DiscoveryTitle entry(
   availability: availability,
   availability4k: Availability.unknown,
   requestStatus: requestStatus,
+  hasActiveRequest: hasActiveRequest,
   rating: rating,
   overview: overview,
+  backdrop: backdrop == null
+      ? null
+      : MediaImage(
+          type: MediaImageType.fanart,
+          remoteUrl: Uri.parse('https://images.invalid/$backdrop.jpg'),
+        ),
   poster: poster == null
       ? null
       : MediaImage(
@@ -91,6 +100,7 @@ class TabSeerr
         RequestProvider,
         RequestOverview {
   String instanceId = '';
+  var routeFails = false;
   var ranks = false;
   final rankedPages = <(DiscoveryMediaType, DiscoveryOrder), TabPage>{};
   final rankedAsks = <(DiscoveryMediaType, DiscoveryOrder, DateTime)>[];
@@ -179,11 +189,13 @@ class TabSeerr
   }
 
   @override
-  ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k}) =>
-      ModuleRoute(
-        instanceId: instanceId,
-        path: 'seerr/items/request-${title.tmdbId}',
-      );
+  ModuleRoute requestRoute(DiscoveryTitle title, {required bool is4k}) {
+    if (routeFails) throw StateError('no route');
+    return ModuleRoute(
+      instanceId: instanceId,
+      path: 'seerr/items/request-${title.tmdbId}',
+    );
+  }
 
   int count(DiscoveryCategory category) =>
       asked.where((ask) => ask == category).length;
@@ -320,10 +332,13 @@ class TabSeerr
   );
 
   @override
-  ModuleRoute detailRoute(DiscoveryTitle title) => ModuleRoute(
-    instanceId: instanceId,
-    path: 'seerr/items/title-${title.tmdbId}',
-  );
+  ModuleRoute detailRoute(DiscoveryTitle title) {
+    if (routeFails) throw StateError('no route');
+    return ModuleRoute(
+      instanceId: instanceId,
+      path: 'seerr/items/title-${title.tmdbId}',
+    );
+  }
 
   @override
   ModuleRoute requestsRoute({
@@ -452,6 +467,7 @@ class TabHarness {
     DateTime Function()? clock,
     List<Override> overrides = const [],
     String at = '/discover',
+    bool rtl = false,
   }) async {
     router.go(at);
     await tester.pumpWidget(
@@ -474,7 +490,12 @@ class TabHarness {
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+            child: rtl
+                ? Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: child!,
+                  )
+                : child!,
           ),
           routerConfig: router,
         ),
