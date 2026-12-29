@@ -15,6 +15,7 @@ import 'lidarr_actions.dart';
 import 'lidarr_actions_controller.dart';
 import 'lidarr_controllers.dart';
 import 'lidarr_sources.dart';
+import 'more_by_artist.dart';
 import 'quiet_read.dart';
 import 'tracks_on_disk.dart';
 
@@ -43,9 +44,15 @@ class AlbumScreen extends ConsumerWidget {
 
     Future<void> refresh() async {
       ref.invalidate(historyProvider(key));
+      final artist = switch (state) {
+        ViewData(:final value) => value.parent,
+        ViewLoading() || ViewError() => null,
+      };
       await Future.wait([
         ref.read(albumProvider(key).notifier).refresh(),
         ref.read(tracksProvider(key).notifier).refresh(),
+        if (artist != null)
+          ref.read(albumsProvider((sources, artist)).notifier).refresh(),
       ]);
     }
 
@@ -209,6 +216,9 @@ class _AlbumBody extends ConsumerWidget {
                 unawaited(sources.navigator.openHistory(album.ref)),
           ),
         ),
+        DetailBleed(
+          child: MoreByArtist(sources: sources, album: album),
+        ),
       ],
     );
   }
@@ -331,10 +341,7 @@ class _ListHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 8, bottom: 4),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-    ),
+    padding: const EdgeInsets.only(top: 4, bottom: 4),
+    child: SectionHeading(text),
   );
 }
