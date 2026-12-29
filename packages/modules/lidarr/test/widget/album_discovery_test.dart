@@ -398,6 +398,9 @@ void main() {
       tester,
     ) async {
       _screen(tester, const Size(400, 1400));
+      server.albums.removeWhere(
+        (album) => album['artistId'] == 1 && album['id'] != 1,
+      );
       final pictures = _Pictures(allowed: true);
       screens = Screens(server: server, artwork: pictures);
       await open(tester);
@@ -446,6 +449,7 @@ void main() {
         expect(_action, findsOneWidget);
         await expectAccessibleThroughout(
           tester,
+          scrollable: find.byType(Scrollable).first,
           bothThemes: !trueBlack,
           pages: 200,
         );
@@ -468,7 +472,7 @@ void main() {
       text,
       200,
       maxScrolls: 100,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(text, findsOneWidget);
     final paragraph = tester.renderObject<RenderParagraph>(text);

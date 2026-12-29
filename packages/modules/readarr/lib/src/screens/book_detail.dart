@@ -13,6 +13,7 @@ import 'book_series.dart';
 import 'book_series_controller.dart';
 import 'detail_parts.dart';
 import 'labels.dart';
+import 'more_by_author.dart';
 import 'page_facts.dart';
 import 'readarr_actions.dart';
 import 'readarr_actions_controller.dart';
@@ -50,9 +51,15 @@ class BookScreen extends ConsumerWidget {
         ViewData(:final value) => bookSeriesKeyOf(sources, value),
         _ => null,
       };
+      final author = switch (state) {
+        ViewData(:final value) => value.parent,
+        _ => null,
+      };
       await Future.wait([
         ref.read(bookProvider(key).notifier).refresh(),
         ref.read(filesProvider(key).notifier).refresh(),
+        if (author != null)
+          ref.read(booksProvider((sources, author)).notifier).refresh(),
         if (seriesKey != null)
           ref.read(bookSeriesProvider(seriesKey).notifier).refresh(),
       ]);
@@ -148,6 +155,13 @@ class _BookBody extends ConsumerWidget {
               parent: author,
             ),
             BookSeriesSection(sources: sources, book: book, isStale: isStale),
+          ],
+        ),
+        DetailBleed(
+          child: MoreByAuthor(sources: sources, book: book),
+        ),
+        SliverList.list(
+          children: [
             if (overview != null && overview.isNotEmpty) ...[
               const SizedBox(height: 16),
               ExpandableOverview(overview),

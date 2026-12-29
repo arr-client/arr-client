@@ -27,6 +27,7 @@ class PosterRail extends StatefulWidget {
     this.extraHeight = 0,
     this.extraReasonLines = 0,
     this.note,
+    this.titleLines = 3,
     super.key,
   });
 
@@ -49,6 +50,8 @@ class PosterRail extends StatefulWidget {
   final int extraReasonLines;
 
   final String? note;
+
+  final int titleLines;
 
   static const _largeText = 2.0;
 
@@ -206,7 +209,7 @@ class _PosterRailState extends State<PosterRail> {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeading(title),
+        SectionHeading(title, maxLines: widget.titleLines),
         if (widget.note case final note?)
           Text(note, style: CinemaText.reason(context)),
         if (stamp != null) ReadStamp(readAt: stamp),

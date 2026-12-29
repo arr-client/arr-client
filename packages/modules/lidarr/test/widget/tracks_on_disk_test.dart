@@ -144,6 +144,7 @@ void main() {
               expect(find.text('5 of 12 tracks on disk'), findsOneWidget);
               await expectAccessibleThroughout(
                 tester,
+                scrollable: find.byType(Scrollable).first,
                 bothThemes: !trueBlack,
                 pages: 200,
               );

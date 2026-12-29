@@ -202,6 +202,7 @@ void main() {
             expect(find.textContaining(_pageLine), findsOneWidget);
             await expectAccessibleThroughout(
               tester,
+              scrollable: find.byType(Scrollable).first,
               bothThemes: !trueBlack,
               pages: 60,
             );
@@ -517,6 +518,7 @@ void main() {
             expectTextFits(find.textContaining(line));
             await expectAccessibleThroughout(
               tester,
+              scrollable: find.byType(Scrollable).first,
               bothThemes: !trueBlack,
               pages: 60,
             );

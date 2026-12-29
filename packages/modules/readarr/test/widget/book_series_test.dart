@@ -29,6 +29,7 @@ class _Pictures implements ArtworkLoader {
 
 FakeReadarr _held() {
   final server = FakeReadarr()..holdPage();
+  server.books.removeWhere((book) => !_order.contains(book['id']));
   for (final book in server.books) {
     book['title'] = 'Title ${book['id']}';
   }
@@ -271,7 +272,17 @@ void main() {
       expect(find.text('This book'), findsOneWidget);
       expect(find.textContaining('library'), findsNothing);
       expect(_reads(server, 'series'), 1);
-      expect(_reads(server, 'book'), 0);
+      expect(
+        [
+          for (final request in server.requests)
+            if (request.path == 'api/v1/book') request.query,
+        ],
+        [
+          {
+            'authorId': ['1'],
+          },
+        ],
+      );
       final single = {
         for (final request in server.requests)
           if (RegExp(r'^api/v1/book/\d+$').hasMatch(request.path)) request.path,

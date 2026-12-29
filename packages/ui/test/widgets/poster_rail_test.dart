@@ -566,6 +566,38 @@ void main() {
     expect(tester.renderObject<RenderParagraph>(reason).maxLines, 2);
   });
 
+  for (final scale in [1.5, 2.0, 3.0]) {
+    testWidgets('a long heading is cut at three lines unless the rail asks for '
+        'more, at $scale times the text', (tester) async {
+      useScreenSize(tester, narrowWidth);
+      useTextScale(tester, scale);
+      const title = 'More by An Artist With A Rather Long Name Indeed';
+
+      RenderParagraph heading() => tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byType(PosterRail),
+          matching: find.text(title),
+        ),
+      );
+
+      Widget rail({int? lines}) => _page(
+        PosterRail(
+          title: title,
+          itemCount: 1,
+          titleLines: lines ?? 3,
+          itemBuilder: (context, index, width) => const SizedBox.shrink(),
+        ),
+      );
+
+      await tester.pumpWidget(rail());
+      expect(heading().didExceedMaxLines, isTrue);
+
+      await tester.pumpWidget(rail(lines: 12));
+      expect(heading().didExceedMaxLines, isFalse);
+      expect(heading().maxLines, 12);
+    });
+  }
+
   testWidgets('the default leaves the list height unchanged', (tester) async {
     useScreenSize(tester, narrowWidth);
     await tester.pumpWidget(_page(extras()));
