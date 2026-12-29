@@ -10,6 +10,7 @@ import '../../app/navigation/destinations.dart';
 import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../discover/discover_requests_data.dart';
 import '../import_existing/import_text.dart';
 import '../server_commands/server_commands_page.dart';
 import '../settings/instances/status.dart';
@@ -97,6 +98,8 @@ class ServicePage extends ConsumerWidget {
     final dashboard = seriesBoard || movieBoard || musicBoard || bookBoard;
     Future<void> refresh() => Future.wait([
       ref.read(healthProvider.notifier).reload(),
+      if (requestBoard)
+        ref.read(discoverRequestsProvider(instanceId).notifier).reload(),
       if (dashboard && ref.read(libraryShelfProvider(instanceId).exists))
         ref.read(libraryShelfProvider(instanceId).notifier).reload(),
       seriesBoard
