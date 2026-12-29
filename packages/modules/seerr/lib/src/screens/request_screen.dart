@@ -18,7 +18,33 @@ import 'safe_text.dart';
 import 'seasons_controller.dart';
 import 'seerr_source.dart';
 import 'title_controller.dart';
+import 'title_facts.dart';
 import 'title_parts.dart';
+
+int? newestOpenSeason(List<SeasonChoice> seasons) {
+  int? newest;
+  for (final season in seasons) {
+    if (season.isOpen && (newest == null || season.number > newest)) {
+      newest = season.number;
+    }
+  }
+  return newest;
+}
+
+String? seasonAiringLine(
+  BuildContext context,
+  SeerrLocalizations strings,
+  DateTime? airDate,
+  DateTime now,
+) {
+  if (airDate == null) return null;
+  final day = DateTime(airDate.year, airDate.month, airDate.day);
+  final today = DateTime(now.year, now.month, now.day);
+  final material = MaterialLocalizations.of(context);
+  return day.isAfter(today)
+      ? strings.seasonAirs(material.formatMonthYear(day))
+      : material.formatYear(day);
+}
 
 class RequestScreen extends ConsumerStatefulWidget {
   const RequestScreen({
@@ -259,7 +285,10 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) => ListView(
-        padding: EdgeInsets.all(screenMargin(constraints.maxWidth)),
+        padding: EdgeInsets.symmetric(
+          horizontal: pageMargin(context),
+          vertical: screenMargin(constraints.maxWidth),
+        ),
         children: [
           TitleHeader(
             title: title.title,
@@ -423,13 +452,8 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
     final strings = SeerrLocalizations.of(context);
     final heading = [
       const SizedBox(height: 16),
-      Semantics(
-        header: true,
-        child: Text(
-          strings.seasons,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-      ),
+      SectionHeading(strings.seasons),
+      const SizedBox(height: SectionSpacing.headingToContent),
     ];
     switch (seasons.value) {
       case null:
@@ -462,30 +486,45 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
             if (season.isOpen && season.inAll) season.number,
         ];
         final ticked = together.where(_chosen.contains).length;
+        final newest = newestOpenSeason(all);
+        final now = ref.read(titleClockProvider)();
         return [
           ...heading,
           if (open.isEmpty)
             Text(strings.noSeasonsOpen)
           else if (!mayChoose)
             Text(strings.allSeasonsOnly)
-          else if (together.isNotEmpty)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              tristate: true,
-              value: ticked == 0
-                  ? false
-                  : ticked == together.length
-                  ? true
-                  : null,
-              onChanged: (_) => setState(() {
-                if (ticked == together.length) {
-                  _chosen.removeAll(together);
-                } else {
-                  _chosen.addAll(together);
-                }
-              }),
-              title: Text(strings.allSeasons),
+          else if (together.length > 1)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (newest != null)
+                  WrappingChip.choice(
+                    label: strings.newestSeason,
+                    selected: _chosen.length == 1 && _chosen.contains(newest),
+                    onSelected: (_) => setState(() {
+                      if (_chosen.length == 1 && _chosen.contains(newest)) {
+                        _chosen.clear();
+                      } else {
+                        _chosen
+                          ..clear()
+                          ..add(newest);
+                      }
+                    }),
+                  ),
+                WrappingChip.choice(
+                  label: strings.allSeasons,
+                  selected: ticked == together.length,
+                  onSelected: (_) => setState(() {
+                    if (ticked == together.length) {
+                      _chosen.removeAll(together);
+                    } else {
+                      _chosen.addAll(together);
+                    }
+                  }),
+                ),
+              ],
             ),
           for (final season in all)
             CheckboxListTile(
@@ -510,6 +549,8 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
                     : strings.seasonNumber(season.number),
               ),
               subtitle: switch ([
+                if (season.isOpen)
+                  ?seasonAiringLine(context, strings, season.airDate, now),
                 if (season.episodeCount case final count?)
                   strings.episodeCount(count),
                 if (season.requested)

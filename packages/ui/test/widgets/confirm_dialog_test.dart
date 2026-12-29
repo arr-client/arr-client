@@ -9,7 +9,7 @@ void main() {
 
   Future<void> open(
     WidgetTester tester, {
-    double? textScale = 1,
+    double? textScale,
     Widget? options,
     bool destructive = true,
     bool readFirst = false,

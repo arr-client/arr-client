@@ -27,7 +27,7 @@ const _offers = {
 Future<HomeHarness> _open(
   WidgetTester tester, {
   Size size = const Size(400, 3600),
-  double textScale = 1,
+  double? textScale,
   List<String> names = const ['Films'],
   String open = 'Films',
   DisplayPreferences display = const DisplayPreferences(),

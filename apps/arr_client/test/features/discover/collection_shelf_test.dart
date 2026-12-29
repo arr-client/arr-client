@@ -131,7 +131,7 @@ Future<TabHarness> _radarr(
 Future<void> _pumpRadarr(
   WidgetTester tester,
   TabHarness home, {
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
   ArtworkSpy? spy,
 }) {

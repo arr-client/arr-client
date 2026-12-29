@@ -39,7 +39,7 @@ Future<HomeHarness> _home(
   ImportCoverage? coverage,
   ServiceFailure? interruption,
   Size size = const Size(400, 3600),
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
 }) async {
   final home = await HomeHarness.start(

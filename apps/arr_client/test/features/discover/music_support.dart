@@ -34,7 +34,7 @@ class MusicOpened {
 Future<MusicOpened> openMusicDiscover(
   WidgetTester tester, {
   Size size = const Size(400, 4000),
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
   bool artwork = true,
   ArtworkSpy? spy,

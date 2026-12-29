@@ -461,7 +461,7 @@ class TabHarness {
 
   Future<void> pump(
     WidgetTester tester, {
-    double textScale = 1,
+    double? textScale,
     bool trueBlack = false,
     DateTime? now,
     DateTime Function()? clock,
@@ -488,8 +488,10 @@ class TabHarness {
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
+            data: textScale == null
+                ? MediaQuery.of(context)
+                : MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(textScale)),
             child: rtl
                 ? Directionality(
                     textDirection: TextDirection.rtl,

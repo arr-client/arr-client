@@ -603,7 +603,7 @@ class HomeHarness {
 
   Future<void> pump(
     WidgetTester tester, {
-    double textScale = 1,
+    double? textScale,
     bool trueBlack = false,
     bool rtl = false,
     DisplayPreferences display = const DisplayPreferences(),
@@ -630,8 +630,10 @@ class HomeHarness {
             child: DisplayFormatsScope(
               preferences: display,
               child: MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(textScale)),
+                data: textScale == null
+                    ? MediaQuery.of(context)
+                    : MediaQuery.of(context)
+                          .copyWith(textScaler: TextScaler.linear(textScale)),
                 child: child!,
               ),
             ),

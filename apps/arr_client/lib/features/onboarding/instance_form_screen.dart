@@ -25,6 +25,7 @@ import 'form_fields.dart';
 import 'instance_form_controller.dart';
 import 'local_network_explanation.dart';
 import 'quick_connect_dialog.dart';
+import 'same_server.dart';
 import 'test_result.dart';
 
 class InstanceFormScreen extends ConsumerWidget {
@@ -610,6 +611,7 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
         _changed();
       },
     ),
+    ..._sameServerChips(strings, descriptor),
     const SizedBox(height: 16),
     if (descriptor.authKinds.length > 1) ...[
       FormHeading(strings.formSignInWith),
@@ -645,7 +647,7 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
           key: const ValueKey('apiKey'),
           controller: _apiKey,
           label: strings.formApiKey,
-          helper: strings.formApiKeyHelper(descriptor.displayName),
+          helper: apiKeyHelper(strings, descriptor),
           secret: true,
           validator: (text) =>
               _checkRequired(text, strings.formApiKeyMissing) ??
@@ -693,6 +695,51 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
       },
     ),
   ];
+
+  List<Widget> _sameServerChips(
+    AppLocalizations strings,
+    ModuleDescriptor descriptor,
+  ) {
+    final fills = [
+      for (final server in widget.seed.servers)
+        (server: server, address: sameServerAddress(server, descriptor)),
+    ];
+    final typed = _address.text.trim();
+    final untouched =
+        typed.isEmpty || fills.any((fill) => fill.address == typed);
+    if (fills.isEmpty || !untouched) return const [];
+    return [
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (:server, :address) in fills)
+            MergeSemantics(
+              child: Semantics(
+                hint: strings.formSameServerFills(address),
+                child: OutlinedButton.icon(
+                  key: ValueKey('sameServer-${server.scheme}-${server.host}'),
+                  icon: const Icon(Icons.dns_outlined),
+                  label: Text(strings.formSameServer(server.name)),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  onPressed: () {
+                    _address.text = _addressBefore = address;
+                    _httpsAdded = false;
+                    _changed();
+                  },
+                ),
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      FormNote(strings.formSameServerNote),
+    ];
+  }
 
   List<Widget> _quickConnectFields(AppLocalizations strings) {
     final theme = Theme.of(context);
