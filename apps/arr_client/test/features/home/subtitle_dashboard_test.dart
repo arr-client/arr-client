@@ -70,6 +70,9 @@ class _Server implements SubtitleOverview {
   }
 
   @override
+  ServiceResult<List<SubtitleWaiting>> waiting() async => const Ok([]);
+
+  @override
   ModuleRoute tabRoute(SubtitleEntryTab tab) => ModuleRoute(
     instanceId: 'i',
     path: 'bazarr/subtitles',

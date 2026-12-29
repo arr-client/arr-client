@@ -75,6 +75,7 @@ List<String> _texts(Object? value) =>
 
 SubtitleLanguage _language(JsonObject record) => SubtitleLanguage(
   code: _requireString(record, 'code2'),
+  name: _text(record['name']),
   forced: record['forced'] == true,
   hi: record['hi'] == true,
 );
@@ -211,6 +212,10 @@ SubtitleWant wantRecord(JsonObject record, SubtitleMediaType type) =>
       media: _media(record, type),
       title: _listedTitle(record, type),
       missing: _missing(record),
+      seriesTitle: switch (type) {
+        SubtitleMediaType.episode => _text(record['seriesTitle']),
+        SubtitleMediaType.movie => null,
+      },
     );
 
 SubtitleHistoryEvent historyRecord(

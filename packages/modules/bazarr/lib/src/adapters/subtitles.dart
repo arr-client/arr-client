@@ -4,10 +4,13 @@ import '../api/bazarr_api.dart';
 import '../models/bazarr_records.dart';
 import '../models/provider_status.dart';
 import '../models/upload_rules.dart';
+import '../models/waiting.dart';
 import '../subtitles_route.dart';
 
 const _pageLength = 50;
 const _titleHistoryLength = 10;
+const _waitingMovies = 24;
+const _waitingEpisodes = 200;
 
 typedef _Target = ({SubtitleMediaType kind, int id, Map<String, String> query});
 
@@ -303,6 +306,51 @@ final class BazarrSubtitleProvider implements SubtitleOverview {
             : null,
       ),
     );
+  }
+
+  @override
+  ServiceResult<List<SubtitleWaiting>> waiting() async {
+    final answers = await Future.wait([
+      _api.wanted(
+        SubtitleMediaType.movie,
+        (json) => pageOf(
+          json,
+          (record) => wantRecord(record, SubtitleMediaType.movie),
+          page: 1,
+          length: _waitingMovies,
+        ),
+        start: 0,
+        length: _waitingMovies,
+      ),
+      _api.wanted(
+        SubtitleMediaType.episode,
+        (json) => pageOf(
+          json,
+          (record) => wantRecord(record, SubtitleMediaType.episode),
+          page: 1,
+          length: _waitingEpisodes,
+        ),
+        start: 0,
+        length: _waitingEpisodes,
+      ),
+    ]);
+    final [movies, episodes] = answers;
+    final shown = interleaved(
+      switch (episodes) {
+        Ok(:final value) => waitingSeries(value.items, partial: value.hasMore),
+        Err() => const [],
+      },
+      switch (movies) {
+        Ok(:final value) => waitingMovies(value.items),
+        Err() => const [],
+      },
+    );
+    if (shown.isEmpty) {
+      for (final answer in [movies, episodes]) {
+        if (answer case Err(:final error)) return Err(error);
+      }
+    }
+    return Ok(shown);
   }
 
   @override

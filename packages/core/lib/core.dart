@@ -179,6 +179,7 @@ export 'src/models/subtitle_provider_counts.dart';
 export 'src/models/subtitle_summary.dart';
 export 'src/models/subtitle_title.dart';
 export 'src/models/subtitle_upload.dart';
+export 'src/models/subtitle_waiting.dart';
 export 'src/models/subtitle_want.dart';
 export 'src/models/system_status.dart';
 export 'src/models/tag_change.dart';

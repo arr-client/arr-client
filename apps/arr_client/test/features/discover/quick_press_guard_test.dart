@@ -9,6 +9,10 @@ const _notAnythingToRequest = <String, ({int cards, String why})>{
     cards: 2,
     why: 'books of the library, not titles to request',
   ),
+  'apps/arr_client/lib/features/home/dashboard/subtitle_waiting_rail.dart': (
+    cards: 1,
+    why: 'a title of the library that lacks subtitles, not a title to request',
+  ),
   'apps/arr_client/lib/features/home/dashboard/music_rails.dart': (
     cards: 2,
     why: 'music of the library, not titles to request',

@@ -12,8 +12,10 @@ import '../home_section.dart';
 import 'movie_stats_block.dart';
 import 'subtitle_board_data.dart';
 import 'subtitle_providers_block.dart';
+import 'subtitle_waiting_rail.dart';
 
 List<Widget> subtitleDashboard(String instanceId) => [
+  SubtitleWaitingRail(instanceId: instanceId),
   SubtitlesBlock(instanceId: instanceId),
   SubtitleProvidersBlock(instanceId: instanceId),
 ];
@@ -36,8 +38,14 @@ class SubtitlesBlock extends ConsumerWidget {
         ...homeServiceStates(
           context,
           answers,
-          onRetry: (id) =>
-              unawaited(ref.read(provider.notifier).reload(instanceId: id)),
+          onRetry: (id) {
+            unawaited(ref.read(provider.notifier).reload(instanceId: id));
+            unawaited(
+              ref
+                  .read(subtitleWaitingProvider(instanceId).notifier)
+                  .reload(instanceId: id),
+            );
+          },
         ),
         if (summary != null) _Counts(summary: summary),
       ],

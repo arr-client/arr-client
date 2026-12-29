@@ -99,8 +99,12 @@ Finder pageCards() => find.byElementPredicate(
 );
 
 class ArtworkSpy {
+  ArtworkSpy({this.serve});
+
+  final ImageProvider<Object>? Function(MediaImage image)? serve;
   final asked = <Uri>[];
   final served = <Uri>[];
+  final askedPaths = <String>[];
 
   Override get override => scopeProvider.overrideWith(() => _SpyScope(this));
 }
@@ -115,7 +119,9 @@ class _SpyLoader implements ArtworkLoader {
   ImageProvider<Object>? image(MediaImage image) {
     final url = image.remoteUrl;
     if (url != null) spy.asked.add(url);
-    final provider = inner.image(image);
+    if (image.instancePath case final path?) spy.askedPaths.add(path);
+    final serve = spy.serve;
+    final provider = serve == null ? inner.image(image) : serve(image);
     if (url != null && provider != null) spy.served.add(url);
     return provider;
   }
