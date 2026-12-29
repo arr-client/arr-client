@@ -106,23 +106,11 @@ void main() {
     expect(sources(renamed), same(sources(given)));
   });
 
-  testWidgets('a series builds the More like this slot only near its end', (
+  testWidgets('a series builds the More like this slot without scrolling', (
     tester,
   ) async {
-    _smallPhone(tester);
     final screens = Screens();
-    await screens.open(tester, _route(screens, seriesRef(1)), textScale: 3);
-
-    expect(
-      screens.slots.map((slot) => slot.name),
-      isNot(contains(DetailSlotName.moreLikeThis)),
-    );
-
-    final position = tester
-        .state<ScrollableState>(find.byType(Scrollable).first)
-        .position;
-    position.jumpTo(position.maxScrollExtent);
-    await tester.pumpAndSettle();
+    await screens.open(tester, _route(screens, seriesRef(1)));
 
     expect(
       screens.slots.map((slot) => slot.name),
@@ -141,18 +129,21 @@ void main() {
     expect(find.text('Ended'), findsOneWidget);
     expect(find.text('Monitored'), findsOneWidget);
     expect(screens.slots.map((slot) => (slot.name, slot.item)).toSet(), {
+      (DetailSlotName.watchProviders, seriesRef(1)),
+      (DetailSlotName.castAndTrailer, seriesRef(1)),
+      (DetailSlotName.moreLikeThis, seriesRef(1)),
       (DetailSlotName.downloadProgress, seriesRef(1)),
       (DetailSlotName.requestedInSeerr, seriesRef(1)),
-      (DetailSlotName.castAndTrailer, seriesRef(1)),
       (DetailSlotName.subtitles, seriesRef(1)),
     });
-    final names = screens.slots.map((slot) => slot.name).toList();
-    final requested = names.indexOf(DetailSlotName.requestedInSeerr);
-    final cast = names.indexOf(DetailSlotName.castAndTrailer);
-    final subtitles = names.indexOf(DetailSlotName.subtitles);
-    expect(requested, greaterThanOrEqualTo(0));
-    expect(cast, greaterThan(requested));
-    expect(subtitles, greaterThan(cast));
+    expect(screens.slots.map((slot) => slot.name).toSet().toList(), [
+      DetailSlotName.watchProviders,
+      DetailSlotName.castAndTrailer,
+      DetailSlotName.moreLikeThis,
+      DetailSlotName.downloadProgress,
+      DetailSlotName.requestedInSeerr,
+      DetailSlotName.subtitles,
+    ]);
     expect(
       screens.slots
           .where((slot) => slot.name == DetailSlotName.castAndTrailer)
@@ -168,15 +159,6 @@ void main() {
       {1930},
     );
 
-    await showMoreDetails(tester);
-    await scrollTo(tester, find.text('Rating'));
-    expect(find.text('7.3 · 12,680 votes'), findsOneWidget);
-    await scrollTo(tester, find.text('Quality profile'));
-    final profile = screens.server.qualityProfiles.singleWhere(
-      (p) => p['id'] == 6,
-    );
-    expect(find.text(profile['name']! as String), findsOneWidget);
-
     await scrollTo(tester, find.text('3 of 36 episodes'));
     expect(find.text('Season 1'), findsOneWidget);
     await scrollTo(tester, find.text('Specials'));
@@ -187,6 +169,15 @@ void main() {
       ),
     );
     expect(find.text('12 episodes'), findsOneWidget);
+
+    await showMoreDetails(tester);
+    await scrollTo(tester, find.text('Rating'));
+    expect(find.text('7.3 · 12,680 votes'), findsOneWidget);
+    await scrollTo(tester, find.text('Quality profile'));
+    final profile = screens.server.qualityProfiles.singleWhere(
+      (p) => p['id'] == 6,
+    );
+    expect(find.text(profile['name']! as String), findsOneWidget);
 
     await scrollTo(tester, find.text('Show all history'));
     expect(find.textContaining('Download failed'), findsOneWidget);

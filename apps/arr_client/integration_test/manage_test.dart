@@ -614,10 +614,17 @@ void main() {
         strings.addSeasonFolders,
       );
       Future<void> showDetails() async {
-        final more = find.text(sonarr.showMoreDetails, skipOffstage: false);
+        final toggle = find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              (widget.data == sonarr.showMoreDetails ||
+                  widget.data == sonarr.showFewerDetails),
+        );
+        await app.reveal(find.byTooltip(sonarr.moreActions), up: true);
+        await app.reveal(toggle);
+        final more = find.text(sonarr.showMoreDetails);
         if (more.evaluate().isEmpty) return;
-        await app.reveal(more);
-        await app.tap(find.text(sonarr.showMoreDetails));
+        await app.tap(more);
       }
 
       await editSeries();

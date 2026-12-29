@@ -344,30 +344,29 @@ void main() {
     );
   });
 
-  testWidgets('builds the More like this slot only near the end', (
-    tester,
-  ) async {
-    final slots = <DetailSlotName>{};
+  testWidgets('builds its slots in reading order', (tester) async {
+    final slots = <DetailSlotName>[];
 
     await pump(
       tester,
       Harness(_server()),
-      size: const Size(320, 568),
       wrap: (child) => DetailSlotScope(
         builder: (context, slot) {
-          slots.add(slot.name);
+          if (!slots.contains(slot.name)) slots.add(slot.name);
           return const SizedBox.shrink();
         },
         child: child,
       ),
     );
 
-    expect(slots, isNot(contains(DetailSlotName.moreLikeThis)));
-
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
-    await tester.pumpAndSettle();
-
-    expect(slots, contains(DetailSlotName.moreLikeThis));
+    expect(slots, [
+      DetailSlotName.watchProviders,
+      DetailSlotName.trailer,
+      DetailSlotName.moreLikeThis,
+      DetailSlotName.downloadProgress,
+      DetailSlotName.requestedInSeerr,
+      DetailSlotName.subtitles,
+    ]);
   });
 
   testWidgets('places its slots with the movie', (tester) async {
@@ -388,12 +387,17 @@ void main() {
     );
 
     expect(slots, {
+      DetailSlotName.watchProviders: movieRef(1),
+      DetailSlotName.trailer: movieRef(1),
+      DetailSlotName.moreLikeThis: movieRef(1),
       DetailSlotName.downloadProgress: movieRef(1),
       DetailSlotName.requestedInSeerr: movieRef(1),
       DetailSlotName.subtitles: movieRef(1),
-      DetailSlotName.moreLikeThis: movieRef(1),
     });
     expect(tmdbIds[DetailSlotName.requestedInSeerr], isNotNull);
+    expect(tmdbIds[DetailSlotName.watchProviders], isNotNull);
+    expect(tmdbIds[DetailSlotName.trailer], isNotNull);
+    expect(tmdbIds[DetailSlotName.moreLikeThis], isNotNull);
   });
 
   testWidgets('a refresh by button or pull tells the slots', (tester) async {

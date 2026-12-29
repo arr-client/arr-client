@@ -7,23 +7,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-import '../adapters/facts.dart';
 import '../l10n/generated/seerr_localizations.dart';
-import 'seerr_source.dart';
 
 const _target = 48.0;
 
 const _logoSize = 32.0;
 
 final watchRegionProvider = NotifierProvider.autoDispose
-    .family<WatchRegionController, String?, SeerrSource>(
+    .family<WatchRegionController, String?, WatchHost>(
       WatchRegionController.new,
     );
+
+abstract interface class WatchHost {
+  WatchRegionScope? get watchRegion;
+
+  ArtworkLoader get artwork;
+}
 
 class WatchRegionController extends Notifier<String?> {
   WatchRegionController(this.source);
 
-  final SeerrSource source;
+  final WatchHost source;
 
   var _chosen = false;
 
@@ -67,11 +71,18 @@ String? deviceRegionOf(BuildContext context) {
 }
 
 class WhereToWatch extends ConsumerWidget {
-  const WhereToWatch({required this.source, required this.regions, super.key});
+  const WhereToWatch({
+    required this.source,
+    required this.regions,
+    this.readAt,
+    super.key,
+  });
 
-  final SeerrSource source;
+  final WatchHost source;
 
   final List<WatchRegion> regions;
+
+  final DateTime? readAt;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -114,6 +125,7 @@ class WhereToWatch extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(strings.watchSource, style: theme.textTheme.bodySmall),
+        if (readAt case final stamp?) ReadStamp(readAt: stamp),
         if (shown != null) ...[
           const SizedBox(height: 8),
           Text(strings.watchCountry(shown.code)),
@@ -157,7 +169,7 @@ class _Group extends StatelessWidget {
 
   final WatchRegion region;
 
-  final SeerrSource source;
+  final WatchHost source;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -198,7 +210,7 @@ class _Provider extends StatelessWidget {
 
   final WatchRegion region;
 
-  final SeerrSource source;
+  final WatchHost source;
 
   Future<void> _open(BuildContext context, Uri link) async {
     final strings = SeerrLocalizations.of(context);

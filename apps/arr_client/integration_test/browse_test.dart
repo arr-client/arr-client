@@ -78,6 +78,14 @@ void main() {
     await app.waitFor(find.text('An overview of the anchor.'));
     expect(find.textContaining('2001 · '), findsOneWidget);
     for (final fact in [
+      movie.movieCast,
+      'Ada Actor',
+      '/fake/movies/Amber Anchor',
+      'Bluray-1080p',
+      '3.7 GiB',
+      'English',
+      'x264',
+      'AC3',
       '7.5',
       'Drama',
       'Fake Studio',
@@ -87,14 +95,6 @@ void main() {
       'Tuesday, June 5, 2001',
       'Tuesday, July 10, 2001',
       'HD',
-      '/fake/movies/Amber Anchor',
-      'Bluray-1080p',
-      '3.7 GiB',
-      'English',
-      'x264',
-      'AC3',
-      movie.movieCast,
-      'Ada Actor',
       movie.movieEventImported,
     ]) {
       await app.reveal(find.textContaining(fact).first);
