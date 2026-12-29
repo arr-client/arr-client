@@ -746,6 +746,44 @@ void main() {
       await _finish(tester, home);
     });
 
+    testWidgets('Both leaves the Downloaded only switch of New and coming '
+        'as it was', (tester) async {
+      final home = await _open(
+        tester,
+        seed: (home) => _saveFilms(home, _movies(home)),
+      );
+      await _openLibrary(tester);
+      await _choose(tester, 'Series');
+      await tester.tap(find.widgetWithText(TextButton, 'Both'));
+      await tester.pumpAndSettle();
+      await _choose(tester, 'New and coming');
+
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        true,
+      );
+      await _finish(tester, home);
+    });
+
+    testWidgets('Show everything leaves the Downloaded only switch of New '
+        'and coming as it was', (tester) async {
+      final home = await _open(
+        tester,
+        seed: (home) => _saveFilms(home, _movies(home).take(3).toList()),
+      );
+      await _openLibrary(tester);
+      await _choose(tester, _over);
+      await tester.tap(find.widgetWithText(TextButton, 'Show everything'));
+      await tester.pumpAndSettle();
+      await _choose(tester, 'New and coming');
+
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        true,
+      );
+      await _finish(tester, home);
+    });
+
     testWidgets('Show everything also clears the kind', (tester) async {
       final semantics = tester.ensureSemantics();
       final home = await _open(

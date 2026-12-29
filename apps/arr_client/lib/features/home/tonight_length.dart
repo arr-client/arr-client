@@ -28,9 +28,9 @@ bool tonightLengthAdmits(LibraryItem item, TonightLength length) {
     case TonightLength.any:
       return true;
     case TonightLength.short:
-      return item is Movie && lengthOf(item) == ExploreLength.short;
+      return lengthOf(item) == ExploreLength.short;
     case TonightLength.long:
-      return item is Movie && lengthOf(item) == ExploreLength.long;
+      return lengthOf(item) == ExploreLength.long;
     case TonightLength.episodes:
       final runtime = item is Series ? tonightRuntimeOf(item) : null;
       return runtime != null && runtime.inMinutes < tonightShortEpisodeBelow;
