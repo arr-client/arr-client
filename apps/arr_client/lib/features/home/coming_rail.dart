@@ -59,11 +59,16 @@ class ComingRing extends StatelessWidget {
 }
 
 class ComingRail extends ConsumerWidget {
-  const ComingRail({super.key});
+  const ComingRail({this.clientId, super.key});
+
+  final String? clientId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final titles = ref.watch(comingProvider).titles;
+    final id = clientId;
+    final titles = ref
+        .watch(id == null ? comingProvider : clientComingProvider(id))
+        .titles;
     final strings = AppLocalizations.of(context);
     if (titles.isEmpty) return const SizedBox.shrink();
     final scope = ref.watch(scopeProvider);
