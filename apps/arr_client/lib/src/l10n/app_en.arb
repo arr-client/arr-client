@@ -3707,6 +3707,8 @@
   "@calendarNotInLibraryDate": {"description": "Says where the date of a title that is not in the library comes from.", "placeholders": {"service": {"type": "String"}}},
   "calendarNotInLibraryCount": "{count} not in library",
   "@calendarNotInLibraryCount": {"description": "Read by screen readers for a day of the month: how many entries are not in the library.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "calendarMonthMore": "+{count}",
+  "@calendarMonthMore": {"description": "Shown under the mini posters of a day of the month on a wide screen: how many more releases that day have no poster in the cell.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "calendarNotInLibraryQuick": "Quick request {title}",
   "@calendarNotInLibraryQuick": {"description": "Name of the screen reader action and of the swipe on an entry that is not in the library; opens the quick sheet.", "placeholders": {"title": {"type": "String"}}},
   "calendarNotInLibraryQuickShort": "Request",
