@@ -5,8 +5,6 @@ import 'package:core/core.dart';
 import 'records.dart';
 import 'server.dart';
 
-const _backdropSize = 'w780';
-
 enum TitleStatus {
   released,
   inProduction,
@@ -300,7 +298,7 @@ TitleFacts titleFactsOf(
     backdrop: tmdbPicture(
       MediaImageType.fanart,
       object['backdropPath'],
-      _backdropSize,
+      backdropSize,
       server,
       cacheImages,
     ),

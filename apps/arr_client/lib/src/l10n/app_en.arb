@@ -5677,5 +5677,17 @@
   "savedDoneRemoved": "{title} removed from saved.",
   "@savedDoneRemoved": {"description": "Line shown and read aloud after a title was taken off the Saved for later list.", "placeholders": {"title": {"type": "String"}}},
   "savedNotWritten": "Could not keep this on the device. Try again.",
-  "@savedNotWritten": {"description": "Line shown and read aloud when the Saved for later list could not be written on the device."}
+  "@savedNotWritten": {"description": "Line shown and read aloud when the Saved for later list could not be written on the device."},
+  "discoverHeroReason": "Trending now",
+  "@discoverHeroReason": {"description": "Why the featured title at the top of Discover is shown: it is among the trending titles of the request server."},
+  "discoverHeroFacts": "{reason} · {kind} · {year}",
+  "@discoverHeroFacts": {"description": "Line under the featured title on Discover: why it is shown, its kind and its year.", "placeholders": {"reason": {"type": "String"}, "kind": {"type": "String"}, "year": {"type": "String"}}},
+  "discoverHeroFactsNoYear": "{reason} · {kind}",
+  "@discoverHeroFactsNoYear": {"description": "Line under the featured title on Discover when no year is known: why it is shown and its kind.", "placeholders": {"reason": {"type": "String"}, "kind": {"type": "String"}}},
+  "discoverHeroSpoken": "{title}, {year}, {reason}, {kind}",
+  "@discoverHeroSpoken": {"description": "Read by screen readers as one label for the featured title on Discover.", "placeholders": {"title": {"type": "String"}, "year": {"type": "String"}, "reason": {"type": "String"}, "kind": {"type": "String"}}},
+  "discoverHeroSpokenNoYear": "{title}, {reason}, {kind}",
+  "@discoverHeroSpokenNoYear": {"description": "Read by screen readers as one label for the featured title on Discover when no year is known.", "placeholders": {"title": {"type": "String"}, "reason": {"type": "String"}, "kind": {"type": "String"}}},
+  "discoverHeroLoading": "Loading the featured title",
+  "@discoverHeroLoading": {"description": "Read by screen readers while the featured title at the top of Discover is still being read."}
 }
