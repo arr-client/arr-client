@@ -736,6 +736,8 @@ class _InstanceFormState extends ConsumerState<_InstanceForm> {
             ),
         ],
       ),
+      const SizedBox(height: 12),
+      FormNote(strings.formSameServerNote),
     ];
   }
 

@@ -16,7 +16,8 @@ List<SameServer> sameServers(
     if (instance.serviceType == serviceType) continue;
     final url = instance.url;
     if (url.host.isEmpty || !url.hasScheme) continue;
-    final key = '${url.scheme.toLowerCase()}://${url.host.toLowerCase()}';
+    final host = url.host.toLowerCase().replaceFirst(RegExp(r'\.+$'), '');
+    final key = '${url.scheme.toLowerCase()}://$host';
     if (!seen.add(key)) continue;
     servers.add((name: instance.name, scheme: url.scheme, host: url.host));
   }

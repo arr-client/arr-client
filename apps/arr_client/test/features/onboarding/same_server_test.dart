@@ -265,6 +265,104 @@ void main() {
     await rig.app.stop(tester);
   });
 
+  testWidgets('a trailing dot on a host is the same server', (tester) async {
+    final rig = await _start(
+      tester,
+      saved: [
+        (_sonarr, 'Sonarr', 'http://nas.lan.:8989'),
+        (_lidarr, 'Music', 'http://nas.lan:8686'),
+      ],
+    );
+    await _open(tester, rig, _radarr);
+
+    expect(_chips, findsOneWidget);
+    expect(_chip('Same server as Sonarr'), findsOneWidget);
+    await rig.app.stop(tester);
+  });
+
+  testWidgets(
+    'a path of the saved address is not copied and the form says so',
+    (tester) async {
+      final rig = await _start(
+        tester,
+        saved: [(_sonarr, 'Sonarr', 'https://nas.lan/sonarr')],
+      );
+      await _open(tester, rig, _radarr);
+
+      expect(
+        find.text(
+          'Fills the address only. Add the path yourself if your server uses '
+          'one.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(_chips);
+      await tester.pumpAndSettle();
+      expect(_addressText(tester), 'https://nas.lan:7878');
+      await rig.app.stop(tester);
+    },
+  );
+
+  testWidgets('a whitespace-only address still shows the buttons', (
+    tester,
+  ) async {
+    final rig = await _start(
+      tester,
+      saved: [(_sonarr, 'Sonarr', 'http://nas.lan:8989')],
+    );
+    await _open(tester, rig, _radarr);
+
+    await _type(tester, 'address', '   ');
+
+    expect(_chips, findsOneWidget);
+    await rig.app.stop(tester);
+  });
+
+  testWidgets('a fill followed by a space still shows the buttons', (
+    tester,
+  ) async {
+    final rig = await _start(
+      tester,
+      saved: [(_sonarr, 'Sonarr', 'http://nas.lan:8989')],
+    );
+    await _open(tester, rig, _radarr);
+
+    await _type(tester, 'address', 'http://nas.lan:7878 ');
+
+    expect(_chips, findsOneWidget);
+    await rig.app.stop(tester);
+  });
+
+  testWidgets(
+    'choosing another server after a passed test asks for a new test',
+    (tester) async {
+      final rig = await _start(
+        tester,
+        saved: [
+          (_sonarr, 'Sonarr', 'http://nas.lan:8989'),
+          (_bazarr, 'Subs', 'http://other.lan:6767'),
+        ],
+      );
+      await _open(tester, rig, _radarr);
+      await _type(tester, 'apiKey', 'zq-key-0123456789');
+      await tester.tap(_chip('Same server as Sonarr'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Test connection'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Add service'), findsOneWidget);
+
+      await tester.tap(_chip('Same server as Subs'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(FilledButton, 'Add service'), findsNothing);
+      expect(
+        find.widgetWithText(FilledButton, 'Test connection'),
+        findsOneWidget,
+      );
+      await rig.app.stop(tester);
+    },
+  );
+
   testWidgets('a saved service of the same kind is not offered', (
     tester,
   ) async {
@@ -458,6 +556,14 @@ void main() {
           expect(paragraph.didExceedMaxLines, isFalse);
         }
         expect(tester.takeException(), isNull);
+        final note = find.text(
+          'Fills the address only. Add the path yourself if your server '
+          'uses one.',
+        );
+        expect(note, findsOneWidget);
+        expectTextFits(
+          find.descendant(of: note, matching: find.byType(RichText)),
+        );
         final helper = find.textContaining('Settings, General');
         await tester.ensureVisible(find.byKey(const ValueKey('apiKey')));
         expect(helper, findsOneWidget);
