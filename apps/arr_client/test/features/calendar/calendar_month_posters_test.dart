@@ -155,6 +155,16 @@ void main() {
           );
         }
         expect(_allPosters(), findsNWidgets(shown));
+        final cell = tester.getRect(_cell(27));
+        final tops = <double>{};
+        for (final poster in _allPosters().evaluate()) {
+          final rect = tester.getRect(find.byWidget(poster.widget));
+          tops.add(rect.top);
+          expect(rect.left, greaterThanOrEqualTo(cell.left));
+          expect(rect.right, lessThanOrEqualTo(cell.right));
+          expect(rect.width, greaterThanOrEqualTo(16));
+        }
+        expect(tops.length, lessThanOrEqualTo(1));
         expect(tester.takeException(), isNull);
         await _finish(tester, calendar);
       });

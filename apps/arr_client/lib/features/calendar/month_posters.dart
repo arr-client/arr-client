@@ -1,6 +1,5 @@
 library;
 
-import 'package:core/core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
@@ -34,13 +33,6 @@ double monthCellPosterWidth(double cellWidth) {
   return fitted < monthCellPosterMax ? fitted : monthCellPosterMax;
 }
 
-List<MediaImage> monthPictures(CalendarEvent event) => [
-  for (final image in event.images)
-    if (image.type == MediaImageType.poster ||
-        image.type == MediaImageType.cover)
-      image,
-];
-
 class MonthPoster extends StatelessWidget {
   const MonthPoster({
     required this.release,
@@ -64,11 +56,8 @@ class MonthPoster extends StatelessWidget {
       ),
       child: PosterThumbnail(
         instanceId: event.itemRef.instanceId,
-        kind: switch (event.itemRef.kind) {
-          MediaKind.episode => MediaKind.series,
-          final kind => kind,
-        },
-        images: monthPictures(event),
+        kind: event.itemRef.kind,
+        images: event.images,
         title: event.groupTitle ?? event.title,
         width: width - 2 * monthPosterFrame,
       ),
