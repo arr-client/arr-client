@@ -18,6 +18,8 @@ import '../calendar/calendar_tiles.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
 import '../discover/saved_titles_rail.dart';
+import 'coming_data.dart';
+import 'coming_rail.dart';
 import 'dashboard/music_rails.dart';
 import 'dashboard/music_rails_logic.dart';
 import 'explore_chips.dart';
@@ -65,13 +67,16 @@ class TonightFeed extends ConsumerWidget {
         ? <ImportGroup>[]
         : recentlyAddedGroups(read, now);
     final music = read == null ? <ImportGroup>[] : newMusicGroups(read, now);
-    final shown = [
-      tonight,
-      soon,
-      musicSoon,
-      recent,
-      music,
-    ].any((rail) => rail.isNotEmpty);
+    final coming = ref.watch(comingProvider).titles;
+    final shown =
+        coming.isNotEmpty ||
+        [
+          tonight,
+          soon,
+          musicSoon,
+          recent,
+          music,
+        ].any((rail) => rail.isNotEmpty);
     final loading = anyStillLoading(events) || anyStillLoading(read);
     final quiet = !shown && !loading;
     final held = quiet ? ref.watch(libraryHeldProvider) : null;
@@ -160,6 +165,7 @@ class TonightFeed extends ConsumerWidget {
                     now: now,
                     withTime: true,
                   ),
+                  const ComingRail(),
                   _EventRail(
                     title: strings.homeRailComingSoon,
                     entries: soon,
