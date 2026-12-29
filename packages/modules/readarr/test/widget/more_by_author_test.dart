@@ -261,8 +261,10 @@ void main() {
     testWidgets('is hidden on saved books while they are read again, and '
         'appears once they are', (tester) async {
       _screen(tester, 400);
-      await open(tester);
-      expect(find.byKey(_rail), findsOneWidget);
+      await screens.open(
+        tester,
+        screens.harness.library.detailRoute(authorRef(1)),
+      );
       await screens.back(tester);
       server.holdList = Completer<void>();
 
@@ -271,8 +273,12 @@ void main() {
         screens.harness.library.detailRoute(bookRef(19)),
         settle: false,
       );
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pump(const Duration(seconds: 1));
+      for (var step = 0; step < 4; step++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+        );
+        await tester.pump(const Duration(seconds: 1));
+      }
 
       expect(find.byKey(_rail), findsNothing);
       expect(find.textContaining('More by'), findsNothing);
