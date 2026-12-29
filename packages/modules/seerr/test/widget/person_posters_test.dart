@@ -444,6 +444,19 @@ void main() {
       await settle(tester);
     });
 
+    testWidgets('a long press opens the sheet and leaves the poster plain', (
+      tester,
+    ) async {
+      await _open(tester, twice());
+
+      await tester.longPress(cards('Alpha').first);
+      await settle(tester);
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byType(Hero), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('is not a Hero with Remove animations on', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
