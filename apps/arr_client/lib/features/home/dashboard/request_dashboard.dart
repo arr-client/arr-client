@@ -13,8 +13,10 @@ import '../../../src/l10n/generated/app_localizations.dart';
 import '../home_section.dart';
 import 'movie_stats_block.dart';
 import 'request_board_data.dart';
+import 'request_rails.dart';
 
 List<Widget> requestDashboard(String instanceId) => [
+  SliverToBoxAdapter(child: RequestRails(instanceId: instanceId)),
   RequestBlock(instanceId: instanceId),
 ];
 

@@ -347,7 +347,9 @@ class TabSeerr
     int? counted,
   }) => ModuleRoute(
     instanceId: instanceId,
-    path: 'seerr/items/requests-${state?.name}-$counted',
+    path:
+        'seerr/items/requests-${state?.name}-$counted'
+        '${scope == null ? '' : '-${scope.name}'}',
   );
 
   @override

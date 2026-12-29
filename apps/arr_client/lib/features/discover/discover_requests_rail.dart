@@ -139,7 +139,7 @@ class DiscoverRequestsRail extends ConsumerWidget {
             onSeeAll: () => unawaited(
               context.push<void>(requests.requestsRoute().location),
             ),
-            itemBuilder: (context, index, width) => _RequestPoster(
+            itemBuilder: (context, index, width) => RequestPoster(
               key: ValueKey(('request', group[index].id)),
               instanceId: instanceId,
               provider: provider,
@@ -168,8 +168,8 @@ class DiscoverRequestsRail extends ConsumerWidget {
   }
 }
 
-class _RequestPoster extends ConsumerWidget {
-  const _RequestPoster({
+class RequestPoster extends ConsumerWidget {
+  const RequestPoster({
     required this.instanceId,
     required this.provider,
     required this.request,
