@@ -8,6 +8,7 @@ import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/home/coming_data.dart';
 import 'package:arr_client/features/home/coming_rail.dart';
+import 'package:arr_client/features/home/dashboard/client_dashboard.dart';
 import 'package:arr_client/features/home/service_page.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
@@ -135,6 +136,32 @@ class _ClientModule extends FakeModule {
   }
 }
 
+class _Usenet implements DownloadProgressProvider {
+  @override
+  ServiceResult<List<DownloadProgress>> progress() async => const Ok([]);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _UsenetModule extends FakeModule {
+  _UsenetModule()
+    : super(
+        'sabnzbd',
+        offers: const {CapabilityKind.downloadProgress},
+        category: ModuleCategory.downloadClient,
+      );
+
+  @override
+  T? capability<T extends Capability>(InstanceContext context) {
+    final Capability? found = switch (T) {
+      const (DownloadProgressProvider) => _Usenet(),
+      _ => null,
+    };
+    return found as T?;
+  }
+}
+
 class _Counting extends HttpOverrides {
   var clients = 0;
 
@@ -207,6 +234,7 @@ class _Page {
     WidgetTester tester, {
     Size size = const Size(400, 3000),
     bool artwork = true,
+    bool usenet = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -214,10 +242,15 @@ class _Page {
     addTearDown(tester.view.reset);
     final module = _ClientModule();
     final queues = QueueModule(library: FakeLibrary(items: <LibraryItem>[]));
-    final app = await TestApp.start(tester, modules: [module, queues]);
+    final box = _UsenetModule();
+    final app = await TestApp.start(
+      tester,
+      modules: [module, queues, if (usenet) box],
+    );
     final id = await app.add(module, 'Seedbox');
     final other = await app.add(module, 'Other box');
     final films = await app.add(queues, 'Films');
+    if (usenet) await app.add(box, 'Usenet box');
     if (!artwork) {
       await app.services.preferences.setLoadThirdPartyArtwork(false);
     }
@@ -232,12 +265,14 @@ class _Page {
     ThemeMode mode = ThemeMode.system,
     List<Override> overrides = const [],
     String? pageId,
+    Widget Function(String id)? home,
   }) async {
     final router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => ServicePage(instanceId: pageId ?? id),
+          builder: (context, state) =>
+              home?.call(pageId ?? id) ?? ServicePage(instanceId: pageId ?? id),
         ),
         GoRoute(
           path: '/:rest(.*)',
@@ -508,6 +543,48 @@ void main() {
         tester.widgetList<PosterCard>(_railCards()).map((card) => card.title),
         ['Here Film', 'Unnamed Film'],
       );
+      await page.stop(tester);
+    });
+
+    testWidgets('an entry that names a client that is not a torrent client '
+        'stays', (tester) async {
+      final page = await _Page.start(tester, usenet: true);
+      page.queue.items = [
+        _film(page, 1, 'Here Film'),
+        _film(page, 2, 'Named Film', client: 'Usenet box'),
+        _film(page, 3, 'Other Film', client: 'Other box'),
+      ];
+      await page.pump(tester);
+
+      expect(
+        tester.widgetList<PosterCard>(_railCards()).map((card) => card.title),
+        ['Here Film', 'Named Film'],
+      );
+      await page.stop(tester);
+    });
+
+    testWidgets('keeps the queue polled and the rail current when nothing '
+        'else on the page watches it', (tester) async {
+      final page = await _Page.start(tester);
+      page.queue.items = [_film(page, 1, 'First Film')];
+      await page.pump(
+        tester,
+        home: (id) => Scaffold(
+          body: CustomScrollView(slivers: [ClientArriving(instanceId: id)]),
+        ),
+      );
+      final before = page.queue.reads;
+      expect(before, greaterThan(0));
+      expect(_railCards(), findsOneWidget);
+
+      page.queue.items = [
+        _film(page, 1, 'First Film'),
+        _film(page, 2, 'Second Film'),
+      ];
+      await _tick(tester);
+      await _tick(tester);
+      expect(page.queue.reads, greaterThan(before));
+      expect(_railCards(), findsNWidgets(2));
       await page.stop(tester);
     });
 
