@@ -768,6 +768,98 @@ void main() {
     );
   }
 
+  for (final width in [360.0, 600.0, 1000.0, 1200.0]) {
+    testWidgets(
+      'the partial line keeps the page margin at ${width.toInt()} dp',
+      (tester) async {
+        final harness = await _open(
+          tester,
+          size: Size(width, 2400),
+          arrange: (server) => server.waitingPartial = true,
+        );
+
+        final line = find.text('Some of this list could not be read');
+        final margin = pageMargin(tester.element(line));
+        expect(tester.getTopLeft(line).dx, margin);
+        expect(
+          tester.getTopRight(find.widgetWithText(TextButton, 'Retry')).dx,
+          width - margin,
+        );
+        await harness.stop(tester);
+      },
+    );
+  }
+
+  testWidgets('right to left, the partial line starts on the right margin', (
+    tester,
+  ) async {
+    final harness = await _open(
+      tester,
+      size: const Size(400, 2400),
+      rtl: true,
+      arrange: (server) => server.waitingPartial = true,
+    );
+
+    final line = find.text('Some of this list could not be read');
+    final margin = pageMargin(tester.element(line));
+    expect(tester.getTopRight(line).dx, 400 - margin);
+    expect(
+      tester.getTopLeft(find.widgetWithText(TextButton, 'Retry')).dx,
+      margin,
+    );
+    await harness.stop(tester);
+  });
+
+  for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
+    for (final trueBlack in [false, true]) {
+      testWidgets('the partial line and its Retry are accessible at 320 dp and '
+          '${scale * 100}% text${trueBlack ? ', true black' : ''}', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        final harness = await _open(
+          tester,
+          size: const Size(320, 640),
+          textScale: scale,
+          trueBlack: trueBlack,
+          arrange: (server) => server.waitingPartial = true,
+        );
+
+        expect(
+          MediaQuery.textScalerOf(tester.element(_rail())).scale(10),
+          closeTo(10 * scale, 0.001),
+        );
+        final line = find.text('Some of this list could not be read');
+        final retry = find.widgetWithText(TextButton, 'Retry');
+        await tester.ensureVisible(line);
+        for (final text in [line, retry]) {
+          expectTextFits(text);
+          final paragraphs = find.descendant(
+            of: find.ancestor(of: text, matching: find.byType(Row)).first,
+            matching: find.byType(RichText),
+          );
+          for (final element in paragraphs.evaluate()) {
+            expect(
+              (element.renderObject! as RenderParagraph).didExceedMaxLines,
+              isFalse,
+            );
+          }
+        }
+        expect(
+          tester.getSize(find.widgetWithText(TextButton, 'Retry')).height,
+          greaterThanOrEqualTo(48),
+        );
+        await expectAccessibleThroughout(
+          tester,
+          pages: 200,
+          bothThemes: !trueBlack,
+        );
+        semantics.dispose();
+        await harness.stop(tester);
+      });
+    }
+  }
+
   testWidgets('opening the page reads the list once and a refresh again', (
     tester,
   ) async {
