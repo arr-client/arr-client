@@ -1241,6 +1241,53 @@ void main() {
     }
   });
 
+  group('the strip and the cell posters at every width', () {
+    final widths = <double>{
+      for (var w = 320.0; w <= 1300; w += 40) w,
+      455,
+      456,
+      599,
+      600,
+      910,
+      911,
+      912,
+      913,
+    }.toList()..sort();
+    for (final width in widths) {
+      testWidgets('show one of the two at $width dp', (tester) async {
+        final calendar = await _open(
+          tester,
+          size: Size(width, 900),
+          artwork: false,
+          seed: (calendar) {
+            _seed(calendar, 26, 3);
+            _seed(calendar, 27, 3, firstId: 20);
+          },
+        );
+
+        final grid = width < 600 ? width : width / 2;
+        final inCells = grid >= 456;
+        expect(find.byType(CellPosters).evaluate().isNotEmpty, inCells);
+        expect(_strip().evaluate().isNotEmpty, !inCells);
+        expect(
+          find.byType(CellPosters).evaluate().isNotEmpty !=
+              _strip().evaluate().isNotEmpty,
+          isTrue,
+        );
+        if (inCells) {
+          expect(_postersIn(_cell(26)), findsNWidgets(3));
+          expect(_postersIn(_cell(27)), findsNWidgets(3));
+        } else {
+          expect(
+            find.descendant(of: _strip(), matching: find.byType(MonthPoster)),
+            findsNWidgets(3),
+          );
+        }
+        await _finish(tester, calendar);
+      });
+    }
+  });
+
   group('the frame of a poster', () {
     Color frame(WidgetTester tester, String title) {
       final poster = find.byWidgetPredicate(
