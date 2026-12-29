@@ -62,7 +62,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       case Ok(:final value):
         if (open) navigator.pop();
         final failure = value.searchFailure;
-        final message = _addedMessage(messenger.context, title, name, failure);
+        final message = addedMessage(messenger.context, title, name, failure);
         messenger.showSnackBar(
           failure == null
               ? SnackBar(content: Text(message))
@@ -80,10 +80,10 @@ class _AddSheetState extends ConsumerState<AddSheet> {
               strings.addFailedOn(
                 title,
                 name,
-                _withSearchNote(
+                withSearchNote(
                   messenger.context,
                   error,
-                  _addFailure(messenger.context, error),
+                  addFailureMessage(messenger.context, error),
                 ),
               ),
             ),
@@ -135,7 +135,7 @@ class _AddSheetState extends ConsumerState<AddSheet> {
         children: [
           if (after != null) ...[
             _Problem(
-              _withSearchNote(context, after, failureMessage(context, after)),
+              withSearchNote(context, after, failureMessage(context, after)),
             ),
             const SizedBox(height: 8),
           ],
@@ -160,9 +160,9 @@ class _AddSheetState extends ConsumerState<AddSheet> {
       ) =>
         _Held(
           message: added
-              ? _addedMessage(context, candidate.title, name, searchFailure)
+              ? addedMessage(context, candidate.title, name, searchFailure)
               : switch (after) {
-                  OutcomeUnknown() => _withSearchNote(
+                  OutcomeUnknown() => withSearchNote(
                     context,
                     after,
                     strings.addThereNow(name, candidate.title),
@@ -179,13 +179,13 @@ class _AddSheetState extends ConsumerState<AddSheet> {
               !(draft.gone.isNotEmpty && _isUnexplained(problem))) ...[
             _Problem(switch (problem) {
               NotFound() => _notFound(context, name, problem),
-              OutcomeUnknown() => _withSearchNote(
+              OutcomeUnknown() => withSearchNote(
                 context,
                 problem,
                 '${failureMessage(context, problem)}\n'
                 '${strings.addNotListedYet(name)}',
               ),
-              _ => _addFailure(context, problem),
+              _ => addFailureMessage(context, problem),
             }),
             if (_hinted(problem)) _HelpLink(help),
             const SizedBox(height: 16),
@@ -315,12 +315,12 @@ String _notFound(BuildContext context, String name, ServiceFailure failure) => [
 bool _isUnexplained(ServiceFailure failure) =>
     failure is Validation && failure.messages.isEmpty;
 
-String _addFailure(BuildContext context, ServiceFailure failure) =>
+String addFailureMessage(BuildContext context, ServiceFailure failure) =>
     _isUnexplained(failure)
     ? AppLocalizations.of(context).addNotAdded
     : failureMessage(context, failure);
 
-String _addedMessage(
+String addedMessage(
   BuildContext context,
   String title,
   String name,
@@ -338,7 +338,7 @@ String _addedMessage(
   };
 }
 
-String _withSearchNote(
+String withSearchNote(
   BuildContext context,
   ServiceFailure failure,
   String message,

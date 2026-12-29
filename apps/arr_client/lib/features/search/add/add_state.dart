@@ -43,6 +43,7 @@ final class TargetReady extends AddTarget {
     required this.options,
     required this.draft,
     this.problem,
+    this.remembered = false,
   });
 
   final AddCandidate candidate;
@@ -51,11 +52,14 @@ final class TargetReady extends AddTarget {
 
   final ServiceFailure? problem;
 
+  final bool remembered;
+
   TargetReady withDraft(AddDraft draft) => TargetReady(
     candidate: candidate,
     options: options,
     draft: draft,
     problem: problem,
+    remembered: remembered,
   );
 }
 
