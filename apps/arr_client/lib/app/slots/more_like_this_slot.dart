@@ -126,6 +126,9 @@ class MoreLikeThisSlot extends ConsumerWidget {
                 rating: entry.rating,
                 index: index,
                 count: titles.length,
+                heroTag: held == null
+                    ? ('title-poster', entry.mediaType, entry.tmdbId)
+                    : null,
                 onTap: () =>
                     unawaited(_open(context, ref, provider, entry, held)),
                 onLongPress: press.onLongPress,
