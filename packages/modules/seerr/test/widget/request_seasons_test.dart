@@ -13,10 +13,11 @@ import 'support.dart';
 
 const _series = 'seerr/titles/series/1100';
 const _asking = 'request?is4k=false';
+const _asking4k = 'request?is4k=true';
 
 final _today = DateTime(2026, 12, 29);
 
-typedef _Spec = (int number, int episodes, Object? airDate);
+typedef _Spec = (int number, int? episodes, Object? airDate);
 
 const List<_Spec> _five = [
   (1, 10, '2019-03-04'),
@@ -35,7 +36,7 @@ Map<String, Object?> _season(_Spec spec) {
     'seasonNumber': number,
     'episodeCount': episodes,
     'airDate': airDate,
-  };
+  }..removeWhere((key, _) => key == 'episodeCount' && episodes == null);
 }
 
 HeldServer _server({
@@ -67,20 +68,25 @@ HeldServer _server({
 Map<String, Object?> _media({
   List<int> requested = const [],
   List<int> available = const [],
+  bool is4k = false,
 }) => {
   'id': 10,
   'status': 4,
   'status4k': 1,
   'seasons': [
     for (final number in available)
-      {'seasonNumber': number, 'status': 5, 'status4k': 1},
+      {
+        'seasonNumber': number,
+        'status': is4k ? 1 : 5,
+        'status4k': is4k ? 5 : 1,
+      },
   ],
   'requests': [
     if (requested.isNotEmpty)
       {
         'id': 7,
         'status': 1,
-        'is4k': false,
+        'is4k': is4k,
         'seasons': [
           for (final number in requested) {'seasonNumber': number},
         ],
@@ -96,12 +102,13 @@ Future<void> _open(
   Brightness brightness = Brightness.light,
   bool trueBlack = false,
   DateTime? now,
+  bool is4k = false,
   Widget Function(Widget child)? wrap,
 }) async {
   await openSeerr(
     tester,
     server,
-    at: '$_series/$_asking',
+    at: '$_series/${is4k ? _asking4k : _asking}',
     size: size,
     textScale: textScale,
     brightness: brightness,
@@ -387,6 +394,68 @@ void main() {
       expect(_chosen(tester, [0, 1, 2]), [2]);
     });
 
+    testWidgets('All seasons after one row ticks every open season', (
+      tester,
+    ) async {
+      await _open(tester, _server());
+      await tapOn(tester, find.text('Season 2'));
+      expect(_chipSelected(tester, 'All seasons'), isFalse);
+
+      await tapOn(tester, _chip('All seasons'));
+      expect(_chosen(tester, [1, 2, 3, 4, 5]), [1, 2, 3, 4, 5]);
+      expect(filledButton('Request 5 seasons'), findsOneWidget);
+      expect(_chipSelected(tester, 'All seasons'), isTrue);
+
+      await tapOn(tester, _chip('All seasons'));
+      expect(_chosen(tester, [1, 2, 3, 4, 5]), isEmpty);
+      expect(_chipSelected(tester, 'All seasons'), isFalse);
+    });
+
+    testWidgets('on the 4K screen the 4K state decides what is open', (
+      tester,
+    ) async {
+      final media = _media(requested: [3], available: [1, 2], is4k: true);
+      final server = _server(
+        mediaInfo: media,
+        me: 'auth_me_admin',
+        settings: const {'series4kEnabled': true},
+      );
+      await _open(tester, server, is4k: true);
+
+      expect(_rowEnabled(tester, 1), isFalse);
+      expect(_rowEnabled(tester, 2), isFalse);
+      expect(_rowEnabled(tester, 3), isFalse);
+      expect(_facts(tester, 1), '10 episodes · Available');
+      expect(_facts(tester, 3), '8 episodes · Requested');
+      await tapOn(tester, _chip('Newest season'));
+      expect(_chosen(tester, [1, 2, 3, 4, 5]), [5]);
+      await tapOn(tester, _chip('All seasons'));
+      expect(_chosen(tester, [1, 2, 3, 4, 5]), [4, 5]);
+      expect(filledButton('Request 2 seasons'), findsOneWidget);
+
+      await tapOn(tester, filledButton('Request 2 seasons'));
+
+      expect(sent(server.writes.single), {
+        'mediaType': 'tv',
+        'mediaId': 1100,
+        'is4k': true,
+        'seasons': [4, 5],
+      });
+    });
+
+    testWidgets('the standard screen is not held back by the 4K state', (
+      tester,
+    ) async {
+      final media = _media(requested: [3], available: [1, 2], is4k: true);
+      await _open(tester, _server(mediaInfo: media));
+
+      for (final number in [1, 2, 3, 4, 5]) {
+        expect(_rowEnabled(tester, number), isTrue, reason: 'season $number');
+      }
+      await tapOn(tester, _chip('All seasons'));
+      expect(_chosen(tester, [1, 2, 3, 4, 5]), [1, 2, 3, 4, 5]);
+    });
+
     testWidgets('a show with one season has no quick choices', (tester) async {
       await _open(tester, _server(seasons: const [(1, 10, '2019-03-04')]));
 
@@ -669,6 +738,41 @@ void main() {
     });
   });
 
+  group('a row with nothing under its name', () {
+    testWidgets('is still 48 dp, drawn, spoken and tapped', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _open(
+        tester,
+        _server(
+          seasons: const [
+            (1, null, null),
+            (2, null, null),
+            (3, 8, '2022-09-12'),
+          ],
+        ),
+      );
+
+      expect(
+        find.descendant(of: _row(1), matching: find.byType(Text)),
+        findsOneWidget,
+      );
+      for (final number in [1, 2]) {
+        final size = tester.getSize(_row(number));
+        expect(size.height, greaterThanOrEqualTo(48));
+        expect(size.width, greaterThanOrEqualTo(48));
+        final node = tester.getSemantics(_row(number));
+        expect(node.rect.height, greaterThanOrEqualTo(48));
+        expect(node.label, 'Season $number');
+        final box = tester.getRect(_row(number));
+        await _tapAt(tester, box.topCenter + const Offset(0, 1));
+        expect(_ticked(tester, number), isTrue, reason: 'top of $number');
+        await _tapAt(tester, box.bottomCenter - const Offset(0, 1));
+        expect(_ticked(tester, number), isFalse, reason: 'low $number');
+      }
+      handle.dispose();
+    });
+  });
+
   group('large text and dark themes at 320 dp', () {
     testWidgets('the platform scale really reaches the rows', (tester) async {
       await _open(tester, _server(), size: const Size(320, 9000));
@@ -710,6 +814,19 @@ void main() {
           expect(tester.takeException(), isNull);
           for (final label in ['Newest season', 'All seasons']) {
             expectTextFits(find.text(label));
+            final paragraph =
+                find
+                        .descendant(
+                          of: find.text(label),
+                          matching: find.byType(RichText),
+                        )
+                        .evaluate()
+                        .single
+                        .renderObject!
+                    as RenderParagraph;
+            expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+            expect(paragraph.maxLines, isNull, reason: label);
+            expect(paragraph.overflow, isNot(TextOverflow.ellipsis));
             expect(
               tester.getRect(_chip(label)).right,
               lessThanOrEqualTo(320 - 16 + 0.5),

@@ -120,6 +120,56 @@ void main() {
     expect(http.reads('tv/1100/season/1'), isEmpty);
   });
 
+  test('reads a leap day and refuses a day that does not exist', () async {
+    final http = _server();
+    http.set(
+      'GET api/v1/tv/1100',
+      json({
+        ...recorded('tv'),
+        'mediaInfo': null,
+        'seasons': [
+          for (final (number, airDate) in <(int, String)>[
+            (1, '2024-02-29'),
+            (2, '2023-02-29'),
+            (3, '2100-02-29'),
+            (4, '2000-02-29'),
+          ])
+            {'seasonNumber': number, 'episodeCount': 3, 'airDate': airDate},
+        ],
+      }),
+    );
+
+    final choices = await _seasons(http);
+
+    expect(choices.seasons.map((season) => season.airDate), [
+      DateTime(2024, 2, 29),
+      null,
+      null,
+      DateTime(2000, 2, 29),
+    ]);
+  });
+
+  test(
+    'reads the air date of every season of the recorded 2.7.3 series',
+    () async {
+      final http = FakeSeerr(product: Product.jellyseerr)
+        ..set('GET api/v1/tv/1100', json(recorded('tv', Product.jellyseerr)))
+        ..set('GET api/v1/settings/public', json(publicSettings()));
+
+      final choices = valueOf(
+        await SeerrSeasonAdapter(contextOf(http)).seasons(1100, is4k: false),
+      );
+
+      expect(choices.seasons.map((season) => season.airDate), [
+        DateTime(2016, 7, 15),
+        DateTime(2017, 10, 27),
+        DateTime(2019, 7, 4),
+        DateTime(2022, 5, 27),
+        DateTime(2025, 11, 26),
+      ]);
+    },
+  );
+
   test('keeps only a whole calendar day as an air date', () async {
     final http = _server();
     http.set(
