@@ -10,6 +10,8 @@ import 'server.dart';
 
 const _posterSize = 'w500';
 
+const backdropSize = 'w780';
+
 final _posterPath = RegExp(r'^(/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$');
 
 JsonObject asObject(Object? value) =>
@@ -161,6 +163,13 @@ DiscoveryTitle discoveryTitle(
           if (id is int) id,
     ],
     poster: _poster(object['posterPath'], server, cacheImages),
+    backdrop: tmdbPicture(
+      MediaImageType.fanart,
+      object['backdropPath'],
+      backdropSize,
+      server,
+      cacheImages,
+    ),
     availability: server.availability(media?['status']),
     availability4k: server.availability(media?['status4k']),
     requestStatus: _newestStatus(requests, is4k: false),

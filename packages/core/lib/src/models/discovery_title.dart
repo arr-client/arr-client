@@ -35,6 +35,7 @@ final class DiscoveryTitle {
     this.overview,
     this.genreIds = const [],
     this.poster,
+    this.backdrop,
     this.requestStatus,
     this.requestStatus4k,
     this.hasActiveRequest = false,
@@ -62,6 +63,8 @@ final class DiscoveryTitle {
   final List<int> genreIds;
 
   final MediaImage? poster;
+
+  final MediaImage? backdrop;
 
   final Availability availability;
 
