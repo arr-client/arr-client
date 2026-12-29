@@ -16,7 +16,7 @@ const monthPosterGap = 2.0;
 const monthGridSidePadding = 8.0;
 const monthCellInset = 6.0;
 
-const monthGridMinWidth = 7 * 48.0 + monthGridSidePadding;
+const monthGridMinWidth = 7 * 50.0 + monthGridSidePadding;
 
 double monthCellWidth(double gridWidth) =>
     ((gridWidth < monthGridMinWidth ? monthGridMinWidth : gridWidth) -
@@ -59,7 +59,7 @@ class MonthPoster extends StatelessWidget {
         kind: event.itemRef.kind,
         images: event.images,
         title: event.groupTitle ?? event.title,
-        width: width - 2 * monthPosterFrame,
+        width: width,
       ),
     );
   }

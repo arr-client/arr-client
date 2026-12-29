@@ -121,6 +121,18 @@ List<String> _titlesIn(WidgetTester tester, Finder cell) => [
     poster.release.event.title,
 ];
 
+EpisodeSlot _slot({
+  bool hasFile = false,
+  bool downloading = false,
+  bool monitored = true,
+}) => EpisodeSlot(
+  hasFile: hasFile,
+  downloading: downloading,
+  monitored: monitored,
+  runtime: const Duration(minutes: 60),
+  seriesId: 9,
+);
+
 Finder _strip() => find.byType(DayPosterStrip);
 
 Finder _allPosters() => find.byType(MonthPoster);
@@ -924,15 +936,76 @@ void main() {
         );
 
         for (final day in [20, 21, 27]) {
-          final size = tester.getSize(
-            find.ancestor(of: _cell(day), matching: find.byType(Padding)).first,
-          );
+          final size = tester.getSize(_cell(day));
           expect(size.height, greaterThanOrEqualTo(48), reason: '$day');
           expect(size.width, greaterThanOrEqualTo(48), reason: '$day');
         }
         await _finish(tester, calendar);
       });
     }
+
+    testWidgets('and a tap in its corner opens the day', (tester) async {
+      final calendar = await _open(
+        tester,
+        size: const Size(320, 900),
+        seed: (calendar) => _seed(calendar, 27, 2),
+      );
+
+      final rect = tester.getRect(_cell(27));
+      await tester.tapAt(rect.bottomRight - const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.byType(DayHeading), findsOneWidget);
+      expect(
+        tester.widget<DayHeading>(find.byType(DayHeading)).text,
+        contains('27'),
+      );
+      await _finish(tester, calendar);
+    });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('the arrows of the heading are 48 dp at $scale', (
+        tester,
+      ) async {
+        final calendar = await _open(
+          tester,
+          size: const Size(320, 900),
+          textScale: scale,
+        );
+
+        for (final icon in [
+          Icons.chevron_left,
+          Icons.today_outlined,
+          Icons.chevron_right,
+        ]) {
+          final button = find.widgetWithIcon(IconButton, icon);
+          expect(button, findsOneWidget);
+          final size = tester.getSize(button);
+          expect(size.width, greaterThanOrEqualTo(48));
+          expect(size.height, greaterThanOrEqualTo(48));
+        }
+        await _finish(tester, calendar);
+      });
+    }
+
+    testWidgets('and a poster of the strip is 48 dp wide, framed', (
+      tester,
+    ) async {
+      final calendar = await _open(
+        tester,
+        size: const Size(360, 900),
+        seed: (calendar) => _seed(calendar, 26, 2),
+      );
+
+      for (final element
+          in find
+              .descendant(of: _strip(), matching: find.byType(MonthPoster))
+              .evaluate()) {
+        final size = tester.getSize(find.byWidget(element.widget));
+        expect(size.width, 48);
+        expect(size.height, closeTo(72, 0.5));
+      }
+      await _finish(tester, calendar);
+    });
   });
 
   group('large text and themes', () {
@@ -1019,6 +1092,364 @@ void main() {
         });
       }
     }
+  });
+
+  group('the strip of a collapsed series', () {
+    for (final collapse in [true, false]) {
+      testWidgets(
+        'has ${collapse ? 'one poster for the series' : 'a poster '
+                  'for each episode'} at 360 dp',
+        (tester) async {
+          final calendar = await CalendarHarness.start(
+            tester,
+            now: _noon,
+            size: const Size(360, 1400),
+          );
+          await calendar.app.services.preferences.saveCalendarOptions(
+            await calendar.app.activeProfile,
+            CalendarOptions(collapse: collapse),
+          );
+          for (var i = 0; i < 3; i++) {
+            calendar.release(
+              'Shows',
+              'Show - S01E0$i',
+              _at(26, 20 + i),
+              kind: CalendarDateKind.airDate,
+              id: i + 1,
+              group: 'Show',
+              mediaKind: MediaKind.episode,
+              slot: _slot(),
+            );
+          }
+          _seed(calendar, 26, 2, firstId: 20);
+          await calendar.pump(tester, tab: CalendarTab.month);
+
+          final posters = find.descendant(
+            of: _strip(),
+            matching: find.byType(MonthPoster),
+          );
+          expect(posters, findsNWidgets(collapse ? 3 : 5));
+          expect(find.byType(CellPosters), findsNothing);
+          await _finish(tester, calendar);
+        },
+      );
+    }
+  });
+
+  group('the heading switches at 130% text', () {
+    for (final (name, now) in [
+      ('September 2026', DateTime(2026, 9, 15, 12)),
+      ('November 2026', DateTime(2026, 11, 26, 12)),
+    ]) {
+      testWidgets('keeps $name beside the arrows at 129% on 320 dp, whole', (
+        tester,
+      ) async {
+        final calendar = await _open(
+          tester,
+          size: const Size(320, 900),
+          textScale: 1.29,
+          now: now,
+        );
+
+        final heading = find.text(name);
+        final rect = tester.getRect(heading);
+        final previous = tester.getRect(find.byTooltip('Previous month'));
+        expect(rect.top, lessThan(previous.bottom));
+        expect(rect.left, greaterThan(previous.right - 1));
+        final paragraph =
+            heading.evaluate().single.renderObject! as RenderParagraph;
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expectTextFits(heading);
+        expect(tester.takeException(), isNull);
+        await _finish(tester, calendar);
+      });
+    }
+
+    testWidgets('stacks above the arrows at 131%', (tester) async {
+      final calendar = await _open(
+        tester,
+        size: const Size(320, 900),
+        textScale: 1.31,
+      );
+
+      final heading = tester.getRect(find.byType(SectionHeading));
+      for (final tooltip in ['Previous month', 'Go to today', 'Next month']) {
+        expect(
+          tester.getRect(find.byTooltip(tooltip)).top,
+          greaterThanOrEqualTo(heading.bottom - 0.5),
+          reason: tooltip,
+        );
+      }
+      await _finish(tester, calendar);
+    });
+
+    for (final direction in TextDirection.values) {
+      testWidgets('keeps the arrows at the two edges when stacked, '
+          '${direction.name}', (tester) async {
+        final calendar = await _open(
+          tester,
+          size: const Size(400, 900),
+          textScale: 2,
+          direction: direction,
+        );
+
+        final previous = tester.getRect(find.byTooltip('Previous month'));
+        final next = tester.getRect(find.byTooltip('Next month'));
+        final today = tester.getRect(find.byTooltip('Go to today'));
+        if (direction == TextDirection.ltr) {
+          expect(previous.left, lessThanOrEqualTo(8));
+          expect(next.right, greaterThanOrEqualTo(392));
+          expect(today.right, lessThanOrEqualTo(next.left + 0.5));
+        } else {
+          expect(previous.right, greaterThanOrEqualTo(392));
+          expect(next.left, lessThanOrEqualTo(8));
+          expect(today.left, greaterThanOrEqualTo(next.right - 0.5));
+        }
+        await _finish(tester, calendar);
+      });
+    }
+  });
+
+  group('a window narrower than a tablet', () {
+    for (final (width, posters) in [
+      (455.0, false),
+      (456.0, true),
+      (520.0, true),
+      (599.0, true),
+    ]) {
+      testWidgets(
+        'of $width dp ${posters ? 'puts the posters in the cells' : 'leads the day with the strip'}',
+        (tester) async {
+          final calendar = await _open(
+            tester,
+            size: Size(width, 900),
+            seed: (calendar) => _seed(calendar, 27, 5),
+          );
+
+          if (posters) {
+            expect(_postersIn(_cell(27)), findsNWidgets(3));
+            expect(_strip(), findsNothing);
+          } else {
+            expect(find.byType(CellPosters), findsNothing);
+            await tester.tap(_cell(27));
+            await tester.pumpAndSettle();
+            expect(_strip(), findsOneWidget);
+          }
+          await _finish(tester, calendar);
+        },
+      );
+    }
+  });
+
+  group('the frame of a poster', () {
+    Color frame(WidgetTester tester, String title) {
+      final poster = find.byWidgetPredicate(
+        (widget) =>
+            widget is MonthPoster && widget.release.event.title == title,
+      );
+      final box = tester.widget<DecoratedBox>(
+        find.descendant(of: poster, matching: find.byType(DecoratedBox)).first,
+      );
+      return ((box.decoration as BoxDecoration).border! as Border).top.color;
+    }
+
+    testWidgets('has the colour of each state of an item', (tester) async {
+      final calendar = await _open(
+        tester,
+        artwork: false,
+        seed: (calendar) {
+          for (final (i, state) in ItemState.values.indexed) {
+            calendar.release(
+              'Films',
+              'State ${state.name}',
+              _at(3 + i, 20),
+              id: i + 1,
+              state: state,
+              images: _poster('s$i'),
+            );
+          }
+        },
+      );
+      final tones = ItemStateColors.ofContext(
+        tester.element(find.byType(MonthGrid)),
+      );
+
+      for (final state in ItemState.values) {
+        expect(
+          frame(tester, 'State ${state.name}'),
+          tones.of(state).accent,
+          reason: state.name,
+        );
+      }
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('has the colour of each status of an episode', (tester) async {
+      final calendar = await _open(
+        tester,
+        artwork: false,
+        seed: (calendar) {
+          for (final (i, (name, slot, at)) in [
+            ('downloaded', _slot(hasFile: true), _at(3, 20)),
+            ('downloading', _slot(downloading: true), _at(4, 20)),
+            ('unmonitored', _slot(monitored: false), _at(5, 20)),
+            ('onAir', _slot(), DateTime(2026, 11, 26, 11, 30).toUtc()),
+            ('missing', _slot(), _at(7, 20)),
+            ('unaired', _slot(), _at(28, 20)),
+          ].indexed) {
+            calendar.release(
+              'Shows',
+              'Status $name',
+              at,
+              kind: CalendarDateKind.airDate,
+              id: i + 1,
+              group: 'Status $name',
+              mediaKind: MediaKind.episode,
+              slot: slot,
+            );
+          }
+        },
+      );
+      final context = tester.element(find.byType(MonthGrid));
+      final tones = ItemStateColors.ofContext(context);
+
+      expect(frame(tester, 'Status downloaded'), tones.downloaded.accent);
+      expect(frame(tester, 'Status downloading'), tones.downloading.accent);
+      expect(frame(tester, 'Status unmonitored'), tones.unmonitored.accent);
+      expect(frame(tester, 'Status onAir'), tones.onAir.accent);
+      expect(frame(tester, 'Status missing'), tones.missing.accent);
+      expect(frame(tester, 'Status unaired'), tones.unreleased.accent);
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('of a collapsed series takes the most urgent of its '
+        'episodes', (tester) async {
+      final calendar = await CalendarHarness.start(
+        tester,
+        now: _noon,
+        size: const Size(1000, 900),
+      );
+      await calendar.app.services.preferences.saveCalendarOptions(
+        await calendar.app.activeProfile,
+        const CalendarOptions(collapse: true),
+      );
+      for (final (i, slot) in [
+        _slot(hasFile: true),
+        _slot(),
+        _slot(hasFile: true),
+      ].indexed) {
+        calendar.release(
+          'Shows',
+          'Group - E$i',
+          _at(10, 8 + i),
+          kind: CalendarDateKind.airDate,
+          id: i + 1,
+          group: 'Group',
+          mediaKind: MediaKind.episode,
+          slot: slot,
+        );
+      }
+      await calendar.pump(tester, tab: CalendarTab.month);
+
+      expect(_postersIn(_cell(10)), findsNWidgets(1));
+      final tones = ItemStateColors.ofContext(
+        tester.element(find.byType(MonthGrid)),
+      );
+      final box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: _postersIn(_cell(10)),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(
+        ((box.decoration as BoxDecoration).border! as Border).top.color,
+        tones.missing.accent,
+      );
+      await _finish(tester, calendar);
+    });
+
+    for (final (name, theme) in [
+      ('light', ArrTheme.light()),
+      ('dark', ArrTheme.dark()),
+      ('true black', ArrTheme.dark(trueBlack: true)),
+    ]) {
+      test('is at least 3:1 against the page and a selected cell in $name', () {
+        double ratio(Color a, Color b) {
+          final x = a.computeLuminance();
+          final y = b.computeLuminance();
+          final hi = x > y ? x : y;
+          final lo = x > y ? y : x;
+          return (hi + 0.05) / (lo + 0.05);
+        }
+
+        final tones = theme.extension<ItemStateColors>()!;
+        for (final tone in [
+          tones.missing,
+          tones.downloading,
+          tones.downloaded,
+          tones.partial,
+          tones.needsAttention,
+          tones.unreleased,
+          tones.unmonitored,
+          tones.onAir,
+        ]) {
+          expect(
+            ratio(tone.accent, theme.scaffoldBackgroundColor),
+            greaterThanOrEqualTo(3),
+            reason: 'page ${tone.accent}',
+          );
+          expect(
+            ratio(tone.accent, theme.colorScheme.surfaceContainerHighest),
+            greaterThanOrEqualTo(3),
+            reason: 'selected ${tone.accent}',
+          );
+        }
+      });
+    }
+  });
+
+  group('saved data after a failed refresh', () {
+    testWidgets('keeps the posters of the cells and says so', (tester) async {
+      final calendar = await _open(
+        tester,
+        seed: (calendar) => _seed(calendar, 27, 4),
+      );
+      expect(_postersIn(_cell(27)), findsNWidgets(3));
+
+      calendar.server('Films').failure = const Unreachable();
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StaleNotice), findsOneWidget);
+      expect(_postersIn(_cell(27)), findsNWidgets(3));
+      expect(
+        find.descendant(of: _cell(27), matching: find.text('+1')),
+        findsOneWidget,
+      );
+      await _finish(tester, calendar);
+    });
+
+    testWidgets('keeps the strip of the day and says so', (tester) async {
+      final calendar = await _open(
+        tester,
+        size: const Size(360, 900),
+        seed: (calendar) => _seed(calendar, 26, 4),
+      );
+      expect(_strip(), findsOneWidget);
+
+      calendar.server('Films').failure = const Unreachable();
+      await tester.tap(find.byTooltip('Refresh'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(StaleNotice), findsOneWidget);
+      expect(
+        find.descendant(of: _strip(), matching: find.byType(MonthPoster)),
+        findsNWidgets(4),
+      );
+      await _finish(tester, calendar);
+    });
   });
 
   group('right to left', () {
