@@ -566,6 +566,66 @@ void main() {
     expect(tester.renderObject<RenderParagraph>(reason).maxLines, 2);
   });
 
+  testWidgets('a spoken title replaces the heading in the spoken name only', (
+    tester,
+  ) async {
+    useScreenSize(tester, narrowWidth);
+    final semantics = tester.ensureSemantics();
+    Widget rail({String? spoken}) => PosterRail(
+      title: 'New since Tuesday: 2 titles',
+      spokenTitle: spoken,
+      itemCount: 2,
+      itemBuilder: (context, index, width) => PosterCard(
+        kind: MediaKind.movie,
+        images: const [],
+        artwork: null,
+        title: 'Film $index',
+        width: width,
+      ),
+    );
+    await tester.pumpWidget(_page(rail()));
+    expect(
+      find.bySemanticsLabel('New since Tuesday: 2 titles, 2 titles'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(_page(rail(spoken: 'New since Tuesday')));
+    expect(
+      find.bySemanticsLabel('New since Tuesday, 2 titles'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('New since Tuesday: 2 titles, 2 titles'),
+      findsNothing,
+    );
+    expect(find.text('New since Tuesday: 2 titles'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the heading keeps three lines unless more are asked for', (
+    tester,
+  ) async {
+    useScreenSize(tester, narrowWidth);
+    Widget rail({int? lines}) => PosterRail(
+      title: 'A heading that is long enough to need many lines of the page',
+      itemCount: 1,
+      titleLines: lines ?? 3,
+      itemBuilder: (context, index, width) => PosterCard(
+        kind: MediaKind.movie,
+        images: const [],
+        artwork: null,
+        title: 'Film',
+        width: width,
+      ),
+    );
+    int linesOf() => tester
+        .renderObject<RenderParagraph>(find.textContaining('A heading that'))
+        .maxLines!;
+    await tester.pumpWidget(_page(rail()));
+    expect(linesOf(), 3);
+    await tester.pumpWidget(_page(rail(lines: 9)));
+    expect(linesOf(), 9);
+  });
+
   testWidgets('the default leaves the list height unchanged', (tester) async {
     useScreenSize(tester, narrowWidth);
     await tester.pumpWidget(_page(extras()));

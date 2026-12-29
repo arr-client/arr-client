@@ -52,6 +52,8 @@ class PreferencesRepository {
 
   static const _savedTitlesLibrary = 'saved-titles';
 
+  static const _homeLastLookLibrary = 'home-last-look';
+
   static const _watchRegionLibrary = 'watch-region';
 
   PreferencesRepository(this._database);
@@ -293,6 +295,33 @@ class PreferencesRepository {
               instanceScope: const Value(null),
             ),
           );
+
+  Future<DateTime?> homeLastLook(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_homeLastLookLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return null;
+    final millis = decodeObject(row.filters)['at'];
+    if (millis is! int) return null;
+    return DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true);
+  }
+
+  Future<void> saveHomeLastLook(String profileId, DateTime at) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        ViewPreferencesCompanion(
+          profileId: Value(profileId),
+          library: const Value(_homeLastLookLibrary),
+          layout: Value(LibraryLayout.grid.name),
+          sort: Value(encodeSort(const LibrarySort())),
+          filters: Value(jsonEncode({'at': at.millisecondsSinceEpoch})),
+          instanceScope: const Value(null),
+        ),
+      );
 
   Future<List<SavedTitle>> savedTitles(String profileId) async {
     final row =
@@ -821,6 +850,7 @@ class PreferencesRepository {
       }
       if (row.library == _seenAlertsLibrary ||
           row.library == _recentSearchesLibrary ||
+          row.library == _homeLastLookLibrary ||
           row.library == _savedTitlesLibrary) {
         continue;
       }
