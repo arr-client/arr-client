@@ -326,7 +326,7 @@ void main() {
       WidgetTester tester, {
       required void Function(HomeHarness home, String films) seed,
       Size size = const Size(400, 3600),
-      double textScale = 1,
+      double? textScale,
       bool trueBlack = false,
       bool artwork = true,
       ArtworkSpy? spy,

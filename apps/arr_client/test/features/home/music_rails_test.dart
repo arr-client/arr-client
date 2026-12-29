@@ -92,7 +92,7 @@ void _seed(HomeHarness home) {
 Future<HomeHarness> _open(
   WidgetTester tester, {
   Size size = const Size(400, 3600),
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
   bool artwork = true,
   ArtworkSpy? spy,

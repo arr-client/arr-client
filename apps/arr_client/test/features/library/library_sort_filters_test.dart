@@ -421,6 +421,8 @@ void main() {
     testWidgets('chips and fact lines on ${scale * 100}% text'
         '${trueBlack ? ' on true black' : ''}', (tester) async {
       useScreenSize(tester, 320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final semantics = tester.ensureSemantics();
       final entry = LibraryEntry(
         Movie(
@@ -441,11 +443,6 @@ void main() {
           darkTheme: ArrTheme.dark(trueBlack: trueBlack),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(scale)),
-            child: child!,
-          ),
           home: Scaffold(
             body: Builder(
               builder: (context) => ListView(

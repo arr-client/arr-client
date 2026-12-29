@@ -1,0 +1,5 @@
+## Home reads at the largest font size with nothing cut off (#978): device checklist
+
+All 1 steps below are unchecked. On a phone, with a release build of the tagged commit, a profile with a Sonarr or Radarr whose library has titles with long names and something airing or added lately, and a Seerr.
+
+- [ ] **Home at the largest system font size and at 200 percent.** In the system settings set the font size to the largest, open Home and scroll from top to bottom: no title, heading, chip or button is cut off or runs past the screen edge, every line wraps instead of ending in dots, and every button can be reached. Open the Tonight sheet (Pick something) and read From my library, New and coming and the kind chips: each label wraps onto a second line when it does not fit and can be tapped. Open a service page and the Discover tab and scroll them the same way. Then set the font size so text is 200 percent and repeat on Home. Themes: [ ], [ ], [ ]. TalkBack: [ ]. 200%: [ ]. 300%: [ ]. 320 dp: [ ].

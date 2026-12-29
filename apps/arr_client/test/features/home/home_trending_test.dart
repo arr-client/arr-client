@@ -95,7 +95,7 @@ void _seedMusic(HomeHarness home) {
 Future<(HomeHarness, FakeSeerr)> _open(
   WidgetTester tester, {
   Size size = const Size(400, 3600),
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
   bool artwork = true,
   bool source = true,
@@ -647,7 +647,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final (home, _) = await _open(
         tester,
-        size: const Size(320, 3600),
+        size: const Size(320, 14000),
         trueBlack: black,
         titles: [
           title(

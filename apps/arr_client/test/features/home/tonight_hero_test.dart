@@ -348,6 +348,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     await tester.scrollUntilVisible(_more(), 200, scrollable: _scrollable());
+    await tester.ensureVisible(_more());
+    await tester.pump();
     await tester.tap(_more());
     await tester.pumpAndSettle();
     expect(find.byType(TonightSheet), findsOneWidget);

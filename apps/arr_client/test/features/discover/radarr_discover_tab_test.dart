@@ -125,7 +125,7 @@ Future<TabHarness> _open(
   bool withSeerr = false,
   bool withMusic = false,
   Size size = const Size(400, 1400),
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
   bool artwork = true,
   List<Override> overrides = const [],
