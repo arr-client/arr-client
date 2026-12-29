@@ -406,6 +406,9 @@ void main() {
         ],
       );
 
+      bool typing() =>
+          tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus;
+      expect(typing(), isTrue);
       await tester.tap(find.text('Bo Kim'));
       await tester.pumpAndSettle();
 
@@ -414,6 +417,8 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+
+      expect(typing(), isFalse);
 
       expect(find.widgetWithText(TextField, 'keanu'), findsOneWidget);
       expect(_heading, findsOneWidget);

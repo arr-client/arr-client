@@ -483,9 +483,6 @@ class _Results extends ConsumerWidget {
         photo: person.photo,
         artwork: scope.instance(person.route.instanceId)?.context.artwork,
         onOpen: () {
-          unawaited(
-            ref.read(recentSearchesProvider.notifier).remember(state.term),
-          );
           FocusManager.instance.primaryFocus?.unfocus();
           unawaited(context.push<void>(person.route.location));
         },

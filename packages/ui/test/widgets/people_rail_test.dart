@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:core/core.dart';
@@ -16,6 +17,16 @@ class _Loader implements ArtworkLoader {
   @override
   ImageProvider<Object>? image(MediaImage image) =>
       NetworkImage('http://images.invalid/${image.type.name}.png');
+}
+
+class _Pixel implements ArtworkLoader {
+  static final _bytes = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
+    '60e6kgAAAABJRU5ErkJggg==',
+  );
+
+  @override
+  ImageProvider<Object>? image(MediaImage image) => MemoryImage(_bytes);
 }
 
 class _Off implements ArtworkLoader {
@@ -565,6 +576,95 @@ void main() {
 
       await expectAccessibleTargets(tester);
       handle.dispose();
+    });
+  });
+
+  group('the People rail becomes rows from text 150%', () {
+    for (final (scale, rows) in [
+      (1.0, false),
+      (1.2, false),
+      (1.4, false),
+      (1.49, false),
+      (1.5, true),
+      (1.51, true),
+      (2.0, true),
+    ]) {
+      testWidgets('at text $scale it is ${rows ? 'rows' : 'cards'}', (
+        tester,
+      ) async {
+        useScreenSize(tester, narrowWidth, 900);
+        await tester.pumpWidget(_page([_face(0), _face(1)], textScale: scale));
+
+        expect(_rows, rows ? findsNWidgets(2) : findsNothing);
+        expect(_cards, rows ? findsNothing : findsNWidgets(2));
+      });
+    }
+
+    testWidgets('a row photo is 56 dp across', (tester) async {
+      useScreenSize(tester, narrowWidth, 900);
+      await tester.pumpWidget(_page([_face(0)], textScale: 2));
+
+      expect(PersonFaceRow.photo, 56);
+      final photo = find.descendant(
+        of: _rows.first,
+        matching: find.byType(ClipOval),
+      );
+      expect(tester.getSize(photo), const Size(56, 56));
+    });
+
+    testWidgets('a row photo is asked for at text 2.0', (tester) async {
+      final loader = _Off();
+      useScreenSize(tester, narrowWidth, 900);
+      await tester.pumpWidget(
+        _page([
+          for (var i = 0; i < 3; i++) _face(i, artwork: loader),
+        ], textScale: 2),
+      );
+
+      expect(_rows, findsNWidgets(3));
+      expect(loader.asked, hasLength(3));
+      for (final image in loader.asked) {
+        expect(image.type, MediaImageType.headshot);
+      }
+    });
+
+    testWidgets('a row photo is built when artwork is on', (tester) async {
+      useScreenSize(tester, narrowWidth, 900);
+      await tester.pumpWidget(
+        _page([
+          for (var i = 0; i < 3; i++) _face(i, artwork: _Pixel()),
+        ], textScale: 2),
+      );
+      await tester.pump();
+
+      expect(_rows, findsNWidgets(3));
+      for (var i = 0; i < 3; i++) {
+        expect(
+          find.descendant(of: _rows.at(i), matching: find.byType(Image)),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('with artwork off a row builds and fetches no photo', (
+      tester,
+    ) async {
+      final counter = _Counting();
+      final loader = _Off();
+      useScreenSize(tester, narrowWidth, 900);
+      await HttpOverrides.runWithHttpOverrides(() async {
+        await tester.pumpWidget(
+          _page([
+            for (var i = 0; i < 3; i++) _face(i, artwork: loader),
+          ], textScale: 2),
+        );
+        await tester.pump();
+
+        expect(_rows, findsNWidgets(3));
+        expect(find.byType(Image), findsNothing);
+        expect(find.byType(FadeInImage), findsNothing);
+        expect(counter.clients, 0);
+      }, counter);
     });
   });
 

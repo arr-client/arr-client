@@ -249,6 +249,58 @@ void main() {
       }
     });
 
+    test(
+      'are trimmed of the spaces around a name and a known-for title',
+      () async {
+        final wire = _persons(Product.jellyseerr);
+        final known = (wire[0]['knownFor']! as List<Object?>)
+            .cast<Map<String, Object?>>();
+        final http = _serving(
+          _page([
+            {
+              ...wire[0],
+              'name': '  Padded Name \n',
+              'knownFor': [
+                {...known[0], 'name': '  Padded Title  '},
+              ],
+            },
+            {
+              ...wire[2],
+              'knownFor': [
+                {'id': 1, 'mediaType': 'movie', 'title': ' Padded Film '},
+              ],
+            },
+          ]),
+        );
+
+        final found = valueOf(await _people(http).searchWithPeople('keanu'));
+
+        expect(found.people[0].name, 'Padded Name');
+        expect(found.people[0].knownFor, 'Padded Title');
+        expect(found.people[1].knownFor, 'Padded Film');
+      },
+    );
+
+    test(
+      'have no photo when the server cannot say how images are served',
+      () async {
+        final http = FakeSeerr(product: Product.jellyseerr)
+          ..set('GET api/v1/search', ok(fixture('search', Product.jellyseerr)))
+          ..set(
+            'GET api/v1/settings/public',
+            answered(500, '{"message":"no"}'),
+          );
+
+        final found = valueOf(await _people(http).searchWithPeople('keanu'));
+
+        expect(found.people, hasLength(3));
+        for (final person in found.people) {
+          expect(person.photo, isNull);
+        }
+        expect(found.titles.items, isNotEmpty);
+      },
+    );
+
     test('skip a known-for entry without a name for the next one', () async {
       final wire = _persons(Product.jellyseerr);
       final known = (wire[0]['knownFor']! as List<Object?>)
