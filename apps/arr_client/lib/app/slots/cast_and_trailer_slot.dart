@@ -10,6 +10,7 @@ import 'package:ui/ui.dart';
 
 import '../../features/calendar/today.dart';
 import '../../src/l10n/generated/app_localizations.dart';
+import '../modules.dart';
 import '../providers.dart';
 import 'cast_and_trailer_data.dart';
 import 'detail_refresh.dart';
@@ -32,13 +33,18 @@ Uri? safeTrailer(Uri? url) {
   return safe ? url : null;
 }
 
+enum CastAndTrailerPart { castAndTrailer, trailer, watchProviders }
+
 class CastAndTrailerSlot extends ConsumerWidget {
   const CastAndTrailerSlot({
     required this.item,
     required this.tmdbId,
     required this.title,
+    this.part = CastAndTrailerPart.castAndTrailer,
     super.key,
   });
+
+  final CastAndTrailerPart part;
 
   final ItemRef item;
 
@@ -75,21 +81,39 @@ class CastAndTrailerSlot extends ConsumerWidget {
     }
     final key = (item: item, title: wanted);
     final state = ref.watch(castAndTrailerProvider(key));
-    ref.listen(
-      detailRefreshProvider(item),
-      (_, _) =>
-          unawaited(ref.read(castAndTrailerProvider(key).notifier).reload()),
-    );
+    if (part != CastAndTrailerPart.watchProviders) {
+      ref.listen(
+        detailRefreshProvider(item),
+        (_, _) =>
+            unawaited(ref.read(castAndTrailerProvider(key).notifier).reload()),
+      );
+    }
     final read = state.read;
     final id = state.discoveryId;
     if (read == null || id == null) return const SizedBox.shrink();
-    final cast = read.cast.take(castShown).toList();
-    final trailer = safeTrailer(read.trailer);
-    if (cast.isEmpty && trailer == null) return const SizedBox.shrink();
-    final artwork = scope.instance(id)?.context.artwork;
+    final holder = scope.instance(id)?.context;
     final stamp = state.reading
         ? null
         : state.staleSince(ref.read(clockProvider)());
+    if (part == CastAndTrailerPart.watchProviders) {
+      if (holder == null) return const SizedBox.shrink();
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
+        child: whereToWatch(
+          instanceId: id,
+          region: holder.watchRegion,
+          artwork: holder.artwork,
+          regions: read.watch,
+          readAt: stamp,
+        ),
+      );
+    }
+    final cast = part == CastAndTrailerPart.trailer
+        ? const <CastCredit>[]
+        : read.cast.take(castShown).toList();
+    final trailer = safeTrailer(read.trailer);
+    if (cast.isEmpty && trailer == null) return const SizedBox.shrink();
+    final artwork = holder?.artwork;
     final strings = AppLocalizations.of(context);
     final name = serverText(title);
     return Padding(

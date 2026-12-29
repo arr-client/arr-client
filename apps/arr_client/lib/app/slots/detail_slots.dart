@@ -27,6 +27,20 @@ Widget buildDetailSlot(BuildContext context, DetailSlot slot) =>
         tmdbId: slot.tmdbId,
         title: slot.title,
       ),
+      DetailSlotName.trailer => CastAndTrailerSlot(
+        key: ValueKey((slot.item, slot.tmdbId, slot.name)),
+        item: slot.item,
+        tmdbId: slot.tmdbId,
+        title: slot.title,
+        part: CastAndTrailerPart.trailer,
+      ),
+      DetailSlotName.watchProviders => CastAndTrailerSlot(
+        key: ValueKey((slot.item, slot.tmdbId, slot.name)),
+        item: slot.item,
+        tmdbId: slot.tmdbId,
+        title: slot.title,
+        part: CastAndTrailerPart.watchProviders,
+      ),
       DetailSlotName.downloadProgress => DownloadProgressSlot(
         key: ValueKey(slot.item),
         item: slot.item,

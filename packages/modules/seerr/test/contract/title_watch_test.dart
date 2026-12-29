@@ -109,6 +109,29 @@ void main() {
           expect([for (final region in facts.watch) region.code], listed);
         });
 
+        test('the cast read hands on the same regions, $name', () async {
+          final wire = recorded(name, product);
+          final path = ref.mediaType == DiscoveryMediaType.movie
+              ? 'movie'
+              : 'tv';
+          final http = FakeSeerr(product: product)
+            ..set('GET api/v1/$path/${ref.tmdbId}', json(wire));
+          final adapter = SeerrDiscoveryAdapter(contextOf(http));
+
+          final read = valueOf(await adapter.castAndTrailer(ref));
+          final facts = await _read(product, ref, name);
+
+          expect(read.watch, isNotEmpty);
+          expect(
+            [for (final region in read.watch) region.code],
+            [for (final region in facts.watch) region.code],
+          );
+          expect(
+            _shown(_listed(TitleFacts(watch: read.watch), 'AU').stream),
+            _shown(_listed(facts, 'AU').stream),
+          );
+        });
+
         test('reads the services of one region in order, $name', () async {
           final wire = recorded(name, product);
           final facts = await _read(product, ref, name);

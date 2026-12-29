@@ -18,6 +18,7 @@ import 'src/screens/seerr_screens.dart';
 import 'src/screens/seerr_source.dart';
 
 export 'src/l10n/generated/seerr_localizations.dart' show SeerrLocalizations;
+export 'src/screens/title_watch.dart' show WatchHost, WhereToWatch;
 
 const _product = 'Seerr';
 
