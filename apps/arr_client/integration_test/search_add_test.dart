@@ -432,7 +432,7 @@ void main() {
       await app.openResult(entry);
       await app.openSheet(entry);
       catalogue.hold(entry);
-      await app.tap(app.button(strings.addToService(name)));
+      await app.tap(app.sheetButton(strings.addToService(name)));
       await app.waitUntil(
         () => catalogue.writes.isNotEmpty,
         reason: 'the add of ${entry.name}',
@@ -675,8 +675,15 @@ extension on AppHarness {
     await waitFor(find.byType(AddScreen));
   }
 
+  Finder sheetButton(String label) =>
+      find.descendant(of: find.byType(BottomSheet), matching: button(label));
+
   Future<void> openSheet(FakeEntry entry) async {
-    await tap(button(strings.addItem));
+    if (button(strings.addItem).evaluate().isNotEmpty) {
+      await tap(button(strings.addItem));
+    } else {
+      await tap(button(strings.addChange));
+    }
     await waitFor(find.text(strings.addSheetTitle(entry.name)));
     await waitFor(find.byType(SwitchListTile));
   }
@@ -688,7 +695,7 @@ extension on AppHarness {
     Map<String, Object?> body,
   ) async {
     final before = catalogue.writes.length;
-    await tap(button(strings.addToService(name)));
+    await tap(sheetButton(strings.addToService(name)));
     await waitUntil(
       () => catalogue.writes.length > before,
       reason: 'the add of ${entry.name}',
