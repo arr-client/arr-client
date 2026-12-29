@@ -70,6 +70,8 @@ class Screens {
 
   final refreshed = <ItemRef>[];
 
+  Widget Function(BuildContext context, DetailSlot slot)? slotWidget;
+
   final _module = SonarrModule();
   GoRouter? _router;
   bool? _pushed;
@@ -160,7 +162,8 @@ class Screens {
                     child: DetailSlotScope(
                       builder: (context, slot) {
                         slots.add(slot);
-                        return const SizedBox.shrink();
+                        return slotWidget?.call(context, slot) ??
+                            const SizedBox.shrink();
                       },
                       onRefresh: refreshed.add,
                       child: Directionality(

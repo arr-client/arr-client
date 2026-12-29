@@ -270,6 +270,7 @@ void main() {
   ) async {
     final screens = _screens((series) => series['imdbId'] = 'tt1/../x?k=1');
     await _open(tester, screens);
+    await scrollTo(tester, find.text('TheTVDB'));
 
     expect(find.text('IMDb', skipOffstage: false), findsNothing);
     expect(find.text('TheTVDB', skipOffstage: false), findsOneWidget);
@@ -366,11 +367,11 @@ void main() {
 
     for (final finder in [
       find.text('Ended'),
+      find.text('More'),
       find.text('Next airing: in 3 days'),
+      find.text('Show more details'),
       find.text('TheTVDB'),
       find.text('Alternate titles (1)'),
-      find.text('More'),
-      find.text('Show more details'),
     ]) {
       await scrollTo(tester, finder);
       final control = find

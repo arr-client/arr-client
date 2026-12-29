@@ -142,6 +142,28 @@ class _SeriesBody extends ConsumerWidget {
                 now: DateTime.now(),
               ),
             ),
+            if (overview != null && overview.isNotEmpty) ...[
+              SectionTitle(strings.synopsis),
+              ExpandableText(overview),
+              const SizedBox(height: 8),
+            ],
+            DetailSlot(
+              DetailSlotName.watchProviders,
+              item: series.ref,
+              tmdbId: series.ids.tmdb,
+            ),
+            DetailSlot(
+              DetailSlotName.castAndTrailer,
+              item: series.ref,
+              tmdbId: series.ids.tmdb,
+              title: series.title,
+            ),
+            DetailSlot(
+              DetailSlotName.moreLikeThis,
+              item: series.ref,
+              tmdbId: series.ids.tmdb,
+            ),
+            SeriesSteps(sourcesKey: key),
             DetailSlot(DetailSlotName.downloadProgress, item: series.ref),
             DetailSlot(
               DetailSlotName.requestedInSeerr,
@@ -160,24 +182,7 @@ class _SeriesBody extends ConsumerWidget {
                 icon: Icons.event,
                 date: date,
               ),
-            if (links.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              SeriesLinks(links),
-            ],
-            AlternateTitlesButton(series.alternateTitles),
-            if (overview != null && overview.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              ExpandableText(overview),
-            ],
-            DetailSlot(
-              DetailSlotName.castAndTrailer,
-              item: series.ref,
-              tmdbId: series.ids.tmdb,
-              title: series.title,
-            ),
             DetailSlot(DetailSlotName.subtitles, item: series.ref),
-            SectionTitle(strings.details),
-            ExpandableFacts(_facts(strings, options)),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -238,6 +243,12 @@ class _SeriesBody extends ConsumerWidget {
                 .toggle(seasons[index].number, numbers),
           ),
         ),
+        SliverList.list(
+          children: [
+            SectionTitle(strings.details),
+            ExpandableFacts(_facts(strings, options)),
+          ],
+        ),
         SliverToBoxAdapter(
           child: HistorySection(
             history: history.value,
@@ -251,17 +262,14 @@ class _SeriesBody extends ConsumerWidget {
             },
           ),
         ),
-        SliverToBoxAdapter(child: SeriesSteps(sourcesKey: key)),
-        SliverLayoutBuilder(
-          builder: (context, constraints) => SliverToBoxAdapter(
-            child: constraints.remainingCacheExtent > 0
-                ? DetailSlot(
-                    DetailSlotName.moreLikeThis,
-                    item: series.ref,
-                    tmdbId: series.ids.tmdb,
-                  )
-                : null,
-          ),
+        SliverList.list(
+          children: [
+            if (links.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SeriesLinks(links),
+            ],
+            AlternateTitlesButton(series.alternateTitles),
+          ],
         ),
       ],
     );
