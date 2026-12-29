@@ -7,6 +7,7 @@ import 'package:radarr/radarr_module.dart';
 import 'package:sonarr/sonarr_module.dart';
 import 'package:ui/ui.dart';
 
+import 'support/asked.dart';
 import 'support/fake_manage.dart';
 import 'support/fake_server.dart';
 import 'support/flows.dart';
@@ -1006,8 +1007,10 @@ final _seen = Expando<int>();
 
 extension on AppHarness {
   Future<void> atRest(List<FakeServer> servers) {
-    int asked() =>
-        servers.fold(0, (count, server) => count + server.requests.length);
+    int asked() => servers.fold(
+      0,
+      (count, server) => count + askedBeyondPolls(server.requests),
+    );
     var last = asked();
     var since = DateTime.now();
     return waitUntil(() {
