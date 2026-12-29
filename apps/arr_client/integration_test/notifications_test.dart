@@ -103,6 +103,7 @@ void main() {
     );
 
     await app.openNotificationSettings();
+    await app.openByService();
     for (final (id, labels) in [
       (
         filmsId,
@@ -717,6 +718,9 @@ extension on AppHarness {
     await reveal(row);
     await tap(row);
     await waitFor(find.text(strings.choicesMore));
+  }
+
+  Future<void> openByService() async {
     await reveal(find.text(strings.choicesMore));
     await tap(find.text(strings.choicesMore));
   }

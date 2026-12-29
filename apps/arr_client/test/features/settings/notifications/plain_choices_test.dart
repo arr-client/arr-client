@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/testing/text_fits.dart';
+import 'package:ui/ui.dart' show ArrTheme;
 
 import '../../../app/background/support.dart';
 import '../../../app/navigation_test.dart' show open, usePhone;
@@ -116,6 +117,25 @@ Future<void> _subscribe(String id, NotificationEventType type) => _app
 Future<void> _settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await settle(tester);
+}
+
+Future<void> _pumpScreen(WidgetTester tester, TextDirection direction) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [appServicesProvider.overrideWithValue(_app.services)],
+      retry: (_, _) => null,
+      child: MaterialApp(
+        theme: ArrTheme.light(),
+        darkTheme: ArrTheme.dark(),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) =>
+            Directionality(textDirection: direction, child: child!),
+        home: const NotificationSettingsScreen(),
+      ),
+    ),
+  );
+  await _settle(tester);
 }
 
 void _expectNoOverflowOrCutText(WidgetTester tester) {
@@ -356,8 +376,18 @@ void main() {
     expect(_isOn(tester, _ready), isTrue);
     expect(
       _subtitle(tester, _ready),
-      'On for Shows, Music, Books. Off for Films.',
+      'On for Shows, Music, Books. Off for Films. '
+      'Tap to turn it on for Films too.',
     );
+
+    await _tap(tester, _switch(_ready));
+
+    expect(await _stored(), {
+      for (final id in [_shows, _films, _music, _books])
+        id: {NotificationEventType.imported},
+    });
+    expect(_isOn(tester, _ready), isTrue);
+    expect(_subtitle(tester, _ready), 'Shows, Films, Music, Books');
 
     await _tap(tester, _switch(_ready));
 
@@ -376,9 +406,19 @@ void main() {
     expect(_isOn(tester, _ready), isTrue);
     expect(
       _subtitle(tester, _ready),
-      'On for Music. Off for Shows, Films, Books.',
+      'On for Music. Off for Shows, Films, Books. '
+      'Tap to turn it on for Shows, Films, Books too.',
     );
     expect(_isOn(tester, _mine), isFalse);
+
+    await _tap(tester, _switch(_ready));
+
+    expect(await _stored(), {
+      for (final id in [_shows, _films, _music, _books])
+        id: {NotificationEventType.imported},
+    });
+    expect(_subtitle(tester, _ready), 'Shows, Films, Music, Books');
+    expect(_device.requests, 1);
     await _app.stop(tester);
   });
 
@@ -601,7 +641,7 @@ void main() {
     expect(partly.label, contains(_ready));
     expect(
       partly.label,
-      contains('On for Music. Off for Shows, Films, Books.'),
+      contains('On for Music. Off for Shows, Films, Books. Tap to turn'),
     );
 
     final off = tester.getSemantics(_switch(_mine));
@@ -647,6 +687,128 @@ void main() {
       matching: find.byType(ListTile),
     );
     expect(tester.getSize(header.first).height, greaterThanOrEqualTo(48));
+    await _app.stop(tester);
+  });
+
+  testWidgets('two taps before the switch has moved subscribe once and ask '
+      'once', (tester) async {
+    await _fiveServices(tester);
+    _device
+      ..isAllowed = false
+      ..answer = true;
+    await _openTall(tester);
+    final before = _reports.reads;
+
+    await tester.tap(_switch(_ready));
+    await tester.tap(_switch(_ready));
+    await _settle(tester);
+
+    expect(_device.requests, 1);
+    expect(_reports.reads - before, 4);
+    expect(await _stored(), {
+      for (final id in [_shows, _films, _music, _books])
+        id: {NotificationEventType.imported},
+    });
+    expect(_isOn(tester, _ready), isTrue);
+    expect(find.byType(SnackBar), findsNothing);
+    await _app.stop(tester);
+  });
+
+  testWidgets('off again while the services are still being asked stays off', (
+    tester,
+  ) async {
+    await _fiveServices(tester);
+    _reports.imported(_shows, 'Old');
+    await _openTall(tester);
+    final gate = _reports.gate = Completer<void>();
+
+    await _tap(tester, _switch(_ready));
+    expect(_isOn(tester, _ready), isTrue);
+    await _tap(tester, _switch(_ready));
+    expect(_isOn(tester, _ready), isFalse);
+
+    gate.complete();
+    await _settle(tester);
+
+    expect(_isOn(tester, _ready), isFalse);
+    expect(await _stored(), isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+    await _app.stop(tester);
+  });
+
+  for (final direction in TextDirection.values) {
+    testWidgets('the margins are the same on both sides in $direction, and '
+        'the switch is at the end', (tester) async {
+      await _fiveServices(tester);
+      usePhone(tester, const Size(400, 4000));
+      await _pumpScreen(tester, direction);
+
+      final title = find.text(_ready);
+      final inset = switch (direction) {
+        TextDirection.ltr => tester.getTopLeft(title).dx,
+        TextDirection.rtl => 400 - tester.getTopRight(title).dx,
+      };
+      expect(inset, 16);
+      for (final heading in [_troubleHeading, _more]) {
+        final at = switch (direction) {
+          TextDirection.ltr => tester.getTopLeft(find.text(heading)).dx,
+          TextDirection.rtl => 400 - tester.getTopRight(find.text(heading)).dx,
+        };
+        expect(at, 16, reason: heading);
+      }
+      final thumb = tester.getCenter(find.byType(Switch).first).dx;
+      expect(
+        direction == TextDirection.ltr ? thumb > 200 : thumb < 200,
+        isTrue,
+      );
+      await _app.stop(tester);
+    });
+  }
+
+  for (final (width, margin) in [
+    (400.0, 16.0),
+    (700.0, 24.0),
+    (1000.0, 80.0),
+    (1400.0, 280.0),
+  ]) {
+    testWidgets('on a ${width.round()} dp screen the choices and the sections '
+        'start at the shared page margin', (tester) async {
+      await _fiveServices(tester);
+      usePhone(tester, Size(width, 4000));
+      await _pumpScreen(tester, TextDirection.ltr);
+
+      for (final text in [_ready, _mine, _troubleHeading, _more]) {
+        expect(tester.getTopLeft(find.text(text)).dx, margin, reason: text);
+      }
+      await _app.stop(tester);
+    });
+  }
+
+  testWidgets('right to left reads whole at 320 dp and 300% text', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    useTextScale(tester, 3);
+    await _fiveServices(tester);
+    await _subscribe(_music, NotificationEventType.imported);
+    usePhone(tester, const Size(320, 640));
+    await _pumpScreen(tester, TextDirection.rtl);
+    await tester.scrollUntilVisible(
+      find.text(_troubleHeading),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _tap(tester, find.text(_troubleHeading));
+    await tester.scrollUntilVisible(
+      find.text(_more),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _tap(tester, find.text(_more));
+
+    await _checkTextThroughout(tester);
+    await expectAccessibleThroughout(tester, pages: 200);
+    semantics.dispose();
     await _app.stop(tester);
   });
 

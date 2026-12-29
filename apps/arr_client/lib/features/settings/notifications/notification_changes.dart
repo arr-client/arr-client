@@ -9,7 +9,26 @@ import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
 import 'notification_providers.dart';
 
+final _inFlight = <String>{};
+
 Future<void> changeSubscriptions(
+  BuildContext context,
+  WidgetRef ref, {
+  required NotificationEventType type,
+  required List<ActiveInstance> instances,
+  required bool on,
+}) async {
+  final key =
+      '$on ${type.name} ${[for (final i in instances) i.instance.id].join(',')}';
+  if (!_inFlight.add(key)) return;
+  try {
+    await _change(context, ref, type: type, instances: instances, on: on);
+  } finally {
+    _inFlight.remove(key);
+  }
+}
+
+Future<void> _change(
   BuildContext context,
   WidgetRef ref, {
   required NotificationEventType type,

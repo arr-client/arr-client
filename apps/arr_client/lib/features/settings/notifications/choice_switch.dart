@@ -61,13 +61,13 @@ class ChoiceSwitch extends ConsumerWidget {
             : names(services),
       ),
       value: on.isNotEmpty,
-      onChanged: (value) => unawaited(
+      onChanged: (_) => unawaited(
         changeSubscriptions(
           context,
           ref,
           type: type,
-          instances: value ? off : on,
-          on: value,
+          instances: off.isNotEmpty ? off : on,
+          on: off.isNotEmpty,
         ),
       ),
     );

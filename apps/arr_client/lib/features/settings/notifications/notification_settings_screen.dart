@@ -73,9 +73,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
     final engine = ref.watch(appServicesProvider).notifications.engine;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final padding = EdgeInsets.symmetric(
-          horizontal: screenMargin(constraints.maxWidth),
-        );
+        final padding = EdgeInsets.symmetric(horizontal: pageMargin(context));
         final note = padding.add(const EdgeInsets.symmetric(vertical: 16));
         final services = <Widget>[];
         final shownBy = <NotificationEventType, List<ActiveInstance>>{};
@@ -130,7 +128,10 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   tilePadding: padding,
                   childrenPadding: EdgeInsets.zero,
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  title: Text(strings.choicesTroubleHeading),
+                  title: SectionHeading(
+                    strings.choicesTroubleHeading,
+                    maxLines: 8,
+                  ),
                   children: [
                     Padding(
                       padding: padding.add(const EdgeInsets.only(bottom: 8)),
@@ -152,7 +153,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 tilePadding: padding,
                 childrenPadding: EdgeInsets.zero,
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                title: Text(strings.choicesMore),
+                title: SectionHeading(strings.choicesMore, maxLines: 8),
                 children: services,
               ),
             ],

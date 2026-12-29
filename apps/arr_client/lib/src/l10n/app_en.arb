@@ -286,7 +286,7 @@
   "@choiceProblems": {"description": "Switch in the section for trouble on the notifications screen."},
   "choiceUnsent": "Requests that could not be sent",
   "@choiceUnsent": {"description": "Switch in the section for trouble on the notifications screen."},
-  "choicePartly": "On for {on}. Off for {off}.",
+  "choicePartly": "On for {on}. Off for {off}. Tap to turn it on for {off} too.",
   "@choicePartly": {"description": "Under a plain switch that is on for some services only; both are lists of service names.", "placeholders": {"on": {"type": "String"}, "off": {"type": "String"}}},
   "choicesTroubleHeading": "Only if something breaks",
   "@choicesTroubleHeading": {"description": "Heading of the collapsed section for trouble on the notifications screen."},
