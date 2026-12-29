@@ -62,6 +62,7 @@ class TitleScreen extends ConsumerWidget {
           child: StateScaffold<TitlePage>(
             state: state,
             itemId: wanted,
+            skeleton: (_) => const TitleSkeleton(),
             onRetry: () => unawaited(refresh()),
             builder: (context, page, {required isStale}) => _Title(
               source: source,

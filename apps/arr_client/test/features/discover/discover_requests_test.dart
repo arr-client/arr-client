@@ -235,8 +235,8 @@ void main() {
     await home.stop(tester);
   });
 
-  testWidgets('the rails sit before the category rails and after the '
-      'approval line', (tester) async {
+  testWidgets('the rails sit after the Trending rail and the approval line, '
+      'before the other category rails', (tester) async {
     final home = await _open(
       tester,
       permissions: TabHarness.managing,
@@ -261,9 +261,9 @@ void main() {
     final ready = tester.getTopLeft(find.text(_ready)).dy;
     final yours = tester.getTopLeft(find.text(_yours)).dy;
     final trending = tester.getTopLeft(find.text('Trending')).dy;
+    expect(trending, lessThan(approval));
     expect(approval, lessThan(ready));
     expect(ready, lessThan(yours));
-    expect(yours, lessThan(trending));
     await home.stop(tester);
   });
 
@@ -1169,6 +1169,12 @@ void main() {
             },
           );
           if (state == 'stale') {
+            await tester.dragUntilVisible(
+              find.text(_ready),
+              _scrollable(),
+              const Offset(0, -200),
+            );
+            await _reread(tester);
             home.seerr.listFailure = const Unreachable();
             _container(tester).read(discoverReloadProvider.notifier).again();
             await _reread(tester);

@@ -16,6 +16,8 @@ import 'discover_because_data.dart';
 import 'discover_because_rail.dart';
 import 'discover_extra_rail.dart';
 import 'discover_facet_tiles.dart';
+import 'discover_hero.dart';
+import 'discover_hero_logic.dart';
 import 'discover_invitation.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
@@ -60,18 +62,15 @@ class DiscoverBrowse extends ConsumerWidget {
         active.instance.id,
     ];
     final canSearch = Navigation.of(scope).canSearch;
+    final requestProvider = first.capability(CapabilityKind.request);
     final sections = <Widget>[
       if (canSearch) const DiscoverSearchRow(),
-      for (final id in approvals) WaitingApprovalLine(instanceId: id),
-      const SavedTitlesRail(),
-      if (first.capability(CapabilityKind.request)
-          case final RequestProvider requests)
-        DiscoverRequestsRail(
-          key: ValueKey((instanceId, 'requests')),
-          instanceId: instanceId,
-          provider: provider,
-          requests: requests,
-        ),
+      DiscoverHero(
+        key: ValueKey((instanceId, 'hero')),
+        instanceId: instanceId,
+        provider: provider,
+        requests: requestProvider,
+      ),
       for (final category in discoverRailCategories) ...[
         DiscoverCategoryRail(
           key: ValueKey((instanceId, category)),
@@ -79,6 +78,17 @@ class DiscoverBrowse extends ConsumerWidget {
           provider: provider,
           category: category,
         ),
+        if (category == discoverRailCategories.first) ...[
+          for (final id in approvals) WaitingApprovalLine(instanceId: id),
+          const SavedTitlesRail(),
+          if (requestProvider case final RequestProvider requests)
+            DiscoverRequestsRail(
+              key: ValueKey((instanceId, 'requests')),
+              instanceId: instanceId,
+              provider: provider,
+              requests: requests,
+            ),
+        ],
         if (category == discoverRailCategories.first)
           for (final (libraryId, mediaType) in becauseLibraries(scope))
             DiscoverBecauseRail(
@@ -127,6 +137,7 @@ class DiscoverBrowse extends ConsumerWidget {
       top: false,
       child: RefreshIndicator(
         onRefresh: () async {
+          ref.read(discoverHeroStepProvider.notifier).next();
           ref.read(discoverReloadProvider.notifier).again();
           ref.invalidate(discoverGenresProvider);
           for (final id in approvals) {

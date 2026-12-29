@@ -451,6 +451,41 @@ void main() {
     expect(find.text('Ada Actor'), findsOneWidget);
   });
 
+  testWidgets('while the first read is out the page is a title skeleton', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final slow = _SlowRadarr();
+    final harness = Harness(_server(slow));
+
+    await pump(tester, harness, size: const Size(320, 640), settle: false);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(TitleSkeleton), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+    expect(find.byType(TitleHeader), findsNothing);
+
+    slow.open.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TitleSkeleton), findsNothing);
+    expect(find.byType(TitleHeader), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a failed first read shows the failure, not the skeleton', (
+    tester,
+  ) async {
+    final harness = Harness(_server());
+    harness.server.down = failedAnswer(const Unreachable());
+
+    await pump(tester, harness);
+
+    expect(find.byType(TitleSkeleton), findsNothing);
+    expect(find.text('Retry'), findsWidgets);
+  });
+
   testWidgets('offline, shows the saved movie with its age and a retry', (
     tester,
   ) async {

@@ -3,6 +3,7 @@ library;
 import 'dart:async';
 import 'dart:io';
 
+import 'package:arr_client/features/discover/discover_browse.dart';
 import 'package:core/core.dart';
 import 'package:drift/drift.dart'
     show ApplyInterceptor, QueryExecutor, QueryInterceptor;
@@ -269,7 +270,7 @@ void main() {
       expect(_inRail('Plain Film'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Saved for later')).dy,
-        lessThan(tester.getTopLeft(find.text('Trending')).dy),
+        greaterThan(tester.getTopLeft(find.text('Trending').first).dy),
       );
       final profile = await home.app.activeProfile;
       final kept = await home.app.services.preferences.savedTitles(profile);
@@ -860,6 +861,17 @@ void main() {
           );
 
           expect(tester.takeException(), isNull);
+          await tester.dragUntilVisible(
+            find.text('Saved for later'),
+            find
+                .descendant(
+                  of: find.byType(DiscoverBrowse),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+            const Offset(0, -200),
+          );
+          await tester.pump();
           expect(find.text('Saved for later'), findsOneWidget);
           expectTextFits(find.text('Saved for later'));
           expectTextFits(

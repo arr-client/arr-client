@@ -324,6 +324,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           : failure != null && !state.loading
           ? ViewError(failure)
           : const ViewLoading(),
+      skeleton: grid ? _gridSkeleton : null,
       onRetry: () => unawaited(_controller.refresh()),
       isEmpty: (state) => state.shown!.isEmpty && !state.hasMore,
       emptyMessage: state.query.term.isEmpty
@@ -396,6 +397,25 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       ),
     );
   }
+
+  Widget _gridSkeleton(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final margin = screenMargin(constraints.maxWidth);
+      final shape = DiscoverGridShape.of(
+        context,
+        available: constraints.maxWidth - 2 * margin,
+        titles: const [],
+      );
+      return PosterGridSkeleton(
+        columns: shape.columns,
+        posterWidth: shape.poster,
+        extent: shape.extent,
+        padding: EdgeInsets.fromLTRB(margin, 8, margin, 8),
+        crossSpacing: discoverGridGap,
+        mainSpacing: discoverGridGap,
+      );
+    },
+  );
 
   Widget _grid(
     BuildContext context,
