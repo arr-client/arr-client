@@ -104,8 +104,10 @@ String exploreLengthLocation(String length) =>
 
 const searchLocation = '/search';
 
-String searchTermLocation(String term) =>
-    Uri(path: searchLocation, queryParameters: {'term': term}).toString();
+String searchTermLocation(String term, {MediaKind? kind}) => Uri(
+  path: searchLocation,
+  queryParameters: {'term': term, if (kind != null) 'kind': kind.name},
+).toString();
 
 const addLocation = '/add';
 

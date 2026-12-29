@@ -13,6 +13,8 @@ class MainActivity : FlutterFragmentActivity() {
     private var restored = false
     private val lock = AppLockWindow(this)
 
+    private var incoming: IncomingShare? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         restored = savedInstanceState != null
         lock.secure()
@@ -23,6 +25,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         shortcuts?.onNewIntent(intent)
+        incoming?.arrived(intent)
     }
 
     override fun onStart() {
@@ -50,6 +53,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         lock.attach(flutterEngine.dartExecutor.binaryMessenger)
+        incoming = IncomingShare(flutterEngine.dartExecutor.binaryMessenger, intent, restored)
         documents = SetupDocuments(this, flutterEngine.dartExecutor.binaryMessenger)
         shortcuts = ShortcutIntents(
             flutterEngine.dartExecutor.binaryMessenger,

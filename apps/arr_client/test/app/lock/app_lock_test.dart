@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:arr_client/app/background/notification_target.dart';
 import 'package:arr_client/app/lock/device_lock.dart';
 import 'package:arr_client/app/navigation/locations.dart';
+import 'package:arr_client/features/search/search_screen.dart';
 import 'package:arr_client/features/settings/profiles/profiles_screen.dart';
 import 'package:core/core.dart';
 import 'package:drift/native.dart';
@@ -28,6 +29,7 @@ Future<TestApp> _restarted(
   FakeDeviceLock? device,
   FakeNotifications? notifications,
   String Function(String id)? launchedBy,
+  FakeIncoming? incoming,
 }) async {
   usePhone(tester);
   final directory = Directory('build/test-lock')..createSync(recursive: true);
@@ -62,6 +64,7 @@ Future<TestApp> _restarted(
     database: NativeDatabase(file),
     deviceLock: device,
     notifications: notifications ?? FakeNotifications(),
+    incoming: incoming,
   );
   instanceId = id;
   return app;
@@ -98,6 +101,7 @@ Future<TestApp> _unlocked(
   WidgetTester tester, {
   AppLock setting = _on,
   FakeNotifications? notifications,
+  FakeIncoming? incoming,
 }) async {
   final device = FakeDeviceLock()..next = LockAnswer.passed;
   final app = await _restarted(
@@ -105,6 +109,7 @@ Future<TestApp> _unlocked(
     setting,
     device: device,
     notifications: notifications,
+    incoming: incoming,
   );
   await app.pump(tester);
   expect(find.byType(NavigationBar), findsOneWidget);
@@ -468,6 +473,81 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Films item 7 tap'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('a shared link that started the app waits for the unlock', (
+    tester,
+  ) async {
+    final device = FakeDeviceLock();
+    final incoming = FakeIncoming()
+      ..launched = 'https://www.imdb.com/title/tt0133093/';
+    final app = await _restarted(
+      tester,
+      _on,
+      device: device,
+      incoming: incoming,
+    );
+    await app.pump(tester);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+
+    final router = app.services.navigator.router!;
+    expect(find.byType(SearchScreen, skipOffstage: false), findsNothing);
+    expect(router.routeInformationProvider.value.uri.path, '/');
+    _expectHidden();
+
+    device.answer(LockAnswer.passed);
+    await settle(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SearchScreen), findsOneWidget);
+    expect(find.text('imdb:tt0133093'), findsOneWidget);
+    await app.stop(tester);
+  });
+
+  testWidgets('a shared link that waits for the unlock is dropped when the '
+      'app has gone by then', (tester) async {
+    final device = FakeDeviceLock();
+    final incoming = FakeIncoming()
+      ..launched = 'https://www.imdb.com/title/tt0133093/';
+    final app = await _restarted(
+      tester,
+      _on,
+      device: device,
+      incoming: incoming,
+    );
+    await app.pump(tester);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    device.answer(LockAnswer.passed);
+    await settle(tester);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    await app.stop(tester);
+  });
+
+  testWidgets('a link shared while locked waits for the unlock', (
+    tester,
+  ) async {
+    final incoming = FakeIncoming();
+    final app = await _unlocked(tester, incoming: incoming);
+
+    await _leave(tester);
+    incoming.arrive('https://www.themoviedb.org/movie/603');
+    await _comeBack(tester);
+
+    expect(find.byType(SearchScreen, skipOffstage: false), findsNothing);
+    _expectHidden();
+
+    app.deviceLock.answer(LockAnswer.passed);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SearchScreen), findsOneWidget);
+    expect(find.text('tmdb:603'), findsOneWidget);
     await app.stop(tester);
   });
 

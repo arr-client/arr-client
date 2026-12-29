@@ -30,9 +30,11 @@ import 'search_tile.dart';
 import 'search_wall.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({this.initialTerm, super.key});
+  const SearchScreen({this.initialTerm, this.initialKind, super.key});
 
   final String? initialTerm;
+
+  final MediaKind? initialKind;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -92,7 +94,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final state = ref.watch(searchProvider);
     final notifier = ref.read(searchProvider.notifier);
     ref.listen(searchRequestsProvider, (_, _) {});
-    final kinds = scope == null ? const <MediaKind>[] : searchKinds(scope);
+    final offered = scope == null ? const <MediaKind>[] : searchKinds(scope);
+    final only = widget.initialKind;
+    final kinds = only != null && _field.text == widget.initialTerm
+        ? [
+            for (final kind in offered)
+              if (kind == only) kind,
+          ]
+        : offered;
     final layout = searchLayoutFor(
       ref.watch(searchLayoutProvider),
       MediaQuery.sizeOf(context).width,

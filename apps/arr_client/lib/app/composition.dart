@@ -20,6 +20,7 @@ import 'modules.dart';
 import 'navigation/router_app_navigator.dart';
 import 'platform/connectivity.dart';
 import 'platform/file_chooser.dart';
+import 'platform/incoming_share.dart';
 import 'platform/launcher_shortcuts.dart';
 import 'platform/local_network.dart';
 import 'platform/secret_store.dart';
@@ -51,6 +52,7 @@ Future<AppServices> startOnDevice({
     notifications: LocalNotifications(),
     periodicCheck: WorkmanagerCheck(),
     deviceLock: inBackground ? const NoDeviceLock() : const SystemDeviceLock(),
+    incoming: inBackground ? const NoIncomingShares() : SystemIncomingShares(),
     shortcuts: inBackground
         ? const NoLauncherShortcuts()
         : SystemLauncherShortcuts(),
@@ -72,6 +74,7 @@ final class AppServices {
     required this.localNetwork,
     required this.openLocalNetworkSettings,
     required this.sharer,
+    required this.incoming,
     required this.shortcuts,
     required SetupDocuments documents,
     required DeviceLock deviceLock,
@@ -130,6 +133,7 @@ final class AppServices {
     required Future<Directory> Function() cacheDirectory,
     Iterable<ServiceModule>? modules,
     TextSharer sharer = const SystemTextSharer(),
+    IncomingShares incoming = const NoIncomingShares(),
     LauncherShortcuts shortcuts = const NoLauncherShortcuts(),
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
@@ -161,6 +165,7 @@ final class AppServices {
       openLocalNetworkSettings:
           openLocalNetworkSettings ?? const LocalNetworkPlatform().openSettings,
       sharer: sharer,
+      incoming: incoming,
       shortcuts: shortcuts,
       documents: documents,
       deviceLock: deviceLock,
@@ -188,6 +193,8 @@ final class AppServices {
   final NetworkConnectivity connectivity;
 
   final TextSharer sharer;
+
+  final IncomingShares incoming;
 
   final LauncherShortcuts shortcuts;
 

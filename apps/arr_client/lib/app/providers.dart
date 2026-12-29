@@ -29,23 +29,28 @@ typedef ProfileInstances = ({
   List<UnreadableInstance> unreadable,
 });
 
+Future<ProfileInstances?> readProfileInstances(AppServices services) async {
+  final id = (await services.preferences.read()).activeProfileId;
+  final profile = (await services.profiles.profiles())
+      .where((profile) => profile.id == id)
+      .firstOrNull;
+  if (profile == null) return null;
+  final saved = await services.profiles.savedInstances(profile.id);
+  return (
+    profile: profile,
+    instances: saved.instances,
+    unreadable: saved.unreadable,
+  );
+}
+
 final profileInstancesProvider = StreamProvider.autoDispose<ProfileInstances?>((
   ref,
 ) {
   final services = ref.watch(appServicesProvider);
-  return _onEveryChange(services.profiles, () async {
-    final id = (await services.preferences.read()).activeProfileId;
-    final profile = (await services.profiles.profiles())
-        .where((profile) => profile.id == id)
-        .firstOrNull;
-    if (profile == null) return null;
-    final saved = await services.profiles.savedInstances(profile.id);
-    return (
-      profile: profile,
-      instances: saved.instances,
-      unreadable: saved.unreadable,
-    );
-  });
+  return _onEveryChange(
+    services.profiles,
+    () => readProfileInstances(services),
+  );
 });
 
 typedef SavedInstance = ({

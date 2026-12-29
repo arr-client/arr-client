@@ -9,6 +9,7 @@ import 'package:arr_client/app/background/device_notifications.dart';
 import 'package:arr_client/app/background/periodic_check.dart';
 import 'package:arr_client/app/composition.dart';
 import 'package:arr_client/app/lock/device_lock.dart';
+import 'package:arr_client/app/platform/incoming_share.dart';
 import 'package:arr_client/app/platform/launcher_shortcuts.dart';
 import 'package:arr_client/app/platform/text_sharer.dart';
 import 'package:arr_client/features/settings/backup/setup_documents.dart';
@@ -50,6 +51,34 @@ class FakeSharer implements TextSharer {
   Future<void> share(String text) async {
     if (failure case final failure?) throw failure;
     shared.add(text);
+  }
+}
+
+class FakeIncoming implements IncomingShares {
+  String? launched;
+
+  void Function(String text)? _onArrival;
+
+  var closed = 0;
+
+  var listening = false;
+
+  void arrive(String text) => _onArrival!(text);
+
+  @override
+  Future<String?> launchedWith() async => launched;
+
+  @override
+  void listen(void Function(String text) onArrival) {
+    listening = true;
+    _onArrival = onArrival;
+  }
+
+  @override
+  void close() {
+    closed++;
+    listening = false;
+    _onArrival = null;
   }
 }
 
@@ -382,6 +411,7 @@ class TestApp {
     LauncherShortcuts shortcuts = const NoLauncherShortcuts(),
     FakeDeviceLock? deviceLock,
     DeviceLock? device,
+    IncomingShares? incoming,
     QueryExecutor? database,
     AppThemeMode? themeMode = AppThemeMode.system,
   }) async {
@@ -391,6 +421,7 @@ class TestApp {
     final lock = deviceLock ?? FakeDeviceLock();
     final services = await AppServices.start(
       sharer: sharer,
+      incoming: incoming ?? const NoIncomingShares(),
       documents: documents,
       database: database ?? NativeDatabase.memory(),
       deviceLock: device ?? lock,

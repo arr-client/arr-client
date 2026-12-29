@@ -22,6 +22,7 @@ import '../../features/library/library_controller.dart';
 import '../../features/library/library_request.dart';
 import '../../features/library/library_view_body.dart';
 import '../../features/onboarding/empty_home.dart';
+import '../../features/onboarding/shared_link_note.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/wanted/wanted_screen.dart';
 import '../../src/l10n/generated/app_localizations.dart';
@@ -61,8 +62,17 @@ class HomeScreen extends ConsumerWidget {
       ),
       body: switch (saved) {
         AsyncData(value: final active?) when active.instances.isNotEmpty =>
-          HomeBody(instances: active.instances, tonightVisit: tonightVisit),
-        AsyncData() => const EmptyHome(),
+          SharedLinkHold(
+            hasServices: true,
+            child: HomeBody(
+              instances: active.instances,
+              tonightVisit: tonightVisit,
+            ),
+          ),
+        AsyncData() => const SharedLinkHold(
+          hasServices: false,
+          child: EmptyHome(),
+        ),
         AsyncError(isLoading: false) => ReadFailedMessage(
           onRetry: () => ref.invalidate(profileInstancesProvider),
         ),

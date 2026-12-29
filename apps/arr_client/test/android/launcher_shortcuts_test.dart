@@ -184,7 +184,8 @@ void main() {
           'overridefunonNewIntent(intent:Intent){'
           'super.onNewIntent(intent)'
           'setIntent(intent)'
-          'shortcuts?.onNewIntent(intent)}',
+          'shortcuts?.onNewIntent(intent)'
+          'incoming?.arrived(intent)}',
         ),
       );
       expect(
