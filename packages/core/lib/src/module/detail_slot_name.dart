@@ -4,4 +4,6 @@ enum DetailSlotName {
   requestedInSeerr,
   moreLikeThis,
   castAndTrailer,
+  trailer,
+  watchProviders,
 }

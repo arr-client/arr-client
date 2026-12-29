@@ -32,3 +32,34 @@ const List<LocalizationsDelegate<Object?>> moduleLocalizationsDelegates = [
   BazarrLocalizations.delegate,
   SeerrLocalizations.delegate,
 ];
+
+final class _WatchHost implements WatchHost {
+  const _WatchHost(this.instanceId, this.watchRegion, this.artwork);
+
+  final String instanceId;
+
+  @override
+  final WatchRegionScope? watchRegion;
+
+  @override
+  final ArtworkLoader artwork;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _WatchHost && other.instanceId == instanceId;
+
+  @override
+  int get hashCode => instanceId.hashCode;
+}
+
+Widget whereToWatch({
+  required String instanceId,
+  required WatchRegionScope? region,
+  required ArtworkLoader artwork,
+  required List<WatchRegion> regions,
+  DateTime? readAt,
+}) => WhereToWatch(
+  source: _WatchHost(instanceId, region, artwork),
+  regions: regions,
+  readAt: readAt,
+);

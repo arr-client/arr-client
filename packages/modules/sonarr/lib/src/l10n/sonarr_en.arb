@@ -160,6 +160,10 @@
   "@episodeMonitorOffAccepted": {
     "description": "The server accepted turning monitoring off."
   },
+  "synopsis": "Synopsis",
+  "@synopsis": {
+    "description": "Heading above the plot of a series."
+  },
   "details": "Details",
   "@details": {
     "description": "Heading of the facts about a series."

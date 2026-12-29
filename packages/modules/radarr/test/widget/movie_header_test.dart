@@ -324,6 +324,7 @@ void main() {
         _harness(_movie({'tmdbId': 653, 'imdbId': 'tt0013442'})),
       );
 
+      await _scrollTo(tester, find.text('Links'));
       expect(find.text('Links'), findsOneWidget);
       expect(find.bySemanticsLabel('Open TMDb in the browser'), findsOneWidget);
       expect(find.bySemanticsLabel('Open IMDb in the browser'), findsOneWidget);
@@ -391,6 +392,7 @@ void main() {
         ),
       );
 
+      await _scrollTo(tester, find.text('TMDb'));
       expect(find.text('TMDb'), findsOneWidget);
       expect(find.text('Trakt'), findsOneWidget);
       expect(find.text('IMDb'), findsNothing);
@@ -418,6 +420,7 @@ void main() {
       await _show(tester, _harness(_movie({'tmdbId': 653})));
 
       for (final name in ['TMDb', 'Trakt', 'Trailer']) {
+        await _scrollTo(tester, find.text(name));
         final size = tester.getSize(
           find.ancestor(
             of: find.text(name),
@@ -447,6 +450,7 @@ void main() {
         ),
       );
 
+      await _scrollTo(tester, find.text('Alternate titles (2)'));
       expect(find.text('Alternate titles (2)'), findsOneWidget);
       await tester.tap(find.text('Alternate titles (2)'));
       await tester.pumpAndSettle();
