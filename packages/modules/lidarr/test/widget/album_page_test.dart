@@ -602,6 +602,7 @@ void main() {
         await tester.pumpAndSettle();
         await expectAccessibleThroughout(
           tester,
+          scrollable: find.byType(Scrollable).first,
           bothThemes: !trueBlack,
           pages: 100,
         );
@@ -626,7 +627,7 @@ void main() {
         await tester.scrollUntilVisible(
           editionButton(),
           200,
-          scrollable: find.byType(Scrollable).last,
+          scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
         await tester.tap(editionButton());

@@ -197,7 +197,7 @@ void main() {
     expect(last, findsNothing);
     expect(line, findsNothing);
     for (var i = 0; i < 60 && line.evaluate().isEmpty; i++) {
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, -250));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -250));
       await tester.pumpAndSettle();
     }
     expect(last, findsOneWidget);
@@ -216,7 +216,11 @@ void main() {
       }
       await open(tester, textScale: largestTextScale);
 
-      await expectAccessibleThroughout(tester, bothThemes: !trueBlack);
+      await expectAccessibleThroughout(
+        tester,
+        scrollable: find.byType(Scrollable).first,
+        bothThemes: !trueBlack,
+      );
       await scrollTo(tester, find.text(_line));
       expect(find.text(_line), findsOneWidget);
       handle.dispose();
@@ -247,7 +251,11 @@ void main() {
     final handle = tester.ensureSemantics();
     await open(tester, textScale: 3);
 
-    await expectAccessibleThroughout(tester, pages: 120);
+    await expectAccessibleThroughout(
+      tester,
+      scrollable: find.byType(Scrollable).first,
+      pages: 120,
+    );
     handle.dispose();
   });
 }

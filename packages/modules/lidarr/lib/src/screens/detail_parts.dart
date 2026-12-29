@@ -60,10 +60,12 @@ class DetailScroll extends StatelessWidget {
             SliverSafeArea(
               top: false,
               bottom: false,
-              sliver: SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: margin),
-                sliver: sliver,
-              ),
+              sliver: sliver is DetailBleed
+                  ? sliver
+                  : SliverPadding(
+                      padding: EdgeInsets.symmetric(horizontal: margin),
+                      sliver: sliver,
+                    ),
             ),
           SliverPadding(
             padding: EdgeInsets.only(
@@ -74,6 +76,15 @@ class DetailScroll extends StatelessWidget {
       );
     },
   );
+}
+
+class DetailBleed extends StatelessWidget {
+  const DetailBleed({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SliverToBoxAdapter(child: child);
 }
 
 class SectionTitle extends StatelessWidget {
