@@ -216,6 +216,8 @@
   "@wantedFoundSoFar": {"description": "Progress of reading a whole list.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "wantedReadAllFailed": "{name}: nothing was searched, as the list could not be read in full. {message}",
   "@wantedReadAllFailed": {"description": "Searching for everything failed before anything was sent.", "placeholders": {"name": {"type": "String"}, "message": {"type": "String"}}},
+  "wantedLeftOut": "{name} could not be read, left out.",
+  "@wantedLeftOut": {"description": "A line of the question before searching for everything: this service has no list to search and is not part of it.", "placeholders": {"name": {"type": "String"}}},
   "wantedNothingToSearch": "{name}: there is nothing to search for.",
   "@wantedNothingToSearch": {"description": "The list turned out to be empty.", "placeholders": {"name": {"type": "String"}}},
   "wantedSearchAllMissingTitle": "Look for everything that is not here yet?",

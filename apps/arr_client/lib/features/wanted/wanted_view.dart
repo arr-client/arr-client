@@ -236,6 +236,15 @@ class _WantedViewState extends ConsumerState<WantedView>
           instance,
     ];
 
+    final leftOut = <String>[
+      for (final list in lists)
+        if (scope?.instance(list.instanceId) case final instance?
+            when instance.capability(CapabilityKind.command) != null &&
+                list.read == null &&
+                list.failure != null)
+          list.name,
+    ];
+
     final width = MediaQuery.sizeOf(context).width;
     final margin = pageMargin(context);
     final slivers = <Widget>[];
@@ -297,6 +306,7 @@ class _WantedViewState extends ConsumerState<WantedView>
                     widget.kind,
                     query: query,
                     onRefresh: _reload,
+                    leftOut: leftOut,
                   ),
                 ),
           layout: layout,

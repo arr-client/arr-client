@@ -110,6 +110,7 @@ Future<void> searchAllWanted(
   WantedKind kind, {
   required void Function(String instanceId) onRefresh,
   WantedQuery query = const WantedQuery(),
+  List<String> leftOut = const [],
 }) async {
   final strings = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -162,6 +163,7 @@ Future<void> searchAllWanted(
       target: [
         for (final (:instance, items: own) in batches)
           strings.wantedItemsOn(own.length, instance.instance.name),
+        for (final name in leftOut) strings.wantedLeftOut(name),
       ].join('\n'),
       consequence: _consequence(strings, items),
       confirmLabel: strings.wantedSearchConfirm(items.length),
