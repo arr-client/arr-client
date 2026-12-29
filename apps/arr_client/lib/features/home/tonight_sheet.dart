@@ -10,7 +10,9 @@ import 'package:ui/ui.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
+import 'explore_data.dart';
 import 'library_suggestions.dart';
+import 'tonight_length.dart';
 import 'tonight_pick.dart';
 
 typedef TonightArtwork = ArtworkLoader? Function(String instanceId);
@@ -90,12 +92,19 @@ class TonightSheet extends ConsumerStatefulWidget {
 class _TonightSheetState extends ConsumerState<TonightSheet> {
   late var _source = widget.source;
   var _kind = TonightKind.all;
+  var _length = TonightLength.any;
   var _availableOnly = true;
   var _step = 0;
 
   void _clear() => setState(() {
     _kind = TonightKind.all;
     _availableOnly = false;
+    _step = 0;
+  });
+
+  void _clearLibrary() => setState(() {
+    _kind = TonightKind.all;
+    _length = TonightLength.any;
     _step = 0;
   });
 
@@ -115,6 +124,7 @@ class _TonightSheetState extends ConsumerState<TonightSheet> {
     if (source == TonightSource.library) _reread();
     setState(() {
       _source = source;
+      _length = TonightLength.any;
       _step = 0;
       if (source == TonightSource.library &&
           (_kind == TonightKind.music || _kind == TonightKind.books)) {
@@ -202,6 +212,52 @@ class _TonightSheetState extends ConsumerState<TonightSheet> {
     ];
   }
 
+  String _lengthLabel(AppLocalizations strings, TonightLength length) {
+    String minutes(int value) =>
+        formatDuration(context, Duration(minutes: value));
+    return switch (length) {
+      TonightLength.any => strings.tonightLengthAny,
+      TonightLength.short => strings.tonightLengthShort(
+        minutes(exploreShortBelow),
+      ),
+      TonightLength.long => strings.tonightLengthLong(
+        minutes(exploreLongAbove),
+      ),
+      TonightLength.episodes => strings.tonightLengthEpisodes(
+        minutes(tonightShortEpisodeBelow),
+      ),
+    };
+  }
+
+  List<Widget> _lengthRow(
+    AppLocalizations strings,
+    List<TonightLength> choices,
+    TonightLength length,
+  ) {
+    if (choices.isEmpty) return const [];
+    return [
+      const SizedBox(height: 8),
+      SectionHeading(strings.tonightLengthHeading),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final choice in choices)
+            WrappingChip.choice(
+              key: ValueKey(('length', choice)),
+              label: _lengthLabel(strings, choice),
+              selected: length == choice,
+              onSelected: (_) => setState(() {
+                _length = choice;
+                _step = 0;
+              }),
+            ),
+        ],
+      ),
+    ];
+  }
+
   List<Widget> _library(AppLocalizations strings) {
     final answers = ref.watch(libraryHeldProvider);
     final now = ref.read(clockProvider)();
@@ -243,24 +299,43 @@ class _TonightSheetState extends ConsumerState<TonightSheet> {
         ),
       ];
     }
-    final held = tonightLibrary(saved, seed: widget.seed, kind: _kind);
+    final candidates = tonightLibrary(saved, seed: widget.seed, kind: _kind);
+    final choices = tonightLengthChoices([
+      for (final candidate in candidates) candidate.item,
+    ]);
+    final length = _length;
+    final held = [
+      for (final candidate in candidates)
+        if (tonightLengthAdmits(candidate.item, length)) candidate,
+    ];
     final shown = tonightSuggestions(
       held,
       step: _step * tonightLibraryPage,
       limit: tonightLibraryPage,
     );
     final oldest = readAts.reduce((a, b) => a.isBefore(b) ? a : b);
+    final lengthRow = _lengthRow(strings, choices, length);
     if (shown.isEmpty) {
+      final byLength = length != TonightLength.any;
       return [
+        ...lengthRow,
         _LibraryEmpty(
-          title: strings.tonightLibraryNoneTitle,
-          body: strings.tonightLibraryNoneBody,
+          title: byLength
+              ? strings.tonightLengthNoneTitle
+              : strings.tonightLibraryNoneTitle,
+          body: byLength
+              ? strings.tonightLengthNoneBody
+              : strings.tonightLibraryNoneBody,
           onLibrary: null,
-          onClear: _kind == TonightKind.all ? null : _clear,
+          onClear: byLength || _kind != TonightKind.all ? _clearLibrary : null,
+          clearLabel: byLength
+              ? strings.tonightClearFilters
+              : strings.tonightKindBoth,
         ),
       ];
     }
     return [
+      ...lengthRow,
       if (failure != null)
         QuietReadFailure(
           failure: failure,
@@ -357,6 +432,7 @@ class _TonightSheetState extends ConsumerState<TonightSheet> {
                   selected: _kind == kind,
                   onSelected: (_) => setState(() {
                     _kind = kind;
+                    _length = TonightLength.any;
                     _step = 0;
                   }),
                 ),
@@ -444,7 +520,8 @@ class _LibraryRow extends StatelessWidget {
         ? strings.tonightLibraryAddedToday
         : strings.tonightLibraryAddedDays(added);
     final year = item.year;
-    final label = [item.title, ?year?.toString(), reason].join(', ');
+    final facts = _facts(context, strings);
+    final label = [item.title, ?year?.toString(), reason, ?facts].join(', ');
     return Semantics(
       container: true,
       button: true,
@@ -490,6 +567,8 @@ class _LibraryRow extends StatelessWidget {
                       if (year != null)
                         Text('$year', style: CinemaText.reason(context)),
                       Text(reason, style: CinemaText.reason(context)),
+                      if (facts != null)
+                        Text(facts, style: CinemaText.reason(context)),
                     ],
                   ),
                 ),
@@ -500,6 +579,19 @@ class _LibraryRow extends StatelessWidget {
       ),
     );
   }
+
+  String? _facts(BuildContext context, AppLocalizations strings) {
+    final runtime = tonightRuntimeOf(item);
+    final genre = tonightGenreOf(item);
+    final length = runtime == null
+        ? null
+        : item is Series
+        ? strings.tonightFactEpisodes(formatDuration(context, runtime))
+        : formatDuration(context, runtime);
+    if (length == null) return genre;
+    if (genre == null) return length;
+    return strings.tonightFactsJoined(length, genre);
+  }
 }
 
 class _LibraryEmpty extends StatelessWidget {
@@ -508,6 +600,7 @@ class _LibraryEmpty extends StatelessWidget {
     required this.body,
     required this.onLibrary,
     required this.onClear,
+    this.clearLabel,
   });
 
   final String title;
@@ -517,6 +610,8 @@ class _LibraryEmpty extends StatelessWidget {
   final VoidCallback? onLibrary;
 
   final VoidCallback? onClear;
+
+  final String? clearLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -551,7 +646,7 @@ class _LibraryEmpty extends StatelessWidget {
                     tapTargetSize: MaterialTapTargetSize.padded,
                   ),
                   onPressed: onClear,
-                  child: Text(strings.tonightKindBoth),
+                  child: Text(clearLabel ?? strings.tonightKindBoth),
                 ),
             ],
           ),
