@@ -29,6 +29,7 @@ final class BazarrModule implements ServiceModule {
     authKinds: [AuthKind.apiKey],
     apiKeyHeader: ApiKeyHeader('X-API-KEY'),
     defaultPort: 6767,
+    apiKeyPlace: ApiKeyPlace.settingsGeneralSecurity,
     minimumVersion: minimumVersion,
     testedVersion: testedVersion,
   );
