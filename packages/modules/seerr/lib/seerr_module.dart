@@ -39,6 +39,7 @@ const _descriptor = ModuleDescriptor(
     check: ApiKeyCheck(path: 'api/v1/auth/me', refuses: isNoPermission),
   ),
   defaultPort: 5055,
+  apiKeyPlace: ApiKeyPlace.settingsGeneral,
   minimumVersion: '3.0',
   minimumForVersion: _minimumFor,
   testedVersion: '3.5.2',

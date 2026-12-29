@@ -42,6 +42,7 @@ final class RadarrModule implements ServiceModule {
     authKinds: [AuthKind.apiKey],
     apiKeyHeader: ApiKeyHeader('X-Api-Key'),
     defaultPort: 7878,
+    apiKeyPlace: ApiKeyPlace.settingsGeneralSecurity,
     minimumVersion: _minimumVersion,
     testedVersion: _testedVersion,
   );
