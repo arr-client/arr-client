@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
 import '../activity/queue/queue_controller.dart';
 import '../activity/queue/waiting_release.dart';
 import 'rails_data.dart';
@@ -102,13 +103,17 @@ int _soonest(ComingTitle a, ComingTitle b) {
   return first.compareTo(second);
 }
 
-List<ComingTitle> comingTitles(QueueState state) {
+List<ComingTitle> comingTitles(
+  QueueState state, {
+  bool Function(QueueItem item)? keep,
+}) {
   final found = <ComingTitle>[];
   for (final queue in state.queues) {
     final items = queue.items;
     if (items == null || queue.isStale) continue;
     for (final item in items) {
       if (!isComing(item)) continue;
+      if (keep != null && !keep(item)) continue;
       final title = _titleOf(queue.instance.instance.id, item);
       if (title != null) found.add(title);
     }
@@ -145,3 +150,31 @@ final class ComingList {
 final comingProvider = Provider<ComingList>(
   (ref) => ComingList(comingTitles(ref.watch(queueProvider))),
 );
+
+bool arrivesAtClient(QueueItem item, String own, Set<String> others) {
+  if (item.protocol == DownloadProtocol.usenet) return false;
+  final client = item.downloadClient?.toLowerCase();
+  if (client == null) return true;
+  return client == own || !others.contains(client);
+}
+
+final clientComingProvider = Provider.autoDispose.family<ComingList, String>((
+  ref,
+  instanceId,
+) {
+  final scope = ref.watch(scopeProvider);
+  final own = scope?.instance(instanceId)?.instance.name.toLowerCase();
+  final others = {
+    for (final (active, provider)
+        in scope?.providers(CapabilityKind.downloadProgress) ??
+            const <(ActiveInstance, DownloadProgressProvider)>[])
+      if (provider is TorrentClientOverview && active.instance.id != instanceId)
+        active.instance.name.toLowerCase(),
+  };
+  return ComingList(
+    comingTitles(
+      ref.watch(queueProvider),
+      keep: (item) => arrivesAtClient(item, own ?? '', others),
+    ),
+  );
+});

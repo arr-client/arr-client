@@ -235,6 +235,14 @@ Future<void> _read(
   await _pull(tester);
 }
 
+Future<void> _openDetails(WidgetTester tester) async {
+  final header = find.byKey(const ValueKey('client-details'));
+  await tester.ensureVisible(header);
+  await tester.pump();
+  await tester.tap(header);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _pull(WidgetTester tester) async {
   await tester.dragFrom(const Offset(200, 120), const Offset(0, 400));
   await tester.pumpAndSettle();
@@ -290,6 +298,7 @@ void main() {
   ) async {
     final harness = await _Harness.start(tester, size: const Size(400, 2400));
     await harness.pump(tester);
+    await _openDetails(tester);
 
     expect(find.text('Downloading at 1.5 MiB/s'), findsOneWidget);
     expect(find.text('Uploading at 256.0 KiB/s'), findsOneWidget);
@@ -313,7 +322,9 @@ void main() {
     final harness = await _Harness.start(tester, size: const Size(400, 2400));
     harness.server.summaryValue = _with(freeSpace: null);
     await harness.pump(tester);
+    await _openDetails(tester);
 
+    expect(find.text('Connected to the network'), findsOneWidget);
     expect(find.textContaining('Limit'), findsNothing);
     expect(find.textContaining('All time'), findsNothing);
     expect(find.textContaining('Share ratio'), findsNothing);
@@ -362,7 +373,9 @@ void main() {
     final harness = await _Harness.start(tester, size: const Size(400, 2400));
     harness.server.summaryValue = _with(connection: ClientConnection.unknown);
     await harness.pump(tester);
+    await _openDetails(tester);
 
+    expect(find.textContaining('free on disk'), findsOneWidget);
     expect(find.text('Connected to the network'), findsNothing);
     expect(find.textContaining('Firewalled'), findsNothing);
     expect(find.textContaining('Disconnected'), findsNothing);
@@ -405,6 +418,7 @@ void main() {
       ratio: 1.5,
     );
     await harness.pump(tester);
+    await _openDetails(tester);
 
     expect(find.text('qBittorrent has no torrents.'), findsOneWidget);
     expect(find.text('Completed or seeding'), findsNothing);
