@@ -111,11 +111,26 @@ class SearchNotifier extends Notifier<SearchState> {
       CapabilityKind.discovery,
       only: only,
       kinds: (_) => _discoveryKinds,
-      read: (discovery) => discovery.search(term),
-      hits: (id, page) => [
-        for (final title in page.items) SearchHit.fromDiscovery(id, title),
+      read: (discovery) => _discoverySearch(discovery, term),
+      hits: (id, found) => [
+        for (final title in found.titles.items)
+          SearchHit.fromDiscovery(id, title),
       ],
+      people: (found) => found.people,
     );
+  }
+
+  ServiceResult<DiscoverySearch> _discoverySearch(
+    DiscoveryProvider discovery,
+    String term,
+  ) async {
+    if ((discovery as Object) case final PeopleSearch people) {
+      return people.searchWithPeople(term);
+    }
+    return switch (await discovery.search(term)) {
+      Err(:final error) => Err(error),
+      Ok(:final value) => Ok(DiscoverySearch(titles: value)),
+    };
   }
 
   void _askFor<T extends Capability, R>(
@@ -126,6 +141,7 @@ class SearchNotifier extends Notifier<SearchState> {
     required ServiceResult<R> Function(T provider) read,
     required List<SearchHit> Function(String instanceId, R value) hits,
     SearchFailure? Function(R value)? partial,
+    List<PersonHit> Function(R value)? people,
   }) {
     final offered = <String, Set<MediaKind>>{};
     final answered = <String>{};
@@ -144,6 +160,7 @@ class SearchNotifier extends Notifier<SearchState> {
         final pending = {...state.pending};
         final failures = {...state.failures};
         var found = state.hits;
+        var faces = state.people;
         for (final part in aggregate.parts) {
           final id = part.instance.instance.id;
           final source = (capability, id);
@@ -158,6 +175,9 @@ class SearchNotifier extends Notifier<SearchState> {
             case Ok(:final value):
               failures.remove(source);
               found = mergeHits(found, hits(id, value));
+              if (people?.call(value) case final arrived?) {
+                faces = [...faces, ...arrived];
+              }
               if (partial?.call(value) case final part?) {
                 failures[source] = part;
               }
@@ -170,6 +190,7 @@ class SearchNotifier extends Notifier<SearchState> {
         state = SearchState(
           term: state.term,
           hits: found,
+          people: faces,
           pending: pending,
           failures: failures,
         );

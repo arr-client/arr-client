@@ -635,6 +635,23 @@
   },
   "posterCardSeparator": ", ",
   "@posterCardSeparator": {"description": "Pause between the spoken parts of a poster: title, state and place in its rail."},
+  "peopleRailTitle": "People",
+  "@peopleRailTitle": {"description": "Heading of the rail of actors and directors that match a search."},
+  "peopleRailNote": "Tap a face to see their page",
+  "@peopleRailNote": {"description": "Quiet line under the People heading in search results."},
+  "peopleKnownFor": "Known for {title}",
+  "@peopleKnownFor": {
+    "description": "Line under a person's name in search results naming one title they are known for.",
+    "placeholders": {"title": {"type": "String"}}
+  },
+  "peopleFaceSpoken": "{name}, known for {title}",
+  "@peopleFaceSpoken": {
+    "description": "Spoken name of a person's face in the People rail of search results.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "title": {"type": "String"}
+    }
+  },
   "readStampSeen": "Read at {time}",
   "@readStampSeen": {
     "description": "Quiet note beside a rail heading saying when the data was last read from the server.",

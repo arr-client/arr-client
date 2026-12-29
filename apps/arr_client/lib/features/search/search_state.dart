@@ -12,11 +12,14 @@ final class SearchState {
     this.hits = const [],
     this.pending = const {},
     this.failures = const {},
+    this.people = const [],
   });
 
   final String term;
 
   final List<SearchHit> hits;
+
+  final List<PersonHit> people;
 
   final Map<SearchSource, Set<MediaKind>> pending;
 

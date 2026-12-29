@@ -203,6 +203,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
     ];
 
+    final peopleKind = kinds
+        .where((kind) => kind == MediaKind.movie || kind == MediaKind.series)
+        .firstOrNull;
+
     return DefaultTabController(
       key: ValueKey(kinds.join()),
       length: kinds.length,
@@ -245,6 +249,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 margin: margin,
                                 wall: wall,
                                 filter: _filter,
+                                showPeople: kind == peopleKind,
                                 onFilter: (filter) =>
                                     setState(() => _filter = filter),
                               ),
@@ -306,9 +311,11 @@ class _Results extends ConsumerWidget {
     required this.wall,
     required this.filter,
     required this.onFilter,
+    required this.showPeople,
     super.key,
   });
 
+  final bool showPeople;
   final SearchState state;
   final MediaKind kind;
   final ProfileScope scope;
@@ -322,6 +329,13 @@ class _Results extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final requests = ref.read(searchRequestsProvider.notifier);
     final read = state.of(kind);
+    final faces = showPeople ? _faces(context, ref) : const <PersonFace>[];
+    final people = faces.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 16),
+            child: PeopleRail(faces: faces),
+          );
     if (read.isEmpty) {
       if (state.pending.values.any((kinds) => kinds.contains(kind))) {
         return const SizedBox.shrink();
@@ -330,7 +344,7 @@ class _Results extends ConsumerWidget {
         (failed) => failed.kinds.contains(kind),
       );
       final explained = _answeredEmpty();
-      return SearchNoResult(
+      final none = SearchNoResult(
         scope: scope,
         message: [
           failed
@@ -349,6 +363,14 @@ class _Results extends ConsumerWidget {
                     unawaited(openWebPage(context, explained.first.helpPage)),
               ),
       );
+      if (people == null) return none;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          people,
+          Expanded(child: none),
+        ],
+      );
     }
     final services = scope.providers(CapabilityKind.discovery);
     final hits = filteredHits(read, filter);
@@ -363,6 +385,7 @@ class _Results extends ConsumerWidget {
       builder: (context, constraints) => CustomScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
+          if (people != null) SliverToBoxAdapter(child: people),
           SliverToBoxAdapter(
             child: SearchFilterRow(
               hits: read,
@@ -451,6 +474,20 @@ class _Results extends ConsumerWidget {
       ),
     );
   }
+
+  List<PersonFace> _faces(BuildContext context, WidgetRef ref) => [
+    for (final person in state.people)
+      PersonFace(
+        name: person.name,
+        knownFor: person.knownFor,
+        photo: person.photo,
+        artwork: scope.instance(person.route.instanceId)?.context.artwork,
+        onOpen: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          unawaited(context.push<void>(person.route.location));
+        },
+      ),
+  ];
 
   List<ExplainedLookup> _answeredEmpty() => [
     for (final (active, lookup) in scope.providers(CapabilityKind.lookup))
