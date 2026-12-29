@@ -330,10 +330,20 @@ Future<void> _openSheet(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _openForm(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(TextButton, 'Change'));
+  await tester.pumpAndSettle();
+}
+
 Finder _button(String text) => find.widgetWithText(FilledButton, text);
 
+Finder _sheetButton(String text) => find.descendant(
+  of: find.byType(BottomSheet),
+  matching: find.widgetWithText(FilledButton, text),
+);
+
 bool _enabled(WidgetTester tester, String text) =>
-    tester.widget<FilledButton>(_button(text)).onPressed != null;
+    tester.widget<FilledButton>(_sheetButton(text)).onPressed != null;
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -343,7 +353,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _send(WidgetTester tester, String name) async {
-  await tester.tap(_button('Add to $name'));
+  await tester.tap(_sheetButton('Add to $name'));
   await settle(tester);
   await tester.pumpAndSettle();
 }
@@ -434,7 +444,9 @@ void main() {
     expect(find.text('1979'), findsOneWidget);
     expect(find.textContaining('answers a signal'), findsOneWidget);
     expect(find.text('Already added'), findsNothing);
-    expect(add['Films'].askedOptions, 0);
+    expect(add['Films'].found, 0);
+    expect(add['Films'].askedOptions, 1);
+    expect(add['Films'].added, isEmpty);
     await add.stop(tester);
   });
 
@@ -496,7 +508,7 @@ void main() {
     add.app.services.navigator.router!.pop();
     await tester.pumpAndSettle();
     await add.open(tester);
-    await _openSheet(tester);
+    await _openForm(tester);
 
     expect(add['Films'].found, 1);
     expect(find.text('/data/second'), findsOneWidget);

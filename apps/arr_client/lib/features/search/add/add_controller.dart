@@ -148,6 +148,7 @@ class AddController extends Notifier<AddState> {
         candidate: ready.candidate,
         options: ready.options,
         draft: ready.draft,
+        remembered: ready.remembered,
       ),
     );
     final result = await sends.send(active, lookup, ready.candidate, choices);
@@ -178,6 +179,7 @@ class AddController extends Notifier<AddState> {
             options: ready.options,
             draft: ready.draft,
             problem: error,
+            remembered: ready.remembered,
           ),
         );
     }
@@ -250,6 +252,7 @@ class AddController extends Notifier<AddState> {
                   _drafts[instanceId]?.fitting(options) ??
                   AddDraft.from(candidate.kind, options, remembered),
               problem: problem,
+              remembered: remembered != null,
             ),
           );
       }
