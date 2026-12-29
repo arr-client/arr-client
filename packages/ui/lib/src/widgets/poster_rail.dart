@@ -27,10 +27,13 @@ class PosterRail extends StatefulWidget {
     this.extraHeight = 0,
     this.extraReasonLines = 0,
     this.note,
+    this.spokenTitle,
     super.key,
   });
 
   final String title;
+
+  final String? spokenTitle;
 
   final int itemCount;
 
@@ -229,7 +232,10 @@ class _PosterRailState extends State<PosterRail> {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: l10n.posterRailLabel(title, widget.itemCount),
+      label: l10n.posterRailLabel(
+        widget.spokenTitle ?? title,
+        widget.itemCount,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

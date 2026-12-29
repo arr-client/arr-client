@@ -35,6 +35,10 @@ String formatShortDay(BuildContext context, DateTime date) =>
 String formatMediumDay(BuildContext context, DateTime date) =>
     MaterialLocalizations.of(context).formatMediumDate(date.toLocal());
 
+String formatWeekday(BuildContext context, DateTime date) =>
+    DateFormat.EEEE(Localizations.localeOf(context).toString())
+        .format(date.toLocal());
+
 String formatMonthDay(BuildContext context, DateTime date) =>
     DateFormat.MMMd(Localizations.localeOf(context).toString())
         .format(date.toLocal());

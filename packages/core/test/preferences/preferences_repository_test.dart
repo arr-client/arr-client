@@ -1477,6 +1477,86 @@ void main() {
     });
   });
 
+  group('home last look', () {
+    openInMemory();
+
+    test('is none until Home has been looked at', () async {
+      await addProfile('home');
+
+      expect(await repository.homeLastLook('home'), isNull);
+    });
+
+    test('is kept to the millisecond for each profile', () async {
+      await addProfile('home');
+      await addProfile('work');
+      final at = DateTime.utc(2026, 12, 28, 18, 30, 15, 123);
+      await repository.saveHomeLastLook('home', at);
+
+      expect(await repository.homeLastLook('home'), at);
+      expect(await repository.homeLastLook('work'), isNull);
+
+      final later = DateTime.utc(2026, 12, 29, 7);
+      await repository.saveHomeLastLook('home', later);
+      expect(await repository.homeLastLook('home'), later);
+      expect(await repository.homeLastLook('work'), isNull);
+    });
+
+    test('is not copied to another profile', () async {
+      await addProfile('home');
+      await addProfile('copy');
+      await repository.saveHomeLastLook('home', DateTime.utc(2026, 12, 28));
+
+      await repository.copyViews(
+        fromProfileId: 'home',
+        toProfileId: 'copy',
+        instanceIds: const {'shows': 'shows'},
+      );
+
+      expect(await repository.homeLastLook('copy'), isNull);
+      final rows = await (database.select(
+        database.viewPreferences,
+      )..where((row) => row.profileId.equals('copy'))).get();
+      expect(rows, isEmpty);
+      expect(await repository.homeLastLook('home'), DateTime.utc(2026, 12, 28));
+    });
+
+    test('survives a service being removed and disturbs no library', () async {
+      await addProfile('home');
+      await repository.saveHomeLastLook('home', DateTime.utc(2026, 12, 28));
+
+      Future<List<ViewPreferenceRow>> rows() => (database.select(
+        database.viewPreferences,
+      )..where((row) => row.library.equals('home-last-look'))).get();
+      final before = await rows();
+
+      await repository.removeInstanceFromViews('shows');
+
+      expect(await rows(), before);
+      expect(await repository.homeLastLook('home'), DateTime.utc(2026, 12, 28));
+      expect(
+        await repository.view('home', MediaKind.series),
+        const LibraryView(),
+      );
+    });
+
+    test('ignores what cannot be read back', () async {
+      await addProfile('home');
+      await database
+          .into(database.viewPreferences)
+          .insert(
+            ViewPreferencesCompanion.insert(
+              profileId: 'home',
+              library: 'home-last-look',
+              layout: 'grid',
+              sort: '{}',
+              filters: '{"at":"yesterday"}',
+            ),
+          );
+
+      expect(await repository.homeLastLook('home'), isNull);
+    });
+  });
+
   group('recent searches', () {
     openInMemory();
 
