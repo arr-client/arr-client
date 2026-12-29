@@ -15,4 +15,8 @@ Issue #1002: the Seerr service page now leads with up to three poster rails of t
 - **Relaxed: no Ready in about 2 days.** The poster keeps the kind and year line the Discover rail has. The time left of a download is on the Requests screen and the poster has no room for a second reason line at 320 dp and 300% text.
 - **Relaxed: Ready to watch is not only available.** Partly available requests are listed there with their own word, because part of the title can be watched.
 - **Headings are never cut.** The rail headings may take as many lines as they need. At 320 dp and 150% text the default three lines cut Ready to watch.
+- **One poster per title.** Requests of one title (for example an HD and a 4K request) are collapsed to the newest per title, as on Discover. A pending request wins over available media and stays under Waiting for approval.
+- **Neutral chip colours.** Being added and Waiting for approval keep the neutral shared chip, not the purple and amber of the state colours direction. A follow-up, shared with Discover.
+- **Own requests only.** The rails are the person's own requests. A manager's pending approvals for other people live in the counts and the needs-approval line. A follow-up.
+- **Status codes.** The Jellyseerr and Seerr status code mapping is the adapter's and is not tested here; the rails test uses the shared model.
 - **Not done.** The cap of 20 is taken before the requests are grouped, so a person with many declined requests sees fewer posters than 20 in the rails, as on Discover.
