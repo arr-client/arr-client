@@ -336,11 +336,10 @@ class _TonightSheetState extends ConsumerState<TonightSheet> {
             runSpacing: 8,
             children: [
               for (final source in TonightSource.values)
-                ChoiceChip(
+                WrappingChip.choice(
                   key: ValueKey(('source', source)),
-                  label: Text(_sourceLabel(strings, source)),
+                  label: _sourceLabel(strings, source),
                   selected: _source == source,
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
                   onSelected: (_) => _choose(source),
                 ),
             ],
@@ -351,12 +350,10 @@ class _TonightSheetState extends ConsumerState<TonightSheet> {
             runSpacing: 8,
             children: [
               for (final kind in kinds)
-                ChoiceChip(
-                  label: Text(
-                    library && kind == TonightKind.all
-                        ? strings.tonightKindBoth
-                        : _kindLabel(strings, kind),
-                  ),
+                WrappingChip.choice(
+                  label: library && kind == TonightKind.all
+                      ? strings.tonightKindBoth
+                      : _kindLabel(strings, kind),
                   selected: _kind == kind,
                   onSelected: (_) => setState(() {
                     _kind = kind;

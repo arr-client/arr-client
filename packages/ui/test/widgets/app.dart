@@ -2,18 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
-Widget testApp(Widget body, {double? textScale = 1}) => MaterialApp(
+Widget testApp(Widget body, {double? textScale}) => MaterialApp(
   theme: ArrTheme.light(),
   darkTheme: ArrTheme.dark(),
   localizationsDelegates: uiLocalizationsDelegates,
   supportedLocales: UiLocalizations.supportedLocales,
-  builder: textScale == null
-      ? null
-      : (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
+  builder: (context, child) => MediaQuery(
+    data: textScale == null
+        ? MediaQuery.of(context)
+        : MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
-        ),
+    child: child!,
+  ),
   home: Scaffold(body: body),
 );
 

@@ -50,7 +50,7 @@ void _seed(HomeHarness home) {
 Future<HomeHarness> _open(
   WidgetTester tester, {
   Size size = const Size(400, 3600),
-  double textScale = 1,
+  double? textScale,
   bool trueBlack = false,
   bool artwork = true,
   ArtworkSpy? spy,
@@ -538,7 +538,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final home = await _open(
         tester,
-        size: const Size(320, 3600),
+        size: const Size(320, 14000),
         trueBlack: black,
         seed: (home) {
           _seed(home);

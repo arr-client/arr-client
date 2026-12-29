@@ -915,7 +915,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final home = await openDiscover(
         tester,
-        size: const Size(320, 1400),
+        size: const Size(320, 14000),
         trueBlack: black,
         library: (id) => _library(
           id,
@@ -960,7 +960,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final home = await openDiscover(
         tester,
-        size: const Size(320, 1400),
+        size: const Size(320, 14000),
         trueBlack: black,
         library: (id) {
           final library = _library(id);

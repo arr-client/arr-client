@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/composition.dart';
 import '../../app/providers.dart';
 import 'connection_tester.dart';
+import 'same_server.dart';
 
 typedef FormTarget = ({String? serviceType, String? instanceId});
 
@@ -21,9 +22,12 @@ final class FormReady extends FormSeed {
     this.instance,
     this.credential,
     this.credentialUnreadable = false,
+    this.servers = const [],
   });
 
   final ServiceModule module;
+
+  final List<SameServer> servers;
 
   final String profileId;
 
@@ -63,6 +67,7 @@ final formSeedProvider = FutureProvider.autoDispose
             for (final other in saved.instances) other.name,
             for (final other in saved.unreadable) other.name,
           ]),
+          servers: sameServers(saved.instances, serviceType: module.id),
         );
       }
       final instance = await services.profiles.instance(instanceId);
