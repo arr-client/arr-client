@@ -5,6 +5,8 @@ import '../../src/l10n/generated/app_localizations.dart';
 import 'calendar_range.dart';
 import 'day_stats.dart';
 import 'marker_state.dart';
+import 'merge.dart';
+import 'month_posters.dart';
 
 class MonthGrid extends StatelessWidget {
   const MonthGrid({
@@ -14,6 +16,8 @@ class MonthGrid extends StatelessWidget {
     required this.stats,
     required this.onSelected,
     this.unlisted = const {},
+    required this.now,
+    this.posters = const {},
     super.key,
   });
 
@@ -22,6 +26,8 @@ class MonthGrid extends StatelessWidget {
   final DateTime selected;
 
   final Map<DateTime, DayStats> stats;
+  final Map<DateTime, List<DatedRelease>> posters;
+  final DateTime now;
   final Map<DateTime, int> unlisted;
   final ValueChanged<DateTime> onSelected;
 
@@ -34,9 +40,10 @@ class MonthGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final scrolls = constraints.maxWidth < _minWidth;
+        final cellWidth = monthCellWidth(constraints.maxWidth);
         final grid = Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: _table(context, firstWeekday, range, weeks, style),
+          child: _table(context, firstWeekday, range, weeks, style, cellWidth),
         );
         return scrolls
             ? SingleChildScrollView(
@@ -48,7 +55,7 @@ class MonthGrid extends StatelessWidget {
     );
   }
 
-  static const _minWidth = 7 * 48.0 + 8;
+  static const _minWidth = monthGridMinWidth;
 
   Widget _table(
     BuildContext context,
@@ -56,6 +63,7 @@ class MonthGrid extends StatelessWidget {
     ({DateTime from, DateTime to}) range,
     int weeks,
     TextStyle? style,
+    double cellWidth,
   ) {
     final material = MaterialLocalizations.of(context);
     return Semantics(
@@ -96,6 +104,9 @@ class MonthGrid extends StatelessWidget {
                     selected: selected,
                     stats: stats,
                     unlisted: unlisted,
+                    posters: posters,
+                    now: now,
+                    cellWidth: cellWidth,
                     onSelected: onSelected,
                   ),
               ],
@@ -114,6 +125,9 @@ class _Day extends StatelessWidget {
     required this.selected,
     required this.stats,
     required this.unlisted,
+    required this.posters,
+    required this.now,
+    required this.cellWidth,
     required this.onSelected,
   });
 
@@ -123,6 +137,9 @@ class _Day extends StatelessWidget {
   final DateTime selected;
   final Map<DateTime, DayStats> stats;
   final Map<DateTime, int> unlisted;
+  final Map<DateTime, List<DatedRelease>> posters;
+  final DateTime now;
+  final double cellWidth;
   final ValueChanged<DateTime> onSelected;
 
   @override
@@ -135,6 +152,7 @@ class _Day extends StatelessWidget {
     final isToday = day == today;
     final isSelected = day == selected;
     final extras = unlisted[day] ?? 0;
+    final posterDay = monthCellsShowPosters(cellWidth) ? posters[day] : null;
     final counts = [
       if (dayStats.total > 0 || extras == 0) dayStats.describe(strings),
       if (extras > 0) strings.calendarNotInLibraryCount(extras),
@@ -188,6 +206,13 @@ class _Day extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (posterDay case final releases?
+                          when releases.isNotEmpty)
+                        CellPosters(
+                          releases: releases,
+                          now: now,
+                          cellWidth: cellWidth,
+                        ),
                       if (dayStats.total > 0) DayMarkers(stats: dayStats),
                       if (extras > 0) UnlistedMarker(count: extras),
                     ],
