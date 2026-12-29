@@ -416,8 +416,8 @@ void main() {
       const Offset(-20000, 0),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Show 12'), findsOneWidget);
-    expect(find.text('Show 13'), findsNothing);
+    expect(_card('Show 12'), findsOneWidget);
+    expect(_card('Show 13'), findsNothing);
     await harness.stop(tester);
   });
 
@@ -824,6 +824,33 @@ void main() {
     expect(tester.getTopRight(find.byType(PosterCard).first).dx, 400 - margin);
     expect(tester.getTopRight(find.text(_heading)).dx, 400 - margin);
     expect(tester.getTopRight(find.text('See all')).dx, 400 - margin);
+    await harness.stop(tester);
+  });
+
+  testWidgets('right to left, the green line starts on the right margin', (
+    tester,
+  ) async {
+    final harness = await _open(
+      tester,
+      size: const Size(400, 2400),
+      rtl: true,
+      arrange: (server) => server.waitingValue = [],
+    );
+
+    final margin = pageMargin(
+      tester.element(find.text('Everything has subtitles')),
+    );
+    expect(
+      tester
+          .getTopRight(
+            find.ancestor(
+              of: find.text('Everything has subtitles'),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .dx,
+      400 - margin,
+    );
     await harness.stop(tester);
   });
 

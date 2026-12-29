@@ -73,13 +73,10 @@ class SubtitleWaitingRail extends ConsumerWidget {
                     horizontal: pageMargin(context),
                     vertical: 8,
                   ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: StateChip(
-                      tone: ItemState.downloaded.tone(context),
-                      icon: ItemState.downloaded.stateIcon,
-                      text: strings.subtitleWaitingNone,
-                    ),
+                  child: StateChip(
+                    tone: ItemState.downloaded.tone(context),
+                    icon: ItemState.downloaded.stateIcon,
+                    text: strings.subtitleWaitingNone,
                   ),
                 ),
               ...notices,
