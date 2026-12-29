@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:core/core.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -126,6 +127,47 @@ void main() {
   testWidgets('no poster is a Hero until it is tapped', (tester) async {
     await tester.pumpWidget(_app(_wall(_Pictures())));
     expect(find.byType(Hero), findsNothing);
+  });
+
+  testWidgets('a long press never arms the poster as a Hero', (tester) async {
+    var pressed = 0;
+    await tester.pumpWidget(
+      _app(
+        PosterCard(
+          kind: MediaKind.movie,
+          images: const [_poster],
+          artwork: _Pictures(),
+          title: 'The Matrix',
+          width: 104,
+          heroTag: _tag,
+          onTap: () {},
+          onLongPress: () => pressed++,
+        ),
+      ),
+    );
+
+    await tester.longPress(find.byType(PosterCard));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(pressed, 1);
+    expect(find.byType(Hero), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keyboard focus never arms the poster as a Hero', (tester) async {
+    await tester.pumpWidget(_app(_wall(_Pictures())));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(find.byKey(PosterCard.focusRingKey), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byKey(PosterCard.focusRingKey), findsOneWidget);
+    expect(find.byType(Hero), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a tapped poster flies to the page and back', (tester) async {
