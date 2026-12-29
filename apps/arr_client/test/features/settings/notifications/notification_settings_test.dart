@@ -11,9 +11,9 @@ import '../../../app/background/support.dart';
 import '../../../app/navigation_test.dart' show open, usePhone;
 import '../../../app/support.dart';
 
-const _imported = 'Item imported';
+const _imported = 'Something is ready to watch';
 const _problem = 'Download failed or needs attention';
-const _health = 'Health problem';
+const _health = 'A service reports a problem';
 const _pending = 'New request waiting for approval';
 const _own = 'My request approved, declined or available';
 const _failed = 'Request that could not be sent to Radarr or Sonarr';
@@ -61,7 +61,15 @@ Future<void> _show(WidgetTester tester) async {
 Future<void> _showAll(WidgetTester tester) async {
   usePhone(tester, const Size(400, 2000));
   await _show(tester);
+  if (find.text('More choices').evaluate().isNotEmpty) {
+    await _tap(tester, find.text('More choices'));
+  }
 }
+
+Finder _heading(String name) => find.descendant(
+  of: find.byKey(const ValueKey('byService')),
+  matching: find.text(name),
+);
 
 Finder _switch(String title) => find.widgetWithText(SwitchListTile, title);
 
@@ -249,7 +257,8 @@ void main() {
   ) async {
     await _start(tester);
     await _showAll(tester);
-    expect(find.text(_allowed), findsOneWidget);
+    expect(find.text(_allowed), findsNothing);
+    expect(find.text(_refused), findsNothing);
 
     _device.isAllowed = false;
     await _resume(tester);
@@ -285,8 +294,8 @@ void main() {
     await _app.add(_module, 'Cabin', profileId: away);
     await _showAll(tester);
 
-    expect(find.text('Films'), findsOneWidget);
-    expect(find.text('Asks'), findsOneWidget);
+    expect(_heading('Films'), findsOneWidget);
+    expect(_heading('Asks'), findsOneWidget);
     for (final name in ['Torrents', 'Resting', 'Cabin']) {
       expect(find.text(name), findsNothing, reason: name);
     }
@@ -313,7 +322,7 @@ void main() {
     await _app.services.registry.switchTo(away);
     await tester.pumpAndSettle();
     await settle(tester);
-    expect(find.text('Cabin'), findsOneWidget);
+    expect(_heading('Cabin'), findsOneWidget);
     expect(find.text('Films'), findsNothing);
     expect(_isOn(tester, _imported), isFalse);
     expect(find.textContaining('active profile, Away,'), findsOneWidget);
@@ -436,7 +445,8 @@ void main() {
 
     _device.allowedFailure = null;
     await _resume(tester);
-    expect(find.text(_allowed), findsOneWidget);
+    expect(find.text(_allowed), findsNothing);
+    expect(find.text(_refused), findsNothing);
     expect(find.text(unknown), findsNothing);
 
     _device.allowedFailure = Exception('no answer');
@@ -538,6 +548,12 @@ void main() {
     );
     await _tap(tester, find.text('Notifications'));
     await tester.scrollUntilVisible(
+      find.text('More choices'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _tap(tester, find.text('More choices'));
+    await tester.scrollUntilVisible(
       _switch(_failed),
       300,
       scrollable: find.byType(Scrollable).first,
@@ -580,6 +596,12 @@ void main() {
 
     await expectAccessibleThroughout(tester);
 
+    await tester.scrollUntilVisible(
+      find.text('More choices'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await _tap(tester, find.text('More choices'));
     await tester.scrollUntilVisible(
       _switch(_health),
       200,
