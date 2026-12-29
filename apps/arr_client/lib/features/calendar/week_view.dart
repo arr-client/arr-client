@@ -4,6 +4,7 @@ import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
 import 'calendar_data.dart';
+import 'calendar_nav.dart';
 import 'calendar_page.dart';
 import 'calendar_range.dart';
 import 'calendar_summary.dart';
@@ -47,41 +48,16 @@ class WeekView extends StatelessWidget {
       );
     }
 
-    final header = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.chevron_left),
-            tooltip: strings.calendarPreviousWeek,
-            onPressed: () => show(addDays(range.from, -7)),
-          ),
-          Expanded(
-            child: Semantics(
-              header: true,
-              liveRegion: true,
-              child: Text(
-                strings.calendarWeekRange(
-                  formatMediumDay(context, range.from),
-                  formatMediumDay(context, last),
-                ),
-                style: Theme.of(context).textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.today_outlined),
-            tooltip: strings.calendarGoToToday,
-            onPressed: () => onSelected(today),
-          ),
-          IconButton(
-            icon: const Icon(Icons.chevron_right),
-            tooltip: strings.calendarNextWeek,
-            onPressed: () => show(range.to),
-          ),
-        ],
+    final header = CalendarNav(
+      heading: strings.calendarWeekRange(
+        formatMediumDay(context, range.from),
+        formatMediumDay(context, last),
       ),
+      previousTooltip: strings.calendarPreviousWeek,
+      nextTooltip: strings.calendarNextWeek,
+      onPrevious: () => show(addDays(range.from, -7)),
+      onToday: () => onSelected(today),
+      onNext: () => show(range.to),
     );
 
     return CalendarPage<CalendarEvent>(
