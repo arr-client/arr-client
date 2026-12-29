@@ -676,4 +676,102 @@ void main() {
       await _finish(tester, home);
     });
   }
+
+  group('a Trending poster as a Hero', () {
+    Finder heroIn(String name) => find.descendant(
+      of: _card(name),
+      matching: find.byType(Hero, skipOffstage: false),
+      skipOffstage: false,
+    );
+
+    Future<void> flight(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('is a plain poster until it is tapped', (tester) async {
+      final (home, _) = await _open(tester);
+
+      expect(find.byType(Hero), findsNothing);
+      await _finish(tester, home);
+    });
+
+    testWidgets('carries the tag of the Seerr title header when tapped', (
+      tester,
+    ) async {
+      final (home, _) = await _open(tester);
+
+      await tester.tap(_card('Fresh Show'));
+      await flight(tester);
+
+      expect(heroIn('Fresh Show'), findsOneWidget);
+      expect(tester.widget<Hero>(heroIn('Fresh Show')).tag, (
+        'title-poster',
+        DiscoveryMediaType.series,
+        1,
+      ));
+      expect(heroIn('Fresh Film'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      await _finish(tester, home);
+    });
+
+    testWidgets('is not a Hero with Remove animations on', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final (home, _) = await _open(tester);
+
+      await tester.tap(_card('Fresh Show'));
+      await flight(tester);
+
+      expect(heroIn('Fresh Show'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      await _finish(tester, home);
+    });
+
+    testWidgets('is not a Hero with artwork off', (tester) async {
+      final (home, _) = await _open(tester, artwork: false);
+
+      await tester.tap(_card('Fresh Show'));
+      await flight(tester);
+
+      expect(heroIn('Fresh Show'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      await _finish(tester, home);
+    });
+
+    testWidgets('is not a Hero without a picture to fly', (tester) async {
+      final (home, _) = await _open(tester);
+
+      await tester.tap(_card('Fresh Film'));
+      await flight(tester);
+
+      expect(heroIn('Fresh Film'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      await _finish(tester, home);
+    });
+
+    for (final scale in [1.0, 3.0]) {
+      testWidgets('flies without an error at text $scale', (tester) async {
+        final (home, _) = await _open(tester, textScale: scale);
+
+        await tester.ensureVisible(_card('Fresh Show'));
+        await tester.pump();
+        await tester.tap(_card('Fresh Show'));
+        await flight(tester);
+
+        expect(heroIn('Fresh Show'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await _finish(tester, home);
+      });
+    }
+  });
 }
