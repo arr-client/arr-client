@@ -42,6 +42,18 @@ void main() {
     expect(formatYearMonthDay(context, DateTime(2027, 1, 1)), 'Jan 1, 2027');
   });
 
+  testWidgets('a weekday is the full name of the local day', (tester) async {
+    final context = await _context(tester);
+    expect(formatWeekday(context, DateTime(2026, 11, 24, 9)), 'Tuesday');
+    expect(formatWeekday(context, DateTime(2026, 11, 22, 23)), 'Sunday');
+    for (final hour in [0, 23]) {
+      expect(
+        formatWeekday(context, DateTime(2026, 11, 24, hour, 30).toUtc()),
+        'Tuesday',
+      );
+    }
+  });
+
   testWidgets('time follows the device unless a format is chosen', (
     tester,
   ) async {

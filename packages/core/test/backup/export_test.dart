@@ -247,6 +247,31 @@ void main() {
       expect(utf8.decode(file), isNot(contains('recent-searches')));
     });
 
+    test('holds no last look at Home', () async {
+      await device.preferences.saveHomeLastLook(
+        device.home,
+        DateTime.utc(2026, 12, 28, 18, 30, 15, 123),
+      );
+
+      final file = await device.export();
+
+      expectSchema(jsonOf(file)['payload']! as Map<String, Object?>);
+      expect(utf8.decode(file), isNot(contains('home-last-look')));
+      final payload = jsonOf(file)['payload']! as Map<String, Object?>;
+      expect(
+        payload['preferences']! as Map<String, Object?>,
+        isNot(contains('view')),
+      );
+      expect(
+        utf8.decode(file),
+        isNot(
+          contains(
+            '${DateTime.utc(2026, 12, 28, 18, 30, 15, 123).millisecondsSinceEpoch}',
+          ),
+        ),
+      );
+    });
+
     test('does not need the secret store', () async {
       device.secrets.failReads = true;
 

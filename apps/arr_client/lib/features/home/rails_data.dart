@@ -138,14 +138,12 @@ Set<String> _partialServices(ServiceAnswers<ImportedItem> answers) => {
 List<ImportGroup> _newest(
   ServiceAnswers<ImportedItem> answers,
   FeedKind kind,
-  DateTime now,
-  int days,
+  bool Function(DateTime importedAt) accepts,
 ) {
-  final since = now.subtract(Duration(days: days));
   final indexed =
       [
         for (final entry in _importsOf(answers, kind))
-          if (!entry.value.importedAt.isBefore(since)) entry,
+          if (accepts(entry.value.importedAt)) entry,
       ].indexed.toList()..sort((a, b) {
         final byTime = b.$2.value.importedAt.compareTo(a.$2.value.importedAt);
         return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
@@ -178,12 +176,26 @@ List<ImportGroup> _newest(
 List<ImportGroup> recentlyAddedGroups(
   ServiceAnswers<ImportedItem> answers,
   DateTime now,
-) => _newest(answers, FeedKind.screen, now, recentlyAddedDays);
+) => _newest(answers, FeedKind.screen, _withinDays(now, recentlyAddedDays));
 
 List<ImportGroup> newMusicGroups(
   ServiceAnswers<ImportedItem> answers,
   DateTime now,
-) => _newest(answers, FeedKind.music, now, newAlbumDays);
+) => _newest(answers, FeedKind.music, _withinDays(now, newAlbumDays));
+
+List<ImportGroup> arrivedSinceGroups(
+  ServiceAnswers<ImportedItem> answers,
+  DateTime since,
+) => _newest(
+  answers,
+  FeedKind.screen,
+  (importedAt) => importedAt.isAfter(since),
+);
+
+bool Function(DateTime) _withinDays(DateTime now, int days) {
+  final since = now.subtract(Duration(days: days));
+  return (importedAt) => !importedAt.isBefore(since);
+}
 
 List<FeedEntry<ImportedItem>> recentlyAddedImports(
   ServiceAnswers<ImportedItem> answers,
