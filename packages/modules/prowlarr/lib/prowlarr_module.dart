@@ -41,6 +41,7 @@ final class ProwlarrModule implements ServiceModule {
     authKinds: [AuthKind.apiKey],
     apiKeyHeader: ApiKeyHeader('X-Api-Key'),
     defaultPort: 9696,
+    apiKeyPlace: ApiKeyPlace.settingsGeneralSecurity,
     minimumVersion: _minimumVersion,
     testedVersion: _testedVersion,
   );
