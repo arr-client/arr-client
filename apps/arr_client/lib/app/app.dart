@@ -13,6 +13,7 @@ import 'dynamic_color_support.dart';
 import 'localization.dart';
 import 'lock/lock_gate.dart';
 import 'navigation/router.dart';
+import 'navigation/shared_link_listener.dart';
 import 'platform/local_network_gate.dart';
 import 'providers.dart';
 import 'slots/detail_refresh.dart';
@@ -98,25 +99,29 @@ class _ArrClientAppState extends State<ArrClientApp> {
               routerConfig: _router,
               builder: (context, child) => AutoRetryScope(
                 policy: _autoRetry,
-                child: DisplayFormatsScope(
-                  preferences: preferences.display,
-                  child: LockGate(
-                    lock: widget.services.lock,
-                    child: ScreenMessages(
-                      changes: _router.routerDelegate,
-                      screen: () => (_screen(_router), profile),
-                      child: ThirdPartyArtworkScope(
-                        allowed: preferences.loadThirdPartyArtwork,
-                        child: TorrentLibraryScope(
-                          host: buildTorrentLibrary,
-                          child: DetailSlotScope(
-                            builder: buildDetailSlot,
-                            onRefresh: (item) => ref
-                                .read(detailRefreshProvider(item).notifier)
-                                .ask(),
-                            child: LocalNetworkGate(
-                              navigatorKey: _router.routerDelegate.navigatorKey,
-                              child: ListDetailBackScope(child: child!),
+                child: SharedLinkListener(
+                  router: _router,
+                  child: DisplayFormatsScope(
+                    preferences: preferences.display,
+                    child: LockGate(
+                      lock: widget.services.lock,
+                      child: ScreenMessages(
+                        changes: _router.routerDelegate,
+                        screen: () => (_screen(_router), profile),
+                        child: ThirdPartyArtworkScope(
+                          allowed: preferences.loadThirdPartyArtwork,
+                          child: TorrentLibraryScope(
+                            host: buildTorrentLibrary,
+                            child: DetailSlotScope(
+                              builder: buildDetailSlot,
+                              onRefresh: (item) => ref
+                                  .read(detailRefreshProvider(item).notifier)
+                                  .ask(),
+                              child: LocalNetworkGate(
+                                navigatorKey:
+                                    _router.routerDelegate.navigatorKey,
+                                child: ListDetailBackScope(child: child!),
+                              ),
                             ),
                           ),
                         ),

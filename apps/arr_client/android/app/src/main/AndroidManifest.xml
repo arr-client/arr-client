@@ -35,13 +35,49 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
-            <!-- On by default; the app takes no links from outside (research R19). -->
+            <!-- On by default; Flutter does not route links itself (research R19). The app reads a shared link or an opened title link on its own channel and checks it against a short list of sites. -->
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="imdb.com" />
+                <data android:host="www.imdb.com" />
+                <data android:host="m.imdb.com" />
+                <data android:pathPrefix="/title/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="themoviedb.org" />
+                <data android:host="www.themoviedb.org" />
+                <data android:pathPrefix="/movie/" />
+                <data android:pathPrefix="/tv/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="thetvdb.com" />
+                <data android:host="www.thetvdb.com" />
+                <data android:pathPrefix="/series/" />
+                <data android:pathPrefix="/movies/" />
+                <data android:pathPrefix="/dataset/series/" />
             </intent-filter>
         </activity>
         <service

@@ -224,8 +224,11 @@ GoRouter createRouter(ModuleRegistry modules) {
       ),
       GoRoute(
         path: searchLocation,
-        builder: (context, state) =>
-            SearchScreen(initialTerm: state.uri.queryParameters['term']),
+        builder: (context, state) => SearchScreen(
+          initialTerm: state.uri.queryParameters['term'],
+          initialKind: MediaKind.values
+              .asNameMap()[state.uri.queryParameters['kind']],
+        ),
       ),
       GoRoute(
         path: addLocation,

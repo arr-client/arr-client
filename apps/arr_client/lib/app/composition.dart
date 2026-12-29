@@ -20,6 +20,7 @@ import 'modules.dart';
 import 'navigation/router_app_navigator.dart';
 import 'platform/connectivity.dart';
 import 'platform/file_chooser.dart';
+import 'platform/incoming_share.dart';
 import 'platform/local_network.dart';
 import 'platform/secret_store.dart';
 import 'platform/text_sharer.dart';
@@ -50,6 +51,7 @@ Future<AppServices> startOnDevice({
     notifications: LocalNotifications(),
     periodicCheck: WorkmanagerCheck(),
     deviceLock: inBackground ? const NoDeviceLock() : const SystemDeviceLock(),
+    incoming: SystemIncomingShares(),
     inBackground: inBackground,
   );
 }
@@ -68,6 +70,7 @@ final class AppServices {
     required this.localNetwork,
     required this.openLocalNetworkSettings,
     required this.sharer,
+    required this.incoming,
     required SetupDocuments documents,
     required DeviceLock deviceLock,
     required Future<Directory> Function() cacheDirectory,
@@ -125,6 +128,7 @@ final class AppServices {
     required Future<Directory> Function() cacheDirectory,
     Iterable<ServiceModule>? modules,
     TextSharer sharer = const SystemTextSharer(),
+    IncomingShares incoming = const NoIncomingShares(),
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
     bool inBackground = false,
@@ -155,6 +159,7 @@ final class AppServices {
       openLocalNetworkSettings:
           openLocalNetworkSettings ?? const LocalNetworkPlatform().openSettings,
       sharer: sharer,
+      incoming: incoming,
       documents: documents,
       deviceLock: deviceLock,
       cacheDirectory: cacheDirectory,
@@ -181,6 +186,8 @@ final class AppServices {
   final NetworkConnectivity connectivity;
 
   final TextSharer sharer;
+
+  final IncomingShares incoming;
 
   late final SetupDocuments documents;
 

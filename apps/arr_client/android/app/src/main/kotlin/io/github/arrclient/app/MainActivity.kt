@@ -11,7 +11,16 @@ class MainActivity : FlutterFragmentActivity() {
     private var documents: SetupDocuments? = null
     private val lock = AppLockWindow(this)
 
+    private var incoming: IncomingShare? = null
+    private var freshStart = false
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        incoming?.arrived(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        freshStart = savedInstanceState == null
         lock.secure()
         super.onCreate(savedInstanceState)
     }
@@ -41,6 +50,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         lock.attach(flutterEngine.dartExecutor.binaryMessenger)
+        incoming = IncomingShare(flutterEngine.dartExecutor.binaryMessenger, intent, freshStart)
         documents = SetupDocuments(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "io.github.arrclient.app/share")
             .setMethodCallHandler { call, result ->
