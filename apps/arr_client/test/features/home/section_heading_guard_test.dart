@@ -32,14 +32,6 @@ const _headerExceptions = <String, HeaderException>{
     headers: 1,
     why: _screenOwn,
   ),
-  'apps/arr_client/lib/features/calendar/month_view.dart': (
-    headers: 1,
-    why: _screenOwn,
-  ),
-  'apps/arr_client/lib/features/calendar/week_view.dart': (
-    headers: 1,
-    why: _screenOwn,
-  ),
   'apps/arr_client/lib/features/discover/discover_facets.dart': (
     headers: 1,
     why: 'the heading of a facet sheet, not a Discover rail',
