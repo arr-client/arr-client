@@ -70,7 +70,8 @@ class _Server implements SubtitleOverview {
   }
 
   @override
-  ServiceResult<List<SubtitleWaiting>> waiting() async => const Ok([]);
+  ServiceResult<SubtitleWaitingRead> waiting() async =>
+      const Ok(SubtitleWaitingRead(entries: []));
 
   @override
   ModuleRoute tabRoute(SubtitleEntryTab tab) => ModuleRoute(

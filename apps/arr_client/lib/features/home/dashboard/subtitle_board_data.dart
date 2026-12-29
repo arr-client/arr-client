@@ -17,12 +17,12 @@ final subtitleProvidersProvider = NotifierProvider.autoDispose
     );
 
 final subtitleWaitingProvider = NotifierProvider.autoDispose
-    .family<_WaitingRead, ServiceAnswers<SubtitleWaiting>?, String>(
+    .family<_WaitingRead, ServiceAnswers<SubtitleWaitingRead>?, String>(
       _WaitingRead.new,
     );
 
 class _WaitingRead
-    extends ServiceReadNotifier<SubtitleProvider, SubtitleWaiting> {
+    extends ServiceReadNotifier<SubtitleProvider, SubtitleWaitingRead> {
   _WaitingRead(this.instanceId);
 
   final String instanceId;
@@ -37,8 +37,12 @@ class _WaitingRead
   bool offers(SubtitleProvider provider) => provider is SubtitleOverview;
 
   @override
-  ServiceResult<List<SubtitleWaiting>> read(SubtitleProvider provider) =>
-      (provider as SubtitleOverview).waiting();
+  ServiceResult<List<SubtitleWaitingRead>> read(
+    SubtitleProvider provider,
+  ) async => switch (await (provider as SubtitleOverview).waiting()) {
+    Ok(:final value) => Ok([value]),
+    Err(:final error) => Err(error),
+  };
 }
 
 class _ProvidersRead

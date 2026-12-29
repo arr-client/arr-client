@@ -726,6 +726,8 @@
   "@subtitleWaitingHeading": {"description": "Heading of the poster rail of films and shows that lack a subtitle, on the page of a Bazarr service."},
   "subtitleWaitingChip": "Missing subtitles",
   "@subtitleWaitingChip": {"description": "Red chip on the corner of a poster of a film or show that lacks a subtitle."},
+  "subtitleWaitingPartial": "Some of this list could not be read",
+  "@subtitleWaitingPartial": {"description": "Quiet line under the Waiting for subtitles rail when only the films or only the episodes could be read."},
   "subtitleWaitingNone": "Everything has subtitles",
   "@subtitleWaitingNone": {"description": "Green line on the page of a Bazarr service when no film or episode lacks a subtitle."},
   "subtitleWaitingEpisodes": "{count, plural, one{{count} episode} other{{count} episodes}}",

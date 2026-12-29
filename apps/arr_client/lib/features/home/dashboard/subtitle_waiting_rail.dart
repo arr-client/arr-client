@@ -35,7 +35,32 @@ class SubtitleWaitingRail extends ConsumerWidget {
       return const SliverToBoxAdapter();
     }
     final answer = answers.first;
-    final entries = answer.value;
+    final read = answer.value?.firstOrNull;
+    final entries = read?.entries;
+    final partial = read?.partial ?? false;
+    final partialLine = Padding(
+      padding: EdgeInsets.symmetric(horizontal: pageMargin(context)),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(strings.subtitleWaitingPartial),
+            ),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => unawaited(
+              ref.read(provider.notifier).reload(instanceId: instanceId),
+            ),
+            child: Text(
+              UiLocalizations.of(context).retry,
+              semanticsLabel: strings.calendarRetryService(answer.name),
+            ),
+          ),
+        ],
+      ),
+    );
     final summaryDown =
         board != null && board.value == null && board.failure != null;
     final notices = homeServiceStates(
@@ -67,7 +92,8 @@ class SubtitleWaitingRail extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (answer.failure == null)
+              if (partial) partialLine,
+              if (answer.failure == null && !partial)
                 Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: pageMargin(context),
@@ -131,6 +157,7 @@ class SubtitleWaitingRail extends ConsumerWidget {
                 title: serverText(item.title) ?? '',
                 width: width,
                 reason: reason,
+                extraReasonLines: 1,
                 chip: chip,
                 index: index,
                 count: shown.length,
@@ -162,6 +189,7 @@ class SubtitleWaitingRail extends ConsumerWidget {
               ),
             ),
           ),
+          if (partial) partialLine,
           ...notices,
         ],
       ),

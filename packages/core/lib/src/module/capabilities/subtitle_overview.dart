@@ -12,7 +12,7 @@ abstract interface class SubtitleOverview implements SubtitleProvider {
 
   ServiceResult<SubtitleProviderCounts> providerCounts();
 
-  ServiceResult<List<SubtitleWaiting>> waiting();
+  ServiceResult<SubtitleWaitingRead> waiting();
 
   ModuleRoute tabRoute(SubtitleEntryTab tab);
 

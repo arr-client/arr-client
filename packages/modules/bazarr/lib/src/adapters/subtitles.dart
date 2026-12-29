@@ -309,7 +309,7 @@ final class BazarrSubtitleProvider implements SubtitleOverview {
   }
 
   @override
-  ServiceResult<List<SubtitleWaiting>> waiting() async {
+  ServiceResult<SubtitleWaitingRead> waiting() async {
     final answers = await Future.wait([
       _api.wanted(
         SubtitleMediaType.movie,
@@ -350,7 +350,12 @@ final class BazarrSubtitleProvider implements SubtitleOverview {
         if (answer case Err(:final error)) return Err(error);
       }
     }
-    return Ok(shown);
+    return Ok(
+      SubtitleWaitingRead(
+        entries: shown,
+        partial: movies is Err || episodes is Err,
+      ),
+    );
   }
 
   @override

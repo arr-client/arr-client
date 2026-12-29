@@ -27,8 +27,11 @@ Map<String, Object?> _language(
   bool hi = false,
 }) => {'name': name, 'code2': code, 'code3': code, 'forced': forced, 'hi': hi};
 
-Future<List<SubtitleWaiting>> _read(Harness harness) =>
+Future<SubtitleWaitingRead> _readAll(Harness harness) =>
     succeed(_overview(harness).waiting());
+
+Future<List<SubtitleWaiting>> _read(Harness harness) async =>
+    (await _readAll(harness)).entries;
 
 void main() {
   for (final version in versions) {
@@ -291,13 +294,35 @@ void main() {
       const Unreachable(),
     );
 
-    final waiting = await _read(harness);
+    final read = await _readAll(harness);
 
-    expect(waiting.map((entry) => entry.media), [
+    expect(read.entries.map((entry) => entry.media), [
       const SubtitleMedia.movie(3),
       const SubtitleMedia.movie(2),
       const SubtitleMedia.movie(1),
     ]);
+    expect(read.partial, isTrue);
+  });
+
+  test('says it is partial when the films fail and shows remain', () async {
+    final harness = Harness();
+    harness.server.routes['GET movies/wanted'] = failedAnswer(
+      const Unreachable(),
+    );
+
+    final read = await _readAll(harness);
+
+    expect(read.entries.map((entry) => entry.media), [
+      const SubtitleMedia.series(1),
+    ]);
+    expect(read.partial, isTrue);
+  });
+
+  test('is not partial when both lists answer', () async {
+    final read = await _readAll(Harness());
+
+    expect(read.entries, isNotEmpty);
+    expect(read.partial, isFalse);
   });
 
   test('reads an empty answer as nothing waiting', () async {

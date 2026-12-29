@@ -2,6 +2,14 @@ import 'media_image.dart';
 import 'subtitle_language.dart';
 import 'subtitle_media.dart';
 
+final class SubtitleWaitingRead {
+  const SubtitleWaitingRead({required this.entries, this.partial = false});
+
+  final List<SubtitleWaiting> entries;
+
+  final bool partial;
+}
+
 final class SubtitleWaiting {
   const SubtitleWaiting({
     required this.media,

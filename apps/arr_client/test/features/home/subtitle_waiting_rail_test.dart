@@ -93,6 +93,7 @@ class _Server implements SubtitleOverview {
     _show(1, 'Night Harbour'),
     _film(2, 'Paper Moon'),
   ];
+  var waitingPartial = false;
   ServiceFailure? waitingFailure;
   Completer<void>? waitingGate;
   var waitingReads = 0;
@@ -100,11 +101,15 @@ class _Server implements SubtitleOverview {
   var summaryReads = 0;
 
   @override
-  ServiceResult<List<SubtitleWaiting>> waiting() async {
+  ServiceResult<SubtitleWaitingRead> waiting() async {
     waitingReads++;
     await waitingGate?.future;
     final failed = waitingFailure;
-    return failed == null ? Ok(waitingValue) : Err(failed);
+    return failed == null
+        ? Ok(
+            SubtitleWaitingRead(entries: waitingValue, partial: waitingPartial),
+          )
+        : Err(failed);
   }
 
   @override
@@ -610,6 +615,158 @@ void main() {
     expect(find.textContaining('Saved data from'), findsWidgets);
     await harness.stop(tester);
   });
+
+  testWidgets('with more than twelve the position counts the twelve shown', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final harness = await _open(
+      tester,
+      arrange: (server) => server.waitingValue = [
+        for (var id = 1; id <= 15; id++) _show(id, 'Show $id'),
+      ],
+    );
+
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Show 1, .*, 1 of 12$')),
+      findsOneWidget,
+    );
+    await tester.drag(
+      find.descendant(of: _rail(), matching: find.byType(ListView)),
+      const Offset(-20000, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Show 12, .*, 12 of 12$')),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp(r'of 15$')), findsNothing);
+    semantics.dispose();
+    await harness.stop(tester);
+  });
+
+  testWidgets('a list read in part says so and offers a Retry', (tester) async {
+    final harness = await _open(
+      tester,
+      arrange: (server) => server.waitingPartial = true,
+    );
+
+    expect(_cards(), findsNWidgets(2));
+    expect(find.text('Some of this list could not be read'), findsOneWidget);
+    expect(find.text('Everything has subtitles'), findsNothing);
+    final retry = tester.getSize(find.widgetWithText(TextButton, 'Retry'));
+    expect(retry.height, greaterThanOrEqualTo(48));
+    harness.server.waitingPartial = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(harness.server.waitingReads, 2);
+    expect(find.text('Some of this list could not be read'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('a partial read of nothing is not a green line', (tester) async {
+    final harness = await _open(
+      tester,
+      arrange: (server) {
+        server.waitingValue = [];
+        server.waitingPartial = true;
+      },
+    );
+
+    expect(find.text('Everything has subtitles'), findsNothing);
+    expect(find.text('Some of this list could not be read'), findsOneWidget);
+    await harness.stop(tester);
+  });
+
+  testWidgets('the line under a poster has room for two lines', (tester) async {
+    final harness = await _open(tester);
+
+    final reason = tester.widget<Text>(
+      find.descendant(
+        of: _card('Night Harbour'),
+        matching: find.text('3 episodes, Swedish'),
+      ),
+    );
+    expect(reason.maxLines, 2);
+    await harness.stop(tester);
+  });
+
+  testWidgets('a complete read says nothing about a partial one', (
+    tester,
+  ) async {
+    final harness = await _open(tester);
+
+    expect(find.text('Some of this list could not be read'), findsNothing);
+    await harness.stop(tester);
+  });
+
+  testWidgets('a partial read stays partial next to the age of old data', (
+    tester,
+  ) async {
+    final harness = await _open(
+      tester,
+      arrange: (server) => server.waitingPartial = true,
+    );
+    harness.server.waitingFailure = const Unreachable();
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Some of this list could not be read'), findsOneWidget);
+    expect(find.textContaining('Saved data from'), findsWidgets);
+    expect(_cards(), findsNWidgets(2));
+    await harness.stop(tester);
+  });
+
+  for (final scale in [1.0, 2.0, 3.0]) {
+    testWidgets(
+      'the last poster fits at 320 dp and ${scale * 100}% text, and so does '
+      'the partial line',
+      (tester) async {
+        final harness = await _open(
+          tester,
+          size: const Size(320, 900),
+          textScale: scale,
+          arrange: (server) {
+            server.waitingPartial = true;
+            server.waitingValue = [
+              for (var id = 1; id <= 12; id++)
+                _film(id, 'Film $id', languages: ['Thai']),
+            ];
+          },
+        );
+
+        final strip = find.descendant(
+          of: _rail(),
+          matching: find.byType(ListView),
+        );
+        await tester.ensureVisible(strip);
+        await tester.pumpAndSettle();
+        await tester.drag(strip, const Offset(-20000, 0));
+        await tester.pumpAndSettle();
+        final last = _card('Film 12');
+        expect(last, findsOneWidget);
+        final texts = find.descendant(of: last, matching: find.byType(Text));
+        expectTextFits(texts);
+        for (final element in texts.evaluate()) {
+          expect(
+            (element.renderObject! as RenderParagraph).didExceedMaxLines,
+            isFalse,
+            reason: '${(element.widget as Text).data} is cut off',
+          );
+        }
+        final line = find.text('Some of this list could not be read');
+        expectTextFits(line);
+        for (final element in line.evaluate()) {
+          expect(
+            (element.renderObject! as RenderParagraph).didExceedMaxLines,
+            isFalse,
+          );
+        }
+        expect(tester.takeException(), isNull);
+        await harness.stop(tester);
+      },
+    );
+  }
 
   testWidgets('opening the page reads the list once and a refresh again', (
     tester,
