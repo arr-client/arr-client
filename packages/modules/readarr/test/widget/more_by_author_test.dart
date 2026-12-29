@@ -43,10 +43,15 @@ class _CountingHttp extends HttpOverrides {
 class _Server extends FakeReadarr {
   Completer<void>? holdSeries;
 
+  Completer<void>? holdList;
+
   @override
   Future<Result<ServiceResponse, HttpError>> send(
     ServiceRequest request,
   ) async {
+    if (request.method == HttpMethod.get && request.path == 'api/v1/book') {
+      await holdList?.future;
+    }
     if (request.method == HttpMethod.get && request.path == 'api/v1/series') {
       await holdSeries?.future;
     }
@@ -325,6 +330,27 @@ void main() {
 
       expect(find.text('Radch Cycle'), findsOneWidget);
       expect(find.byKey(_rail), findsNothing);
+    });
+
+    testWidgets('is hidden while the books are being read, and appears once '
+        'they are', (tester) async {
+      _screen(tester, 400);
+      server.holdList = Completer<void>();
+      await screens.open(
+        tester,
+        screens.harness.library.detailRoute(bookRef(19)),
+        settle: false,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byKey(_rail), findsNothing);
+      expect(find.textContaining('More by'), findsNothing);
+
+      server.holdList!.complete();
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byKey(_rail));
+      expect(find.byKey(_rail), findsOneWidget);
     });
 
     testWidgets('is hidden, with no error, when the books cannot be read', (
