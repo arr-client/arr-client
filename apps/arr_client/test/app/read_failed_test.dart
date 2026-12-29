@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:arr_client/app/navigation/locations.dart';
 import 'package:arr_client/features/home/home_body.dart';
-import 'package:arr_client/features/settings/notifications/delivery_explanation.dart';
+import 'package:arr_client/features/settings/notifications/choice_switch.dart';
 import 'package:core/core.dart';
 import 'package:drift/drift.dart'
     show ApplyInterceptor, QueryExecutor, QueryInterceptor;
@@ -173,7 +173,7 @@ void main() {
     await start(tester);
     await push(tester, notificationSettingsLocation);
 
-    await fails(tester, find.byType(DeliveryExplanation));
+    await fails(tester, find.byType(ChoiceSwitch));
     await app.stop(tester);
   });
 
@@ -187,7 +187,7 @@ void main() {
       only: (statement) => !statement.contains('notification_subscriptions'),
     );
 
-    await fails(tester, find.byType(DeliveryExplanation));
+    await fails(tester, find.byType(ChoiceSwitch));
     await app.stop(tester);
   });
 
@@ -201,7 +201,7 @@ void main() {
       only: (statement) => statement.contains('notification_subscriptions'),
     );
 
-    await fails(tester, find.byType(DeliveryExplanation));
+    await fails(tester, find.byType(ChoiceSwitch));
     await app.stop(tester);
   });
 
