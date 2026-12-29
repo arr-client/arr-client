@@ -33,11 +33,14 @@ class NotificationPermissionTile extends ConsumerWidget {
         ref,
         title: strings.notificationsStateUnknown,
       ),
-      AsyncValue(value: true) => ListTile(
-        contentPadding: padding,
-        leading: const Icon(Icons.notifications_active_outlined),
-        title: Text(strings.notificationsAllowed),
-      ),
+      AsyncValue(value: true) =>
+        subscribed
+            ? ListTile(
+                contentPadding: padding,
+                leading: const Icon(Icons.notifications_active_outlined),
+                title: Text(strings.notificationsAllowed),
+              )
+            : const SizedBox.shrink(),
       AsyncValue(value: false) => _notShown(
         context,
         ref,

@@ -6,10 +6,8 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/background/notification_service.dart';
-import '../../../app/providers.dart';
 import '../../../src/l10n/generated/app_localizations.dart';
-import 'notification_providers.dart';
+import 'notification_changes.dart';
 
 class InstanceSubscriptions extends ConsumerWidget {
   const InstanceSubscriptions({
@@ -99,53 +97,14 @@ class InstanceSubscriptions extends ConsumerWidget {
         ? Text(strings.notifyHealthAbout)
         : null,
     value: enabled.contains(type),
-    onChanged: (on) => unawaited(_set(context, ref, type, on)),
+    onChanged: (on) => unawaited(
+      changeSubscriptions(
+        context,
+        ref,
+        type: type,
+        instances: [instance],
+        on: on,
+      ),
+    ),
   );
-
-  Future<void> _set(
-    BuildContext context,
-    WidgetRef ref,
-    NotificationEventType type,
-    bool on,
-  ) async {
-    final failed = AppLocalizations.of(context).changeFailed;
-    final services = ref.read(appServicesProvider);
-    final messenger = ScaffoldMessenger.of(context);
-    final container = ProviderScope.containerOf(context, listen: false);
-    final engine = services.notifications.engine;
-    try {
-      if (!on) {
-        await engine.unsubscribe(instance.instance.id, type);
-        return;
-      }
-      await Future.wait([
-        engine.subscribe(instance, type),
-        _askPermission(services.notifications, services.log, container),
-      ]);
-    } catch (error) {
-      services.log.log(
-        LogLevel.warning,
-        'A notification setting could not be saved (${error.runtimeType})',
-      );
-      if (messenger.mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(failed)));
-      }
-    }
-  }
-
-  Future<void> _askPermission(
-    NotificationService notifications,
-    Logger log,
-    ProviderContainer container,
-  ) async {
-    try {
-      await notifications.requestPermission();
-    } catch (error) {
-      log.log(
-        LogLevel.warning,
-        'The permission could not be asked for (${error.runtimeType})',
-      );
-    }
-    container.invalidate(notificationsAllowedProvider);
-  }
 }
