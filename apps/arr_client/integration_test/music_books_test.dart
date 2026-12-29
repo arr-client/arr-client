@@ -1206,11 +1206,12 @@ void main() {
 
     await app.goTo(strings.navMore);
     await app.tap(find.widgetWithText(ListTile, strings.moreWanted));
+    await app.waitFor(find.byTooltip(strings.wantedMoreOptions));
+    await app.showWantedAsList();
     for (final (fake, command) in [
       (music, 'AlbumSearch'),
       (books, 'BookSearch'),
     ]) {
-      final name = fake.music ? musicName : booksName;
       Map<String, Object?> search(List<int> ids) => {
         'name': command,
         '${fake.child}Ids': ids,
@@ -1220,34 +1221,38 @@ void main() {
       await app.tap(one);
       await app.expectWrite(fake, 'POST command', body: search([2]));
 
-      await app.reveal(app.button(strings.wantedSelect), up: true);
-      await app.tap(app.button(strings.wantedSelect));
+      await app.startSelectingWanted();
       for (final id in [2, 3]) {
         final box = find.widgetWithText(CheckboxListTile, fake.childName(id));
         await app.reveal(box);
         await app.tap(box);
       }
-      await app.reveal(app.button(strings.wantedSearchSelected), up: true);
-      await app.tap(app.button(strings.wantedSearchSelected));
+      await app.reveal(app.lookForThese, up: true);
+      await app.tap(app.lookForThese);
       expect(find.text(strings.wantedSearchSelectedTitle(2)), findsOneWidget);
       app.expectNoMoreWrites(fake);
       await app.confirm(strings.wantedSearchConfirm(2));
       await app.expectWrite(fake, 'POST command', body: search([2, 3]));
+    }
 
-      final own = find.byWidgetPredicate(
-        (widget) =>
-            widget is Text &&
-            widget.semanticsLabel == strings.wantedSearchAllOf(name),
-      );
-      await app.reveal(own, up: fake.music);
-      await app.tap(own);
-      await app.waitFor(find.text(strings.wantedItemsOn(6, name)));
-      app.expectNoMoreWrites(fake);
-      await app.confirm(strings.wantedSearchConfirm(6));
+    await app.reveal(app.lookForThese, up: true);
+    await app.tap(app.lookForThese);
+    await app.waitFor(find.text(strings.wantedItemsOn(6, musicName)));
+    await app.waitFor(find.text(strings.wantedItemsOn(6, booksName)));
+    app.expectNoMoreWrites(music);
+    app.expectNoMoreWrites(books);
+    await app.confirm(strings.wantedSearchConfirm(12));
+    for (final (fake, command) in [
+      (music, 'AlbumSearch'),
+      (books, 'BookSearch'),
+    ]) {
       await app.expectWrite(
         fake,
         'POST command',
-        body: search([2, 3, 4, 5, 6, 7]),
+        body: {
+          'name': command,
+          '${fake.child}Ids': [2, 3, 4, 5, 6, 7],
+        },
       );
     }
 

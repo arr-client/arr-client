@@ -354,6 +354,8 @@ void main() {
     );
     await app.goTo(strings.navMore);
     await app.tap(find.widgetWithText(ListTile, strings.moreWanted));
+    await app.waitFor(find.byTooltip(strings.wantedMoreOptions));
+    await app.showWantedAsList();
 
     for (final title in ['Amber Anchor', 'Brisk Badger', 'Cobalt Crane']) {
       await app.waitFor(find.text(title));
@@ -378,11 +380,11 @@ void main() {
       ),
     );
 
-    await app.tap(app.button(strings.wantedSelect));
+    await app.startSelectingWanted();
     await app.tap(find.text('Amber Anchor'));
     await app.tap(find.text('Cobalt Crane'));
     await app.waitFor(find.text(strings.wantedSelectedOf(2, 4)));
-    await app.tap(app.button(strings.wantedSearchSelected));
+    await app.tap(app.lookForThese);
     await app.waitFor(find.text(strings.wantedSearchSelectedTitle(2)));
     await app.waitFor(find.text(strings.wantedItemsOn(2, films)));
     await app.confirmDialog(strings.wantedSearchConfirm(2));
@@ -395,16 +397,17 @@ void main() {
       'movieIds': [1, 3],
     });
 
-    final all = find.widgetWithText(OutlinedButton, strings.wantedSearchAll);
-    await app.tap(all.first);
+    await app.tap(app.lookForThese);
     await app.waitFor(find.text(strings.wantedSearchAllMissingTitle));
-    await app.waitFor(find.text(strings.wantedItemsOn(3, films)));
+    await app.waitFor(find.textContaining(strings.wantedItemsOn(3, films)));
+    await app.waitFor(find.textContaining(strings.wantedItemsOn(1, shows)));
     await app.tap(app.dialogButton(shared.cancel));
     await app.waitUntilGone(find.byType(AlertDialog));
     expect(radarr.activity.changes, hasLength(2));
-    await app.tap(all.first);
-    await app.waitFor(find.text(strings.wantedItemsOn(3, films)));
-    await app.confirmDialog(strings.wantedSearchConfirm(3));
+    expect(sonarr.activity.changes, isEmpty);
+    await app.tap(app.lookForThese);
+    await app.waitFor(find.textContaining(strings.wantedItemsOn(3, films)));
+    await app.confirmDialog(strings.wantedSearchConfirm(4));
     await app.waitUntil(
       () => radarr.activity.changes.length == 3,
       reason: 'the search for all movies',
@@ -413,15 +416,23 @@ void main() {
       'name': 'MoviesSearch',
       'movieIds': [1, 2, 3],
     });
+    await app.waitUntil(
+      () => sonarr.activity.changes.isNotEmpty,
+      reason: 'the search for all episodes',
+    );
+    expect(sonarr.activity.changes.single.body, {
+      'name': 'EpisodeSearch',
+      'episodeIds': [7],
+    });
 
     await app.tap(
       find.byTooltip(strings.wantedSearchItem('Harbor Lights S01E07')),
     );
     await app.waitUntil(
-      () => sonarr.activity.changes.isNotEmpty,
+      () => sonarr.activity.changes.length == 2,
       reason: 'the search for one episode',
     );
-    expect(sonarr.activity.changes.single.body, {
+    expect(sonarr.activity.changes.last.body, {
       'name': 'EpisodeSearch',
       'episodeIds': [7],
     });
@@ -429,7 +440,7 @@ void main() {
     await app.openCountedTab(strings.wantedTabCutoff);
     await app.waitFor(find.text('Dune Drift'));
     expect(radarr.activity.changes, hasLength(3));
-    expect(sonarr.activity.changes, hasLength(1));
+    expect(sonarr.activity.changes, hasLength(2));
   });
 }
 
