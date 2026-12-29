@@ -53,7 +53,8 @@ class MainActivity : FlutterFragmentActivity() {
         documents = SetupDocuments(this, flutterEngine.dartExecutor.binaryMessenger)
         shortcuts = ShortcutIntents(
             flutterEngine.dartExecutor.binaryMessenger,
-            if (restored) null else intent,
+            restored,
+            intent,
         )
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "io.github.arrclient.app/share")
             .setMethodCallHandler { call, result ->

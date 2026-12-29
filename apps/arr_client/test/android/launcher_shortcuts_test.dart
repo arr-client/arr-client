@@ -66,6 +66,7 @@ void main() {
   final intents = _code(
     _read('kotlin/io/github/arrclient/app/ShortcutIntents.kt'),
   );
+  final rules = _code(_read('kotlin/io/github/arrclient/app/ShortcutRules.kt'));
   final activity = _code(
     _read('kotlin/io/github/arrclient/app/MainActivity.kt'),
   );
@@ -125,34 +126,78 @@ void main() {
     }
   });
 
-  test(
-    'the activity reads the action, the extra and the channel the app uses',
-    () {
-      expect(
-        intents,
-        contains('constvalACTION="io.github.arrclient.app.SHORTCUT"'),
-      );
-      expect(intents, contains('constvalEXTRA="shortcut"'));
-      expect(
-        intents,
-        contains('constvalCHANNEL="${SystemLauncherShortcuts.channel.name}"'),
-      );
-      expect(intents, contains('call.method=="initial"'));
-      expect(intents, contains('channel.invokeMethod("opened",it)'));
-    },
-  );
-
-  test('the activity hands a new intent on and the first one only when not restored', () {
-    expect(activity, contains('shortcuts?.onNewIntent(intent)'));
-    expect(activity, contains('setIntent(intent)'));
-    expect(activity, contains('restored=savedInstanceState!=null'));
+  test('the rules accept only the app action, never from Recents, once', () {
     expect(
-      activity,
-      contains(
-        'ShortcutIntents(flutterEngine.dartExecutor.binaryMessenger,if(restored)nullelseintent,)',
-      ),
+      rules,
+      'packageio.github.arrclient.appobjectShortcutRules{'
+      'constvalCHANNEL="${SystemLauncherShortcuts.channel.name}"'
+      'constvalACTION="io.github.arrclient.app.SHORTCUT"'
+      'constvalEXTRA="shortcut"'
+      'constvalLAUNCHED_FROM_HISTORY=0x00100000'
+      'funshortcutOf(action:String?,extra:String?,flags:Int):String?='
+      'if(action==ACTION&&(flagsandLAUNCHED_FROM_HISTORY)==0)extraelsenull'
+      'funfirstOf(restored:Boolean,action:String?,extra:String?,flags:Int):FirstShortcut='
+      'FirstShortcut(if(restored)nullelseshortcutOf(action,extra,flags))}'
+      'classFirstShortcut(privatevarpending:String?){'
+      'funtake():String?{valshortcut=pending'
+      'pending=null'
+      'returnshortcut}}',
     );
   });
+
+  test('the shortcut intents use only the rules and answer once', () {
+    expect(
+      intents,
+      'packageio.github.arrclient.app'
+      'importandroid.content.Intent'
+      'importio.flutter.plugin.common.BinaryMessenger'
+      'importio.flutter.plugin.common.MethodChannel'
+      'classShortcutIntents(messenger:BinaryMessenger,restored:Boolean,first:Intent?){'
+      'privatevalfirstShortcut=ShortcutRules.firstOf('
+      'restored,first?.action,first?.getStringExtra(ShortcutRules.EXTRA),first?.flags?:0,)'
+      'privatevalchannel=MethodChannel(messenger,ShortcutRules.CHANNEL)'
+      'init{channel.setMethodCallHandler{call,result->'
+      'if(call.method=="initial"){result.success(firstShortcut.take())}'
+      'else{result.notImplemented()}}}'
+      'funonNewIntent(intent:Intent){'
+      'valshortcut=ShortcutRules.shortcutOf('
+      'intent.action,intent.getStringExtra(ShortcutRules.EXTRA),intent.flags,)'
+      'if(shortcut!=null)channel.invokeMethod("opened",shortcut)}}',
+    );
+  });
+
+  test(
+    'the activity hands on a new intent and says whether it was restored',
+    () {
+      expect(
+        activity,
+        contains(
+          'overridefunonCreate(savedInstanceState:Bundle?){'
+          'restored=savedInstanceState!=null'
+          'lock.secure()'
+          'super.onCreate(savedInstanceState)}',
+        ),
+      );
+      expect(
+        activity,
+        contains(
+          'overridefunonNewIntent(intent:Intent){'
+          'super.onNewIntent(intent)'
+          'setIntent(intent)'
+          'shortcuts?.onNewIntent(intent)}',
+        ),
+      );
+      expect(
+        activity,
+        contains(
+          'shortcuts=ShortcutIntents('
+          'flutterEngine.dartExecutor.binaryMessenger,restored,intent,)',
+        ),
+      );
+      expect(RegExp('restored=').allMatches(activity), hasLength(2));
+      expect(activity, contains('privatevarrestored=false'));
+    },
+  );
 
   test('every label and icon exists, and the labels stay short', () {
     final strings = _strings();

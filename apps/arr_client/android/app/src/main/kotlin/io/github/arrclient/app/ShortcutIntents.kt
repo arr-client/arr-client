@@ -4,16 +4,19 @@ import android.content.Intent
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
-class ShortcutIntents(messenger: BinaryMessenger, first: Intent?) {
-    private var pending: String? = first?.let { shortcutOf(it) }
-    private val channel = MethodChannel(messenger, CHANNEL)
+class ShortcutIntents(messenger: BinaryMessenger, restored: Boolean, first: Intent?) {
+    private val firstShortcut = ShortcutRules.firstOf(
+        restored,
+        first?.action,
+        first?.getStringExtra(ShortcutRules.EXTRA),
+        first?.flags ?: 0,
+    )
+    private val channel = MethodChannel(messenger, ShortcutRules.CHANNEL)
 
     init {
         channel.setMethodCallHandler { call, result ->
             if (call.method == "initial") {
-                val shortcut = pending
-                pending = null
-                result.success(shortcut)
+                result.success(firstShortcut.take())
             } else {
                 result.notImplemented()
             }
@@ -21,15 +24,11 @@ class ShortcutIntents(messenger: BinaryMessenger, first: Intent?) {
     }
 
     fun onNewIntent(intent: Intent) {
-        shortcutOf(intent)?.let { channel.invokeMethod("opened", it) }
-    }
-
-    companion object {
-        const val CHANNEL = "io.github.arrclient.app/shortcuts"
-        const val ACTION = "io.github.arrclient.app.SHORTCUT"
-        const val EXTRA = "shortcut"
-
-        fun shortcutOf(intent: Intent): String? =
-            if (intent.action == ACTION) intent.getStringExtra(EXTRA) else null
+        val shortcut = ShortcutRules.shortcutOf(
+            intent.action,
+            intent.getStringExtra(ShortcutRules.EXTRA),
+            intent.flags,
+        )
+        if (shortcut != null) channel.invokeMethod("opened", shortcut)
     }
 }
