@@ -103,6 +103,7 @@ void main() {
     );
 
     await app.openNotificationSettings();
+    await app.openByService();
     for (final (id, labels) in [
       (
         filmsId,
@@ -257,8 +258,8 @@ void main() {
 
     const problem = 'An indexer is unavailable.';
     for (final (level, title) in [
-      ('warning', 'Server warning'),
-      ('error', 'Server error'),
+      ('warning', 'Films needs a look'),
+      ('error', 'Films needs a look'),
     ]) {
       await app.check(() => films.health(level, problem));
       await app.expectShown([(title, problem)]);
@@ -365,7 +366,7 @@ void main() {
     await app.check(filmsServer.reopen);
     await app.expectShown([
       ('Amber.Anchor.2001 is ready to watch', ''),
-      ('Server error', 'The disk is full.'),
+      ('Films needs a look', 'The disk is full.'),
     ]);
     await dismissNotifications();
 
@@ -716,7 +717,12 @@ extension on AppHarness {
     final row = find.widgetWithText(ListTile, strings.notificationSettings);
     await reveal(row);
     await tap(row);
-    await waitFor(find.text(strings.deliveryTitle));
+    await waitFor(find.text(strings.choicesMore));
+  }
+
+  Future<void> openByService() async {
+    await reveal(find.text(strings.choicesMore));
+    await tap(find.text(strings.choicesMore));
   }
 
   Finder toggle(String id, String label) => find.descendant(

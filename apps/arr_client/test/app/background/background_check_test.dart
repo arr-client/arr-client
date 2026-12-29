@@ -163,7 +163,7 @@ void main() {
       (NotificationChannelId.imported, 'A.Film is ready to watch', '', 'Films'),
       (
         NotificationChannelId.serviceHealth,
-        'Server error',
+        'Films needs a look',
         'The disk is full.',
         'Films',
       ),
