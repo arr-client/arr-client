@@ -1048,9 +1048,8 @@ void main() {
         for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
           tester.platformDispatcher.textScaleFactorTestValue = scale;
           await tester.pumpAndSettle();
-          final scaler = MediaQuery.textScalerOf(
-            tester.element(find.byType(ServicePage)),
-          );
+          final shown = tester.element(find.byType(ServicePage));
+          final scaler = MediaQuery.of(shown).textScaler;
           expect(scaler.scale(10), closeTo(10 * scale, 0.001));
           expect(tester.takeException(), isNull, reason: '$scale');
           expect(_details(), findsOneWidget);
