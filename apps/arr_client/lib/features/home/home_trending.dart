@@ -108,6 +108,7 @@ class HomeTrending extends ConsumerWidget {
             rating: entry.rating,
             index: index,
             count: titles.length,
+            heroTag: ('title-poster', entry.mediaType, entry.tmdbId),
             onTap: () => unawaited(_open(context, ref, provider, entry)),
             onLongPress: press.onLongPress,
             longPressLabel: press.longPressLabel,

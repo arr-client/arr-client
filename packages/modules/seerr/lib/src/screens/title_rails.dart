@@ -107,6 +107,10 @@ class _TitleRailState extends ConsumerState<TitleRail> {
     await _reload();
   }
 
+  bool _isThisPage(DiscoveryTitle entry) =>
+      entry.mediaType == widget.shelf.$2.mediaType &&
+      entry.tmdbId == widget.shelf.$2.tmdbId;
+
   Future<void> _reload() {
     _askedAt = -1;
     return ref.read(shelfProvider(widget.shelf).notifier).refresh();
@@ -190,6 +194,9 @@ class _TitleRailState extends ConsumerState<TitleRail> {
                 rating: entry.rating,
                 index: index,
                 count: items.length,
+                heroTag: _isThisPage(entry)
+                    ? null
+                    : ('title-poster', entry.mediaType, entry.tmdbId),
                 onTap: () => unawaited(_open(entry)),
                 onLongPress: press.onLongPress,
                 longPressLabel: press.longPressLabel,

@@ -203,6 +203,7 @@ class CreditCard extends StatelessWidget {
             ),
       index: index,
       count: count,
+      heroTag: ('title-poster', title.mediaType, title.tmdbId),
       onTap: () => unawaited(_open(context)),
       onLongPress: press.onLongPress,
       longPressLabel: press.longPressLabel,

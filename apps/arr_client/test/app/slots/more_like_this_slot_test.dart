@@ -895,4 +895,128 @@ void main() {
     semantics.dispose();
     await _stop(tester, run);
   });
+
+  group('a poster as a Hero', () {
+    Finder heroIn(String name) => find.descendant(
+      of: find.ancestor(
+        of: find.text(name, skipOffstage: false),
+        matching: find.byType(PosterCard, skipOffstage: false),
+      ),
+      matching: find.byType(Hero, skipOffstage: false),
+      skipOffstage: false,
+    );
+
+    Future<_Run> open(
+      WidgetTester tester, {
+      bool artwork = true,
+      double scale = 1,
+    }) async {
+      final run = await _start(
+        tester,
+        artwork: artwork,
+        scale: scale,
+        setUp: (seerr, library, filmsId) {
+          library.items = [_held(filmsId, 41, 'Alpha', 1)];
+          seerr.similars[603] = pageOf([
+            _like(1, 'Alpha', availability: Availability.available),
+            _like(2, 'Beta'),
+          ]);
+        },
+      );
+      await _open(tester, run, MediaKind.movie, 7, tmdb: 603);
+      await _toEnd(tester);
+      return run;
+    }
+
+    Future<void> tapBeta(WidgetTester tester) async {
+      final card = find
+          .ancestor(of: find.text('Beta'), matching: find.byType(PosterCard))
+          .first;
+      await tester.ensureVisible(card);
+      await tester.pump();
+      await tester.tap(card, warnIfMissed: false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('is a plain poster until it is tapped', (tester) async {
+      final run = await open(tester);
+
+      expect(find.byType(Hero), findsNothing);
+      await _stop(tester, run);
+    });
+
+    testWidgets('a title not held carries the Seerr title tag when tapped', (
+      tester,
+    ) async {
+      final run = await open(tester);
+
+      await tapBeta(tester);
+
+      expect(tester.widget<Hero>(heroIn('Beta')).tag, (
+        'title-poster',
+        DiscoveryMediaType.movie,
+        2,
+      ));
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      await _stop(tester, run);
+    });
+
+    testWidgets('a held title opens its library page and is never a Hero', (
+      tester,
+    ) async {
+      final run = await open(tester);
+
+      await tester.ensureVisible(find.text('Alpha').first);
+      await tester.pump();
+      await tester.tap(find.text('Alpha').first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(heroIn('Alpha'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      await _stop(tester, run);
+    });
+
+    testWidgets('is not a Hero with Remove animations on', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final run = await open(tester);
+
+      await tapBeta(tester);
+
+      expect(heroIn('Beta'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      await _stop(tester, run);
+    });
+
+    testWidgets('is not a Hero with artwork off', (tester) async {
+      final run = await open(tester, artwork: false);
+
+      await tapBeta(tester);
+
+      expect(heroIn('Beta'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      await _stop(tester, run);
+    });
+
+    testWidgets('flies without an error at text 3.0', (tester) async {
+      final run = await open(tester, scale: 3);
+
+      await tapBeta(tester);
+
+      expect(heroIn('Beta'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await _stop(tester, run);
+    });
+  });
 }
