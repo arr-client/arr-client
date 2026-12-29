@@ -107,6 +107,54 @@ void main() {
     });
   });
 
+  test('reads the air date of each season from the series read', () async {
+    final http = _server();
+
+    final choices = await _seasons(http);
+
+    expect(choices.seasons.map((season) => season.airDate), [
+      DateTime(2005, 9, 19),
+      DateTime(2006, 9, 18),
+    ]);
+    expect(http.reads('tv/1100'), hasLength(1));
+    expect(http.reads('tv/1100/season/1'), isEmpty);
+  });
+
+  test('keeps only a whole calendar day as an air date', () async {
+    final http = _server();
+    http.set(
+      'GET api/v1/tv/1100',
+      json({
+        ...recorded('tv'),
+        'mediaInfo': null,
+        'seasons': [
+          for (final (number, airDate) in <(int, Object?)>[
+            (1, '2024-05-01T00:00:00.000Z'),
+            (2, '2024-13-45'),
+            (3, '2024'),
+            (4, 'soon'),
+            (5, null),
+            (6, 20240501),
+            (7, '2024-02-30'),
+          ])
+            {'seasonNumber': number, 'episodeCount': 3, 'airDate': airDate},
+        ],
+      }),
+    );
+
+    final choices = await _seasons(http);
+
+    expect(choices.seasons.map((season) => season.airDate), [
+      DateTime(2024, 5, 1),
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
   test('leaves out a season without episodes', () async {
     final http = _server();
     http.set(
