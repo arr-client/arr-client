@@ -108,7 +108,11 @@ class _Entry extends StatelessWidget {
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
-            QueueEntrySummary(item: first, clientProgress: clientProgress),
+            QueueEntrySummary(
+              item: first,
+              clientProgress: clientProgress,
+              withReasons: true,
+            ),
             if (entries.length > 1)
               Text(strings.downloadSlotEntries(entries.length)),
             Align(

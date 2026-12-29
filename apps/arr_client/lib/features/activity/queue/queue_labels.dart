@@ -139,14 +139,45 @@ String? queueEpisodeCode(BuildContext context, QueueItem item) {
   return queueEpisodeNumbering(context, episode, code) ?? code;
 }
 
+String queueCalmState(AppLocalizations strings, QueueItem item) =>
+    switch (item.trackedState) {
+      TrackedState.importPending => strings.queueImportPending,
+      TrackedState.importBlocked => strings.queueGlanceNeedsChoice,
+      TrackedState.importing => strings.queueImporting,
+      TrackedState.imported => strings.queueGlanceReady,
+      TrackedState.failedPending => strings.queueGlanceTryingAgain,
+      TrackedState.failed => strings.queueGlanceDidNotDownload,
+      TrackedState.ignored => strings.queueIgnored,
+      TrackedState.downloading || TrackedState.unknown => switch (item.status) {
+        QueueStatus.queued => strings.queueQueued,
+        QueueStatus.paused => strings.queuePaused,
+        QueueStatus.downloading => strings.queueDownloading,
+        QueueStatus.delayed => strings.queueDelayed,
+        QueueStatus.completed => strings.queueCompleted,
+        QueueStatus.warning => strings.queueDownloading,
+        QueueStatus.failed => strings.queueGlanceDidNotDownload,
+        QueueStatus.downloadClientUnavailable => strings.queueGlanceStuck,
+        QueueStatus.fallback => strings.queueGlanceUnknown,
+        QueueStatus.unknown => strings.queueGlanceUnknown,
+      },
+    };
+
+String queueAttentionLine(AppLocalizations strings, QueueItem item) {
+  if (item.trackedState == TrackedState.importBlocked) {
+    return strings.queueGlanceNeedsChoice;
+  }
+  if (item.trackedState == TrackedState.failedPending) {
+    return strings.queueGlanceTryingAgain;
+  }
+  return queueShownSeverity(item) == QueueSeverity.error
+      ? strings.queueGlanceDidNotDownload
+      : strings.queueGlanceStuck;
+}
+
 String queueGlanceLine(BuildContext context, QueueItem item) {
   final strings = AppLocalizations.of(context);
   final eta = item.eta;
-  if (queueNeedsLook(item)) {
-    return strings.queueGlanceNeedsLookBecause(
-      item.messages.firstOrNull ?? queueStateLabel(strings, item),
-    );
-  }
+  if (queueNeedsLook(item)) return queueAttentionLine(strings, item);
   if (isWaitingRelease(item)) {
     return eta == null
         ? strings.queueGlanceWaiting
@@ -162,7 +193,7 @@ String queueGlanceLine(BuildContext context, QueueItem item) {
       item.trackedState == TrackedState.downloading;
   return coming
       ? strings.queueGlanceReadyIn(formatDuration(context, eta))
-      : queueStateLabel(strings, item);
+      : queueCalmState(strings, item);
 }
 
 String queueGlanceSpoken(

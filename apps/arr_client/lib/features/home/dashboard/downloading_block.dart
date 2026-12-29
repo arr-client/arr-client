@@ -126,7 +126,11 @@ class _DownloadCell extends StatelessWidget {
       if (!waiting) queuePercent(context, item.progress),
       ?queueTimeLabel(context, item),
     ].join(' · ');
-    final detail = progress.isEmpty ? queueStateLabel(strings, item) : progress;
+    final detail = progress.isEmpty
+        ? queueNeedsLook(item)
+              ? queueAttentionLine(strings, item)
+              : queueCalmState(strings, item)
+        : progress;
     final width = kind == MediaKind.book ? _bookCellWidth : _cellWidth;
     return StateCard(
       tone: tone,

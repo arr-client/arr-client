@@ -39,6 +39,7 @@ class PosterCard extends StatefulWidget {
     this.index,
     this.count,
     this.square = false,
+    this.extraReasonLines = 0,
     this.heroTag,
     super.key,
   });
@@ -81,6 +82,8 @@ class PosterCard extends StatefulWidget {
 
   final bool square;
 
+  final int extraReasonLines;
+
   final Object? heroTag;
 
   static const gap = 8.0;
@@ -111,6 +114,7 @@ class PosterCard extends StatefulWidget {
     required double width,
     bool reason = false,
     bool square = false,
+    int extraReasonLines = 0,
   }) {
     final scaler = MediaQuery.textScalerOf(context);
     final style = Theme.of(context).textTheme;
@@ -123,7 +127,7 @@ class PosterCard extends StatefulWidget {
 
     final large = scaler.scale(14) / 14 >= _largeText;
     final titleLines = large ? 3 : 2;
-    final reasonLines = reason ? (large ? 2 : 1) : 0;
+    final reasonLines = reason ? (large ? 2 : 1) + extraReasonLines : 0;
     return width * (square ? squareAspect : aspect) +
         gap +
         titleLines * line(titleStyle) +
@@ -327,10 +331,11 @@ class _PosterCardState extends State<PosterCard> {
                 Text(
                   note,
                   maxLines:
-                      MediaQuery.textScalerOf(context).scale(14) / 14 >=
-                          PosterCard._largeText
-                      ? 2
-                      : 1,
+                      (MediaQuery.textScalerOf(context).scale(14) / 14 >=
+                              PosterCard._largeText
+                          ? 2
+                          : 1) +
+                      card.extraReasonLines,
                   overflow: TextOverflow.ellipsis,
                   style: CinemaText.reason(context),
                 ),

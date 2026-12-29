@@ -210,11 +210,18 @@ class _Entry extends ConsumerWidget {
                 style: theme.textTheme.titleSmall,
               ),
             ),
-            for (final message in item.messages)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(message),
+            SelectionArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final message in item.messages)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(message),
+                    ),
+                ],
               ),
+            ),
           ],
           if (item.needsManualImport) ...[
             const SizedBox(height: 16),

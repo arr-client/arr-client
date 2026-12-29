@@ -350,12 +350,12 @@ void main() {
           status: QueueStatus.warning,
           messages: ['The download is stalled with no connections'],
         ),
-        'Needs a look: The download is stalled with no connections',
+        'Taking longer than usual',
       ),
       (
         'a refused download',
         entry(1, 'Subject', status: QueueStatus.failed),
-        'Needs a look: Failed',
+        'That copy did not download',
       ),
       (
         'a download that will not import',
@@ -365,12 +365,12 @@ void main() {
           trackedState: TrackedState.importBlocked,
           messages: ['No files found are eligible for import', 'Another'],
         ),
-        'Needs a look: No files found are eligible for import',
+        'Needs a choice from you',
       ),
       (
         'an unreachable client',
         entry(1, 'Subject', status: QueueStatus.downloadClientUnavailable),
-        'Needs a look: Download client unavailable',
+        'Taking longer than usual',
       ),
     ]) {
       testWidgets('says $label as "$line"', (tester) async {
@@ -499,7 +499,7 @@ void main() {
       );
       expect(
         tester.getSemantics(find.text('Stuck')).label,
-        'Stuck, 10 percent, Needs a look: Stalled with no connections',
+        'Stuck, 10 percent, Taking longer than usual',
       );
       semantics.dispose();
       await app.stop(tester);
@@ -597,10 +597,7 @@ void main() {
       ];
       await open(tester);
 
-      expect(texts(row('Flagged')), [
-        'Flagged',
-        'Needs a look: The first reason',
-      ]);
+      expect(texts(row('Flagged')), ['Flagged', 'Taking longer than usual']);
       await tester.tap(find.text('Flagged'));
       await step(tester);
 
