@@ -686,7 +686,8 @@ void main() {
               matching: find.byType(ListTile),
             )
             .first;
-        final size = tester.getSize(header);        expect(
+        final size = tester.getSize(header);
+        expect(
           size.height,
           greaterThanOrEqualTo(48),
           reason: '$heading $state',
