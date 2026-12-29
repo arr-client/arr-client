@@ -9,6 +9,7 @@ import 'package:arr_client/app/background/device_notifications.dart';
 import 'package:arr_client/app/background/periodic_check.dart';
 import 'package:arr_client/app/composition.dart';
 import 'package:arr_client/app/lock/device_lock.dart';
+import 'package:arr_client/app/platform/launcher_shortcuts.dart';
 import 'package:arr_client/app/platform/text_sharer.dart';
 import 'package:arr_client/features/settings/backup/setup_documents.dart';
 import 'package:core/core.dart';
@@ -50,6 +51,29 @@ class FakeSharer implements TextSharer {
     if (failure case final failure?) throw failure;
     shared.add(text);
   }
+}
+
+class FakeShortcuts implements LauncherShortcuts {
+  FakeShortcuts([this.first]);
+
+  LauncherShortcut? first;
+
+  final _opened = StreamController<LauncherShortcut>.broadcast();
+
+  var closed = false;
+
+  bool get hasListener => _opened.hasListener;
+
+  void open(LauncherShortcut shortcut) => _opened.add(shortcut);
+
+  @override
+  Future<LauncherShortcut?> initial() async => first;
+
+  @override
+  Stream<LauncherShortcut> get opened => _opened.stream;
+
+  @override
+  void close() => closed = true;
 }
 
 class FakeDeviceLock implements DeviceLock {
@@ -355,6 +379,7 @@ class TestApp {
     Future<Directory> Function()? cacheDirectory,
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
+    LauncherShortcuts shortcuts = const NoLauncherShortcuts(),
     FakeDeviceLock? deviceLock,
     DeviceLock? device,
     QueryExecutor? database,
@@ -378,6 +403,7 @@ class TestApp {
       modules: modules ?? [movies, series, subtitles, downloads],
       notifications: notifications,
       periodicCheck: periodicCheck,
+      shortcuts: shortcuts,
     );
     if (themeMode != null) await services.preferences.setThemeMode(themeMode);
     return TestApp._(services, sharer, documents, secrets, lock);

@@ -53,12 +53,13 @@ GoRouter createRouter(ModuleRegistry modules) {
   StatefulShellBranch branch(
     AppDestination destination,
     Widget screen, {
+    Widget Function(GoRouterState state)? screenOf,
     List<RouteBase> routes = const [],
   }) => StatefulShellBranch(
     routes: [
       GoRoute(
         path: destinationLocation(destination),
-        builder: (context, state) => screen,
+        builder: (context, state) => screenOf?.call(state) ?? screen,
         routes: routes,
       ),
     ],
@@ -85,6 +86,11 @@ GoRouter createRouter(ModuleRegistry modules) {
           branch(
             AppDestination.home,
             const HomeScreen(),
+            screenOf: (state) => HomeScreen(
+              tonightVisit: state.uri.queryParameters['tonight'] == '1'
+                  ? state.uri.queryParameters['at'] ?? '0'
+                  : null,
+            ),
             routes: [
               GoRoute(
                 path: servicePagePath,

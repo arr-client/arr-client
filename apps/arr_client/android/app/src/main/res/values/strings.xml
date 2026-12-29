@@ -2,4 +2,14 @@
 <resources>
     <!-- Shown by SetupDocuments.kt, which then has no Flutter screen to tell. -->
     <string name="export_interrupted">The export was interrupted and nothing was saved. Export again.</string>
+    <string name="shortcut_tonight_short">Tonight</string>
+    <string name="shortcut_tonight_long">What to watch tonight</string>
+    <string name="shortcut_search_short">Search</string>
+    <string name="shortcut_search_long">Search your services</string>
+    <string name="shortcut_calendar_short">Calendar</string>
+    <string name="shortcut_calendar_long">Open the calendar</string>
+    <string name="shortcut_discover_short">Discover</string>
+    <string name="shortcut_discover_long">Discover something new</string>
+    <string name="shortcut_activity_short">Activity</string>
+    <string name="shortcut_activity_long">Downloads and activity</string>
 </resources>
