@@ -223,6 +223,7 @@ void main() {
 
       await expectAccessibleThroughout(
         tester,
+        scrollable: find.byType(Scrollable).first,
         bothThemes: !trueBlack,
         pages: 120,
       );
@@ -256,7 +257,11 @@ void main() {
     final handle = tester.ensureSemantics();
     await open(tester, textScale: 3);
 
-    await expectAccessibleThroughout(tester, pages: 160);
+    await expectAccessibleThroughout(
+      tester,
+      scrollable: find.byType(Scrollable).first,
+      pages: 160,
+    );
     handle.dispose();
   });
 }

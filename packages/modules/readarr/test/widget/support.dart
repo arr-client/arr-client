@@ -83,6 +83,8 @@ class Screens {
 
   ThemeData darkTheme = ArrTheme.dark();
 
+  TextDirection textDirection = TextDirection.ltr;
+
   FakeReadarr get server => harness.server;
 
   ReadarrModule get module => _module;
@@ -137,15 +139,18 @@ class Screens {
               valueListenable: artworkAllowed,
               builder: (context, allowed, _) => ThirdPartyArtworkScope(
                 allowed: allowed,
-                child: MediaQuery(
-                  data: MediaQuery.of(context)
-                      .copyWith(textScaler: TextScaler.linear(textScale)),
-                  child: DetailSlotScope(
-                    builder: (context, slot) {
-                      slots.add(slot);
-                      return const SizedBox.shrink();
-                    },
-                    child: child!,
+                child: Directionality(
+                  textDirection: textDirection,
+                  child: MediaQuery(
+                    data: MediaQuery.of(context)
+                        .copyWith(textScaler: TextScaler.linear(textScale)),
+                    child: DetailSlotScope(
+                      builder: (context, slot) {
+                        slots.add(slot);
+                        return const SizedBox.shrink();
+                      },
+                      child: child!,
+                    ),
                   ),
                 ),
               ),
