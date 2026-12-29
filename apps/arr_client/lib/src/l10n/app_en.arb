@@ -288,6 +288,8 @@
   "@choiceUnsent": {"description": "Switch in the section for trouble on the notifications screen."},
   "choicePartly": "On for {on}. Off for {off}. Tap to turn it on for {off} too.",
   "@choicePartly": {"description": "Under a plain switch that is on for some services only; both are lists of service names.", "placeholders": {"on": {"type": "String"}, "off": {"type": "String"}}},
+  "choiceAllOn": "{services}. Tap to turn it off.",
+  "@choiceAllOn": {"description": "Under a plain switch that is on for every service it covers; the services are a list of names.", "placeholders": {"services": {"type": "String"}}},
   "choicesTroubleHeading": "Only if something breaks",
   "@choicesTroubleHeading": {"description": "Heading of the collapsed section for trouble on the notifications screen."},
   "choicesMore": "More choices",

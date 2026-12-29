@@ -354,7 +354,10 @@ void main() {
     await _fiveServices(tester);
     await _openTall(tester);
     await _tap(tester, _switch(_ready));
-    expect(_subtitle(tester, _ready), 'Shows, Films, Music, Books');
+    expect(
+      _subtitle(tester, _ready),
+      'Shows, Films, Music, Books. Tap to turn it off.',
+    );
 
     await _tap(tester, find.text(_more));
     await _tap(
@@ -387,7 +390,10 @@ void main() {
         id: {NotificationEventType.imported},
     });
     expect(_isOn(tester, _ready), isTrue);
-    expect(_subtitle(tester, _ready), 'Shows, Films, Music, Books');
+    expect(
+      _subtitle(tester, _ready),
+      'Shows, Films, Music, Books. Tap to turn it off.',
+    );
 
     await _tap(tester, _switch(_ready));
 
@@ -417,7 +423,10 @@ void main() {
       for (final id in [_shows, _films, _music, _books])
         id: {NotificationEventType.imported},
     });
-    expect(_subtitle(tester, _ready), 'Shows, Films, Music, Books');
+    expect(
+      _subtitle(tester, _ready),
+      'Shows, Films, Music, Books. Tap to turn it off.',
+    );
     expect(_device.requests, 1);
     await _app.stop(tester);
   });
@@ -668,25 +677,34 @@ void main() {
   ) async {
     await _fiveServices(tester);
     await _openTall(tester);
+
+    void expectHeaders(String state) {
+      for (final heading in [_troubleHeading, _more]) {
+        final header = find
+            .descendant(
+              of: find.widgetWithText(ExpansionTile, heading),
+              matching: find.byType(ListTile),
+            )
+            .first;
+        final size = tester.getSize(header);        expect(
+          size.height,
+          greaterThanOrEqualTo(48),
+          reason: '$heading $state',
+        );
+        expect(size.width, greaterThanOrEqualTo(48), reason: '$heading $state');
+      }
+    }
+
+    expectHeaders('closed');
     await _tap(tester, find.text(_troubleHeading));
     await _tap(tester, find.text(_more));
+    expectHeaders('open');
 
-    final targets = [
-      for (final title in [_ready, _mine, _waiting, _downloads, _problems])
-        _switch(title),
-      find.widgetWithText(ExpansionTile, _troubleHeading),
-      find.widgetWithText(ExpansionTile, _more),
-    ];
-    for (final target in targets) {
-      final size = tester.getSize(target);
-      expect(size.height, greaterThanOrEqualTo(48), reason: '$target');
-      expect(size.width, greaterThanOrEqualTo(48), reason: '$target');
+    for (final title in [_ready, _mine, _waiting, _downloads, _problems]) {
+      final size = tester.getSize(_switch(title));
+      expect(size.height, greaterThanOrEqualTo(48), reason: title);
+      expect(size.width, greaterThanOrEqualTo(48), reason: title);
     }
-    final header = find.descendant(
-      of: find.widgetWithText(ExpansionTile, _more),
-      matching: find.byType(ListTile),
-    );
-    expect(tester.getSize(header.first).height, greaterThanOrEqualTo(48));
     await _app.stop(tester);
   });
 

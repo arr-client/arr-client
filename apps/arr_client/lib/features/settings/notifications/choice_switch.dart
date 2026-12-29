@@ -56,9 +56,11 @@ class ChoiceSwitch extends ConsumerWidget {
       contentPadding: padding,
       title: Text(choiceTitle(strings, type)),
       subtitle: Text(
-        on.isNotEmpty && off.isNotEmpty
-            ? strings.choicePartly(names(on), names(off))
-            : names(services),
+        on.isEmpty
+            ? names(services)
+            : off.isEmpty
+            ? strings.choiceAllOn(names(services))
+            : strings.choicePartly(names(on), names(off)),
       ),
       value: on.isNotEmpty,
       onChanged: (_) => unawaited(
