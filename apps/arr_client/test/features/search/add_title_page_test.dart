@@ -2,9 +2,16 @@ library;
 
 import 'dart:async';
 
+import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/navigation/locations.dart';
+import 'package:arr_client/app/navigation/router.dart';
+import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:arr_client/app/slots/cast_and_trailer_slot.dart';
 import 'package:arr_client/app/slots/more_like_this_slot.dart';
+import 'package:arr_client/features/search/add/add_bar.dart';
 import 'package:arr_client/features/search/add/add_screen.dart';
 import 'package:arr_client/features/search/add_request.dart';
 import 'package:core/core.dart';
@@ -32,6 +39,10 @@ class _Server {
   int? held;
 
   var monitors = true;
+
+  ServiceFailure? optionsFailure;
+
+  Completer<void>? optionsGate;
 
   ServiceFailure? addFailure;
 
@@ -93,6 +104,8 @@ class _Lookup implements LookupProvider {
   @override
   ServiceResult<AddOptions> addOptions(MediaKind kind) async {
     server.askedOptions++;
+    await server.optionsGate?.future;
+    if (server.optionsFailure case final failure?) return Err(failure);
     return Ok(
       AddOptions(
         serverOptions: server.options,
@@ -204,7 +217,9 @@ MediaImage _picture(MediaImageType type, String path) => MediaImage(
 );
 
 class _Page {
-  _Page(this.app, this.servers, this.ids, this.seerr);
+  _Page(this.app, this.servers, this.ids, this.seerr, [this.router]);
+
+  final GoRouter? router;
 
   final TestApp app;
 
@@ -261,7 +276,7 @@ class _Page {
     String? artworkOf,
   }) async {
     unawaited(
-      app.services.navigator.router!.push<void>(
+      (router ?? app.services.navigator.router!).push<void>(
         addLocation,
         extra: AddRequest(
           candidate ?? this.candidate(),
@@ -290,6 +305,8 @@ Future<_Page> _start(
   Size size = const Size(400, 800),
   AppThemeMode theme = AppThemeMode.light,
   bool trueBlack = false,
+  bool rtl = false,
+  List<String> disabledFilms = const [],
 }) async {
   usePhone(tester, size);
   final servers = <String, _Server>{};
@@ -307,6 +324,10 @@ Future<_Page> _start(
     ids[name] = await app.add(movies, name);
     servers.putIfAbsent(name, () => _Server(MediaKind.movie));
   }
+  for (final name in disabledFilms) {
+    ids[name] = await app.add(movies, name, enabled: false);
+    servers.putIfAbsent(name, () => _Server(MediaKind.movie));
+  }
   for (final name in shows) {
     ids[name] = await app.add(series, name);
     servers.putIfAbsent(name, () => _Server(MediaKind.series));
@@ -319,8 +340,30 @@ Future<_Page> _start(
   }
   await app.services.preferences.setLoadThirdPartyArtwork(artwork);
   await app.services.preferences.setTrueBlack(trueBlack);
-  await app.pump(tester);
-  return _Page(app, servers, ids, withSeerr ? seerr : null);
+  GoRouter? router;
+  if (rtl) {
+    router = createRouter(app.services.modules);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appServicesProvider.overrideWithValue(app.services)],
+        retry: (_, _) => null,
+        child: MaterialApp.router(
+          theme: ArrTheme.light(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) =>
+              Directionality(textDirection: TextDirection.rtl, child: child!),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.pumpAndSettle();
+  } else {
+    await app.pump(tester);
+  }
+  return _Page(app, servers, ids, withSeerr ? seerr : null, router);
 }
 
 const _remembered = AddChoices(
@@ -346,6 +389,11 @@ const _rememberedSeries = AddChoices(
 const _plan = 'In /data/second, HD, Monitor second, no search yet';
 
 Finder _filled(String text) => find.widgetWithText(FilledButton, text);
+
+Finder _sheetFilled(String text) => find.descendant(
+  of: find.byType(BottomSheet),
+  matching: find.widgetWithText(FilledButton, text),
+);
 
 Finder get _change => find.widgetWithText(TextButton, 'Change');
 
@@ -1004,6 +1052,222 @@ void main() {
     final edge = (1100 - maxContentWidth) / 2;
     expect(tester.getTopLeft(find.text(_plan)).dx, edge);
     expect(tester.getTopLeft(find.text(_overview)).dx, edge);
+    await page.stop(tester);
+  });
+
+  testWidgets('the add button is a live region only while it is adding', (
+    tester,
+  ) async {
+    final page = await _start(tester);
+    await page.remember(tester, 'Films', _remembered);
+    page['Films'].gate = Completer<void>();
+    await page.open(tester);
+
+    bool live(String label) => tester
+        .widget<Semantics>(
+          find
+              .ancestor(of: _filled(label), matching: find.byType(Semantics))
+              .first,
+        )
+        .properties
+        .liveRegion!;
+    expect(live('Add to Films'), isFalse);
+    await tester.tap(_filled('Add to Films'));
+    await tester.pump();
+    expect(live('Adding to Films'), isTrue);
+
+    page['Films'].gate!.complete();
+    await settle(tester);
+    await tester.pumpAndSettle();
+    await page.stop(tester);
+  });
+
+  testWidgets('at 300% text on a small phone the bar leaves the page usable', (
+    tester,
+  ) async {
+    final page = await _start(tester, size: const Size(320, 640));
+    await page.remember(tester, 'Films', _remembered);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    await page.open(tester);
+
+    expect(tester.getSize(find.byType(AddBar)).height, lessThanOrEqualTo(320));
+    final list = tester.getRect(find.byType(Scrollable).first);
+    expect(list.height, greaterThanOrEqualTo(200));
+    await tester.scrollUntilVisible(
+      find.text(_overview),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    final overview = tester.getRect(find.text(_overview));
+    expect(overview.top, greaterThanOrEqualTo(list.top));
+    expect(overview.top, lessThan(list.bottom));
+    await page.stop(tester);
+  });
+
+  testWidgets('right to left, the plan, Change and Add start on the right', (
+    tester,
+  ) async {
+    final page = await _start(tester, rtl: true);
+    await page.remember(tester, 'Films', _remembered);
+    await page.open(tester);
+
+    final margin = pageMargin(tester.element(find.byType(AddScreen)));
+    final right = 400 - margin;
+    expect(tester.getTopRight(find.text(_plan)).dx, right);
+    expect(tester.getTopRight(_change).dx, right);
+    expect(tester.getTopRight(_filled('Add to Films')).dx, right);
+    expect(tester.getTopLeft(_filled('Add to Films')).dx, margin);
+    expect(tester.getTopRight(find.text(_overview)).dx, right);
+    await page.stop(tester);
+  });
+
+  testWidgets('back leaves the page without adding anything', (tester) async {
+    final page = await _start(tester);
+    await page.remember(tester, 'Films', _remembered);
+    await page.open(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddScreen), findsNothing);
+    expect(page['Films'].added, isEmpty);
+    await page.stop(tester);
+  });
+
+  testWidgets('cancelling the form keeps the page and adds nothing', (
+    tester,
+  ) async {
+    final page = await _start(tester);
+    await page.remember(tester, 'Films', _remembered);
+    await page.open(tester);
+
+    await tester.tap(_change);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+
+    expect(_sheet, findsNothing);
+    expect(find.byType(AddScreen), findsOneWidget);
+    expect(find.text(_plan), findsOneWidget);
+    expect(_filled('Add to Films'), findsOneWidget);
+    expect(page['Films'].added, isEmpty);
+    await page.stop(tester);
+  });
+
+  testWidgets('options that cannot be read give the form with its retry', (
+    tester,
+  ) async {
+    final page = await _start(tester);
+    await page.remember(tester, 'Films', _remembered);
+    page['Films'].optionsFailure = const Unreachable();
+    await page.open(tester);
+
+    expect(_plainAdd, findsOneWidget);
+    expect(_filled('Add to Films'), findsNothing);
+    expect(_change, findsNothing);
+    await tester.tap(_plainAdd);
+    await tester.pumpAndSettle();
+    final retry = find.descendant(
+      of: _sheet,
+      matching: find.byType(OutlinedButton),
+    );
+    expect(retry, findsOneWidget);
+
+    page['Films'].optionsFailure = null;
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(_sheetFilled('Add to Films'), findsOneWidget);
+    expect(page['Films'].added, isEmpty);
+    await page.stop(tester);
+  });
+
+  testWidgets('while the options are being read a tap adds nothing', (
+    tester,
+  ) async {
+    final page = await _start(tester);
+    await page.remember(tester, 'Films', _remembered);
+    page['Films'].optionsGate = Completer<void>();
+    await page.open(tester);
+
+    expect(_plainAdd, findsOneWidget);
+    expect(_filled('Add to Films'), findsNothing);
+    await tester.tap(_plainAdd);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(_sheet, findsOneWidget);
+    expect(page['Films'].added, isEmpty);
+
+    page['Films'].optionsGate!.complete();
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(page['Films'].added, isEmpty);
+    expect(_sheetFilled('Add to Films'), findsOneWidget);
+    await page.stop(tester);
+  });
+
+  testWidgets('a service that is switched off does not stop the one tap', (
+    tester,
+  ) async {
+    final page = await _start(tester, disabledFilms: ['Films 4K']);
+    await page.remember(tester, 'Films', _remembered);
+    await page.open(tester);
+
+    expect(_filled('Add to Films'), findsOneWidget);
+    expect(find.text(_plan), findsOneWidget);
+    await tester.tap(_filled('Add to Films'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(page['Films'].added, hasLength(1));
+    expect(page['Films 4K'].added, isEmpty);
+    await page.stop(tester);
+  });
+
+  testWidgets('two services where one has the title offer the form', (
+    tester,
+  ) async {
+    final page = await _start(tester, films: ['Films', 'Films 4K']);
+    await page.remember(tester, 'Films', _remembered);
+    await page.remember(tester, 'Films 4K', _remembered);
+    page['Films'].held = 5;
+    await page.open(tester, candidate: page.candidate(held: ['Films']));
+
+    expect(find.text('Open in Films'), findsOneWidget);
+    expect(_plainAdd, findsOneWidget);
+    expect(_change, findsNothing);
+    expect(_filled('Add to Films 4K'), findsNothing);
+    await tester.tap(_plainAdd);
+    await tester.pumpAndSettle();
+    expect(_sheet, findsOneWidget);
+    expect(page['Films 4K'].added, isEmpty);
+    await page.stop(tester);
+  });
+
+  testWidgets('a remembered monitor the server dropped is said as replaced', (
+    tester,
+  ) async {
+    final page = await _start(tester);
+    await page.remember(
+      tester,
+      'Films',
+      const AddChoices(
+        rootFolderId: 2,
+        qualityProfileId: 4,
+        monitorOptionId: 'dropped',
+        searchNow: true,
+      ),
+    );
+    await page.open(tester);
+
+    expect(
+      find.text('In /data/second, HD, Monitor first, search now'),
+      findsOneWidget,
+    );
+    await tester.tap(_filled('Add to Films'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(page['Films'].added.single.monitorOptionId, 'first');
     await page.stop(tester);
   });
 
