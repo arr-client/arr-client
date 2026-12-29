@@ -40,16 +40,21 @@ final _spaces = RegExp(r'\s+');
 
 typedef _Found = ({String term, MediaKind? kind});
 
-String sharedLocation(String shared) {
+String? sharedLocation(String shared) {
   final text = shared.length > sharedTextLimit
       ? shared.substring(0, sharedTextLimit)
       : shared;
   final tokens = text.split(_spaces);
+  var knownSite = false;
   for (final token in tokens) {
-    if (_titleOf(token) case final found?) {
+    final uri = _linkOf(token);
+    if (uri == null || !_hosts.containsKey(uri.host)) continue;
+    knownSite = true;
+    if (_titleOf(uri) case final found?) {
       return searchTermLocation(found.term, kind: found.kind);
     }
   }
+  if (knownSite) return null;
   final words = [
     for (final token in tokens)
       if (!token.contains('://')) token.replaceAll(_control, ''),
@@ -58,7 +63,7 @@ String sharedLocation(String shared) {
   return term.isEmpty ? searchLocation : searchTermLocation(term);
 }
 
-_Found? _titleOf(String token) {
+Uri? _linkOf(String token) {
   var link = token;
   while (link.isNotEmpty && '([<"\''.contains(link[0])) {
     link = link.substring(1);
@@ -69,6 +74,10 @@ _Found? _titleOf(String token) {
   if (!link.toLowerCase().startsWith('https://')) return null;
   final uri = tryReadUri(link);
   if (uri == null || uri.hasPort || uri.userInfo.isNotEmpty) return null;
+  return uri;
+}
+
+_Found? _titleOf(Uri uri) {
   final path = uri.path;
   switch (_hosts[uri.host]) {
     case _Site.imdb:

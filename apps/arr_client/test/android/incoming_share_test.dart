@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:arr_client/app/navigation/shared_link.dart';
 import 'package:arr_client/app/platform/incoming_share.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,8 +81,11 @@ void main() {
     ]);
     final paths = [for (final view in views) _data(view, 'pathPrefix')];
     expect(paths, [
-      {'/title/'},
-      {'/movie/', '/tv/'},
+      {'/title/tt'},
+      {
+        for (final root in ['/movie/', '/tv/'])
+          for (var digit = 1; digit <= 9; digit++) '$root$digit',
+      },
       {'/series/', '/movies/', '/dataset/series/'},
     ]);
   });
@@ -150,7 +152,7 @@ void main() {
     test('hands over nothing blank and nothing past the limit of Dart', () {
       expect(code, contains('if(text.isNullOrBlank())returnnull'));
       expect(code, contains('if(text.length>LIMIT)text.substring(0,LIMIT)'));
-      expect(code, contains('constvalLIMIT=$sharedTextLimit'));
+      expect(code, contains('constvalLIMIT=4096'));
     });
 
     test('hands over the launch intent once, and only on a fresh start', () {

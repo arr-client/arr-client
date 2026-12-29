@@ -6,7 +6,9 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 (String?, String?) read(String shared) {
-  final uri = Uri.parse(sharedLocation(shared));
+  final location = sharedLocation(shared);
+  if (location == null) return (null, null);
+  final uri = Uri.parse(location);
   expect(uri.path, searchLocation);
   expect(
     uri.queryParameters.keys.toSet().difference({'term', 'kind'}),
@@ -622,6 +624,54 @@ void main() {
         read('https://www.themoviedb.org/tv/1399/${'a' * 31}').$1,
         isNot(startsWith('tmdb:')),
       );
+    });
+  });
+
+  test('the limits are 4096 and 120 characters', () {
+    expect(sharedTextLimit, 4096);
+    expect(sharedTermLimit, 120);
+    expect(read('a' * 4096).$1, 'a' * 120);
+    expect(read('${'a' * 4095} https://themoviedb.org/movie/1').$1, 'a' * 120);
+  });
+
+  group('a link to a trusted site that is not a title', () {
+    test('is ignored and opens nothing', () {
+      for (final link in [
+        'https://www.imdb.com/title/tt0133093/reviews/x',
+        'https://www.imdb.com/name/nm0000206/',
+        'https://www.imdb.com/',
+        'https://www.themoviedb.org/movie/top-rated',
+        'https://www.themoviedb.org/person/6384',
+        'https://www.themoviedb.org/list/1',
+        'https://thetvdb.com/people/123',
+        'https://thetvdb.com/series/the-wire/seasons/1/a/b/c',
+        'https://themoviedb.org',
+      ]) {
+        expect(sharedLocation(link), isNull, reason: link);
+        expect(sharedLocation('Look at $link now'), isNull, reason: link);
+        expect(sharedLocation('Dune $link'), isNull, reason: link);
+      }
+    });
+
+    test('does not hide a title link that follows it', () {
+      expect(
+        read(
+          'https://www.imdb.com/name/nm0000206/ https://www.imdb.com/title/tt0133093/',
+        ).$1,
+        'imdb:tt0133093',
+      );
+    });
+
+    test('is not met when the host only looks like a trusted one', () {
+      for (final link in [
+        'https://themoviedb.org.evil.com/person/1',
+        'https://themoviedb.org@evil.com/person/1',
+        'https://evil.com/person/1',
+        'https://www.imdb.com:8443/name/nm1/',
+        'http://www.imdb.com/name/nm1/',
+      ]) {
+        expect(sharedLocation(link), searchLocation, reason: link);
+      }
     });
   });
 

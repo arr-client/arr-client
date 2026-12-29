@@ -489,8 +489,14 @@ void main() {
       incoming: incoming,
     );
     await app.pump(tester);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
 
+    final router = app.services.navigator.router!;
     expect(find.byType(SearchScreen, skipOffstage: false), findsNothing);
+    expect(router.routeInformationProvider.value.uri.path, '/');
     _expectHidden();
 
     device.answer(LockAnswer.passed);

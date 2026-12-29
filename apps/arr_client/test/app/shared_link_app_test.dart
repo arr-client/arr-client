@@ -294,6 +294,48 @@ void main() {
       await rig.app.stop(tester);
     });
 
+    testWidgets('to a page of a trusted site that is no title opens nothing', (
+      tester,
+    ) async {
+      final rig = await _start(tester);
+
+      await _arrive(tester, rig, 'https://www.themoviedb.org/person/6384');
+      await _arrive(tester, rig, 'https://www.imdb.com/title/tt0133093/a/b');
+
+      expect(find.byType(SearchScreen), findsNothing);
+      expect(
+        rig
+            .app
+            .services
+            .navigator
+            .router!
+            .routeInformationProvider
+            .value
+            .uri
+            .path,
+        '/',
+      );
+      await rig.app.stop(tester);
+    });
+
+    testWidgets('keeps every tab again when the field is cleared', (
+      tester,
+    ) async {
+      final rig = await _start(tester);
+      await _arrive(tester, rig, _tmdbMovie);
+      rig['Films'].answer([]);
+      rig['Shows'].answer([]);
+      await tester.pumpAndSettle();
+      expect(find.byType(TabBar), findsNothing);
+
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pumpAndSettle();
+
+      expect(_term(tester), '');
+      expect(find.byType(Tab), findsNWidgets(2));
+      await rig.app.stop(tester);
+    });
+
     testWidgets('of plain text opens Search with it as the term', (
       tester,
     ) async {

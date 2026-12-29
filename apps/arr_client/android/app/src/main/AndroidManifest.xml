@@ -35,7 +35,7 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
-            <!-- On by default; Flutter does not route links itself (research R19). The app reads a shared link or an opened title link on its own channel and checks it against a short list of sites. -->
+            <!-- On by default; the app takes no links from outside (research R19). -->
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="false" />
@@ -56,7 +56,7 @@
                 <data android:host="imdb.com" />
                 <data android:host="www.imdb.com" />
                 <data android:host="m.imdb.com" />
-                <data android:pathPrefix="/title/" />
+                <data android:pathPrefix="/title/tt" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -65,8 +65,24 @@
                 <data android:scheme="https" />
                 <data android:host="themoviedb.org" />
                 <data android:host="www.themoviedb.org" />
-                <data android:pathPrefix="/movie/" />
-                <data android:pathPrefix="/tv/" />
+                <data android:pathPrefix="/movie/1" />
+                <data android:pathPrefix="/movie/2" />
+                <data android:pathPrefix="/movie/3" />
+                <data android:pathPrefix="/movie/4" />
+                <data android:pathPrefix="/movie/5" />
+                <data android:pathPrefix="/movie/6" />
+                <data android:pathPrefix="/movie/7" />
+                <data android:pathPrefix="/movie/8" />
+                <data android:pathPrefix="/movie/9" />
+                <data android:pathPrefix="/tv/1" />
+                <data android:pathPrefix="/tv/2" />
+                <data android:pathPrefix="/tv/3" />
+                <data android:pathPrefix="/tv/4" />
+                <data android:pathPrefix="/tv/5" />
+                <data android:pathPrefix="/tv/6" />
+                <data android:pathPrefix="/tv/7" />
+                <data android:pathPrefix="/tv/8" />
+                <data android:pathPrefix="/tv/9" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

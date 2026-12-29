@@ -57,7 +57,10 @@ class _SharedLinkListenerState extends ConsumerState<SharedLinkListener> {
     if (text != null) _arrived(text);
   }
 
-  void _arrived(String text) => unawaited(_open(sharedLocation(text)));
+  void _arrived(String text) {
+    final location = sharedLocation(text);
+    if (location != null) unawaited(_open(location));
+  }
 
   Future<void> _open(String location) async {
     final services = ref.read(appServicesProvider);
