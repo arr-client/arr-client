@@ -20,6 +20,7 @@ import 'modules.dart';
 import 'navigation/router_app_navigator.dart';
 import 'platform/connectivity.dart';
 import 'platform/file_chooser.dart';
+import 'platform/launcher_shortcuts.dart';
 import 'platform/local_network.dart';
 import 'platform/secret_store.dart';
 import 'platform/text_sharer.dart';
@@ -50,6 +51,9 @@ Future<AppServices> startOnDevice({
     notifications: LocalNotifications(),
     periodicCheck: WorkmanagerCheck(),
     deviceLock: inBackground ? const NoDeviceLock() : const SystemDeviceLock(),
+    shortcuts: inBackground
+        ? const NoLauncherShortcuts()
+        : SystemLauncherShortcuts(),
     inBackground: inBackground,
   );
 }
@@ -68,6 +72,7 @@ final class AppServices {
     required this.localNetwork,
     required this.openLocalNetworkSettings,
     required this.sharer,
+    required this.shortcuts,
     required SetupDocuments documents,
     required DeviceLock deviceLock,
     required Future<Directory> Function() cacheDirectory,
@@ -125,6 +130,7 @@ final class AppServices {
     required Future<Directory> Function() cacheDirectory,
     Iterable<ServiceModule>? modules,
     TextSharer sharer = const SystemTextSharer(),
+    LauncherShortcuts shortcuts = const NoLauncherShortcuts(),
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
     bool inBackground = false,
@@ -155,6 +161,7 @@ final class AppServices {
       openLocalNetworkSettings:
           openLocalNetworkSettings ?? const LocalNetworkPlatform().openSettings,
       sharer: sharer,
+      shortcuts: shortcuts,
       documents: documents,
       deviceLock: deviceLock,
       cacheDirectory: cacheDirectory,
@@ -181,6 +188,8 @@ final class AppServices {
   final NetworkConnectivity connectivity;
 
   final TextSharer sharer;
+
+  final LauncherShortcuts shortcuts;
 
   late final SetupDocuments documents;
 
@@ -246,6 +255,7 @@ final class AppServices {
   }
 
   Future<void> close() async {
+    shortcuts.close();
     await notifications.close();
     await prober.close();
     await registry.close();

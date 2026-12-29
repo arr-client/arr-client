@@ -9,11 +9,20 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
     private var documents: SetupDocuments? = null
+    private var shortcuts: ShortcutIntents? = null
+    private var restored = false
     private val lock = AppLockWindow(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        restored = savedInstanceState != null
         lock.secure()
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        shortcuts?.onNewIntent(intent)
     }
 
     override fun onStart() {
@@ -42,6 +51,11 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         lock.attach(flutterEngine.dartExecutor.binaryMessenger)
         documents = SetupDocuments(this, flutterEngine.dartExecutor.binaryMessenger)
+        shortcuts = ShortcutIntents(
+            flutterEngine.dartExecutor.binaryMessenger,
+            restored,
+            intent,
+        )
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "io.github.arrclient.app/share")
             .setMethodCallHandler { call, result ->
                 val text = call.arguments as? String

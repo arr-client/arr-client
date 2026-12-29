@@ -59,6 +59,13 @@ String activityLocation(String tab) => Uri(
 
 var _activityVisits = 0;
 
+String tonightLocation() => Uri(
+  path: destinationLocation(AppDestination.home),
+  queryParameters: {'tonight': '1', 'at': '${_tonightVisits++}'},
+).toString();
+
+var _tonightVisits = 0;
+
 const notificationSettingsPath = 'notifications';
 const diagnosticLogPath = 'diagnostic-log';
 const aboutPath = 'about';
