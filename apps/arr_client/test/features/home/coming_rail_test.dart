@@ -719,8 +719,10 @@ void main() {
     });
 
     testWidgets('a poster is a tap target of at least 48 dp', (tester) async {
+      final opened = <ItemRef>[];
       final home = await _open(
         tester,
+        opened: opened,
         queue: (home) => [_film(home, 7, 'Arriving Film')],
       );
 
@@ -732,6 +734,10 @@ void main() {
         matching: find.byType(InkWell),
       );
       expect(tester.getSize(ink).shortestSide, greaterThanOrEqualTo(48));
+      final corner = tester.getRect(_card('Arriving Film')).bottomRight;
+      await tester.tapAt(corner - const Offset(2, 2));
+      await tester.pumpAndSettle();
+      expect(opened, hasLength(1));
       await _finish(tester, home);
     });
   });
@@ -837,6 +843,82 @@ void main() {
       home.server('Films').queue.items = [];
       await _poll(tester);
       expect(find.text(_heading), findsNothing);
+      await _finish(tester, home);
+    });
+
+    testWidgets('an unchanged queue does not rebuild the rail and a change '
+        'does', (tester) async {
+      final home = await _open(
+        tester,
+        queue: (home) => [_film(home, 7, 'Arriving Film')],
+      );
+      final queue = home.server('Films').queue;
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ComingRail)),
+      );
+      var rebuilds = 0;
+      container.listen(comingProvider, (_, _) => rebuilds++);
+
+      final reads = queue.reads;
+      await _poll(tester);
+      queue.items = [_film(home, 7, 'Arriving Film')];
+      await _poll(tester);
+      expect(queue.reads, greaterThan(reads + 1));
+      expect(rebuilds, 0);
+
+      queue.items = [_film(home, 7, 'Arriving Film', progress: 0.6)];
+      await _poll(tester);
+      expect(rebuilds, 1);
+
+      queue.items = [
+        _film(
+          home,
+          7,
+          'Arriving Film',
+          progress: 0.6,
+          eta: const Duration(minutes: 3),
+        ),
+      ];
+      await _poll(tester);
+      expect(rebuilds, 2);
+
+      queue.items = [
+        _film(
+          home,
+          7,
+          'Arriving Film Again',
+          progress: 0.6,
+          eta: const Duration(minutes: 3),
+        ),
+      ];
+      await _poll(tester);
+      expect(rebuilds, 3);
+
+      queue.items = [
+        _film(
+          home,
+          7,
+          'Arriving Film Again',
+          progress: 0.6,
+          eta: const Duration(minutes: 3),
+          images: _poster('other'),
+        ),
+      ];
+      await _poll(tester);
+      expect(rebuilds, 4);
+
+      queue.items = [
+        _film(
+          home,
+          7,
+          'Arriving Film Again',
+          progress: 0.6,
+          eta: const Duration(minutes: 3),
+          images: _poster('other'),
+        ),
+      ];
+      await _poll(tester);
+      expect(rebuilds, 4);
       await _finish(tester, home);
     });
 
@@ -1040,6 +1122,102 @@ void main() {
     });
   });
 
+  for (final width in [360.0, 600.0, 1000.0, 1200.0]) {
+    final margin = width < 600
+        ? 16.0
+        : width <= 840 + 48
+        ? 24.0
+        : (width - 840) / 2;
+    for (final rtl in [false, true]) {
+      testWidgets('the rail heading and first poster start at the page edge, '
+          '${width.round()} dp ${rtl ? 'right to left' : 'left to right'}', (
+        tester,
+      ) async {
+        final home = await HomeHarness.start(
+          tester,
+          now: noon,
+          size: Size(width, 3600),
+          offers: _offers,
+        );
+        home.server('Films').queue.items = [_film(home, 7, 'Arriving Film')];
+        await home.pump(tester, rtl: rtl);
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        final view = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(CustomScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        final heading = tester.getRect(find.text(_heading));
+        final card = tester.getRect(_card('Arriving Film'));
+        if (rtl) {
+          expect(view.right - heading.right, margin);
+          expect(view.right - card.right, margin);
+        } else {
+          expect(heading.left - view.left, margin);
+          expect(card.left - view.left, margin);
+        }
+        await _finish(tester, home);
+      });
+    }
+  }
+
+  group('waiting', () {
+    for (final status in [QueueStatus.delayed, QueueStatus.fallback]) {
+      testWidgets('${status.name} says Waiting for a release and sits last', (
+        tester,
+      ) async {
+        final home = await _open(
+          tester,
+          queue: (home) => [
+            _film(
+              home,
+              1,
+              'Waits',
+              status: status,
+              eta: null,
+              progress: 0,
+              downloadId: null,
+            ),
+            _film(home, 2, 'Going', eta: const Duration(hours: 5)),
+          ],
+        );
+
+        expect(_titles(tester), ['Going', 'Waits']);
+        expect(_reason(tester, 'Waits'), 'Waiting for a release');
+        await _finish(tester, home);
+      });
+    }
+
+    testWidgets('a delayed release with a time says when it is grabbed', (
+      tester,
+    ) async {
+      final home = await _open(
+        tester,
+        queue: (home) => [
+          _film(
+            home,
+            1,
+            'Waits',
+            status: QueueStatus.delayed,
+            eta: const Duration(minutes: 7),
+            progress: 0,
+          ),
+        ],
+      );
+
+      expect(
+        _reason(tester, 'Waits'),
+        'Waiting for a release, grabbed in 7 min',
+      );
+      await _finish(tester, home);
+    });
+  });
+
   group('artwork', () {
     testWidgets('asks for the poster and loads it', (tester) async {
       final spy = ArtworkSpy();
@@ -1232,18 +1410,19 @@ void main() {
             reason: 'the line may use the room the rail keeps for it',
           );
         }
-        if (scale > 1.25) continue;
-        expectTextFits(find.textContaining('A Very Long', skipOffstage: false));
-        expectTextFits(find.text(_heading));
-        expectTextFits(reasons);
         final title = find.descendant(
           of: _card('Short'),
           matching: find.text('Short'),
         );
+        expect(title, findsWidgets);
         for (final element in title.evaluate()) {
           final paragraph = element.renderObject! as RenderParagraph;
           expect(paragraph.didExceedMaxLines, isFalse, reason: '$scale');
         }
+        if (scale > 1.25) continue;
+        expectTextFits(find.textContaining('A Very Long', skipOffstage: false));
+        expectTextFits(find.text(_heading));
+        expectTextFits(reasons);
       }
       await expectAccessibleThroughout(tester, scrollable: _scrollable());
       semantics.dispose();

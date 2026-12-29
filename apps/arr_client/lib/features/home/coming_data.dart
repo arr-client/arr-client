@@ -40,11 +40,24 @@ final class ComingTitle {
       other.item.id == item.id &&
       other.item.eta == item.eta &&
       other.item.progress == item.progress &&
-      other.waiting == waiting;
+      other.waiting == waiting &&
+      listEquals(other._pictures, _pictures);
+
+  List<(MediaImageType, String?, Uri?)> get _pictures => [
+    for (final image in images)
+      (image.type, image.instancePath, image.remoteUrl),
+  ];
 
   @override
-  int get hashCode =>
-      Object.hash(target, title, item.id, item.eta, item.progress, waiting);
+  int get hashCode => Object.hash(
+    target,
+    title,
+    item.id,
+    item.eta,
+    item.progress,
+    waiting,
+    Object.hashAll(_pictures),
+  );
 }
 
 double ringValue(double progress) =>
