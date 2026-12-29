@@ -2,6 +2,8 @@ library;
 
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/features/activity/queue/queue_entry_summary.dart';
+import 'package:arr_client/features/activity/queue/queue_labels.dart';
+import 'package:arr_client/src/l10n/generated/app_localizations_en.dart';
 import 'package:arr_client/features/artwork/row_thumbnail.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
@@ -68,6 +70,107 @@ void main() {
     for (final element in written(of).evaluate())
       (element.widget as Text).data ?? '',
   ];
+
+  group('the sentence chosen for every state and status', () {
+    final strings = AppLocalizationsEn();
+
+    for (final (tracked, status, severity, sentence) in [
+      (
+        TrackedState.importBlocked,
+        QueueStatus.completed,
+        QueueSeverity.warning,
+        'Needs a choice from you',
+      ),
+      (
+        TrackedState.failedPending,
+        QueueStatus.downloading,
+        QueueSeverity.error,
+        'Looking for another copy',
+      ),
+      (
+        TrackedState.failed,
+        QueueStatus.downloading,
+        QueueSeverity.error,
+        'That copy did not download',
+      ),
+      (
+        TrackedState.imported,
+        QueueStatus.completed,
+        QueueSeverity.ok,
+        'Ready to watch',
+      ),
+      (
+        TrackedState.downloading,
+        QueueStatus.failed,
+        QueueSeverity.ok,
+        'That copy did not download',
+      ),
+      (
+        TrackedState.unknown,
+        QueueStatus.failed,
+        QueueSeverity.ok,
+        'That copy did not download',
+      ),
+      (
+        TrackedState.downloading,
+        QueueStatus.downloadClientUnavailable,
+        QueueSeverity.ok,
+        'Taking longer than usual',
+      ),
+      (
+        TrackedState.unknown,
+        QueueStatus.downloadClientUnavailable,
+        QueueSeverity.ok,
+        'Taking longer than usual',
+      ),
+      (
+        TrackedState.ignored,
+        QueueStatus.completed,
+        QueueSeverity.ok,
+        'Ignored',
+      ),
+    ]) {
+      test('says "$sentence" for $tracked with $status', () {
+        final item = entry(
+          1,
+          'Subject',
+          trackedState: tracked,
+          status: status,
+          severity: severity,
+          messages: [_log],
+        );
+
+        expect(queueCalmState(strings, item), sentence);
+      });
+    }
+
+    test('never uses an old word or the server text for any combination', () {
+      for (final tracked in TrackedState.values) {
+        for (final status in QueueStatus.values) {
+          for (final severity in QueueSeverity.values) {
+            final item = entry(
+              1,
+              'Subject',
+              trackedState: tracked,
+              status: status,
+              severity: severity,
+              messages: [_log],
+            );
+            final line = queueCalmState(strings, item).toLowerCase();
+            final which = '$tracked $status $severity';
+            for (final word in _forbidden) {
+              expect(line.contains(word), isFalse, reason: '$which: $line');
+            }
+            expect(line, isNotEmpty, reason: which);
+            final attention = queueAttentionLine(strings, item).toLowerCase();
+            for (final word in _forbidden) {
+              expect(attention.contains(word), isFalse, reason: '$which');
+            }
+          }
+        }
+      }
+    });
+  });
 
   group('the one calm sentence of a row', () {
     for (final (label, item, sentence) in [
@@ -321,6 +424,16 @@ void main() {
       await open(tester);
 
       for (final title in ['Stuck', 'Broken']) {
+        final tile = tester.widget<ListTile>(row(title));
+        expect(tile.minTileHeight ?? 48, greaterThanOrEqualTo(48));
+        expect(tile.dense, isNot(isTrue));
+        expect(tile.visualDensity, isNull);
+        expect(tile.onTap, isNotNull);
+        final tap = tester.getSize(
+          find.descendant(of: row(title), matching: find.byType(InkWell)),
+        );
+        expect(tap.height, greaterThanOrEqualTo(48));
+        expect(tap.width, greaterThanOrEqualTo(48));
         final size = tester.getSize(row(title));
         expect(size.height, greaterThanOrEqualTo(48));
         expect(size.width, greaterThanOrEqualTo(48));
