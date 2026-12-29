@@ -280,6 +280,102 @@ void main() {
     await rig.app.stop(tester);
   });
 
+  testWidgets('several trailing dots are one server and inner dots are kept', (
+    tester,
+  ) async {
+    final rig = await _start(
+      tester,
+      saved: [
+        (_sonarr, 'Sonarr', 'http://nas.lan..:8989'),
+        (_lidarr, 'Music', 'http://nas.lan:8686'),
+        (_bazarr, 'Dotted', 'http://a.b:6767'),
+        (_prowlarr, 'Plain', 'http://ab:9696'),
+      ],
+    );
+    await _open(tester, rig, _radarr);
+
+    final labels = [
+      for (final text in tester.widgetList<Text>(
+        find.descendant(of: _chips, matching: find.byType(Text)),
+      ))
+        text.data,
+    ];
+    expect(labels, [
+      'Same server as Sonarr',
+      'Same server as Dotted',
+      'Same server as Plain',
+    ]);
+    await rig.app.stop(tester);
+  });
+
+  testWidgets('the note sits below the buttons and goes with them', (
+    tester,
+  ) async {
+    final rig = await _start(
+      tester,
+      saved: [(_sonarr, 'Sonarr', 'http://nas.lan:8989')],
+    );
+    await _open(tester, rig, _radarr);
+    final note = find.text(
+      'Fills the address only. Add the path yourself if your server uses one.',
+    );
+
+    expect(note, findsOneWidget);
+    expect(
+      tester.getTopLeft(note).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(_chips).dy),
+    );
+    await _type(tester, 'address', 'http://mine.lan:1');
+    expect(note, findsNothing);
+    await _type(tester, 'address', '');
+    expect(note, findsOneWidget);
+    await rig.app.stop(tester);
+  });
+
+  testWidgets('no note in a profile with no saved service', (tester) async {
+    final rig = await _start(tester);
+    await _open(tester, rig, _radarr);
+
+    expect(find.textContaining('Fills the address only'), findsNothing);
+    await rig.app.stop(tester);
+  });
+
+  testWidgets('each button speaks the exact address it fills', (tester) async {
+    final handle = tester.ensureSemantics();
+    final rig = await _start(
+      tester,
+      saved: [
+        (_sonarr, 'Sonarr', 'http://nas.lan:8989'),
+        (_bazarr, 'Subs', 'https://other.lan:6767'),
+      ],
+    );
+    await _open(tester, rig, _radarr);
+
+    final hints = [
+      for (final widget in tester.widgetList<Semantics>(
+        find.ancestor(
+          of: _chips,
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Semantics && widget.properties.hint != null,
+          ),
+        ),
+      ))
+        widget.properties.hint,
+    ];
+    expect(hints, [
+      'Fills http://nas.lan:7878. Add the path yourself if your server uses '
+          'one.',
+      'Fills https://other.lan:7878. Add the path yourself if your server uses '
+          'one.',
+    ]);
+    final data = tester
+        .getSemantics(_chip('Same server as Subs'))
+        .getSemanticsData();
+    expect(data.hint, hints.last);
+    handle.dispose();
+    await rig.app.stop(tester);
+  });
+
   testWidgets(
     'a path of the saved address is not copied and the form says so',
     (tester) async {
