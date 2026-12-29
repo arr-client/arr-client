@@ -259,7 +259,7 @@ void main() {
       (
         'a fallback',
         entry(1, 'Subject', status: QueueStatus.fallback),
-        'Waiting in line',
+        'Waiting for an update',
       ),
       (
         'a state the server did not name',
@@ -535,11 +535,14 @@ void main() {
       expect(find.textContaining('Failed'), findsNothing);
     });
 
-    for (final direction in TextDirection.values) {
-      testWidgets('says the same in $direction at 320 dp and 300% text', (
+    for (final (direction, scale) in [
+      for (final direction in TextDirection.values)
+        for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) (direction, scale),
+    ]) {
+      testWidgets('says the same in $direction at 320 dp and $scale x text', (
         tester,
       ) async {
-        useTextScale(tester, 3);
+        useTextScale(tester, scale);
         useScreen(tester, const Size(320, 3000));
         await tester.pumpWidget(
           MaterialApp(
@@ -579,6 +582,21 @@ void main() {
         expect(find.text('That copy did not download'), findsOneWidget);
         expectTextFits(find.text('Taking longer than usual'));
         expectTextFits(find.text('That copy did not download'));
+        for (final line in [
+          'Taking longer than usual',
+          'That copy did not download',
+        ]) {
+          final text = tester.widget<Text>(find.text(line));
+          expect(text.maxLines, isNull, reason: line);
+          expect(text.overflow, isNull, reason: line);
+          expect(
+            tester
+                .renderObject<RenderParagraph>(find.text(line))
+                .didExceedMaxLines,
+            isFalse,
+            reason: line,
+          );
+        }
         final stuck = tester.getRect(find.text('Taking longer than usual'));
         final icon = tester.getRect(find.byIcon(Icons.warning_amber_outlined));
         expect(

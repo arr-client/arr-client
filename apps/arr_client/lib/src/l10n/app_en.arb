@@ -1696,8 +1696,6 @@
   "@queueGlanceTryingAgain": {"description": "The one line of an Activity row for a download that is failing and will be searched for again."},
   "queueGlanceDidNotDownload": "That copy did not download",
   "@queueGlanceDidNotDownload": {"description": "The one line of an Activity row for a download that failed."},
-  "queueGlanceFallback": "Waiting in line",
-  "@queueGlanceFallback": {"description": "The one line of an Activity row for a download that waits as a fallback."},
   "queueGlanceUnknown": "Waiting for an update",
   "@queueGlanceUnknown": {"description": "The one line of an Activity row for a download whose state the server did not say."},
   "queueGlancePercentSpoken": "{percent} percent",

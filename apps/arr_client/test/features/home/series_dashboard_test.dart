@@ -2,11 +2,13 @@ library;
 
 import 'package:arr_client/features/calendar/calendar_tiles.dart';
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
+import '../../text_fits.dart';
 import '../activity/queue/support.dart' show entry;
 import 'services_strip_test.dart' show location, noon, tapTile, tile;
 import 'support.dart';
@@ -422,6 +424,39 @@ void main() {
     semantics.dispose();
     await home.stop(tester);
   });
+
+  for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
+    testWidgets('keeps the calm sentence of a download card whole at 320 dp '
+        'and $scale x text', (tester) async {
+      final home = await _open(
+        tester,
+        size: const Size(320, 4000),
+        textScale: scale,
+        seed: (home) => home.server('Shows').queue.items = [
+          entry(
+            1,
+            'Waiting.Show',
+            status: QueueStatus.delayed,
+            severity: QueueSeverity.warning,
+            eta: null,
+            messages: ['No files found are eligible for import'],
+          ),
+        ],
+      );
+
+      final line = find.text('Taking longer than usual');
+      expect(line, findsOneWidget);
+      final text = tester.widget<Text>(line);
+      expect(text.maxLines, isNull);
+      expect(text.overflow, isNot(TextOverflow.ellipsis));
+      expect(
+        tester.renderObject<RenderParagraph>(line).didExceedMaxLines,
+        isFalse,
+      );
+      expectTextFits(line);
+      await home.stop(tester);
+    });
+  }
 
   testWidgets('leads to the missing episodes and the queue', (tester) async {
     final home = await _open(

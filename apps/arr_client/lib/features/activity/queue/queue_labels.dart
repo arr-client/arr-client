@@ -157,7 +157,7 @@ String queueCalmState(AppLocalizations strings, QueueItem item) =>
         QueueStatus.warning => strings.queueDownloading,
         QueueStatus.failed => strings.queueGlanceDidNotDownload,
         QueueStatus.downloadClientUnavailable => strings.queueGlanceStuck,
-        QueueStatus.fallback => strings.queueGlanceFallback,
+        QueueStatus.fallback => strings.queueGlanceUnknown,
         QueueStatus.unknown => strings.queueGlanceUnknown,
       },
     };

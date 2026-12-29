@@ -3,6 +3,7 @@ library;
 import 'dart:async';
 
 import 'package:core/core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -390,6 +391,41 @@ void main() {
     );
     await home.stop(tester);
   });
+
+  for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
+    testWidgets('keeps the calm sentence of an attention row whole at 320 dp '
+        'and $scale x text', (tester) async {
+      final home = await _open(
+        tester,
+        size: const Size(320, 4000),
+        textScale: scale,
+        seed: (home) {
+          home.server('Films').queue.items = [
+            entry(
+              1,
+              'Blocked.Movie.2026.1080p',
+              status: QueueStatus.completed,
+              trackedState: TrackedState.importBlocked,
+              severity: QueueSeverity.warning,
+              messages: ['No files found are eligible for import'],
+            ),
+          ];
+        },
+      );
+
+      final line = find.text('Needs a choice from you');
+      expect(line, findsOneWidget);
+      final text = tester.widget<Text>(line);
+      expect(text.maxLines, isNull);
+      expect(text.overflow, isNot(TextOverflow.ellipsis));
+      expect(
+        tester.renderObject<RenderParagraph>(line).didExceedMaxLines,
+        isFalse,
+      );
+      expectTextFits(line);
+      await home.stop(tester);
+    });
+  }
 
   testWidgets('lists the downloads that need attention above the rest', (
     tester,

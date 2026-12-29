@@ -895,7 +895,7 @@ void main() {
     expect(find.text('Taking longer than usual'), findsNWidgets(2));
     expect(find.text('That copy did not download'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Waiting in line'),
+      find.text('Waiting for an update'),
       100,
       scrollable: find
           .descendant(
@@ -904,7 +904,7 @@ void main() {
           )
           .first,
     );
-    expect(find.text('Waiting in line'), findsOneWidget);
+    expect(find.text('Waiting for an update'), findsOneWidget);
     await app.stop(tester);
   });
 
