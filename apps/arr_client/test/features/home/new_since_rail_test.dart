@@ -369,6 +369,51 @@ void main() {
       expect([for (final group in left) group.latest.instanceId], ['b']);
     });
 
+    test('titles with no reference are told apart by service and title', () {
+      final start = _ago(const Duration(hours: 5));
+      ServiceAnswer<ImportedItem> of(String id, List<String> titles) =>
+          ServiceAnswer(
+            instanceId: id,
+            name: id,
+            loading: false,
+            fetchedAt: noon,
+            value: [
+              for (final title in titles)
+                ImportedItem(
+                  title: title,
+                  importedAt: start.add(const Duration(hours: 1)),
+                  quality: const Quality(id: 7, name: 'WEBDL-1080p'),
+                ),
+            ],
+          );
+      final both = [
+        of('a', ['Same']),
+        of('b', ['Same']),
+      ];
+      final recent = recentlyAddedGroups(both, noon);
+      expect(recent, hasLength(2));
+      expect(recent.every((group) => group.target == null), isTrue);
+
+      final left = withoutArrived(
+        recent,
+        arrivedSinceGroups([
+          of('a', ['Same']),
+        ], start),
+      );
+      expect([for (final group in left) group.latest.instanceId], ['b']);
+
+      final twice = [
+        of('a', ['Same', 'Same', 'Other']),
+      ];
+      final rest = withoutArrived(
+        recentlyAddedGroups(twice, noon),
+        arrivedSinceGroups([
+          of('a', ['Same', 'Same']),
+        ], start),
+      );
+      expect([for (final group in rest) group.title], ['Other']);
+    });
+
     test('at most twenty titles come back', () {
       final start = _ago(const Duration(hours: 5));
       final groups = arrivedSinceGroups(
@@ -1400,12 +1445,15 @@ void main() {
         tester,
         size: const Size(320, 3600),
         trueBlack: black,
-        marker: _ago(const Duration(days: 3)),
-        arrive: (home) => _arrive(home, {
-          'A Very Long Title That Must Wrap Over All Of Its Lines':
-              const Duration(hours: 1),
-          'Short': const Duration(hours: 2),
-        }),
+        marker: _ago(const Duration(hours: 18)),
+        arrive: (home) {
+          _arrive(home, {
+            'A Very Long Title That Must Wrap Over All Of Its Lines':
+                const Duration(hours: 1),
+            'Short': const Duration(hours: 2),
+          });
+          home.server('Films').importCoverage = ImportCoverage.capped;
+        },
       );
 
       for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
@@ -1423,12 +1471,10 @@ void main() {
             heading.evaluate().single.renderObject! as RenderParagraph;
         expect(
           tester.getSemantics(heading).label,
-          'New since Monday, 2 titles',
+          'New since yesterday evening, at least 2 titles',
           reason: '$scale',
         );
-        if (scale <= 1.25) {
-          expect(headingLines.didExceedMaxLines, isFalse, reason: '$scale');
-        }
+        expect(headingLines.didExceedMaxLines, isFalse, reason: '$scale');
         final title = find.descendant(
           of: _card('Short'),
           matching: find.text('Short'),

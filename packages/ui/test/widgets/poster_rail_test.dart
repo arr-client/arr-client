@@ -601,6 +601,31 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('the heading keeps three lines unless more are asked for', (
+    tester,
+  ) async {
+    useScreenSize(tester, narrowWidth);
+    Widget rail({int? lines}) => PosterRail(
+      title: 'A heading that is long enough to need many lines of the page',
+      itemCount: 1,
+      titleLines: lines ?? 3,
+      itemBuilder: (context, index, width) => PosterCard(
+        kind: MediaKind.movie,
+        images: const [],
+        artwork: null,
+        title: 'Film',
+        width: width,
+      ),
+    );
+    int linesOf() => tester
+        .renderObject<RenderParagraph>(find.textContaining('A heading that'))
+        .maxLines!;
+    await tester.pumpWidget(_page(rail()));
+    expect(linesOf(), 3);
+    await tester.pumpWidget(_page(rail(lines: 9)));
+    expect(linesOf(), 9);
+  });
+
   testWidgets('the default leaves the list height unchanged', (tester) async {
     useScreenSize(tester, narrowWidth);
     await tester.pumpWidget(_page(extras()));

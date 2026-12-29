@@ -19,6 +19,8 @@ const newSinceDwell = Duration(seconds: 10);
 
 const newSinceEveningHour = 17;
 
+const newSinceHeadingLines = 24;
+
 DateTime? newSinceStart(DateTime? marker, DateTime now) {
   if (marker == null) return null;
   if (now.difference(marker) < newSinceMinGap) return null;

@@ -67,6 +67,7 @@ class NewSinceRail extends ConsumerWidget {
         spokenTitle: atLeast
             ? strings.homeNewSinceSpokenMore(when)
             : strings.homeNewSinceSpoken(when),
+        titleLines: newSinceHeadingLines,
         itemCount: count,
         withReason: true,
         extraReasonLines: 1,
@@ -184,7 +185,7 @@ class _NewSinceWatcherState extends ConsumerState<NewSinceWatcher>
   }
 
   void _settle() {
-    if (!_dwelled || !_visible) return;
+    if (!_dwelled) return;
     final added = ref.read(recentlyAddedProvider);
     unawaited(
       ref
