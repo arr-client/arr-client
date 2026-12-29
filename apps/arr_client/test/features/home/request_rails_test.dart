@@ -123,8 +123,16 @@ void _seed(TabSeerr seerr) {
       status: RequestStatus.pending,
       created: _day(2),
     ),
+    askedFor(
+      21,
+      tmdb: 22,
+      status: RequestStatus.approved,
+      availability: Availability.blocklisted,
+      created: _day(8),
+    ),
   ];
   seerr.knownTitles
+    ..[_ref(22)] = entry(22, 'Blocked Film')
     ..[_ref(11)] = entry(11, 'Ready Old', poster: 'old', year: 2020)
     ..[_ref(12, _series)] = entry(
       12,
@@ -277,6 +285,7 @@ void main() {
       'Declined Film',
       'Failed Film',
       'Removed Film',
+      'Blocked Film',
       'Someone Elses',
     ]) {
       expect(find.text(name, skipOffstage: false), findsNothing, reason: name);
@@ -382,13 +391,37 @@ void main() {
         _seed(seerr);
         seerr.everyRequest = [
           for (final request in seerr.everyRequest)
-            if (const {5, 8, 9}.contains(request.id)) request,
+            if (const {5, 8, 9, 21}.contains(request.id)) request,
         ];
       },
     );
 
     expect(_anyRail(), findsNothing);
     expect(find.text(_pointer), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('a pending request whose title is already available stays '
+      'under Waiting for approval', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (seerr) {
+        _seed(seerr);
+        seerr.everyRequest = [
+          askedFor(
+            30,
+            tmdb: 31,
+            status: RequestStatus.pending,
+            availability: Availability.available,
+            created: _day(3),
+          ),
+        ];
+        seerr.knownTitles[_ref(31)] = entry(31, 'Pending Though Here');
+      },
+    );
+
+    expect(_names(tester, _waiting), ['Pending Though Here']);
+    expect(_rail(_ready), findsNothing);
     await home.stop(tester);
   });
 
@@ -896,8 +929,13 @@ void main() {
           MediaQuery.textScalerOf(tester.element(find.text(_ready))).scale(10),
           10 * scale,
         );
-        for (final title in [_ready, _coming]) {
-          final heading = find.text(title, skipOffstage: false);
+        for (final title in [_ready, _coming, _waiting]) {
+          final heading = find
+              .descendant(
+                of: _rail(title),
+                matching: find.text(title, skipOffstage: false),
+              )
+              .first;
           expect(heading, findsOneWidget);
           expectTextFits(heading);
           final paragraph =
