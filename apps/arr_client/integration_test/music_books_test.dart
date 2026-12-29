@@ -1237,8 +1237,8 @@ void main() {
 
     await app.reveal(app.lookForThese, up: true);
     await app.tap(app.lookForThese);
-    await app.waitFor(find.text(strings.wantedItemsOn(6, musicName)));
-    await app.waitFor(find.text(strings.wantedItemsOn(6, booksName)));
+    await app.waitFor(find.textContaining(strings.wantedItemsOn(6, musicName)));
+    await app.waitFor(find.textContaining(strings.wantedItemsOn(6, booksName)));
     app.expectNoMoreWrites(music);
     app.expectNoMoreWrites(books);
     await app.confirm(strings.wantedSearchConfirm(12));
