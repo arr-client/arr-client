@@ -28,6 +28,7 @@ const _descriptor = ModuleDescriptor(
   authKinds: [AuthKind.apiKey],
   apiKeyHeader: ApiKeyHeader('X-Api-Key'),
   defaultPort: 8989,
+  apiKeyPlace: ApiKeyPlace.settingsGeneralSecurity,
   minimumVersion: '4.0',
   testedVersion: '4.0.20.3014',
 );

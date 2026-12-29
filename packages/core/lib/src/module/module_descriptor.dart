@@ -5,6 +5,8 @@ import 'api_key_header.dart';
 import 'auth_note.dart';
 import 'module_category.dart';
 
+enum ApiKeyPlace { settingsGeneralSecurity, settingsGeneral }
+
 final class ModuleDescriptor {
   const ModuleDescriptor({
     required this.displayName,
@@ -17,8 +19,11 @@ final class ModuleDescriptor {
     this.accent,
     this.minimumForVersion,
     this.apiKeyHeader,
+    this.apiKeyPlace,
     this.authNotes = const [],
   });
+
+  final ApiKeyPlace? apiKeyPlace;
 
   final String displayName;
 

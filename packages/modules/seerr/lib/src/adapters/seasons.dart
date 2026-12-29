@@ -12,10 +12,13 @@ final class SeasonChoice {
     required this.availability,
     required this.requested,
     this.episodeCount,
+    this.airDate,
     this.inAll = true,
   });
 
   final int number;
+
+  final DateTime? airDate;
 
   final int? episodeCount;
 
@@ -115,6 +118,15 @@ final class SeerrSeasonAdapter {
     ),
   );
 
+  static DateTime? _airDate(Object? value) {
+    if (value is! String || value.length < 10) return null;
+    final day = value.substring(0, 10);
+    final parsed = DateTime.tryParse(day);
+    return parsed != null && parsed.toIso8601String().startsWith(day)
+        ? parsed
+        : null;
+  }
+
   static String? _text(Object? value) => switch (value) {
     final String text when text.trim().isNotEmpty => text.trim(),
     _ => null,
@@ -157,6 +169,7 @@ final class SeerrSeasonAdapter {
                 final int count => count,
                 _ => null,
               },
+              airDate: _airDate(season['airDate']),
               availability: states[number] ?? Availability.unknown,
               requested: requested.contains(number),
               inAll: number > 0 || specialsInAll,

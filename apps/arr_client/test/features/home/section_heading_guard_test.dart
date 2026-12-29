@@ -140,10 +140,6 @@ const _headerExceptions = <String, HeaderException>{
     headers: 2,
     why: _seerrOwn,
   ),
-  'packages/modules/seerr/lib/src/screens/request_screen.dart': (
-    headers: 1,
-    why: _seerrOwn,
-  ),
   'packages/modules/seerr/lib/src/screens/season_screen.dart': (
     headers: 1,
     why: _seerrOwn,
