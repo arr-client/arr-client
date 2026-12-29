@@ -194,7 +194,17 @@ final _networkImages = find.byWidgetPredicate(
 );
 
 class _Run {
-  _Run(this.app, this.seerr, this.router, this.spy, this.filmsId, this.module);
+  _Run(
+    this.app,
+    this.seerr,
+    this.router,
+    this.spy,
+    this.filmsId,
+    this.module,
+    this.seerrId,
+  );
+
+  final String seerrId;
 
   final FakeModule module;
   final TestApp app;
@@ -225,7 +235,7 @@ Future<_Run> _start(
   final seerrModule = _SeerrModule(fake);
   final app = await TestApp.start(tester, modules: [films, seerrModule]);
   final filmsId = await app.add(films, 'Films');
-  if (withSeerr) await app.add(seerrModule, 'Seerr');
+  final seerrId = withSeerr ? await app.add(seerrModule, 'Seerr') : '';
   if (!artwork) {
     await app.services.preferences.setLoadThirdPartyArtwork(false);
   }
@@ -261,7 +271,7 @@ Future<_Run> _start(
   );
   await settle(tester);
   await _step(tester);
-  return _Run(app, fake, router, spy, filmsId, seerrModule);
+  return _Run(app, fake, router, spy, filmsId, seerrModule, seerrId);
 }
 
 Future<void> _stop(WidgetTester tester, _Run run) async {
@@ -1288,6 +1298,138 @@ void main() {
       await _stop(tester, run);
     });
 
+    testWidgets('with no saved country and no device region it asks for one', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localeTestValue = const Locale('en');
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(),
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+
+      expect(find.text('Where to watch'), findsOneWidget);
+      expect(find.text(_attribution), findsOneWidget);
+      expect(
+        find.text('Choose a country to see where this title is listed.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Country:'), findsNothing);
+      expect(find.text('Netflix'), findsNothing);
+      expect(find.text('Change country'), findsOneWidget);
+      await _stop(tester, run);
+    });
+
+    testWidgets('a device region the title is not listed in says so', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localeTestValue = const Locale('en', 'DE');
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(),
+      );
+
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+
+      expect(find.text('No streaming listing for DE'), findsOneWidget);
+      expect(
+        find.text('Choose a country to see where this title is listed.'),
+        findsNothing,
+      );
+      expect(find.text('Netflix'), findsNothing);
+      await _stop(tester, run);
+    });
+
+    testWidgets('an old read carries the stamp of when it was read', (
+      tester,
+    ) async {
+      final base = DateTime(2026, 12, 26, 12);
+      var calls = 0;
+      final gate = Completer<void>();
+      final run = await _start(
+        tester,
+        clock: () => base.add(Duration(minutes: calls++ == 0 ? 0 : 20)),
+        setUp: (seerr) => seerr.answers[603] = _watchRead(),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+      await _open(
+        tester,
+        run,
+        MediaKind.movie,
+        5,
+        tmdb: 603,
+        slots: 'watchProviders,castAndTrailer',
+      );
+      expect(find.textContaining('Read at'), findsNothing);
+
+      run.cast.castGate = gate;
+      await tester.tap(find.byIcon(Icons.refresh));
+      await _step(tester);
+      calls = 0;
+      gate.complete();
+      await _step(tester);
+
+      expect(find.text('Netflix'), findsOneWidget);
+      expect(find.textContaining('Read at'), findsOneWidget);
+      await _stop(tester, run);
+    });
+
+    testWidgets('a failed read keeps the strip and says when it was read', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+      expect(find.textContaining('Read at'), findsNothing);
+
+      run.cast.answers[603] = const Err(ServerError(statusCode: 500));
+      await run.app.add(run.module, 'Second Seerr');
+      await _step(tester);
+      await _step(tester);
+
+      expect(find.text('Netflix'), findsOneWidget);
+      expect(find.textContaining('Read at'), findsOneWidget);
+      await _stop(tester, run);
+    });
+
+    testWidgets('a strip whose Seerr has gone is hidden, not drawn', (
+      tester,
+    ) async {
+      final run = await _start(
+        tester,
+        setUp: (seerr) => seerr.answers[603] = _watchRead(),
+      );
+      await run.app.services.preferences.saveWatchRegion(
+        await run.app.activeProfile,
+        'AU',
+      );
+      await _open(tester, run, MediaKind.movie, 5, tmdb: 603, slots: strip);
+      expect(find.text('Netflix'), findsOneWidget);
+
+      run.cast.answers[603] = const Err(ServerError(statusCode: 500));
+      await run.app.add(run.module, 'Second Seerr');
+      await run.app.services.profiles.deleteInstance(run.seerrId);
+      await _step(tester);
+      await _step(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Netflix'), findsNothing);
+      expect(find.text('Where to watch'), findsNothing);
+      await _stop(tester, run);
+    });
+
     testWidgets('shows nothing without Seerr and asks nothing', (tester) async {
       final run = await _start(
         tester,
@@ -1594,11 +1736,17 @@ void main() {
       (ThemeMode.dark, false, 'dark'),
       (ThemeMode.dark, true, 'true black'),
     ]) {
-      for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) {
-        testWidgets('the strip fits 320 dp at ${scale * 100}% text in $label', (
-          tester,
-        ) async {
+      for (final (chosen, scale) in [
+        for (final scale in [1.0, 1.5, 2.0, 2.5, 3.0]) (true, scale),
+        for (final scale in [1.0, 2.0, 3.0]) (false, scale),
+      ]) {
+        testWidgets('the strip fits 320 dp at ${scale * 100}% text in $label'
+            '${chosen ? '' : ' while asking for a country'}', (tester) async {
           final semantics = tester.ensureSemantics();
+          if (!chosen) {
+            tester.platformDispatcher.localeTestValue = const Locale('en');
+            addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+          }
           final run = await _start(
             tester,
             scale: scale,
@@ -1611,10 +1759,12 @@ void main() {
               watch: _longRegions,
             ),
           );
-          await run.app.services.preferences.saveWatchRegion(
-            await run.app.activeProfile,
-            'AU',
-          );
+          if (chosen) {
+            await run.app.services.preferences.saveWatchRegion(
+              await run.app.activeProfile,
+              'AU',
+            );
+          }
           await _open(
             tester,
             run,
@@ -1625,13 +1775,23 @@ void main() {
           );
 
           expect(tester.takeException(), isNull);
+          expect(find.text(_attribution), findsOneWidget);
+          expect(
+            find.text('Choose a country to see where this title is listed.'),
+            chosen ? findsNothing : findsOneWidget,
+          );
           for (final text in [
             find.text('Where to watch'),
-            find.text('Stream'),
-            find.text('Buy'),
+            find.text(_attribution),
+            if (!chosen)
+              find.text('Choose a country to see where this title is listed.'),
+            if (chosen) ...[
+              find.text('Stream'),
+              find.text('Buy'),
+              find.textContaining('Country'),
+              find.textContaining('A streaming service'),
+            ],
             find.text('Change country'),
-            find.textContaining('Country'),
-            find.textContaining('A streaming service'),
           ]) {
             expectTextFits(text);
             for (final element in text.evaluate()) {
@@ -1653,6 +1813,10 @@ void main() {
     }
   });
 }
+
+const _attribution =
+    'Listed by country. Data from TMDB via Seerr (JustWatch). '
+    'Not checked against your subscriptions.';
 
 WatchProvider _provider(int id, String name) => WatchProvider(
   id: id,

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,10 +29,24 @@ const _long =
 
 Map<String, Object?> _movie({String? overview = _synopsis}) => {
   ...fixture('movie_1')! as Map<String, Object?>,
+  'movieFile': {
+    ...((fixture('movie_1')! as Map<String, Object?>)['movieFile']!
+        as Map<String, Object?>),
+    'qualityCutoffNotMet': true,
+  },
   'title': 'The Long Voyage Home',
   'overview': overview,
   'path': '/media/movies/voyage',
+  'collection': {'title': 'Voyage Collection', 'tmdbId': 10194},
+  'lastSearchTime': DateTime.now()
+      .subtract(const Duration(hours: 3))
+      .toUtc()
+      .toIso8601String(),
 };
+
+final _collection = jsonDecode(
+  File('test/fixtures/versions/7.0.3.10918/collection.json').readAsStringSync(),
+);
 
 const _credits = [
   {'personName': 'Ada Actor', 'type': 'cast', 'character': 'The Captain'},
@@ -38,7 +55,8 @@ const _credits = [
 
 FakeRadarr _server({String? overview = _synopsis}) => FakeRadarr()
   ..answers['api/v3/movie/1'] = jsonAnswer(_movie(overview: overview))
-  ..answers['api/v3/credit'] = jsonAnswer(_credits);
+  ..answers['api/v3/credit'] = jsonAnswer(_credits)
+  ..answers['api/v3/collection'] = jsonAnswer(_collection);
 
 Widget _marker(BuildContext context, DetailSlot slot) => SizedBox(
   height: 48,
@@ -92,6 +110,9 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
+Finder _named(String name) =>
+    name == 'Last searched' ? find.textContaining(name) : find.text(name);
+
 double _top(WidgetTester tester, Finder finder) =>
     tester.getTopLeft(finder.first).dy;
 
@@ -124,6 +145,8 @@ void main() {
     'Ada Actor',
     'Crew',
     'slot:moreLikeThis',
+    'Collection',
+    'Last searched',
     'Previous movie',
     'slot:downloadProgress',
     'slot:requestedInSeerr',
@@ -141,9 +164,9 @@ void main() {
 
       final upper = above == '<actions>'
           ? tester.getRect(find.byType(MovieActions)).bottom
-          : _top(tester, find.text(above));
-      expect(upper, lessThanOrEqualTo(_top(tester, find.text(below))));
-      expect(find.text(below), findsOneWidget);
+          : _top(tester, _named(above));
+      expect(upper, lessThanOrEqualTo(_top(tester, _named(below))));
+      expect(_named(below), findsOneWidget);
     });
   }
 

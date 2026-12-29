@@ -71,11 +71,18 @@ String? deviceRegionOf(BuildContext context) {
 }
 
 class WhereToWatch extends ConsumerWidget {
-  const WhereToWatch({required this.source, required this.regions, super.key});
+  const WhereToWatch({
+    required this.source,
+    required this.regions,
+    this.readAt,
+    super.key,
+  });
 
   final WatchHost source;
 
   final List<WatchRegion> regions;
+
+  final DateTime? readAt;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,6 +125,7 @@ class WhereToWatch extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(strings.watchSource, style: theme.textTheme.bodySmall),
+        if (readAt case final stamp?) ReadStamp(readAt: stamp),
         if (shown != null) ...[
           const SizedBox(height: 8),
           Text(strings.watchCountry(shown.code)),

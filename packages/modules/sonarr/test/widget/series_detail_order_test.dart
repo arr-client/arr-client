@@ -33,15 +33,31 @@ Future<Screens> _open(
 }) async {
   useScreenSize(tester, width, 6000);
   final screens = Screens();
-  byId(screens.server.series, 1)['overview'] = overview;
-  byId(screens.server.series, 1)['alternateTitles'] = [
+  final ordered = [...screens.server.series]
+    ..sort((a, b) {
+      final byTitle = '${a['sortTitle']}'.toLowerCase().compareTo(
+        '${b['sortTitle']}'.toLowerCase(),
+      );
+      return byTitle != 0
+          ? byTitle
+          : (a['id']! as int).compareTo(b['id']! as int);
+    });
+  final id = ordered[1]['id']! as int;
+  final shown = byId(screens.server.series, id);
+  shown['overview'] = overview;
+  shown['alternateTitles'] = [
     {'title': 'Other Name', 'seasonNumber': -1},
   ];
+  shown['nextAiring'] = DateTime.now()
+      .add(const Duration(days: 3))
+      .toUtc()
+      .toIso8601String();
   if (theme != null) screens.theme = theme;
   if (slots) screens.slotWidget = _marker;
+  await screens.harness.library.list();
   await screens.open(
     tester,
-    screens.harness.library.detailRoute(seriesRef(1)),
+    screens.harness.library.detailRoute(seriesRef(id)),
     textScale: textScale,
   );
   return screens;
@@ -76,8 +92,11 @@ void main() {
     'slot:watchProviders',
     'slot:castAndTrailer',
     'slot:moreLikeThis',
+    'Previous series',
+    'Next series',
     'slot:downloadProgress',
     'slot:requestedInSeerr',
+    'Next airing: in 3 days',
     'slot:subtitles',
     'Seasons',
     'Season 1',

@@ -92,6 +92,9 @@ class CastAndTrailerSlot extends ConsumerWidget {
     final id = state.discoveryId;
     if (read == null || id == null) return const SizedBox.shrink();
     final holder = scope.instance(id)?.context;
+    final stamp = state.reading
+        ? null
+        : state.staleSince(ref.read(clockProvider)());
     if (part == CastAndTrailerPart.watchProviders) {
       if (holder == null) return const SizedBox.shrink();
       return Padding(
@@ -101,6 +104,7 @@ class CastAndTrailerSlot extends ConsumerWidget {
           region: holder.watchRegion,
           artwork: holder.artwork,
           regions: read.watch,
+          readAt: stamp,
         ),
       );
     }
@@ -110,9 +114,6 @@ class CastAndTrailerSlot extends ConsumerWidget {
     final trailer = safeTrailer(read.trailer);
     if (cast.isEmpty && trailer == null) return const SizedBox.shrink();
     final artwork = holder?.artwork;
-    final stamp = state.reading
-        ? null
-        : state.staleSince(ref.read(clockProvider)());
     final strings = AppLocalizations.of(context);
     final name = serverText(title);
     return Padding(

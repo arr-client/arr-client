@@ -57,7 +57,9 @@ Widget whereToWatch({
   required WatchRegionScope? region,
   required ArtworkLoader artwork,
   required List<WatchRegion> regions,
+  DateTime? readAt,
 }) => WhereToWatch(
   source: _WatchHost(instanceId, region, artwork),
   regions: regions,
+  readAt: readAt,
 );
