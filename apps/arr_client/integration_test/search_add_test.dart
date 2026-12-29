@@ -203,7 +203,7 @@ void main() {
     await app.back();
 
     await app.openResult(two);
-    await app.openSheet(two);
+    await app.openSheet(two, remembered: true);
     await app.choose(strings.addRootFolder, '/fake/movies-two');
     await app.choose(strings.addQualityProfile, 'Ultra');
     await app.choose(strings.addMonitor, radarrWords.monitorMovieAndCollection);
@@ -237,7 +237,7 @@ void main() {
     }
 
     await app.openResult(three);
-    await app.openSheet(three);
+    await app.openSheet(three, remembered: true);
     expectLast();
     expected = changed(three);
     await app.send(films, 'Films', three, expected);
@@ -245,7 +245,7 @@ void main() {
     await app.restart();
     await app.search('maple');
     await app.openResult(four);
-    await app.openSheet(four);
+    await app.openSheet(four, remembered: true);
     expectLast();
     await app.choose(strings.addMonitor, radarrWords.monitorNone);
     await app.choose(strings.addMinimumAvailability, strings.addAnnounced);
@@ -301,7 +301,7 @@ void main() {
     await app.back();
 
     await app.openResult(two);
-    await app.openSheet(two);
+    await app.openSheet(two, remembered: true);
     await app.choose(strings.addRootFolder, '/fake/series-two');
     await app.choose(strings.addQualityProfile, 'Ultra');
     await app.choose(strings.addMonitor, sonarrWords.monitorFirstSeason);
@@ -338,7 +338,7 @@ void main() {
     }
 
     await app.openResult(three);
-    await app.openSheet(three);
+    await app.openSheet(three, remembered: true);
     expectLast();
     expected = changed(three);
     await app.send(shows, 'Shows', three, expected);
@@ -346,7 +346,7 @@ void main() {
     await app.restart();
     await app.search('cedar');
     await app.openResult(four);
-    await app.openSheet(four);
+    await app.openSheet(four, remembered: true);
     expectLast();
     await app.choose(strings.addMonitor, sonarrWords.monitorNone);
     await app.choose(strings.addSeriesType, strings.addSeriesTypeDaily);
@@ -678,8 +678,8 @@ extension on AppHarness {
   Finder sheetButton(String label) =>
       find.descendant(of: find.byType(BottomSheet), matching: button(label));
 
-  Future<void> openSheet(FakeEntry entry) async {
-    if (button(strings.addItem).evaluate().isNotEmpty) {
+  Future<void> openSheet(FakeEntry entry, {bool remembered = false}) async {
+    if (!remembered && button(strings.addItem).evaluate().isNotEmpty) {
       await tap(button(strings.addItem));
     } else {
       await tap(button(strings.addChange));
