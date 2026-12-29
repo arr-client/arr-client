@@ -72,10 +72,6 @@ const _headerExceptions = <String, HeaderException>{
     headers: 1,
     why: _screenOwn,
   ),
-  'apps/arr_client/lib/features/wanted/wanted_view.dart': (
-    headers: 1,
-    why: _screenOwn,
-  ),
   'packages/modules/bazarr/lib/src/screens/subtitle_series_screen.dart': (
     headers: 1,
     why: _screenOwn,

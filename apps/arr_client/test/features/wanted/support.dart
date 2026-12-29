@@ -4,10 +4,12 @@ import 'dart:async';
 
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/providers.dart';
+import 'package:arr_client/features/wanted/wanted_layout.dart';
 import 'package:arr_client/features/wanted/wanted_screen.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -193,6 +195,15 @@ class _WantedModule extends FakeModule {
   }
 }
 
+class _FixedLayout extends WantedLayoutController {
+  _FixedLayout(this.layout);
+
+  final WantedLayout layout;
+
+  @override
+  WantedLayout build() => layout;
+}
+
 class WantedHarness {
   WantedHarness._(this.app, this._module, this.ids);
 
@@ -355,6 +366,10 @@ class WantedHarness {
     bool settle = true,
     bool trueBlack = false,
     DisplayPreferences display = const DisplayPreferences(),
+    WantedLayout layout = WantedLayout.list,
+    Locale? locale,
+    TextDirection? direction,
+    List<Override> overrides = const [],
   }) async {
     final router = GoRouter(
       routes: [
@@ -370,19 +385,27 @@ class WantedHarness {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appServicesProvider.overrideWithValue(app.services)],
+        overrides: [
+          appServicesProvider.overrideWithValue(app.services),
+          wantedLayoutProvider.overrideWith(() => _FixedLayout(layout)),
+          ...overrides,
+        ],
         retry: (_, _) => null,
         child: MaterialApp.router(
+          locale: locale,
           theme: ArrTheme.light(),
           darkTheme: ArrTheme.dark(trueBlack: trueBlack),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => DisplayFormatsScope(
-            preferences: display,
-            child: MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.linear(textScale)),
-              child: child!,
+          builder: (context, child) => Directionality(
+            textDirection: direction ?? Directionality.of(context),
+            child: DisplayFormatsScope(
+              preferences: display,
+              child: MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(textScale)),
+                child: child!,
+              ),
             ),
           ),
           routerConfig: router,
@@ -397,6 +420,32 @@ class WantedHarness {
   }
 
   Future<void> stop(WidgetTester tester) => app.stop(tester);
+}
+
+Future<void> openOptions(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('More options'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> startSelecting(WidgetTester tester) async {
+  await openOptions(tester);
+  await tester.tap(find.text('Select'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> expectInOptions(
+  WidgetTester tester,
+  Finder finder,
+  Matcher matcher,
+) async {
+  await openOptions(tester);
+  expect(finder, matcher);
+  await closeOptions(tester);
+}
+
+Future<void> closeOptions(WidgetTester tester) async {
+  await tester.tapAt(const Offset(1, 1));
+  await tester.pumpAndSettle();
 }
 
 Future<void> step(WidgetTester tester) async {

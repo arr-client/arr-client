@@ -111,6 +111,20 @@ extension Flows on AppHarness {
     find.ancestor(of: find.textContaining(label), matching: find.byType(Tab)),
   );
 
+  Future<void> showWantedAsList() async {
+    await tap(find.byTooltip(strings.wantedMoreOptions));
+    await tap(find.text(strings.wantedLayoutList));
+  }
+
+  Future<void> startSelectingWanted() async {
+    await reveal(find.byTooltip(strings.wantedMoreOptions), up: true);
+    await tap(find.byTooltip(strings.wantedMoreOptions));
+    await tap(find.text(strings.wantedSelect));
+  }
+
+  Finder get lookForThese =>
+      find.widgetWithText(FilledButton, strings.wantedSearchAll);
+
   Future<void> reveal(Finder finder, {bool up = false}) async {
     final vertical = find
         .byElementPredicate(

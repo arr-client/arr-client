@@ -11,7 +11,7 @@ import 'support.dart';
 
 Finder _searchButton(String title) => find.byTooltip('Search for $title');
 
-Finder get _searchAll => find.text('Search all');
+Finder get _searchAll => find.text('Look for these');
 
 void main() {
   testWidgets('lists each service apart, in its server order', (tester) async {
@@ -31,7 +31,8 @@ void main() {
     expect(order, [...order]..sort());
     expect(find.text('S01E03 · Pilot'), findsOneWidget);
     expect(find.textContaining(RegExp(r'[345] Mar')), findsOneWidget);
-    expect(find.text('Missing'), findsNWidgets(3));
+    expect(find.text('Not here yet'), findsOneWidget);
+    expect(find.text('Missing'), findsNWidgets(2));
     await wanted.stop(tester);
   });
 
@@ -43,7 +44,7 @@ void main() {
     await wanted.pump(tester);
     expect(find.text('Nothing is missing.'), findsOneWidget);
 
-    await tester.tap(find.text('Cutoff unmet'));
+    await tester.tap(find.text('Could look better'));
     await tester.pumpAndSettle();
     expect(find.text('Film 5'), findsOneWidget);
     await wanted.stop(tester);
@@ -72,7 +73,7 @@ void main() {
       ],
     ];
     await wanted.pump(tester);
-    await tester.tap(find.text('Cutoff unmet'));
+    await tester.tap(find.text('Could look better'));
     await tester.pumpAndSettle();
 
     expect(find.text('Quality SDTV, cutoff Bluray-1080p'), findsOneWidget);
@@ -280,14 +281,16 @@ void main() {
     ];
     await wanted.pump(tester);
 
-    await tester.tap(find.text('Select'));
-    await tester.pump();
-    expect(_searchAll, findsNothing);
+    await startSelecting(tester);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
     await tester.tap(find.text('Film 2'));
     await tester.tap(find.text('The Show'));
     await tester.pump();
     expect(find.text('2 selected'), findsOneWidget);
-    await tester.tap(find.text('Search selected'));
+    await tester.tap(find.text('Look for these'));
     await tester.pumpAndSettle();
     expect(find.text('Search for 2 items?'), findsOneWidget);
     expect(wanted.server('Films').searches, isEmpty);
@@ -324,13 +327,12 @@ void main() {
         [for (var id = 1; id <= 11; id++) wanted.movie('Films', id)],
       ];
     await wanted.pump(tester);
-    await tester.tap(find.text('Select'));
-    await tester.pump();
+    await startSelecting(tester);
     for (var id = 1; id <= 11; id++) {
       await tester.tap(find.text('Film $id'));
       await tester.pump();
     }
-    await tester.tap(find.text('Search selected'));
+    await tester.tap(find.text('Look for these'));
     await tester.pumpAndSettle();
     expect(find.text('Search for 11 items?'), findsOneWidget);
     expect(find.text('11 items on Films'), findsOneWidget);
@@ -339,7 +341,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(server.searches, isEmpty);
 
-    await tester.tap(find.text('Search selected'));
+    await tester.tap(find.text('Look for these'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Search for 11 items'));
     await tester.pumpAndSettle();
@@ -361,7 +363,10 @@ void main() {
 
     await tester.tap(_searchAll);
     await tester.pumpAndSettle();
-    expect(find.text('Search all missing?'), findsOneWidget);
+    expect(
+      find.text('Look for everything that is not here yet?'),
+      findsOneWidget,
+    );
     expect(find.text('3 items on Films'), findsOneWidget);
     expect(find.textContaining('1 not released yet.'), findsOneWidget);
     expect(find.textContaining('1 already downloading.'), findsOneWidget);
@@ -462,7 +467,9 @@ void main() {
 
     expect(find.text('Film 1'), findsOneWidget);
     expect(_searchAll, findsNothing);
+    await openOptions(tester);
     expect(find.text('Select'), findsNothing);
+    expect(find.text('Show as posters'), findsOneWidget);
     expect(_searchButton('Film 1'), findsNothing);
     await wanted.stop(tester);
   });
@@ -485,11 +492,13 @@ void main() {
     ];
     await wanted.pump(tester, textScale: 2);
     expect(tester.takeException(), isNull);
-    expect(find.bySemanticsLabel('Search all items of Films'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Look for everything on this list'),
+      findsOneWidget,
+    );
     await expectAccessibleThroughout(tester);
 
-    await tester.tap(find.text('Select'));
-    await tester.pumpAndSettle();
+    await startSelecting(tester);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -497,7 +506,7 @@ void main() {
     await tester.tap(_searchAll.first);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('3 items on Films'), findsOneWidget);
+    expect(find.text('3 items on Films\n1 item on Shows'), findsOneWidget);
     expect(
       find.textContaining(
         RegExp(r'^1 not released yet\.\n1 already downloading\.\n\n'),
@@ -521,12 +530,11 @@ void main() {
       [wanted.episode('Shows', 3)],
     ];
     await wanted.pump(tester);
-    await tester.tap(find.text('Select'));
-    await tester.pump();
+    await startSelecting(tester);
     await tester.tap(find.text('Film 1'));
     await tester.tap(find.text('The Show'));
     await tester.pump();
-    await tester.tap(find.text('Search selected'));
+    await tester.tap(find.text('Look for these'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Search for 2 items'));
     await tester.pumpAndSettle();
@@ -553,20 +561,19 @@ void main() {
         [wanted.movie('Films', 2, state: ItemState.downloaded)],
       ];
     await wanted.pump(tester);
-    await tester.tap(find.text('Select'));
-    await tester.pump();
+    await startSelecting(tester);
     await tester.tap(find.text('Film 1'));
     await tester.pump();
 
-    await tester.tap(find.text('Cutoff unmet'));
+    await tester.tap(find.text('Could look better'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Select'));
-    await tester.pump();
+    await startSelecting(tester);
+    expect(find.text('0 selected'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Select'), findsOneWidget);
+    expect(find.text('0 selected'), findsNothing);
 
-    await tester.tap(find.text('Missing'));
+    await tester.tap(find.text('Not here yet'));
     await tester.pumpAndSettle();
     expect(find.text('1 selected'), findsOneWidget);
     await tester.binding.handlePopRoute();
@@ -588,9 +595,8 @@ void main() {
       await open(tester, 'More');
       await tester.tap(find.text('Wanted'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Select'));
-      await tester.pump();
-      await tester.tap(find.text('Film 1'));
+      await startSelecting(tester);
+      await tester.tap(find.text('Film 1').first);
       await tester.pump();
       expect(find.text('1 selected'), findsOneWidget);
       expect(told.last, isTrue);
@@ -601,10 +607,10 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('1 selected'), findsNothing);
-      expect(find.text('Select'), findsOneWidget);
+      expect(find.byTooltip('More options'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Select'), findsNothing);
+      expect(find.byTooltip('More options'), findsNothing);
       await wanted.stop(tester);
     });
   }

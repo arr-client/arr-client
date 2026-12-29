@@ -18,7 +18,9 @@ Finder _spoken(String label) => find.descendant(
 );
 
 Future<void> _choose(WidgetTester tester, String button, String option) async {
-  await tester.tap(find.text(button));
+  await openOptions(tester);
+  expect(find.text(button), findsOneWidget);
+  await tester.ensureVisible(find.text(option).last);
   await tester.pumpAndSettle();
   await tester.tap(find.text(option).last);
   await tester.pumpAndSettle();
@@ -42,8 +44,8 @@ void main() {
       expect(find.text('412 episodes missing'), findsOneWidget);
       expect(find.byIcon(Icons.error_outline), findsWidgets);
       expect(find.text('Showing 2 of 412'), findsOneWidget);
-      expect(_tab('Missing 412'), findsOneWidget);
-      expect(_spoken('Missing, 412'), findsOneWidget);
+      expect(_tab('Not here yet 412'), findsOneWidget);
+      expect(_spoken('Not here yet, 412'), findsOneWidget);
       expect(
         find.bySemanticsLabel('Show more of Shows, 410 remain'),
         findsOneWidget,
@@ -68,7 +70,7 @@ void main() {
         ..missingTotal = 1;
       await wanted.pump(tester);
       expect(find.text('1 episode missing'), findsOneWidget);
-      expect(_tab('Missing 1'), findsOneWidget);
+      expect(_tab('Not here yet 1'), findsOneWidget);
       expect(find.textContaining('Showing'), findsNothing);
       await wanted.stop(tester);
     });
@@ -81,7 +83,7 @@ void main() {
       await wanted.pump(tester);
       expect(find.textContaining('episodes missing'), findsNothing);
       expect(find.text('Nothing is missing.'), findsOneWidget);
-      expect(_tab('Missing 0'), findsOneWidget);
+      expect(_tab('Not here yet 0'), findsOneWidget);
       await wanted.stop(tester);
     });
 
@@ -95,7 +97,7 @@ void main() {
       await wanted.pump(tester);
       expect(find.textContaining('missing'), findsNothing);
       expect(find.text('Showing 1'), findsOneWidget);
-      expect(_tab('Missing'), findsOneWidget);
+      expect(_tab('Not here yet'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('remain')), findsNothing);
       await wanted.stop(tester);
     });
@@ -107,7 +109,7 @@ void main() {
       ];
       await wanted.pump(tester);
       expect(find.textContaining('missing'), findsNothing);
-      expect(_tab('Missing'), findsOneWidget);
+      expect(_tab('Not here yet'), findsOneWidget);
       await wanted.stop(tester);
     });
 
@@ -121,11 +123,11 @@ void main() {
         ]
         ..cutoffTotal = 3;
       await wanted.pump(tester);
-      expect(_tab('Cutoff unmet 3'), findsOneWidget);
+      expect(_tab('Could look better 3'), findsOneWidget);
 
-      await tester.tap(_tab('Cutoff unmet 3'));
+      await tester.tap(_tab('Could look better 3'));
       await tester.pumpAndSettle();
-      expect(find.text('3 movies below cutoff'), findsOneWidget);
+      expect(find.text('3 movies could look better'), findsOneWidget);
       expect(find.byIcon(Icons.incomplete_circle), findsWidgets);
       await wanted.stop(tester);
     });
@@ -152,7 +154,7 @@ void main() {
       expect(server.queries.last.monitored, isFalse);
       expect(find.text('7 episodes missing'), findsOneWidget);
       expect(find.text('40 episodes missing'), findsNothing);
-      expect(_tab('Missing 7'), findsOneWidget);
+      expect(_tab('Not here yet 7'), findsOneWidget);
       await wanted.stop(tester);
     });
 
@@ -177,7 +179,7 @@ void main() {
       expect(find.text('12 episodes missing, as last read'), findsOneWidget);
       expect(find.text('12 episodes missing'), findsNothing);
       expect(find.byIcon(Icons.history), findsWidgets);
-      expect(_spoken('Missing, 12, as last read'), findsOneWidget);
+      expect(_spoken('Not here yet, 12, as last read'), findsOneWidget);
 
       server.failure = null;
       await tester.tap(find.text('Retry'));
@@ -198,7 +200,7 @@ void main() {
       await wanted.pump(tester);
       expect(find.textContaining('99'), findsNothing);
       expect(find.textContaining('missing'), findsNothing);
-      expect(_tab('Missing'), findsOneWidget);
+      expect(_tab('Not here yet'), findsOneWidget);
       await wanted.stop(tester);
     });
 
@@ -221,7 +223,7 @@ void main() {
       await wanted.pump(tester);
       expect(find.text('5 movies missing'), findsOneWidget);
       expect(find.text('30 episodes missing'), findsOneWidget);
-      expect(_tab('Missing 35'), findsOneWidget);
+      expect(_tab('Not here yet 35'), findsOneWidget);
       await wanted.stop(tester);
     });
 
@@ -241,7 +243,7 @@ void main() {
       ];
       await wanted.pump(tester);
       expect(find.text('5 movies missing'), findsOneWidget);
-      expect(_tab('Missing'), findsOneWidget);
+      expect(_tab('Not here yet'), findsOneWidget);
       await wanted.stop(tester);
     });
 
@@ -254,8 +256,7 @@ void main() {
         ]
         ..missingTotal = 412;
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       expect(find.text('0 selected of 412'), findsOneWidget);
 
       await tester.tap(find.text('S01E01 · Pilot'));
@@ -272,8 +273,7 @@ void main() {
         [wanted.episode('Shows', 2)],
       ];
       await wanted.pump(tester);
-      await tester.tap(find.text('Select'));
-      await tester.pump();
+      await startSelecting(tester);
       expect(find.text('0 selected'), findsOneWidget);
       await wanted.stop(tester);
     });
@@ -333,15 +333,15 @@ void main() {
         ]
         ..cutoffTotal = 16;
       await wanted.pump(tester);
-      expect(_tab('Cutoff unmet 16'), findsOneWidget);
+      expect(_tab('Could look better 16'), findsOneWidget);
 
       server
         ..cutoffTotal = 20
         ..missingTotal = 5;
       await tester.tap(find.byTooltip('Refresh'));
       await tester.pumpAndSettle();
-      expect(_tab('Missing 5'), findsOneWidget);
-      expect(_tab('Cutoff unmet 20'), findsOneWidget);
+      expect(_tab('Not here yet 5'), findsOneWidget);
+      expect(_tab('Could look better 20'), findsOneWidget);
       await wanted.stop(tester);
     });
 
@@ -362,7 +362,7 @@ void main() {
       expect(find.text('412 episodes missing'), findsOneWidget);
       expect(find.textContaining('as last read'), findsNothing);
       expect(find.byIcon(Icons.history), findsNothing);
-      expect(_spoken('Missing, 412'), findsOneWidget);
+      expect(_spoken('Not here yet, 412'), findsOneWidget);
 
       server.held!.complete();
       await tester.pumpAndSettle();
@@ -435,7 +435,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expectTextFits(find.textContaining('1,234,567 episodes missing'));
-        expect(_spoken('Missing, 1,234,567'), findsOneWidget);
+        expect(_spoken('Not here yet, 1,234,567'), findsOneWidget);
         await expectAccessibleThroughout(tester, bothThemes: !black, pages: 40);
         semantics.dispose();
         await wanted.stop(tester);
