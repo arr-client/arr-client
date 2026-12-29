@@ -203,6 +203,99 @@ void main() {
       expect(shown.last.title, 'Album ${moreByLimit + 8 - moreByLimit + 1}');
     });
 
+    testWidgets('keeps both other albums that share a title, and drops only '
+        'the one of the page by its reference', (tester) async {
+      _screen(tester, 400);
+      _addAlbum(server, 10, 'Second', '2001-01-01T00:00:00Z');
+      _addAlbum(server, 11, 'First', '2002-01-01T00:00:00Z');
+      await open(tester);
+
+      expect(_card(1), findsNothing);
+      expect(_card(2), findsOneWidget);
+      expect(_card(10), findsOneWidget);
+      expect(_card(11), findsOneWidget);
+      for (final (id, title) in [
+        (2, 'Second'),
+        (10, 'Second'),
+        (11, 'First'),
+      ]) {
+        expect(
+          find.descendant(of: _card(id), matching: find.text(title)),
+          findsWidgets,
+          reason: 'album $id',
+        );
+      }
+      expect(_cards, findsNWidgets(4));
+    });
+
+    testWidgets('puts albums of the same day in the order of their sort '
+        'titles', (tester) async {
+      Album make(int id, String title, String sort) => Album(
+        ref: albumRef(id),
+        title: title,
+        sortTitle: sort,
+        monitored: true,
+        state: ItemState.missing,
+        releaseDate: DateTime.utc(2001),
+      );
+      final albums = [
+        make(1, 'Current', 'current'),
+        make(2, 'Zed', 'a first'),
+        make(3, 'Alpha', 'b second'),
+        make(4, 'Middle', 'a first 2'),
+      ];
+
+      expect(
+        [for (final album in moreByArtist(albums, albumRef(1))) album.title],
+        ['Zed', 'Middle', 'Alpha'],
+      );
+    });
+
+    testWidgets('says the cap is twelve', (tester) async {
+      expect(moreByLimit, 12);
+      Album make(int id) => Album(
+        ref: albumRef(id),
+        title: 'Album $id',
+        sortTitle: 'album $id',
+        monitored: true,
+        state: ItemState.missing,
+        releaseDate: DateTime.utc(1980 + id),
+      );
+      final shown = moreByArtist([
+        for (var id = 1; id <= 30; id++) make(id),
+      ], albumRef(1));
+      expect(shown, hasLength(12));
+    });
+
+    testWidgets('of a compilation lists the albums of the artist it is '
+        'filed under', (tester) async {
+      _screen(tester, 400);
+      _addAlbum(server, 10, 'Mix One', '2001-01-01T00:00:00Z');
+      _addAlbum(server, 11, 'Mix Two', '2002-01-01T00:00:00Z');
+      server.artists.add(
+        (jsonDecode(jsonEncode(byId(server.artists, 1)))
+              as Map<String, Object?>)
+          ..['id'] = 7
+          ..['foreignArtistId'] = 'various'
+          ..['artistName'] = 'Various Artists',
+      );
+      for (final id in [1, 10, 11]) {
+        final album = byId(server.albums, id);
+        album['artistId'] = 7;
+        (album['artist']! as Map<String, Object?>)
+          ..['id'] = 7
+          ..['artistName'] = 'Various Artists';
+      }
+      await open(tester);
+
+      expect(find.text('More by Various Artists'), findsOneWidget);
+      expect(_card(10), findsOneWidget);
+      expect(_card(11), findsOneWidget);
+      expect(_card(2), findsNothing);
+      expect(_card(3), findsNothing);
+      expect(_cards, findsNWidgets(2));
+    });
+
     testWidgets('stops at the cap of newest albums', (tester) async {
       _screen(tester, 400);
       for (var id = 20; id < 20 + moreByLimit + 6; id++) {
@@ -309,6 +402,32 @@ void main() {
       await scrollTo(tester, find.byKey(_rail));
       expect(find.byKey(_rail), findsOneWidget);
       expect(find.textContaining('Read at'), findsNothing);
+    });
+
+    testWidgets('is hidden on saved albums while they are read again, and '
+        'appears once they are', (tester) async {
+      _screen(tester, 400);
+      await open(tester);
+      expect(find.byKey(_rail), findsOneWidget);
+      await screens.back(tester);
+      server.holdList = Completer<void>();
+
+      await screens.open(
+        tester,
+        screens.harness.library.detailRoute(albumRef(1)),
+        settle: false,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('First'), findsWidgets);
+      expect(find.byKey(_rail), findsNothing);
+      expect(find.textContaining('More by'), findsNothing);
+
+      server.holdList!.complete();
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byKey(_rail));
+      expect(find.byKey(_rail), findsOneWidget);
     });
 
     testWidgets('reads nothing more when the artist page is already open', (
@@ -445,6 +564,40 @@ void main() {
       expect(colours, hasLength(3));
       expect(seen, containsAll([ItemState.downloaded, ItemState.missing]));
       expect(seen, contains(ItemState.unmonitored));
+    });
+  });
+
+  group('the chip in the light theme', () {
+    testWidgets('keeps the colours made for its dark scrim and reads on it', (
+      tester,
+    ) async {
+      _screen(tester, 400);
+      _addAlbum(server, 10, 'Fourth', '2001-01-01T00:00:00Z', monitored: false);
+      await open(tester);
+
+      expect(Theme.of(tester.element(_card(3))).brightness, Brightness.light);
+      double luminance(Color color) => color.computeLuminance();
+      double contrast(Color a, Color b) {
+        final high = luminance(a) > luminance(b) ? a : b;
+        final low = identical(high, a) ? b : a;
+        return (luminance(high) + 0.05) / (luminance(low) + 0.05);
+      }
+
+      for (final id in [2, 3, 10]) {
+        final album = await ok(screens.harness.library.item(albumRef(id)));
+        final icon = tester.widget<Icon>(
+          find.descendant(
+            of: _card(id),
+            matching: find.byIcon(album.state.stateIcon),
+          ),
+        );
+        expect(icon.color, ItemStateColors.dark.of(album.state).accent);
+        expect(
+          contrast(icon.color!, CinemaColors.dark.scrim),
+          greaterThanOrEqualTo(3),
+          reason: 'album $id',
+        );
+      }
     });
   });
 
@@ -610,6 +763,19 @@ void main() {
           await open(tester, textScale: scale);
 
           expect(tester.takeException(), isNull);
+          for (final words in ['More by The Artist', 'Third']) {
+            final painted = tester.renderObjectList<RenderParagraph>(
+              find.descendant(
+                of: find.byKey(_rail),
+                matching: find.text(words),
+              ),
+            );
+            expect(
+              painted.map((paragraph) => paragraph.textScaler.scale(100)),
+              contains(closeTo(100 * scale, 0.001)),
+              reason: '"$words" paints at $scale',
+            );
+          }
           final texts = find.descendant(
             of: find.byKey(_rail),
             matching: find.byType(Text),

@@ -197,6 +197,92 @@ void main() {
       expect(shown.first.ref.remoteId, moreByLimit + 8);
     });
 
+    testWidgets('keeps both other books that share a title, and drops only '
+        'the one of the page by its reference', (tester) async {
+      _screen(tester, 400);
+      _addBook(server, 200, 'Book 11', '2001-01-01');
+      _addBook(server, 201, 'Book 19', '2002-01-01');
+      await open(tester);
+
+      expect(_card(19), findsNothing);
+      for (final (id, title) in [
+        (11, 'Book 11'),
+        (200, 'Book 11'),
+        (201, 'Book 19'),
+      ]) {
+        expect(
+          find.descendant(of: _card(id), matching: find.text(title)),
+          findsWidgets,
+          reason: 'book $id',
+        );
+      }
+      expect(tester.widget<PosterRail>(find.byKey(_rail)).itemCount, 10);
+    });
+
+    testWidgets('puts books of the same day in the order of their sort '
+        'titles', (tester) async {
+      Book make(int id, String title, String sort) => Book(
+        ref: bookRef(id),
+        title: title,
+        sortTitle: sort,
+        monitored: true,
+        state: ItemState.missing,
+        releaseDate: DateTime.utc(2001),
+      );
+      final books = [
+        make(1, 'Current', 'current'),
+        make(2, 'Zed', 'a first'),
+        make(3, 'Alpha', 'b second'),
+        make(4, 'Middle', 'a first 2'),
+      ];
+
+      expect(
+        [for (final book in moreByAuthor(books, bookRef(1))) book.title],
+        ['Zed', 'Middle', 'Alpha'],
+      );
+    });
+
+    testWidgets('says the cap is twelve', (tester) async {
+      expect(moreByLimit, 12);
+      Book make(int id) => Book(
+        ref: bookRef(id),
+        title: 'Book $id',
+        sortTitle: 'book $id',
+        monitored: true,
+        state: ItemState.missing,
+        releaseDate: DateTime.utc(1980 + id),
+      );
+      final shown = moreByAuthor([
+        for (var id = 1; id <= 30; id++) make(id),
+      ], bookRef(1));
+      expect(shown, hasLength(12));
+    });
+
+    testWidgets('is hidden on saved books while they are read again, and '
+        'appears once they are', (tester) async {
+      _screen(tester, 400);
+      await open(tester);
+      expect(find.byKey(_rail), findsOneWidget);
+      await screens.back(tester);
+      server.holdList = Completer<void>();
+
+      await screens.open(
+        tester,
+        screens.harness.library.detailRoute(bookRef(19)),
+        settle: false,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byKey(_rail), findsNothing);
+      expect(find.textContaining('More by'), findsNothing);
+
+      server.holdList!.complete();
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byKey(_rail));
+      expect(find.byKey(_rail), findsOneWidget);
+    });
+
     testWidgets('stops at the cap of the newest books', (tester) async {
       _screen(tester, 400);
       for (var id = 100; id < 100 + moreByLimit + 6; id++) {
@@ -518,6 +604,40 @@ void main() {
     });
   });
 
+  group('the chip in the light theme', () {
+    testWidgets('keeps the colours made for its dark scrim and reads on it', (
+      tester,
+    ) async {
+      _screen(tester, 400);
+      byId(server.books, 21)['monitored'] = false;
+      await open(tester);
+
+      expect(Theme.of(tester.element(_card(9))).brightness, Brightness.light);
+      double contrast(Color a, Color b) {
+        final high = a.computeLuminance() > b.computeLuminance() ? a : b;
+        final low = identical(high, a) ? b : a;
+        return (high.computeLuminance() + 0.05) /
+            (low.computeLuminance() + 0.05);
+      }
+
+      for (final id in [9, 21, 10]) {
+        final book = await ok(screens.harness.library.item(bookRef(id)));
+        final icon = tester.widget<Icon>(
+          find.descendant(
+            of: _card(id),
+            matching: find.byIcon(book.state.stateIcon),
+          ),
+        );
+        expect(icon.color, ItemStateColors.dark.of(book.state).accent);
+        expect(
+          contrast(icon.color!, CinemaColors.dark.scrim),
+          greaterThanOrEqualTo(3),
+          reason: 'book $id',
+        );
+      }
+    });
+  });
+
   group('the artwork', () {
     testWidgets('is the cover of each book', (tester) async {
       _screen(tester, 400);
@@ -681,6 +801,19 @@ void main() {
           await open(tester, textScale: scale);
 
           expect(tester.takeException(), isNull);
+          for (final words in ['More by The Author', 'Book 9']) {
+            final painted = tester.renderObjectList<RenderParagraph>(
+              find.descendant(
+                of: find.byKey(_rail),
+                matching: find.text(words),
+              ),
+            );
+            expect(
+              painted.map((paragraph) => paragraph.textScaler.scale(100)),
+              contains(closeTo(100 * scale, 0.001)),
+              reason: '"$words" paints at $scale',
+            );
+          }
           final texts = find.descendant(
             of: find.byKey(_rail),
             matching: find.byType(Text),

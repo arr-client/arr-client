@@ -49,9 +49,7 @@ class MoreByArtist extends ConsumerWidget {
     if (artist == null) return const SizedBox.shrink();
     final view = ref.watch(albumsProvider((sources, artist)));
     final others = switch (view) {
-      ViewData(:final value, :final staleness)
-          when staleness?.failure == null =>
-        moreByArtist(value, album.ref),
+      ViewData(:final value, staleness: null) => moreByArtist(value, album.ref),
       ViewData() || ViewLoading() || ViewError() => const <Album>[],
     };
     if (others.isEmpty) return const SizedBox.shrink();

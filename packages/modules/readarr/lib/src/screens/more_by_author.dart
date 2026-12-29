@@ -65,8 +65,7 @@ class MoreByAuthor extends ConsumerWidget {
     if (inSeries == null) return const SizedBox.shrink();
     final view = ref.watch(booksProvider((sources, author)));
     final others = switch (view) {
-      ViewData(:final value, :final staleness)
-          when staleness?.failure == null =>
+      ViewData(:final value, staleness: null) =>
         moreByAuthor(value, book.ref, inSeries: inSeries),
       ViewData() || ViewLoading() || ViewError() => const <Book>[],
     };
