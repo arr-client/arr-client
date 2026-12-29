@@ -163,6 +163,39 @@ class _ContentState extends ConsumerState<_Content> {
                 searchInHeader: MovieHeader.offersSearch(source, movie),
               ),
             ),
+            if (movie.overview case final overview?) ...[
+              inset(MovieSectionHeading(strings.movieSynopsis)),
+              inset(MovieOverview(overview)),
+            ],
+            DetailSlot(
+              DetailSlotName.watchProviders,
+              item: movie.ref,
+              tmdbId: movie.ids.tmdb,
+            ),
+            DetailSlot(
+              DetailSlotName.trailer,
+              item: movie.ref,
+              tmdbId: movie.ids.tmdb,
+              title: movie.title,
+            ),
+            ...movieCreditChildren(
+              context,
+              state: state.credits,
+              offline: offline,
+              onRetry: () => unawaited(controller.retryCredits()),
+              artwork: source.instance.artwork,
+              allCast: _allCast,
+              allCrew: _allCrew,
+              onShowAllCast: () => setState(() => _allCast = true),
+              onShowAllCrew: () => setState(() => _allCrew = true),
+              inset: inset,
+            ),
+            DetailSlot(
+              DetailSlotName.moreLikeThis,
+              item: movie.ref,
+              tmdbId: movie.ids.tmdb,
+            ),
+            MovieCollectionSection(source: source, movie: movie),
             if (movie.awaitsSearch)
               inset(
                 LastSearchedLine(
@@ -181,27 +214,6 @@ class _ContentState extends ConsumerState<_Content> {
                 DetailSlotName.requestedInSeerr,
                 item: movie.ref,
                 tmdbId: movie.ids.tmdb,
-              ),
-            ),
-            inset(MovieLinks(movieLinks(movie.ids))),
-            inset(MovieAlternateTitlesButton(movie.alternateTitles)),
-            if (movie.overview case final overview?)
-              inset(
-                Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: Text(
-                    overview,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
-              ),
-            MovieCollectionSection(source: source, movie: movie),
-            inset(MovieSectionHeading(strings.movieDetails)),
-            inset(
-              MovieFacts(
-                movie: movie,
-                options: state.options,
-                onRetry: () => unawaited(controller.retryOptions()),
               ),
             ),
             inset(MovieSectionHeading(strings.movieFileHeading)),
@@ -225,17 +237,13 @@ class _ContentState extends ConsumerState<_Content> {
             ),
             inset(DetailSlot(DetailSlotName.subtitles, item: movie.ref)),
             inset(MovieExtras(source: source, offline: offline)),
-            ...movieCreditChildren(
-              context,
-              state: state.credits,
-              offline: offline,
-              onRetry: () => unawaited(controller.retryCredits()),
-              artwork: source.instance.artwork,
-              allCast: _allCast,
-              allCrew: _allCrew,
-              onShowAllCast: () => setState(() => _allCast = true),
-              onShowAllCrew: () => setState(() => _allCrew = true),
-              inset: inset,
+            inset(MovieSectionHeading(strings.movieDetails)),
+            inset(
+              MovieFacts(
+                movie: movie,
+                options: state.options,
+                onRetry: () => unawaited(controller.retryOptions()),
+              ),
             ),
             inset(
               MovieHistory(
@@ -245,11 +253,8 @@ class _ContentState extends ConsumerState<_Content> {
                     unawaited(source.instance.navigator.openHistory(movie.ref)),
               ),
             ),
-            DetailSlot(
-              DetailSlotName.moreLikeThis,
-              item: movie.ref,
-              tmdbId: movie.ids.tmdb,
-            ),
+            inset(MovieLinks(movieLinks(movie.ids))),
+            inset(MovieAlternateTitlesButton(movie.alternateTitles)),
           ],
         );
       },

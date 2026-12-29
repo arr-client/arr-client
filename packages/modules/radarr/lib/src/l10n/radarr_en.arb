@@ -429,6 +429,18 @@
   "@movieMonitorOffAccepted": {
     "description": "The server accepted turning monitoring off."
   },
+  "movieSynopsis": "Synopsis",
+  "@movieSynopsis": {
+    "description": "Heading above the plot of a movie."
+  },
+  "movieOverviewMore": "More",
+  "@movieOverviewMore": {
+    "description": "Button that expands a long plot."
+  },
+  "movieOverviewLess": "Less",
+  "@movieOverviewLess": {
+    "description": "Button that collapses a long plot."
+  },
   "movieDetails": "Details",
   "@movieDetails": {
     "description": "Heading of the facts about a movie."
