@@ -25,7 +25,12 @@ Movie _movie({String title = 'Dune: Part Two', int? year = 2024, int? tmdb}) =>
       ids: MovieIds(tmdb: tmdb, imdb: 'tt1160419'),
     );
 
-Series _series({int? tmdb, int? tvdb, int? year = 2008}) => Series(
+Series _series({
+  int? tmdb,
+  int? tvdb,
+  int? year = 2008,
+  DateTime? firstAired,
+}) => Series(
   ref: _ref(MediaKind.series),
   title: 'Breaking Bad',
   sortTitle: 'breaking bad',
@@ -34,10 +39,15 @@ Series _series({int? tmdb, int? tvdb, int? year = 2008}) => Series(
   year: year,
   path: _path,
   qualityProfileId: 4,
+  firstAired: firstAired,
   ids: SeriesIds(tmdb: tmdb, tvdb: tvdb),
 );
 
-Album _album(List<ArtistLink> links, {int? year = 1998}) => Album(
+Album _album(
+  List<ArtistLink> links, {
+  int? year = 1998,
+  DateTime? releaseDate,
+}) => Album(
   ref: _ref(MediaKind.album),
   title: 'Mezzanine',
   sortTitle: 'mezzanine',
@@ -46,20 +56,23 @@ Album _album(List<ArtistLink> links, {int? year = 1998}) => Album(
   year: year,
   path: _path,
   qualityProfileId: 4,
+  releaseDate: releaseDate,
   links: links,
 );
 
-Book _book(List<ArtistLink> links, {int? year = 1965}) => Book(
-  ref: _ref(MediaKind.book),
-  title: 'Dune',
-  sortTitle: 'dune',
-  monitored: true,
-  state: ItemState.missing,
-  year: year,
-  path: _path,
-  qualityProfileId: 4,
-  links: links,
-);
+Book _book(List<ArtistLink> links, {int? year = 1965, DateTime? releaseDate}) =>
+    Book(
+      ref: _ref(MediaKind.book),
+      title: 'Dune',
+      sortTitle: 'dune',
+      monitored: true,
+      state: ItemState.missing,
+      year: year,
+      path: _path,
+      qualityProfileId: 4,
+      releaseDate: releaseDate,
+      links: links,
+    );
 
 const _mbid = '1e2e5a30-ca7a-3a9b-a1bf-9a1ae1c1a1a1';
 
@@ -285,5 +298,296 @@ void main() {
 
   test('the name limit is the one a received share is read to', () {
     expect(shareTitleLimit, 120);
+  });
+
+  testWidgets('only the exact hosts and their www form are trusted', (
+    tester,
+  ) async {
+    for (final (host, path, kind) in [
+      ('evilmusicbrainz.org', '/release-group/$_mbid', ShareKind.album),
+      ('musicbrainz.org.evil.org', '/release-group/$_mbid', ShareKind.album),
+      ('evil.org', '/release-group/$_mbid', ShareKind.album),
+      ('evilopenlibrary.org', '/works/OL893415W', ShareKind.book),
+      ('evil.org', '/works/OL893415W', ShareKind.book),
+      ('evilgoodreads.com', '/book/show/234225', ShareKind.book),
+      ('evil.org', '/book/show/234225', ShareKind.book),
+    ]) {
+      final links = [ArtistLink(name: 'x', url: Uri.https(host, path))];
+      final text = await _text(
+        tester,
+        kind == ShareKind.album
+            ? ShareTitle.ofAlbum(_album(links))
+            : ShareTitle.ofBook(_book(links)),
+      );
+      expect(text.contains('\n'), isFalse, reason: '$host$path');
+    }
+  });
+
+  testWidgets('the bare and www hosts both give the same public page', (
+    tester,
+  ) async {
+    for (final host in ['musicbrainz.org', 'www.musicbrainz.org']) {
+      expect(
+        await _text(
+          tester,
+          ShareTitle.ofAlbum(
+            _album([
+              ArtistLink(name: 'x', url: Uri.https(host, '/release/$_mbid')),
+            ]),
+          ),
+        ),
+        'Mezzanine (1998) - an album\nhttps://musicbrainz.org/release/$_mbid',
+      );
+    }
+    for (final host in ['openlibrary.org', 'www.openlibrary.org']) {
+      expect(
+        await _text(
+          tester,
+          ShareTitle.ofBook(
+            _book([
+              ArtistLink(name: 'x', url: Uri.https(host, '/books/OL7353617M')),
+            ]),
+          ),
+        ),
+        'Dune (1965) - a book\nhttps://openlibrary.org/books/OL7353617M',
+      );
+    }
+    for (final host in ['goodreads.com', 'www.goodreads.com']) {
+      expect(
+        await _text(
+          tester,
+          ShareTitle.ofBook(
+            _book([
+              ArtistLink(name: 'x', url: Uri.https(host, '/book/show/234225')),
+            ]),
+          ),
+        ),
+        'Dune (1965) - a book\nhttps://www.goodreads.com/book/show/234225',
+      );
+    }
+  });
+
+  testWidgets('a link must end where an id page ends', (tester) async {
+    for (final (kind, url) in [
+      (ShareKind.album, 'https://musicbrainz.org/release-group/$_mbid/edit'),
+      (ShareKind.album, 'https://musicbrainz.org/release/$_mbid/x'),
+      (ShareKind.book, 'https://openlibrary.org/works/OL893415W/edit'),
+      (ShareKind.book, 'https://openlibrary.org/works/OL893415Wx'),
+      (ShareKind.book, 'https://openlibrary.org/books/OL1M/edit'),
+      (ShareKind.book, 'https://www.goodreads.com/book/show/234225.Dune/edit'),
+      (ShareKind.book, 'https://www.goodreads.com/book/show/234225/edit'),
+      (ShareKind.book, 'https://www.goodreads.com/book/show/234225x'),
+    ]) {
+      final links = [ArtistLink(name: 'x', url: Uri.parse(url))];
+      final text = await _text(
+        tester,
+        kind == ShareKind.album
+            ? ShareTitle.ofAlbum(_album(links))
+            : ShareTitle.ofBook(_book(links)),
+      );
+      expect(text.contains('\n'), isFalse, reason: url);
+    }
+  });
+
+  testWidgets('a Goodreads id has no leading zero and at most 12 digits', (
+    tester,
+  ) async {
+    for (final id in ['0', '012', '1234567890123']) {
+      final text = await _text(
+        tester,
+        ShareTitle.ofBook(
+          _book([
+            ArtistLink(
+              name: 'x',
+              url: Uri.https('www.goodreads.com', '/book/show/$id'),
+            ),
+          ]),
+        ),
+      );
+      expect(text.contains('\n'), isFalse, reason: id);
+    }
+    final text = await _text(
+      tester,
+      ShareTitle.ofBook(
+        _book([
+          ArtistLink(
+            name: 'x',
+            url: Uri.https('www.goodreads.com', '/book/show/123456789012'),
+          ),
+        ]),
+      ),
+    );
+    expect(text, endsWith('/book/show/123456789012'));
+  });
+
+  testWidgets('the first matching link wins', (tester) async {
+    final goodreads = await _text(
+      tester,
+      ShareTitle.ofBook(
+        _book([
+          ArtistLink(
+            name: 'a',
+            url: Uri.https('www.goodreads.com', '/book/show/111'),
+          ),
+          ArtistLink(
+            name: 'b',
+            url: Uri.https('www.goodreads.com', '/book/show/222'),
+          ),
+        ]),
+      ),
+    );
+    expect(goodreads, endsWith('/book/show/111'));
+    final musicBrainz = await _text(
+      tester,
+      ShareTitle.ofAlbum(
+        _album([
+          ArtistLink(
+            name: 'a',
+            url: Uri.https('musicbrainz.org', '/release/$_mbid'),
+          ),
+          ArtistLink(
+            name: 'b',
+            url: Uri.https(
+              'musicbrainz.org',
+              '/release-group/2e2e5a30-ca7a-3a9b-a1bf-9a1ae1c1a1a1',
+            ),
+          ),
+        ]),
+      ),
+    );
+    expect(musicBrainz, endsWith('/release/$_mbid'));
+  });
+
+  testWidgets('an id of zero or less is no public page', (tester) async {
+    expect(
+      await _text(tester, ShareTitle.ofMovie(_movie(tmdb: 0))),
+      'Dune: Part Two (2024)',
+    );
+    expect(
+      await _text(tester, ShareTitle.ofMovie(_movie(tmdb: -5))),
+      'Dune: Part Two (2024)',
+    );
+    expect(
+      await _text(tester, ShareTitle.ofSeries(_series(tmdb: 0, tvdb: 0))),
+      'Breaking Bad (2008)',
+    );
+    expect(
+      await _text(tester, ShareTitle.ofSeries(_series(tmdb: 0, tvdb: 5))),
+      'Breaking Bad (2008) - a show\nhttps://thetvdb.com/dataset/series/5',
+    );
+    expect(
+      await _text(
+        tester,
+        ShareTitle.ofDiscovery(
+          const DiscoveryTitle(
+            tmdbId: 0,
+            mediaType: DiscoveryMediaType.movie,
+            title: 'Zero',
+            availability: Availability.unknown,
+            availability4k: Availability.unknown,
+          ),
+        ),
+      ),
+      'Zero',
+    );
+  });
+
+  testWidgets('a year outside 1 to 9999 is left out', (tester) async {
+    for (final year in [0, -1, 10000, 99999]) {
+      expect(
+        await _text(tester, ShareTitle.ofMovie(_movie(year: year))),
+        'Dune: Part Two',
+        reason: '$year',
+      );
+    }
+    expect(
+      await _text(tester, ShareTitle.ofMovie(_movie(year: 1))),
+      'Dune: Part Two (1)',
+    );
+    expect(
+      await _text(tester, ShareTitle.ofMovie(_movie(year: 9999))),
+      'Dune: Part Two (9999)',
+    );
+  });
+
+  testWidgets('a name is cut to exactly 120 characters', (tester) async {
+    final cut = await _text(
+      tester,
+      ShareTitle.ofMovie(_movie(title: 'x' * 130, year: null)),
+    );
+    expect(cut, 'x' * 120);
+    final exact = await _text(
+      tester,
+      ShareTitle.ofMovie(_movie(title: 'y' * 120, year: null)),
+    );
+    expect(exact, 'y' * 120);
+  });
+
+  testWidgets('the cut never splits a character in two', (tester) async {
+    final cut = await _text(
+      tester,
+      ShareTitle.ofMovie(_movie(title: '${'a' * 119}😀bbb', year: null)),
+    );
+    expect(cut, '${'a' * 119}😀');
+    expect(cut.runes.length, 120);
+  });
+
+  testWidgets('the year falls back to the date the server knows', (
+    tester,
+  ) async {
+    expect(
+      await _text(
+        tester,
+        ShareTitle.ofSeries(
+          _series(tmdb: 1, year: null, firstAired: DateTime.utc(2011, 4, 17)),
+        ),
+      ),
+      startsWith('Breaking Bad (2011) - a show'),
+    );
+    expect(
+      await _text(
+        tester,
+        ShareTitle.ofSeries(
+          _series(tmdb: 1, year: 2000, firstAired: DateTime.utc(2011, 4, 17)),
+        ),
+      ),
+      startsWith('Breaking Bad (2000) - a show'),
+    );
+    expect(
+      await _text(
+        tester,
+        ShareTitle.ofAlbum(
+          _album(const [], year: null, releaseDate: DateTime.utc(1997, 5, 5)),
+        ),
+      ),
+      'Mezzanine (1997)',
+    );
+    expect(
+      await _text(
+        tester,
+        ShareTitle.ofAlbum(
+          _album(const [], year: 1998, releaseDate: DateTime.utc(1997, 5, 5)),
+        ),
+      ),
+      'Mezzanine (1998)',
+    );
+    expect(
+      await _text(
+        tester,
+        ShareTitle.ofBook(
+          _book(const [], year: null, releaseDate: DateTime.utc(1966)),
+        ),
+      ),
+      'Dune (1966)',
+    );
+    expect(
+      await _text(
+        tester,
+        ShareTitle.ofBook(
+          _book(const [], year: 1965, releaseDate: DateTime.utc(1966)),
+        ),
+      ),
+      'Dune (1965)',
+    );
   });
 }

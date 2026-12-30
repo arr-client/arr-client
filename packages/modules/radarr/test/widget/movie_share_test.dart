@@ -69,6 +69,7 @@ Future<void> _show(
   double width = 412,
   double scale = 1,
   TextDirection direction = TextDirection.ltr,
+  bool gone = false,
 }) async {
   useScreenSize(tester, width, 800);
   final harness = Harness(
@@ -77,6 +78,13 @@ Future<void> _show(
       ..answers['api/v3/credit'] = jsonAnswer(<Object>[])
       ..answers['api/v3/extrafile'] = jsonAnswer(<Object>[]),
   );
+  if (gone) {
+    await succeed(harness.library.item(movieRef(1)));
+    harness.server.answers['api/v3/movie/1'] = failedAnswer(
+      const NotFound(),
+      status: 404,
+    );
+  }
   final context = harness.context;
   final instance = InstanceContext(
     instance: Instance(
@@ -222,5 +230,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(none.asked.length, asked);
     expect(sharer.shared, hasLength(1));
+  });
+
+  testWidgets('a movie deleted on the server has no Share button', (
+    tester,
+  ) async {
+    await _show(tester, _movie(), _Sharer(), gone: true);
+
+    expect(
+      find.text('This item no longer exists on the server.'),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Share title'), findsNothing);
   });
 }

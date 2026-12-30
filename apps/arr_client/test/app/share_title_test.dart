@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:arr_client/app/navigation/locations.dart';
 import 'package:arr_client/app/navigation/shared_link.dart';
 import 'package:core/core.dart';
@@ -49,6 +51,18 @@ Future<String> _text(WidgetTester tester, ShareTitle shared) async {
 }
 
 void main() {
+  test(
+    'the Dart channel and method are the ones the Android activity serves',
+    () {
+      final kotlin = File(
+        'android/app/src/main/kotlin/io/github/arrclient/app/MainActivity.kt',
+      ).readAsStringSync();
+
+      expect(kotlin, contains('"${SystemTextSharer.channel.name}"'));
+      expect(kotlin, contains('"shareText"'));
+    },
+  );
+
   testWidgets('the app hands its own sharer to every title page', (
     tester,
   ) async {

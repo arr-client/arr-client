@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
@@ -14,6 +17,15 @@ class _Sharer implements TextSharer {
   }
 }
 
+class _Waiting implements TextSharer {
+  _Waiting(this.later);
+
+  final Completer<void> later;
+
+  @override
+  Future<void> share(String text) => later.future;
+}
+
 const _film = ShareTitle(
   title: 'Dune: Part Two',
   kind: ShareKind.film,
@@ -24,7 +36,7 @@ const _film = ShareTitle(
 const _bare = ShareTitle(title: 'Untitled', kind: ShareKind.film);
 
 Widget _app(
-  _Sharer sharer,
+  TextSharer sharer,
   ShareTitle shared, {
   double scale = 1,
   TextDirection direction = TextDirection.ltr,
@@ -63,6 +75,47 @@ void _small(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('a failure after the page is closed is dropped quietly', (
+    tester,
+  ) async {
+    final later = Completer<void>();
+    final sharer = _Waiting(later);
+    await tester.pumpWidget(_app(sharer, _film));
+
+    await tester.tap(find.byTooltip('Share title'));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    later.completeError(Exception('closed'));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the system sharer sends the text on the channel Android reads', (
+    tester,
+  ) async {
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemTextSharer.channel,
+      (call) async {
+        calls.add(call);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemTextSharer.channel,
+        null,
+      ),
+    );
+
+    await const SystemTextSharer().share('Dune (2021)');
+
+    expect(SystemTextSharer.channel.name, 'io.github.arrclient.app/share');
+    expect(calls.single.method, 'shareText');
+    expect(calls.single.arguments, 'Dune (2021)');
+  });
+
   testWidgets('tapping Share hands the text over once', (tester) async {
     final sharer = _Sharer();
     await tester.pumpWidget(_app(sharer, _film));

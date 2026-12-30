@@ -75,9 +75,7 @@ class BookScreen extends ConsumerWidget {
         },
         onRefresh: refresh,
         share: switch (shown) {
-          ViewData(:final value, :final staleness)
-              when staleness?.failure is! NotFound =>
-            ShareTitle.ofBook(value),
+          ViewData(:final value) => ShareTitle.ofBook(value),
           _ => null,
         },
         menu: switch (shown) {

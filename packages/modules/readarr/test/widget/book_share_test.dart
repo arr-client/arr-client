@@ -140,4 +140,40 @@ void main() {
     expect(asking.asked.length, before);
     expect(screens.sharer.shared, hasLength(1));
   });
+
+  testWidgets('a book deleted on the server has no Share button', (
+    tester,
+  ) async {
+    final screens = _screens();
+    await _open(tester, screens);
+    expect(find.byTooltip('Share title'), findsOneWidget);
+    await screens.back(tester);
+    screens.server.books.removeWhere((record) => record['id'] == 1);
+
+    await _open(tester, screens);
+
+    expect(
+      find.text('This item no longer exists on the server.'),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Share title'), findsNothing);
+  });
+
+  testWidgets('a book found gone while it is shown loses its Share button', (
+    tester,
+  ) async {
+    final screens = _screens();
+    await _open(tester, screens);
+    expect(find.byTooltip('Share title'), findsOneWidget);
+    screens.server.books.removeWhere((record) => record['id'] == 1);
+
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('This item no longer exists on the server.'),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Share title'), findsNothing);
+  });
 }

@@ -59,9 +59,7 @@ class SeriesDetailScreen extends ConsumerWidget {
         },
         onRefresh: refresh,
         share: switch (state) {
-          ViewData(:final value, :final staleness)
-              when staleness?.failure is! NotFound =>
-            ShareTitle.ofSeries(value),
+          ViewData(:final value) => ShareTitle.ofSeries(value),
           _ => null,
         },
         menu: switch (state) {

@@ -66,9 +66,7 @@ class AlbumScreen extends ConsumerWidget {
         },
         onRefresh: refresh,
         share: switch (shown) {
-          ViewData(:final value, :final staleness)
-              when staleness?.failure is! NotFound =>
-            ShareTitle.ofAlbum(value),
+          ViewData(:final value) => ShareTitle.ofAlbum(value),
           _ => null,
         },
         menu: switch (shown) {
