@@ -1,5 +1,6 @@
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:arr_client/features/discover/discover_browse.dart';
@@ -617,6 +618,79 @@ void main() {
 
       expect(spy.asked, contains(Uri.parse(_poster)));
       expect(_realImages(tester), greaterThan(0));
+      await home.stop(tester);
+    });
+  });
+
+  group('artwork in rows', () {
+    testWidgets('off asks for no picture at large text either', (tester) async {
+      final counter = _CountingHttp();
+      final previous = HttpOverrides.current;
+      HttpOverrides.global = counter;
+      addTearDown(() => HttpOverrides.global = previous);
+      final spy = ArtworkSpy();
+      final home = await _open(
+        tester,
+        artwork: false,
+        textScale: 2,
+        followed: [(1, 'Ana Lee')],
+        credits: {
+          1: [
+            _film(11, 'Soon Film', DateTime(2027, 3, 12), poster: 'followed'),
+            _film(13, 'Newest Film', DateTime(2026, 6), poster: 'followed'),
+          ],
+        },
+        overrides: [spy.override],
+      );
+
+      expect(_holder('Soon Film'), findsOneWidget);
+      expect(_realImages(tester), 0);
+      expect(spy.served, isEmpty);
+      expect(counter.clients, 0);
+      await home.stop(tester);
+    });
+
+    testWidgets('on does ask for the picture at large text', (tester) async {
+      final spy = ArtworkSpy();
+      final home = await _open(
+        tester,
+        textScale: 2,
+        followed: [(1, 'Ana Lee')],
+        credits: {
+          1: [
+            _film(11, 'Soon Film', DateTime(2027, 3, 12), poster: 'followed'),
+          ],
+        },
+        overrides: [spy.override],
+      );
+
+      expect(spy.asked, contains(Uri.parse(_poster)));
+      expect(_realImages(tester), greaterThan(0));
+      await home.stop(tester);
+    });
+  });
+
+  group('reading again', () {
+    testWidgets('a pull to refresh reads the credits again', (tester) async {
+      final home = await _open(
+        tester,
+        followed: [(1, 'Ana Lee')],
+        credits: {
+          1: [_soon],
+        },
+      );
+      expect(home.seerr.creditAsks, [1]);
+
+      home.seerr.credits[1] = [_soon, _newest];
+      unawaited(
+        tester
+            .state<RefreshIndicatorState>(find.byType(RefreshIndicator))
+            .show(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(home.seerr.creditAsks, [1, 1]);
+      expect(_order(tester), ['Soon Film', 'Newest Film']);
       await home.stop(tester);
     });
   });

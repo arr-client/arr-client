@@ -25,8 +25,6 @@ const followedListShown = 10;
 
 const followedRowPoster = 56.0;
 
-const followedRowMinHeight = 48.0;
-
 int followedExtraLines({required bool shared}) => shared ? 9 : 1;
 
 class FollowedPeopleRail extends ConsumerWidget {
@@ -334,64 +332,61 @@ class _FollowedRow extends ConsumerWidget {
       customSemanticsActions: {
         CustomSemanticsAction(label: press.longPressLabel): press.onLongPress,
       },
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: followedRowMinHeight),
-        child: InkWell(
-          onTap: () => open(_openTitle(context, ref, provider, title)),
-          onLongPress: press.onLongPress,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: pageMargin(context),
-              vertical: 4,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(
-                  child: SizedBox(
+      child: InkWell(
+        onTap: () => open(_openTitle(context, ref, provider, title)),
+        onLongPress: press.onLongPress,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: pageMargin(context),
+            vertical: 4,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: SizedBox(
+                  width: followedRowPoster,
+                  child: ArtworkPoster(
+                    kind: title.mediaType == DiscoveryMediaType.movie
+                        ? MediaKind.movie
+                        : MediaKind.series,
+                    images: [?title.poster],
+                    artwork: artwork,
                     width: followedRowPoster,
-                    child: ArtworkPoster(
-                      kind: title.mediaType == DiscoveryMediaType.movie
-                          ? MediaKind.movie
-                          : MediaKind.series,
-                      images: [?title.poster],
-                      artwork: artwork,
-                      width: followedRowPoster,
-                      title: title.title,
-                    ),
+                    title: title.title,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title.title, style: CinemaText.cardTitle(context)),
-                      if (words.base case final base?)
-                        Text(base, style: CinemaText.reason(context)),
-                      if (words.shared case final shared?)
-                        Text(shared, style: CinemaText.reason(context)),
-                      if (chip != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Row(
-                            children: [
-                              Icon(chip.icon, size: 16, color: chip.color),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  chip.label,
-                                  style: CinemaText.reason(context),
-                                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title.title, style: CinemaText.cardTitle(context)),
+                    if (words.base case final base?)
+                      Text(base, style: CinemaText.reason(context)),
+                    if (words.shared case final shared?)
+                      Text(shared, style: CinemaText.reason(context)),
+                    if (chip != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            Icon(chip.icon, size: 16, color: chip.color),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                chip.label,
+                                style: CinemaText.reason(context),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

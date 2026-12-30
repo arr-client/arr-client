@@ -255,6 +255,10 @@ void main() {
       );
 
       expect(await repository.followedPeople('copy'), isEmpty);
+      final rows = await (database.select(
+        database.viewPreferences,
+      )..where((row) => row.profileId.equals('copy'))).get();
+      expect(rows, isEmpty);
       expect(await repository.followedPeople('home'), hasLength(1));
     });
 
