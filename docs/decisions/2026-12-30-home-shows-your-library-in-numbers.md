@@ -1,0 +1,15 @@
+---
+date: 2026-12-30
+title: "Home shows Your library in numbers, read only from the libraries already saved"
+---
+
+Issue #1005 adds one card to Home, above Your services, with the big totals of what the profile holds. It is a place to enjoy how much there is, not a status board: no alert, no red, no count of what is wrong.
+
+- **Where the numbers come from.** The card reads the same saved library lists Home already uses for From your library (the saved read of each library, never the network). Opening Home asks no service for anything it did not ask before. A test counts `list()` calls on every fake library and the HTTP clients created, and both stay at zero. A library that was never saved shows no numeral for that service until it has been opened once.
+- **What is counted.** Movies are the movies in the library, Shows the series, Albums the sum of `albumCount` of the artists and Books the sum of `totalBookCount` of the authors, the same definitions as the four statistics screens, so a number on Home matches the number on the page it opens. A kind the profile does not have, or whose count is zero, has no numeral; a profile with one service shows one.
+- **Two services of one kind.** The numbers add up and the tile says "On 2 services". A tap opens the statistics of the service that holds the most of that kind (ties: the lower instance id), and the spoken hint names it. Opening a choice between services was left out so that one tap stays one tap.
+- **Time to watch.** Films with a file add their runtime; a series adds its episode runtime times its episodes on disk. A title on disk with no runtime does not stop the figure: the line then says "At least N days". With no known runtime at all there is no line. Under a day the line counts hours. The figure rounds, so 1.4 days is "About 1 day".
+- **Size on disk** is shown only when every service that has a saved library has read, holds items and reports a size above zero. One service that is loading, failed or reports no size removes the line, so the figure is never a partial total.
+- **Fun fact.** One line, chosen by the day number that picks Tonight (`tonightSeed`), from four candidates in a fixed order: longest series (at least two seasons), oldest film, artist with most albums, author with most books (at least two). Only facts the saved data supports are candidates; none are shown when there are none. Ties go to the first title by sort title, so the line does not depend on the order the services answered. The rotation runs through four days and repeats.
+- **Look.** The numerals are the existing StatTile of the statistics screens in state colours with an icon and a word, each a button of at least 48 dp. It wraps to one column from 130% text. The heading is the SectionHeading and the card keeps the page margin.
+- **Not done.** No chart over time, no year in review, no sharing, nothing about what was watched. The statistics screens were not edited. The card is not hidden by a setting. The size line says "on disk" and not "on this server".

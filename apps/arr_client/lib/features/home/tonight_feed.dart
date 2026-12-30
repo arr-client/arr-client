@@ -27,6 +27,7 @@ import 'home_data.dart';
 import 'home_freshness.dart';
 import 'home_section.dart';
 import 'home_trending.dart';
+import 'library_numbers.dart';
 import 'library_suggestions.dart';
 import 'new_since_data.dart';
 import 'new_since_rail.dart';
@@ -254,6 +255,7 @@ class TonightFeed extends ConsumerWidget {
                       const SavedTitlesRail(),
                       const HomeTrending(),
                       const HomeExplore(),
+                      const LibraryNumbersCard(),
                       Padding(
                         padding: EdgeInsets.only(
                           top: 32,
