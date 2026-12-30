@@ -38,6 +38,7 @@ Series _series(
   Duration? runtime,
   int files = 0,
   int? seasons,
+  List<Season> seasonList = const [],
   int size = 0,
 }) => Series(
   ref: _ref(instance, MediaKind.series, id),
@@ -48,6 +49,7 @@ Series _series(
   runtime: runtime,
   episodeFileCount: files,
   seasonCount: seasons,
+  seasons: seasonList,
   sizeOnDisk: size,
 );
 
@@ -69,6 +71,21 @@ Author _author(String instance, int id, String title, int books) => Author(
   state: ItemState.downloaded,
   totalBookCount: books,
   sizeOnDisk: 5,
+);
+
+Movie _titled(
+  String instance,
+  int id,
+  String title,
+  String sort, {
+  int year = 1950,
+}) => Movie(
+  ref: _ref(instance, MediaKind.movie, id),
+  title: title,
+  sortTitle: sort,
+  monitored: true,
+  state: ItemState.downloaded,
+  year: year,
 );
 
 ServiceAnswer<SavedItem> _answer(String id, List<LibraryItem> items) =>
@@ -119,6 +136,20 @@ void main() {
       expect(numbers.tiles.single.instanceId, 'a');
       expect(numbers.tiles.single.instanceName, 'Name a');
       expect(numbers.tiles.single.services, 1);
+    });
+
+    test('equal counts open the lower instance id, whatever the order', () {
+      for (final order in [
+        ['a', 'b'],
+        ['b', 'a'],
+      ]) {
+        final numbers = libraryNumbers([
+          for (final id in order) _answer(id, [_movie(id, 1, 'One')]),
+        ], 1);
+
+        expect(numbers.tiles.single.instanceId, 'a');
+        expect(numbers.tiles.single.count, 2);
+      }
     });
 
     test('add services of one kind and open the one with the most', () {
@@ -219,6 +250,33 @@ void main() {
         _answer('a', [
           _movie('a', 1, 'Known', runtime: const Duration(minutes: 90)),
           _series('a', 2, 'Zero', runtime: Duration.zero, files: 4),
+        ]),
+      ], 1);
+
+      expect(numbers.watchTime, const Duration(minutes: 90));
+      expect(numbers.watchAtLeast, isTrue);
+    });
+
+    test(
+      'a show without episodes and no runtime does not make it at least',
+      () {
+        final numbers = libraryNumbers([
+          _answer('a', [
+            _movie('a', 1, 'Known', runtime: const Duration(minutes: 90)),
+            _series('a', 2, 'Empty'),
+          ]),
+        ], 1);
+
+        expect(numbers.watchTime, const Duration(minutes: 90));
+        expect(numbers.watchAtLeast, isFalse);
+      },
+    );
+
+    test('a film with a file and a zero runtime says at least', () {
+      final numbers = libraryNumbers([
+        _answer('a', [
+          _movie('a', 1, 'Known', runtime: const Duration(minutes: 90)),
+          _movie('a', 2, 'Zero', runtime: Duration.zero),
         ]),
       ], 1);
 
@@ -341,6 +399,98 @@ void main() {
       ], 0);
 
       expect(tied.fact!.title, 'Abel');
+    });
+
+    test('a series of two seasons and an artist of two albums qualify', () {
+      final series = libraryNumbers([
+        _answer('a', [_series('a', 1, 'Two', seasons: 2)]),
+      ], 0).fact;
+      final artist = libraryNumbers([
+        _answer('a', [_artist('a', 1, 'Duo', 2)]),
+      ], 0).fact;
+      final author = libraryNumbers([
+        _answer('a', [_author('a', 1, 'Pair', 2)]),
+      ], 0).fact;
+
+      expect(series, (kind: FactKind.longestSeries, title: 'Two', value: 2));
+      expect(artist, (kind: FactKind.mostAlbums, title: 'Duo', value: 2));
+      expect(author, (kind: FactKind.mostBooks, title: 'Pair', value: 2));
+    });
+
+    test('a year of zero is not the oldest film', () {
+      final fact = libraryNumbers([
+        _answer('a', [
+          _movie('a', 1, 'Unknown Year', year: 0),
+          _movie('a', 2, 'Real', year: 1950),
+        ]),
+      ], 0).fact;
+
+      expect(fact, (kind: FactKind.oldestFilm, title: 'Real', value: 1950));
+    });
+
+    test('specials are not a season', () {
+      final specials = [
+        const Season(number: 0, monitored: true),
+        const Season(number: 1, monitored: true),
+      ];
+      final plain = libraryNumbers([
+        _answer('a', [_series('a', 1, 'Show', seasonList: specials)]),
+      ], 0);
+      final counted = libraryNumbers([
+        _answer('a', [
+          _series(
+            'a',
+            1,
+            'Show',
+            seasonList: [...specials, const Season(number: 2, monitored: true)],
+          ),
+        ]),
+      ], 0).fact;
+
+      expect(plain.fact, isNull);
+      expect(counted, (kind: FactKind.longestSeries, title: 'Show', value: 2));
+    });
+
+    test('the author with the most books wins, not the fewest', () {
+      final fact = libraryNumbers([
+        _answer('a', [
+          _author('a', 1, 'Few', 3),
+          _author('a', 2, 'Many', 12),
+          _author('a', 3, 'Some', 5),
+        ]),
+      ], 0).fact;
+
+      expect(fact, (kind: FactKind.mostBooks, title: 'Many', value: 12));
+    });
+
+    test('a tie on the sort title goes to the lower instance, whatever '
+        'the order', () {
+      for (final order in [
+        ['a', 'b'],
+        ['b', 'a'],
+      ]) {
+        final fact = libraryNumbers([
+          for (final id in order)
+            _answer(id, [_titled(id, 1, 'From $id', 'same')]),
+        ], 0).fact;
+
+        expect(fact!.title, 'From a');
+      }
+    });
+
+    test('a tie on sort title and instance goes to the lower id', () {
+      for (final order in [
+        [1, 2],
+        [2, 1],
+      ]) {
+        final fact = libraryNumbers([
+          _answer('a', [
+            for (final id in order) _titled('a', id, 'Id $id', 'same'),
+          ]),
+        ], 0).fact;
+
+        expect(fact!.title, 'Id 1');
+      }
     });
 
     test('has none when the data has nothing to say', () {

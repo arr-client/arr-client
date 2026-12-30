@@ -2,6 +2,8 @@ library;
 
 import 'dart:io';
 
+import 'package:arr_client/features/home/library_numbers_logic.dart';
+import 'package:arr_client/features/statistics/totals_block.dart';
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,6 +160,19 @@ Finder _scrollable() => find
       matching: find.byType(Scrollable),
     )
     .first;
+
+double _lineHeight(WidgetTester tester, Finder text) {
+  final paragraph = tester.renderObject<RenderParagraph>(text);
+  final box = paragraph
+      .getBoxesForSelection(
+        TextSelection(
+          baseOffset: 0,
+          extentOffset: paragraph.text.toPlainText().length,
+        ),
+      )
+      .first;
+  return box.bottom - box.top;
+}
 
 void _expectNothingCut(WidgetTester tester) {
   final paragraphs = find.descendant(
@@ -393,6 +408,24 @@ void main() {
     await _finish(tester, none);
   });
 
+  testWidgets('rounds hours up', (tester) async {
+    final home = await _open(
+      tester,
+      seed: (home) => _hold(home, 'Films', [
+        _movie(
+          home.ids['Films']!,
+          1,
+          'Short',
+          runtime: const Duration(minutes: 90),
+        ),
+      ]),
+    );
+    await _reveal(tester, find.text(_heading));
+
+    expect(find.text('About 2 hours of film and TV'), findsOneWidget);
+    await _finish(tester, home);
+  });
+
   testWidgets('shows hours under a day', (tester) async {
     final home = await _open(
       tester,
@@ -581,6 +614,7 @@ void main() {
       );
       await _reveal(tester, find.text(_heading));
 
+      double? base;
       for (var scale = 1.0; scale <= 3.0; scale += 0.25) {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         await tester.pump();
@@ -591,6 +625,16 @@ void main() {
           find.byKey(const ValueKey('library-numbers-fact')),
         );
         expect(tester.takeException(), isNull);
+        final height = _lineHeight(
+          tester,
+          find.descendant(of: _card(), matching: find.text('Movies')),
+        );
+        base ??= height;
+        expect(
+          height,
+          greaterThanOrEqualTo(base * scale * 0.9),
+          reason: 'the text is not scaled to $scale',
+        );
         _expectNothingCut(tester);
         expectTextFits(find.text(_heading));
         expectTextFits(find.byKey(const ValueKey('library-numbers-watch')));
@@ -609,20 +653,134 @@ void main() {
     });
   }
 
-  testWidgets('the numerals use the state colours with an icon and a word', (
+  testWidgets('each numeral has its own state colour, icon and word', (
     tester,
   ) async {
-    final home = await _open(tester, seed: _everything);
+    final home = await _open(
+      tester,
+      names: const ['Films', 'Shows', 'Music', 'Books'],
+      seed: (home) {
+        _everything(home);
+        _hold(home, 'Books', [
+          Author(
+            ref: ItemRef(
+              instanceId: home.ids['Books']!,
+              kind: MediaKind.author,
+              remoteId: 1,
+            ),
+            title: 'Writer',
+            sortTitle: 'Writer',
+            monitored: true,
+            state: ItemState.downloaded,
+            totalBookCount: 5,
+            sizeOnDisk: 1,
+          ),
+        ]);
+      },
+    );
     await _reveal(tester, find.text(_heading));
 
-    final icons = find.descendant(of: _card(), matching: find.byType(Icon));
-    expect(icons, findsWidgets);
-    for (final label in ['Movies', 'Shows', 'Albums']) {
-      expect(
-        find.descendant(of: _card(), matching: find.text(label)),
-        findsOneWidget,
+    final expected = {
+      NumberKind.movies: (
+        ItemState.downloading,
+        Icons.movie_outlined,
+        'Movies',
+        'Films',
+      ),
+      NumberKind.shows: (ItemState.unreleased, Icons.tv, 'Shows', 'Shows'),
+      NumberKind.albums: (
+        ItemState.partial,
+        Icons.album_outlined,
+        'Albums',
+        'Music',
+      ),
+      NumberKind.books: (
+        ItemState.downloaded,
+        Icons.menu_book_outlined,
+        'Books',
+        'Books',
+      ),
+    };
+    for (final MapEntry(key: kind, value: (tone, icon, label, service))
+        in expected.entries) {
+      final tile = tester.widget<StatTile>(
+        find.descendant(
+          of: find.byKey(ValueKey(('number', kind))),
+          matching: find.byType(StatTile),
+        ),
       );
+      expect(tile.tone, tone, reason: label);
+      expect(tile.icon, icon, reason: label);
+      expect(tile.label, label);
+      expect(tile.hint, 'Opens the statistics of $service', reason: label);
     }
     await _finish(tester, home);
   });
+
+  testWidgets('a tile speaks which statistics it opens', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final home = await _open(tester, seed: _everything);
+    await _reveal(tester, find.text(_heading));
+
+    final node = tester.getSemantics(
+      find.descendant(
+        of: find.byKey(const ValueKey(('number', NumberKind.movies))),
+        matching: find.byType(StatTile),
+      ),
+    );
+    expect(node.hint, 'Opens the statistics of Films');
+    semantics.dispose();
+    await _finish(tester, home);
+  });
+
+  testWidgets('the card sits 32 dp below what is above it', (tester) async {
+    final home = await _open(tester, seed: _everything);
+    await _reveal(tester, find.text(_heading));
+
+    expect(
+      tester.getTopLeft(find.text(_heading)).dy - tester.getTopLeft(_card()).dy,
+      32,
+    );
+    final padding = tester.widget<Padding>(_card());
+    expect(padding.padding, const EdgeInsets.only(top: 32));
+    await _finish(tester, home);
+  });
+
+  for (final width in [360.0, 600.0, 1000.0, 1200.0]) {
+    final margin = width < 600
+        ? 16.0
+        : width <= 840 + 48
+        ? 24.0
+        : (width - 840) / 2;
+    for (final rtl in [false, true]) {
+      testWidgets('the lines under the numerals keep the page margin on both '
+          'sides, ${width.round()} dp ${rtl ? 'right to left' : 'left to '
+                    'right'}', (tester) async {
+        final home = await _open(
+          tester,
+          size: Size(width, 3600),
+          rtl: rtl,
+          seed: _everything,
+        );
+        await _reveal(tester, find.text(_heading));
+
+        final padding = tester
+            .widget<Padding>(
+              find
+                  .ancestor(
+                    of: find.byKey(const ValueKey('library-numbers-fact')),
+                    matching: find.byType(Padding),
+                  )
+                  .first,
+            )
+            .padding
+            .resolve(rtl ? TextDirection.rtl : TextDirection.ltr);
+        expect(padding.left, margin);
+        expect(padding.right, margin);
+        expect(padding.top, 12);
+        expect(padding.bottom, 0);
+        await _finish(tester, home);
+      });
+    }
+  }
 }
