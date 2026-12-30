@@ -16,6 +16,7 @@ class DetailPage extends StatelessWidget {
     required this.onRefresh,
     required this.body,
     this.menu,
+    this.share,
     super.key,
   });
 
@@ -24,6 +25,8 @@ class DetailPage extends StatelessWidget {
   final Future<void> Function() onRefresh;
 
   final Widget? menu;
+
+  final ShareTitle? share;
 
   final Widget body;
 
@@ -37,6 +40,7 @@ class DetailPage extends StatelessWidget {
           tooltip: LidarrLocalizations.of(context).refresh,
           onPressed: () => unawaited(onRefresh()),
         ),
+        if (share case final share?) ShareTitleButton(share),
         ?menu,
       ],
     ),

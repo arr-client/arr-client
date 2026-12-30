@@ -61,6 +61,9 @@ class MovieDetailScreen extends ConsumerWidget {
             ),
             if (state.movie case ViewData(:final value, :final staleness)
                 when staleness?.failure is! NotFound)
+              ShareTitleButton(ShareTitle.ofMovie(value)),
+            if (state.movie case ViewData(:final value, :final staleness)
+                when staleness?.failure is! NotFound)
               MovieMenu(
                 source: source,
                 movie: value,

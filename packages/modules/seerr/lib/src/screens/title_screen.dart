@@ -48,6 +48,8 @@ class TitleScreen extends ConsumerWidget {
           ViewLoading() || ViewError() => '',
         }),
         actions: [
+          if (state case ViewData(:final value))
+            ShareTitleButton(ShareTitle.ofDiscovery(value.title)),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: SeerrLocalizations.of(context).refresh,

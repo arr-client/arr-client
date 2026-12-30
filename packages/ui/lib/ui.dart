@@ -18,6 +18,8 @@ export 'src/releases/release_row.dart';
 export 'src/releases/release_sort.dart';
 export 'src/releases/release_sort_button.dart';
 export 'src/releases/release_text.dart';
+export 'src/share/share_button.dart';
+export 'src/share/share_title.dart';
 export 'src/theme/arr_theme.dart';
 export 'src/theme/chart_palette.dart';
 export 'src/theme/cinema_colors.dart';

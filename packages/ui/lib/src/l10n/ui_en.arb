@@ -670,5 +670,38 @@
     "placeholders": {
       "url": {"type": "String"}
     }
+  },
+  "shareTitle": "Share title",
+  "@shareTitle": {
+    "description": "Tooltip and screen reader label of the app bar button that sends a title to a friend through the system share sheet."
+  },
+  "shareFailed": "Sharing is not available on this device",
+  "@shareFailed": {
+    "description": "Shown when the system share sheet could not be opened."
+  },
+  "shareLine": "{title} ({year}) - {kind, select, film{a film} show{a show} album{an album} other{a book}}",
+  "@shareLine": {
+    "description": "First line of the message shared about a title: its name, release year and what kind of thing it is.",
+    "placeholders": {
+      "title": {"type": "String"},
+      "year": {"type": "String"},
+      "kind": {"type": "String"}
+    }
+  },
+  "shareLineNoYear": "{title} - {kind, select, film{a film} show{a show} album{an album} other{a book}}",
+  "@shareLineNoYear": {
+    "description": "First line of the message shared about a title with no known release year.",
+    "placeholders": {
+      "title": {"type": "String"},
+      "kind": {"type": "String"}
+    }
+  },
+  "shareNameYear": "{title} ({year})",
+  "@shareNameYear": {
+    "description": "Message shared about a title that has no public web page: its name and release year.",
+    "placeholders": {
+      "title": {"type": "String"},
+      "year": {"type": "String"}
+    }
   }
 }

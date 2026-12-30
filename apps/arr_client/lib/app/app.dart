@@ -133,17 +133,20 @@ class _ArrClientAppState extends State<ArrClientApp> {
                         screen: () => (_screen(_router), profile),
                         child: ThirdPartyArtworkScope(
                           allowed: preferences.loadThirdPartyArtwork,
-                          child: TorrentLibraryScope(
-                            host: buildTorrentLibrary,
-                            child: DetailSlotScope(
-                              builder: buildDetailSlot,
-                              onRefresh: (item) => ref
-                                  .read(detailRefreshProvider(item).notifier)
-                                  .ask(),
-                              child: LocalNetworkGate(
-                                navigatorKey:
-                                    _router.routerDelegate.navigatorKey,
-                                child: ListDetailBackScope(child: child!),
+                          child: TextSharerScope(
+                            sharer: widget.services.sharer,
+                            child: TorrentLibraryScope(
+                              host: buildTorrentLibrary,
+                              child: DetailSlotScope(
+                                builder: buildDetailSlot,
+                                onRefresh: (item) => ref
+                                    .read(detailRefreshProvider(item).notifier)
+                                    .ask(),
+                                child: LocalNetworkGate(
+                                  navigatorKey:
+                                      _router.routerDelegate.navigatorKey,
+                                  child: ListDetailBackScope(child: child!),
+                                ),
                               ),
                             ),
                           ),
