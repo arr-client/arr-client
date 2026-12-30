@@ -162,4 +162,18 @@ void main() {
     expect(widget.cleared, greaterThan(0));
     await app.stop(tester);
   });
+
+  testWidgets('a change that is not app lock leaves the widget alone', (
+    tester,
+  ) async {
+    final widget = _Widget();
+    final app = await _start(tester, widget);
+    final before = widget.cleared;
+
+    await app.services.preferences.setThemeMode(AppThemeMode.dark);
+    await settle(tester);
+
+    expect(widget.cleared, before);
+    await app.stop(tester);
+  });
 }

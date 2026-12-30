@@ -1,5 +1,10 @@
 package io.github.arrclient.app
 
+import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.CodingErrorAction
+
 object WidgetRules {
     const val CHANNEL = "io.github.arrclient.app/widget"
     const val ACTION_OPEN = "io.github.arrclient.app.WIDGET_OPEN"
@@ -28,7 +33,54 @@ object WidgetRules {
         route != null &&
             route.length <= LONGEST_ROUTE &&
             route.startsWith(ROUTE_PREFIX) &&
-            !route.contains("..")
+            pathIsPlain(route)
+
+    fun pathIsPlain(route: String): Boolean {
+        val end = route.indexOfFirst { it == '?' || it == '#' }
+        val path = if (end < 0) route else route.substring(0, end)
+        for (segment in path.split('/')) {
+            val decoded = decode(segment) ?: return false
+            if (decoded == "." || decoded == "..") return false
+        }
+        return true
+    }
+
+    fun decode(segment: String): String? {
+        val text = StringBuilder()
+        val bytes = ByteArrayOutputStream()
+        var at = 0
+        while (at < segment.length) {
+            val char = segment[at]
+            if (char == '%') {
+                val high = digit(segment.getOrNull(at + 1))
+                val low = digit(segment.getOrNull(at + 2))
+                if (high < 0 || low < 0) return null
+                bytes.write(high * 16 + low)
+                at += 3
+            } else {
+                if (!flush(bytes, text)) return null
+                text.append(char)
+                at += 1
+            }
+        }
+        return if (flush(bytes, text)) text.toString() else null
+    }
+
+    private fun digit(char: Char?): Int = if (char == null) -1 else Character.digit(char, 16)
+
+    private fun flush(bytes: ByteArrayOutputStream, text: StringBuilder): Boolean {
+        if (bytes.size() == 0) return true
+        val decoder = Charsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+        try {
+            text.append(decoder.decode(ByteBuffer.wrap(bytes.toByteArray())))
+        } catch (error: CharacterCodingException) {
+            return false
+        }
+        bytes.reset()
+        return true
+    }
 
     fun text(value: Any?, longest: Int): String? =
         (value as? String)?.trim()?.take(longest)?.takeIf { it.isNotEmpty() }

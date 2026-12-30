@@ -64,7 +64,7 @@ class _WidgetPublisherState extends ConsumerState<WidgetPublisher> {
     if (!widget.settled) return;
     final key = pick == null
         ? 'none'
-        : (pick.instanceId, pick.itemRef, pick.title, pick.available);
+        : (pick.itemRef, pick.title, pick.available);
     if (_sent == key) return;
     final strings = AppLocalizations.of(context);
     final route = pick == null

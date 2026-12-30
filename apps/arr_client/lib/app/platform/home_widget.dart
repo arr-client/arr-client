@@ -51,6 +51,8 @@ String? widgetRouteOf(Object? route) {
     return dotted ? null : route;
   } on ArgumentError {
     return null;
+  } on FormatException {
+    return null;
   }
 }
 

@@ -12,6 +12,9 @@ String _read(String path) => File('$_main/$path').readAsStringSync();
 String _withoutComments(String xml) =>
     xml.replaceAll(RegExp('<!--.*?-->', dotAll: true), '');
 
+String _squash(String xml) =>
+    _withoutComments(xml).replaceAll(RegExp(r'\s+'), '');
+
 String _code(String source) => source
     .replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '')
     .replaceAll(RegExp('//.*'), '')
@@ -150,12 +153,119 @@ void main() {
     expect(store, contains('if(title==null||state==null||!WidgetRules.safe'));
   });
 
-  test('the stored values are kept out of backups and transfers', () {
-    for (final file in ['backup_rules.xml', 'data_extraction_rules.xml']) {
-      final xml = _withoutComments(_read('res/xml/$file'));
-      expect(xml, contains('domain="sharedpref" path="."'), reason: file);
-      expect(xml, contains('domain="file" path="."'), reason: file);
+  test('every widget file is exactly the one pinned in widget_golden', () {
+    final names = Directory('test/android/widget_golden')
+        .listSync()
+        .whereType<File>()
+        .map((file) => file.uri.pathSegments.last)
+        .toList();
+
+    expect(names, hasLength(16));
+    for (final name in names) {
+      final source = name
+          .replaceAll(RegExp(r'\.txt$'), '')
+          .replaceAll('__', '/');
+      final golden = File('test/android/widget_golden/$name')
+          .readAsStringSync();
+      final actual = _read(source);
+      expect(
+        source.endsWith('.kt') ? _code(actual) : _squash(actual),
+        source.endsWith('.kt') ? _code(golden) : _squash(golden),
+        reason: source,
+      );
     }
+  });
+
+  test('the widget strings and the manifest receiver are those pinned', () {
+    expect(
+      {
+        for (final e in _strings().entries)
+          if (e.key.startsWith('widget_')) e.key: e.value,
+      },
+      {
+        'widget_label': 'Tonight',
+        'widget_description': "Tonight\\'s pick with its poster",
+        'widget_empty': 'Open to see tonight',
+        'widget_empty_description': "Open the app to see tonight\\'s pick",
+        'widget_else': 'Something else',
+        'widget_else_description': 'Something else to watch tonight',
+        'widget_open_title': r'Open %1$s',
+        'widget_preview_title': "Tonight\\'s pick",
+      },
+    );
+    final receiver = RegExp(
+      r'<receiver\b.*?</receiver>',
+      dotAll: true,
+    ).firstMatch(manifest)!.group(0)!;
+    expect(
+      _squash(receiver),
+      _squash(
+        '<receiver android:name=".TonightWidgetProvider" '
+        'android:exported="false" android:label="@string/widget_label">'
+        '<intent-filter><action '
+        'android:name="android.appwidget.action.APPWIDGET_UPDATE" />'
+        '</intent-filter><meta-data '
+        'android:name="android.appwidget.provider" '
+        'android:resource="@xml/tonight_widget_info" /></receiver>',
+      ),
+    );
+  });
+
+  test('every backup and transfer section leaves out the stored values', () {
+    final sections = {
+      'res/xml/backup_rules.xml': ['full-backup-content'],
+      'res/xml/data_extraction_rules.xml': ['cloud-backup', 'device-transfer'],
+    };
+    for (final MapEntry(key: file, value: names) in sections.entries) {
+      final xml = _withoutComments(_read(file));
+      for (final name in names) {
+        final section = RegExp(
+          '<$name>(.*?)</$name>|<$name\\b[^>]*>(.*?)</$name>',
+          dotAll: true,
+        ).firstMatch(xml)!.group(0)!;
+        expect(
+          section,
+          contains('domain="sharedpref" path="."'),
+          reason: '$file $name',
+        );
+        expect(
+          section,
+          contains('domain="file" path="."'),
+          reason: '$file $name',
+        );
+      }
+    }
+  });
+
+  test('the layout uses the colours that the contrast test measures', () {
+    String colour(String id, String name) =>
+        _attribute(_element(layout, id), name)!;
+    String solid(String drawable) =>
+        RegExp(r'<solid android:color="@color/(\w+)"')
+            .firstMatch(_read('res/drawable/$drawable.xml'))!
+            .group(1)!;
+
+    expect(colour('widget_state', 'textColor'), '@color/widget_on_state');
+    expect(colour('widget_else', 'textColor'), '@color/widget_on_state');
+    expect(colour('widget_title', 'textColor'), '@color/widget_on_scrim');
+    expect(
+      colour('widget_else', 'background'),
+      '@drawable/widget_button_background',
+    );
+    expect(solid('widget_button_background'), 'widget_button');
+    expect(solid('widget_state_ready'), 'widget_ready');
+    expect(solid('widget_state_waiting'), 'widget_waiting');
+    expect(solid('widget_background'), 'widget_surface');
+    expect(
+      RegExp(r'android:background="@color/widget_scrim"').allMatches(layout),
+      hasLength(1),
+    );
+    final emptyText = RegExp(
+      r'<TextView\b[^>]*android:text="@string/widget_empty"[^>]*>',
+      dotAll: true,
+    ).firstMatch(layout)!.group(0)!;
+    expect(_attribute(emptyText, 'textColor'), '@color/widget_text');
+    expect(_attribute(_element(layout, 'widget_pick'), 'visibility'), 'gone');
   });
 
   test('the widget never reads the network', () {
@@ -203,7 +313,7 @@ void main() {
       rules,
       contains(
         'route!=null&&route.length<=LONGEST_ROUTE&&'
-        'route.startsWith(ROUTE_PREFIX)&&!route.contains("..")',
+        'route.startsWith(ROUTE_PREFIX)&&pathIsPlain(route)',
       ),
     );
     expect(

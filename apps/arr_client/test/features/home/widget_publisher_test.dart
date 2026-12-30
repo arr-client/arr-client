@@ -16,9 +16,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'services_strip_test.dart' show noon;
 import 'support.dart';
 
-class _Recorder implements HomeWidget {
+class Recorder implements HomeWidget {
+  Recorder({this.offered = true});
+
   @override
-  bool get offered => true;
+  final bool offered;
 
   final shown = <WidgetPick>[];
   var cleared = 0;
@@ -38,24 +40,24 @@ class _Recorder implements HomeWidget {
   void close() {}
 }
 
-final _png = base64Decode(
+final pngBytes = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
 );
 
-class _Gated extends ImageProvider<_Gated> {
-  _Gated(this.gate);
+class Gated extends ImageProvider<Gated> {
+  Gated(this.gate);
 
   final Future<void> gate;
 
   @override
-  Future<_Gated> obtainKey(ImageConfiguration configuration) =>
+  Future<Gated> obtainKey(ImageConfiguration configuration) =>
       SynchronousFuture(this);
 
   @override
-  ImageStreamCompleter loadImage(_Gated key, ImageDecoderCallback decode) =>
+  ImageStreamCompleter loadImage(Gated key, ImageDecoderCallback decode) =>
       MultiFrameImageStreamCompleter(
         codec: gate.then(
-          (_) async => decode(await ui.ImmutableBuffer.fromUint8List(_png)),
+          (_) async => decode(await ui.ImmutableBuffer.fromUint8List(pngBytes)),
         ),
         scale: 1,
       );
@@ -77,7 +79,7 @@ const _offers = {
 
 Future<HomeHarness> _start(
   WidgetTester tester,
-  _Recorder widget, {
+  Recorder widget, {
   bool arrivals = true,
   bool locked = false,
   Set<CapabilityKind> offers = _offers,
@@ -120,7 +122,7 @@ Future<void> _finish(WidgetTester tester, HomeHarness home) async {
   await home.app.stop(tester);
 }
 
-Future<void> _flush(WidgetTester tester) async {
+Future<void> flushAsync(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
@@ -133,7 +135,7 @@ void main() {
   testWidgets('Home gives the widget the same title it shows as the hero', (
     tester,
   ) async {
-    final widget = _Recorder();
+    final widget = Recorder();
     final home = await _start(tester, widget);
 
     expect(widget.shown, hasLength(1));
@@ -148,7 +150,7 @@ void main() {
 
   testWidgets('the stored payload holds only the five agreed keys and no '
       'address, key or path', (tester) async {
-    final widget = _Recorder();
+    final widget = Recorder();
     final home = await _start(tester, widget);
 
     final payload = widgetPayload(
@@ -176,7 +178,7 @@ void main() {
   testWidgets('the payload leaves out a poster that is not there', (
     tester,
   ) async {
-    final widget = _Recorder();
+    final widget = Recorder();
     final home = await _start(tester, widget);
 
     expect(widgetPayload(widget.shown.single).keys.toSet(), {
@@ -191,7 +193,7 @@ void main() {
   testWidgets(
     'with app lock on, nothing is written and the widget is blanked',
     (tester) async {
-      final widget = _Recorder();
+      final widget = Recorder();
       final home = await _start(tester, widget, locked: true);
 
       expect(widget.shown, isEmpty);
@@ -201,8 +203,8 @@ void main() {
   );
 
   testWidgets('the poster goes along as a small picture', (tester) async {
-    final widget = _Recorder();
-    final spy = ArtworkSpy(serve: (_) => MemoryImage(_png));
+    final widget = Recorder();
+    final spy = ArtworkSpy(serve: (_) => MemoryImage(pngBytes));
     final home = await _start(tester, widget, spy: spy);
 
     final poster = widget.shown.single.poster;
@@ -212,14 +214,14 @@ void main() {
   });
 
   testWidgets('a poster that is ready later still goes along', (tester) async {
-    final widget = _Recorder();
+    final widget = Recorder();
     final gate = Completer<void>();
-    final spy = ArtworkSpy(serve: (_) => _Gated(gate.future));
+    final spy = ArtworkSpy(serve: (_) => Gated(gate.future));
     final home = await _start(tester, widget, spy: spy);
     expect(widget.shown, isEmpty);
 
     gate.complete();
-    await _flush(tester);
+    await flushAsync(tester);
 
     expect(widget.shown.single.poster, isNotNull);
     await _finish(tester, home);
@@ -228,15 +230,15 @@ void main() {
   testWidgets('lock turned on while the poster is being made writes nothing', (
     tester,
   ) async {
-    final widget = _Recorder();
+    final widget = Recorder();
     final gate = Completer<void>();
-    final spy = ArtworkSpy(serve: (_) => _Gated(gate.future));
+    final spy = ArtworkSpy(serve: (_) => Gated(gate.future));
     final home = await _start(tester, widget, spy: spy, lockReady: true);
     expect(widget.shown, isEmpty);
 
     home.app.services.lock.configure(const AppLock(enabled: true));
     gate.complete();
-    await _flush(tester);
+    await flushAsync(tester);
 
     expect(widget.shown, isEmpty);
     await _finish(tester, home);
@@ -245,7 +247,7 @@ void main() {
   testWidgets('with nothing to pick the widget is blanked, not left stale', (
     tester,
   ) async {
-    final widget = _Recorder();
+    final widget = Recorder();
     final home = await _start(tester, widget, arrivals: false);
 
     expect(widget.shown, isEmpty);
@@ -256,7 +258,7 @@ void main() {
   testWidgets('a title the app cannot open is not put on the widget', (
     tester,
   ) async {
-    final widget = _Recorder();
+    final widget = Recorder();
     final home = await _start(
       tester,
       widget,
@@ -271,7 +273,7 @@ void main() {
   testWidgets('while a service has not answered nothing is written', (
     tester,
   ) async {
-    final widget = _Recorder();
+    final widget = Recorder();
     final hold = Completer<void>();
     final home = await HomeHarness.start(
       tester,
@@ -304,7 +306,7 @@ void main() {
   testWidgets('a refresh of Home with the same title writes nothing again', (
     tester,
   ) async {
-    final widget = _Recorder();
+    final widget = Recorder();
     final home = await _start(tester, widget);
     expect(widget.shown, hasLength(1));
 
