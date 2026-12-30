@@ -590,4 +590,190 @@ void main() {
       'Dune (1965)',
     );
   });
+
+  testWidgets('a MusicBrainz path is anchored, lower case and may end in /', (
+    tester,
+  ) async {
+    Future<String> album(String path) => _text(
+      tester,
+      ShareTitle.ofAlbum(
+        _album([
+          ArtistLink(name: 'x', url: Uri.https('musicbrainz.org', path)),
+        ]),
+      ),
+    );
+    expect(await album('/x/release/$_mbid'), 'Mezzanine (1998)');
+    expect(await album('/release/${_mbid.toUpperCase()}'), 'Mezzanine (1998)');
+    final groups = _mbid.split('-');
+    for (var i = 0; i < groups.length; i++) {
+      final upper = [
+        for (var j = 0; j < groups.length; j++)
+          j == i ? groups[j].toUpperCase() : groups[j],
+      ].join('-');
+      expect(
+        await album('/release/$upper'),
+        'Mezzanine (1998)',
+        reason: 'group $i',
+      );
+    }
+    expect(
+      await album('/release-group/$_mbid/'),
+      'Mezzanine (1998) - an album\n'
+      'https://musicbrainz.org/release-group/$_mbid',
+    );
+  });
+
+  testWidgets(
+    'an Open Library path is anchored and its ids have 1 to 12 digits',
+    (tester) async {
+      Future<String> book(String path) => _text(
+        tester,
+        ShareTitle.ofBook(
+          _book([
+            ArtistLink(name: 'x', url: Uri.https('openlibrary.org', path)),
+          ]),
+        ),
+      );
+      expect(await book('/x/works/OL1W'), 'Dune (1965)');
+      expect(await book('/x/books/OL1M'), 'Dune (1965)');
+      expect(await book('/works/OLW'), 'Dune (1965)');
+      expect(await book('/books/OLM'), 'Dune (1965)');
+      expect(await book('/works/OL1234567890123W'), 'Dune (1965)');
+      expect(await book('/books/OL1234567890123M'), 'Dune (1965)');
+      expect(
+        await book('/works/OL123456789012W'),
+        'Dune (1965) - a book\nhttps://openlibrary.org/works/OL123456789012W',
+      );
+      expect(
+        await book('/books/OL123456789012M'),
+        'Dune (1965) - a book\nhttps://openlibrary.org/books/OL123456789012M',
+      );
+      expect(
+        await book('/works/OL1W/'),
+        'Dune (1965) - a book\nhttps://openlibrary.org/works/OL1W',
+      );
+      expect(
+        await book('/books/OL1M/'),
+        'Dune (1965) - a book\nhttps://openlibrary.org/books/OL1M',
+      );
+    },
+  );
+
+  testWidgets('a Goodreads path is anchored and takes a plain name suffix', (
+    tester,
+  ) async {
+    Future<String> book(String path) => _text(
+      tester,
+      ShareTitle.ofBook(
+        _book([
+          ArtistLink(name: 'x', url: Uri.https('www.goodreads.com', path)),
+        ]),
+      ),
+    );
+    const page = 'Dune (1965) - a book\nhttps://www.goodreads.com/book/show/1';
+    expect(await book('/x/book/show/1'), 'Dune (1965)');
+    expect(await book('/book/show/1/'), page);
+    expect(await book('/book/show/1.Dune'), page);
+    expect(await book('/book/show/1-dune'), page);
+    expect(await book('/book/show/1.'), page);
+    expect(await book('/book/show/1-'), page);
+    expect(await book('/book/show/1.a_b'), page);
+    expect(await book('/book/show/1.a1'), page);
+    expect(await book('/book/show/1.Dune-2_x'), page);
+    expect(await book('/book/show/1.a b'), 'Dune (1965)');
+    expect(await book('/book/show/1.a.b'), 'Dune (1965)');
+    expect(await book('/book/show/1_x'), 'Dune (1965)');
+  });
+
+  testWidgets('a link that is not https does not hide a later good one', (
+    tester,
+  ) async {
+    final text = await _text(
+      tester,
+      ShareTitle.ofAlbum(
+        _album([
+          ArtistLink(
+            name: 'a',
+            url: Uri.parse('http://musicbrainz.org/release/$_mbid'),
+          ),
+          ArtistLink(
+            name: 'b',
+            url: Uri.parse('https://musicbrainz.org/release/$_mbid'),
+          ),
+        ]),
+      ),
+    );
+    expect(text, endsWith('https://musicbrainz.org/release/$_mbid'));
+    final book = await _text(
+      tester,
+      ShareTitle.ofBook(
+        _book([
+          ArtistLink(
+            name: 'a',
+            url: Uri.parse('http://openlibrary.org/works/OL1W'),
+          ),
+          ArtistLink(
+            name: 'b',
+            url: Uri.parse('https://openlibrary.org/works/OL1W'),
+          ),
+        ]),
+      ),
+    );
+    expect(book, endsWith('https://openlibrary.org/works/OL1W'));
+  });
+
+  testWidgets('TheTVDB id 1 and TMDB id 1 are pages', (tester) async {
+    expect(
+      await _text(tester, ShareTitle.ofSeries(_series(tvdb: 1))),
+      'Breaking Bad (2008) - a show\nhttps://thetvdb.com/dataset/series/1',
+    );
+    expect(
+      await _text(tester, ShareTitle.ofMovie(_movie(tmdb: 1))),
+      'Dune: Part Two (2024) - a film\nhttps://www.themoviedb.org/movie/1',
+    );
+  });
+
+  testWidgets('a name has no space at either end after the cut', (
+    tester,
+  ) async {
+    expect(
+      await _text(
+        tester,
+        ShareTitle.ofMovie(_movie(title: '${'a' * 119} b', year: null)),
+      ),
+      'a' * 119,
+    );
+    expect(
+      await _text(
+        tester,
+        ShareTitle.ofMovie(_movie(title: ' ${'a' * 130}', year: null)),
+      ),
+      'a' * 120,
+    );
+    expect(
+      await _text(tester, ShareTitle.ofMovie(_movie(title: '  Dune  '))),
+      'Dune (2024)',
+    );
+  });
+
+  testWidgets('control characters stop exactly at the edges of their ranges', (
+    tester,
+  ) async {
+    Future<String> named(int unit) => _text(
+      tester,
+      ShareTitle.ofMovie(
+        _movie(title: 'a${String.fromCharCode(unit)}b', year: null),
+      ),
+    );
+    for (final unit in [0x00, 0x1f, 0x7f, 0x80, 0x9f, 0x20, 0xa0]) {
+      expect(await named(unit), 'a b', reason: unit.toRadixString(16));
+    }
+    for (final unit in [0x21, 0x7e, 0xa1]) {
+      expect(
+        await named(unit),
+        'a${String.fromCharCode(unit)}b',
+        reason: unit.toRadixString(16),
+      );
+    }
+  });
 }

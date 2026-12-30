@@ -17,6 +17,11 @@ class _Sharer implements TextSharer {
   }
 }
 
+class _Breaking implements TextSharer {
+  @override
+  Future<void> share(String text) async => throw StateError('broken');
+}
+
 class _Waiting implements TextSharer {
   _Waiting(this.later);
 
@@ -114,6 +119,21 @@ void main() {
     expect(SystemTextSharer.channel.name, 'io.github.arrclient.app/share');
     expect(calls.single.method, 'shareText');
     expect(calls.single.arguments, 'Dune (2021)');
+  });
+
+  testWidgets('an error that is not an exception shows the message too', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_Breaking(), _film));
+
+    await tester.tap(find.byTooltip('Share title'));
+    await tester.pump();
+
+    expect(
+      find.text('Sharing is not available on this device'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('tapping Share hands the text over once', (tester) async {
