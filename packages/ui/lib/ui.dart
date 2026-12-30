@@ -67,6 +67,7 @@ export 'src/widgets/state_accent.dart';
 export 'src/widgets/state_badge.dart';
 export 'src/widgets/state_message.dart';
 export 'src/widgets/state_scaffold.dart';
+export 'src/widgets/tap_hero.dart';
 export 'src/widgets/title_header.dart';
 export 'src/widgets/upgrade_line.dart';
 export 'src/widgets/view_state.dart';

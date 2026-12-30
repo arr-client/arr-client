@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../library/library_tiles.dart' show libraryHeroTag;
 import '../library/state_appearance.dart';
 import '../search/search_wall.dart' show searchWallShape;
 import 'wanted_tile.dart';
@@ -119,6 +120,7 @@ class WantedWallSliver extends StatelessWidget {
                   index: index,
                   count: items.length,
                   onTap: choosing ? toggle : () => onOpen(item),
+                  heroTag: choosing ? null : libraryHeroTag(item.ref),
                   onLongPress: choosing ? toggle : () => onQuick(item),
                   longPressLabel: strings.wantedQuickActions,
                 ),

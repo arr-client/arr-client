@@ -622,6 +622,28 @@ void main() {
       await _finish(tester, home);
     });
 
+    testWidgets('a film and a series poster carry the title page tag and '
+        'fly only after a tap', (tester) async {
+      final home = await _open(
+        tester,
+        queue: (home) => [
+          _film(home, 7, 'Arriving Film'),
+          _episode(home, 1, 'Long Show', 1, seriesId: 50),
+        ],
+      );
+
+      expect(tester.widget<PosterCard>(_card('Arriving Film')).heroTag, (
+        'title-poster',
+        _ref(home, MediaKind.movie, 7),
+      ));
+      expect(tester.widget<PosterCard>(_card('Long Show')).heroTag, (
+        'title-poster',
+        _ref(home, MediaKind.series, 50),
+      ));
+      expect(find.byType(Hero), findsNothing);
+      await _finish(tester, home);
+    });
+
     testWidgets('a series poster opens the series', (tester) async {
       final opened = <ItemRef>[];
       final home = await _open(

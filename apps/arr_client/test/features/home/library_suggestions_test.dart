@@ -309,6 +309,22 @@ void main() {
       await _finish(tester, home);
     });
 
+    testWidgets('a suggestion carries the tag of its title page', (
+      tester,
+    ) async {
+      final home = await _open(tester, seed: (home) => _held(home, 3));
+
+      final cards = tester.widgetList<PosterCard>(_suggested()).toList();
+      expect(cards, isNotEmpty);
+      for (final card in cards) {
+        final (_, _, ref) =
+            (card.key! as ValueKey).value as (String, String, ItemRef);
+        expect(card.heroTag, ('title-poster', ref));
+      }
+      expect(find.byType(Hero), findsNothing);
+      await _finish(tester, home);
+    });
+
     testWidgets('keeps the calendar link beside the suggestions', (
       tester,
     ) async {

@@ -533,6 +533,36 @@ void main() {
   });
 
   group('selecting', () {
+    testWidgets('a film poster carries the title page tag until choosing '
+        'starts, and none while choosing', (tester) async {
+      final wanted = await _start(tester);
+      wanted.server('Films').missing = [
+        [
+          wanted.movie('Films', 1, title: 'Alpha'),
+          wanted.movie('Films', 2, title: 'Beta'),
+        ],
+      ];
+      await _wall(wanted, tester);
+
+      final alpha = ItemRef(
+        instanceId: wanted.ids['Films']!,
+        kind: MediaKind.movie,
+        remoteId: 1,
+      );
+      expect(tester.widget<PosterCard>(_card('Alpha')).heroTag, (
+        'title-poster',
+        alpha,
+      ));
+      expect(find.byType(Hero), findsNothing);
+
+      await _selectVia(tester, 'Alpha');
+      expect(tester.widget<PosterCard>(_card('Beta')).heroTag, isNull);
+      await tester.tap(_card('Beta'));
+      await tester.pump();
+      expect(find.byType(Hero), findsNothing);
+      await _finish(tester, wanted);
+    });
+
     testWidgets('starts from a long press, and Look for these then covers '
         'only what was chosen', (tester) async {
       final wanted = await _start(tester);

@@ -14,6 +14,7 @@ import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../activity/queue/queue_labels.dart';
 import '../calendar/calendar_tiles.dart';
+import '../library/library_tiles.dart' show libraryHeroTag;
 import 'coming_data.dart';
 
 class ComingRing extends StatelessWidget {
@@ -100,6 +101,7 @@ class ComingRail extends ConsumerWidget {
             index: index,
             count: titles.length,
             onTap: () => _open(context, ref, coming),
+            heroTag: libraryHeroTag(coming.target),
           );
         },
       ),
