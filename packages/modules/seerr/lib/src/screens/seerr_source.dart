@@ -18,6 +18,7 @@ final class SeerrSource implements WatchHost {
     required this.logger,
     this.layout,
     this.saved,
+    this.followed,
     this.watchRegion,
   });
 
@@ -41,6 +42,8 @@ final class SeerrSource implements WatchHost {
   final DiscoverLayoutScope? layout;
 
   final SavedTitlesScope? saved;
+
+  final FollowedPeopleScope? followed;
 
   @override
   final WatchRegionScope? watchRegion;

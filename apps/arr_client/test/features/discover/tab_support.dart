@@ -98,7 +98,8 @@ class TabSeerr
         DiscoveryProvider,
         RankedDiscovery,
         RequestProvider,
-        RequestOverview {
+        RequestOverview,
+        PersonCreditsRead {
   String instanceId = '';
   var routeFails = false;
   var ranks = false;
@@ -106,6 +107,18 @@ class TabSeerr
   final rankedAsks = <(DiscoveryMediaType, DiscoveryOrder, DateTime)>[];
   final browsed = <int, TabPage>{};
   final browseAsks = <int>[];
+
+  final credits = <int, List<DiscoveryTitle>>{};
+  final creditFailing = <int>{};
+  final creditAsks = <int>[];
+
+  @override
+  ServiceResult<List<DiscoveryTitle>> creditsOf(int personId) async {
+    creditAsks.add(personId);
+    await gate?.future;
+    if (creditFailing.contains(personId)) return const Err(Unreachable());
+    return Ok(credits[personId] ?? const []);
+  }
 
   @override
   bool get ranksTitles => ranks;

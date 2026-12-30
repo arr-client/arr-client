@@ -15,6 +15,7 @@ import 'app_theme_mode.dart';
 import 'covers_layout.dart';
 import 'display_preferences.dart';
 import 'episode_columns.dart';
+import 'followed_people.dart';
 import 'home_view.dart';
 import 'instance_option_id.dart';
 import 'library_display.dart';
@@ -51,6 +52,7 @@ class PreferencesRepository {
   static const _recentSearchesLibrary = 'recent-searches';
 
   static const _savedTitlesLibrary = 'saved-titles';
+  static const _followedPeopleLibrary = 'followed-people';
 
   static const _homeLastLookLibrary = 'home-last-look';
 
@@ -61,6 +63,7 @@ class PreferencesRepository {
   final AppDatabase _database;
 
   final _savedChanges = StreamController<String>.broadcast();
+  final _followedChanges = StreamController<String>.broadcast();
 
   Future<Preferences> read() async => _preferences(
     await _database.select(_database.appPreferences).getSingleOrNull(),
@@ -367,6 +370,51 @@ class PreferencesRepository {
 
   SavedTitlesScope savedTitlesScope(String profileId) =>
       _ProfileSavedTitles(this, profileId);
+
+  Future<List<FollowedPerson>> followedPeople(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_followedPeopleLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return const [];
+    final people = decodeObject(row.filters)['people'];
+    if (people is! List<Object?>) return const [];
+    return [for (final person in people) ?FollowedPerson.fromJson(person)]
+        .take(followedPeopleLimit)
+        .toList();
+  }
+
+  Future<void> saveFollowedPeople(
+    String profileId,
+    List<FollowedPerson> people,
+  ) async {
+    await _database
+        .into(_database.viewPreferences)
+        .insertOnConflictUpdate(
+          ViewPreferencesCompanion(
+            profileId: Value(profileId),
+            library: const Value(_followedPeopleLibrary),
+            layout: Value(LibraryLayout.grid.name),
+            sort: Value(encodeSort(const LibrarySort())),
+            filters: Value(
+              jsonEncode({
+                'people': [
+                  for (final person in people.take(followedPeopleLimit))
+                    person.toJson(),
+                ],
+              }),
+            ),
+            instanceScope: const Value(null),
+          ),
+        );
+    _followedChanges.add(profileId);
+  }
+
+  FollowedPeopleScope followedPeopleScope(String profileId) =>
+      _ProfileFollowedPeople(this, profileId);
 
   Set<AlertMark> _marks(ViewPreferenceRow row) {
     final marks = decodeObject(row.filters)['marks'];
@@ -851,7 +899,8 @@ class PreferencesRepository {
       if (row.library == _seenAlertsLibrary ||
           row.library == _recentSearchesLibrary ||
           row.library == _homeLastLookLibrary ||
-          row.library == _savedTitlesLibrary) {
+          row.library == _savedTitlesLibrary ||
+          row.library == _followedPeopleLibrary) {
         continue;
       }
       if (_isDisplay(row)) {
@@ -979,6 +1028,35 @@ final class _ProfileSavedTitles implements SavedTitlesScope {
 
   @override
   Stream<List<SavedTitle>> changes() => _repository._savedChanges.stream
+      .where((profile) => profile == _profileId)
+      .asyncMap((_) => read());
+}
+
+final class _ProfileFollowedPeople implements FollowedPeopleScope {
+  _ProfileFollowedPeople(this._repository, this._profileId);
+
+  final PreferencesRepository _repository;
+  final String _profileId;
+
+  @override
+  Future<List<FollowedPerson>> read() => _repository.followedPeople(_profileId);
+
+  @override
+  Future<List<FollowedPerson>> add(FollowedPerson person) async {
+    final next = followedWith(await read(), person);
+    await _repository.saveFollowedPeople(_profileId, next);
+    return next;
+  }
+
+  @override
+  Future<List<FollowedPerson>> remove(int id) async {
+    final next = followedWithout(await read(), id);
+    await _repository.saveFollowedPeople(_profileId, next);
+    return next;
+  }
+
+  @override
+  Stream<List<FollowedPerson>> changes() => _repository._followedChanges.stream
       .where((profile) => profile == _profileId)
       .asyncMap((_) => read());
 }

@@ -104,6 +104,38 @@ void main() {
         expect(http.reads('person/525').single.query, isEmpty);
       });
 
+      test('reads the titles of a person as one list for the rail', () async {
+        final http = FakeSeerr(product: product)
+          ..set(
+            'GET api/v1/person/525/combined_credits',
+            ok(fixture('person_credits', product)),
+          );
+
+        final titles = valueOf(await _adapter(http).creditsOf(525));
+
+        final wire = recorded('person_credits', product);
+        final cast = _list(wire['cast']);
+        final crew = _list(wire['crew']);
+        expect(titles, hasLength(cast.length + crew.length));
+        expect(
+          [for (final title in titles) title.tmdbId],
+          [
+            for (final entry in [...cast, ...crew]) _object(entry)['id'],
+          ],
+        );
+        expect(http.reads('person/525/combined_credits'), hasLength(1));
+      });
+
+      test('says why a person cannot be read for the rail', () async {
+        final http = FakeSeerr(product: product)
+          ..set(
+            'GET api/v1/person/525/combined_credits',
+            answered(404, fixture('unknown_route', product)),
+          );
+
+        expect(failureOf(await _adapter(http).creditsOf(525)), isA<NotFound>());
+      });
+
       test('reads the titles of a person, cast and crew apart', () async {
         final http = FakeSeerr(product: product)
           ..set(

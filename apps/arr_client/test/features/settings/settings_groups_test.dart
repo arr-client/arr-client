@@ -16,7 +16,12 @@ const _groups = <(String, List<String>)>[
   ('Privacy and security', ['App lock', 'Lock after leaving']),
   (
     'Data and storage',
-    ['Clear cached data', 'Export and import', 'Diagnostic log'],
+    [
+      'Clear cached data',
+      'People you follow',
+      'Export and import',
+      'Diagnostic log',
+    ],
   ),
   ('This app', ['About']),
 ];

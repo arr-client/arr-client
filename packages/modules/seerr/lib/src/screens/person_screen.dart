@@ -8,6 +8,7 @@ import 'package:ui/ui.dart';
 import '../adapters/extras.dart';
 import '../l10n/generated/seerr_localizations.dart';
 import 'extras_controllers.dart';
+import 'follow_person.dart';
 import 'person_credits.dart';
 import 'person_photo.dart';
 import 'seerr_source.dart';
@@ -145,10 +146,7 @@ class _PersonState extends State<_Person> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _PersonFacts(
-                      detail: page.detail,
-                      artwork: widget.source.artwork,
-                    ),
+                    _PersonFacts(detail: page.detail, source: widget.source),
                     if (page.creditsFailure case final failure?)
                       _Unread(failure: failure, onRetry: widget.onRetry),
                     if (none) _Heading(strings.personNoCredits),
@@ -260,11 +258,11 @@ class _Unread extends StatelessWidget {
 }
 
 class _PersonFacts extends StatelessWidget {
-  const _PersonFacts({required this.detail, required this.artwork});
+  const _PersonFacts({required this.detail, required this.source});
 
   final PersonDetail detail;
 
-  final ArtworkLoader artwork;
+  final SeerrSource source;
 
   @override
   Widget build(BuildContext context) {
@@ -278,13 +276,14 @@ class _PersonFacts extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PersonPortrait(photo: detail.portrait, artwork: artwork),
+            PersonPortrait(photo: detail.portrait, artwork: source.artwork),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(plain(detail.name), style: theme.textTheme.titleLarge),
+                  FollowPerson(source: source, detail: detail),
                   if (detail.department case final department?)
                     Text(strings.personKnownFor(plain(department))),
                   if (born != null)

@@ -68,6 +68,7 @@ var _tonightVisits = 0;
 
 const notificationSettingsPath = 'notifications';
 const diagnosticLogPath = 'diagnostic-log';
+const followedPeoplePath = 'people-you-follow';
 const aboutPath = 'about';
 const serviceHealthPath = 'service-health';
 
@@ -79,6 +80,9 @@ final notificationSettingsLocation =
 
 final diagnosticLogLocation =
     '${moreLocation(MoreEntry.settings)}/$diagnosticLogPath';
+
+final followedPeopleLocation =
+    '${moreLocation(MoreEntry.settings)}/$followedPeoplePath';
 
 final backupLocation = '${moreLocation(MoreEntry.settings)}/$backupPath';
 

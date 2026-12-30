@@ -125,6 +125,7 @@ Future<GoRouter> openSeerr(
   ArtworkLoader? artwork,
   DiscoverLayoutScope? layout,
   SavedTitlesScope? saved,
+  FollowedPeopleScope? followed,
   WatchRegionScope? watchRegion,
   Widget Function(Widget child) wrap = _same,
 }) async {
@@ -141,6 +142,7 @@ Future<GoRouter> openSeerr(
     logger: _Logger(),
     discoverLayout: layout,
     savedTitles: saved,
+    followedPeople: followed,
     watchRegion: watchRegion,
   );
   final module = SeerrModule();

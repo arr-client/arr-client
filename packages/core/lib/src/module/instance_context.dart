@@ -6,6 +6,7 @@ import '../network/service_http_client.dart';
 import '../platform/file_chooser.dart';
 import '../preferences/covers_layout.dart';
 import '../preferences/episode_columns.dart';
+import '../preferences/followed_people.dart';
 import '../preferences/library_layout.dart';
 import '../preferences/saved_titles.dart';
 import '../preferences/watch_region.dart';
@@ -30,6 +31,7 @@ final class InstanceContext {
     this.watchRegion,
     this.files,
     this.savedTitles,
+    this.followedPeople,
   });
 
   final Instance instance;
@@ -61,4 +63,6 @@ final class InstanceContext {
   final FileChooser? files;
 
   final SavedTitlesScope? savedTitles;
+
+  final FollowedPeopleScope? followedPeople;
 }

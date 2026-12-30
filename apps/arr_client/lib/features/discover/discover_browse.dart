@@ -24,6 +24,7 @@ import 'discover_rails_data.dart';
 import 'discover_requests_rail.dart';
 import 'discover_search_row.dart';
 import 'discover_waiting.dart';
+import 'followed_people_rail.dart';
 import 'library_discover_tab.dart';
 import 'saved_titles_rail.dart';
 
@@ -81,6 +82,7 @@ class DiscoverBrowse extends ConsumerWidget {
         if (category == discoverRailCategories.first) ...[
           for (final id in approvals) WaitingApprovalLine(instanceId: id),
           const SavedTitlesRail(),
+          const FollowedPeopleRail(),
           if (requestProvider case final RequestProvider requests)
             DiscoverRequestsRail(
               key: ValueKey((instanceId, 'requests')),

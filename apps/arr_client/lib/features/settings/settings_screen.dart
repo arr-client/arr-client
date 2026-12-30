@@ -54,6 +54,13 @@ class SettingsScreen extends StatelessWidget {
               ClearCacheTile(contentPadding: padding),
               ListTile(
                 contentPadding: padding,
+                leading: const Icon(Icons.people_outline),
+                title: Text(strings.followedSettingsTitle),
+                subtitle: Text(strings.followedSettingsSummary),
+                onTap: () => context.go(followedPeopleLocation),
+              ),
+              ListTile(
+                contentPadding: padding,
                 leading: const Icon(Icons.import_export),
                 title: Text(strings.backupTitle),
                 subtitle: Text(strings.backupSummary),
