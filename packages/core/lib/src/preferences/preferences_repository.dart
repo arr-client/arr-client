@@ -15,6 +15,7 @@ import 'app_theme_mode.dart';
 import 'covers_layout.dart';
 import 'display_preferences.dart';
 import 'episode_columns.dart';
+import 'hidden_titles.dart';
 import 'home_view.dart';
 import 'instance_option_id.dart';
 import 'library_display.dart';
@@ -25,7 +26,6 @@ import 'library_view.dart';
 import 'preferences.dart';
 import 'preferences_json.dart';
 import 'saved_filters.dart';
-import 'hidden_titles.dart';
 import 'saved_titles.dart';
 import 'watch_region.dart';
 
