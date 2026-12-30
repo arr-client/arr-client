@@ -57,7 +57,16 @@ class SavedLayout implements CoversLayoutScope {
   Future<void> save(CoversLayout layout) async => saved = layout;
 }
 
+class RecordingSharer implements TextSharer {
+  final shared = <String>[];
+
+  @override
+  Future<void> share(String text) async => shared.add(text);
+}
+
 class Screens {
+  final sharer = RecordingSharer();
+
   Screens({
     FakeReadarr? server,
     ArtworkLoader? artwork,
@@ -141,15 +150,18 @@ class Screens {
                 allowed: allowed,
                 child: Directionality(
                   textDirection: textDirection,
-                  child: MediaQuery(
-                    data: MediaQuery.of(context)
-                        .copyWith(textScaler: TextScaler.linear(textScale)),
-                    child: DetailSlotScope(
-                      builder: (context, slot) {
-                        slots.add(slot);
-                        return const SizedBox.shrink();
-                      },
-                      child: child!,
+                  child: TextSharerScope(
+                    sharer: sharer,
+                    child: MediaQuery(
+                      data: MediaQuery.of(context)
+                          .copyWith(textScaler: TextScaler.linear(textScale)),
+                      child: DetailSlotScope(
+                        builder: (context, slot) {
+                          slots.add(slot);
+                          return const SizedBox.shrink();
+                        },
+                        child: child!,
+                      ),
                     ),
                   ),
                 ),

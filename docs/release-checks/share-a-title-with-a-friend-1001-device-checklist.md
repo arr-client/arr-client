@@ -1,0 +1,10 @@
+## Share a title with a friend from its page (#1001): device checklist
+
+All 6 steps below are unchecked. On an Android phone, with a release build of the tagged commit, a profile with Seerr, Radarr, Sonarr, Lidarr and Readarr (or as many as you have), a messaging app that shows links as text, and a second phone or a note to paste into.
+
+- [ ] **A film.** Open a movie in Radarr, tap the Share icon in the app bar, choose a messaging app. The message is the title, the year and a film, then a new line and a themoviedb.org link, and the link opens the film's public page. The message holds no server address, no service name, no key and no folder. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the icon is read as Share title). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **A show and a Seerr title.** Do the same on a Sonarr series (a themoviedb.org tv link, or a thetvdb.com dataset link when the series has no TMDB id) and on a Seerr title (a themoviedb.org link of the right kind). On the other phone, share the film link into this app: Search opens on that title with Movies only.
+- [ ] **An album and a book.** Share a Lidarr album and a Readarr book. The message has the title, the year and an album or a book; it has a musicbrainz.org, openlibrary.org or goodreads.com link when the server holds one for it and opens the public page, and otherwise has the title and year only. Note which albums and books had no link.
+- [ ] **No year, no link, long title.** Share a title with no release year: the message leaves the year out. Share a title the server knows by a very long name: the name is cut and the link is still on its own line.
+- [ ] **No share sheet.** If a device or work profile cannot open the share sheet, the page says that sharing is not available and stays usable.
+- [ ] **Right to left and artwork off.** With the app in a right-to-left language or the layout direction forced, the Share icon sits next to Refresh, on the other side of it from the menu, and nothing is cut. With artwork off, tapping Share loads no pictures.

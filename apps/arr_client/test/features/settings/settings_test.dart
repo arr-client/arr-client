@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:arr_client/app/platform/text_sharer.dart';
 import 'package:arr_client/features/settings/about/about_screen.dart';
 import 'package:arr_client/features/settings/diagnostics/diagnostic_log_screen.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';

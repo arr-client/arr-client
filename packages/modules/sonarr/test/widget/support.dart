@@ -45,7 +45,16 @@ class RecordingNavigator extends Fake implements AppNavigator {
   }
 }
 
+class RecordingSharer implements TextSharer {
+  final shared = <String>[];
+
+  @override
+  Future<void> share(String text) async => shared.add(text);
+}
+
 class Screens {
+  final sharer = RecordingSharer();
+
   Screens({
     FakeSonarr? server,
     ArtworkLoader? artwork,
@@ -156,19 +165,22 @@ class Screens {
                 valueListenable: artworkAllowed,
                 builder: (context, allowed, _) => ThirdPartyArtworkScope(
                   allowed: allowed,
-                  child: MediaQuery(
-                    data: MediaQuery.of(context)
-                        .copyWith(textScaler: TextScaler.linear(textScale)),
-                    child: DetailSlotScope(
-                      builder: (context, slot) {
-                        slots.add(slot);
-                        return slotWidget?.call(context, slot) ??
-                            const SizedBox.shrink();
-                      },
-                      onRefresh: refreshed.add,
-                      child: Directionality(
-                        textDirection: direction,
-                        child: child!,
+                  child: TextSharerScope(
+                    sharer: sharer,
+                    child: MediaQuery(
+                      data: MediaQuery.of(context)
+                          .copyWith(textScaler: TextScaler.linear(textScale)),
+                      child: DetailSlotScope(
+                        builder: (context, slot) {
+                          slots.add(slot);
+                          return slotWidget?.call(context, slot) ??
+                              const SizedBox.shrink();
+                        },
+                        onRefresh: refreshed.add,
+                        child: Directionality(
+                          textDirection: direction,
+                          child: child!,
+                        ),
                       ),
                     ),
                   ),

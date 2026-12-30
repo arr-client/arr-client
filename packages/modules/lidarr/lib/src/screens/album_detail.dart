@@ -65,6 +65,12 @@ class AlbumScreen extends ConsumerWidget {
           ViewLoading() || ViewError() => '',
         },
         onRefresh: refresh,
+        share: switch (shown) {
+          ViewData(:final value, :final staleness)
+              when staleness?.failure is! NotFound =>
+            ShareTitle.ofAlbum(value),
+          _ => null,
+        },
         menu: switch (shown) {
           ViewData(:final staleness) when staleness?.failure is! NotFound =>
             LidarrMenu(
