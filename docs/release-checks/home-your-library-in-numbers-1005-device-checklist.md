@@ -1,0 +1,6 @@
+## Home shows Your library in numbers (#1005): device checklist
+
+All 2 steps below are unchecked. On a phone, with a release build of the tagged commit and a profile with a Sonarr, a Radarr and a Lidarr that have each been opened once, so their libraries are saved.
+
+- [ ] **Three numerals.** Open Home and scroll to the bottom: above "Your services" is "Your library in numbers" with three coloured tiles, Movies, Shows and Albums, each with an icon, a number and "On" and the name of its service. Under them are a line such as "About 12 days of film and TV", a line "on disk" with a size, and one line of fun fact. Tap Movies: the statistics of the Radarr open. Go back and tap Shows, then Albums: each opens its own statistics. Tomorrow the fun fact is another line. Themes: [ ], [ ], [ ]. TalkBack: [ ] (each tile reads as a button, for example "Movies: 1,204, On Radarr", and says which statistics it opens). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **One service, and no card.** Turn off the Sonarr and the Lidarr in the app: the card shows only Movies. Remove the Radarr as well, or use a profile whose libraries were never opened: there is no card and no heading, and Home shows no message about it.
