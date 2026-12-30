@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:arr_client/app/localization.dart';
 import 'package:arr_client/app/navigation/router.dart';
+import 'package:arr_client/app/platform/home_widget.dart';
 import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/calendar/today.dart';
 import 'package:arr_client/features/home/home_section.dart';
@@ -438,6 +439,7 @@ class HomeHarness {
     MediaKind itemKind = MediaKind.movie,
     CommandProvider? commands,
     List<FakeModule> extra = const [],
+    HomeWidget homeWidget = const NoHomeWidget(),
     Set<CapabilityKind> offers = const {
       CapabilityKind.calendar,
       CapabilityKind.health,
@@ -449,7 +451,11 @@ class HomeHarness {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final module = _HomeModule(offers, category, commands);
-    final app = await TestApp.start(tester, modules: [module, ...extra]);
+    final app = await TestApp.start(
+      tester,
+      modules: [module, ...extra],
+      homeWidget: homeWidget,
+    );
     final ids = {for (final name in names) name: await app.add(module, name)};
     return HomeHarness._(app, module, ids, now, itemKind);
   }

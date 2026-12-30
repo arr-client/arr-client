@@ -28,6 +28,8 @@ final class AppLockController extends ChangeNotifier {
 
   bool get obscured => _setting.enabled && (_locked || _away);
 
+  bool get enabled => _setting.enabled;
+
   bool get locked => _setting.enabled && _locked;
 
   bool get asking => _asking;

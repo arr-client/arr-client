@@ -428,19 +428,22 @@ class ImportTile extends ConsumerWidget {
   }
 }
 
-void openItem(BuildContext context, WidgetRef ref, ItemRef item, String title) {
+String? itemLocationOf(WidgetRef ref, ItemRef item, String title) {
   final library = ref
       .read(scopeProvider)
       ?.instance(item.instanceId)
       ?.capability(CapabilityKind.library);
-  if (library == null) return;
-  String location;
+  if (library == null) return null;
   try {
-    location = library.detailRoute(item).location;
+    return library.detailRoute(item).location;
   } on UnimplementedError {
-    location = itemPlaceholderLocation(item.instanceId, title);
+    return itemPlaceholderLocation(item.instanceId, title);
   }
-  unawaited(context.push<void>(location));
+}
+
+void openItem(BuildContext context, WidgetRef ref, ItemRef item, String title) {
+  final location = itemLocationOf(ref, item, title);
+  if (location != null) unawaited(context.push<void>(location));
 }
 
 class CalendarNote extends StatelessWidget {

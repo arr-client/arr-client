@@ -12,4 +12,12 @@
     <string name="shortcut_discover_long">Discover something new</string>
     <string name="shortcut_activity_short">Activity</string>
     <string name="shortcut_activity_long">Downloads and activity</string>
+    <string name="widget_label">Tonight</string>
+    <string name="widget_description">Tonight\'s pick with its poster</string>
+    <string name="widget_empty">Open to see tonight</string>
+    <string name="widget_empty_description">Open the app to see tonight\'s pick</string>
+    <string name="widget_else">Something else</string>
+    <string name="widget_else_description">Something else to watch tonight</string>
+    <string name="widget_open_title">Open %1$s</string>
+    <string name="widget_preview_title">Tonight\'s pick</string>
 </resources>

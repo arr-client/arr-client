@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_surface">#FFF4F2F8</color>
+    <color name="widget_text">#FF1B1B21</color>
+    <color name="widget_scrim">#E6101015</color>
+    <color name="widget_on_scrim">#FFFFFFFF</color>
+    <color name="widget_ready">#FF1B6B3A</color>
+    <color name="widget_waiting">#FF5E35B1</color>
+    <color name="widget_on_state">#FFFFFFFF</color>
+    <color name="widget_button">#FF3F4DA8</color>
+</resources>
