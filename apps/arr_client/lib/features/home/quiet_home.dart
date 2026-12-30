@@ -14,6 +14,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/calendar_screen.dart';
 import '../calendar/calendar_tiles.dart';
 import '../calendar/today.dart';
+import '../library/library_tiles.dart' show libraryHeroTag;
 import 'library_suggestions.dart';
 import 'refresh_home.dart';
 
@@ -86,6 +87,7 @@ class QuietHome extends ConsumerWidget {
                   index: index,
                   count: entries.length,
                   onTap: () => openItem(context, ref, item.ref, item.title),
+                  heroTag: libraryHeroTag(item.ref),
                 );
               },
             ),

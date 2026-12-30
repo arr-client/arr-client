@@ -1,0 +1,8 @@
+## Library wall and library rails grow into the title page (#927): device checklist
+
+All 4 steps below are unchecked. On a phone, with a release build of the tagged commit, a Radarr and a Sonarr with titles that have posters, a Home with Coming to your library, Recently added and Tonight filled, and a Wanted list with films.
+
+- [ ] **Library wall flies to the title page and back.** Open Library as a poster grid and tap a film, then a series: the poster grows into the poster of the title page while the page slides in. Go back: it flies back to the same tile with no second poster flickering. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the tile is still read as one button, and focus lands on the title heading). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Long press and selecting never fly.** Long press a tile: the selection starts and nothing flies. While tiles are marked, tap one: it is marked or unmarked and nothing flies. On a tablet or unfolded phone with the detail pane beside the wall, tap a tile: the pane fills with no flight and no red error screen.
+- [ ] **Home rails and Wanted.** Tap a poster on Coming to your library, Recently added, Tonight and Wanted: each film or series flies to its page and back, one at a time. An episode or album poster opens its page with no flight.
+- [ ] **Remove animations on, and artwork off.** In Android Settings, Accessibility, turn on Remove animations (or Reduce motion): tapping a library poster opens the page at once with no flight, and going back is also at once. Then turn third-party artwork off: the tiles are plain with the title in type and nothing flies. On a low-end phone, scroll a long wall and tap: no dropped first frames.

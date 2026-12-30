@@ -641,6 +641,49 @@ void main() {
       await _finish(tester, home);
     });
 
+    testWidgets('a series poster carries the tag of its title page', (
+      tester,
+    ) async {
+      final home = await _open(
+        tester,
+        marker: _ago(const Duration(hours: 5)),
+        arrive: (home) {
+          home
+              .server('Films')
+              .imports
+              .add(
+                ImportedItem(
+                  title: 'Episode',
+                  groupTitle: 'Long Show',
+                  importedAt: _ago(const Duration(hours: 1)).toUtc(),
+                  itemRef: ItemRef(
+                    instanceId: home.ids['Films']!,
+                    kind: MediaKind.episode,
+                    remoteId: 500,
+                  ),
+                  parentRef: ItemRef(
+                    instanceId: home.ids['Films']!,
+                    kind: MediaKind.series,
+                    remoteId: 50,
+                  ),
+                  quality: const Quality(id: 7, name: 'WEBDL-1080p'),
+                ),
+              );
+        },
+      );
+
+      expect(tester.widget<PosterCard>(_cards().first).heroTag, (
+        'title-poster',
+        ItemRef(
+          instanceId: home.ids['Films']!,
+          kind: MediaKind.series,
+          remoteId: 50,
+        ),
+      ));
+      expect(find.byType(Hero), findsNothing);
+      await _finish(tester, home);
+    });
+
     testWidgets('a title that arrived is not also under Recently added', (
       tester,
     ) async {

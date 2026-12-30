@@ -831,6 +831,9 @@ class _LibraryViewBodyState extends ConsumerState<LibraryViewBody> {
                 selected: marked(entry),
                 current: open(entry),
                 now: now,
+                heroTag: panes?.isSplit ?? false
+                    ? null
+                    : libraryHeroTag(entry.item.ref),
               );
             },
           ),

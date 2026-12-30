@@ -6,6 +6,7 @@ import '../l10n/generated/ui_localizations.dart';
 import '../theme/cinema_colors.dart';
 import '../theme/cinema_text.dart';
 import 'artwork_poster.dart';
+import 'tap_hero.dart';
 
 @immutable
 class PosterChip {
@@ -153,70 +154,19 @@ class PosterCard extends StatefulWidget {
   State<PosterCard> createState() => _PosterCardState();
 }
 
-class _PosterCardState extends State<PosterCard> {
-  static _PosterCardState? _flying;
-
-  bool _armed = false;
-
+class _PosterCardState extends State<PosterCard> with TapHeroState {
   bool _focused = false;
-
-  Animation<double>? _covered;
 
   PosterCard get _card => widget;
 
-  bool get _hasPicture {
+  @override
+  Object? get heroTag => _card.heroTag;
+
+  @override
+  bool get heroHasPicture {
     final loader = _card.artwork;
     return loader != null &&
         _card.images.any((image) => loader.image(image) != null);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final next = ModalRoute.of(context)?.secondaryAnimation;
-    if (next == _covered) return;
-    _covered?.removeStatusListener(_onCovered);
-    _covered = next?..addStatusListener(_onCovered);
-  }
-
-  @override
-  void dispose() {
-    _covered?.removeStatusListener(_onCovered);
-    if (_flying == this) _flying = null;
-    super.dispose();
-  }
-
-  void _onCovered(AnimationStatus status) {
-    if (status == AnimationStatus.dismissed) _release();
-  }
-
-  void _release() {
-    if (_armed) setState(() => _armed = false);
-  }
-
-  void _arm() {
-    if (_card.heroTag == null ||
-        !_hasPicture ||
-        MediaQuery.disableAnimationsOf(context)) {
-      return;
-    }
-    _flying?._release();
-    _flying = this;
-    setState(() => _armed = true);
-  }
-
-  VoidCallback? _tap() {
-    final onTap = _card.onTap;
-    if (onTap == null) return null;
-    return () {
-      _arm();
-      onTap();
-    };
-  }
-
-  Widget _posterOf(BuildContext context, Widget poster) {
-    if (!_armed) return poster;
-    return Hero(tag: _card.heroTag!, child: poster);
   }
 
   @override
@@ -226,7 +176,7 @@ class _PosterCardState extends State<PosterCard> {
     final radius = BorderRadius.circular(PosterCard._cornerRadius);
     final note = card.reason;
     final badge = card.chip;
-    final onTap = _tap();
+    final onTap = armedOn(card.onTap);
     final onLongPress = card.onLongPress;
     return SizedBox(
       width: width,
@@ -254,8 +204,7 @@ class _PosterCardState extends State<PosterCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _posterOf(
-                context,
+              heroOf(
                 SizedBox(
                   width: width,
                   height:

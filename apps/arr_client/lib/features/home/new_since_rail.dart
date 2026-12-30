@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/ui.dart';
 
 import '../../src/l10n/generated/app_localizations.dart';
+import '../library/library_tiles.dart' show libraryHeroTag;
 import 'dashboard/music_rails.dart';
 import 'home_data.dart';
 import 'home_section.dart';
@@ -106,6 +107,7 @@ class NewSinceRail extends ConsumerWidget {
             onTap: target == null
                 ? null
                 : () => onOpen(target, group.openTitle),
+            heroTag: target == null ? null : libraryHeroTag(target),
           );
         },
       ),

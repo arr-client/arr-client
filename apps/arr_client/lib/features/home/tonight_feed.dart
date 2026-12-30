@@ -18,6 +18,7 @@ import '../calendar/calendar_tiles.dart';
 import '../calendar/service_answer.dart';
 import '../calendar/today.dart';
 import '../discover/saved_titles_rail.dart';
+import '../library/library_tiles.dart' show libraryHeroTag;
 import 'coming_data.dart';
 import 'coming_rail.dart';
 import 'dashboard/music_rails.dart';
@@ -327,6 +328,7 @@ class _EventRail extends StatelessWidget {
               index: index,
               count: entries.length,
               onTap: () => openItem(context, ref, event.itemRef, event.title),
+              heroTag: libraryHeroTag(event.itemRef),
             );
           },
         ),
@@ -407,6 +409,7 @@ class _ImportRail extends StatelessWidget {
               onTap: target == null
                   ? null
                   : () => openItem(context, ref, target, group.openTitle),
+              heroTag: target == null ? null : libraryHeroTag(target),
             );
           },
         ),

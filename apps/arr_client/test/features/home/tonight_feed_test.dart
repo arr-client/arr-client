@@ -290,6 +290,24 @@ void main() {
     await _finish(tester, home);
   });
 
+  testWidgets('a film card carries the title page tag and an episode card '
+      'none', (tester) async {
+    final home = await _open(tester);
+    final films = home.ids['Films']!;
+
+    expect(tester.widget<PosterCard>(_card('Fresh Film')).heroTag, (
+      'title-poster',
+      ItemRef(instanceId: films, kind: MediaKind.movie, remoteId: 3),
+    ));
+    expect(tester.widget<PosterCard>(_card('Next Film')).heroTag, (
+      'title-poster',
+      ItemRef(instanceId: films, kind: MediaKind.movie, remoteId: 2),
+    ));
+    expect(tester.widget<PosterCard>(_card('Night Show')).heroTag, isNull);
+    expect(find.byType(Hero), findsNothing);
+    await _finish(tester, home);
+  });
+
   testWidgets('a card opens the title', (tester) async {
     final home = await _open(tester);
 

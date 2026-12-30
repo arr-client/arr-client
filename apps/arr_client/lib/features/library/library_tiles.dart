@@ -352,6 +352,7 @@ class LibraryGridTile extends StatelessWidget {
     this.display = _gridDefaults,
     this.names = const LibraryNames(),
     this.now,
+    this.heroTag,
     super.key,
   });
 
@@ -387,6 +388,8 @@ class LibraryGridTile extends StatelessWidget {
   final LibraryNames names;
 
   final DateTime? now;
+
+  final Object? heroTag;
 
   static double height(
     BuildContext context,
@@ -436,8 +439,21 @@ class LibraryGridTile extends StatelessWidget {
         (showsInstance ? tileLine(context, text.labelSmall!) : 0);
   }
 
+  bool get _hasPicture =>
+      entry.item.images.any((image) => artwork.image(image) != null);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TapHero(
+    tag: selected == null ? heroTag : null,
+    hasPicture: _hasPicture,
+    builder: (context, armedOn, heroOf) => _tile(context, armedOn, heroOf),
+  );
+
+  Widget _tile(
+    BuildContext context,
+    VoidCallback? Function(VoidCallback? onTap) armedOn,
+    Widget Function(Widget poster) heroOf,
+  ) {
     final theme = Theme.of(context);
     final item = entry.item;
     final lines = detailLines(
@@ -468,7 +484,7 @@ class LibraryGridTile extends StatelessWidget {
         if (progress != null) progressSpoken(context, progress),
         instanceName,
       ],
-      onTap: onTap,
+      onTap: armedOn(onTap),
       onLongPress: onLongPress,
       selected: selected,
       current: current,
@@ -483,15 +499,17 @@ class LibraryGridTile extends StatelessWidget {
               state: state,
               word: tileStateWord(context, state, news),
               width: width,
-              poster: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: ArtworkPoster(
-                  kind: item.ref.kind,
-                  images: item.images,
-                  artwork: artwork,
-                  width: width,
-                  title: item.title,
-                  typographic: !display.shows(LibraryDetail.title),
+              poster: heroOf(
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: ArtworkPoster(
+                    kind: item.ref.kind,
+                    images: item.images,
+                    artwork: artwork,
+                    width: width,
+                    title: item.title,
+                    typographic: !display.shows(LibraryDetail.title),
+                  ),
                 ),
               ),
             ),
@@ -868,3 +886,10 @@ String tileStateWord(BuildContext context, ItemState state, SeriesNews? news) =>
 
 String tileYear(BuildContext context, int year) =>
     NumberFormat('0', Localizations.localeOf(context).toString()).format(year);
+
+Object? libraryHeroTag(ItemRef ref) => switch (ref.kind) {
+  MediaKind.movie ||
+  MediaKind.series ||
+  MediaKind.author => ('title-poster', ref),
+  _ => null,
+};
