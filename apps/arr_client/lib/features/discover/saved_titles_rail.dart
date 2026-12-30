@@ -181,6 +181,7 @@ class _SavedTile extends ConsumerWidget {
       artwork: artwork,
       reason: reason,
       canRequest: requests != null,
+      canHide: false,
     );
     if (!context.mounted) return;
     switch (choice) {

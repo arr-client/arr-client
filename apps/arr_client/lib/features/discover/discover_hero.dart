@@ -15,6 +15,7 @@ import '../calendar/today.dart';
 import 'discover_hero_logic.dart';
 import 'discover_quick_sheet.dart';
 import 'discover_rails_data.dart';
+import 'hidden_titles_data.dart';
 
 class DiscoverHero extends ConsumerStatefulWidget {
   const DiscoverHero({
@@ -42,7 +43,10 @@ class _DiscoverHeroState extends ConsumerState<DiscoverHero> {
   @override
   Widget build(BuildContext context) {
     final rail = ref.watch(
-      discoverRailProvider((widget.instanceId, DiscoveryCategory.trending)),
+      discoverRailShownProvider((
+        widget.instanceId,
+        DiscoveryCategory.trending,
+      )),
     );
     final step = ref.watch(discoverHeroStepProvider);
     if (step != _step) {

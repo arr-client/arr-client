@@ -280,6 +280,7 @@ export 'src/preferences/library_sort.dart';
 export 'src/preferences/library_view.dart';
 export 'src/preferences/preferences.dart';
 export 'src/preferences/preferences_repository.dart';
+export 'src/preferences/hidden_titles.dart';
 export 'src/preferences/saved_filters.dart';
 export 'src/preferences/saved_titles.dart';
 export 'src/preferences/watch_region.dart';

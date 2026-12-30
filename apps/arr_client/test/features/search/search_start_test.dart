@@ -13,6 +13,7 @@ import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
 import '../../app/fake_library.dart';
+import '../../text_fits.dart';
 import 'search_screen_test.dart' show Search, Server, step, title, typeAndWait;
 
 const _films = {'Films': 'movies'};
@@ -25,6 +26,11 @@ Future<List<String>> _stored(Search search) async => search
     .services
     .preferences
     .recentSearches(await search.app.activeProfile);
+
+List<String> _cards(WidgetTester tester) => [
+  for (final card in tester.widgetList<PosterCard>(find.byType(PosterCard)))
+    card.title,
+];
 
 Finder _chip(String term) => find.widgetWithText(ActionChip, term);
 
@@ -616,5 +622,124 @@ void main() {
         await search.stop(tester);
       });
     }
+  });
+
+  group('Not for me', () {
+    HiddenTitle hidden(Search search, int id, String name) => HiddenTitle(
+      serviceId: search.ids['Requests']!,
+      mediaType: DiscoveryMediaType.movie,
+      tmdbId: id,
+      title: name,
+    );
+
+    testWidgets('Trending leaves a hidden title out', (tester) async {
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        served: {
+          'Requests': _trending([title('Heat', 11), title('Alien', 12)]),
+        },
+      );
+      expect(find.byType(PosterCard), findsNWidgets(2));
+
+      await search.app.services.preferences.saveHiddenTitles(
+        await search.app.activeProfile,
+        [hidden(search, 11, 'Heat')],
+      );
+      await tester.pumpAndSettle();
+
+      expect(_cards(tester), ['Alien']);
+      await search.stop(tester);
+    });
+
+    testWidgets('a long press hides it with an Undo', (tester) async {
+      final search = await Search.start(
+        tester,
+        instances: _withSeerr,
+        served: {
+          'Requests': _trending([title('Heat', 11), title('Alien', 12)]),
+        },
+      );
+
+      expect(_cards(tester), ['Heat', 'Alien']);
+      await tester.longPress(find.byType(PosterCard).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Not for me'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hidden: Heat'), findsOneWidget);
+      expect(_cards(tester), ['Alien']);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(_cards(tester), ['Heat', 'Alien']);
+      await search.stop(tester);
+    });
+
+    testWidgets('a hidden title is still found by name, with a note and a '
+        'way back', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final search = await Search.start(
+        tester,
+        instances: {'Films': 'movies', 'Requests': 'requests'},
+        served: {'Requests': _trending(const [])},
+      );
+      await search.app.services.preferences.saveHiddenTitles(
+        await search.app.activeProfile,
+        [hidden(search, 1, 'Alien')],
+      );
+
+      await typeAndWait(tester, 'alien');
+      search['Requests'].answerTitles([title('Alien', 1), title('Heat', 2)]);
+      search['Films'].answer(const []);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Alien'), findsOneWidget);
+      expect(find.text('You hid this from suggestions'), findsOneWidget);
+      expect(find.text('Show in suggestions'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Show Alien in suggestions')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Show in suggestions'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('You hid this from suggestions'), findsNothing);
+      expect(
+        await search.app.services.preferences.hiddenTitles(
+          await search.app.activeProfile,
+        ),
+        isEmpty,
+      );
+      semantics.dispose();
+      await search.stop(tester);
+    });
+
+    testWidgets('the note and button fit at 320 dp and 300% text', (
+      tester,
+    ) async {
+      useTextScale(tester, 3);
+      final search = await Search.start(
+        tester,
+        instances: {'Films': 'movies', 'Requests': 'requests'},
+        served: {'Requests': _trending(const [])},
+        size: const Size(320, 640),
+      );
+      await search.app.services.preferences.saveHiddenTitles(
+        await search.app.activeProfile,
+        [hidden(search, 1, 'Alien')],
+      );
+
+      await typeAndWait(tester, 'alien');
+      search['Requests'].answerTitles([title('Alien', 1)]);
+      search['Films'].answer(const []);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expectTextFits(find.text('You hid this from suggestions'));
+      final button = find.widgetWithText(TextButton, 'Show in suggestions');
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      await expectAccessibleThroughout(tester);
+      await search.stop(tester);
+    });
   });
 }
