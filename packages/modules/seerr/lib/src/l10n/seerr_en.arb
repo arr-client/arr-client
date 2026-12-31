@@ -196,6 +196,8 @@
   "@followDoneUnfollowed": {"description": "Line shown and read aloud after a person was unfollowed.", "placeholders": {"name": {"type": "String"}}},
   "followNotWritten": "Could not keep this on the device. Try again.",
   "@followNotWritten": {"description": "Line shown and read aloud when the list of followed people could not be written."},
+  "followNotRead": "Could not read who you follow on this device.",
+  "@followNotRead": {"description": "Line shown on a person page in place of the Follow button when the stored list of followed people could not be read."},
   "personNoDate": "No release date",
   "@personNoDate": {"description": "A credit has no release date."},
   "personCreditLine": "{when} · {role}",

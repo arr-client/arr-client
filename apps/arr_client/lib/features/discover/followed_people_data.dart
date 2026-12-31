@@ -7,30 +7,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import 'discover_rails_data.dart';
+import 'hidden_titles_data.dart';
 
 const followedRailCap = 20;
 
 final class FollowedState {
-  const FollowedState({
-    this.people = const [],
-    this.read = false,
-    this.failed = false,
-    this.unfollowed,
-  });
+  const FollowedState({this.people = const [], this.read = false});
 
   final List<FollowedPerson> people;
 
   final bool read;
 
-  final bool failed;
-
-  final String? unfollowed;
-
   bool contains(int id) => isFollowed(people, id);
 }
 
 final followedPeopleProvider =
-    NotifierProvider<FollowedPeopleNotifier, FollowedState>(
+    NotifierProvider.autoDispose<FollowedPeopleNotifier, FollowedState>(
       FollowedPeopleNotifier.new,
     );
 
@@ -53,11 +45,7 @@ class FollowedPeopleNotifier extends Notifier<FollowedState> {
     _scope = scope;
     final changes = scope.changes().listen((people) {
       if (ref.mounted && _scope == scope) {
-        state = FollowedState(
-          people: people,
-          read: true,
-          unfollowed: state.unfollowed,
-        );
+        state = FollowedState(people: people, read: true);
       }
     });
     ref.onDispose(() => unawaited(changes.cancel()));
@@ -81,24 +69,16 @@ class FollowedPeopleNotifier extends Notifier<FollowedState> {
     }
   }
 
-  Future<void> unfollow(FollowedPerson person) async {
+  Future<bool> unfollow(FollowedPerson person) async {
     final scope = _scope;
-    if (scope == null) return;
+    if (scope == null) return false;
     try {
       final people = await scope.remove(person.id);
-      if (!ref.mounted || _scope != scope) return;
-      state = FollowedState(
-        people: people,
-        read: true,
-        unfollowed: person.name,
-      );
+      if (!ref.mounted || _scope != scope) return false;
+      state = FollowedState(people: people, read: true);
+      return true;
     } on Object {
-      if (!ref.mounted) return;
-      state = FollowedState(
-        people: state.people,
-        read: state.read,
-        failed: true,
-      );
+      return false;
     }
   }
 }
@@ -122,6 +102,16 @@ final followedCreditsProvider = FutureProvider.autoDispose
       } on Object {
         return null;
       }
+    });
+
+final followedCreditsShownProvider = Provider.autoDispose
+    .family<List<DiscoveryTitle>?, FollowedCreditsKey>((ref, key) {
+      final titles = ref.watch(followedCreditsProvider(key)).value;
+      if (titles == null) return null;
+      return withoutHidden(
+        titles,
+        ref.watch(hiddenTitlesProvider.select((state) => state.titles)),
+      );
     });
 
 final class FollowedPick {

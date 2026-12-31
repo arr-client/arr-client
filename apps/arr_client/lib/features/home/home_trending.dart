@@ -16,6 +16,7 @@ import '../calendar/today.dart';
 import '../discover/discover_quick_press.dart';
 import '../discover/discover_rail_view.dart';
 import '../discover/discover_rails_data.dart';
+import '../discover/hidden_titles_data.dart';
 
 DiscoverRailKey? trendingKeyOf(ProfileScope? scope) {
   final source = scope?.providers(CapabilityKind.discovery).firstOrNull;
@@ -48,7 +49,7 @@ class HomeTrending extends ConsumerWidget {
     final instanceId = active.instance.id;
     final strings = AppLocalizations.of(context);
     final rail = ref.watch(
-      discoverRailProvider((instanceId, DiscoveryCategory.trending)),
+      discoverRailShownProvider((instanceId, DiscoveryCategory.trending)),
     );
     final title = strings.homeRailTrending;
     final note = strings.homeRailTrendingNote(active.instance.name);

@@ -16,6 +16,7 @@ import 'covers_layout.dart';
 import 'display_preferences.dart';
 import 'episode_columns.dart';
 import 'followed_people.dart';
+import 'hidden_titles.dart';
 import 'home_view.dart';
 import 'instance_option_id.dart';
 import 'library_display.dart';
@@ -54,6 +55,8 @@ class PreferencesRepository {
   static const _savedTitlesLibrary = 'saved-titles';
   static const _followedPeopleLibrary = 'followed-people';
 
+  static const _hiddenTitlesLibrary = 'hidden-titles';
+
   static const _homeLastLookLibrary = 'home-last-look';
 
   static const _watchRegionLibrary = 'watch-region';
@@ -64,6 +67,8 @@ class PreferencesRepository {
 
   final _savedChanges = StreamController<String>.broadcast();
   final _followedChanges = StreamController<String>.broadcast();
+
+  final _hiddenChanges = StreamController<String>.broadcast();
 
   Future<Preferences> read() async => _preferences(
     await _database.select(_database.appPreferences).getSingleOrNull(),
@@ -415,6 +420,51 @@ class PreferencesRepository {
 
   FollowedPeopleScope followedPeopleScope(String profileId) =>
       _ProfileFollowedPeople(this, profileId);
+
+  Future<List<HiddenTitle>> hiddenTitles(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_hiddenTitlesLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return const [];
+    final titles = decodeObject(row.filters)['titles'];
+    if (titles is! List<Object?>) return const [];
+    return [for (final title in titles) ?HiddenTitle.fromJson(title)]
+        .take(hiddenTitleLimit)
+        .toList();
+  }
+
+  Future<void> saveHiddenTitles(
+    String profileId,
+    List<HiddenTitle> titles,
+  ) async {
+    await _database
+        .into(_database.viewPreferences)
+        .insertOnConflictUpdate(
+          ViewPreferencesCompanion(
+            profileId: Value(profileId),
+            library: const Value(_hiddenTitlesLibrary),
+            layout: Value(LibraryLayout.grid.name),
+            sort: Value(encodeSort(const LibrarySort())),
+            filters: Value(
+              jsonEncode({
+                'titles': [
+                  for (final title in titles.take(hiddenTitleLimit))
+                    title.toJson(),
+                ],
+              }),
+            ),
+            instanceScope: const Value(null),
+          ),
+        );
+    _hiddenChanges.add(profileId);
+  }
+
+  HiddenTitlesScope hiddenTitlesScope(String profileId) =>
+      _ProfileHiddenTitles(this, profileId);
 
   Set<AlertMark> _marks(ViewPreferenceRow row) {
     final marks = decodeObject(row.filters)['marks'];
@@ -900,6 +950,7 @@ class PreferencesRepository {
           row.library == _recentSearchesLibrary ||
           row.library == _homeLastLookLibrary ||
           row.library == _savedTitlesLibrary ||
+          row.library == _hiddenTitlesLibrary ||
           row.library == _followedPeopleLibrary) {
         continue;
       }
@@ -1028,6 +1079,35 @@ final class _ProfileSavedTitles implements SavedTitlesScope {
 
   @override
   Stream<List<SavedTitle>> changes() => _repository._savedChanges.stream
+      .where((profile) => profile == _profileId)
+      .asyncMap((_) => read());
+}
+
+final class _ProfileHiddenTitles implements HiddenTitlesScope {
+  _ProfileHiddenTitles(this._repository, this._profileId);
+
+  final PreferencesRepository _repository;
+  final String _profileId;
+
+  @override
+  Future<List<HiddenTitle>> read() => _repository.hiddenTitles(_profileId);
+
+  @override
+  Future<List<HiddenTitle>> add(HiddenTitle title) async {
+    final next = hiddenWith(await read(), title);
+    await _repository.saveHiddenTitles(_profileId, next);
+    return next;
+  }
+
+  @override
+  Future<List<HiddenTitle>> remove(DiscoveryMediaType type, int tmdbId) async {
+    final next = hiddenWithout(await read(), type, tmdbId);
+    await _repository.saveHiddenTitles(_profileId, next);
+    return next;
+  }
+
+  @override
+  Stream<List<HiddenTitle>> changes() => _repository._hiddenChanges.stream
       .where((profile) => profile == _profileId)
       .asyncMap((_) => read());
 }

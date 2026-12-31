@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:arr_client/features/discover/discover_browse.dart';
+import 'package:arr_client/features/discover/followed_people_rail.dart'
+    show followedExtraLines;
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -109,6 +111,9 @@ Future<TabHarness> _open(
   List<(int, String)> followed = const [],
   Map<int, List<DiscoveryTitle>> credits = const {},
   Set<int> failing = const {},
+  Set<int> throwing = const {},
+  List<HiddenTitle> hidden = const [],
+  DateTime? now,
   double textScale = 1,
   bool trueBlack = false,
   bool artwork = true,
@@ -123,6 +128,7 @@ Future<TabHarness> _open(
       _seed(seerr);
       seerr.credits.addAll(credits);
       seerr.creditFailing.addAll(failing);
+      seerr.creditThrowing.addAll(throwing);
     },
   );
   if (!artwork) {
@@ -133,10 +139,13 @@ Future<TabHarness> _open(
     for (final (id, name) in followed)
       FollowedPerson(id: id, name: name, photo: photo),
   ]);
+  if (hidden.isNotEmpty) {
+    await home.app.services.preferences.saveHiddenTitles(profile, hidden);
+  }
   await home.pump(
     tester,
     overrides: overrides,
-    now: _noon,
+    now: now ?? _noon,
     textScale: textScale,
     trueBlack: trueBlack,
     rtl: rtl,
@@ -856,9 +865,10 @@ void main() {
 
       await _longPress(tester, _holder('Newest Film'));
       expect(find.byType(BottomSheet), findsOneWidget);
-      await tester.tapAt(const Offset(10, 10));
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await settle(tester);
       await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(BottomSheet), findsNothing);
 
       await tester.ensureVisible(_holder('Soon Film'));
       await tester.pump();
@@ -895,6 +905,368 @@ void main() {
         findsOneWidget,
       );
       semantics.dispose();
+      await home.stop(tester);
+    });
+  });
+
+  group('a reader that throws', () {
+    testWidgets('is skipped and the others stay', (tester) async {
+      final home = await _open(
+        tester,
+        followed: [(1, 'Ana Lee'), (2, 'Bo Chen')],
+        credits: {
+          1: [_soon],
+          2: [_newest],
+        },
+        throwing: {1},
+      );
+
+      expect(home.seerr.creditAsks.toSet(), {1, 2});
+      expect(_order(tester), ['Newest Film']);
+      expect(tester.takeException(), isNull);
+      await home.stop(tester);
+    });
+  });
+
+  group('the boundary between posters and rows', () {
+    Finder posterRail() => find.ancestor(
+      of: find.text('From people you follow', skipOffstage: false),
+      matching: find.byType(PosterRail, skipOffstage: false),
+    );
+
+    for (final (scale, posters) in [
+      (1.0, true),
+      (1.24, true),
+      (1.25, false),
+      (1.3, false),
+    ]) {
+      testWidgets('at ${scale * 100}% text the rail is '
+          '${posters ? 'posters' : 'rows'}', (tester) async {
+        final home = await _open(
+          tester,
+          size: const Size(400, 1400),
+          textScale: scale,
+          followed: [(1, 'Ana Lee')],
+          credits: {
+            1: [_soon, _newest],
+          },
+        );
+
+        expect(find.text('From people you follow'), findsOneWidget);
+        expect(posterRail(), posters ? findsOneWidget : findsNothing);
+        await home.stop(tester);
+      });
+    }
+  });
+
+  group('row margins', () {
+    for (final width in [360.0, 600.0, 1000.0, 1200.0]) {
+      for (final rtl in [false, true]) {
+        testWidgets(
+          'at ${width.toInt()} dp ${rtl ? 'right to left' : 'left to right'} '
+          'the heading and the posters keep the page margin',
+          (tester) async {
+            final home = await _open(
+              tester,
+              size: Size(width, 1400),
+              textScale: 2,
+              rtl: rtl,
+              followed: [(1, 'Ana Lee')],
+              credits: {
+                1: [_soon, _newest],
+              },
+            );
+
+            final browse = tester.getRect(find.byType(DiscoverBrowse));
+            final margin = pageMargin(
+              tester.element(find.byType(DiscoverBrowse)),
+            );
+            final heading = find.text('From people you follow');
+            final poster = find.descendant(
+              of: _holder('Soon Film'),
+              matching: find.byType(ArtworkPoster),
+            );
+            if (rtl) {
+              expect(
+                tester.getTopRight(heading).dx,
+                closeTo(browse.right - margin, 0.5),
+              );
+              expect(
+                tester.getTopRight(poster).dx,
+                closeTo(browse.right - margin, 0.5),
+              );
+            } else {
+              expect(
+                tester.getTopLeft(heading).dx,
+                closeTo(browse.left + margin, 0.5),
+              );
+              expect(
+                tester.getTopLeft(poster).dx,
+                closeTo(browse.left + margin, 0.5),
+              );
+            }
+            await home.stop(tester);
+          },
+        );
+      }
+    }
+  });
+
+  group('row semantics', () {
+    testWidgets('a row is one button that says the state and has the quick '
+        'look action', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final home = await _open(
+        tester,
+        textScale: 2,
+        followed: [(1, 'Ana Lee'), (2, 'Bo Chen')],
+        credits: {
+          1: [_owned, _soon],
+          2: [_soon],
+        },
+      );
+
+      final owned = tester.getSemantics(
+        find.bySemanticsLabel(RegExp('^Owned Film')),
+      );
+      expect(
+        owned,
+        isSemantics(
+          isButton: true,
+          label: 'Owned Film, Available, Movie · 2026, 2 of 2',
+          hasTapAction: true,
+          hasLongPressAction: true,
+        ),
+      );
+      final actions = {
+        for (final id
+            in owned.getSemanticsData().customSemanticsActionIds ??
+                const <int>[])
+          CustomSemanticsAction.getAction(id)!.label,
+      };
+      expect(actions, {'Quick look'});
+      final soon = tester.getSemantics(
+        find.bySemanticsLabel(RegExp('^Soon Film')),
+      );
+      expect(
+        soon.label,
+        'Soon Film, Movie · 12 Mar 2027, With 2 people you follow, 1 of 2',
+      );
+      semantics.dispose();
+      await home.stop(tester);
+    });
+
+    testWidgets('a poster says the kind, the day and who shares it', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final home = await _open(
+        tester,
+        followed: [(1, 'Ana Lee'), (2, 'Bo Chen')],
+        credits: {
+          1: [_soon, _newest],
+          2: [_soon],
+        },
+      );
+
+      expect(
+        tester.widget<PosterCard>(_cardOf('Soon Film')).spokenReason,
+        'Movie · 12 Mar 2027, With 2 people you follow',
+      );
+      expect(
+        find.bySemanticsLabel(
+          RegExp('^Soon Film.*Movie · 12 Mar 2027, With 2 people you follow'),
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+      await home.stop(tester);
+    });
+  });
+
+  group('the extra lines', () {
+    test('a shared poster gets nine and one that is not gets three', () {
+      expect(followedExtraLines(shared: true), 9);
+      expect(followedExtraLines(shared: false), 3);
+    });
+
+    for (final scale in [1.0, 1.2]) {
+      testWidgets('a rail with no shared title shows the whole line at '
+          '${scale * 100}% text', (tester) async {
+        final home = await _open(
+          tester,
+          size: const Size(320, 640),
+          textScale: scale,
+          followed: [(1, 'Ana Lee')],
+          credits: {
+            1: [_soon, _newest],
+          },
+        );
+
+        await _toRail(tester);
+        for (final title in ['Soon Film', 'Newest Film']) {
+          _expectWhole(
+            find.descendant(
+              of: _cardOf(title),
+              matching: find.textContaining('Movie · '),
+            ),
+          );
+        }
+        expect(
+          tester.widget<PosterCard>(_cardOf('Newest Film')).extraReasonLines,
+          3,
+        );
+        await home.stop(tester);
+      });
+    }
+  });
+
+  group('coming back from a title', () {
+    testWidgets('reads the credits again', (tester) async {
+      final home = await _open(
+        tester,
+        followed: [(1, 'Ana Lee')],
+        credits: {
+          1: [_soon],
+        },
+      );
+      expect(home.seerr.creditAsks, [1]);
+
+      await tester.ensureVisible(_cardOf('Soon Film'));
+      await tester.pump();
+      await tester.tap(_cardOf('Soon Film'));
+      await settle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.textContaining('item title-11'), findsOneWidget);
+      home.seerr.credits[1] = [_soon, _newest];
+
+      home.router.pop();
+      await settle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(home.seerr.creditAsks, [1, 1]);
+      expect(_order(tester), ['Soon Film', 'Newest Film']);
+      await home.stop(tester);
+    });
+
+    testWidgets('reads the credits again from a row too', (tester) async {
+      final home = await _open(
+        tester,
+        textScale: 2,
+        followed: [(1, 'Ana Lee')],
+        credits: {
+          1: [_soon],
+        },
+      );
+
+      await tester.ensureVisible(_holder('Soon Film'));
+      await tester.pump();
+      await tester.tap(_holder('Soon Film'));
+      await settle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      home.router.pop();
+      await settle(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(home.seerr.creditAsks, [1, 1]);
+      await home.stop(tester);
+    });
+  });
+
+  group('Not for me', () {
+    HiddenTitle hide(DiscoveryTitle title) => HiddenTitle(
+      serviceId: 's',
+      mediaType: title.mediaType,
+      tmdbId: title.tmdbId,
+      title: title.title,
+    );
+
+    testWidgets('a hidden title is not on the rail and the rest stay', (
+      tester,
+    ) async {
+      final home = await _open(
+        tester,
+        followed: [(1, 'Ana Lee')],
+        credits: {
+          1: [_soon, _newest, _older],
+        },
+        hidden: [hide(_newest)],
+      );
+
+      expect(_order(tester), ['Soon Film', 'Older Film']);
+      await home.stop(tester);
+    });
+
+    testWidgets('a hidden title shared by two people is gone for both', (
+      tester,
+    ) async {
+      final home = await _open(
+        tester,
+        followed: [(1, 'Ana Lee'), (2, 'Bo Chen')],
+        credits: {
+          1: [_soon, _newest],
+          2: [_soon],
+        },
+        hidden: [hide(_soon)],
+      );
+
+      expect(_order(tester), ['Newest Film']);
+      expect(find.textContaining('With 2'), findsNothing);
+      await home.stop(tester);
+    });
+
+    testWidgets('a film is hidden and a show with the same number is not', (
+      tester,
+    ) async {
+      final home = await _open(
+        tester,
+        followed: [(1, 'Ana Lee')],
+        credits: {
+          1: [
+            _film(30, 'Same Id Film', DateTime(2026, 5)),
+            _film(
+              30,
+              'Same Id Show',
+              DateTime(2026, 4),
+              type: DiscoveryMediaType.series,
+            ),
+          ],
+        },
+        hidden: [
+          const HiddenTitle(
+            serviceId: 's',
+            mediaType: DiscoveryMediaType.movie,
+            tmdbId: 30,
+            title: 'x',
+          ),
+        ],
+      );
+
+      expect(_order(tester), ['Same Id Show']);
+      await home.stop(tester);
+    });
+
+    testWidgets('the rail is gone when everything is hidden, and comes back '
+        'when the title is shown again', (tester) async {
+      final home = await _open(
+        tester,
+        followed: [(1, 'Ana Lee')],
+        credits: {
+          1: [_soon],
+        },
+        hidden: [hide(_soon)],
+      );
+      expect(find.text('From people you follow'), findsNothing);
+
+      final profile = await home.app.activeProfile;
+      await home.app.services.preferences
+          .hiddenTitlesScope(profile)
+          .remove(DiscoveryMediaType.movie, 11);
+      await settle(tester);
+
+      expect(find.text('From people you follow'), findsOneWidget);
+      expect(_order(tester), ['Soon Film']);
+      expect(home.seerr.creditAsks, [1]);
       await home.stop(tester);
     });
   });

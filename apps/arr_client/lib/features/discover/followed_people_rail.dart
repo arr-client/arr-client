@@ -25,7 +25,7 @@ const followedListShown = 10;
 
 const followedRowPoster = 56.0;
 
-int followedExtraLines({required bool shared}) => shared ? 9 : 1;
+int followedExtraLines({required bool shared}) => shared ? 9 : 3;
 
 class FollowedPeopleRail extends ConsumerWidget {
   const FollowedPeopleRail({super.key});
@@ -49,9 +49,9 @@ class FollowedPeopleRail extends ConsumerWidget {
     final now = ref.read(clockProvider)();
     final reads = <(FollowedPerson, List<DiscoveryTitle>)>[];
     for (final person in followed.take(followedPeopleRailLimit)) {
-      final titles = ref
-          .watch(followedCreditsProvider((active.instance.id, person.id)))
-          .value;
+      final titles = ref.watch(
+        followedCreditsShownProvider((active.instance.id, person.id)),
+      );
       if (titles != null) reads.add((person, titles));
     }
     final picks = followedPicks(reads, now: now);

@@ -15,6 +15,7 @@ import 'discover_because_data.dart';
 import 'discover_quick_press.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
+import 'hidden_titles_data.dart';
 
 class DiscoverBecauseRail extends ConsumerWidget {
   const DiscoverBecauseRail({
@@ -42,7 +43,7 @@ class DiscoverBecauseRail extends ConsumerWidget {
       libraryId: libraryId,
       mediaType: mediaType,
     );
-    final rail = ref.watch(discoverBecauseProvider(key));
+    final rail = ref.watch(discoverBecauseShownProvider(key));
     final title = movies
         ? strings.discoverRailBecauseMovies
         : strings.discoverRailBecauseSeries;

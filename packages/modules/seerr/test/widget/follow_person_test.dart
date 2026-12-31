@@ -24,10 +24,15 @@ class _Scope implements FollowedPeopleScope {
 
   bool failing = false;
 
+  bool unreadable = false;
+
   final _changes = StreamController<List<FollowedPerson>>.broadcast();
 
   @override
-  Future<List<FollowedPerson>> read() async => followed;
+  Future<List<FollowedPerson>> read() async {
+    if (unreadable) throw StateError('disk');
+    return followed;
+  }
 
   @override
   Future<List<FollowedPerson>> add(FollowedPerson person) async {
@@ -180,6 +185,66 @@ void main() {
     );
     expect(_follow(), findsOneWidget);
     expect(scope.followed, isEmpty);
+    handle.dispose();
+  });
+
+  testWidgets('the button is one button to a screen reader, in both states', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await openSeerr(tester, _server(), at: _person, followed: _Scope());
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Follow $_name')),
+      isSemantics(isButton: true, label: 'Follow $_name'),
+    );
+    await tapOn(tester, _follow());
+    expect(
+      tester.getSemantics(
+        find.bySemanticsLabel('Following $_name, double tap to unfollow'),
+      ),
+      isSemantics(
+        isButton: true,
+        label: 'Following $_name, double tap to unfollow',
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('a failed write then a good one clears the failure line', (
+    tester,
+  ) async {
+    final scope = _Scope();
+    await openSeerr(tester, _server(), at: _person, followed: scope);
+    scope.failing = true;
+    await tapOn(tester, _follow());
+    const failure = 'Could not keep this on the device. Try again.';
+    expect(find.text(failure), findsOneWidget);
+
+    scope.failing = false;
+    await tapOn(tester, _follow());
+
+    expect(find.text(failure), findsNothing);
+    expect(_following(), findsOneWidget);
+    expect(scope.followed.single.id, 525);
+  });
+
+  testWidgets('says so calmly when the stored list cannot be read', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final scope = _Scope()..unreadable = true;
+    await openSeerr(tester, _server(), at: _person, followed: scope);
+
+    const line = 'Could not read who you follow on this device.';
+    expect(find.text(line), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text(line)),
+      matchesSemantics(label: line, isLiveRegion: true),
+    );
+    expect(_follow(), findsNothing);
+    expect(_following(), findsNothing);
+    expect(tester.takeException(), isNull);
     handle.dispose();
   });
 

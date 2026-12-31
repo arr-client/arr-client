@@ -32,6 +32,13 @@ class SettingsScreen extends StatelessWidget {
               ThemeSettings(padding: padding),
               DisplaySettings(padding: padding),
               ThirdPartyArtworkTile(contentPadding: padding),
+              ListTile(
+                contentPadding: padding,
+                leading: const Icon(Icons.visibility_off_outlined),
+                title: Text(strings.suggestionsSettingsTitle),
+                subtitle: Text(strings.suggestionsSettingsSummary),
+                onTap: () => context.go(suggestionsSettingsLocation),
+              ),
               SettingsHeading(strings.settingsGroupTells, padding: padding),
               ListTile(
                 contentPadding: padding,

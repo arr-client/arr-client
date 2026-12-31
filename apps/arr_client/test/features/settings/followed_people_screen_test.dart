@@ -74,6 +74,11 @@ void _expectWhole(Finder text) {
   }
 }
 
+final _settings = followedPeopleLocation.substring(
+  0,
+  followedPeopleLocation.lastIndexOf('/'),
+);
+
 const _note =
     'Kept on this device only, for this profile. Never sent anywhere.';
 
@@ -181,6 +186,113 @@ void main() {
       isEmpty,
     );
     semantics.dispose();
+    await home.stop(tester);
+  });
+
+  testWidgets('the message of an unfollow is gone when the screen is left and '
+      'opened again', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final home = await _open(tester, names: ['Ana Lee', 'Bo Chen']);
+    await tester.tap(_button(0));
+    await settle(tester);
+    expect(find.text('No longer following Ana Lee.'), findsOneWidget);
+
+    home.router.go(_settings);
+    await tester.pumpAndSettle();
+    home.router.go(followedPeopleLocation);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bo Chen'), findsOneWidget);
+    expect(find.textContaining('No longer following'), findsNothing);
+    expect(
+      find.text('Could not keep this on the device. Try again.'),
+      findsNothing,
+    );
+    semantics.dispose();
+    await home.stop(tester);
+  });
+
+  testWidgets('the failure message is gone when the screen is left and '
+      'opened again', (tester) async {
+    final writes = _Writes();
+    final home = await _open(
+      tester,
+      names: ['Ana Lee'],
+      database: NativeDatabase.memory().interceptWith(writes),
+    );
+    writes.failing = true;
+    await tester.tap(_button(0));
+    await settle(tester);
+    const line = 'Could not keep this on the device. Try again.';
+    expect(find.text(line), findsOneWidget);
+
+    writes.failing = false;
+    home.router.go(_settings);
+    await tester.pumpAndSettle();
+    home.router.go(followedPeopleLocation);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ana Lee'), findsOneWidget);
+    expect(find.text(line), findsNothing);
+    await home.stop(tester);
+  });
+
+  testWidgets('a good unfollow after a failed one clears the failure', (
+    tester,
+  ) async {
+    final writes = _Writes();
+    final home = await _open(
+      tester,
+      names: ['Ana Lee', 'Bo Chen'],
+      database: NativeDatabase.memory().interceptWith(writes),
+    );
+    writes.failing = true;
+    await tester.tap(_button(0));
+    await settle(tester);
+    const line = 'Could not keep this on the device. Try again.';
+    expect(find.text(line), findsOneWidget);
+
+    writes.failing = false;
+    await tester.tap(_button(0));
+    await settle(tester);
+
+    expect(find.text(line), findsNothing);
+    expect(find.text('No longer following Ana Lee.'), findsOneWidget);
+    await home.stop(tester);
+  });
+
+  testWidgets('the Unfollow wrapper is a button to a screen reader', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final home = await _open(tester, names: ['Ana Lee']);
+
+    expect(
+      tester.getSemantics(_unfollow('Ana Lee')),
+      isSemantics(
+        isButton: true,
+        label: 'Unfollow Ana Lee',
+        hasTapAction: true,
+      ),
+    );
+    semantics.dispose();
+    await home.stop(tester);
+  });
+
+  testWidgets('with artwork off the face is the initials of the name', (
+    tester,
+  ) async {
+    final home = await _open(
+      tester,
+      artwork: false,
+      names: ['Ana Lee'],
+      photo: _photo,
+    );
+
+    expect(
+      find.descendant(of: find.byType(ClipOval), matching: find.text('AL')),
+      findsOneWidget,
+    );
     await home.stop(tester);
   });
 

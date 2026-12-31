@@ -110,12 +110,14 @@ class TabSeerr
 
   final credits = <int, List<DiscoveryTitle>>{};
   final creditFailing = <int>{};
+  final creditThrowing = <int>{};
   final creditAsks = <int>[];
 
   @override
   ServiceResult<List<DiscoveryTitle>> creditsOf(int personId) async {
     creditAsks.add(personId);
     await gate?.future;
+    if (creditThrowing.contains(personId)) throw StateError('broke');
     if (creditFailing.contains(personId)) return const Err(Unreachable());
     return Ok(credits[personId] ?? const []);
   }

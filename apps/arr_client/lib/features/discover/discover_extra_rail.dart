@@ -14,6 +14,7 @@ import 'discover_because_data.dart';
 import 'discover_extra_data.dart';
 import 'discover_rail_view.dart';
 import 'discover_rails_data.dart';
+import 'hidden_titles_data.dart';
 
 class DiscoverExtraRail extends ConsumerWidget {
   const DiscoverExtraRail({
@@ -50,7 +51,7 @@ class DiscoverExtraRail extends ConsumerWidget {
       facet: facet,
       day: dayOf(now),
     );
-    final rail = ref.watch(discoverExtraProvider(key));
+    final rail = ref.watch(discoverExtraShownProvider(key));
     final held = libraryId == null
         ? null
         : ref.watch(

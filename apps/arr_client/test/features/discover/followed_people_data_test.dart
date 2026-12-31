@@ -69,6 +69,34 @@ void main() {
       expect(_ids(picks), [5, 6, 7]);
     });
 
+    test('keeps the order it was given across more than thirty-two titles', () {
+      final day = DateTime(2026, 5);
+      final picks = followedPicks(
+        [
+          (_ana, [for (var n = 1; n <= 40; n++) _title(n, day)]),
+          (_bo, [for (var n = 41; n <= 70; n++) _title(n, day)]),
+        ],
+        now: _now,
+        cap: 100,
+      );
+
+      expect(_ids(picks), [for (var n = 1; n <= 70; n++) n]);
+    });
+
+    test('keeps the order of coming titles of the same day too', () {
+      final day = DateTime(2027, 5);
+      final picks = followedPicks(
+        [
+          (_ana, [for (var n = 1; n <= 40; n++) _title(n, day)]),
+          (_bo, [for (var n = 41; n <= 70; n++) _title(n, day)]),
+        ],
+        now: _now,
+        cap: 100,
+      );
+
+      expect(_ids(picks), [for (var n = 1; n <= 70; n++) n]);
+    });
+
     test('leaves out a credit with no release date', () {
       final picks = followedPicks([
         (_ana, [_title(1, null), _title(2, DateTime(2026, 5))]),

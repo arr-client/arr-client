@@ -29,6 +29,8 @@ class _FollowPersonState extends State<FollowPerson> {
 
   var _failed = false;
 
+  var _unread = false;
+
   @override
   void initState() {
     super.initState();
@@ -45,7 +47,7 @@ class _FollowPersonState extends State<FollowPerson> {
       final followed = await scope.read();
       if (mounted) setState(() => _followed = followed);
     } on Object {
-      if (mounted) setState(() => _failed = true);
+      if (mounted) setState(() => _unread = true);
     }
   }
 
@@ -84,7 +86,21 @@ class _FollowPersonState extends State<FollowPerson> {
   Widget build(BuildContext context) {
     final scope = widget.source.followed;
     final read = _followed;
-    if (scope == null || read == null) return const SizedBox.shrink();
+    if (scope == null) return const SizedBox.shrink();
+    if (read == null) {
+      if (!_unread) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          child: Text(
+            SeerrLocalizations.of(context).followNotRead,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      );
+    }
     final detail = widget.detail;
     final following = isFollowed(read, detail.id);
     final strings = SeerrLocalizations.of(context);

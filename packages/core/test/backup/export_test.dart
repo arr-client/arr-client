@@ -247,6 +247,26 @@ void main() {
       expect(utf8.decode(file), isNot(contains('recent-searches')));
     });
 
+    test('holds no hidden title', () async {
+      await device.preferences
+          .hiddenTitlesScope(device.home)
+          .add(
+            const HiddenTitle(
+              serviceId: 'seerr',
+              mediaType: DiscoveryMediaType.movie,
+              tmdbId: 4242,
+              title: 'zq-hidden-title',
+            ),
+          );
+
+      final file = await device.export();
+
+      expectSchema(jsonOf(file)['payload']! as Map<String, Object?>);
+      expect(utf8.decode(file), isNot(contains('zq-hidden-title')));
+      expect(utf8.decode(file), isNot(contains('4242')));
+      expect(utf8.decode(file), isNot(contains('hidden-titles')));
+    });
+
     test('holds no last look at Home', () async {
       await device.preferences.saveHomeLastLook(
         device.home,
