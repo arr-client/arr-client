@@ -37,10 +37,14 @@ void main() {
       final today = _title(1, _day(now));
       final tomorrow = _title(2, _day(now, 1));
       final yesterday = _title(3, _day(now, -1));
+      final tonight = _title(4, DateTime(now.year, now.month, now.day, 23, 59));
+      final small = _title(5, DateTime(now.year, now.month, now.day + 1, 0, 1));
 
       expect(releasesAfter(today, now), isFalse);
       expect(releasesAfter(tomorrow, now), isTrue);
       expect(releasesAfter(yesterday, now), isFalse);
+      expect(releasesAfter(tonight, now), isFalse);
+      expect(releasesAfter(small, now), isTrue);
       final picks = followedPicks([
         (_ana, [yesterday, today, tomorrow]),
       ], now: now);

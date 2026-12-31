@@ -24,19 +24,19 @@ class FollowedPeopleScreen extends ConsumerStatefulWidget {
 }
 
 class _FollowedPeopleScreenState extends ConsumerState<FollowedPeopleScreen> {
-  String? _unfollowed;
-
-  var _failed = false;
+  String? _line;
 
   Future<void> _unfollow(FollowedPerson person) async {
+    final strings = AppLocalizations.of(context);
     final done = await ref
         .read(followedPeopleProvider.notifier)
         .unfollow(person);
     if (!mounted) return;
-    setState(() {
-      _failed = !done;
-      _unfollowed = done ? person.name : null;
-    });
+    setState(
+      () => _line = done
+          ? strings.followedUnfollowed(person.name)
+          : strings.followedNotWritten,
+    );
   }
 
   @override
@@ -49,12 +49,7 @@ class _FollowedPeopleScreenState extends ConsumerState<FollowedPeopleScreen> {
         .map((source) => source.$1.context.artwork)
         .firstOrNull;
     final margin = pageMargin(context);
-    final line = _failed
-        ? strings.followedNotWritten
-        : switch (_unfollowed) {
-            final name? => strings.followedUnfollowed(name),
-            null => null,
-          };
+    final line = _line;
     return Scaffold(
       appBar: AppBar(title: Text(strings.followedSettingsTitle)),
       body: SafeArea(

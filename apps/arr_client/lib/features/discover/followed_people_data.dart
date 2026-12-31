@@ -125,7 +125,11 @@ final class FollowedPick {
 bool releasesAfter(DiscoveryTitle title, DateTime now) {
   final date = title.releaseDate;
   if (date == null) return false;
-  return date.isAfter(DateTime(now.year, now.month, now.day));
+  return DateTime(
+    date.year,
+    date.month,
+    date.day,
+  ).isAfter(DateTime(now.year, now.month, now.day));
 }
 
 List<FollowedPick> followedPicks(
