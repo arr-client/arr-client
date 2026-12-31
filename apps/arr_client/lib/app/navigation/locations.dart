@@ -74,6 +74,11 @@ const serviceHealthPath = 'service-health';
 const licensesPath = 'licenses';
 const backupPath = 'backup';
 
+const suggestionsSettingsPath = 'suggestions';
+
+final suggestionsSettingsLocation =
+    '${moreLocation(MoreEntry.settings)}/$suggestionsSettingsPath';
+
 final notificationSettingsLocation =
     '${moreLocation(MoreEntry.settings)}/$notificationSettingsPath';
 

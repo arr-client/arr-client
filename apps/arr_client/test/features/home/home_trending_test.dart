@@ -774,4 +774,68 @@ void main() {
       });
     }
   });
+
+  group('Not for me', () {
+    HiddenTitle hidden(int id, String name) => HiddenTitle(
+      serviceId: 'requests',
+      mediaType: DiscoveryMediaType.series,
+      tmdbId: id,
+      title: name,
+    );
+
+    testWidgets('leaves a hidden title out of Trending now', (tester) async {
+      final (home, _) = await _open(tester);
+      expect(_card('Fresh Show'), findsOneWidget);
+
+      await home.app.services.preferences.saveHiddenTitles(
+        await home.app.activeProfile,
+        [hidden(1, 'Fresh Show')],
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('Fresh Show', skipOffstage: false), findsNothing);
+      expect(_card('Fresh Film'), findsOneWidget);
+      await _finish(tester, home);
+    });
+
+    testWidgets('the whole rail leaves when every title is hidden', (
+      tester,
+    ) async {
+      final (home, _) = await _open(
+        tester,
+        titles: [title(1, name: 'Fresh Show')],
+      );
+      expect(find.text('Trending now'), findsOneWidget);
+
+      await home.app.services.preferences.saveHiddenTitles(
+        await home.app.activeProfile,
+        [hidden(1, 'Fresh Show')],
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('Trending now'), findsNothing);
+      await _finish(tester, home);
+    });
+
+    testWidgets('a long press offers it, and it leaves with an Undo', (
+      tester,
+    ) async {
+      final (home, _) = await _open(tester);
+
+      await tester.ensureVisible(_card('Fresh Show'));
+      await tester.longPress(_card('Fresh Show'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Not for me'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hidden: Fresh Show'), findsOneWidget);
+      expect(find.text('Fresh Show', skipOffstage: false), findsNothing);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(_card('Fresh Show'), findsOneWidget);
+      await _finish(tester, home);
+    });
+  });
 }

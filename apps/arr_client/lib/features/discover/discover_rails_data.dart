@@ -31,9 +31,12 @@ final class DiscoverRail {
     this.readAt,
     this.reading = false,
     this.failure,
+    this.withheld = 0,
   });
 
   final List<DiscoveryTitle>? titles;
+
+  final int withheld;
 
   final DateTime? readAt;
 

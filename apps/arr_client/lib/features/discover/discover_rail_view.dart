@@ -13,6 +13,7 @@ import '../../src/l10n/generated/app_localizations.dart';
 import '../calendar/today.dart';
 import 'discover_quick_press.dart';
 import 'discover_rails_data.dart';
+import 'hidden_titles_data.dart';
 
 String discoverRailTitle(
   AppLocalizations strings,
@@ -88,7 +89,7 @@ class DiscoverCategoryRail extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final key = (instanceId, category);
-    final rail = ref.watch(discoverRailProvider(key));
+    final rail = ref.watch(discoverRailShownProvider(key));
     final title = discoverRailTitle(strings, category);
     final titles = rail.titles;
     final now = ref.read(clockProvider)();
@@ -105,6 +106,7 @@ class DiscoverCategoryRail extends ConsumerWidget {
             )
           : DiscoverRailSkeleton(title: title, note: note);
     } else if (titles.isEmpty) {
+      if (rail.withheld > 0) return const SizedBox.shrink();
       content = DiscoverRailEmpty(title: title, note: note);
     } else {
       content = DiscoverTitleRail(

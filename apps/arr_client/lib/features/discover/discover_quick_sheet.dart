@@ -10,15 +10,19 @@ import 'package:ui/ui.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import 'discover_rails_data.dart';
+import 'hidden_note.dart';
+import 'hidden_titles_data.dart';
 import 'saved_titles_data.dart';
 
-enum QuickChoice { request, open }
+enum QuickChoice { request, open, hide }
 
 typedef QuickSession = Result<SessionUser, ServiceFailure>;
 
 const quickPosterWidth = 140.0;
 
 const quickButtonHeight = 48.0;
+
+const hiddenUndoTime = Duration(seconds: 6);
 
 final discoverQuickSessionProvider = FutureProvider.autoDispose
     .family<QuickSession, String>((ref, instanceId) async {
@@ -51,12 +55,13 @@ Future<QuickChoice?> showDiscoverQuickSheet(
   bool isStale = false,
   PosterChip? held,
   bool stateKnown = true,
-}) {
-  ProviderScope.containerOf(
-    context,
-    listen: false,
-  ).read(savedTitlesProvider.notifier).clearNotice();
-  return showModalBottomSheet<QuickChoice>(
+  bool canHide = true,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  container.read(savedTitlesProvider.notifier).clearNotice();
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final strings = AppLocalizations.of(context);
+  final choice = await showModalBottomSheet<QuickChoice>(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,
@@ -71,8 +76,40 @@ Future<QuickChoice?> showDiscoverQuickSheet(
       isStale: isStale,
       held: held,
       stateKnown: stateKnown,
+      canHide: canHide,
     ),
   );
+  if (choice != QuickChoice.hide) return choice;
+  final notifier = container.read(hiddenTitlesProvider.notifier);
+  final done = await notifier.hide(
+    HiddenTitle(
+      serviceId: instanceId,
+      mediaType: title.mediaType,
+      tmdbId: title.tmdbId,
+      title: title.title,
+      year: title.year,
+      poster: HiddenTitle.posterOf(title.poster),
+    ),
+  );
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        persist: false,
+        duration: hiddenUndoTime,
+        content: Text(
+          done ? strings.hiddenDone(title.title) : strings.hiddenNotWritten,
+        ),
+        action: done
+            ? SnackBarAction(
+                label: strings.hiddenUndo,
+                onPressed: () =>
+                    unawaited(notifier.show(title.mediaType, title.tmdbId)),
+              )
+            : null,
+      ),
+    );
+  return choice;
 }
 
 class DiscoverQuickSheet extends ConsumerWidget {
@@ -85,8 +122,11 @@ class DiscoverQuickSheet extends ConsumerWidget {
     this.isStale = false,
     this.held,
     this.stateKnown = true,
+    this.canHide = true,
     super.key,
   });
+
+  final bool canHide;
 
   final DiscoveryTitle title;
 
@@ -290,6 +330,7 @@ class DiscoverQuickSheet extends ConsumerWidget {
                 instanceId: instanceId,
                 held: standing == TitleStanding.available || held != null,
               ),
+              if (canHide) NotForMeRow(title: title),
             ],
           ),
         ),
@@ -385,6 +426,69 @@ class SaveTitleRow extends ConsumerWidget {
                 child: Text(line, style: theme.textTheme.bodyMedium),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class NotForMeRow extends ConsumerWidget {
+  const NotForMeRow({required this.title, super.key});
+
+  final DiscoveryTitle title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(scopeProvider.select((scope) => scope == null))) {
+      return const SizedBox.shrink();
+    }
+    final strings = AppLocalizations.of(context);
+    if (ref.watch(
+      hiddenTitlesProvider.select(
+        (state) => state.contains(title.mediaType, title.tmdbId),
+      ),
+    )) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: HiddenNote(
+          mediaType: title.mediaType,
+          tmdbId: title.tmdbId,
+          title: title.title,
+        ),
+      );
+    }
+    final spoken = strings.hiddenActionSpoken(title.title);
+    void hide() => Navigator.of(context).pop(QuickChoice.hide);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            label: spoken,
+            button: true,
+            excludeSemantics: true,
+            onTap: hide,
+            child: Tooltip(
+              message: spoken,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, quickButtonHeight),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                ),
+                onPressed: hide,
+                icon: const Icon(Icons.visibility_off_outlined),
+                label: Text(strings.hiddenAction),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              strings.hiddenActionNote,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
         ],
       ),
     );
