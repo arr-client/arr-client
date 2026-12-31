@@ -18,7 +18,9 @@ ps -eo pid,ppid,pcpu,rss,etimes,args --sort=-pcpu | head -25 | cut -c1-200
 
 ## 2. Find orphans (processes with no live `claude` ancestor)
 
-Run `.claude/skills/cleanup-agents/orphans.sh`. It only lists. It shows flutter, dart, Gradle, Kotlin and `.claude/worktrees` processes whose parent chain does not reach a live `claude` process (whatever their PPID is), then the worktrees, then the `tool/devstack` podman containers, volumes and networks. Each process line has PID, PPID, age in minutes and RSS in MB.
+Scope: this repo only. Other projects run on the same machine; their processes must never be listed, killed or touched. `orphans.sh` lists a process only when its working directory or command line is inside the main checkout root or its `.claude/worktrees`. A flutter, dart, Gradle or Kotlin process whose cwd and arguments point anywhere else (another project, the owner's home, the Nix store only) is excluded even if it has no claude ancestor. If a PID is not in the list, do not kill it.
+
+Run `.claude/skills/cleanup-agents/orphans.sh`. It only lists. It shows those processes whose parent chain does not reach a live `claude` process (whatever their PPID is), then the worktrees, then the `tool/devstack` podman containers, volumes and networks. Each process line has PID, PPID, age in minutes and RSS in MB.
 
 Anything under the live `claude` tree belongs to a running agent: leave it. Anything the owner started is not an agent's: leave it. That means editors, emulators, the owner's own `flutter run` and `adb`, and a Gradle daemon the owner's IDE or terminal uses.
 
