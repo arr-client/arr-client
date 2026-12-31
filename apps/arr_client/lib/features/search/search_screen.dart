@@ -12,6 +12,8 @@ import '../../app/navigation/locations.dart';
 import '../../app/providers.dart';
 import '../../src/l10n/generated/app_localizations.dart';
 import '../discover/discover_quick_press.dart';
+import '../discover/hidden_note.dart';
+import '../discover/hidden_titles_data.dart';
 import '../home/open_link.dart';
 import 'add_request.dart';
 import 'recent_searches.dart';
@@ -382,6 +384,7 @@ class _Results extends ConsumerWidget {
       );
     }
     final services = scope.providers(CapabilityKind.discovery);
+    final hidden = ref.watch(hiddenTitlesProvider.select((s) => s.titles));
     final hits = filteredHits(read, filter);
     List<(ActiveInstance, DiscoveryProvider, DiscoveryTitle)> foundOf(
       SearchHit hit,
@@ -465,6 +468,13 @@ class _Results extends ConsumerWidget {
                   margin: margin,
                   onTap: _open(context, ref, requests, hit, found.firstOrNull),
                   requests: [
+                    if (_hiddenOf(hidden, hit) case final type?)
+                      HiddenNote(
+                        key: ValueKey(('hidden', type, hit.externalIds.tmdbId)),
+                        mediaType: type,
+                        tmdbId: hit.externalIds.tmdbId!,
+                        title: hit.title,
+                      ),
                     for (final (at, (active, discovery, title))
                         in found.indexed)
                       SearchRequestStatus(
@@ -482,6 +492,17 @@ class _Results extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  DiscoveryMediaType? _hiddenOf(List<HiddenTitle> hidden, SearchHit hit) {
+    final tmdb = hit.externalIds.tmdbId;
+    final type = switch (hit.kind) {
+      MediaKind.movie => DiscoveryMediaType.movie,
+      MediaKind.series => DiscoveryMediaType.series,
+      _ => null,
+    };
+    if (tmdb == null || type == null) return null;
+    return isHidden(hidden, type, tmdb) ? type : null;
   }
 
   List<PersonFace> _faces(BuildContext context, WidgetRef ref) => [
