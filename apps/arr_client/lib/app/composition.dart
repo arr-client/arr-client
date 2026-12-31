@@ -20,6 +20,7 @@ import 'modules.dart';
 import 'navigation/router_app_navigator.dart';
 import 'platform/connectivity.dart';
 import 'platform/file_chooser.dart';
+import 'platform/home_widget.dart';
 import 'platform/incoming_share.dart';
 import 'platform/launcher_shortcuts.dart';
 import 'platform/local_network.dart';
@@ -56,6 +57,7 @@ Future<AppServices> startOnDevice({
     shortcuts: inBackground
         ? const NoLauncherShortcuts()
         : SystemLauncherShortcuts(),
+    homeWidget: inBackground ? const NoHomeWidget() : SystemHomeWidget(),
     inBackground: inBackground,
   );
 }
@@ -76,6 +78,7 @@ final class AppServices {
     required this.sharer,
     required this.incoming,
     required this.shortcuts,
+    required this.homeWidget,
     required SetupDocuments documents,
     required DeviceLock deviceLock,
     required Future<Directory> Function() cacheDirectory,
@@ -135,6 +138,7 @@ final class AppServices {
     TextSharer sharer = const SystemTextSharer(),
     IncomingShares incoming = const NoIncomingShares(),
     LauncherShortcuts shortcuts = const NoLauncherShortcuts(),
+    HomeWidget homeWidget = const NoHomeWidget(),
     DeviceNotifications notifications = const NoNotifications(),
     PeriodicCheck periodicCheck = const NoPeriodicCheck(),
     bool inBackground = false,
@@ -167,6 +171,7 @@ final class AppServices {
       sharer: sharer,
       incoming: incoming,
       shortcuts: shortcuts,
+      homeWidget: homeWidget,
       documents: documents,
       deviceLock: deviceLock,
       cacheDirectory: cacheDirectory,
@@ -197,6 +202,8 @@ final class AppServices {
   final IncomingShares incoming;
 
   final LauncherShortcuts shortcuts;
+
+  final HomeWidget homeWidget;
 
   late final SetupDocuments documents;
 
@@ -239,6 +246,7 @@ final class AppServices {
       (value) {
         currentPreferences = value;
         lock.configure(value.appLock);
+        if (lock.enabled) unawaited(homeWidget.clear());
       },
       onError: (Object error) =>
           _warn('The preferences could not be read', error),
@@ -263,6 +271,7 @@ final class AppServices {
 
   Future<void> close() async {
     shortcuts.close();
+    homeWidget.close();
     await notifications.close();
     await prober.close();
     await registry.close();

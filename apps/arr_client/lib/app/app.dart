@@ -15,6 +15,7 @@ import 'lock/lock_gate.dart';
 import 'navigation/router.dart';
 import 'navigation/shared_link_listener.dart';
 import 'navigation/shortcut_navigation.dart';
+import 'platform/home_widget.dart';
 import 'platform/launcher_shortcuts.dart';
 import 'platform/local_network_gate.dart';
 import 'providers.dart';
@@ -35,6 +36,7 @@ class _ArrClientAppState extends State<ArrClientApp> {
   late final GoRouter _router = createRouter(widget.services.modules);
   late final AppLifecycleListener _lifecycle;
   late final StreamSubscription<LauncherShortcut> _shortcuts;
+  late final StreamSubscription<String> _widgetOpened;
   final AutoRetryGate _gate = AutoRetryGate();
   late final AutoRetryPolicy _autoRetry = AutoRetryPolicy(
     gate: _gate,
@@ -50,9 +52,23 @@ class _ArrClientAppState extends State<ArrClientApp> {
     unawaited(widget.services.notifications.openTaps(_openNotification));
     _shortcuts = widget.services.shortcuts.opened.listen(_openShortcut);
     unawaited(_openFirstShortcut());
+    _widgetOpened = widget.services.homeWidget.opened.listen(
+      _openUnlockedRoute,
+    );
+    unawaited(_openFirstWidgetRoute());
     _lifecycle = AppLifecycleListener(
       onResume: () => unawaited(widget.services.resume()),
     );
+  }
+
+  void _openUnlockedRoute(String route) {
+    if (widgetRouteOf(route) case final safe?) unawaited(_openUnlocked(safe));
+  }
+
+  Future<void> _openFirstWidgetRoute() async {
+    if (await widget.services.homeWidget.initialRoute() case final route?) {
+      _openUnlockedRoute(route);
+    }
   }
 
   void _openNotification(String location) => unawaited(_openUnlocked(location));
@@ -85,6 +101,7 @@ class _ArrClientAppState extends State<ArrClientApp> {
   @override
   void dispose() {
     unawaited(_shortcuts.cancel());
+    unawaited(_widgetOpened.cancel());
     widget.services.notifications.closeTaps();
     _lifecycle.dispose();
     _gate.dispose();

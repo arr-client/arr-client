@@ -185,6 +185,7 @@ void main() {
           'super.onNewIntent(intent)'
           'setIntent(intent)'
           'shortcuts?.onNewIntent(intent)'
+          'widget?.onNewIntent(intent)'
           'incoming?.arrived(intent)}',
         ),
       );

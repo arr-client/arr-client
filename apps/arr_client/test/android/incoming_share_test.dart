@@ -93,10 +93,17 @@ void main() {
   test('no other filter takes a link, a file or a scheme', () {
     for (final filter in filters) {
       if (views.contains(filter) || sends.contains(filter)) continue;
+      if (_values(
+        filter,
+        'action',
+        'name',
+      ).contains('android.appwidget.action.APPWIDGET_UPDATE')) {
+        continue;
+      }
       expect(_values(filter, 'action', 'name'), {'android.intent.action.MAIN'});
       expect(filter, isNot(contains('<data')));
     }
-    expect(filters, hasLength(5));
+    expect(filters, hasLength(6));
     expect(manifest, isNot(contains('android:scheme="http"')));
     expect(manifest, isNot(contains('android.intent.action.SEND_MULTIPLE')));
     expect(manifest, isNot(contains('android.intent.action.SENDTO')));
@@ -186,7 +193,7 @@ void main() {
         contains(
           'overridefunonNewIntent(intent:Intent){super.onNewIntent(intent)'
           'setIntent(intent)shortcuts?.onNewIntent(intent)'
-          'incoming?.arrived(intent)}',
+          'widget?.onNewIntent(intent)incoming?.arrived(intent)}',
         ),
       );
       expect(RegExp('funonNewIntent').allMatches(activity), hasLength(1));

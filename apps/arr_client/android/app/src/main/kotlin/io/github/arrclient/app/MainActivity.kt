@@ -10,6 +10,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     private var documents: SetupDocuments? = null
     private var shortcuts: ShortcutIntents? = null
+    private var widget: WidgetIntents? = null
     private var restored = false
     private val lock = AppLockWindow(this)
 
@@ -25,6 +26,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         shortcuts?.onNewIntent(intent)
+        widget?.onNewIntent(intent)
         incoming?.arrived(intent)
     }
 
@@ -56,6 +58,12 @@ class MainActivity : FlutterFragmentActivity() {
         incoming = IncomingShare(flutterEngine.dartExecutor.binaryMessenger, intent, restored)
         documents = SetupDocuments(this, flutterEngine.dartExecutor.binaryMessenger)
         shortcuts = ShortcutIntents(
+            flutterEngine.dartExecutor.binaryMessenger,
+            restored,
+            intent,
+        )
+        widget = WidgetIntents(
+            applicationContext,
             flutterEngine.dartExecutor.binaryMessenger,
             restored,
             intent,
