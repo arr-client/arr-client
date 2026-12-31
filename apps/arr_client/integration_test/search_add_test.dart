@@ -496,6 +496,12 @@ void main() {
       findsOneWidget,
     );
     expect(requestIn(dock.name), findsNothing);
+    await app.tester.dragUntilVisible(
+      tile('Harbor Reef'),
+      find.byType(SearchTile).first,
+      const Offset(0, -200),
+    );
+    await app.settle();
     await app.tap(inTile('Harbor Reef', 'Harbor Reef'));
     await app.waitFor(app.button(seerrWords.request));
     expect(find.byType(AddScreen), findsNothing);

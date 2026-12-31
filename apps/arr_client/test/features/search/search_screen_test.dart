@@ -7,6 +7,7 @@ import 'package:arr_client/features/search/search_facts.dart';
 import 'package:arr_client/features/search/search_notifier.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -246,6 +247,8 @@ class Search {
     List<String> recents = const [],
     bool artwork = true,
     LibraryLayout? layout,
+    String? sort,
+    QueryExecutor? database,
   }) async {
     usePhone(tester, size);
     final servers = <String, Server>{...served};
@@ -276,7 +279,11 @@ class Search {
         explained: true,
       ),
     };
-    final app = await TestApp.start(tester, modules: modules.values);
+    final app = await TestApp.start(
+      tester,
+      modules: modules.values,
+      database: database,
+    );
     final search = Search._(app, servers, modules);
     for (final MapEntry(key: name, value: module) in instances.entries) {
       search.ids[name] = await app.add(modules[module]!, name);
@@ -288,6 +295,12 @@ class Search {
       await app.services.preferences.saveSearchLayout(
         await app.activeProfile,
         layout,
+      );
+    }
+    if (sort != null) {
+      await app.services.preferences.saveSearchSort(
+        await app.activeProfile,
+        sort,
       );
     }
     if (recents.isNotEmpty) {
@@ -907,7 +920,7 @@ void main() {
     expect(find.text('Ended'), findsOneWidget);
     expect(find.text('Continuing'), findsOneWidget);
     expect(find.text('Rating 9.1'), findsOneWidget);
-    await tester.tap(find.text('Albums (1)'));
+    await tester.tap(tab('Albums (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Nirvana, 1991'), findsOneWidget);
     expect(find.text('Album, Compilation, 13 tracks, Grunge'), findsOneWidget);
@@ -1352,6 +1365,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
     await expectAccessibleThroughout(tester);
     expect(
       find.bySemanticsLabel(RegExp('A title long.*In Films', dotAll: true)),

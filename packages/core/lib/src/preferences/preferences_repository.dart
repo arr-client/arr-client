@@ -36,6 +36,7 @@ class PreferencesRepository {
   static const _episodeColumnsLibrary = 'episode-columns';
   static const _discoverLibrary = 'discover';
   static const _searchLayoutLibrary = 'search-layout';
+  static const _searchSortLibrary = 'search-sort';
 
   static const _albumsLayoutLibrary = 'albums-layout';
 
@@ -535,6 +536,29 @@ class PreferencesRepository {
               ),
             ),
           );
+
+  Future<String?> searchSort(String profileId) async {
+    final row =
+        await (_database.select(_database.viewPreferences)..where(
+              (row) =>
+                  row.profileId.equals(profileId) &
+                  row.library.equals(_searchSortLibrary),
+            ))
+            .getSingleOrNull();
+    if (row == null) return null;
+    final field = _view(row).sort.field;
+    return field.isEmpty ? null : field;
+  }
+
+  Future<void> saveSearchSort(String profileId, String sort) => _database
+      .into(_database.viewPreferences)
+      .insertOnConflictUpdate(
+        _row(
+          profileId,
+          _searchSortLibrary,
+          LibraryView(sort: LibrarySort(field: sort)),
+        ),
+      );
 
   Future<CoversLayout> albumsLayout(String profileId) => _coversLayout(
     profileId,
