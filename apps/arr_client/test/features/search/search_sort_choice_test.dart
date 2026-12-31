@@ -195,6 +195,44 @@ void main() {
       await search.stop(tester);
     });
 
+    testWidgets('is not applied after the notifier is gone', (tester) async {
+      final reads = _Reads();
+      final search = await Search.start(
+        tester,
+        instances: const {'Films': 'movies'},
+        database: NativeDatabase.memory().interceptWith(reads),
+      );
+      final services = search.app.services;
+      final profile = await search.app.activeProfile;
+      await tester.runAsync(
+        () => services.preferences.saveSearchSort(profile, 'newest'),
+      );
+      final container = ProviderContainer(
+        overrides: [appServicesProvider.overrideWithValue(services)],
+      );
+      container.listen(scopeProvider, (_, _) {});
+      await _wait(tester, () => container.read(scopeProvider) != null);
+      reads.gate = Completer<void>();
+      container.listen(searchSortProvider, (_, _) {});
+      container.read(searchSortProvider);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+
+      container.dispose();
+      reads.gate!.complete();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect([
+        for (final entry in services.log.entries)
+          if (entry.message.contains('search sort')) entry.message,
+      ], isEmpty);
+      await search.stop(tester);
+    });
+
     testWidgets('is kept apart for two profiles', (tester) async {
       final (search, _, container) = await _open(tester);
       final home = await search.app.activeProfile;

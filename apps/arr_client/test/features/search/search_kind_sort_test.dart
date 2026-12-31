@@ -436,6 +436,27 @@ void main() {
       await search.stop(tester);
     });
 
+    testWidgets('People chosen while the tab is still moving stays chosen', (
+      tester,
+    ) async {
+      final search = await _start(tester, size: const Size(800, 2000));
+
+      await tester.tap(_chip('Series (1)'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final people = find.widgetWithText(ChoiceChip, 'People (2)');
+      expect(people, findsNWidgets(2));
+      tester.widget<ChoiceChip>(people.first).onSelected!(true);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpAndSettle();
+
+      expect(_checked(tester, 'People (2)'), isTrue);
+      expect(find.text('Ana Lee'), findsOneWidget);
+      expect(find.byType(SearchTile), findsNothing);
+      await search.stop(tester);
+    });
+
     testWidgets('a swipe between tabs without People changes nothing else', (
       tester,
     ) async {
