@@ -591,6 +591,39 @@ void main() {
     });
   });
 
+  group('search sort', () {
+    openInMemory();
+
+    test('is unset until a sort is chosen and then kept', () async {
+      await addProfile('home');
+      expect(await repository.searchSort('home'), isNull);
+
+      await repository.saveSearchSort('home', 'newest');
+      expect(await repository.searchSort('home'), 'newest');
+
+      await repository.saveSearchSort('home', 'highestRated');
+      expect(await repository.searchSort('home'), 'highestRated');
+    });
+
+    test('is kept for each profile, apart from the layout', () async {
+      await addProfile('home');
+      await addProfile('work');
+      await repository.saveSearchSort('home', 'newest');
+
+      expect(await repository.searchSort('work'), isNull);
+      expect(await repository.searchLayout('home'), isNull);
+      await repository.saveSearchLayout('home', LibraryLayout.grid);
+      expect(await repository.searchSort('home'), 'newest');
+    });
+
+    test('survives the removal of an instance from the views', () async {
+      await addProfile('home');
+      await repository.saveSearchSort('home', 'newest');
+      await repository.removeInstanceFromViews('gone');
+      expect(await repository.searchSort('home'), 'newest');
+    });
+  });
+
   group('search layout', () {
     openInMemory();
 

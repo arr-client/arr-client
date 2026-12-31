@@ -1,6 +1,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,10 +20,12 @@ import 'search_failures.dart';
 import 'search_filter_row.dart';
 import 'search_held.dart';
 import 'search_hit.dart';
+import 'search_kind_row.dart';
 import 'search_layout.dart';
 import 'search_notifier.dart';
 import 'search_request_status.dart';
 import 'search_requests.dart';
+import 'search_sort.dart';
 import 'search_standing.dart';
 import 'search_start.dart';
 import 'search_state.dart';
@@ -67,6 +70,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   var _filter = SearchFilter.all;
 
+  var _peopleOnly = false;
+
   void _clearRecents() {
     unawaited(ref.read(recentSearchesProvider.notifier).clear());
     setState(() => _cleared = true);
@@ -76,6 +81,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _submit(String text) {
     _cleared = false;
     _filter = SearchFilter.all;
+    _peopleOnly = false;
     ref.read(searchProvider.notifier).submit(text);
     unawaited(ref.read(recentSearchesProvider.notifier).remember(text));
   }
@@ -107,6 +113,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       MediaQuery.sizeOf(context).width,
     );
     final wall = layout == LibraryLayout.grid;
+    final sort = ref.watch(searchSortProvider);
 
     final appBar = AppBar(
       title: TextField(
@@ -122,6 +129,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           setState(() {
             _cleared = false;
             _filter = SearchFilter.all;
+            _peopleOnly = false;
           });
           notifier.type(text);
         },
@@ -230,6 +238,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 if (kinds.length > 1)
                   TabBar(
                     isScrollable: true,
+                    onTap: (_) => setState(() => _peopleOnly = false),
                     tabAlignment: TabAlignment.start,
                     tabs: [for (final kind in kinds) Tab(text: tab(kind))],
                   ),
@@ -259,6 +268,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                 wall: wall,
                                 filter: _filter,
                                 showPeople: kind == peopleKind,
+                                kinds: kinds,
+                                labelOf: label,
+                                sort: sort,
+                                onSort: ref
+                                    .read(searchSortProvider.notifier)
+                                    .choose,
+                                peopleOnly: _peopleOnly,
+                                onPeopleOnly: (on) =>
+                                    setState(() => _peopleOnly = on),
                                 onFilter: (filter) =>
                                     setState(() => _filter = filter),
                               ),
@@ -321,10 +339,22 @@ class _Results extends ConsumerWidget {
     required this.filter,
     required this.onFilter,
     required this.showPeople,
+    required this.kinds,
+    required this.labelOf,
+    required this.sort,
+    required this.onSort,
+    required this.peopleOnly,
+    required this.onPeopleOnly,
     super.key,
   });
 
   final bool showPeople;
+  final List<MediaKind> kinds;
+  final String Function(MediaKind kind) labelOf;
+  final SearchSort sort;
+  final ValueChanged<SearchSort> onSort;
+  final bool peopleOnly;
+  final ValueChanged<bool> onPeopleOnly;
   final SearchState state;
   final MediaKind kind;
   final ProfileScope scope;
@@ -338,14 +368,44 @@ class _Results extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final requests = ref.read(searchRequestsProvider.notifier);
     final read = state.of(kind);
-    final faces = showPeople ? _faces(context, ref) : const <PersonFace>[];
+    final everyone = _faces(context, ref);
+    final onlyPeople = peopleOnly && everyone.isNotEmpty;
+    final faces = showPeople || onlyPeople ? everyone : const <PersonFace>[];
     final people = faces.isEmpty
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 16),
             child: PeopleRail(faces: faces),
           );
-    if (read.isEmpty) {
+    final kindRow = SearchKindRow(
+      choices: [
+        for (final other in kinds)
+          if (state.of(other).isNotEmpty)
+            (
+              id: other,
+              label: strings.searchTabCount(
+                labelOf(other),
+                filteredHits(state.of(other), filter).length,
+              ),
+              selected: !onlyPeople && other == kind,
+              onSelected: () {
+                onPeopleOnly(false);
+                DefaultTabController.of(context)
+                    .animateTo(kinds.indexOf(other));
+              },
+            ),
+        if (everyone.isNotEmpty)
+          (
+            id: 'people',
+            label: strings.searchKindPeople(
+              math.min(everyone.length, peopleShown),
+            ),
+            selected: onlyPeople,
+            onSelected: () => onPeopleOnly(true),
+          ),
+      ],
+    );
+    if (read.isEmpty && !onlyPeople) {
       if (state.pending.values.any((kinds) => kinds.contains(kind))) {
         return const SizedBox.shrink();
       }
@@ -382,7 +442,7 @@ class _Results extends ConsumerWidget {
       );
     }
     final services = scope.providers(CapabilityKind.discovery);
-    final hits = filteredHits(read, filter);
+    final hits = sortedHits(filteredHits(read, filter), sort);
     List<(ActiveInstance, DiscoveryProvider, DiscoveryTitle)> foundOf(
       SearchHit hit,
     ) => [
@@ -395,90 +455,106 @@ class _Results extends ConsumerWidget {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
           if (people != null) SliverToBoxAdapter(child: people),
-          SliverToBoxAdapter(
-            child: SearchFilterRow(
-              hits: read,
-              selected: filter,
-              onSelected: onFilter,
-              margin: margin,
-            ),
-          ),
-          if (hits.isEmpty)
+          SliverToBoxAdapter(child: kindRow),
+          if (!onlyPeople) ...[
             SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(margin),
-                child: Column(
-                  children: [
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        strings.searchFilterNoMatch,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => onFilter(SearchFilter.all),
-                      child: Text(strings.searchFilterShowAll),
-                    ),
-                  ],
-                ),
+              child: SearchFilterRow(
+                sort: sort,
+                onSort: onSort,
+                hits: read,
+                selected: filter,
+                onSelected: onFilter,
+                margin: margin,
               ),
-            )
-          else if (wall)
-            SearchWallSliver(
-              hits: hits,
-              scope: scope,
-              margin: margin,
-              screenWidth: constraints.maxWidth,
-              available: constraints.maxWidth - 2 * margin,
-              onOpen: (hit) =>
-                  _open(context, ref, requests, hit, foundOf(hit).firstOrNull),
-              pressOf: (cell, hit, held) {
-                final found = foundOf(hit).firstOrNull;
-                if (found == null) return null;
-                final (active, _, title) = found;
-                return discoverQuickPress(
-                  cell,
-                  ref,
-                  instanceId: active.instance.id,
-                  title: title,
-                  artwork: active.context.artwork,
-                  reason: null,
-                  held: held,
-                  onOpen: () async =>
-                      _open(cell, ref, requests, hit, found)?.call(),
-                  onRequested: () {},
-                );
-              },
-            )
-          else
-            SliverList.builder(
-              itemCount: hits.length,
-              itemBuilder: (context, index) {
-                final hit = hits[index];
-                final found = foundOf(hit);
-                return _HitTile(
-                  hit: hit,
-                  scope: scope,
-                  margin: margin,
-                  onTap: _open(context, ref, requests, hit, found.firstOrNull),
-                  requests: [
-                    for (final (at, (active, discovery, title))
-                        in found.indexed)
-                      SearchRequestStatus(
-                        key: ValueKey(active.instance.id),
-                        instance: active,
-                        discovery: discovery,
-                        found: title,
-                        showsName: services.length > 1,
-                        offersDetails: hit.canAdd || at > 0,
-                      ),
-                  ],
-                );
-              },
             ),
+            if (hits.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(margin),
+                  child: Column(
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          strings.searchFilterNoMatch,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: () => onFilter(SearchFilter.all),
+                        child: Text(strings.searchFilterShowAll),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else if (wall)
+              SearchWallSliver(
+                hits: hits,
+                scope: scope,
+                margin: margin,
+                screenWidth: constraints.maxWidth,
+                available: constraints.maxWidth - 2 * margin,
+                onOpen: (hit) => _open(
+                  context,
+                  ref,
+                  requests,
+                  hit,
+                  foundOf(hit).firstOrNull,
+                ),
+                pressOf: (cell, hit, held) {
+                  final found = foundOf(hit).firstOrNull;
+                  if (found == null) return null;
+                  final (active, _, title) = found;
+                  return discoverQuickPress(
+                    cell,
+                    ref,
+                    instanceId: active.instance.id,
+                    title: title,
+                    artwork: active.context.artwork,
+                    reason: null,
+                    held: held,
+                    onOpen: () async =>
+                        _open(cell, ref, requests, hit, found)?.call(),
+                    onRequested: () {},
+                  );
+                },
+              )
+            else
+              SliverList.builder(
+                itemCount: hits.length,
+                itemBuilder: (context, index) {
+                  final hit = hits[index];
+                  final found = foundOf(hit);
+                  return _HitTile(
+                    hit: hit,
+                    scope: scope,
+                    margin: margin,
+                    onTap: _open(
+                      context,
+                      ref,
+                      requests,
+                      hit,
+                      found.firstOrNull,
+                    ),
+                    requests: [
+                      for (final (at, (active, discovery, title))
+                          in found.indexed)
+                        SearchRequestStatus(
+                          key: ValueKey(active.instance.id),
+                          instance: active,
+                          discovery: discovery,
+                          found: title,
+                          showsName: services.length > 1,
+                          offersDetails: hit.canAdd || at > 0,
+                        ),
+                    ],
+                  );
+                },
+              ),
+          ],
         ],
       ),
     );

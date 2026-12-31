@@ -246,6 +246,7 @@ class Search {
     List<String> recents = const [],
     bool artwork = true,
     LibraryLayout? layout,
+    String? sort,
   }) async {
     usePhone(tester, size);
     final servers = <String, Server>{...served};
@@ -288,6 +289,12 @@ class Search {
       await app.services.preferences.saveSearchLayout(
         await app.activeProfile,
         layout,
+      );
+    }
+    if (sort != null) {
+      await app.services.preferences.saveSearchSort(
+        await app.activeProfile,
+        sort,
       );
     }
     if (recents.isNotEmpty) {
@@ -907,7 +914,7 @@ void main() {
     expect(find.text('Ended'), findsOneWidget);
     expect(find.text('Continuing'), findsOneWidget);
     expect(find.text('Rating 9.1'), findsOneWidget);
-    await tester.tap(find.text('Albums (1)'));
+    await tester.tap(tab('Albums (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Nirvana, 1991'), findsOneWidget);
     expect(find.text('Album, Compilation, 13 tracks, Grunge'), findsOneWidget);
@@ -1352,6 +1359,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    await expectAccessibleThroughout(tester);
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
     await expectAccessibleThroughout(tester);
     expect(
       find.bySemanticsLabel(RegExp('A title long.*In Films', dotAll: true)),
