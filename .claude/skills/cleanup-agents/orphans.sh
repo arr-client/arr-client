@@ -92,7 +92,7 @@ main() {
     done | sort -n
   fi
   echo
-  echo "reparented (no live claude ancestor), cwd or args inside $root:"
+  echo "reparented (no live claude ancestor), any name, cwd or args inside $root:"
   for pid in "${!par[@]}"; do
     [ "$pid" -gt 1 ] || continue
     under_live_claude "$pid" && continue
@@ -100,8 +100,30 @@ main() {
     [ -n "$args" ] || continue
     cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null)
     in_scope "$cwd" "$args" || continue
-    echo "$args" | grep -qE "$tools|$root/" || continue
-    describe "$pid" "$cwd" ""
+    [ "$pid" = "$$" ] && continue
+    has_ancestor "$pid" "$$" && continue
+    describe "$pid" "$cwd" " REPARENTED"
+  done | sort -n
+  echo
+  echo "anything else running in this repo directory incl. worktrees (any name; tag shows the tree it is in):"
+  for pid in "${!par[@]}"; do
+    [ "$pid" -gt 1 ] || continue
+    [ "$pid" = "$$" ] && continue
+    [ "$pid" = "$session" ] && continue
+    has_ancestor "$$" "$pid" && continue
+    has_ancestor "$pid" "$$" && continue
+    args=$(ps -o args= -p "$pid" 2>/dev/null)
+    [ -n "$args" ] || continue
+    cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null)
+    in_scope "$cwd" "$args" || continue
+    if [ -n "$session" ] && has_ancestor "$pid" "$session"; then
+      mark=" UNDER-ROOT"
+    elif under_live_claude "$pid"; then
+      mark=" OTHER-CLAUDE-TREE"
+    else
+      mark=" REPARENTED"
+    fi
+    describe "$pid" "$cwd" "$mark"
   done | sort -n
   echo
   echo "worktrees:"

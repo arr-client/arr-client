@@ -20,10 +20,11 @@ ps -eo pid,ppid,pcpu,rss,etimes,args --sort=-pcpu | head -25 | cut -c1-200
 
 Scope: this repo only, and this session only. Other projects and other claude sessions run on the same machine; their processes must never be listed, killed or touched. If a PID is not in the list, do not kill it.
 
-Run `.claude/skills/cleanup-agents/orphans.sh` (it only lists; pass a claude PID or set `ROOT` to override the session root). It finds the session root by walking up from its own PID to the nearest `claude` process, builds that root's descendant set, and prints two sections with PID, PPID, age in minutes, RSS in MB, cwd and arguments:
+Run `.claude/skills/cleanup-agents/orphans.sh` (it only lists; pass a claude PID or set `ROOT` to override the session root). It finds the session root by walking up from its own PID to the nearest `claude` process, builds that root's descendant set, and prints three sections with PID, PPID, age in minutes, RSS in MB, cwd and arguments:
 
 1. Descendants of the session root that match this repo's tools (flutter_tester, dart and flutter test, Gradle and Kotlin daemons, kotlinc). The root itself and the shell running the script are never listed. A line flagged `STALE-WORKTREE` has its cwd in a `.claude/worktrees` directory that is not locked, so its agent is no longer running: those are the leftovers of finished agents. Lines without the flag may belong to a running agent: leave them.
-2. Reparented: no live `claude` ancestor (whatever the PPID is), and cwd or command line inside this repo root or its worktrees. Anything outside the repo root, such as another project, is never listed.
+2. Reparented: no live `claude` ancestor (whatever the PPID is, and whatever the process is called), and cwd or command line inside this repo root or its worktrees. Anything outside the repo root, such as another project, is never listed.
+3. Anything else running in this repo directory: every process, whatever its name, whose cwd or command line is inside the repo root or any `.claude/worktrees/*` dir, tagged `UNDER-ROOT`, `OTHER-CLAUDE-TREE` or `REPARENTED`. The script, the session root and kernel threads are left out. Anything in this list is only information: deciding what to kill stays a manual step, and never kill the owner's own processes (editors, emulators, their own `flutter run` or `adb`).
 
 Then it lists the worktrees and the `tool/devstack` podman containers, volumes and networks.
 
