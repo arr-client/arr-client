@@ -60,6 +60,11 @@ describe() {
   printf '%s ppid=%s age_min=%d rss_mb=%d%s cwd=%s %s\n' "$pid" "$ppid" $((et / 60)) $((rss / 1024)) "$mark" "$cwd" "$(echo "$args" | cut -c1-110)"
 }
 
+same_group() {
+  [ "$1" = "$$" ] && return 0
+  [ "$(ps -o pgid= -p "$1" 2>/dev/null | tr -d " ")" = "$(ps -o pgid= -p "$$" | tr -d " ")" ]
+}
+
 main() {
   load_tree
   local session=${1:-${ROOT:-}}
@@ -73,7 +78,7 @@ main() {
   if [ -n "$session" ]; then
     for pid in "${!par[@]}"; do
       [ "$pid" = "$session" ] && continue
-      [ "$pid" = "$$" ] && continue
+      same_group "$pid" && continue
       has_ancestor "$pid" "$session" || continue
       has_ancestor "$$" "$pid" && continue
       args=$(ps -o args= -p "$pid" 2>/dev/null)
@@ -100,7 +105,7 @@ main() {
     [ -n "$args" ] || continue
     cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null)
     in_scope "$cwd" "$args" || continue
-    [ "$pid" = "$$" ] && continue
+    same_group "$pid" && continue
     has_ancestor "$pid" "$$" && continue
     describe "$pid" "$cwd" " REPARENTED"
   done | sort -n
@@ -108,7 +113,7 @@ main() {
   echo "anything else running in this repo directory incl. worktrees (any name; tag shows the tree it is in):"
   for pid in "${!par[@]}"; do
     [ "$pid" -gt 1 ] || continue
-    [ "$pid" = "$$" ] && continue
+    same_group "$pid" && continue
     [ "$pid" = "$session" ] && continue
     has_ancestor "$$" "$pid" && continue
     has_ancestor "$pid" "$$" && continue
