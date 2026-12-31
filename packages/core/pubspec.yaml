@@ -9,7 +9,7 @@ environment:
 dependencies:
   crypto: ^3.0.7
   cryptography: ^2.9.0
-  dio: ^5.11.1
+  dio: ^5.12.0
   drift: ^2.36.0
   file: ^7.0.1
   flutter:
