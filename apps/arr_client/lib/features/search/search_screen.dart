@@ -229,76 +229,79 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return DefaultTabController(
       key: ValueKey(kinds.join()),
       length: kinds.length,
-      child: Scaffold(
-        appBar: appBar,
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final margin = screenMargin(constraints.maxWidth);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (kinds.length > 1)
-                  TabBar(
-                    isScrollable: true,
-                    onTap: (_) => setState(() => _peopleOnly = false),
-                    tabAlignment: TabAlignment.start,
-                    tabs: [for (final kind in kinds) Tab(text: tab(kind))],
-                  ),
-                _Progress(state),
-                Expanded(
-                  child: state.term.isEmpty
-                      ? SearchStart(
-                          scope: scope,
-                          hint: kinds.contains(MediaKind.series)
-                              ? strings.searchStartSeriesIds
-                              : kinds.contains(MediaKind.movie)
-                              ? strings.searchStartMovieIds
-                              : strings.searchStart,
-                          onPick: _pick,
-                          onClear: _clearRecents,
-                          cleared: _cleared,
-                        )
-                      : TabBarView(
-                          children: [
-                            for (final kind in kinds)
-                              _Results(
-                                key: PageStorageKey((state.term, kind)),
-                                state: state,
-                                kind: kind,
-                                scope: scope,
-                                margin: margin,
-                                wall: wall,
-                                filter: _filter,
-                                showPeople: kind == peopleKind,
-                                kinds: kinds,
-                                labelOf: label,
-                                sort: sort,
-                                onSort: ref
-                                    .read(searchSortProvider.notifier)
-                                    .choose,
-                                peopleOnly: _peopleOnly,
-                                onPeopleOnly: (on) =>
-                                    setState(() => _peopleOnly = on),
-                                onFilter: (filter) =>
-                                    setState(() => _filter = filter),
-                              ),
-                          ],
-                        ),
-                ),
-                if (failures.isNotEmpty)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: constraints.maxHeight * 0.4,
+      child: _TabWatch(
+        onChange: () => setState(() => _peopleOnly = false),
+        child: Scaffold(
+          appBar: appBar,
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              final margin = screenMargin(constraints.maxWidth);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (kinds.length > 1)
+                    TabBar(
+                      isScrollable: true,
+                      onTap: (_) => setState(() => _peopleOnly = false),
+                      tabAlignment: TabAlignment.start,
+                      tabs: [for (final kind in kinds) Tab(text: tab(kind))],
                     ),
-                    child: SearchFailures(
-                      failures: failures,
-                      margin: margin,
-                      onRetry: notifier.retry,
-                    ),
+                  _Progress(state),
+                  Expanded(
+                    child: state.term.isEmpty
+                        ? SearchStart(
+                            scope: scope,
+                            hint: kinds.contains(MediaKind.series)
+                                ? strings.searchStartSeriesIds
+                                : kinds.contains(MediaKind.movie)
+                                ? strings.searchStartMovieIds
+                                : strings.searchStart,
+                            onPick: _pick,
+                            onClear: _clearRecents,
+                            cleared: _cleared,
+                          )
+                        : TabBarView(
+                            children: [
+                              for (final kind in kinds)
+                                _Results(
+                                  key: PageStorageKey((state.term, kind)),
+                                  state: state,
+                                  kind: kind,
+                                  scope: scope,
+                                  margin: margin,
+                                  wall: wall,
+                                  filter: _filter,
+                                  showPeople: kind == peopleKind,
+                                  kinds: kinds,
+                                  labelOf: label,
+                                  sort: sort,
+                                  onSort: ref
+                                      .read(searchSortProvider.notifier)
+                                      .choose,
+                                  peopleOnly: _peopleOnly,
+                                  onPeopleOnly: (on) =>
+                                      setState(() => _peopleOnly = on),
+                                  onFilter: (filter) =>
+                                      setState(() => _filter = filter),
+                                ),
+                            ],
+                          ),
                   ),
-              ],
-            );
-          },
+                  if (failures.isNotEmpty)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight * 0.4,
+                      ),
+                      child: SearchFailures(
+                        failures: failures,
+                        margin: margin,
+                        onRetry: notifier.retry,
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -690,4 +693,46 @@ class _HitTile extends ConsumerWidget {
       requests: requests,
     );
   }
+}
+
+class _TabWatch extends StatefulWidget {
+  const _TabWatch({required this.onChange, required this.child});
+
+  final VoidCallback onChange;
+
+  final Widget child;
+
+  @override
+  State<_TabWatch> createState() => _TabWatchState();
+}
+
+class _TabWatchState extends State<_TabWatch> {
+  TabController? _controller;
+  var _index = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = DefaultTabController.of(context);
+    if (controller == _controller) return;
+    _controller?.removeListener(_changed);
+    _controller = controller..addListener(_changed);
+    _index = controller.index;
+  }
+
+  void _changed() {
+    final index = _controller?.index ?? 0;
+    if (index == _index) return;
+    _index = index;
+    widget.onChange();
+  }
+
+  @override
+  void dispose() {
+    _controller?.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

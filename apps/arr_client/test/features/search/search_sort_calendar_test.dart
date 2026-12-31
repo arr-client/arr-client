@@ -49,11 +49,11 @@ List<String> _names(List<SearchHit> hits) => [
 void main() {
   group('Sorting search results', () {
     final hits = [
-      _found('A', released: DateTime.utc(1995, 12, 15), rating: 8.3),
+      _found('A', released: DateTime(1995, 12, 15), rating: 8.3),
       _found('B', rating: 8),
-      _found('C', released: DateTime.utc(2021, 10, 22), rating: 8),
-      _found('D', released: DateTime.utc(1998, 6, 1), rating: 7),
-      _found('E', released: DateTime.utc(1998, 6, 1)),
+      _found('C', released: DateTime(2021, 10, 22), rating: 8),
+      _found('D', released: DateTime(1998, 6, 1), rating: 7),
+      _found('E', released: DateTime(1998, 6, 1)),
       _found('F', year: 1990, rating: 9),
     ];
 
@@ -85,9 +85,9 @@ void main() {
 
     test('ties keep the order of the services for Newest', () {
       final tied = [
-        _found('X', released: DateTime.utc(2000), id: 1),
-        _found('Y', released: DateTime.utc(2000), id: 2),
-        _found('Z', released: DateTime.utc(2000), id: 3),
+        _found('X', released: DateTime(2000), id: 1),
+        _found('Y', released: DateTime(2000), id: 2),
+        _found('Z', released: DateTime(2000), id: 3),
       ];
       expect(_names(sortedHits(tied, SearchSort.newest)), ['X', 'Y', 'Z']);
       expect(_names(sortedHits(tied.reversed.toList(), SearchSort.newest)), [
@@ -146,26 +146,105 @@ void main() {
     });
   });
 
+  group('Sorting in any time zone', () {
+    test('a year alone ties with the first of January of that year', () {
+      final year = _found('Year', year: 2021, id: 1);
+      final day = _found('Day', released: DateTime(2021), id: 2);
+      expect(_names(sortedHits([year, day], SearchSort.newest)), [
+        'Year',
+        'Day',
+      ]);
+      expect(_names(sortedHits([day, year], SearchSort.newest)), [
+        'Day',
+        'Year',
+      ]);
+    });
+
+    test('a day after the first of January beats the year alone', () {
+      final year = _found('Year', year: 2021, id: 1);
+      final later = _found('Later', released: DateTime(2021, 1, 2), id: 2);
+      final earlier = _found(
+        'Earlier',
+        released: DateTime(2020, 12, 31),
+        id: 3,
+      );
+      expect(_names(sortedHits([earlier, year, later], SearchSort.newest)), [
+        'Later',
+        'Year',
+        'Earlier',
+      ]);
+    });
+
+    test('the day of a release is the day it was written as', () {
+      expect(searchReleaseOf(_found('A', released: DateTime(2021))), 20210101);
+      expect(
+        searchReleaseOf(_found('A', released: DateTime(2021, 12, 31))),
+        20211231,
+      );
+    });
+  });
+
+  group('Sorting many titles', () {
+    String name(int i) => 'T${i.toString().padLeft(2, '0')}';
+
+    List<SearchHit> many(SearchHit Function(String name, int id) make) => [
+      for (var i = 0; i < 40; i++) make(name(i), i),
+    ];
+
+    test('equal dates keep the order of the services in Newest', () {
+      final hits = many(
+        (title, id) => _found(title, released: DateTime(2000, 5, 5), id: id),
+      );
+      expect(_names(sortedHits(hits, SearchSort.newest)), _names(hits));
+    });
+
+    test('equal ratings keep the order of the services in Highest rated', () {
+      final hits = many((title, id) => _found(title, rating: 7.5, id: id));
+      expect(_names(sortedHits(hits, SearchSort.highestRated)), _names(hits));
+    });
+
+    test('no date and no rating keep the order of the services', () {
+      final hits = many((title, id) => _found(title, id: id));
+      expect(_names(sortedHits(hits, SearchSort.newest)), _names(hits));
+      expect(_names(sortedHits(hits, SearchSort.highestRated)), _names(hits));
+    });
+
+    test('mixed keys put each group in order, ties by services order', () {
+      final hits = many(
+        (title, id) => _found(
+          title,
+          rating: id.isEven ? 8 : 6,
+          released: DateTime(2000 + id % 3),
+          id: id,
+        ),
+      );
+      final rated = _names(sortedHits(hits, SearchSort.highestRated));
+      expect(rated.take(20), [for (var i = 0; i < 40; i += 2) name(i)]);
+      final newest = _names(sortedHits(hits, SearchSort.newest));
+      expect(newest.take(13), [for (var i = 2; i < 40; i += 3) name(i)]);
+    });
+  });
+
   group('The release of a hit', () {
     test('is its release date', () {
       expect(
-        searchReleaseOf(_found('A', released: DateTime.utc(2000, 3, 4))),
-        DateTime.utc(2000, 3, 4),
+        searchReleaseOf(_found('A', released: DateTime(2000, 3, 4))),
+        20000304,
       );
     });
 
     test('is its release date before its year', () {
       expect(
         searchReleaseOf(
-          _found('A', year: 1990, released: DateTime.utc(2000, 3, 4)),
+          _found('A', year: 1990, released: DateTime(2000, 3, 4)),
         ),
-        DateTime.utc(2000, 3, 4),
+        20000304,
       );
     });
 
     test('falls back to its year', () {
-      expect(searchReleaseOf(_found('A', year: 1990)), DateTime.utc(1990));
-      expect(searchReleaseOf(_looked('A', year: 1985)), DateTime.utc(1985));
+      expect(searchReleaseOf(_found('A', year: 1990)), 19900101);
+      expect(searchReleaseOf(_looked('A', year: 1985)), 19850101);
     });
 
     test('is unknown with neither', () {
@@ -175,7 +254,7 @@ void main() {
     test('a full date beats a year of the same title in the order', () {
       final hits = [
         _found('Year', year: 2001, id: 1),
-        _found('Date', released: DateTime.utc(2001, 6, 1), id: 2),
+        _found('Date', released: DateTime(2001, 6, 1), id: 2),
       ];
       expect(_names(sortedHits(hits, SearchSort.newest)), ['Date', 'Year']);
     });

@@ -7,6 +7,7 @@ import 'package:arr_client/features/search/search_facts.dart';
 import 'package:arr_client/features/search/search_notifier.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
+import 'package:drift/drift.dart' show QueryExecutor;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -247,6 +248,7 @@ class Search {
     bool artwork = true,
     LibraryLayout? layout,
     String? sort,
+    QueryExecutor? database,
   }) async {
     usePhone(tester, size);
     final servers = <String, Server>{...served};
@@ -277,7 +279,11 @@ class Search {
         explained: true,
       ),
     };
-    final app = await TestApp.start(tester, modules: modules.values);
+    final app = await TestApp.start(
+      tester,
+      modules: modules.values,
+      database: database,
+    );
     final search = Search._(app, servers, modules);
     for (final MapEntry(key: name, value: module) in instances.entries) {
       search.ids[name] = await app.add(modules[module]!, name);

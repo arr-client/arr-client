@@ -2,6 +2,9 @@ library;
 
 import 'dart:io';
 
+import 'package:arr_client/app/localization.dart';
+import 'package:arr_client/app/navigation/router.dart';
+import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/search/search_filter_row.dart';
 import 'package:arr_client/features/search/search_kind_row.dart';
 import 'package:arr_client/features/search/search_notifier.dart';
@@ -10,6 +13,7 @@ import 'package:arr_client/features/search/search_tile.dart';
 import 'package:arr_client/src/l10n/generated/app_localizations.dart';
 import 'package:core/core.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
@@ -75,6 +79,7 @@ Future<Search> _start(
   List<String> recents = const [],
   Brightness? brightness,
   bool trueBlack = false,
+  bool rtl = false,
 }) async {
   if (scale != 1) useTextScale(tester, scale);
   if (brightness != null) {
@@ -94,6 +99,27 @@ Future<Search> _start(
   );
   if (trueBlack) {
     await search.app.services.preferences.setTrueBlack(true);
+    await tester.pumpAndSettle();
+  }
+  if (rtl) {
+    final router = createRouter(search.app.services.modules);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appServicesProvider.overrideWithValue(search.app.services)],
+        retry: (_, _) => null,
+        child: MaterialApp.router(
+          theme: ArrTheme.light(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) =>
+              Directionality(textDirection: TextDirection.rtl, child: child!),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Search'));
     await tester.pumpAndSettle();
   }
   if (people) {
@@ -346,6 +372,143 @@ void main() {
 
       expect(find.byType(SearchTile), findsOneWidget);
       expect(find.text('Heat'), findsOneWidget);
+      await search.stop(tester);
+    });
+  });
+
+  group('The kind and the library filter', () {
+    testWidgets('are reset when a recent search is picked again', (
+      tester,
+    ) async {
+      final search = await _start(tester, recents: ['dune']);
+      await _pick(tester, 'Not in your library (5)');
+      await tester.pumpAndSettle();
+      expect(_checked(tester, 'Not in your library (5)'), isTrue);
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('dune'));
+      await tester.pump(searchDebounce);
+      await step(tester);
+      search['Films'].answer([
+        search.movie('Films', 'Heat', 2),
+        search.movie('Films', 'Alien', 1, inLibrary: true),
+      ]);
+      search['Wishes'].answerTitles([_title('Heat', 2), _title('Alien', 1)]);
+      search['Shows'].answer([]);
+      await step(tester);
+      await tester.pumpAndSettle();
+
+      expect(_checked(tester, 'All (2)'), isTrue);
+      expect(_checked(tester, 'Not in your library (1)'), isFalse);
+      expect(_order(tester), ['Heat', 'Alien']);
+      await search.stop(tester);
+    });
+
+    testWidgets('People can be chosen from the Series tab', (tester) async {
+      final search = await _start(tester);
+      await tester.tap(tab('Series (1)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ana Lee'), findsNothing);
+
+      await _pick(tester, 'People (2)');
+      await tester.pumpAndSettle();
+
+      expect(_checked(tester, 'People (2)'), isTrue);
+      expect(find.text('Ana Lee'), findsOneWidget);
+      expect(find.text('Planet'), findsNothing);
+      await search.stop(tester);
+    });
+
+    testWidgets('People is left by swiping to another tab', (tester) async {
+      final search = await _start(tester);
+      await _pick(tester, 'People (2)');
+      await tester.pumpAndSettle();
+      expect(find.text('Ana Lee'), findsOneWidget);
+
+      await tester.dragFrom(const Offset(200, 1700), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ana Lee'), findsNothing);
+      expect(find.text('Planet'), findsOneWidget);
+      expect(_checked(tester, 'Series (1)'), isTrue);
+      expect(_checked(tester, 'People (2)'), isFalse);
+      await search.stop(tester);
+    });
+
+    testWidgets('a swipe between tabs without People changes nothing else', (
+      tester,
+    ) async {
+      final search = await _start(tester);
+      await _pick(tester, 'Not in your library (5)');
+      await tester.pumpAndSettle();
+
+      await tester.dragFrom(const Offset(200, 1700), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      await tester.dragFrom(const Offset(200, 1700), const Offset(300, 0));
+      await tester.pumpAndSettle();
+
+      expect(_checked(tester, 'Movies (5)'), isTrue);
+      expect(_checked(tester, 'Not in your library (5)'), isTrue);
+      await search.stop(tester);
+    });
+  });
+
+  group('The screen facing the other way', () {
+    testWidgets('starts the chips at the right edge', (tester) async {
+      final search = await _start(tester, rtl: true);
+
+      final margin = pageMargin(tester.element(find.byType(SearchKindRow)));
+      expect(tester.getTopRight(_chip('Movies (6)')).dx, 400 - margin);
+      expect(
+        tester.getTopRight(_chip('Movies (6)')).dx,
+        greaterThan(tester.getTopRight(_chip('Series (1)')).dx),
+      );
+      expect(
+        tester.getTopRight(_chip('Series (1)')).dx,
+        greaterThan(tester.getTopRight(_chip('People (2)')).dx),
+      );
+      expect(
+        tester.getTopRight(_sort('Best match')).dx,
+        400 - screenMargin(400),
+      );
+      expect(
+        tester.getTopRight(_chip('All (6)')).dx,
+        lessThan(tester.getTopRight(_sort('Best match')).dx),
+      );
+      await search.stop(tester);
+    });
+
+    testWidgets('sorts and narrows as it does facing the other way', (
+      tester,
+    ) async {
+      final search = await _start(tester, rtl: true);
+
+      await _sortBy(tester, 'Best match', 'Newest');
+      expect(_order(tester).first, 'Dune');
+      expect(_order(tester).last, 'Fargo');
+      await _pick(tester, 'People (2)');
+      await tester.pumpAndSettle();
+      expect(find.text('Ana Lee'), findsOneWidget);
+      expect(find.byType(SearchTile), findsNothing);
+      expect(
+        tester.getTopRight(_chip('People (2)')).dx,
+        lessThan(400 - pageMargin(tester.element(find.byType(SearchKindRow)))),
+      );
+      await search.stop(tester);
+    });
+
+    testWidgets('opens the sort menu from the right edge', (tester) async {
+      final search = await _start(tester, rtl: true);
+
+      await tester.tap(_sort('Best match'));
+      await tester.pumpAndSettle();
+
+      final item = find.widgetWithText(MenuItemButton, 'Newest');
+      expect(item, findsOneWidget);
+      expect(tester.getTopRight(item).dx, lessThanOrEqualTo(400));
+      expect(tester.getTopLeft(item).dx, greaterThanOrEqualTo(0));
+      expect(tester.takeException(), isNull);
       await search.stop(tester);
     });
   });

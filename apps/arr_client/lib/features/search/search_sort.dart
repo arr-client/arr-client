@@ -72,12 +72,14 @@ class SearchSortChoice extends Notifier<SearchSort> {
   }
 }
 
-DateTime? searchReleaseOf(SearchHit hit) {
+int? searchReleaseOf(SearchHit hit) {
   for (final title in hit.discovered.values) {
-    if (title.releaseDate case final date?) return date;
+    if (title.releaseDate case final date?) {
+      return date.year * 10000 + date.month * 100 + date.day;
+    }
   }
   return switch (hit.year) {
-    final year? => DateTime.utc(year),
+    final year? => year * 10000 + 101,
     null => null,
   };
 }
@@ -102,7 +104,7 @@ List<SearchHit> sortedHits(List<SearchHit> hits, SearchSort sort) {
         index: index,
         hit: hit,
         key: switch (sort) {
-          SearchSort.newest => searchReleaseOf(hit)?.millisecondsSinceEpoch,
+          SearchSort.newest => searchReleaseOf(hit),
           _ => searchRatingOf(hit),
         },
       ),
