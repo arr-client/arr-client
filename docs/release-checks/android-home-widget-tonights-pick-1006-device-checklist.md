@@ -1,0 +1,12 @@
+## Android home screen widget shows tonight's pick (#1006): device checklist
+
+All 8 steps below are unchecked. On a phone with a release build of the tagged commit, a profile with Radarr or Sonarr that has a title new today, and a launcher that supports widgets.
+
+- [ ] **The picker offers it.** Long press the home screen, open Widgets and find the app. A widget named Tonight is listed with a preview picture and a short description. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the entry is read with its description). 200%: [ ].
+- [ ] **Before the app has run.** Add the widget before opening the app since install or after clearing its data. It shows the app mark and "Open to see tonight". Tap it: the app opens. Themes: [ ], [ ], [ ].
+- [ ] **It shows what Home shows.** Open the app and wait for Home to load. Go back to the home screen: the widget shows the poster of the title at the top of Home, its title, a green "Downloaded" corner with a tick or a purple "Not downloaded yet" corner with a clock, and a Something else button. With no artwork the title still shows on a plain background. Themes: [ ], [ ], [ ]. TalkBack: [ ] (the poster is read as "Open" and the title, the button as "Something else to watch tonight"). 200%: [ ]. 300%: [ ]. 320 dp: [ ].
+- [ ] **Resize.** Drag the widget from 2 by 2 to 4 by 2 and to 2 by 4 and back. The poster fills it, the title wraps to two lines at most and the button stays reachable at every size. Themes: [ ], [ ], [ ]. 200%: [ ]. 300%: [ ].
+- [ ] **Tapping the poster.** Close the app, then tap the poster: the app opens on that title's page and Back leaves it. With the app running on another tab, tap the poster again: the title page opens over it. Themes: [ ], [ ], [ ].
+- [ ] **Something else.** Tap the button with the app closed and again with it running: Home opens with the tonight sheet once. Themes: [ ], [ ], [ ].
+- [ ] **App lock blanks it.** Turn on app lock in the app. Go to the home screen: the widget shows only the app mark and "Open to see tonight", with no title or poster, also after restarting the phone. Turn lock off, open the app and wait for Home: the pick returns. Themes: [ ], [ ], [ ].
+- [ ] **No fresh title, no stale one.** On a profile with nothing new to pick, open the app and wait for Home to load: the widget shows the app mark, not an older title. Turn on airplane mode, open the app and let Home load with a title: the widget still draws, with no network use of its own. Themes: [ ], [ ], [ ].
