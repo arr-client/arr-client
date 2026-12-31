@@ -7,6 +7,8 @@ import 'package:arr_client/app/platform/home_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../android/kotlin_text.dart';
+
 bool kotlinSafe(String route) {
   if (route.length > 512 || !route.startsWith('/instances/')) return false;
   final end = route.split('').indexWhere((c) => c == '?' || c == '#');
@@ -32,15 +34,21 @@ String? _kotlinDecode(String segment) {
     return true;
   }
 
+  int? digit(int at) {
+    if (at >= segment.length) return null;
+    final code = segment.codeUnitAt(at);
+    if (code >= 0x30 && code <= 0x39) return code - 0x30;
+    if (code >= 0x61 && code <= 0x66) return code - 0x61 + 10;
+    if (code >= 0x41 && code <= 0x46) return code - 0x41 + 10;
+    return null;
+  }
+
   var at = 0;
   while (at < segment.length) {
+    if (segment.codeUnitAt(at) > 127) return null;
     if (segment[at] == '%') {
-      final high = at + 1 < segment.length
-          ? int.tryParse(segment[at + 1], radix: 16)
-          : null;
-      final low = at + 2 < segment.length
-          ? int.tryParse(segment[at + 2], radix: 16)
-          : null;
+      final high = digit(at + 1);
+      final low = digit(at + 2);
       if (high == null || low == null) return null;
       bytes.add(high * 16 + low);
       at += 3;
@@ -53,7 +61,55 @@ String? _kotlinDecode(String segment) {
   return flush() ? text.toString() : null;
 }
 
+const kotlinDecoding =
+    'constvalROUTE_PREFIX="/instances/"constvalLONGEST_ROUTE=512c'
+    'onstvalMAX_ASCII=127constvalLONGEST_TITLE=200constvalLONGEST'
+    '_STATE=60constvalLONGEST_POSTER=2*1024*1024constvalKEY_TITLE'
+    '="title"constvalKEY_STATE="state"constvalKEY_READY="ready"co'
+    'nstvalKEY_ROUTE="route"constvalKEY_POSTER="poster"constvalPO'
+    'STER_FILE="poster.png"constvalPOSTER_DIRECTORY="widget"const'
+    'valPREFERENCES="tonight_widget"funrouteOf(action:String?,ext'
+    'ra:String?,flags:Int):String?=if(action==ACTION_OPEN&&(flags'
+    'andShortcutRules.LAUNCHED_FROM_HISTORY)==0&&safe(extra))extr'
+    'aelsenullfunfirstOf(restored:Boolean,action:String?,extra:St'
+    'ring?,flags:Int):FirstShortcut=FirstShortcut(if(restored)nul'
+    'lelserouteOf(action,extra,flags))funsafe(route:String?):Bool'
+    'ean=route!=null&&route.length<=LONGEST_ROUTE&&route.startsWi'
+    'th(ROUTE_PREFIX)&&pathIsPlain(route)funpathIsPlain(route:Str'
+    'ing):Boolean{valend=route.indexOfFirst{it==\'?\'||it==\'#\'}'
+    'valpath=if(end<0)routeelseroute.substring(0,end)for(segmenti'
+    'npath.split(\'/\')){valdecoded=decode(segment)?:returnfalsei'
+    'f(decoded=="."||decoded=="..")returnfalse}returntrue}fundeco'
+    'de(segment:String):String?{valtext=StringBuilder()valbytes=B'
+    'yteArrayOutputStream()varat=0while(at<segment.length){valcha'
+    'r=segment[at]if(char.code>MAX_ASCII)returnnullif(char==\'%\''
+    '){valhigh=digit(segment.getOrNull(at+1))vallow=digit(segment'
+    '.getOrNull(at+2))if(high<0||low<0)returnnullbytes.write(high'
+    '*16+low)at+=3}else{if(!flush(bytes,text))returnnulltext.appe'
+    'nd(char)at+=1}}returnif(flush(bytes,text))text.toString()els'
+    'enull}privatefundigit(char:Char?):Int{if(char==null)return-1'
+    'returnwhen(char){in\'0\'..\'9\'->char-\'0\'in\'a\'..\'f\'->c'
+    'har-\'a\'+10in\'A\'..\'F\'->char-\'A\'+10else->-1}}privatefu'
+    'nflush(bytes:ByteArrayOutputStream,text:StringBuilder):Boole'
+    'an{if(bytes.size()==0)returntruevaldecoder=Charsets.UTF_8.ne'
+    'wDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnma'
+    'ppableCharacter(CodingErrorAction.REPORT)try{text.append(dec'
+    'oder.decode(ByteBuffer.wrap(bytes.toByteArray())))}catch(err'
+    'or:CharacterCodingException){returnfalse}bytes.reset()return'
+    'true}';
+
 void main() {
+  test('the Kotlin route check is the one the Dart transcription follows', () {
+    final source = File(
+      'android/app/src/main/kotlin/io/github/arrclient/app/WidgetRules.kt',
+    ).readAsStringSync();
+    final code = kotlinCode(source);
+    final start = code.indexOf('constvalROUTE_PREFIX');
+    final end = code.indexOf('funtext(');
+
+    expect(code.substring(start, end), kotlinDecoding);
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('route', () {

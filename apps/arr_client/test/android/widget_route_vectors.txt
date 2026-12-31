@@ -20,3 +20,11 @@ reject	/home
 reject	instances/abc
 accept	/instances/a/b?q=/../x
 accept	/instances/a/b#/./x
+reject	/instances/a/%００
+reject	/instances/a/%２０
+reject	/instances/a/é
+reject	/instances/a/‮
+reject	/instances/a/😀
+reject	/instances/．．/x
+accept	/instances/a/b?q=é
+accept	/instances/a/%e9%a1%b5

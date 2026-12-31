@@ -11,6 +11,7 @@ object WidgetRules {
     const val EXTRA_ROUTE = "route"
     const val ROUTE_PREFIX = "/instances/"
     const val LONGEST_ROUTE = 512
+    const val MAX_ASCII = 127
     const val LONGEST_TITLE = 200
     const val LONGEST_STATE = 60
     const val LONGEST_POSTER = 2 * 1024 * 1024
@@ -51,6 +52,7 @@ object WidgetRules {
         var at = 0
         while (at < segment.length) {
             val char = segment[at]
+            if (char.code > MAX_ASCII) return null
             if (char == '%') {
                 val high = digit(segment.getOrNull(at + 1))
                 val low = digit(segment.getOrNull(at + 2))
@@ -66,7 +68,15 @@ object WidgetRules {
         return if (flush(bytes, text)) text.toString() else null
     }
 
-    private fun digit(char: Char?): Int = if (char == null) -1 else Character.digit(char, 16)
+    private fun digit(char: Char?): Int {
+        if (char == null) return -1
+        return when (char) {
+            in '0'..'9' -> char - '0'
+            in 'a'..'f' -> char - 'a' + 10
+            in 'A'..'F' -> char - 'A' + 10
+            else -> -1
+        }
+    }
 
     private fun flush(bytes: ByteArrayOutputStream, text: StringBuilder): Boolean {
         if (bytes.size() == 0) return true

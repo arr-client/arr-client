@@ -490,4 +490,66 @@ void main() {
     expect(info.image.debugGetOpenHandleStackTraces(), hasLength(2));
     await _finish(tester, home);
   });
+
+  testWidgets('Home going away before the frame ends does not publish', (
+    tester,
+  ) async {
+    final widget = Recorder();
+    final home = await _start(tester, widget);
+    final pick = _pick(home);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appServicesProvider.overrideWithValue(home.app.services)],
+        retry: (_, _) => null,
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Column(
+            children: [
+              _Remover(),
+              WidgetPublisher(
+                pick: pick,
+                settled: true,
+                artwork: null,
+                child: const SizedBox(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await flushAsync(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(widget.shown, isEmpty);
+    await _finish(tester, home);
+  });
+}
+
+class _Remover extends StatefulWidget {
+  @override
+  State<_Remover> createState() => _RemoverState();
+}
+
+class _RemoverState extends State<_Remover> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.attachRootWidget(
+        View(
+          view: WidgetsBinding.instance.platformDispatcher.implicitView!,
+          child: const SizedBox(),
+        ),
+      );
+      WidgetsBinding.instance.buildOwner!.buildScope(
+        WidgetsBinding.instance.rootElement!,
+      );
+      WidgetsBinding.instance.buildOwner!.finalizeTree();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }

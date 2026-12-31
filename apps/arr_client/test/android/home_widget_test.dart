@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:arr_client/app/platform/home_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'kotlin_text.dart';
+
 const _main = 'android/app/src/main';
 const _kotlin = 'kotlin/io/github/arrclient/app';
 
@@ -12,13 +14,9 @@ String _read(String path) => File('$_main/$path').readAsStringSync();
 String _withoutComments(String xml) =>
     xml.replaceAll(RegExp('<!--.*?-->', dotAll: true), '');
 
-String _squash(String xml) =>
-    _withoutComments(xml).replaceAll(RegExp(r'\s+'), '');
+String _squash(String xml) => xmlText(xml);
 
-String _code(String source) => source
-    .replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '')
-    .replaceAll(RegExp('//.*'), '')
-    .replaceAll(RegExp(r'\s+'), '');
+String _code(String source) => kotlinCode(source);
 
 String? _attribute(String element, String name) =>
     RegExp('android:$name="([^"]*)"').firstMatch(element)?.group(1);
