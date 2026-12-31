@@ -108,12 +108,9 @@ class _FollowedRow extends ConsumerWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    person.name,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+                child: Text(
+                  person.name,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
             ],
