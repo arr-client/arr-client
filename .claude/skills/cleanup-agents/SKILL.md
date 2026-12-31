@@ -16,17 +16,22 @@ uptime; free -g | sed -n 2p
 ps -eo pid,ppid,pcpu,rss,etimes,args --sort=-pcpu | head -25 | cut -c1-200
 ```
 
-## 2. Find orphans (processes with no live `claude` ancestor)
+## 2. Find leftovers
 
-Scope: this repo only. Other projects run on the same machine; their processes must never be listed, killed or touched. `orphans.sh` lists a process only when its working directory or command line is inside the main checkout root or its `.claude/worktrees`. A flutter, dart, Gradle or Kotlin process whose cwd and arguments point anywhere else (another project, the owner's home, the Nix store only) is excluded even if it has no claude ancestor. If a PID is not in the list, do not kill it.
+Scope: this repo only, and this session only. Other projects and other claude sessions run on the same machine; their processes must never be listed, killed or touched. If a PID is not in the list, do not kill it.
 
-Run `.claude/skills/cleanup-agents/orphans.sh`. It only lists. It shows those processes whose parent chain does not reach a live `claude` process (whatever their PPID is), then the worktrees, then the `tool/devstack` podman containers, volumes and networks. Each process line has PID, PPID, age in minutes and RSS in MB.
+Run `.claude/skills/cleanup-agents/orphans.sh` (it only lists; pass a claude PID or set `ROOT` to override the session root). It finds the session root by walking up from its own PID to the nearest `claude` process, builds that root's descendant set, and prints two sections with PID, PPID, age in minutes, RSS in MB, cwd and arguments:
 
-Anything under the live `claude` tree belongs to a running agent: leave it. Anything the owner started is not an agent's: leave it. That means editors, emulators, the owner's own `flutter run` and `adb`, and a Gradle daemon the owner's IDE or terminal uses.
+1. Descendants of the session root that match this repo's tools (flutter_tester, dart and flutter test, Gradle and Kotlin daemons, kotlinc). The root itself and the shell running the script are never listed. A line flagged `STALE-WORKTREE` has its cwd in a `.claude/worktrees` directory that is not locked, so its agent is no longer running: those are the leftovers of finished agents. Lines without the flag may belong to a running agent: leave them.
+2. Reparented: no live `claude` ancestor (whatever the PPID is), and cwd or command line inside this repo root or its worktrees. Anything outside the repo root, such as another project, is never listed.
+
+Then it lists the worktrees and the `tool/devstack` podman containers, volumes and networks.
+
+Anything outside the root's tree and outside this repo is out of scope. Anything the owner started outside the tree is not an agent's: leave it. That means editors, emulators, the owner's own `flutter run` and `adb`, and a Gradle daemon the owner's IDE or terminal uses.
 
 ## 3. Kill orphans
 
-Only the ones step 2 listed, and only agent leftovers: `flutter_tester`, `dart`/`flutter test` runs, Gradle and Kotlin daemons and `kotlinc` started from a `.claude/worktrees/...` path or by an agent.
+Only the ones step 2 listed (STALE-WORKTREE or reparented), and only agent leftovers: `flutter_tester`, `dart`/`flutter test` runs, Gradle and Kotlin daemons and `kotlinc` started from a `.claude/worktrees/...` path or by an agent.
 
 ```bash
 kill <pid> ...            # SIGTERM, children first
