@@ -44,6 +44,17 @@ void main() {
       expect(isHidden(left, DiscoveryMediaType.series, 1), isTrue);
     });
 
+    test('the limit is five hundred', () {
+      expect(hiddenTitleLimit, 500);
+      var list = <HiddenTitle>[];
+      for (var id = 1; id <= 501; id++) {
+        list = hiddenWith(list, _title(id));
+      }
+
+      expect(list, hasLength(500));
+      expect(list.last.tmdbId, 2);
+    });
+
     test('holds at most the limit and drops the oldest', () {
       var list = <HiddenTitle>[];
       for (var id = 1; id <= hiddenTitleLimit + 5; id++) {
@@ -177,6 +188,52 @@ void main() {
       final read = await repository.hiddenTitles('home');
 
       expect(read.single.tmdbId, 1);
+    });
+
+    test('reads at most five hundred even when more are stored', () async {
+      await addProfile('home');
+      await database
+          .into(database.viewPreferences)
+          .insert(
+            ViewPreferencesCompanion.insert(
+              profileId: 'home',
+              library: 'hidden-titles',
+              layout: 'grid',
+              sort: '{}',
+              filters: jsonEncode({
+                'titles': [
+                  for (var id = 1; id <= 600; id++)
+                    {
+                      'service': 's',
+                      'type': 'movie',
+                      'tmdb': id,
+                      'title': 'T $id',
+                    },
+                ],
+              }),
+            ),
+          );
+
+      final read = await repository.hiddenTitles('home');
+
+      expect(read, hasLength(500));
+      expect(read.last.tmdbId, 500);
+    });
+
+    test('stores at most five hundred even when written longer', () async {
+      await addProfile('home');
+      await repository.saveHiddenTitles('home', [
+        for (var id = 1; id <= 600; id++) _title(id),
+      ]);
+
+      final row = await (database.select(
+        database.viewPreferences,
+      )..where((row) => row.profileId.equals('home'))).getSingle();
+      final stored =
+          (jsonDecode(row.filters) as Map<String, Object?>)['titles']
+              as List<Object?>;
+
+      expect(stored, hasLength(500));
     });
 
     test('is not copied into another profile', () async {

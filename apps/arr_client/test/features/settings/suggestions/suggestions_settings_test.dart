@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:arr_client/app/navigation/destinations.dart';
 import 'package:arr_client/app/navigation/locations.dart';
+import 'package:arr_client/app/providers.dart';
 import 'package:arr_client/features/discover/discover_browse.dart';
 import 'package:arr_client/features/settings/suggestions/suggestions_settings.dart';
 import 'package:core/core.dart';
@@ -14,12 +15,77 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui/testing/accessibility.dart';
 import 'package:ui/ui.dart';
 
-import '../../../app/support.dart' show settle;
+import '../../../app/support.dart' show FakeModule, settle;
 import '../../../text_fits.dart';
 import '../../discover/tab_support.dart';
 import '../../home/support.dart' show ArtworkSpy;
 
 const _poster = 'https://images.invalid/kept.jpg';
+
+class _TaggedLoader implements ArtworkLoader {
+  _TaggedLoader(this.instanceId, this.asked, this.inner);
+
+  final String instanceId;
+  final List<(String, Uri)> asked;
+  final ArtworkLoader inner;
+
+  @override
+  ImageProvider<Object>? image(MediaImage image) {
+    final url = image.remoteUrl;
+    if (url != null) asked.add((instanceId, url));
+    return inner.image(image);
+  }
+}
+
+class _TaggedScope extends ScopeNotifier {
+  _TaggedScope(this.asked);
+
+  final List<(String, Uri)> asked;
+
+  @override
+  ProfileScope? build() {
+    final services = ref.watch(appServicesProvider);
+    final changes = services.registry.changes.listen(
+      (scope) => state = _tagged(scope, services.log),
+    );
+    ref.onDispose(changes.cancel);
+    return _tagged(services.registry.scope, services.log);
+  }
+
+  ProfileScope? _tagged(ProfileScope? scope, Logger log) => scope == null
+      ? null
+      : ProfileScope(
+          profileId: scope.profileId,
+          isCurrent: () => scope.isCurrent,
+          log: log,
+          instances: [
+            for (final active in scope.instances)
+              ActiveInstance(
+                module: active.module,
+                isCurrent: () => active.isCurrent,
+                connection: active.connection,
+                context: InstanceContext(
+                  instance: active.context.instance,
+                  http: active.context.http,
+                  artwork: _TaggedLoader(
+                    active.instance.id,
+                    asked,
+                    active.context.artwork,
+                  ),
+                  navigator: active.context.navigator,
+                  cache: active.context.cache,
+                  logger: active.context.logger,
+                  session: active.context.session,
+                  seen: active.context.seen,
+                  episodeColumns: active.context.episodeColumns,
+                  discoverLayout: active.context.discoverLayout,
+                  files: active.context.files,
+                  watchRegion: active.context.watchRegion,
+                ),
+              ),
+          ],
+        );
+}
 
 class _CountingHttp extends HttpOverrides {
   var clients = 0;
@@ -246,6 +312,57 @@ void main() {
   });
 
   group('artwork', () {
+    testWidgets('each poster is asked for through the loader of its own '
+        'service', (tester) async {
+      final asked = <(String, Uri)>[];
+      final other = FakeModule(
+        'other',
+        offers: const {CapabilityKind.discovery},
+        category: ModuleCategory.requests,
+      );
+      final home = await TabHarness.start(
+        tester,
+        size: const Size(400, 900),
+        seed: _seed,
+        extra: [other],
+      );
+      final otherId = await home.app.add(other, 'Other');
+      await home.app.services.preferences.saveHiddenTitles(
+        await home.app.activeProfile,
+        [
+          HiddenTitle(
+            serviceId: otherId,
+            mediaType: _film,
+            tmdbId: 4,
+            title: 'Plain Film',
+            poster: 'https://images.invalid/other.jpg',
+          ),
+          HiddenTitle(
+            serviceId: home.instanceId,
+            mediaType: _series,
+            tmdbId: 5,
+            title: 'Plain Show',
+            poster: 'https://images.invalid/first.jpg',
+          ),
+        ],
+      );
+      await home.pump(
+        tester,
+        at: suggestionsSettingsLocation,
+        overrides: [scopeProvider.overrideWith(() => _TaggedScope(asked))],
+      );
+
+      expect(
+        asked,
+        containsAll([
+          (otherId, Uri.parse('https://images.invalid/other.jpg')),
+          (home.instanceId, Uri.parse('https://images.invalid/first.jpg')),
+        ]),
+      );
+      expect(home.instanceId, isNot(otherId));
+      await home.stop(tester);
+    });
+
     testWidgets('off asks for no picture at all', (tester) async {
       final counter = _CountingHttp();
       final previous = HttpOverrides.current;

@@ -463,6 +463,37 @@ void main() {
       await home.stop(tester);
     });
 
+    testWidgets('is not offered on Saved for later', (tester) async {
+      final home = await _open(tester);
+      await home.app.services.preferences.saveSavedTitles(
+        await home.app.activeProfile,
+        [
+          SavedTitle(
+            serviceId: home.instanceId,
+            mediaType: _movie,
+            tmdbId: 4,
+            title: 'Plain Film',
+            year: 2024,
+          ),
+        ],
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      await _longPress(tester, _railCard('Saved for later', 'Plain Film'));
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('Open page'),
+        ),
+        findsOneWidget,
+      );
+      expect(_sheetButton('Not for me'), findsNothing);
+      await home.stop(tester);
+    });
+
     testWidgets('the button is 48 dp by 48 dp and padded', (tester) async {
       final home = await _open(tester);
 

@@ -37,6 +37,41 @@ List<File> _sources(String directory) => [
       entity,
 ];
 
+int _closing(String source, int open) {
+  var depth = 0;
+  for (var at = open; at < source.length; at++) {
+    if (source[at] == '(') depth++;
+    if (source[at] == ')' && --depth == 0) return at + 1;
+  }
+  return source.length;
+}
+
+List<String> rawRailReads(String source) {
+  final provider = RegExp(
+    r'(discoverRailProvider|discoverExtraProvider|discoverBecauseProvider)\(',
+  );
+  final reads = RegExp(r'\b(watch|read|listen)\(\s*$');
+  final alias = RegExp(r'(\w+)\s*=\s*$');
+  final found = <String>[];
+  final names = <String>{};
+  for (final match in provider.allMatches(source)) {
+    final before = source.substring(0, match.start);
+    final end = _closing(source, match.end - 1);
+    final reload =
+        source.startsWith('.notifier', end) ||
+        source.startsWith('.exists', end);
+    if (reads.hasMatch(before) && !reload) found.add(match.group(1)!);
+    if (alias.firstMatch(before) case final named?) names.add(named.group(1)!);
+  }
+  for (final name in names) {
+    final use = RegExp(
+      '\\b(watch|read|listen)\\(\\s*$name(?!\\.(notifier|exists)\\b)',
+    );
+    if (use.hasMatch(source)) found.add(name);
+  }
+  return found;
+}
+
 void main() {
   group('the filter', () {
     test('drops a hidden title and keeps the order of the rest', () {
@@ -115,18 +150,36 @@ void main() {
 
   group('every rail goes through it', () {
     test('no widget watches an unfiltered rail', () {
-      final raw = RegExp(
-        r'\.(watch|read)\(\s*(discoverRailProvider|discoverExtraProvider|'
-        r'discoverBecauseProvider)\([^)]*\)\s*\)',
-      );
       final offenders = [
         for (final file in _sources('lib'))
           if (!file.path.endsWith('hidden_titles_data.dart') &&
-              raw.hasMatch(file.readAsStringSync()))
+              rawRailReads(file.readAsStringSync()).isNotEmpty)
             file.path,
       ];
 
       expect(offenders, isEmpty);
+    });
+
+    test('the scan catches every way of reading an unfiltered rail', () {
+      for (final read in [
+        'ref.watch(discoverRailProvider(key))',
+        'ref.read(discoverRailProvider((a, b)))',
+        'ref.watch(discoverRailProvider(key).select((s) => s.titles))',
+        'ref.watch(\n  discoverExtraProvider((\n  instanceId: id,\n  day: dayOf(now),\n)),\n)',
+        'ref.listen(discoverBecauseProvider(key), (a, b) {})',
+        'ref.watch(discoverBecauseProvider(key).select((s) => s.entries))',
+        'final rail = discoverRailProvider(key);\nref.watch(rail);',
+        'final rail = discoverRailProvider(key);\nref.watch(rail.select((s) => s));',
+      ]) {
+        expect(rawRailReads(read), isNotEmpty, reason: read);
+      }
+      for (final fine in [
+        'ref.read(discoverRailProvider(key).notifier).reload()',
+        'final rail = discoverRailProvider(key);\nref.read(rail.exists);',
+        'ref.watch(discoverRailShownProvider(key))',
+      ]) {
+        expect(rawRailReads(fine), isEmpty, reason: fine);
+      }
     });
 
     test('every notifier that reads titles for a rail has a filtered twin', () {
