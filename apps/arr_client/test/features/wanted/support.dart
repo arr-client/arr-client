@@ -343,7 +343,7 @@ class WantedHarness {
     state: state,
     seasonNumber: 1,
     episodeNumber: id,
-    airDateUtc: DateTime.utc(2026, 3, 4, 12),
+    airDateUtc: DateTime.utc(DateTime.now().year - 1, 3, 4, 12),
     seriesType: seriesType,
     absoluteEpisodeNumber: absolute,
     airDay: airDay,
