@@ -48,7 +48,7 @@ dependencies:
   ui:
     path: ../../packages/ui
   url_launcher: ^6.3.3
-  workmanager: ^0.10.10
+  workmanager: ^0.10.11
 
 dev_dependencies:
   flutter_test:
