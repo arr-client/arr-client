@@ -176,7 +176,7 @@ void main() {
             'Films',
             1,
             title: 'Alpha',
-            digitalRelease: DateTime(2026, 3, 4),
+            digitalRelease: DateTime(DateTime.now().year - 1, 3, 4),
             images: _poster('alpha'),
           ),
           wanted.movie(
@@ -184,7 +184,7 @@ void main() {
             2,
             title: 'Beta',
             state: ItemState.unreleased,
-            digitalRelease: DateTime(2099, 3, 4),
+            digitalRelease: DateTime(DateTime.now().year + 1, 3, 4),
           ),
         ],
       ];
@@ -225,7 +225,9 @@ void main() {
       expect(
         find.descendant(
           of: _card('The Show'),
-          matching: find.textContaining(RegExp(r'^S01E03 · .*[345] Mar$')),
+          matching: find.textContaining(
+            RegExp(r'^S01E03 · .*[345] Mar \d{4}$'),
+          ),
         ),
         findsOneWidget,
       );
@@ -242,7 +244,7 @@ void main() {
             'Films',
             1,
             title: 'Alpha',
-            digitalRelease: DateTime(2026, 3, 4),
+            digitalRelease: DateTime(DateTime.now().year - 1, 3, 4),
           ),
           wanted.movie('Films', 2, title: 'Beta'),
         ],
@@ -872,7 +874,7 @@ void main() {
                 'Films',
                 1,
                 title: 'A film with a title long enough to wrap twice',
-                digitalRelease: DateTime(2026, 3, 4),
+                digitalRelease: DateTime(DateTime.now().year - 1, 3, 4),
               ),
               wanted.movie('Films', 2, state: ItemState.unreleased),
             ],
