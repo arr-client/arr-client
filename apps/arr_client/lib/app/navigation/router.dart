@@ -27,6 +27,7 @@ import '../../features/search/search_screen.dart';
 import '../../features/settings/about/about_screen.dart';
 import '../../features/settings/backup/backup_screen.dart';
 import '../../features/settings/diagnostics/diagnostic_log_screen.dart';
+import '../../features/settings/followed/followed_people_screen.dart';
 import '../../features/settings/instances/instances_screen.dart';
 import '../../features/settings/instances/links.dart';
 import '../../features/settings/licenses_screen.dart';
@@ -187,6 +188,11 @@ GoRouter createRouter(ModuleRegistry modules) {
                         path: serviceHealthPath,
                         builder: (context, state) =>
                             const ServiceHealthScreen(),
+                      ),
+                      GoRoute(
+                        path: followedPeoplePath,
+                        builder: (context, state) =>
+                            const FollowedPeopleScreen(),
                       ),
                       GoRoute(
                         path: diagnosticLogPath,

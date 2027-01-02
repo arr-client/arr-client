@@ -115,7 +115,7 @@ void main() {
         await _tap(tester, find.text('Settings'));
 
         expect(tester.takeException(), isNull);
-        await expectAccessibleThroughout(tester, bothThemes: !black);
+        await expectAccessibleThroughout(tester, bothThemes: !black, pages: 60);
         semantics.dispose();
         await app.stop(tester);
       });

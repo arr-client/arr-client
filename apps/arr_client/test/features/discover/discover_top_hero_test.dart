@@ -1,6 +1,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -21,6 +22,12 @@ import '../home/support.dart' show ArtworkSpy;
 import 'tab_support.dart';
 
 final _noon = DateTime(2026, 12, 28, 12);
+
+final _pixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+);
+
+ArtworkSpy _spy() => ArtworkSpy(serve: (_) => MemoryImage(_pixel));
 
 class _CountingHttp extends HttpOverrides {
   var clients = 0;
@@ -110,7 +117,7 @@ Future<TabHarness> _open(
   }
   await home.pump(
     tester,
-    overrides: overrides,
+    overrides: overrides.isEmpty ? [_spy().override] : overrides,
     clock: clock ?? () => _noon,
     textScale: textScale,
     trueBlack: trueBlack,
@@ -915,7 +922,7 @@ void main() {
     testWidgets('asks for the backdrop when third-party artwork is on', (
       tester,
     ) async {
-      final spy = ArtworkSpy();
+      final spy = _spy();
       final home = await _open(tester, overrides: [spy.override]);
 
       expect(
@@ -961,7 +968,7 @@ void main() {
 
     testWidgets('the hero adds no Hero, so the same title in Trending and a '
         'tapped poster never share a tag', (tester) async {
-      final home = await _open(tester, overrides: [ArtworkSpy().override]);
+      final home = await _open(tester, overrides: [_spy().override]);
       expect(find.byType(Hero), findsNothing);
 
       final card = find.byWidgetPredicate(
@@ -982,7 +989,7 @@ void main() {
     });
 
     testWidgets('tapping the hero starts no Hero flight', (tester) async {
-      final home = await _open(tester, overrides: [ArtworkSpy().override]);
+      final home = await _open(tester, overrides: [_spy().override]);
 
       await tester.tap(_inHero(find.text('Fresh One')));
       await tester.pump();

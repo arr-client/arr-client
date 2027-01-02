@@ -267,6 +267,10 @@ final class InstanceRegistry {
         final profileId? => _preferences.savedTitlesScope(profileId),
         null => null,
       },
+      followedPeople: switch (_activation?.profileId) {
+        final profileId? => _preferences.followedPeopleScope(profileId),
+        null => null,
+      },
       watchRegion: switch (_activation?.profileId) {
         final profileId? => _preferences.watchRegionScope(profileId),
         null => null,

@@ -15,7 +15,12 @@ String _day(DateTime date) =>
     '${date.day.toString().padLeft(2, '0')}';
 
 final class SeerrDiscoveryAdapter
-    implements DiscoveryProvider, RankedDiscovery, TitleCast, PeopleSearch {
+    implements
+        DiscoveryProvider,
+        RankedDiscovery,
+        TitleCast,
+        PeopleSearch,
+        PersonCreditsRead {
   SeerrDiscoveryAdapter(InstanceContext context)
     : _api = SeerrApi(context),
       _server = SeerrServer.of(context.instance.lastProbe),
@@ -222,6 +227,18 @@ final class SeerrDiscoveryAdapter
             crew: [for (final entry in value.crew) credit(entry, 'job')],
           ),
         );
+    }
+  }
+
+  @override
+  ServiceResult<List<DiscoveryTitle>> creditsOf(int personId) async {
+    switch (await credits(personId)) {
+      case Err(:final error):
+        return Err(error);
+      case Ok(:final value):
+        return Ok([
+          for (final credit in [...value.cast, ...value.crew]) credit.title,
+        ]);
     }
   }
 
